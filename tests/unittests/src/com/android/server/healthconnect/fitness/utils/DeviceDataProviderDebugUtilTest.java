@@ -159,6 +159,7 @@ public class DeviceDataProviderDebugUtilTest {
                         mPreferenceHelper,
                         healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                         healthConnectInjector.getInternalHealthConnectMappings(),
+                        healthConnectInjector.getHealthConnectMappings(),
                         true);
 
         mFitnessTestUtils = new FitnessTestUtils(healthConnectInjector);

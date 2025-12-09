@@ -26,6 +26,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_A
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_USE_DATA_TYPE_STRING_REPRESENTATION;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -46,6 +47,7 @@ import android.healthconnect.testing.cts.HealthConnectReceiver;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -251,6 +253,34 @@ public class AdvertiseDeviceDataSourcesTest {
     }
 
     @Test
+    @RequiresFlagsEnabled({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
+    public void testThrowsException_withDataTypeString_withCanonicalSpn_redacts()
+            throws InterruptedException {
+        String deviceId = TestUtils.getCurrentDeviceId();
+        TestUtils.advertiseDevice(deviceId, StepsRecord.class);
+
+        List<HeartRateRecord> records = Collections.singletonList(getHeartRateRecord());
+
+        try {
+            TestUtils.insertDeviceRecords(deviceId, records);
+            Assert.fail();
+        } catch (Exception exception) {
+            assertThat(exception.getMessage())
+                    .isEqualTo(
+                            "java.lang.IllegalArgumentException: The device with id"
+                                    + " com.android.healthconnect.phone was not advertised for data"
+                                    + " type HeartRateRecord");
+            assertThat(exception.toString())
+                    .isEqualTo(
+                            "android.health.connect.HealthConnectException:"
+                                    + " java.lang.IllegalArgumentException: The device with id"
+                                    + " com.android.healthconnect.phone was not advertised for data"
+                                    + " type HeartRateRecord");
+        }
+    }
+
+    @Test
+    @RequiresFlagsDisabled({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
     public void testThrowsException_withCanonicalSpn_redacts() throws InterruptedException {
         String deviceId = TestUtils.getCurrentDeviceId();
         TestUtils.advertiseDevice(deviceId, StepsRecord.class);

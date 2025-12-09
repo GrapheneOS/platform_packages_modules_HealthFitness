@@ -26,6 +26,8 @@ import static android.healthconnect.testing.unittest.RecordInternalFactory.build
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildSleepSessionInternal;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 
+import static com.android.healthfitness.flags.Flags.FLAG_USE_DATA_TYPE_STRING_REPRESENTATION;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertEquals;
@@ -87,6 +89,7 @@ import android.healthconnect.testing.unittest.TaskUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.Pair;
@@ -228,6 +231,7 @@ public class DeviceDataProviderManagerTest {
                         mPreferenceHelper,
                         mHealthDataCategoryPriorityHelper,
                         healthConnectInjector.getInternalHealthConnectMappings(),
+                        healthConnectInjector.getHealthConnectMappings(),
                         true);
         mPreferenceHelper.insertOrReplacePreference(PREFERENCE_KEY, "Some Salt");
         mPreferenceHelper.insertOrReplacePreference(
@@ -601,6 +605,7 @@ public class DeviceDataProviderManagerTest {
                         healthConnectInjector.getPreferenceHelper(),
                         healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                         healthConnectInjector.getInternalHealthConnectMappings(),
+                        healthConnectInjector.getHealthConnectMappings(),
                         true);
 
         assertThrows(IllegalStateException.class, newManager::getStableCurrentDeviceId);
@@ -716,6 +721,7 @@ public class DeviceDataProviderManagerTest {
                         healthConnectInjector.getPreferenceHelper(),
                         healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                         healthConnectInjector.getInternalHealthConnectMappings(),
+                        healthConnectInjector.getHealthConnectMappings(),
                         true);
         assertThrows(IllegalStateException.class, () -> newManager.getCurrentDeviceId());
     }
@@ -752,6 +758,46 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
+    @EnableFlags({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
+    public void insertDeviceRecords_withDataTypeString_dataTypeNotAdvertised_throwsException() {
+        Device device =
+                new Device.Builder()
+                        .setManufacturer(MANUFACTURER)
+                        .setModel(MODEL)
+                        .setType(Device.DEVICE_TYPE_PHONE)
+                        .setDisplayName(DISPLAY_NAME)
+                        .build();
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements =
+                Set.of(
+                        new DeviceDataTypeAdvertisement.Builder(DistanceRecord.class)
+                                .setAvailable(true)
+                                .build());
+        DeviceDataAdvertisement advertisement =
+                new DeviceDataAdvertisement(device, DEVICE_ID, deviceDataTypeAdvertisements);
+        mDeviceDataProviderManager.handleAdvertisement(Set.of(advertisement), PACKAGE_NAME);
+
+        List<RecordInternal<?>> records =
+                List.of(
+                        buildStepsRecord(
+                                /* startTimeMillis= */ 1000,
+                                /* endTimeMillis= */ 2000,
+                                /* stepsCount= */ 100));
+        Throwable thrown =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                mDeviceDataProviderManager.insertDeviceRecords(
+                                        PACKAGE_NAME, DEVICE_ID, records));
+
+        assertThat(thrown)
+                .hasMessageThat()
+                .contains(
+                        "The device with id test_device_id was not advertised for data type "
+                                + "StepsRecord");
+    }
+
+    @Test
+    @DisableFlags({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
     public void insertDeviceRecords_dataTypeNotAdvertised_throwsException() {
         Device device =
                 new Device.Builder()

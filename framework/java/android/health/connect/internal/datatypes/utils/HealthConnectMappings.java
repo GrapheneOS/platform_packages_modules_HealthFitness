@@ -258,6 +258,11 @@ public final class HealthConnectMappings {
         return Objects.requireNonNull(mRecordClassToRecordIdMap.get(recordClass));
     }
 
+    /** Returns the string representation of the record type. */
+    public String getRecordTypeName(@RecordTypeIdentifier.RecordType int recordType) {
+        return Objects.requireNonNull(mRecordIdToRecordClassMap.get(recordType)).getSimpleName();
+    }
+
     /** Checks whether the given {@code recordClass} can be mapped. */
     public boolean hasRecordType(Class<? extends Record> recordClass) {
         return mRecordClassToRecordIdMap.containsKey(recordClass);

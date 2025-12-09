@@ -534,7 +534,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mSyntheticPackageNameCreator,
                                 mPreferenceHelper,
                                 mHealthDataCategoryPriorityHelper,
-                                mInternalHealthConnectMappings)
+                                mInternalHealthConnectMappings,
+                                mHealthConnectMappings)
                         : builder.mDeviceDataProviderManager;
 
         mNativeStepsMigration =
@@ -640,7 +641,6 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                         : builder.mNativeStepsNotificationSender;
         mDeviceRecordHelper =
                 new DeviceRecordHelper(mFitnessRecordUpsertHelper, mInternalHealthConnectMappings);
-
         mTrackerManager =
                 builder.mTrackerManager == null
                         ? new TrackerManagerImpl(

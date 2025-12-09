@@ -157,6 +157,7 @@ public class StepSensorEventListenerTest {
                                     healthConnectInjector.getPreferenceHelper(),
                                     healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                                     healthConnectInjector.getInternalHealthConnectMappings(),
+                                    healthConnectInjector.getHealthConnectMappings(),
                                     true));
 
             mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();

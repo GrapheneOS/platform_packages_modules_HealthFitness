@@ -415,3 +415,10 @@ flag {
     bug: "512467686"
     is_exported: true
 }
+
+flag {
+    name: "use_data_type_string_representation"
+    namespace: "health_fitness_aconfig"
+    description: "Flag to use the string representation of the record type in logging."
+    bug: "459388902"
+}

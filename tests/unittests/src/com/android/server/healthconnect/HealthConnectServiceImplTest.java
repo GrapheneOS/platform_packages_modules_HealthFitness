@@ -604,6 +604,7 @@ public class HealthConnectServiceImplTest {
                                     mPreferenceHelper,
                                     healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                                     healthConnectInjector.getInternalHealthConnectMappings(),
+                                    healthConnectInjector.getHealthConnectMappings(),
                                     true));
 
             mDeviceDataSourcesHelper = spy(healthConnectInjector.getDeviceDataSourcesHelper());

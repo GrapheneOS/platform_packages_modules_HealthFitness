@@ -124,6 +124,7 @@ public class DdpDatabaseMergerTest {
                         baseInjector.getPreferenceHelper(),
                         baseInjector.getHealthDataCategoryPriorityHelper(),
                         InternalHealthConnectMappings.getInstance(),
+                        baseInjector.getHealthConnectMappings(),
                         true);
 
         return HealthConnectInjectorImpl.newBuilderForTest(mContext)

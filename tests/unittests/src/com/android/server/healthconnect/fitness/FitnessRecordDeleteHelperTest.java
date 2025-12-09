@@ -136,6 +136,7 @@ public class FitnessRecordDeleteHelperTest {
                             injector.getPreferenceHelper(),
                             injector.getHealthDataCategoryPriorityHelper(),
                             injector.getInternalHealthConnectMappings(),
+                            injector.getHealthConnectMappings(),
                             true);
             mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
         }
