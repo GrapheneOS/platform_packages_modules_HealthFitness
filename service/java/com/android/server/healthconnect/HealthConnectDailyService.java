@@ -128,6 +128,7 @@ public final class HealthConnectDailyService extends JobService {
                                     dailyCleanupJob,
                                     ecosystemStatsCollector,
                                     nativeTrackingStatsCollector,
+                                    healthConnectInjector.getNativeStepsMigration(),
                                     healthConnectInjector.getHealthFitnessStatsLog());
                             jobFinished(params, false);
                         });

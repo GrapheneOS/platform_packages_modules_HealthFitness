@@ -27,12 +27,14 @@ import android.health.HealthFitnessStatsLog;
 import android.os.PersistableBundle;
 import android.os.UserHandle;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.HealthConnectDailyService;
 import com.android.server.healthconnect.common.logging.DailyLoggingService;
 import com.android.server.healthconnect.common.logging.DatabaseStatsCollector;
 import com.android.server.healthconnect.common.logging.EcosystemStatsCollector;
 import com.android.server.healthconnect.common.logging.NativeTrackingStatsCollector;
 import com.android.server.healthconnect.common.logging.UsageStatsCollector;
+import com.android.server.healthconnect.device.NativeStepsMigration;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -87,6 +89,7 @@ public class HealthConnectDailyJobs {
             DailyCleanupJob dailyCleanupJob,
             EcosystemStatsCollector ecosystemStatsCollector,
             NativeTrackingStatsCollector nativeTrackingStatsCollector,
+            NativeStepsMigration nativeStepsMigration,
             HealthFitnessStatsLog statsLog) {
         dailyCleanupJob.startDailyCleanup();
         DailyLoggingService.logDailyMetrics(
@@ -95,5 +98,8 @@ public class HealthConnectDailyJobs {
                 ecosystemStatsCollector,
                 nativeTrackingStatsCollector,
                 statsLog);
+        if (AconfigFlagHelper.isNativeStepsRecordsMigrationEnabled()) {
+            nativeStepsMigration.migrate();
+        }
     }
 }

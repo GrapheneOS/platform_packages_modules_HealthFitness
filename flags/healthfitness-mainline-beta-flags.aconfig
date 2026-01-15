@@ -21,3 +21,10 @@ flag {
     description: "Enables proper pagination support for change logs (with dynamic reads as well)."
     bug: "504873869"
 }
+
+flag {
+    name: "native_steps_records_migration"
+    namespace: "com_android_healthfitness"
+    description: "Migrates steps stored under legacy android package to current device SPN."
+    bug: "435165781"
+}
