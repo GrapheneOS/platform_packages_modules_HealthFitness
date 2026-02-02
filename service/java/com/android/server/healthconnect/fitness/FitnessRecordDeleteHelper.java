@@ -33,6 +33,7 @@ import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.ArrayMap;
 import android.util.ArraySet;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
@@ -360,10 +361,20 @@ public final class FitnessRecordDeleteHelper {
                                                         + deletedRecordUuid);
                                     }
                                 }
-                                deletionChangeLogs.addRecordInfo(
-                                        deleteTableRequest.getRecordType(),
-                                        readDataAppInfoId,
-                                        deletedRecordUuid);
+
+                                if (AconfigFlagHelper.isChangeLogsSchemaUpdateEnabled()) {
+
+                                    deletionChangeLogs.addRecordInfo(
+                                            deleteTableRequest.getRecordType(),
+                                            readDataAppInfoId,
+                                            deletedRecordUuid,
+                                            recordHelper.getPerRecordPermissionCategory(cursor));
+                                } else {
+                                    deletionChangeLogs.addRecordInfo(
+                                            deleteTableRequest.getRecordType(),
+                                            readDataAppInfoId,
+                                            deletedRecordUuid);
+                                }
 
                                 // Add change logs for affected records, e.g. a training plan
                                 // being deleted will create change logs for affected exercise

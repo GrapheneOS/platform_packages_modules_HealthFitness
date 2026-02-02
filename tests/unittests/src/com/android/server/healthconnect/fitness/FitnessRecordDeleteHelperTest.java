@@ -602,4 +602,84 @@ public class FitnessRecordDeleteHelperTest {
         List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
         assertThat(result).isEmpty();
     }
+
+    @Test
+    public void deleteRecords_byIdFilter_differentOwner_throws() {
+        String otherPackageName = "other.package.name";
+        mFitnessTestUtils.insertApp(otherPackageName);
+        List<String> uuids =
+                mFitnessTestUtils.insertRecords(otherPackageName, buildStepsRecord(123, 456, 100));
+        List<RecordIdFilter> ids = List.of(RecordIdFilter.fromId(StepsRecord.class, uuids.get(0)));
+
+        DeleteUsingFiltersRequestParcel request =
+                new DeleteUsingFiltersRequestParcel(
+                        new RecordIdFiltersParcel(ids), TEST_PACKAGE_NAME);
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                mFitnessRecordDeleteHelper.deleteRecords(
+                                        TEST_PACKAGE_NAME,
+                                        request,
+                                        /* grantedPerRecordWritePermissions= */ Collections
+                                                .emptySet(),
+                                        /* enforceSelfDelete= */ true,
+                                        /* shouldRecordAccessLog= */ false));
+
+        assertThat(exception).hasMessageThat().contains("is not the owner for");
+    }
+
+    @Test
+    public void deleteRecords_byIdFilter_differentOwner_enforceSelfDeleteFalse_success() {
+        String otherPackageName = "other.package.name";
+        mFitnessTestUtils.insertApp(otherPackageName);
+        List<String> uuids =
+                mFitnessTestUtils.insertRecords(otherPackageName, buildStepsRecord(123, 456, 100));
+        List<RecordIdFilter> ids = List.of(RecordIdFilter.fromId(StepsRecord.class, uuids.get(0)));
+
+        DeleteUsingFiltersRequestParcel request =
+                new DeleteUsingFiltersRequestParcel(
+                        new RecordIdFiltersParcel(ids), TEST_PACKAGE_NAME);
+
+        mFitnessRecordDeleteHelper.deleteRecords(
+                TEST_PACKAGE_NAME,
+                request,
+                /* grantedPerRecordWritePermissions= */ Collections.emptySet(),
+                /* enforceSelfDelete= */ false,
+                /* shouldRecordAccessLog= */ false);
+
+        List<UUID> uuidList = mFitnessTestUtils.getAllDeletedUuids();
+        assertThat(uuidList).hasSize(1);
+        assertThat(uuidList.get(0).toString()).isEqualTo(uuids.get(0));
+    }
+
+    @Test
+    public void deleteDeviceRecords_withPackageNameFilters_throws() {
+        DeleteUsingFiltersRequest deleteRequest =
+                new DeleteUsingFiltersRequest.Builder()
+                        .setTimeRangeFilter(
+                                new TimeInstantRangeFilter.Builder()
+                                        .setStartTime(Instant.EPOCH)
+                                        .build())
+                        .build();
+        DeleteUsingFiltersRequestParcel requestParcel =
+                new DeleteUsingFiltersRequestParcel(deleteRequest);
+        requestParcel.setPackageNameFilters(List.of("some.package"));
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                mFitnessRecordDeleteHelper.deleteDeviceRecords(
+                                        TEST_PACKAGE_NAME,
+                                        1,
+                                        requestParcel,
+                                        /* grantedPerRecordWritePermissions= */ Collections
+                                                .emptySet()));
+
+        assertThat(exception)
+                .hasMessageThat()
+                .contains("Package name filters are not supported for devices.");
+    }
 }

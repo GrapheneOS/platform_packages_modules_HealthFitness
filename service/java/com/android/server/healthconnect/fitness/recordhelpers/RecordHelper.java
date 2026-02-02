@@ -152,6 +152,31 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         return Collections.emptySet();
     }
 
+    /**
+     * Returns the granular permission category based off of the record. The default implementation
+     * returns {@link DEFAULT_INT}
+     */
+    public int getPerRecordPermissionCategory(RecordInternal<?> record) {
+        return DEFAULT_INT;
+    }
+
+    /**
+     * Returns the granular permission category from the changelogs table using the cursor. The
+     * default implementation returns {@link DEFAULT_INT}.
+     */
+    public int getPerRecordPermissionCategory(Cursor cursor) {
+        return DEFAULT_INT;
+    }
+
+    /**
+     * Returns a list of extra columns to read during deletion flow. Use this if any additional
+     * information is needed before records is deleted. The default implementation returns an empty
+     * set.
+     */
+    public List<String> getExtraColumnsForDeletionRequest() {
+        return List.of();
+    }
+
     /** Database migration. Introduces automatic local time generation. */
     public abstract void applyGeneratedLocalTimeUpgrade(SQLiteDatabase db);
 
@@ -783,7 +808,8 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
         }
 
-        return new RecordDeleteTableRequest(deleteTableRequest, getRecordIdentifier());
+        return new RecordDeleteTableRequest(
+                deleteTableRequest, getRecordIdentifier(), getExtraColumnsForDeletionRequest());
     }
 
     public RecordDeleteTableRequest getDeleteTableRequest(
@@ -798,7 +824,8 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
             deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
         }
-        return new RecordDeleteTableRequest(deleteTableRequest, getRecordIdentifier());
+        return new RecordDeleteTableRequest(
+                deleteTableRequest, getRecordIdentifier(), getExtraColumnsForDeletionRequest());
     }
 
     public RecordDeleteTableRequest getDeleteRequestForAutoDelete(
@@ -813,7 +840,8 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                                         .toEpochMilli())
                         .setPackageColumnName(APP_INFO_ID_COLUMN_NAME)
                         .setIdColumnName(UUID_COLUMN_NAME);
-        return new RecordDeleteTableRequest(deleteTableRequest, getRecordIdentifier());
+        return new RecordDeleteTableRequest(
+                deleteTableRequest, getRecordIdentifier(), getExtraColumnsForDeletionRequest());
     }
 
     /**

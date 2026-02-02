@@ -21,6 +21,8 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 
 import com.android.server.healthconnect.storage.request.DeleteTableRequest;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -32,12 +34,23 @@ public class RecordDeleteTableRequest {
 
     private final DeleteTableRequest mDeleteTableRequest;
     @RecordTypeIdentifier.RecordType private final int mRecordType;
+    private final List<String> mExtraReadColumns;
 
     public RecordDeleteTableRequest(
             DeleteTableRequest deleteTableRequest,
             @RecordTypeIdentifier.RecordType int recordType) {
         mDeleteTableRequest = deleteTableRequest;
         mRecordType = recordType;
+        mExtraReadColumns = List.of();
+    }
+
+    public RecordDeleteTableRequest(
+            DeleteTableRequest deleteTableRequest,
+            @RecordTypeIdentifier.RecordType int recordType,
+            List<String> extraReadColumns) {
+        mDeleteTableRequest = deleteTableRequest;
+        mRecordType = recordType;
+        mExtraReadColumns = extraReadColumns;
     }
 
     public DeleteTableRequest getDeleteTableRequest() {
@@ -61,10 +74,13 @@ public class RecordDeleteTableRequest {
     }
 
     public String getReadCommand() {
+        ArrayList<String> columns = new ArrayList<>();
+        columns.add(getIdColumnName());
+        columns.add(getPackageColumnName());
+        columns.addAll(mExtraReadColumns);
+
         return "SELECT "
-                + getIdColumnName()
-                + ", "
-                + getPackageColumnName()
+                + String.join(", ", columns)
                 + " FROM "
                 + getTableName()
                 + mDeleteTableRequest.getWhereCommand();
