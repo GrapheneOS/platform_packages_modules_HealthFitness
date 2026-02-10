@@ -278,7 +278,8 @@ public class DeviceDataProviderManager {
                         device.getModel(),
                         deviceType,
                         deviceId,
-                        device.getDisplayName());
+                        device.getDisplayName(),
+                        device.getUdi());
         // TODO(b/440066697): Check how we want to handle display name updates.
         long deviceInfoId = mDeviceInfoHelper.insertIfNotPresent(deviceInfo);
 
@@ -707,6 +708,7 @@ public class DeviceDataProviderManager {
                         .setModel(currentDeviceSource.getModel())
                         .setType(currentDeviceSource.getDeviceType())
                         .setDisplayName(currentDeviceSource.getDisplayName())
+                        .setUdi(currentDeviceSource.getUdi())
                         .build();
         return new android.health.connect.DeviceDataSource(
                 new DataOrigin.Builder().setPackageName(getCurrentDeviceId()).build(),
@@ -773,6 +775,7 @@ public class DeviceDataProviderManager {
                         .setModel(deviceInfo.getModel())
                         .setType(deviceInfo.getDeviceType())
                         .setDisplayName(deviceInfo.getDisplayName())
+                        .setUdi(deviceInfo.getUdi())
                         .build();
 
         String deviceId = deviceInfo.getDeviceId();
@@ -818,6 +821,7 @@ public class DeviceDataProviderManager {
                         .setModel(currentDeviceSource.getModel())
                         .setType(currentDeviceSource.getDeviceType())
                         .setDisplayName(currentDeviceSource.getDisplayName())
+                        .setUdi(currentDeviceSource.getUdi())
                         .build();
 
         // TODO(b/468339751): Have one shared public source for all native capability types

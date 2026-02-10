@@ -25,6 +25,8 @@ import static android.healthconnect.testing.cts.TestOutcomeReceiver.outcomeExecu
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -399,5 +401,47 @@ public class CurrentDeviceDataSourceTest {
                                                 executor, currentDeviceReceiver),
                         HealthPermissions.READ_STEPS);
         assertThat(currentDataSource2.getDevice().getDisplayName()).isEqualTo(null);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        FLAG_DEVICE_DATA_PROVIDERS_API,
+        FLAG_DEVICE_DATA_PROVIDERS_DB,
+        FLAG_DEVICE_UDI,
+        FLAG_DEVICE_UDI_DB
+    })
+    public void getCurrentDeviceDataSource_withUdi_returnsUdiCorrectly()
+            throws InterruptedException {
+        String currentDeviceId = TestUtils.getCurrentDeviceId();
+        String testUdi = "test-udi-123";
+        Device device =
+                new Device.Builder()
+                        .setManufacturer("TestManufacturer")
+                        .setModel("TestModel")
+                        .setType(Device.DEVICE_TYPE_PHONE)
+                        .setDisplayName("TestDisplayName")
+                        .setUdi(testUdi)
+                        .build();
+        Set<DeviceDataTypeAdvertisement> ads =
+                Set.of(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(true)
+                                .setUserEnabled(true)
+                                .build());
+        DeviceDataAdvertisement advertisement =
+                new DeviceDataAdvertisement(device, currentDeviceId, ads);
+        HealthConnectReceiver<Void> adReceiver = new HealthConnectReceiver<>();
+        TestUtils.advertiseDeviceDataSources(Set.of(advertisement), outcomeExecutor(), adReceiver);
+        adReceiver.verifyNoExceptionOrThrow();
+
+        DeviceDataSource currentDataSource =
+                callAndGetResponseWithShellPermissionIdentity(
+                        (executor, currentDeviceReceiver) ->
+                                TestUtils.getHealthConnectManager()
+                                        .getCurrentDeviceDataSource(
+                                                executor, currentDeviceReceiver),
+                        HealthPermissions.READ_STEPS);
+
+        assertThat(currentDataSource.getDevice().getUdi()).isEqualTo(testUdi);
     }
 }

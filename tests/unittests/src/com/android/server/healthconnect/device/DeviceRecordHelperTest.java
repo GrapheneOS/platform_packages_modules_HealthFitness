@@ -35,14 +35,11 @@ import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
 import android.os.UserHandle;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
@@ -81,6 +78,7 @@ public class DeviceRecordHelperTest {
     @Mock private Context mContext;
 
     private static final String TEST_PACKAGE_NAME = "package.name";
+    private static final String TEST_UDI = "test_udi_123";
     private UserHandle mUserHandle;
     private DeviceRecordHelper mDeviceRecordHelper;
     private AppInfoHelper mAppInfoHelper;
@@ -95,7 +93,8 @@ public class DeviceRecordHelperTest {
                     /* model= */ "FabPhone",
                     /* type= */ DEVICE_TYPE_PHONE,
                     /* deviceId= */ "a25341c4-c39a-4605-acc6-d4a6bc903413",
-                    /* displayName= */ "My mobile phone");
+                    /* displayName= */ "My mobile phone",
+                    TEST_UDI);
 
     private static final Instant NOW = Instant.ofEpochMilli(1742835562527L);
 
@@ -262,6 +261,22 @@ public class DeviceRecordHelperTest {
                 .containsExactly(TEST_DEVICE_DATA_SOURCE.getManufacturer());
         assertThat(records.stream().map(RecordInternal::getModel).distinct().toList())
                 .containsExactly(TEST_DEVICE_DATA_SOURCE.getModel());
+    }
+
+    @Test
+    public void insertRecords_deviceMetadataCorrect_withUdi_flagEnabled() {
+        mDeviceRecordHelper.insertRecords(
+                TEST_DEVICE_DATA_SOURCE,
+                List.of(
+                        createDeviceStepsRecord(
+                                NOW.minusMillis(5_000).toEpochMilli(), NOW.toEpochMilli(), 7)));
+
+        List<RecordInternal<?>> records =
+                mFitnessTestUtils.readAllRecordsOfType(TEST_PACKAGE_NAME, StepsRecord.class);
+
+        assertThat(records).hasSize(1);
+        StepsRecordInternal record = (StepsRecordInternal) records.get(0);
+        assertThat(record.getUdi()).isEqualTo(TEST_UDI);
     }
 
     private RecordInternal<StepsRecord> createDeviceStepsRecord(

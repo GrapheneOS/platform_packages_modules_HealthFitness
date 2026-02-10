@@ -68,7 +68,8 @@ public class DeviceDataSourceHelper {
                 DEVICE_TYPE_PHONE,
                 // This is a sensitive value and should not be shared outside of this module.
                 getSerial(),
-                getDisplayName(context));
+                getDisplayName(context),
+                /* udi= */ null);
     }
 
     /**

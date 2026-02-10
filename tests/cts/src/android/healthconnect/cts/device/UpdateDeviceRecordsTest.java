@@ -27,6 +27,8 @@ import static android.healthconnect.testing.shared.DataFactory.getStepsRecord;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -315,5 +317,39 @@ public class UpdateDeviceRecordsTest {
         assertThat(readRecords.get(0).getCount()).isEqualTo(50);
         assertThat(readRecords.get(0).getMetadata().getDevice().getDisplayName())
                 .isEqualTo("UpdatedDisplayName");
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        FLAG_DEVICE_DATA_PROVIDERS_API,
+        FLAG_DEVICE_DATA_PROVIDERS_DB,
+        FLAG_DEVICE_UDI,
+        FLAG_DEVICE_UDI_DB
+    })
+    public void updateDeviceRecords_withUdi_retrievesUdiCorrectly() throws InterruptedException {
+        String testUdi = "test-udi-123";
+        Device device =
+                new Device.Builder()
+                        .setManufacturer("TestManufacturer")
+                        .setModel("TestModel")
+                        .setType(Device.DEVICE_TYPE_PHONE)
+                        .setUdi(testUdi)
+                        .build();
+        advertiseDevice(mDeviceId, device, StepsRecord.class);
+        List<StepsRecord> records = List.of(getStepsRecord(123));
+        String uuid = insertDeviceRecords(mDeviceId, records).get(0).getMetadata().getId();
+
+        StepsRecord updateRecord = getStepsRecord(50, new Metadata.Builder().setId(uuid).build());
+        updateDeviceRecords(mDeviceId, List.of(updateRecord));
+
+        List<StepsRecord> readRecords =
+                readDeviceRecords(
+                        new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                                .setDeviceId(mDeviceId)
+                                .build());
+
+        assertThat(readRecords).hasSize(1);
+        assertThat(readRecords.get(0).getCount()).isEqualTo(50);
+        assertThat(readRecords.get(0).getMetadata().getDevice().getUdi()).isEqualTo(testUdi);
     }
 }

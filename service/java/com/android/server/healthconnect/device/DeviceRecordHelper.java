@@ -16,9 +16,10 @@
 
 package com.android.server.healthconnect.device;
 
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
+
 import android.health.connect.internal.datatypes.RecordInternal;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
@@ -68,6 +69,9 @@ public class DeviceRecordHelper {
             record.setManufacturer(deviceDataSource.getManufacturer());
             record.setModel(deviceDataSource.getModel());
             record.setDeviceType(deviceDataSource.getDeviceType());
+            if (isDeviceUdiEnabled()) {
+                record.setUdi(deviceDataSource.getUdi());
+            }
         }
     }
 }

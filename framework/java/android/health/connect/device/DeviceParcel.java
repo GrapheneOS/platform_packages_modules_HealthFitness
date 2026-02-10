@@ -69,6 +69,7 @@ public final class DeviceParcel implements Parcelable {
         dest.writeString(mDevice.getModel());
         dest.writeInt(mDevice.getType());
         dest.writeString(mDevice.getDisplayName());
+        dest.writeString(mDevice.getUdi());
     }
 
     private DeviceParcel(Parcel in) {
@@ -76,12 +77,14 @@ public final class DeviceParcel implements Parcelable {
         String model = in.readString();
         int type = in.readInt();
         String displayName = in.readString();
+        String udi = in.readString();
         mDevice =
                 new Device.Builder()
                         .setManufacturer(manufacturer)
                         .setModel(model)
                         .setType(type)
                         .setDisplayName(displayName)
+                        .setUdi(udi)
                         .build();
     }
 }

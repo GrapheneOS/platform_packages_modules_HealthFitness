@@ -3075,6 +3075,39 @@ public class DeviceDataProviderManagerTest {
         assertThat(result.get(3).getDevice().getDisplayName()).isEqualTo("Cherry");
     }
 
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_UDI,
+        Flags.FLAG_DEVICE_UDI_DB
+    })
+    public void getDeviceDataSourceInfos_withUdi_returnsUdiCorrectly() {
+        String testUdi = "test-udi-123";
+        Device device =
+                new Device.Builder()
+                        .setManufacturer(MANUFACTURER)
+                        .setModel(MODEL)
+                        .setType(Device.DEVICE_TYPE_PHONE)
+                        .setDisplayName(DISPLAY_NAME)
+                        .setUdi(testUdi)
+                        .build();
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements =
+                Set.of(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(true)
+                                .build());
+        DeviceDataAdvertisement advertisement =
+                new DeviceDataAdvertisement(device, DEVICE_ID, deviceDataTypeAdvertisements);
+
+        mDeviceDataProviderManager.handleAdvertisement(Set.of(advertisement), PACKAGE_NAME);
+
+        List<DeviceDataSourceInfo> result = mDeviceDataProviderManager.getDeviceDataSourceInfos();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getDevice().getUdi()).isEqualTo(testUdi);
+    }
+
     private void advertiseDevice(
             String deviceId, String callingDdpPackageName, Class<? extends Record> dataType) {
         Device device =
