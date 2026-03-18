@@ -25,6 +25,7 @@ import com.android.healthconnect.controller.exportimport.api.DocumentProviderRoo
 import com.android.healthconnect.controller.exportimport.api.DocumentProviders
 import com.android.healthconnect.controller.exportimport.api.ExportFrequency.EXPORT_FREQUENCY_DAILY
 import com.android.healthconnect.controller.exportimport.api.ExportFrequency.EXPORT_FREQUENCY_MONTHLY
+import com.android.healthconnect.controller.exportimport.api.ExportFrequency.EXPORT_FREQUENCY_NEVER
 import com.android.healthconnect.controller.exportimport.api.ExportFrequency.EXPORT_FREQUENCY_WEEKLY
 import com.android.healthconnect.controller.exportimport.api.ExportSettings
 import com.android.healthconnect.controller.exportimport.api.ExportSettingsViewModel
@@ -117,6 +118,40 @@ class ExportSettingsViewModelTest {
         advanceUntilIdle()
 
         assertThat(testObserver.getLastValue()).isEqualTo(ExportSettings.LoadingFailed)
+    }
+
+    @Test
+    fun loadExportSettings_whenFrequencyIsNever_isExportScheduledIsFalse() = runTest {
+        // Verifies that when the loaded export frequency is NEVER, the scheduled export state is
+        // false.
+        val testObserver = TestObserver<Boolean>()
+        viewModel.isExportScheduled.observeForever(testObserver)
+
+        // Setup the use case to return EXPORT_FREQUENCY_NEVER
+        loadExportSettingsUseCase.updateExportFrequency(EXPORT_FREQUENCY_NEVER)
+
+        viewModel.loadExportSettings()
+        advanceUntilIdle()
+
+        // Assert that isExportScheduled is updated to false
+        assertThat(testObserver.getLastValue()).isFalse()
+    }
+
+    @Test
+    fun loadExportSettings_whenFrequencyIsNotNever_isExportScheduledIsTrue() = runTest {
+        // Verifies that when the loaded export frequency is not NEVER, the scheduled export state
+        // is true.
+        val testObserver = TestObserver<Boolean>()
+        viewModel.isExportScheduled.observeForever(testObserver)
+
+        // Setup the use case to return a valid frequency (e.g., WEEKLY)
+        loadExportSettingsUseCase.updateExportFrequency(EXPORT_FREQUENCY_WEEKLY)
+
+        viewModel.loadExportSettings()
+        advanceUntilIdle()
+
+        // Assert that isExportScheduled is updated to true
+        assertThat(testObserver.getLastValue()).isTrue()
     }
 
     @Test
@@ -221,6 +256,36 @@ class ExportSettingsViewModelTest {
     }
 
     @Test
+    fun updateExportFrequency_whenFrequencyIsNever_isExportScheduledIsFalse() = runTest {
+        // Verifies that updating the export frequency to NEVER sets the scheduled export state to
+        // false.
+        val testObserver = TestObserver<Boolean>()
+        viewModel.isExportScheduled.observeForever(testObserver)
+
+        // Update the frequency to NEVER
+        viewModel.updateExportFrequency(EXPORT_FREQUENCY_NEVER)
+        advanceUntilIdle()
+
+        // Assert that isExportScheduled is updated to false
+        assertThat(testObserver.getLastValue()).isFalse()
+    }
+
+    @Test
+    fun updateExportFrequency_whenFrequencyIsNotNever_isExportScheduledIsTrue() = runTest {
+        // Verifies that updating the export frequency to a valid value sets the scheduled export
+        // state to true.
+        val testObserver = TestObserver<Boolean>()
+        viewModel.isExportScheduled.observeForever(testObserver)
+
+        // Update the frequency to a valid value (e.g., DAILY)
+        viewModel.updateExportFrequency(EXPORT_FREQUENCY_DAILY)
+        advanceUntilIdle()
+
+        // Assert that isExportScheduled is updated to true
+        assertThat(testObserver.getLastValue()).isTrue()
+    }
+
+    @Test
     fun updatePreviousExportFrequency_updatesStoredPreviousExportFrequency() {
         viewModel.updatePreviousExportFrequency(EXPORT_FREQUENCY_DAILY)
 
@@ -243,6 +308,22 @@ class ExportSettingsViewModelTest {
         assertThat(updateExportSettingsUseCase.mostRecentSettings.uri).isEqualTo(TEST_URI)
         assertThat(updateExportSettingsUseCase.mostRecentSettings.periodInDays)
             .isEqualTo(EXPORT_FREQUENCY_DAILY.periodInDays)
+    }
+
+    @Test
+    fun updateExportUriWithSelectedFrequency_updatesIsExportScheduled() = runTest {
+        // Verifies that updating the export URI with a selected frequency updates the scheduled
+        // export state.
+        val testObserver = TestObserver<Boolean>()
+        viewModel.isExportScheduled.observeForever(testObserver)
+
+        // Select a valid frequency and update the URI
+        viewModel.updateSelectedFrequency(EXPORT_FREQUENCY_DAILY)
+        viewModel.updateExportUriWithSelectedFrequency(TEST_URI)
+        advanceUntilIdle()
+
+        // Assert that isExportScheduled is updated to true based on the selected frequency
+        assertThat(testObserver.getLastValue()).isTrue()
     }
 
     @Test
