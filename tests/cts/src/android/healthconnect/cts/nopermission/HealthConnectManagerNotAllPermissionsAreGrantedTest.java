@@ -32,6 +32,7 @@ import static android.healthconnect.testing.shared.DataFactory.getTotalCaloriesB
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -53,6 +54,7 @@ import android.healthconnect.testing.cts.testapphelpers.TestAppRule;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.platform.test.annotations.AppModeFull;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -176,8 +178,10 @@ public class HealthConnectManagerNotAllPermissionsAreGrantedTest {
         FLAG_DEVICE_DATA_PROVIDERS_API,
         FLAG_DEVICE_DATA_PROVIDERS_DB,
     })
-    public void getCurrentDeviceDataSource_withAnyHealthPermission_returnsDevice()
-            throws InterruptedException {
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void
+            getCurrentDeviceDataSource_withAnyHealthPermission_returnsDevice_distCalFlagDisabled()
+                    throws InterruptedException {
         TestUtils.verifyGetCurrentDeviceDataSourceWithPermission(
                 dataSource -> {
                     assertThat(dataSource.getDevice().getModel()).isNotNull();
@@ -190,6 +194,37 @@ public class HealthConnectManagerNotAllPermissionsAreGrantedTest {
 
                     DeviceDataTypeSource typeSource =
                             dataSource.getDeviceDataTypeSources().iterator().next();
+                    assertThat(typeSource.getDataType()).isEqualTo(StepsRecord.class);
+                    assertThat(typeSource.isAvailable()).isEqualTo(hasPedometer());
+                    assertThat(typeSource.isUserEnabled()).isTrue();
+                },
+                READ_STEPS);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        FLAG_DEVICE_DATA_PROVIDERS_API,
+        FLAG_DEVICE_DATA_PROVIDERS_DB,
+        FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void
+            getCurrentDeviceDataSource_withAnyHealthPermission_returnsDevice_distCalFlagEnabled()
+                    throws InterruptedException {
+        TestUtils.verifyGetCurrentDeviceDataSourceWithPermission(
+                dataSource -> {
+                    assertThat(dataSource.getDevice().getModel()).isNotNull();
+                    assertThat(dataSource.getDevice().getManufacturer()).isNotNull();
+                    assertThat(dataSource.getDevice().getType())
+                            .isEqualTo(Device.DEVICE_TYPE_PHONE);
+                    assertThat(dataSource.getDevice().getDisplayName()).isNotNull();
+
+                    assertThat(dataSource.getDeviceDataTypeSources()).hasSize(3);
+
+                    DeviceDataTypeSource typeSource =
+                            dataSource.getDeviceDataTypeSources().stream()
+                                    .filter(s -> s.getDataType().equals(StepsRecord.class))
+                                    .findFirst()
+                                    .get();
                     assertThat(typeSource.getDataType()).isEqualTo(StepsRecord.class);
                     assertThat(typeSource.isAvailable()).isEqualTo(hasPedometer());
                     assertThat(typeSource.isUserEnabled()).isTrue();

@@ -24,6 +24,7 @@ import static android.healthconnect.testing.shared.DataFactory.getStepsRecord;
 import static com.android.compatibility.common.util.SystemUtil.runShellCommandOrThrow;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -36,6 +37,7 @@ import android.health.connect.DeviceDataSourceInfo;
 import android.health.connect.HealthConnectException;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.FloorsClimbedRecord;
@@ -46,6 +48,7 @@ import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -123,7 +126,9 @@ public class MultiProviderTest {
     }
 
     @Test
-    public void getCurrentDeviceId_differentProviders_canAdvertise() throws Exception {
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void getCurrentDeviceId_differentProviders_canAdvertise_distanceCaloriesFlagDisabled()
+            throws Exception {
         TestUtils.advertiseDevice(
                 getCurrentDeviceId(), buildTestAppDevice(), FloorsClimbedRecord.class);
         runShellCommandOrThrow(
@@ -152,6 +157,45 @@ public class MultiProviderTest {
                                                         .collect(Collectors.toSet())))
                 .containsExactly(
                         Set.of(StepsRecord.class),
+                        Set.of(FloorsClimbedRecord.class),
+                        Set.of(StepsRecord.class));
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void getCurrentDeviceId_differentProviders_canAdvertise_distanceCaloriesFlagEnabled()
+            throws Exception {
+        TestUtils.advertiseDevice(
+                getCurrentDeviceId(), buildTestAppDevice(), FloorsClimbedRecord.class);
+        runShellCommandOrThrow(
+                DEVICE_DATA_PROVIDER_COMMAND.ADVERTISE_CURRENT_DEVICE.getShellCommand());
+
+        List<DeviceDataSourceInfo> infos = TestUtils.getDeviceDataSourceInfos();
+
+        // One device (Current Device)
+        assertThat(infos).hasSize(1);
+        // Three sources: Android (System), TestApp, Shell
+        assertThat(infos.get(0).getDeviceDataProviderInfos()).hasSize(3);
+
+        assertThat(
+                        infos.get(0).getDeviceDataProviderInfos().stream()
+                                .map(DeviceDataProviderInfo::getPackageName))
+                .containsExactly(DEVICE_DATA_PROVIDER_PACKAGE, TEST_APP_NAME, SHELL_PACKAGE_NAME);
+
+        assertThat(
+                        infos.get(0).getDeviceDataProviderInfos().stream()
+                                .map(
+                                        info ->
+                                                info.getDeviceDataTypeAdvertisements().stream()
+                                                        .map(
+                                                                DeviceDataTypeAdvertisement
+                                                                        ::getDataType)
+                                                        .collect(Collectors.toSet())))
+                .containsExactly(
+                        Set.of(
+                                StepsRecord.class,
+                                DistanceRecord.class,
+                                ActiveCaloriesBurnedRecord.class),
                         Set.of(FloorsClimbedRecord.class),
                         Set.of(StepsRecord.class));
     }

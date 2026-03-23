@@ -44,6 +44,7 @@ import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 
 import static com.google.common.truth.Correspondence.transforming;
 import static com.google.common.truth.Truth.assertThat;
@@ -78,9 +79,11 @@ import android.health.connect.RecordTypeInfoResponse;
 import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.changelog.ChangeLogTokenRequest;
 import android.health.connect.changelog.ChangeLogsRequest;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.BasalMetabolicRateRecord;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
+import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.HydrationRecord;
@@ -102,6 +105,7 @@ import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.os.OutcomeReceiver;
 import android.os.ParcelFileDescriptor;
 import android.platform.test.annotations.AppModeFull;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -1504,6 +1508,7 @@ public class HealthConnectManagerTest {
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
     })
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     public void testGetDeviceDataSourceCapabilities_returnsOnlySteps() throws InterruptedException {
         TestOutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> receiver =
                 new TestOutcomeReceiver<>();
@@ -1514,6 +1519,26 @@ public class HealthConnectManagerTest {
         assertThat(deviceDataSourceCapabilities).isNotNull();
         assertThat(deviceDataSourceCapabilities.getRecordTypes())
                 .containsExactly(StepsRecord.class);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void testGetDeviceDataSourceCapabilities_returnsStepsDistanceAndCalories()
+            throws InterruptedException {
+        TestOutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> receiver =
+                new TestOutcomeReceiver<>();
+
+        mManager.getDeviceDataSourceCapabilities(Executors.newSingleThreadExecutor(), receiver);
+
+        DeviceDataSourceCapabilities deviceDataSourceCapabilities = receiver.getResponse();
+        assertThat(deviceDataSourceCapabilities).isNotNull();
+        assertThat(deviceDataSourceCapabilities.getRecordTypes())
+                .containsExactly(
+                        StepsRecord.class, DistanceRecord.class, ActiveCaloriesBurnedRecord.class);
     }
 
     @Test

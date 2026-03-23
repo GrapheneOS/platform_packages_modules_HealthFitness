@@ -16,6 +16,10 @@
 
 package com.android.server.healthconnect.device.tracker;
 
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
+
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -26,6 +30,10 @@ import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
 import android.health.connect.common.DeviceUtils;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
+import android.health.connect.datatypes.DistanceRecord;
+import android.health.connect.datatypes.Record;
+import android.health.connect.datatypes.StepsRecord;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
@@ -58,6 +66,44 @@ public class TrackerManagerImpl implements TrackerManager {
 
     private static final int SAMPLING_PERIOD_US = 60_000_000; // 60 seconds in microseconds
     private static final int MAX_REPORT_LATENCY_US = 60_000_000; // 60 seconds in microseconds
+
+    private static final List<TrackingTypeConfig> TRACKING_CONFIGS =
+            List.of(
+                    new TrackingTypeConfig(
+                            RECORD_TYPE_STEPS,
+                            List.of(HealthPermissions.READ_STEPS),
+                            () -> true, // Flag already launched and cleaned up
+                            StepsRecord.class),
+                    new TrackingTypeConfig(
+                            RECORD_TYPE_DISTANCE,
+                            List.of(HealthPermissions.READ_DISTANCE),
+                            AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
+                            DistanceRecord.class),
+                    new TrackingTypeConfig(
+                            RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                            List.of(
+                                    HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
+                                    HealthPermissions.READ_TOTAL_CALORIES_BURNED),
+                            AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
+                            ActiveCaloriesBurnedRecord.class));
+
+    private record TrackingTypeConfig(
+            int recordType,
+            List<String> permissions,
+            java.util.function.BooleanSupplier flagSupplier,
+            Class<? extends Record> recordClass) {
+        String getPreferenceKey() {
+            return DeviceDataProviderManager.getNativeTrackingPrefKey(recordClass);
+        }
+
+        boolean isFlagEnabled() {
+            try {
+                return flagSupplier.getAsBoolean();
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+    }
 
     /**
      * Key that stores if the user has enabled or disabled native tracking for steps.
@@ -133,6 +179,11 @@ public class TrackerManagerImpl implements TrackerManager {
     @SuppressLint("MissingPermission")
     @Override
     public void initializeOrRefresh() {
+        if (TRACKING_CONFIGS.stream().noneMatch(TrackingTypeConfig::isFlagEnabled)) {
+            Slog.d(TAG, "No tracking flags enabled. Aborting initialization.");
+            return;
+        }
+
         if (!mDeviceUtils.isHealthConnectFullyAvailable(mContext)) {
             // Health Connect runs on some devices (like Wear) for permission management but we
             // don't want to enable passive step tracking for them
@@ -157,6 +208,10 @@ public class TrackerManagerImpl implements TrackerManager {
 
     @Override
     public void clearTracker() {
+        if (TRACKING_CONFIGS.stream().noneMatch(TrackingTypeConfig::isFlagEnabled)) {
+            return;
+        }
+
         if (!mDeviceUtils.isHealthConnectFullyAvailable(mContext)) {
             // Health Connect runs on some devices (like Wear) for permission management but we
             // don't want to enable passive step tracking for them
@@ -184,12 +239,8 @@ public class TrackerManagerImpl implements TrackerManager {
     // TODO(b/397419957): Call this when an app is uninstalled in case we want to disable tracking
     @SuppressLint("MissingPermission")
     private void refreshTrackerStatus() {
-        // If a preference has been set and step tracking has been disabled, don't start tracking.
-        String stepTrackingPreferenceEnabled =
-                mPreferenceHelper.getPreference(STEP_TRACKING_PREFERENCE_KEY);
-        if (stepTrackingPreferenceEnabled != null
-                && !Boolean.parseBoolean(stepTrackingPreferenceEnabled)) {
-            Slog.d(TAG, "Tracking disabled, aborting initialization.");
+        if (!isAnyTrackingTypeEnabledByUser()) {
+            Slog.d(TAG, "All tracking types disabled by user. Aborting initialization.");
             unregisterPermissionListener();
             unsubscribeFromSensorManager();
             return;
@@ -200,8 +251,11 @@ public class TrackerManagerImpl implements TrackerManager {
             mPackageManager.addOnPermissionsChangeListener(mPermissionListenerOptional.get());
         }
 
-        if (packagesEligibleForStepTracking(mContext, mPackageManager).isEmpty()) {
-            Slog.d(TAG, "No packages eligible for step tracking. Aborting initialization.");
+        List<Integer> activeRecordTypes = getActiveRecordTypes();
+        mListener.setActiveRecordTypes(activeRecordTypes);
+
+        if (activeRecordTypes.isEmpty()) {
+            Slog.d(TAG, "No tracking types active. Aborting initialization.");
             unsubscribeFromSensorManager();
 
             // This notification only needs to be shown for users who have apps that were granted
@@ -255,66 +309,69 @@ public class TrackerManagerImpl implements TrackerManager {
         subscribeToSensorManager();
     }
 
-    /**
-     * Returns the package names of applications which hold permission {@link
-     * HealthPermissions.READ_STEPS}.
-     *
-     * @return List of app package names which hold the {@link HealthPermissions.READ_STEPS}
-     *     permission.
-     */
-    @VisibleForTesting
-    static List<String> packagesEligibleForStepTracking(
-            Context context, PackageManager packageManager) {
-        if (android.health.connect.Constants.DEBUG) {
-            Slog.d(TAG, "Calling packagesEligibleForStepTracking()");
+    private boolean isAnyTrackingTypeEnabledByUser() {
+        return TRACKING_CONFIGS.stream()
+                .filter(TrackingTypeConfig::isFlagEnabled)
+                .anyMatch(
+                        config -> {
+                            String preferenceEnabled =
+                                    mPreferenceHelper.getPreference(config.getPreferenceKey());
+                            return preferenceEnabled == null
+                                    || Boolean.parseBoolean(preferenceEnabled);
+                        });
+    }
+
+    private List<Integer> getActiveRecordTypes() {
+        return TRACKING_CONFIGS.stream()
+                .filter(this::isTrackingTypeActive)
+                .map(config -> config.recordType)
+                .collect(Collectors.toList());
+    }
+
+    private boolean isTrackingTypeActive(TrackingTypeConfig config) {
+        if (!config.isFlagEnabled()) {
+            return false;
         }
 
-        String[] permissions = new String[] {HealthPermissions.READ_STEPS};
-        List<PackageInfo> packageInfos =
-                packageManager.getPackagesHoldingPermissions(
-                        permissions, PackageManager.PackageInfoFlags.of(0));
-
-        // Get app package names and filter out any system apps pre-granted READ_STEPS as step
-        // tracking is initialized for them separately.
-        List<String> permissionFilteredPackages =
-                packageInfos.stream()
-                        .map(info -> info.packageName)
-                        .filter(
-                                packageName ->
-                                        hasUserGrantedStepsPermission(
-                                                context, packageName, packageManager))
-                        .collect(Collectors.toList());
-
-        if (android.health.connect.Constants.DEBUG) {
-            Slog.d(TAG, "permissionFilteredPackages : " + permissionFilteredPackages);
+        String preferenceEnabled = mPreferenceHelper.getPreference(config.getPreferenceKey());
+        if (preferenceEnabled != null && !Boolean.parseBoolean(preferenceEnabled)) {
+            return false;
         }
 
-        return permissionFilteredPackages;
+        return config.permissions.stream()
+                .anyMatch(permission -> !getPackagesHoldingPermission(permission).isEmpty());
     }
 
     /**
-     * Checks that the {@link HealthPermissions.READ_STEPS} permission is not pre-granted by the
-     * system for the specified package.
+     * Returns the package names of applications which hold the specified permission.
      *
-     * <p>The flag {@link PackageManager.FLAG_PERMISSION_GRANTED_BY_DEFAULT} is set for
-     * pre-installed apps pre-granted with the permission so if this flag is set, the method will
-     * return false.
+     * @return List of app package names which hold the permission.
      */
-    private static boolean hasUserGrantedStepsPermission(
-            Context context, String packageName, PackageManager packageManager) {
+    @VisibleForTesting
+    List<String> getPackagesHoldingPermission(String permission) {
+        List<PackageInfo> packageInfos =
+                mPackageManager.getPackagesHoldingPermissions(
+                        new String[] {permission}, PackageManager.PackageInfoFlags.of(0));
+
+        if (packageInfos == null) {
+            return List.of();
+        }
+
+        // Get app package names and filter out any system apps pre-granted the permission as
+        // tracking is initialized for them separately.
+        return packageInfos.stream()
+                .map(info -> info.packageName)
+                .filter(packageName -> isUserGrantedPermission(packageName, permission))
+                .collect(Collectors.toList());
+    }
+
+    /** Checks that the permission is not pre-granted by the system for the specified package. */
+    private boolean isUserGrantedPermission(String packageName, String permission) {
         try {
             @SuppressLint("MissingPermission")
             int flag =
-                    packageManager.getPermissionFlags(
-                            HealthPermissions.READ_STEPS, packageName, context.getUser());
-            boolean isPregrantedPermission =
-                    (flag & PackageManager.FLAG_PERMISSION_GRANTED_BY_DEFAULT) != 0;
-
-            if (android.health.connect.Constants.DEBUG && isPregrantedPermission) {
-                Slog.d(TAG, "Filtering out pre-granted package : " + packageName);
-            }
-
-            return !isPregrantedPermission;
+                    mPackageManager.getPermissionFlags(permission, packageName, mContext.getUser());
+            return (flag & PackageManager.FLAG_PERMISSION_GRANTED_BY_DEFAULT) == 0;
         } catch (IllegalArgumentException e) {
             Slog.e(
                     TAG,
