@@ -22,6 +22,8 @@ import android.health.connect.HealthDataCategory
 import android.health.connect.HealthPermissions.READ_DISTANCE
 import android.health.connect.HealthPermissions.READ_STEPS
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -87,6 +89,7 @@ import com.android.healthconnect.controller.utils.logging.AppAccessElement
 import com.android.healthconnect.controller.utils.logging.DisconnectAppDialogElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.UIAction
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -96,6 +99,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Ignore
@@ -105,6 +109,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.anyString
 import org.mockito.Mockito.reset
 import org.mockito.Mockito.verify
+import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -355,6 +360,7 @@ class FitnessAppFragmentTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleOnAllowAll_togglesAllPermissionsOn() {
         val writePermission = FitnessPermission(EXERCISE, WRITE)
         val readPermission = FitnessPermission(DISTANCE, READ)
@@ -364,6 +370,37 @@ class FitnessAppFragmentTest {
         whenever(viewModel.fitnessPermissions).then {
             MutableLiveData(listOf(writePermission, readPermission))
         }
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE,
+                        UIAction.ACTION_TOGGLE_ON,
+                    )
+            }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleOnAllowAll_togglesAllPermissionsOn_withReaderImprovements() = runTest {
+        val writePermission = FitnessPermission(EXERCISE, WRITE)
+        val readPermission = FitnessPermission(DISTANCE, READ)
+        whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(false) }
+        whenever(viewModel.revokeFitnessShouldIncludeBackground()).thenReturn(false)
+        whenever(viewModel.revokeFitnessShouldIncludePastData()).thenReturn(false)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+        whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
+        whenever(viewModel.grantAllFitness(any())).thenReturn(true)
+
         launchFragment<FitnessAppFragment>(
                 Bundle().apply {
                     putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
@@ -1185,6 +1222,7 @@ class FitnessAppFragmentTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun togglePermissionInCategory_updatesViewModel() {
         val stepsPermission = fromPermissionString(READ_STEPS)
         val writePermission = FitnessPermission(HYDRATION, WRITE)
@@ -1208,6 +1246,37 @@ class FitnessAppFragmentTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun togglePermissionInCategory_updatesViewModel_withPermissionImprovements() = runTest {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+
+        whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                clickOnRecyclerViewItemWithText("Steps")
+
+                verify(viewModel)
+                    .updateFitnessPermissions(
+                        eq(TEST_APP_PACKAGE_NAME),
+                        eq(listOf(stepsPermission)),
+                        eq(true),
+                    )
+            }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleCategorySwitch_updatesViewModel() {
         val stepsPermission = fromPermissionString(READ_STEPS)
         val writePermission = FitnessPermission(HYDRATION, WRITE)
@@ -1231,11 +1300,82 @@ class FitnessAppFragmentTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleCategorySwitch_updatesViewModel_withPermissionImprovements() = runTest {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                clickSwitchOnRecyclerViewItemWithText("Activity")
+
+                verify(viewModel)
+                    .updateFitnessPermissions(
+                        eq(TEST_APP_PACKAGE_NAME),
+                        eq(listOf(stepsPermission)),
+                        eq(true),
+                    )
+            }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleIndividualPermission_updatesParentSwitchState() {
         val stepsPermission = fromPermissionString(READ_STEPS)
         val distancePermission = fromPermissionString(READ_DISTANCE)
         val activityPermissions = listOf(stepsPermission, distancePermission)
         whenever(viewModel.fitnessPermissions).then { MutableLiveData(activityPermissions) }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use { scenario ->
+                lateinit var expandablePreference: HealthToggleExpandablePreference
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                            as FitnessAppFragment
+                    expandablePreference =
+                        fragment.preferenceScreen.findPreference(
+                            PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()
+                        )!!
+                }
+                assertThat(expandablePreference.isChecked).isFalse()
+
+                // 1. Click "Steps" to turn it on
+                clickOnRecyclerViewItemWithText("Steps")
+                assertThat(expandablePreference.isChecked).isFalse()
+
+                // 2. Click "Distance" to turn it on
+                clickOnRecyclerViewItemWithText("Distance")
+                assertThat(expandablePreference.mIsExpanded).isTrue()
+
+                // 3. Click "Steps" to turn it off again
+                clickOnRecyclerViewItemWithText("Steps")
+                assertThat(expandablePreference.isChecked).isFalse()
+            }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleIndividualPermission_updatesParentSwitchState_withReaderImprovements() = runTest {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val activityPermissions = listOf(stepsPermission, distancePermission)
+        whenever(viewModel.fitnessPermissions).then { MutableLiveData(activityPermissions) }
+        whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
 
         launchFragment<FitnessAppFragment>(
                 Bundle().apply {

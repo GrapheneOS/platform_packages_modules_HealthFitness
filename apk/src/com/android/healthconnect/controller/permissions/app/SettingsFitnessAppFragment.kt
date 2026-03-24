@@ -24,6 +24,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
@@ -64,9 +65,11 @@ import com.android.healthconnect.controller.utils.logging.PermissionsElement
 import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.showLoadingDialog
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Fragment to show granted/revoked [FitnessPermission]s for and app. It is used as an entry point
@@ -199,8 +202,20 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
             DisconnectHealthPermissionsDialogFragment.DISCONNECT_ALL_EVENT,
             this,
         ) { _, bundle ->
-            if (!viewModel.revokeAllFitnessAndMaybeAdditionalPermissions(packageName)) {
-                Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT).show()
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val success = viewModel.revokeAllFitnessAndMaybeAdditional(packageName)
+                    if (!success) {
+                        context?.let {
+                            Toast.makeText(it, R.string.default_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } else {
+                if (!viewModel.revokeAllFitnessAndMaybeAdditionalPermissions(packageName)) {
+                    Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT)
+                        .show()
+                }
             }
 
             if (
@@ -275,14 +290,25 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
     }
 
     private fun setupAllowAllPreference() {
-
         val onChecked = suspend {
-            val permissionsUpdated = viewModel.grantAllFitnessPermissions(packageName)
-            if (!permissionsUpdated) {
-                Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT).show()
-                false
+            if (Flags.healthPermissionReaderImprovements()) {
+                val success = viewModel.grantAllFitness(packageName)
+                if (!success) {
+                    context?.let {
+                        Toast.makeText(it, R.string.default_error, Toast.LENGTH_SHORT).show()
+                    }
+                    allowAllPreference.isChecked = false
+                }
+                success
+            } else {
+                val permissionsUpdated = viewModel.grantAllFitnessPermissions(packageName)
+                if (!permissionsUpdated) {
+                    Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT)
+                        .show()
+                    false
+                }
+                true
             }
-            true
         }
         val onUnchecked = suspend {
             showRevokeAllPermissions()
@@ -414,7 +440,17 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
                     )
             }
             setOnSwitchChangeListener { isChecked ->
-                viewModel.updatePermissions(packageName, permissionsForCategory, isChecked)
+                if (Flags.healthPermissionReaderImprovements()) {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        viewModel.updateFitnessPermissions(
+                            packageName,
+                            permissionsForCategory,
+                            isChecked,
+                        )
+                    }
+                } else {
+                    viewModel.updatePermissions(packageName, permissionsForCategory, isChecked)
+                }
             }
         }
     }
@@ -467,13 +503,37 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
                     // changing until the user confirms in the dialog.
                     false
                 } else {
-                    val permissionUpdated =
-                        viewModel.updatePermission(packageName, permission, checked)
-                    if (!permissionUpdated) {
-                        Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT)
-                            .show()
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val success =
+                                viewModel.updateFitnessPermissions(
+                                    packageName,
+                                    listOf(permission),
+                                    checked,
+                                )
+                            if (!success) {
+                                context?.let {
+                                    Toast.makeText(it, R.string.default_error, Toast.LENGTH_SHORT)
+                                        .show()
+                                }
+
+                                permissionMap[permission]?.isChecked = !checked
+                            }
+                        }
+                        true
+                    } else {
+                        val permissionUpdated =
+                            viewModel.updatePermission(packageName, permission, checked)
+                        if (!permissionUpdated) {
+                            Toast.makeText(
+                                    requireContext(),
+                                    R.string.default_error,
+                                    Toast.LENGTH_SHORT,
+                                )
+                                .show()
+                        }
+                        permissionUpdated
                     }
-                    permissionUpdated
                 }
             }
             permissionMap[permission] = it
@@ -523,11 +583,32 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
                     dialog.cancel()
                 }
                 .setPositiveButton(R.string.grant_dialog_button_deny_anyway) { dialog, which ->
-                    val permissionUpdated =
-                        viewModel.updatePermission(packageName, permission, false)
-                    if (!permissionUpdated) {
-                        Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT)
-                            .show()
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val success =
+                                viewModel.updateFitnessPermissions(
+                                    packageName,
+                                    listOf(permission),
+                                    false,
+                                )
+                            if (!success) {
+                                context?.let {
+                                    Toast.makeText(it, R.string.default_error, Toast.LENGTH_SHORT)
+                                        .show()
+                                }
+                            }
+                        }
+                    } else {
+                        val permissionUpdated =
+                            viewModel.updatePermission(packageName, permission, false)
+                        if (!permissionUpdated) {
+                            Toast.makeText(
+                                    requireContext(),
+                                    R.string.default_error,
+                                    Toast.LENGTH_SHORT,
+                                )
+                                .show()
+                        }
                     }
                 }
         val dialog = builder.create()

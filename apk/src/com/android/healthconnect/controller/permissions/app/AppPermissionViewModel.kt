@@ -26,11 +26,16 @@ import androidx.lifecycle.viewModelScope
 import com.android.healthconnect.controller.permissions.additionalaccess.api.ILoadExerciseRoutePermissionUseCase
 import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.ALWAYS_ALLOW
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.IGetGrantedHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeAllHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
@@ -45,6 +50,7 @@ import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -63,6 +69,8 @@ constructor(
     private val loadAppPermissionsStatusUseCase: LoadAppPermissionsStatusUseCase,
     private val grantPermissionsStatusUseCase: GrantHealthPermissionUseCase,
     private val revokePermissionsStatusUseCase: RevokeHealthPermissionUseCase,
+    private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
+    private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
     private val revokeAllHealthPermissionsUseCase: RevokeAllHealthPermissionsUseCase,
     private val deleteAppDataUseCase: DeleteAppDataUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
@@ -332,57 +340,52 @@ constructor(
 
     private fun loadGrantedPermissionsForPackage(packageName: String) {
         // Only reload the status the first time this method is called
-        if (shouldLoadGrantedPermissions) {
-            viewModelScope.launch {
-                var grantedPermissions =
-                    loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
-                if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
-                    val allowedPermissionsToRequest: Set<String> =
-                        healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
-                            it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
-                        }
-                    grantedPermissions =
-                        grantedPermissions.filter {
-                            val healthPermissionStr: String = it.healthPermission.toString()
-                            allowedPermissionsToRequest.contains(healthPermissionStr)
-                        }
+        if (!shouldLoadGrantedPermissions) return
+
+        viewModelScope.launch {
+            var grantedPermissions =
+                loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
+            if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
+                val allowedPermissionsToRequest: Set<String> =
+                    healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
+                        it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
+                    }
+                grantedPermissions = grantedPermissions.filter {
+                    val healthPermissionStr: String = it.healthPermission.toString()
+                    allowedPermissionsToRequest.contains(healthPermissionStr)
                 }
-
-                healthPermissionsList = grantedPermissions
-
-                // Only show app permissions that are granted
-                _fitnessPermissions.postValue(
-                    grantedPermissions
-                        .map { it.healthPermission }
-                        .filterIsInstance<FitnessPermission>()
-                )
-                _grantedFitnessPermissions.postValue(
-                    grantedPermissions
-                        .map { it.healthPermission }
-                        .filterIsInstance<FitnessPermission>()
-                        .toSet()
-                )
-                _medicalPermissions.postValue(
-                    grantedPermissions
-                        .map { it.healthPermission }
-                        .filterIsInstance<MedicalPermission>()
-                )
-                _grantedMedicalPermissions.postValue(
-                    grantedPermissions
-                        .map { it.healthPermission }
-                        .filterIsInstance<MedicalPermission>()
-                        .toSet()
-                )
-
-                _grantedAdditionalPermissions.postValue(
-                    grantedPermissions
-                        .map { it.healthPermission }
-                        .filterIsInstance<AdditionalPermission>()
-                        .toSet()
-                )
             }
-            shouldLoadGrantedPermissions = false
+
+            healthPermissionsList = grantedPermissions
+
+            // Only show app permissions that are granted
+            _fitnessPermissions.postValue(
+                grantedPermissions.map { it.healthPermission }.filterIsInstance<FitnessPermission>()
+            )
+            _grantedFitnessPermissions.postValue(
+                grantedPermissions
+                    .map { it.healthPermission }
+                    .filterIsInstance<FitnessPermission>()
+                    .toSet()
+            )
+            _medicalPermissions.postValue(
+                grantedPermissions.map { it.healthPermission }.filterIsInstance<MedicalPermission>()
+            )
+            _grantedMedicalPermissions.postValue(
+                grantedPermissions
+                    .map { it.healthPermission }
+                    .filterIsInstance<MedicalPermission>()
+                    .toSet()
+            )
+
+            _grantedAdditionalPermissions.postValue(
+                grantedPermissions
+                    .map { it.healthPermission }
+                    .filterIsInstance<AdditionalPermission>()
+                    .toSet()
+            )
         }
+        shouldLoadGrantedPermissions = false
     }
 
     fun loadAccessDate(packageName: String): Instant? {
@@ -455,6 +458,51 @@ constructor(
         return false
     }
 
+    suspend fun updateFitnessPermissions(
+        packageName: String,
+        permissions: List<FitnessPermission>,
+        grant: Boolean,
+    ): Boolean {
+        val readExercisePermission =
+            FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
+        return if (grant) {
+            grantPermissions(_grantedFitnessPermissions, packageName, permissions)
+        } else {
+            if (
+                permissions.contains(readExercisePermission) &&
+                    shouldDisplayExerciseRouteDialog(packageName, readExercisePermission)
+            ) {
+                _showDisableExerciseRouteEvent.postValue(true)
+                // Revoke all permissions except Read Exercise as it will be revoked depending
+                // on the user action in the dialog.
+                revokePermissionsAndMaybeAdditional(
+                    _grantedFitnessPermissions,
+                    packageName,
+                    permissions.filter { it != readExercisePermission },
+                )
+            } else {
+                revokePermissionsAndMaybeAdditional(
+                    _grantedFitnessPermissions,
+                    packageName,
+                    permissions,
+                )
+            }
+        }
+    }
+
+    /**
+     * Helper function for {@code DisableExerciseRoutePermissionDialog} which does not have access
+     * to lifeCycleScope and should not need to know about viewModelScope. Use {@code
+     * updateFitnessPermissions} anywhere else instead.
+     */
+    fun updateFitnessPermissionsAsync(
+        packageName: String,
+        permissions: List<FitnessPermission>,
+        grant: Boolean,
+    ) {
+        viewModelScope.launch { updateFitnessPermissions(packageName, permissions, grant) }
+    }
+
     fun updateAdditionalPermission(
         packageName: String,
         additionalPermission: AdditionalPermission,
@@ -477,6 +525,24 @@ constructor(
         return false
     }
 
+    suspend fun updateAdditionalPermissions(
+        packageName: String,
+        additionalPermissions: List<AdditionalPermission>,
+        grant: Boolean,
+    ): Boolean {
+        return if (grant) {
+            grantPermissions(_grantedAdditionalPermissions, packageName, additionalPermissions)
+        } else {
+            val revokedPermissions =
+                revokePermissionsUnchecked(
+                    _grantedAdditionalPermissions,
+                    packageName,
+                    additionalPermissions,
+                )
+            additionalPermissions.all { revokedPermissions.contains(it) }
+        }
+    }
+
     fun updatePermission(
         packageName: String,
         medicalPermission: MedicalPermission,
@@ -496,6 +562,207 @@ constructor(
         return false
     }
 
+    suspend fun updateMedicalPermissions(
+        packageName: String,
+        medicalPermissions: List<MedicalPermission>,
+        grant: Boolean,
+    ): Boolean {
+        return if (grant) {
+            grantPermissions(_grantedMedicalPermissions, packageName, medicalPermissions)
+        } else {
+            revokePermissionsAndMaybeAdditional(
+                _grantedMedicalPermissions,
+                packageName,
+                medicalPermissions,
+            )
+        }
+    }
+
+    fun grantAllFitnessPermissions(packageName: String): Boolean {
+        try {
+            _fitnessPermissions.value?.forEach {
+                grantPermissionsStatusUseCase.invoke(packageName, it.toString())
+            }
+            val grantedFitnessPermissions =
+                _grantedFitnessPermissions.value.orEmpty().toMutableSet()
+            grantedFitnessPermissions.addAll(_fitnessPermissions.value.orEmpty())
+            _grantedFitnessPermissions.postValue(grantedFitnessPermissions)
+
+            return true
+        } catch (ex: Exception) {
+            Log.e(TAG, "Failed to update fitness permissions!", ex)
+        }
+        return false
+    }
+
+    suspend fun grantAllFitness(packageName: String): Boolean {
+        return grantPermissions(
+            _grantedFitnessPermissions,
+            packageName,
+            _fitnessPermissions.value.orEmpty(),
+        )
+    }
+
+    fun grantAllMedicalPermissions(packageName: String): Boolean {
+        try {
+            _medicalPermissions.value?.forEach {
+                grantPermissionsStatusUseCase.invoke(packageName, it.toString())
+            }
+            val grantedMedicalPermissions =
+                _grantedMedicalPermissions.value.orEmpty().toMutableSet()
+            grantedMedicalPermissions.addAll(_medicalPermissions.value.orEmpty())
+            _grantedMedicalPermissions.postValue(grantedMedicalPermissions)
+            return true
+        } catch (ex: Exception) {
+            Log.e(TAG, "Failed to update medical permissions!", ex)
+        }
+        return false
+    }
+
+    suspend fun grantAllMedical(packageName: String): Boolean {
+        return grantPermissions(
+            _grantedMedicalPermissions,
+            packageName,
+            _medicalPermissions.value.orEmpty(),
+        )
+    }
+
+    fun revokeAllHealthPermissions(packageName: String): Boolean {
+        // TODO (b/325729045) if there is an error within the coroutine scope
+        // it will not be caught by this statement in tests. Consider using LiveData instead
+        try {
+            viewModelScope.launch(ioDispatcher) {
+                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
+                revokeAllHealthPermissionsUseCase.invoke(packageName)
+                if (isPackageSupported(packageName)) {
+                    loadPermissionsForPackage(packageName)
+                }
+                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
+                _grantedFitnessPermissions.postValue(emptySet())
+                _grantedMedicalPermissions.postValue(emptySet())
+                _grantedAdditionalPermissions.postValue(emptySet())
+            }
+            return true
+        } catch (ex: Exception) {
+            Log.e(TAG, "Failed to update permissions!", ex)
+        }
+        return false
+    }
+
+    fun revokeAllFitnessAndMaybeAdditionalPermissions(packageName: String): Boolean {
+        try {
+            viewModelScope.launch(ioDispatcher) {
+                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
+                _fitnessPermissions.value?.forEach {
+                    revokePermissionsStatusUseCase.invoke(packageName, it.toString())
+                }
+                if (!atLeastOneMedicalReadPermissionGranted()) {
+                    _grantedAdditionalPermissions.value?.forEach {
+                        revokePermissionsStatusUseCase.invoke(packageName, it.additionalPermission)
+                    }
+                    _grantedAdditionalPermissions.postValue(emptySet())
+                }
+                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
+                _grantedFitnessPermissions.postValue(emptySet())
+            }
+            return true
+        } catch (ex: Exception) {
+            Log.e(TAG, "Failed to revoke fitness permissions!", ex)
+        }
+        return false
+    }
+
+    suspend fun revokeAllFitnessAndMaybeAdditional(packageName: String): Boolean {
+        _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
+        val allRevoked =
+            revokePermissionsAndMaybeAdditional(
+                _grantedFitnessPermissions,
+                packageName,
+                _fitnessPermissions.value.orEmpty(),
+            )
+        _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
+
+        return allRevoked
+    }
+
+    fun revokeAllMedicalAndMaybeAdditionalPermissions(packageName: String): Boolean {
+        try {
+            viewModelScope.launch(ioDispatcher) {
+                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
+                _medicalPermissions.value?.forEach {
+                    revokePermissionsStatusUseCase.invoke(packageName, it.toString())
+                }
+                if (!atLeastOneFitnessReadPermissionGranted()) {
+                    _grantedAdditionalPermissions.value?.forEach {
+                        revokePermissionsStatusUseCase.invoke(packageName, it.additionalPermission)
+                    }
+                    _grantedAdditionalPermissions.postValue(emptySet())
+                }
+                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
+                _grantedMedicalPermissions.postValue(emptySet())
+            }
+            return true
+        } catch (ex: Exception) {
+            Log.e(TAG, "Failed to revoke medical permissions!", ex)
+        }
+        return false
+    }
+
+    suspend fun revokeAllMedicalAndMaybeAdditional(packageName: String): Boolean {
+        _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
+        val allRevoked =
+            revokePermissionsAndMaybeAdditional(
+                _grantedMedicalPermissions,
+                packageName,
+                _medicalPermissions.value.orEmpty(),
+            )
+        _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
+
+        return allRevoked
+    }
+
+    fun deleteAppData(packageName: String, appName: String) {
+        newDeleteAppData(packageName, appName)
+    }
+
+    fun disableExerciseRoutePermission(packageName: String) {
+        if (Flags.healthPermissionReaderImprovements()) {
+            viewModelScope.launch(ioDispatcher) {
+                revokePermissionsAndMaybeAdditional(
+                    _grantedFitnessPermissions,
+                    packageName,
+                    listOf(fromPermissionString(HealthPermissions.READ_EXERCISE)),
+                )
+
+                if (!isExerciseRoutePermissionAlwaysAllow(packageName)) return@launch
+
+                revokePermissionsUnchecked(
+                    _grantedAdditionalPermissions,
+                    packageName,
+                    listOf(
+                        AdditionalPermission.fromPermissionString(
+                            HealthPermissions.READ_EXERCISE_ROUTES
+                        )
+                    ),
+                )
+            }
+        } else {
+            revokeFitnessPermissions(
+                listOf(fromPermissionString(HealthPermissions.READ_EXERCISE)),
+                packageName,
+            )
+            // the revokePermission call will automatically revoke all additional permissions
+            // including Exercise Routes if the READ_EXERCISE permission is the last READ permission
+            if (isExerciseRoutePermissionAlwaysAllow(packageName)) {
+                revokePermissionsStatusUseCase(packageName, HealthPermissions.READ_EXERCISE_ROUTES)
+            }
+        }
+    }
+
+    fun markLastReadShown() {
+        _lastReadPermissionDisconnected.postValue(false)
+    }
+
     private fun grantPermissions(packageName: String, fitnessPermissions: List<FitnessPermission>) {
         val grantedPermissions = _grantedFitnessPermissions.value.orEmpty().toMutableSet()
         fitnessPermissions.forEach { fitnessPermission ->
@@ -510,6 +777,33 @@ constructor(
         grantPermissionsStatusUseCase.invoke(packageName, medicalPermission.toString())
         grantedPermissions.add(medicalPermission)
         _grantedMedicalPermissions.postValue(grantedPermissions)
+    }
+
+    private suspend fun <T : HealthPermission> grantPermissions(
+        existingPermissions: MutableLiveData<Set<T>>,
+        packageName: String,
+        permissions: List<T>,
+    ): Boolean {
+        val result =
+            grantHealthPermissionsUseCase.invoke(
+                GrantHealthPermissionsInput(packageName, permissions.map { it.toString() })
+            )
+
+        when (result) {
+            is UseCaseResults.Failed -> {
+                Log.e(TAG, "Failed to grant permissions!", result.exception)
+                return false
+            }
+
+            is UseCaseResults.Success -> {
+                val grantedAllRequested = permissions.all { result.data.contains(it.toString()) }
+                val granted = existingPermissions.value.orEmpty().toMutableSet()
+                granted.addAll(permissions.filter { result.data.contains(it.toString()) })
+                existingPermissions.postValue(granted)
+
+                return grantedAllRequested
+            }
+        }
     }
 
     private fun revokeFitnessPermissions(
@@ -592,8 +886,69 @@ constructor(
         revokePermissionsStatusUseCase.invoke(packageName, medicalPermission.toString())
     }
 
-    fun markLastReadShown() {
-        _lastReadPermissionDisconnected.postValue(false)
+    private suspend fun <T : HealthPermission> revokePermissionsAndMaybeAdditional(
+        existingPermissions: MutableLiveData<Set<T>>,
+        packageName: String,
+        permissions: List<T>,
+    ): Boolean {
+        val readPermissionsBeforeRevoke =
+            countReadPermissions(_grantedFitnessPermissions.value.orEmpty()) +
+                countReadPermissions(_grantedMedicalPermissions.value.orEmpty())
+
+        val revokedPermissions =
+            revokePermissionsUnchecked(existingPermissions, packageName, permissions)
+        var revokeAllSuccessful = permissions.all { revokedPermissions.contains(it) }
+        val revokedReadPermissionsCount = countReadPermissions(revokedPermissions.toSet())
+        val readPermissionsAfterRevoke = readPermissionsBeforeRevoke - revokedReadPermissionsCount
+
+        val lastReadPermissionRevoked =
+            _grantedAdditionalPermissions.value.orEmpty().isNotEmpty() &&
+                (readPermissionsBeforeRevoke > readPermissionsAfterRevoke) &&
+                readPermissionsAfterRevoke == 0
+
+        if (lastReadPermissionRevoked) {
+            val allAdditionalPermissions = _grantedAdditionalPermissions.value.orEmpty().toList()
+            val revokedAdditionalPermissions =
+                revokePermissionsUnchecked(
+                    _grantedAdditionalPermissions,
+                    packageName,
+                    allAdditionalPermissions,
+                )
+            revokeAllSuccessful =
+                revokeAllSuccessful &&
+                    allAdditionalPermissions.all { revokedAdditionalPermissions.contains(it) }
+        }
+
+        _lastReadPermissionDisconnected.postValue(lastReadPermissionRevoked)
+
+        return revokeAllSuccessful
+    }
+
+    private suspend fun <T : HealthPermission> revokePermissionsUnchecked(
+        existingPermissions: MutableLiveData<Set<T>>,
+        packageName: String,
+        permissions: List<T>,
+    ): Set<T> {
+        val result =
+            revokeHealthPermissionsUseCase.invoke(
+                RevokeHealthPermissionsInput(packageName, permissions.map { it.toString() })
+            )
+
+        when (result) {
+            is UseCaseResults.Failed -> {
+                Log.e(TAG, "Failed to revoke permissions!", result.exception)
+                return emptySet()
+            }
+
+            is UseCaseResults.Success -> {
+                val granted = existingPermissions.value.orEmpty().toMutableSet()
+                val toRevoke = permissions.filter { result.data.contains(it.toString()) }
+                granted.removeAll(toRevoke)
+                existingPermissions.postValue(granted)
+
+                return toRevoke.toSet()
+            }
+        }
     }
 
     private fun shouldDisplayExerciseRouteDialog(
@@ -609,50 +964,6 @@ constructor(
         return isExerciseRoutePermissionAlwaysAllow(packageName)
     }
 
-    fun grantAllFitnessPermissions(packageName: String): Boolean {
-        try {
-            _fitnessPermissions.value?.forEach {
-                grantPermissionsStatusUseCase.invoke(packageName, it.toString())
-            }
-            val grantedFitnessPermissions =
-                _grantedFitnessPermissions.value.orEmpty().toMutableSet()
-            grantedFitnessPermissions.addAll(_fitnessPermissions.value.orEmpty())
-            _grantedFitnessPermissions.postValue(grantedFitnessPermissions)
-            return true
-        } catch (ex: Exception) {
-            Log.e(TAG, "Failed to update fitness permissions!", ex)
-        }
-        return false
-    }
-
-    fun grantAllMedicalPermissions(packageName: String): Boolean {
-        try {
-            _medicalPermissions.value?.forEach {
-                grantPermissionsStatusUseCase.invoke(packageName, it.toString())
-            }
-            val grantedMedicalPermissions =
-                _grantedMedicalPermissions.value.orEmpty().toMutableSet()
-            grantedMedicalPermissions.addAll(_medicalPermissions.value.orEmpty())
-            _grantedMedicalPermissions.postValue(grantedMedicalPermissions)
-            return true
-        } catch (ex: Exception) {
-            Log.e(TAG, "Failed to update medical permissions!", ex)
-        }
-        return false
-    }
-
-    fun disableExerciseRoutePermission(packageName: String) {
-        revokeFitnessPermissions(
-            listOf(fromPermissionString(HealthPermissions.READ_EXERCISE)),
-            packageName,
-        )
-        // the revokePermission call will automatically revoke all additional permissions
-        // including Exercise Routes if the READ_EXERCISE permission is the last READ permission
-        if (isExerciseRoutePermissionAlwaysAllow(packageName)) {
-            revokePermissionsStatusUseCase(packageName, HealthPermissions.READ_EXERCISE_ROUTES)
-        }
-    }
-
     private fun isExerciseRoutePermissionAlwaysAllow(packageName: String): Boolean = runBlocking {
         when (val exerciseRouteState = loadExerciseRoutePermissionUseCase(packageName)) {
             is UseCaseResults.Success -> {
@@ -661,78 +972,6 @@ constructor(
 
             else -> false
         }
-    }
-
-    fun revokeAllHealthPermissions(packageName: String): Boolean {
-        // TODO (b/325729045) if there is an error within the coroutine scope
-        // it will not be caught by this statement in tests. Consider using LiveData instead
-        try {
-            viewModelScope.launch(ioDispatcher) {
-                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
-                revokeAllHealthPermissionsUseCase.invoke(packageName)
-                if (isPackageSupported(packageName)) {
-                    loadPermissionsForPackage(packageName)
-                }
-                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
-                _grantedFitnessPermissions.postValue(emptySet())
-                _grantedMedicalPermissions.postValue(emptySet())
-                _grantedAdditionalPermissions.postValue(emptySet())
-            }
-            return true
-        } catch (ex: Exception) {
-            Log.e(TAG, "Failed to update permissions!", ex)
-        }
-        return false
-    }
-
-    fun revokeAllFitnessAndMaybeAdditionalPermissions(packageName: String): Boolean {
-        try {
-            viewModelScope.launch(ioDispatcher) {
-                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
-                _fitnessPermissions.value?.forEach {
-                    revokePermissionsStatusUseCase.invoke(packageName, it.toString())
-                }
-                if (!atLeastOneMedicalReadPermissionGranted()) {
-                    _grantedAdditionalPermissions.value?.forEach {
-                        revokePermissionsStatusUseCase.invoke(packageName, it.additionalPermission)
-                    }
-                    _grantedAdditionalPermissions.postValue(emptySet())
-                }
-                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
-                _grantedFitnessPermissions.postValue(emptySet())
-            }
-            return true
-        } catch (ex: Exception) {
-            Log.e(TAG, "Failed to revoke fitness permissions!", ex)
-        }
-        return false
-    }
-
-    fun revokeAllMedicalAndMaybeAdditionalPermissions(packageName: String): Boolean {
-        try {
-            viewModelScope.launch(ioDispatcher) {
-                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Loading)
-                _medicalPermissions.value?.forEach {
-                    revokePermissionsStatusUseCase.invoke(packageName, it.toString())
-                }
-                if (!atLeastOneFitnessReadPermissionGranted()) {
-                    _grantedAdditionalPermissions.value?.forEach {
-                        revokePermissionsStatusUseCase.invoke(packageName, it.additionalPermission)
-                    }
-                    _grantedAdditionalPermissions.postValue(emptySet())
-                }
-                _revokeAllHealthPermissionsState.postValue(RevokeAllState.Updated)
-                _grantedMedicalPermissions.postValue(emptySet())
-            }
-            return true
-        } catch (ex: Exception) {
-            Log.e(TAG, "Failed to revoke medical permissions!", ex)
-        }
-        return false
-    }
-
-    fun deleteAppData(packageName: String, appName: String) {
-        newDeleteAppData(packageName, appName)
     }
 
     private fun newDeleteAppData(packageName: String, appName: String) {
@@ -775,6 +1014,7 @@ constructor(
         }
     }
 
+    // TODO(b/495307791): Move definition to backend
     /** Returns True if the packageName meets the required conditions to use health permissions. */
     fun isPackageSupported(packageName: String): Boolean {
         if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
@@ -791,6 +1031,17 @@ constructor(
     fun hideExerciseRoutePermissionDialog() {
         _showDisableExerciseRouteEvent.postValue(false)
     }
+
+    private fun <T : HealthPermission> countReadPermissions(permissions: Set<T>) =
+        permissions.count { permission ->
+            when (permission) {
+                is FitnessPermission ->
+                    permission.permissionsAccessType == PermissionsAccessType.READ
+                is MedicalPermission ->
+                    permission.medicalPermissionType != MedicalPermissionType.ALL_MEDICAL_DATA
+                else -> false
+            }
+        }
 
     sealed class RevokeAllState {
         object NotStarted : RevokeAllState()
