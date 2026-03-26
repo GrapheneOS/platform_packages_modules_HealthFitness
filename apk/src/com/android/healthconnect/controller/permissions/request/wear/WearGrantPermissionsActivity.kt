@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.permissions.request.RequestPermissionViewModel
+import com.android.healthfitness.flags.Flags
 import com.android.modules.utils.build.SdkLevel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -102,9 +103,17 @@ class WearGrantPermissionsActivity : Hilt_WearGrantPermissionsActivity() {
                 val root = ComposeView(this@WearGrantPermissionsActivity)
                 root.setContent {
                     WearGrantPermissionsScreen(requestPermissionsViewModel) {
-                        requestPermissionsViewModel.requestHealthPermissions(packageName)
-                        handlePermissionResults()
-                        finish()
+                        if (Flags.healthPermissionReaderImprovements()) {
+                            lifecycleScope.launch {
+                                requestPermissionsViewModel.requestAllHealthPermissions(packageName)
+                                handlePermissionResults()
+                                finish()
+                            }
+                        } else {
+                            requestPermissionsViewModel.requestHealthPermissions(packageName)
+                            handlePermissionResults()
+                            finish()
+                        }
                     }
                 }
                 setContentView(root)

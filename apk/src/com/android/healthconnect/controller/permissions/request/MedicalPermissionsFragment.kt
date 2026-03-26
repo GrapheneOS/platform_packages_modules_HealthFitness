@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import androidx.preference.TwoStatePreference
@@ -36,8 +37,10 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.PermissionsElement
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Fragment for displaying a medical permission request, when an app is requesting at least one
@@ -145,7 +148,13 @@ class MedicalPermissionsFragment : Hilt_MedicalPermissionsFragment() {
             // grant/revoke only the medical permissions, to trigger the
             // access date. We can't request all at once because we might accidentally
             // set the data type and additional permissions USER_FIXED
-            viewModel.requestMedicalPermissions(getPackageNameExtra())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllMedicalPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestMedicalPermissions(getPackageNameExtra())
+            }
             logger.logInteraction(PermissionsElement.ALLOW_PERMISSIONS_BUTTON)
         }
     }
@@ -160,7 +169,13 @@ class MedicalPermissionsFragment : Hilt_MedicalPermissionsFragment() {
             // grant/revoke only the medical permissions, to trigger the
             // access date. We can't request all at once because we might accidentally
             // set the data type and additional permissions USER_FIXED
-            viewModel.requestMedicalPermissions(getPackageNameExtra())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllMedicalPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestMedicalPermissions(getPackageNameExtra())
+            }
             logger.logInteraction(PermissionsElement.CANCEL_PERMISSIONS_BUTTON)
         }
     }

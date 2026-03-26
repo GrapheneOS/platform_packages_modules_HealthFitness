@@ -30,6 +30,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.maybeShowWhatsNewDialog
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.showDataRestoreInProgressDialog
@@ -46,10 +47,12 @@ import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomShe
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.flags.Flags
 import com.android.modules.utils.build.SdkLevel
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Permissions activity for Health Connect. */
 @AndroidEntryPoint(FragmentActivity::class)
@@ -239,14 +242,37 @@ class PermissionsActivity :
             ) { _, _ ->
                 if (requestPermissionsViewModel.isFitnessPermissionRequestConcluded()) {
                     requestPermissionsViewModel.updateAdditionalPermissions(false)
-                    requestPermissionsViewModel.requestAdditionalPermissions(getPackageNameExtra())
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        lifecycleScope.launch {
+                            requestPermissionsViewModel.requestAllAdditionalPermissions(
+                                getPackageNameExtra()
+                            )
+                            handlePermissionResults()
+                            finish()
+                        }
+                    } else {
+                        requestPermissionsViewModel.requestAdditionalPermissions(
+                            getPackageNameExtra()
+                        )
+                        handlePermissionResults()
+                        finish()
+                    }
                 } else {
                     requestPermissionsViewModel.updateFitnessPermissions(false)
-                    requestPermissionsViewModel.requestFitnessPermissions(getPackageNameExtra())
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        lifecycleScope.launch {
+                            requestPermissionsViewModel.requestAllFitnessPermissions(
+                                getPackageNameExtra()
+                            )
+                            handlePermissionResults()
+                            finish()
+                        }
+                    } else {
+                        requestPermissionsViewModel.requestFitnessPermissions(getPackageNameExtra())
+                        handlePermissionResults()
+                        finish()
+                    }
                 }
-
-                handlePermissionResults()
-                finish()
             }
         } else if (migrationUiState == MigrationUiState.COMPLETE) {
             maybeShowWhatsNewDialog(this)

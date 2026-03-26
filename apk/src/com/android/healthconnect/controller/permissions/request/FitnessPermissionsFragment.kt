@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
@@ -46,8 +47,10 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.PermissionsElement
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint(PermissionsFragment::class)
 class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
@@ -170,7 +173,13 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
             // grant/revoke only the fitness permissions, to trigger the
             // access date. We can't request all at once because we might accidentally
             // set the additional permissions USER_FIXED
-            viewModel.requestFitnessPermissions(getPackageNameExtra())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllFitnessPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestFitnessPermissions(getPackageNameExtra())
+            }
             logger.logInteraction(PermissionsElement.ALLOW_PERMISSIONS_BUTTON)
         }
     }
@@ -182,7 +191,13 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
             viewModel.setFitnessPermissionRequestConcluded(true)
             logger.logInteraction(PermissionsElement.CANCEL_PERMISSIONS_BUTTON)
             viewModel.updateFitnessPermissions(false)
-            viewModel.requestFitnessPermissions(getPackageNameExtra())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllFitnessPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestFitnessPermissions(getPackageNameExtra())
+            }
         }
     }
 
