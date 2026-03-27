@@ -38,6 +38,8 @@ import com.android.healthconnect.controller.permissions.connectedapps.ILoadHealt
 import com.android.healthconnect.controller.permissions.connectedapps.wear.ControlSingleDataTypeForSingleAppScreen
 import com.android.healthconnect.controller.permissions.connectedapps.wear.WearConnectedAppsViewModel
 import com.android.healthconnect.controller.shared.HealthPermissionReader
+import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.tests.recentaccess.api.FakeRecentAccessUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.NOW
@@ -75,6 +77,10 @@ class ControlSingleDataTypeForSingleAppScreenTest {
     @BindValue val grantPermissionsStatusUseCase: GrantHealthPermissionUseCase = mock()
     @BindValue val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase = mock()
     private val loadRecentAccessUseCase = fakeUseCaseRule.watch(FakeRecentAccessUseCase())
+    private val grantHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeGrantHealthPermissionsUseCase())
+    private val revokeHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
 
     lateinit var context: Context
@@ -96,6 +102,8 @@ class ControlSingleDataTypeForSingleAppScreenTest {
                 loadAppPermissionsStatusUseCase,
                 grantPermissionsStatusUseCase,
                 revokeHealthPermissionUseCase,
+                grantHealthPermissionsUseCase,
+                revokeHealthPermissionsUseCase,
                 loadRecentAccessUseCase,
                 healthPermissionReader,
             )
