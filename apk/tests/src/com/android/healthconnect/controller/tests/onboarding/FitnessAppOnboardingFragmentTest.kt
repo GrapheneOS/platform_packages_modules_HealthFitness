@@ -20,6 +20,9 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.health.connect.common.DeviceUtils
 import android.health.connect.common.testing.FakeDeviceUtils
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
@@ -48,6 +51,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.preference.HealthMainSwitchPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
 import com.android.healthconnect.controller.tests.TestActivity
+import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -60,11 +64,18 @@ import com.android.healthconnect.controller.utils.logging.FitnessAppOnboardingPa
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.UIAction
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -78,11 +89,17 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @UninstallModules(DeviceInfoUtilsModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class FitnessAppOnboardingFragmentTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val setFlagsRule = SetFlagsRule()
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     @BindValue val viewModel: FitnessAppOnboardingViewModel = mock()
     @BindValue val onboardingViewModel: OnboardingViewModel = mock()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
@@ -93,6 +110,8 @@ class FitnessAppOnboardingFragmentTest {
 
     @Before
     fun setup() {
+        Dispatchers.setMain(testDispatcher)
+
         val context = InstrumentationRegistry.getInstrumentation().context
         hiltRule.inject()
         navHostController = TestNavHostController(context)
@@ -111,6 +130,7 @@ class FitnessAppOnboardingFragmentTest {
     @After
     fun tearDown() {
         reset(healthConnectLogger)
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -498,7 +518,54 @@ class FitnessAppOnboardingFragmentTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun backButton_doesNotGrantOrRevokePermissions() {
+        whenever(viewModel.fitnessAppOnboardingFragmentState).then {
+            MutableLiveData(
+                FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState
+                    .ShowFitnessReadWrite(
+                        TEST_APP,
+                        mapOf(
+                            FitnessPermission(DISTANCE, READ) to false,
+                            FitnessPermission(EXERCISE, WRITE) to true,
+                        ),
+                        true,
+                    )
+            )
+        }
+        whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
+        launchFragment<FitnessAppOnboardingFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            ) {
+                navHostController.setGraph(R.navigation.onboarding_nav_graph)
+                navHostController.setCurrentDestination(R.id.fitnessAppOnboardingFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onIdle()
+                onView(withText("Back")).perform(click())
+                verify(viewModel, never()).legacyDone()
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun backButton_doesNotGrantOrRevokePermissions_withReaderImprovements() = runTest {
         whenever(viewModel.fitnessAppOnboardingFragmentState).then {
             MutableLiveData(
                 FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState
@@ -543,7 +610,54 @@ class FitnessAppOnboardingFragmentTest {
     }
 
     @Test
-    fun doneButton_grantsAndRevokesCorrectly() {
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun legacyDoneButton_grantsAndRevokesCorrectly() {
+        whenever(viewModel.fitnessAppOnboardingFragmentState).then {
+            MutableLiveData(
+                FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState
+                    .ShowFitnessReadWrite(
+                        TEST_APP,
+                        mapOf(
+                            FitnessPermission(DISTANCE, READ) to false,
+                            FitnessPermission(EXERCISE, WRITE) to true,
+                        ),
+                        true,
+                    )
+            )
+        }
+        whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
+        launchFragment<FitnessAppOnboardingFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            ) {
+                navHostController.setGraph(R.navigation.onboarding_nav_graph)
+                navHostController.setCurrentDestination(R.id.fitnessAppOnboardingFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onIdle()
+                onView(withText("Done")).perform(click())
+                verify(viewModel).legacyDone()
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun doneButton_grantsAndRevokesCorrectly() = runTest {
         whenever(viewModel.fitnessAppOnboardingFragmentState).then {
             MutableLiveData(
                 FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState

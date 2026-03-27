@@ -27,6 +27,9 @@ abstract class FakeUseCase<Input, Output>(
     var numberOfInvocations = 0
         protected set
 
+    var invokedInputs: MutableList<Input> = mutableListOf<Input>()
+        protected set
+
     private var shouldForceFail = false
     private var failureException: Throwable = DEFAULT_USE_CASE_EXCEPTION
 
@@ -34,6 +37,7 @@ abstract class FakeUseCase<Input, Output>(
 
     final override suspend fun execute(input: Input): Output {
         numberOfInvocations += 1
+        invokedInputs.add(input)
         if (shouldForceFail) {
             throw failureException
         } else {
@@ -45,6 +49,7 @@ abstract class FakeUseCase<Input, Output>(
         numberOfInvocations = 0
         shouldForceFail = false
         failureException = DEFAULT_USE_CASE_EXCEPTION
+        invokedInputs.clear()
     }
 
     fun setForceFail(forceFail: Boolean, exception: Throwable = DEFAULT_USE_CASE_EXCEPTION) {
