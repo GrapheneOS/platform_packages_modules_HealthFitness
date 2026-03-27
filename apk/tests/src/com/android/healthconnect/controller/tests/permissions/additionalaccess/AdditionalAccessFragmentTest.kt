@@ -19,7 +19,11 @@
 package com.android.healthconnect.controller.tests.permissions.additionalaccess
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
+import android.health.connect.HealthPermissions
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -49,6 +53,8 @@ import com.android.healthconnect.controller.permissions.additionalaccess.api.Per
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.preference.HealthSwitchPreference
+import com.android.healthconnect.controller.shared.preference.WarningPreference
+import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -56,10 +62,17 @@ import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -73,11 +86,16 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class AdditionalAccessFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val setFlagsRule = SetFlagsRule()
+
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     @BindValue val permissionsViewModel: AppPermissionViewModel = mock()
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
@@ -88,6 +106,7 @@ class AdditionalAccessFragmentTest {
     @Before
     fun setup() {
         hiltRule.inject()
+        Dispatchers.setMain(testDispatcher)
 
         whenever(permissionsViewModel.appInfo).then {
             MutableLiveData(
@@ -109,6 +128,7 @@ class AdditionalAccessFragmentTest {
     @After
     fun teardown() {
         reset(healthConnectLogger)
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -1223,6 +1243,96 @@ class AdditionalAccessFragmentTest {
 
                 onView(withText(R.string.exercise_permission_dialog_enable_title))
                     .check(doesNotExist())
+            }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun clickHistoryRead_flagOff_callsUpdatePermission() {
+        val historyReadDeclaredState =
+            AdditionalAccessViewModel.ScreenState(
+                state =
+                    State(
+                        historyReadUIState =
+                            AdditionalAccessViewModel.AdditionalPermissionState(
+                                isDeclared = true,
+                                isEnabled = true,
+                                isGranted = false,
+                            )
+                    )
+            )
+        whenever(additionalAccessViewModel.screenState).then {
+            MutableLiveData(historyReadDeclaredState)
+        }
+
+        launchFragment<AdditionalAccessFragment>(
+                Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
+            )
+            .use { scenario ->
+                onView(withText(R.string.history_read_combined_request_title)).perform(click())
+                onIdle()
+
+                verify(additionalAccessViewModel)
+                    .updatePermission(
+                        eq(TEST_APP_PACKAGE_NAME),
+                        eq(HealthPermissions.READ_HEALTH_DATA_HISTORY),
+                        eq(true),
+                    )
+
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                            as AdditionalAccessFragment
+                    val warningPreference =
+                        fragment.preferenceScreen.findPreference("key_warning")
+                            as WarningPreference?
+                    assertThat(warningPreference?.isVisible).isTrue()
+                }
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun clickHistoryRead_flagOn_callsUpdatePermissions() = runTest {
+        val historyReadDeclaredState =
+            AdditionalAccessViewModel.ScreenState(
+                state =
+                    State(
+                        historyReadUIState =
+                            AdditionalAccessViewModel.AdditionalPermissionState(
+                                isDeclared = true,
+                                isEnabled = true,
+                                isGranted = false,
+                            )
+                    )
+            )
+        whenever(additionalAccessViewModel.screenState).then {
+            MutableLiveData(historyReadDeclaredState)
+        }
+
+        launchFragment<AdditionalAccessFragment>(
+                Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
+            )
+            .use { scenario ->
+                onView(withText(R.string.history_read_combined_request_title)).perform(click())
+                onIdle()
+
+                verify(additionalAccessViewModel)
+                    .updatePermissions(
+                        eq(TEST_APP_PACKAGE_NAME),
+                        eq(listOf(HealthPermissions.READ_HEALTH_DATA_HISTORY)),
+                        eq(true),
+                    )
+
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                            as AdditionalAccessFragment
+                    val warningPreference =
+                        fragment.preferenceScreen.findPreference("key_warning")
+                            as WarningPreference?
+                    assertThat(warningPreference?.isVisible).isTrue()
+                }
             }
     }
 }
