@@ -50,6 +50,7 @@ import androidx.test.espresso.matcher.ViewMatchers.Visibility.VISIBLE
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -93,6 +94,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import org.hamcrest.CoreMatchers.allOf
+import org.hamcrest.CoreMatchers.not
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -1649,6 +1651,58 @@ class MatchmakingFragmentTest {
                         MatchmakingElement.MATCHMAKING_DEVICE_PREFERENCE,
                         UIAction.ACTION_TOGGLE_ON,
                     )
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_MATCHMAKING)
+    fun matchmakingFragment_atLeastOneDataSourceSelected_updatesAllowButtonState() {
+        val apps =
+            listOf(
+                MatchmakingAppData(
+                    AppMetadata(TEST_APP_PACKAGE_NAME, TEST_APP_NAME, null),
+                    listOf(
+                        FitnessPermission(FitnessPermissionType.EXERCISE, READ),
+                        FitnessPermission(FitnessPermissionType.STEPS, READ),
+                    ),
+                )
+            )
+        matchmakingState.postValue(
+            MatchmakingViewModel.MatchmakingState.WithData(
+                AppMetadata(CALLING_PACKAGE_NAME, CALLING_APP_NAME, null),
+                apps,
+                emptyList(),
+            )
+        )
+
+        // Initially, no data source is selected
+        atLeastOneDataSourceSelected.postValue(false)
+
+        ActivityScenario.launch<TestActivity>(
+                Intent(context, TestActivity::class.java).apply {
+                    putExtra(
+                        HealthConnectManager.EXTRA_RECORD_TYPES,
+                        arrayOf(StepsRecord::class.java.name),
+                    )
+                }
+            )
+            .use { scenario ->
+                scenario.onActivity { activity ->
+                    val fragment = MatchmakingFragment()
+                    activity.supportFragmentManager
+                        .beginTransaction()
+                        .add(android.R.id.content, fragment)
+                        .commitNow()
+                }
+
+                // Verify the allow button is disabled when no data source is selected
+                onView(withId(R.id.primary_button_outline)).check(matches(not(isEnabled())))
+
+                // Update the state to indicate at least one data source is selected
+                atLeastOneDataSourceSelected.postValue(true)
+
+                // Verify the allow button becomes enabled
+                onView(withId(R.id.primary_button_outline)).check(matches(isEnabled()))
             }
     }
 }
