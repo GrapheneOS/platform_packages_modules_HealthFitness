@@ -3,6 +3,8 @@ package com.android.healthconnect.controller.tests.migration
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -40,6 +42,7 @@ class MigrationActivityTest {
 
     @BindValue val viewModel: MigrationViewModel = Mockito.mock(MigrationViewModel::class.java)
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
 
     private lateinit var context: Context
 
@@ -47,7 +50,7 @@ class MigrationActivityTest {
     fun setup() {
         hiltRule.inject()
         context = getInstrumentation().context
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
     }
 
     @Test

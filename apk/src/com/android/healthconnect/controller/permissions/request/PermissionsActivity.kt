@@ -23,6 +23,7 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_NAMES
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_RESULTS
+import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
@@ -43,7 +44,6 @@ import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.permissions.request.wear.WearGrantPermissionsActivity
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.modules.utils.build.SdkLevel
@@ -66,7 +66,7 @@ class PermissionsActivity :
 
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
 
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     private val requestPermissionsViewModel: RequestPermissionViewModel by viewModels()
 
@@ -109,7 +109,7 @@ class PermissionsActivity :
         window.addSystemFlags(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
 
         // Handles unsupported devices and user profiles.
-        if (!deviceInfoUtils.isHealthConnectAvailable(this)) {
+        if (!deviceUtils.isHealthConnectAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return

@@ -27,6 +27,8 @@ import android.health.connect.HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS
 import android.health.connect.HealthConnectManager.ACTION_MANAGE_HEALTH_DATA
 import android.health.connect.HealthConnectManager.ACTION_SYNC_MORE_APPS
 import android.health.connect.HealthDataCategory
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
@@ -94,6 +96,7 @@ class TrampolineActivityTest {
     private val context = InstrumentationRegistry.getInstrumentation().context
 
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val migrationViewModel: MigrationViewModel = mock()
     @BindValue val exportStatusViewModel: ExportStatusViewModel = mock()
 
@@ -115,7 +118,7 @@ class TrampolineActivityTest {
             .getUiAutomation()
             .adoptShellPermissionIdentity(Manifest.permission.READ_DEVICE_CONFIG)
 
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
 
         // Disable migration to show MainActivity and DataManagementActivity
         whenever(migrationViewModel.migrationState).then {
@@ -233,7 +236,7 @@ class TrampolineActivityTest {
 
     @Test
     fun startingActivity_healthConnectNotAvailable_finishesActivity() {
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent()).use { scenario ->
             onIdle()
@@ -261,7 +264,7 @@ class TrampolineActivityTest {
 
     @Test
     fun homeSettingsIntent_launchesMainActivity() {
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_HEALTH_HOME_SETTINGS))
             .use {

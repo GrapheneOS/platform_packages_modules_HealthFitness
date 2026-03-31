@@ -18,6 +18,8 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps.set
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PACKAGE_NAME
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.os.Build
 import android.os.Bundle
 import androidx.lifecycle.Lifecycle
@@ -78,6 +80,7 @@ class SettingsActivityTest {
     @BindValue
     val viewModel: AppPermissionViewModel = Mockito.mock(AppPermissionViewModel::class.java)
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val permissionManager: HealthPermissionManager = FakeHealthPermissionManager()
 
     @Before
@@ -133,7 +136,7 @@ class SettingsActivityTest {
     fun settingsActivityFinishes_whenHardwareUnsupported() {
         val intent = Intent(context, SettingsActivity::class.java)
 
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHardwareSupported(false)
+        (deviceUtils as FakeDeviceUtils).setHardwareSupported(false)
 
         launchActivityForResult<SettingsActivity>(intent).use { scenario ->
             onIdle()
@@ -145,8 +148,8 @@ class SettingsActivityTest {
     fun settingsActivityStarts_whenHealthConnectUnavailable() {
         val intent = Intent(context, SettingsActivity::class.java)
 
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(false)
-        deviceInfoUtils.setHardwareSupported(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setHardwareSupported(true)
 
         launchActivityForResult<SettingsActivity>(intent).use { scenario ->
             onIdle()

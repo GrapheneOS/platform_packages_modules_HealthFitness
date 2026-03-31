@@ -20,6 +20,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ActivityScenario.launchActivityForResult
 import androidx.test.core.app.ApplicationProvider
@@ -59,6 +61,7 @@ class ConnectAppsOnboardingActivityTest {
     @BindValue val healthConnectManager: HealthConnectManager = mock()
     @BindValue val viewModel: OnboardingViewModel = mock()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
 
     private lateinit var context: Context
 
@@ -66,7 +69,7 @@ class ConnectAppsOnboardingActivityTest {
     fun setup() {
         hiltRule.inject()
         context = getInstrumentation().context
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
     }
 
     @Test

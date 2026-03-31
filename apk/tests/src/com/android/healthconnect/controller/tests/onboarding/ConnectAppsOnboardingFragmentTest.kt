@@ -22,6 +22,8 @@ import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -93,6 +95,7 @@ class ConnectAppsOnboardingFragmentTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
     @BindValue val viewModel: OnboardingViewModel = mock()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var context: Context
@@ -102,7 +105,7 @@ class ConnectAppsOnboardingFragmentTest {
     fun setup() {
         hiltRule.inject()
         context = getInstrumentation().context
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
         Intents.init()
         navHostController = TestNavHostController(context)
     }

@@ -13,6 +13,8 @@
  */
 package com.android.healthconnect.controller.tests.permissions.connectedapps
 
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.os.Bundle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
@@ -50,6 +52,7 @@ class HelpAndFeedbackFragmentTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
 
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
 
     @After

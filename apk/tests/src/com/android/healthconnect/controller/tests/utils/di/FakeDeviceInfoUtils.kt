@@ -28,11 +28,7 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
 
     private var playStoreAvailable = false
 
-    private var isHealthConnectAvailable = true
-
     private var isIntentHandlerAvailable = false
-
-    private var isHardwareSupported = true
 
     var helpCenterInvoked = false
     var backupAndRestoreHelpCenterInvoked = false
@@ -44,7 +40,6 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
     fun reset() {
         sendFeedbackAvailable = false
         playStoreAvailable = false
-        isHealthConnectAvailable = true
         helpCenterInvoked = false
         backupAndRestoreHelpCenterInvoked = false
         healthFitnessPermissionsHelpCenterInvoked = false
@@ -61,23 +56,8 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
         playStoreAvailable = available
     }
 
-    fun setHealthConnectAvailable(isAvailable: Boolean) {
-        isHealthConnectAvailable = isAvailable
-    }
-
     fun setIntentHandlerAvailability(available: Boolean) {
         isIntentHandlerAvailable = available
-    }
-
-    fun setHardwareSupported(isSupported: Boolean) {
-        isHardwareSupported = isSupported
-        if (!isSupported) {
-            isHealthConnectAvailable = false
-        }
-    }
-
-    override fun isHealthConnectAvailable(context: Context): Boolean {
-        return isHealthConnectAvailable
     }
 
     override fun isSendFeedbackAvailable(context: Context): Boolean {
@@ -116,13 +96,5 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
 
     override fun isIntentHandlerAvailable(context: Context, intent: Intent): Boolean {
         return isIntentHandlerAvailable
-    }
-
-    override fun isOnWatch(context: Context): Boolean {
-        return false
-    }
-
-    override fun isHardwareSupported(context: Context): Boolean {
-        return isHardwareSupported
     }
 }

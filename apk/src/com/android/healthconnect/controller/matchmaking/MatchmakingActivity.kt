@@ -19,6 +19,7 @@ package com.android.healthconnect.controller.matchmaking
 import android.health.connect.HealthConnectManager.EXTRA_EXCLUDED_DATA_SOURCES
 import android.health.connect.HealthConnectManager.EXTRA_INCLUDED_DATA_SOURCES
 import android.health.connect.HealthConnectManager.EXTRA_RECORD_TYPES
+import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -28,7 +29,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
@@ -40,7 +40,7 @@ import javax.inject.Inject
 @AndroidEntryPoint(FragmentActivity::class)
 class MatchmakingActivity :
     Hilt_MatchmakingActivity(), HealthConnectBottomSheetDialogFragment.OnCancelListener {
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     private val viewModel: MatchmakingViewModel by viewModels()
 
@@ -75,7 +75,7 @@ class MatchmakingActivity :
         window.addSystemFlags(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
 
         // Handles unsupported devices and user profiles.
-        if (!deviceInfoUtils.isHealthConnectAvailable(this)) {
+        if (!deviceUtils.isHealthConnectAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finishWithCancelResult()
             return

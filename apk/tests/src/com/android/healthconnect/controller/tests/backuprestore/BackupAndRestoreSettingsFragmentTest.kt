@@ -28,6 +28,8 @@ import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.net.Uri
 import android.os.Bundle
 import android.platform.test.annotations.DisableFlags
@@ -145,7 +147,9 @@ class BackupAndRestoreSettingsFragmentTest {
     @BindValue val timeSource = TestTimeSource
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     private val fakeDeviceInfoUtils = deviceInfoUtils as FakeDeviceInfoUtils
+    private val fakeDeviceUtils = deviceUtils as FakeDeviceUtils
 
     private var previousDefaultTimeZone: TimeZone? = null
     private var previousLocale: Locale? = null
