@@ -172,12 +172,5 @@ public class ExportImportJobs {
                     userHandle, context, exportImportSettingsStorage, exportManager);
         }
         return exportSuccess;
-
-        // TODO(b/325599089): Do we need an additional periodic / one-off task to make sure a single
-        //  export completes? We need to test if JobScheduler will call the job again if jobFinished
-        //  is never called.
-
-        // TODO(b/325599089): Consider if we need to do any checkpointing here in case the job
-        //  doesn't complete and we need to pick it up again.
     }
 }
