@@ -34,6 +34,8 @@ import android.health.connect.HealthPermissions.READ_STEPS
 import android.health.connect.HealthPermissions.WRITE_DISTANCE
 import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView
@@ -120,6 +122,7 @@ class MockedPermissionsActivityTest {
     @BindValue val migrationViewModel: MigrationViewModel = mock(MigrationViewModel::class.java)
     @BindValue val healthConnectLogger: HealthConnectLogger = mock(HealthConnectLogger::class.java)
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue
     val healthPermissionReader: HealthPermissionReader = mock(HealthPermissionReader::class.java)
 
@@ -179,7 +182,7 @@ class MockedPermissionsActivityTest {
         }
 
         whenever(healthPermissionReader.isRationaleIntentDeclared(anyString())).thenReturn(true)
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
     }
 
     @After
@@ -189,7 +192,7 @@ class MockedPermissionsActivityTest {
 
     @Test
     fun whenHealthConnectNotAvailable_sendsResultCanceled() {
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(getPermissionScreenIntent(arrayOf(READ_STEPS)))
             .use { scenario -> assertThat(scenario.result.resultCode).isEqualTo(RESULT_CANCELED) }

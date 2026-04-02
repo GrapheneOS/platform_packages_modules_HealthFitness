@@ -1,0 +1,34 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "healthfitness-common",
+    srcs: [
+        "src/android/health/connect/common/*.java",
+    ],
+    sdk_version: "module_current",
+    min_sdk_version: "34",
+    static_libs: [
+        "modules-utils-build",
+    ],
+    apex_available: ["com.android.healthfitness"],
+    visibility: [
+        "//packages/modules/HealthFitness:__subpackages__",
+    ],
+}
+
+java_library {
+    name: "healthfitness-common-testing",
+    srcs: [
+        "src/android/health/connect/common/testing/*.java",
+    ],
+    sdk_version: "module_current",
+    min_sdk_version: "34",
+    static_libs: [
+        "healthfitness-common",
+    ],
+    visibility: [
+        "//packages/modules/HealthFitness:__subpackages__",
+    ],
+}

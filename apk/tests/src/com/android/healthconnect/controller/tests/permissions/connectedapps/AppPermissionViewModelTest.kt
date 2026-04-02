@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps
 import android.health.connect.HealthDataCategory
 import android.health.connect.HealthPermissions.READ_EXERCISE
 import android.health.connect.HealthPermissions.READ_STEPS
+import android.health.connect.common.DeviceUtils
 import android.os.Build
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
@@ -51,7 +52,6 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.di.FakeGetGrantedHealthPermissionsUseCase
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -100,7 +100,7 @@ class AppPermissionViewModelTest {
     private val grantPermissionsUseCase: GrantHealthPermissionUseCase = mock()
     private val loadExerciseRoutePermissionUseCase =
         fakeUseCaseRule.watch(FakeLoadExerciseRoutePermissionUseCase())
-    private val deviceInfoUtils: DeviceInfoUtils = mock()
+    private val deviceUtils: DeviceUtils = mock()
 
     private lateinit var loadAppPermissionsStatusUseCase: LoadAppPermissionsStatusUseCase
     private lateinit var appPermissionViewModel: AppPermissionViewModel
@@ -157,7 +157,7 @@ class AppPermissionViewModelTest {
                 getGrantedHealthPermissionsUseCase,
                 loadExerciseRoutePermissionUseCase,
                 healthPermissionReader,
-                deviceInfoUtils,
+                deviceUtils,
                 Dispatchers.Main,
             )
     }
@@ -367,9 +367,8 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    fun whenPackageSupported_wearOnlyReturnsSystemPermissions_loadAllPermissions() = runTest {
-        whenever(deviceInfoUtils.isOnWatch(any())).thenReturn(true)
+    fun whenPackageSupported_hardwareOnlySupportsPermissions_loadOnlySystemPermissions() = runTest {
+        whenever(deviceUtils.doesHardwareOnlySupportPermissions(any())).thenReturn(true)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
         whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
             .thenReturn(
@@ -585,7 +584,7 @@ class AppPermissionViewModelTest {
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     fun whenPackageNotSupported_wearReturnsOnlySystemPermissions_loadOnlyGrantedPermissions() =
         runTest {
-            whenever(deviceInfoUtils.isOnWatch(any())).thenReturn(true)
+            whenever(deviceUtils.doesHardwareOnlySupportPermissions(any())).thenReturn(true)
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
             whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
                 .thenReturn(
@@ -2483,27 +2482,15 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
-    fun isPackageSupported_watch_preBaklava_callsCorrectMethod() {
-        whenever(deviceInfoUtils.isOnWatch(any())).thenReturn(true)
-
-        appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)
-
-        verify(healthPermissionReader).isRationaleIntentDeclared(TEST_APP_PACKAGE_NAME)
-    }
-
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @Test
-    fun isPackageSupported_watch_postBaklava_packageSupported() {
-        whenever(deviceInfoUtils.isOnWatch(any())).thenReturn(true)
+    fun isPackageSupported_whenHardwareOnlySupportsPermissions_returnsTrue() {
+        whenever(deviceUtils.doesHardwareOnlySupportPermissions(any())).thenReturn(true)
 
         assertThat(appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).isTrue()
         verify(healthPermissionReader, never()).isRationaleIntentDeclared(any())
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    fun isPackageSupported_notWatch_postBaklava_splitPermissionApp_packageSupported() {
+    fun isPackageSupported_whenBodySensorSplitPermissionApp_returnsTrue() {
         whenever(healthPermissionReader.isBodySensorSplitPermissionApp(TEST_APP_PACKAGE_NAME))
             .thenReturn(true)
 

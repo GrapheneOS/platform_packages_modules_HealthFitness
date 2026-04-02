@@ -210,6 +210,7 @@ android_library {
     static_libs: [
         "androidx.test.espresso.idling-resource",
         "modules-utils-build",
+        "healthfitness-common",
         "com.google.android.material_material",
         "healthfitness-aconfig-flags-lib",
         "HealthConnectPermissionsApis",

@@ -23,6 +23,8 @@ import android.content.Intent
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_STEPS
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.StepsRecord
 import android.platform.test.annotations.DisableFlags
@@ -78,6 +80,7 @@ class MatchmakingActivityTest {
 
     @BindValue val viewModel: MatchmakingViewModel = mock<MatchmakingViewModel>()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
 
     private val matchmakingState = MutableLiveData<MatchmakingViewModel.MatchmakingState>()
     private val expandedKeys = MutableLiveData<Set<String>>(emptySet())

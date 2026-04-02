@@ -15,6 +15,7 @@ package com.android.healthconnect.controller.permissions.app
 
 import android.content.Context
 import android.health.connect.HealthPermissions
+import android.health.connect.common.DeviceUtils
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.LiveData
@@ -44,8 +45,6 @@ import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
-import com.android.modules.utils.build.SdkLevel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -70,7 +69,7 @@ constructor(
     private val loadGrantedHealthPermissionsUseCase: IGetGrantedHealthPermissionsUseCase,
     private val loadExerciseRoutePermissionUseCase: ILoadExerciseRoutePermissionUseCase,
     private val healthPermissionReader: HealthPermissionReader,
-    private val deviceInfoUtils: DeviceInfoUtils,
+    private val deviceUtils: DeviceUtils,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -277,8 +276,9 @@ constructor(
     private fun loadAllPermissions(packageName: String) {
         viewModelScope.launch {
             healthPermissionsList = loadAppPermissionsStatusUseCase.invoke(packageName)
-            // On Wear, there are only a subset of permissions supported.
-            if (SdkLevel.isAtLeastB() && deviceInfoUtils.isOnWatch(context)) {
+            // On devices that support permissions only, like Wear devices, there are only a subset
+            // of permissions supported.
+            if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
                 val allowedPermissionsToRequest: Set<String> =
                     healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                         it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
@@ -336,7 +336,7 @@ constructor(
             viewModelScope.launch {
                 var grantedPermissions =
                     loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
-                if (SdkLevel.isAtLeastB() && deviceInfoUtils.isOnWatch(context)) {
+                if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
                     val allowedPermissionsToRequest: Set<String> =
                         healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                             it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
@@ -777,7 +777,7 @@ constructor(
 
     /** Returns True if the packageName meets the required conditions to use health permissions. */
     fun isPackageSupported(packageName: String): Boolean {
-        if (deviceInfoUtils.isOnWatch(context) && SdkLevel.isAtLeastB()) {
+        if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
             return true
         }
 

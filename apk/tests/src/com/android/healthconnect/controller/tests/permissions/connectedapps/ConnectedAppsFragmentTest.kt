@@ -21,6 +21,8 @@ import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.os.Bundle
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
@@ -113,6 +115,7 @@ class ConnectedAppsFragmentTest {
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
 
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var navHostController: TestNavHostController
     private lateinit var context: Context

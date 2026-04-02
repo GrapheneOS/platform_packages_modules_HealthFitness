@@ -20,6 +20,7 @@ package com.android.healthconnect.controller.navigation
 
 import android.content.Intent
 import android.health.connect.HealthConnectManager
+import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
@@ -27,7 +28,6 @@ import androidx.fragment.app.FragmentActivity
 import com.android.healthconnect.controller.MainActivity
 import com.android.healthconnect.controller.data.DataManagementActivity
 import com.android.healthconnect.controller.onboarding.ConnectAppsOnboardingActivity
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -43,7 +43,7 @@ class TrampolineActivity : Hilt_TrampolineActivity() {
         private const val TAG = "TrampolineActivity"
     }
 
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +52,10 @@ class TrampolineActivity : Hilt_TrampolineActivity() {
             WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
         )
         // Handles unsupported devices and user profiles.
-        if (!deviceInfoUtils.isHealthConnectAvailable(this) || deviceInfoUtils.isOnWatch(this)) {
+        if (
+            !deviceUtils.isHealthConnectAvailable(this) ||
+                deviceUtils.doesHardwareOnlySupportPermissions(this)
+        ) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return

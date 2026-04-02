@@ -27,6 +27,7 @@ import android.health.connect.DeviceDataProviderInfo
 import android.health.connect.DeviceDataSourceInfo
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_DEVICE_ONBOARDING
+import android.health.connect.common.DeviceUtils
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.Device
 import android.health.connect.datatypes.StepsRecord
@@ -120,6 +121,7 @@ class MatchmakingFragmentTest {
     @BindValue val logger: HealthConnectLogger = mock<HealthConnectLogger>()
 
     @BindValue val deviceInfoUtils: DeviceInfoUtils = mock<DeviceInfoUtils>()
+    @BindValue val deviceUtils: DeviceUtils = mock<DeviceUtils>()
 
     private val matchmakingState = MutableLiveData<MatchmakingViewModel.MatchmakingState>()
     private val expandedKeys = MutableLiveData<Set<String>>(emptySet())
@@ -150,7 +152,7 @@ class MatchmakingFragmentTest {
         whenever(viewModel.hasSelectedDevice).thenReturn(hasSelectedDevice)
         whenever(viewModel.hasSelectedApp).thenReturn(hasSelectedApp)
         whenever(viewModel.ddpOnboardingState).thenReturn(ddpOnboardingState)
-        whenever(deviceInfoUtils.isHealthConnectAvailable(any())).thenReturn(true)
+        whenever(deviceUtils.isHealthConnectAvailable(any())).thenReturn(true)
         whenever(viewModel.enabledDevicePackages).thenReturn(MutableLiveData(emptySet()))
     }
 

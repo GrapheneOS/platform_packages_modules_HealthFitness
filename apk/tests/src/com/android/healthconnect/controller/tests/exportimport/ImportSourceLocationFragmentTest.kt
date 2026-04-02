@@ -20,6 +20,8 @@ import android.app.Activity.RESULT_OK
 import android.app.Instrumentation.ActivityResult
 import android.content.Context
 import android.content.Intent
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.health.connect.exportimport.ExportImportDocumentProvider
 import android.net.Uri
 import android.os.Bundle
@@ -119,6 +121,7 @@ class ImportSourceLocationFragmentTest {
     @BindValue val healthDataExportManager: HealthDataExportManager = FakeHealthDataExportManager()
     private val fakeHealthDataExportManager = healthDataExportManager as FakeHealthDataExportManager
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
 
     private lateinit var navHostController: TestNavHostController

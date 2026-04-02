@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.permissions.shared
 import android.content.Intent
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.Intent.EXTRA_REASON
+import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
@@ -35,9 +36,7 @@ import com.android.healthconnect.controller.permissions.app.wear.WearViewAppInfo
 import com.android.healthconnect.controller.permissions.connectedapps.wear.WearSettingsPermissionActivity
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
-import com.android.modules.utils.build.SdkLevel
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -51,7 +50,7 @@ class SettingsActivity : Hilt_SettingsActivity() {
         private const val REASON_PRIVACY_DASHBOARD = "privacy_dashboard"
     }
 
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
+    @Inject lateinit var deviceUtils: DeviceUtils
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
 
     private val viewModel: AppPermissionViewModel by viewModels()
@@ -59,14 +58,14 @@ class SettingsActivity : Hilt_SettingsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (SdkLevel.isAtLeastB() && deviceInfoUtils.isOnWatch(this)) {
+        if (deviceUtils.doesHardwareOnlySupportPermissions(this)) {
             startActivity(getWearTargetIntent())
             finish()
             return
         }
 
         // Allow profiles, as health permissions can be used outside Health Connect.
-        if (!deviceInfoUtils.isHardwareSupported(this)) {
+        if (!deviceUtils.isHardwareSupported(this)) {
             Log.e(TAG, "Health connect is not available for this hardware, finishing!")
             finish()
             return

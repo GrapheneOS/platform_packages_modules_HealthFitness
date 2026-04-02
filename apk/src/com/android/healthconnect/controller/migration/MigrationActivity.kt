@@ -19,6 +19,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
@@ -34,7 +35,6 @@ import com.android.healthconnect.controller.shared.Constants.MODULE_UPDATE_NEEDE
 import com.android.healthconnect.controller.shared.Constants.USER_ACTIVITY_TRACKER
 import com.android.healthconnect.controller.shared.Constants.WHATS_NEW_DIALOG_SEEN
 import com.android.healthconnect.controller.shared.dialog.AlertDialogBuilder
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.logging.DataRestoreElement
 import com.android.healthconnect.controller.utils.logging.MigrationElement
 import com.android.settingslib.widget.SettingsThemeHelper
@@ -44,6 +44,8 @@ import javax.inject.Inject
 /** Activity in charge of coordinating migration navigation, fragments and dialogs. */
 @AndroidEntryPoint(FragmentActivity::class)
 class MigrationActivity : Hilt_MigrationActivity() {
+
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     companion object {
         private const val TAG = "MigrationActivity"
@@ -246,8 +248,6 @@ class MigrationActivity : Hilt_MigrationActivity() {
         }
     }
 
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
-
     override fun onCreate(savedInstanceState: Bundle?) {
         if (SettingsThemeHelper.isExpressiveTheme(this)) {
             setTheme(R.style.Theme_HealthConnect_Expressive)
@@ -259,7 +259,7 @@ class MigrationActivity : Hilt_MigrationActivity() {
         )
 
         // Handles unsupported devices and user profiles.
-        if (!deviceInfoUtils.isHealthConnectAvailable(this)) {
+        if (!deviceUtils.isHealthConnectAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return

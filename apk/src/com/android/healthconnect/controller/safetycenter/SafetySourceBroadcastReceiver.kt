@@ -22,7 +22,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.ACTION_BOOT_COMPLETED
 import android.content.pm.PackageManager
-import android.os.UserManager
+import android.health.connect.common.DeviceUtils
 import android.safetycenter.SafetyCenterManager
 import android.safetycenter.SafetyCenterManager.ACTION_REFRESH_SAFETY_SOURCES
 import android.safetycenter.SafetyCenterManager.EXTRA_REFRESH_SAFETY_SOURCE_IDS
@@ -30,7 +30,6 @@ import android.safetycenter.SafetyEvent
 import android.safetycenter.SafetyEvent.SAFETY_EVENT_TYPE_DEVICE_REBOOTED
 import android.safetycenter.SafetyEvent.SAFETY_EVENT_TYPE_REFRESH_REQUESTED
 import com.android.healthconnect.controller.safetycenter.HealthConnectSafetySource.Companion.HEALTH_CONNECT_SOURCE_ID
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -39,7 +38,7 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
 
     @Inject lateinit var safetySource: HealthConnectSafetySource
     @Inject lateinit var safetyCenterManagerWrapper: SafetyCenterManagerWrapper
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
@@ -48,7 +47,7 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
             return
         }
         // (b/320250695) HC doesn't support user profiles
-        if ((context.getSystemService(Context.USER_SERVICE) as UserManager).isProfile) {
+        if (deviceUtils.isProfile(context)) {
             return
         }
         when (intent.action) {
@@ -57,10 +56,13 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
                 val sourceIdsExtra = intent.getStringArrayExtra(EXTRA_REFRESH_SAFETY_SOURCE_IDS)
                 val refreshBroadcastId =
                     intent.getStringExtra(
-                        SafetyCenterManager.EXTRA_REFRESH_SAFETY_SOURCES_BROADCAST_ID)
-                if (sourceIdsExtra != null &&
-                    sourceIdsExtra.isNotEmpty() &&
-                    refreshBroadcastId != null) {
+                        SafetyCenterManager.EXTRA_REFRESH_SAFETY_SOURCES_BROADCAST_ID
+                    )
+                if (
+                    sourceIdsExtra != null &&
+                        sourceIdsExtra.isNotEmpty() &&
+                        refreshBroadcastId != null
+                ) {
                     val safetyEvent =
                         SafetyEvent.Builder(SAFETY_EVENT_TYPE_REFRESH_REQUESTED)
                             .setRefreshBroadcastId(refreshBroadcastId)
@@ -85,18 +87,21 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
             }
 
         context.packageManager.setComponentEnabledSetting(
-            legacySettingsEntryPointComponent, componentState, 0)
+            legacySettingsEntryPointComponent,
+            componentState,
+            0,
+        )
     }
 
     private fun shouldEnableLegacySettingsEntryPoint(context: Context): Boolean {
         return !safetyCenterManagerWrapper.isEnabled(context) &&
-            deviceInfoUtils.isHealthConnectAvailable(context)
+            deviceUtils.isHealthConnectAvailable(context)
     }
 
     private fun refreshSafetySources(
         context: Context,
         sourceIds: List<String>,
-        safetyEvent: SafetyEvent
+        safetyEvent: SafetyEvent,
     ) {
         if (HEALTH_CONNECT_SOURCE_ID in sourceIds) {
             safetySource.setSafetySourceData(context, safetyEvent)
@@ -105,7 +110,9 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
 
     private fun refreshAllSafetySources(context: Context) {
         safetySource.setSafetySourceData(
-            context, SafetyEvent.Builder(SAFETY_EVENT_TYPE_DEVICE_REBOOTED).build())
+            context,
+            SafetyEvent.Builder(SAFETY_EVENT_TYPE_DEVICE_REBOOTED).build(),
+        )
     }
 
     companion object {

@@ -17,6 +17,8 @@
 package com.android.healthconnect.controller.tests.onboarding
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.testing.FakeDeviceUtils
 import android.os.Bundle
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -85,6 +87,7 @@ class FitnessAppOnboardingFragmentTest {
     @BindValue val onboardingViewModel: OnboardingViewModel = mock()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var navHostController: TestNavHostController
 
