@@ -29,8 +29,10 @@ import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
 import com.android.healthconnect.controller.shared.RoundView
 import com.android.healthconnect.controller.shared.map.MapView
 import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBinder
+import com.android.healthconnect.controller.utils.getA11ySelectionPrefix
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthconnect.controller.utils.retriggerFocus
 import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForCheckbox
 import dagger.hilt.android.EntryPointAccessors
 
@@ -85,6 +87,10 @@ class ExerciseSessionItemViewBinder(
                 onSelectEntryListener?.onSelectEntry(data.uuid, data.dataType, index)
                 checkBox.toggle()
                 logger.logInteraction(logNameWithCheckbox)
+
+                val prefix = getA11ySelectionPrefix(container.context, checkBox.isChecked)
+                container.contentDescription = "$prefix, ${data.headerA11y}, ${data.titleA11y}"
+                retriggerFocus(container)
             }
         } else {
             if (data.isClickable) {
@@ -104,17 +110,19 @@ class ExerciseSessionItemViewBinder(
             logger.logImpression(logNameWithoutCheckbox)
         }
         checkBox.isChecked = isChecked
-        checkBox.setOnClickListener {
-            onSelectEntryListener?.onSelectEntry(data.uuid, data.dataType, index)
-            logger.logInteraction(logNameWithCheckbox)
-        }
         checkBox.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         checkBox.isFocusable = false
+        checkBox.isClickable = false
         checkBox.contentDescription = null
 
         title.text = data.title
 
-        container.contentDescription = "${data.headerA11y}, ${data.titleA11y}"
+        if (isDeletionState) {
+            val prefix = getA11ySelectionPrefix(container.context, isChecked)
+            container.contentDescription = "$prefix, ${data.headerA11y}, ${data.titleA11y}"
+        } else {
+            container.contentDescription = "${data.headerA11y}, ${data.titleA11y}"
+        }
         container.isFocusable = true
         setupAccessibilityDelegateForCheckbox(
             container,

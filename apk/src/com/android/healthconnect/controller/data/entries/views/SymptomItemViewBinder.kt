@@ -25,8 +25,10 @@ import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.entries.FormattedEntry.SymptomEntry
 import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
 import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBinder
+import com.android.healthconnect.controller.utils.getA11ySelectionPrefix
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthconnect.controller.utils.retriggerFocus
 import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForCheckbox
 import dagger.hilt.android.EntryPointAccessors
 
@@ -74,6 +76,7 @@ class SymptomItemViewBinder(private val onSelectEntryListener: OnSelectEntryList
         checkbox.isChecked = isChecked
         checkbox.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         checkbox.isFocusable = false
+        checkbox.isClickable = false
         checkbox.contentDescription = null
 
         val divider = view.findViewById<View>(R.id.item_data_entry_divider)
@@ -90,22 +93,22 @@ class SymptomItemViewBinder(private val onSelectEntryListener: OnSelectEntryList
                     dataType = data.dataType,
                     index = index,
                 )
-            }
-            checkbox.setOnClickListener {
-                onSelectEntryListener.onSelectEntry(
-                    id = data.uuid,
-                    dataType = data.dataType,
-                    index = index,
-                )
-                logger.logInteraction(logNameWithCheckbox)
+
+                val prefix = getA11ySelectionPrefix(view.context, checkbox.isChecked)
+                view.contentDescription = "$prefix, ${data.headerA11y}, ${data.titleA11y}"
+                retriggerFocus(view)
             }
         } else {
             // Remove any previous listeners to ensure it's not clickable.
             view.setOnClickListener(null)
-            checkbox.setOnClickListener(null)
         }
 
-        view.contentDescription = "${data.headerA11y}, ${data.titleA11y}"
+        if (isDeletionState) {
+            val prefix = getA11ySelectionPrefix(view.context, isChecked)
+            view.contentDescription = "$prefix, ${data.headerA11y}, ${data.titleA11y}"
+        } else {
+            view.contentDescription = "${data.headerA11y}, ${data.titleA11y}"
+        }
         view.isFocusable = true
         setupAccessibilityDelegateForCheckbox(
             view,
