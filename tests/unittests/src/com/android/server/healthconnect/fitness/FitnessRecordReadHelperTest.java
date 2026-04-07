@@ -25,6 +25,8 @@ import static android.healthconnect.testing.unittest.RecordInternalFactory.build
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildExerciseSessionRecordWithSegment;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 
+import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.MAX_SERIES_SAMPLES_PER_READ;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -44,17 +46,22 @@ import android.health.connect.accesslog.AccessLog;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.datatypes.BloodPressureRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
+import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.internal.datatypes.ExerciseSessionRecordInternal;
+import android.health.connect.internal.datatypes.HeartRateRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.SymptomRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
+import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.Pair;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -84,6 +91,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -99,6 +107,7 @@ public class FitnessRecordReadHelperTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     private static final String TEST_PACKAGE_NAME = "package.name";
     private static final String FOO_PACKAGE_NAME = "package.foo";
@@ -973,5 +982,102 @@ public class FitnessRecordReadHelperTest {
         assertThat(result).hasSize(4);
         assertThat(result.stream().map(RecordInternal::getUuid).toList())
                 .containsExactlyElementsIn(allUuids);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DYNAMIC_READS)
+    public void readRecords_dynamicReadsEnabled_manySamples_adjustsPageSize() {
+        int samplesPerRecord = MAX_SERIES_SAMPLES_PER_READ / 2 + 1;
+        // Two records with this many samples will exceed MAX_SERIES_SAMPLES_PER_READ
+
+        Set<HeartRateRecordInternal.HeartRateSample> samples1 = new HashSet<>();
+        Set<HeartRateRecordInternal.HeartRateSample> samples2 = new HashSet<>();
+        for (int i = 0; i < samplesPerRecord; i++) {
+            samples1.add(new HeartRateRecordInternal.HeartRateSample(70, 1000L + i));
+            samples2.add(new HeartRateRecordInternal.HeartRateSample(80, 3000L + i));
+        }
+
+        HeartRateRecordInternal record1 = new HeartRateRecordInternal(samples1);
+        record1.setStartTime(1000L);
+        record1.setEndTime(2000L);
+        record1.setPackageName(TEST_PACKAGE_NAME);
+
+        HeartRateRecordInternal record2 = new HeartRateRecordInternal(samples2);
+        record2.setStartTime(3000L);
+        record2.setEndTime(4000L);
+        record2.setPackageName(TEST_PACKAGE_NAME);
+
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, List.of(record1, record2));
+
+        ReadRecordsRequestParcel request =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(10)
+                        .build()
+                        .toReadRecordsRequestParcel();
+
+        Pair<List<RecordInternal<?>>, PageTokenWrapper> result =
+                mFitnessRecordReadHelper.readRecords(
+                        mTransactionManager,
+                        TEST_PACKAGE_NAME,
+                        request,
+                        /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
+                        /* startDateAccessMillis= */ 0,
+                        /* isInForeground= */ true,
+                        /* shouldRecordAccessLogs= */ false,
+                        /* enforceSelfRead */ false);
+
+        // Should only return 1 record because adding the second would exceed
+        // MAX_SERIES_SAMPLES_PER_READ
+        assertThat(result.first).hasSize(1);
+        assertThat(result.second).isNotEqualTo(PageTokenWrapper.EMPTY_PAGE_TOKEN);
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DYNAMIC_READS)
+    public void readRecords_dynamicReadsDisabled_manySamples_doesNotAdjustPageSize() {
+        int samplesPerRecord = MAX_SERIES_SAMPLES_PER_READ / 2 + 1;
+
+        Set<HeartRateRecordInternal.HeartRateSample> samples1 = new HashSet<>();
+        Set<HeartRateRecordInternal.HeartRateSample> samples2 = new HashSet<>();
+        for (int i = 0; i < samplesPerRecord; i++) {
+            samples1.add(new HeartRateRecordInternal.HeartRateSample(70, 1000L + i));
+            samples2.add(new HeartRateRecordInternal.HeartRateSample(80, 3000L + i));
+        }
+
+        HeartRateRecordInternal record1 = new HeartRateRecordInternal(samples1);
+        record1.setStartTime(1000L);
+        record1.setEndTime(2000L);
+        record1.setPackageName(TEST_PACKAGE_NAME);
+
+        HeartRateRecordInternal record2 = new HeartRateRecordInternal(samples2);
+        record2.setStartTime(3000L);
+        record2.setEndTime(4000L);
+        record2.setPackageName(TEST_PACKAGE_NAME);
+
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, List.of(record1, record2));
+
+        ReadRecordsRequestParcel request =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(10)
+                        .build()
+                        .toReadRecordsRequestParcel();
+
+        Pair<List<RecordInternal<?>>, PageTokenWrapper> result =
+                mFitnessRecordReadHelper.readRecords(
+                        mTransactionManager,
+                        TEST_PACKAGE_NAME,
+                        request,
+                        /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
+                        /* startDateAccessMillis= */ 0,
+                        /* isInForeground= */ true,
+                        /* shouldRecordAccessLogs= */ false,
+                        /* enforceSelfRead */ false);
+
+        // Should return both records if dynamicReads is disabled
+        if (!Flags.dynamicReads()) {
+            assertThat(result.first).hasSize(2);
+        }
     }
 }

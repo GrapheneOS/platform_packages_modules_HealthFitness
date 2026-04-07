@@ -586,6 +586,13 @@ flag {
 }
 
 flag {
+    name: "dynamic_reads"
+    namespace: "health_fitness_aconfig"
+    description: "Enables dynamic reads for readRecords."
+    bug: "500275144"
+}
+
+flag {
     name: "change_logs_row_offset_db"
     namespace: "health_fitness_aconfig"
     description: "Enables DB changes to support row offset in change logs request table."

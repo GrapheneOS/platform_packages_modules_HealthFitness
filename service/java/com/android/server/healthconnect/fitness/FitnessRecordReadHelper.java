@@ -18,6 +18,9 @@ package com.android.server.healthconnect.fitness;
 
 import static android.health.connect.Constants.DEFAULT_LONG;
 
+import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.MAX_SERIES_SAMPLES_PER_READ;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
+
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.PageTokenWrapper;
@@ -26,6 +29,7 @@ import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.util.Pair;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -175,11 +179,15 @@ public class FitnessRecordReadHelper {
 
         Pair<List<RecordInternal<?>>, PageTokenWrapper> readResult;
         try (Cursor cursor = transactionManager.read(readTableRequest.getReadTableRequest())) {
+            int adjustedPageSize =
+                    getAdjustedPageSize(
+                            transactionManager, recordHelper, cursor, pageSize, pageToken);
+
             readResult =
                     recordHelper.getNextInternalRecordsPageAndToken(
                             mDeviceInfoHelper,
                             cursor,
-                            pageSize,
+                            adjustedPageSize,
                             pageToken,
                             appIdToPackageNameMap,
                             deviceIdToDeviceInfoMap,
@@ -201,6 +209,56 @@ public class FitnessRecordReadHelper {
                 shouldRecordAccessLog);
 
         return readResult;
+    }
+
+    private int getAdjustedPageSize(
+            TransactionManager transactionManager,
+            RecordHelper<?> recordHelper,
+            Cursor cursor,
+            int requestSize,
+            PageTokenWrapper pageToken) {
+        if (!Flags.dynamicReads()) {
+            return requestSize;
+        }
+
+        // Store cursor position as we want to reset it once we have read the rowIds. We do this
+        // before offset as the skipOffsetRecords is called again in
+        // getNextInternalRecordsPageAndToken
+        int initialPosition = cursor.getPosition();
+        recordHelper.skipOffsetRecords(cursor, pageToken);
+
+        // Collect up to requestSize record row IDs from the current position.
+        List<Integer> rowIds = new ArrayList<>();
+        while (cursor.moveToNext() && rowIds.size() < requestSize) {
+            rowIds.add(getCursorInt(cursor, RecordHelper.PRIMARY_COLUMN_NAME));
+        }
+
+        // Query sample counts for the collected row IDs.
+        Map<Integer, Integer> sampleCounts =
+                recordHelper.getSampleCounts(transactionManager, rowIds);
+
+        if (sampleCounts.isEmpty()) {
+            cursor.moveToPosition(initialPosition);
+            return requestSize;
+        }
+
+        int adjustedPageSize = 0;
+        int currentTotalSamples = 0;
+
+        // Determine how many records fit within the sample limit.
+        for (Integer rowId : rowIds) {
+            int samples = sampleCounts.getOrDefault(rowId, 0);
+            if (adjustedPageSize > 0
+                    && currentTotalSamples + samples > MAX_SERIES_SAMPLES_PER_READ) {
+                break;
+            }
+            currentTotalSamples += samples;
+            adjustedPageSize++;
+        }
+
+        // Restore cursor position.
+        cursor.moveToPosition(initialPosition);
+        return adjustedPageSize;
     }
 
     /**
