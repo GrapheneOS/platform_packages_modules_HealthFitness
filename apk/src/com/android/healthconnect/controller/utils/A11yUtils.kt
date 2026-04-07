@@ -22,6 +22,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.TouchDelegate
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import android.widget.CheckBox
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -76,6 +77,20 @@ fun setupAccessibilityDelegateForCheckbox(
             }
         },
     )
+}
+
+/** Retriggers the accessibility focus on the given view. */
+fun retriggerFocus(view: View) {
+    view.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
+}
+
+/** Returns the selection prefix ("Selected" or "Not selected") based on the given state. */
+fun getA11ySelectionPrefix(context: Context, isChecked: Boolean): String {
+    return if (isChecked) {
+        context.getString(R.string.selected)
+    } else {
+        context.getString(R.string.not_selected)
+    }
 }
 
 fun getTouchTargetMargin(desiredSize: Float, actualSize: Int): Int {

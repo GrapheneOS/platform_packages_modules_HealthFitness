@@ -18,7 +18,6 @@ package com.android.healthconnect.controller.selectabledeletion
 import android.content.Context
 import android.view.View
 import android.view.View.GONE
-import android.view.View.OnClickListener
 import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.widget.CheckBox
@@ -27,9 +26,11 @@ import androidx.preference.PreferenceViewHolder
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.connectedapps.ComparablePreference
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
+import com.android.healthconnect.controller.utils.getA11ySelectionPrefix
 import com.android.healthconnect.controller.utils.logging.ElementName
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthconnect.controller.utils.retriggerFocus
 import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForCheckbox
 import dagger.hilt.android.EntryPointAccessors
 
@@ -72,9 +73,9 @@ class DeletionPermissionTypesPreference(
         checkBox.contentDescription = null
         checkBox.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         checkBox.isFocusable = false
+        checkBox.isClickable = false
 
-        checkBox.setOnClickListener(getCheckboxClickListenerWrapper())
-        setOnPreferenceClickListener(checkBox, widgetFrame)
+        setOnPreferenceClickListener(checkBox, holder.itemView)
 
         val widgetFrameParent: ViewGroup? = widgetFrame.parent as ViewGroup?
         widgetFrameParent?.setPaddingRelative(
@@ -85,18 +86,18 @@ class DeletionPermissionTypesPreference(
         )
 
         holder.itemView.isFocusable = true
+        if (showCheckbox) {
+            val prefix = getA11ySelectionPrefix(context, isChecked)
+            holder.itemView.contentDescription = "$prefix, $title"
+        } else {
+            holder.itemView.contentDescription = null
+        }
         setupAccessibilityDelegateForCheckbox(
             holder.itemView,
             isCheckboxState = showCheckbox,
             isChecked = isChecked,
             actionLabel = context.getString(R.string.a11y_action_select),
         )
-    }
-
-    private fun getCheckboxClickListenerWrapper() = OnClickListener {
-        isChecked = !isChecked
-        onDeletionMethod()
-        logger.logInteraction(logNameCheckbox)
     }
 
     private fun onDeletionMethod() {
@@ -108,7 +109,7 @@ class DeletionPermissionTypesPreference(
     }
 
     /** Set a click listener to check the checkbox */
-    private fun setOnPreferenceClickListener(checkBox: CheckBox, widgetFrame: ViewGroup) {
+    private fun setOnPreferenceClickListener(checkBox: CheckBox, itemView: View) {
         val clickListenerWrapper = OnPreferenceClickListener {
             if (showCheckbox) {
                 // If we are in deletion mode, clicking on the preference should check the checkbox
@@ -116,6 +117,10 @@ class DeletionPermissionTypesPreference(
                 isChecked = checkBox.isChecked
                 onDeletionMethod()
                 logger.logInteraction(logNameCheckbox)
+
+                val prefix = getA11ySelectionPrefix(context, isChecked)
+                itemView.contentDescription = "$prefix, $title"
+                retriggerFocus(itemView)
             } else {
                 // Otherwise, invoke the normal click listener
                 onPreferenceClickListener.onPreferenceClick(it)

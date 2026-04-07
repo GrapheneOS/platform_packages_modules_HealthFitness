@@ -25,9 +25,11 @@ import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.OnClickSelectAllListener
 import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBinder
+import com.android.healthconnect.controller.utils.getA11ySelectionPrefix
 import com.android.healthconnect.controller.utils.logging.EntriesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthconnect.controller.utils.retriggerFocus
 import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForCheckbox
 import dagger.hilt.android.EntryPointAccessors
 
@@ -60,20 +62,22 @@ class SelectAllViewBinder(private val onClickSelectAllListener: OnClickSelectAll
             logger.logInteraction(logName)
             checkBox.toggle()
             onClickSelectAllListener.onClicked(checkBox.isChecked)
+
+            val prefix = getA11ySelectionPrefix(container.context, checkBox.isChecked)
+            container.contentDescription = "$prefix, ${selectAllText.text}"
+            retriggerFocus(container)
         }
 
         checkBox.isChecked = isChecked
-        checkBox.setOnClickListener {
-            logger.logInteraction(logName)
-            // check all entries
-            onClickSelectAllListener.onClicked(checkBox.isChecked)
-        }
         checkBox.tag = if (isDeletionState) "checkbox" else ""
         checkBox.contentDescription = null
         checkBox.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         checkBox.isFocusable = false
+        checkBox.isClickable = false
 
         container.isFocusable = true
+        val prefix = getA11ySelectionPrefix(container.context, isChecked)
+        container.contentDescription = "$prefix, ${selectAllText.text}"
         setupAccessibilityDelegateForCheckbox(
             container,
             isCheckboxState = true,

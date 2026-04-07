@@ -18,12 +18,13 @@ package com.android.healthconnect.controller.selectabledeletion
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.CheckBox
 import androidx.preference.PreferenceViewHolder
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.shared.preference.HealthPreference
+import com.android.healthconnect.controller.utils.getA11ySelectionPrefix
+import com.android.healthconnect.controller.utils.retriggerFocus
 import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForCheckbox
 
 /** Custom preference that displays a checkbox and allows the user to select all items */
@@ -33,8 +34,7 @@ constructor(context: Context, attrs: AttributeSet? = null) : HealthPreference(co
 
     private var widgetFrame: ViewGroup? = null
     private var checkBox: CheckBox? = null
-    private var checkboxButtonListener: OnClickListener? = null
-    private var onPreferenceClickListener: OnPreferenceClickListener? = null
+    private var onSelectAllClickedMethod: (() -> Unit)? = null
     private var isChecked: Boolean = false
 
     init {
@@ -51,11 +51,10 @@ constructor(context: Context, attrs: AttributeSet? = null) : HealthPreference(co
 
         checkBox?.isChecked = isChecked
 
-        checkBox?.setOnClickListener(checkboxButtonListener)
-
         checkBox?.contentDescription = null
         checkBox?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         checkBox?.isFocusable = false
+        checkBox?.isClickable = false
 
         val widgetFrameParent: ViewGroup? = widgetFrame?.parent as ViewGroup?
         widgetFrameParent?.setPaddingRelative(
@@ -66,43 +65,38 @@ constructor(context: Context, attrs: AttributeSet? = null) : HealthPreference(co
         )
 
         holder.itemView.isFocusable = true
+        val prefix = getA11ySelectionPrefix(context, isChecked)
+        holder.itemView.contentDescription = "$prefix, $title"
         setupAccessibilityDelegateForCheckbox(
             holder.itemView,
             isCheckboxState = true,
             isChecked = isChecked,
             actionLabel = context.getString(R.string.a11y_action_select),
         )
+
+        onSelectAllClickedMethod?.let { method ->
+            setOnPreferenceClickListener {
+                checkBox?.toggle()
+                setIsChecked(checkBox?.isChecked ?: false)
+                method()
+
+                val updatePrefix = getA11ySelectionPrefix(context, isChecked)
+                holder.itemView.contentDescription = "$updatePrefix, $title"
+                retriggerFocus(holder.itemView)
+                true
+            }
+        }
     }
 
     fun setOnPreferenceClickListenerWithCheckbox(method: () -> Unit) {
-        val clickListener = OnPreferenceClickListener {
-            checkBox?.toggle()
-            setIsChecked(checkBox?.isChecked ?: false)
-            method()
-            true
-        }
-
-        checkboxButtonListener = OnClickListener {
-            setIsChecked(checkBox?.isChecked ?: false)
-            method()
-        }
-
-        if (onPreferenceClickListener == null) {
-            onPreferenceClickListener = clickListener
-        }
-
-        super.setOnPreferenceClickListener(clickListener)
+        onSelectAllClickedMethod = method
         notifyChanged()
     }
 
     fun removeOnPreferenceClickListener() {
-        if (checkboxButtonListener != null) {
-            checkboxButtonListener = null
-        }
-
-        if (onPreferenceClickListener != null) {
-            onPreferenceClickListener = null
-        }
+        onSelectAllClickedMethod = null
+        onPreferenceClickListener = null
+        notifyChanged()
     }
 
     fun setIsChecked(checked: Boolean) {
