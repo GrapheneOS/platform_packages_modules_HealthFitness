@@ -21,6 +21,8 @@ import android.content.Context;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.Constants;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.common.DeviceUtils;
+import android.health.connect.common.DeviceUtilsImpl;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Environment;
 import android.os.UserHandle;
@@ -130,6 +132,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     private final Builder mBuilder;
 
     private final PackageInfoUtils mPackageInfoUtils;
+    private final DeviceUtils mDeviceUtils;
     private final TransactionManager mTransactionManager;
     private final HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     private final PriorityMigrationHelper mPriorityMigrationHelper;
@@ -287,6 +290,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                 builder.mPackageInfoUtils == null
                         ? new PackageInfoUtils()
                         : builder.mPackageInfoUtils;
+        mDeviceUtils = builder.mDeviceUtils == null ? new DeviceUtilsImpl() : builder.mDeviceUtils;
         mPreferenceHelper =
                 builder.mPreferenceHelper == null
                         ? new PreferenceHelper(mTransactionManager, mDatabaseHelpers)
@@ -361,7 +365,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                 builder.mAppOpLogsHelper == null
                         ? new AppOpLogsHelper(
                                 context.getSystemService(AppOpsManager.class),
-                                context.getPackageManager(),
+                                context,
+                                mDeviceUtils,
                                 HealthConnectManager.getHealthPermissions(context))
                         : builder.mAppOpLogsHelper;
         mAccessLogsHelper =
@@ -627,6 +632,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mDeviceDataProviderManager,
                                 mHealthDataCategoryPriorityHelper,
                                 mUserManager,
+                                mDeviceUtils,
                                 mPreferenceHelper,
                                 userHandle,
                                 mNativeStepsNotificationStateManager,
@@ -718,6 +724,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     @Override
     public PackageInfoUtils getPackageInfoUtils() {
         return mPackageInfoUtils;
+    }
+
+    @Override
+    public DeviceUtils getDeviceUtils() {
+        return mDeviceUtils;
     }
 
     @Override
@@ -1153,6 +1164,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         private final UserHandle mUserHandle;
 
         @Nullable private PackageInfoUtils mPackageInfoUtils;
+        @Nullable private DeviceUtils mDeviceUtils;
         @Nullable private TransactionManager mTransactionManager;
         @Nullable private HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
         @Nullable private PriorityMigrationHelper mPriorityMigrationHelper;
@@ -1235,6 +1247,13 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         public Builder setPackageInfoUtils(PackageInfoUtils packageInfoUtils) {
             Objects.requireNonNull(packageInfoUtils);
             mPackageInfoUtils = packageInfoUtils;
+            return this;
+        }
+
+        /** Set fake or custom {@link DeviceUtils} */
+        public Builder setDeviceUtils(DeviceUtils deviceUtils) {
+            Objects.requireNonNull(deviceUtils);
+            mDeviceUtils = deviceUtils;
             return this;
         }
 

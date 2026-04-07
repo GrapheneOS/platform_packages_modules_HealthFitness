@@ -57,6 +57,8 @@ android_robolectric_test {
         "inline-mockito5-robolectric-prebuilt",
         "framework-healthfitness.impl",
         "service-healthfitness.impl",
+        "healthfitness-common",
+        "healthfitness-common-testing",
         "androidx.test.core",
         "androidx.test.ext.junit",
         "TestParameterInjector",
@@ -112,6 +114,8 @@ android_test {
     static_libs: [
         "TestParameterInjector",
         "compatibility-device-util-axt",
+        "healthfitness-common",
+        "healthfitness-common-testing",
         "service-healthfitness.impl",
         "framework-healthfitness.impl",
         "healthfitness-aconfig-flags-lib",

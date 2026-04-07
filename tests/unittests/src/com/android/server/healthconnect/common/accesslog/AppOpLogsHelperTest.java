@@ -27,6 +27,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.accesslog.AccessLog;
+import android.health.connect.common.DeviceUtils;
+import android.health.connect.common.testing.FakeDeviceUtils;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.os.Build;
@@ -57,6 +59,7 @@ public class AppOpLogsHelperTest {
 
     @Mock private AppOpsManager mAppOpsManager;
     @Mock private PackageManager mPackageManager;
+    private final DeviceUtils mDeviceUtils = new FakeDeviceUtils();
 
     private final Context mContext = ApplicationProvider.getApplicationContext();
     private final Set<String> mHealthPermissions =
@@ -82,7 +85,7 @@ public class AppOpLogsHelperTest {
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void getRecordsWithSystemAppOps_returnsRecordsWithSystemAppOps() {
         AppOpLogsHelper appOpLogsHelper =
-                new AppOpLogsHelper(mAppOpsManager, mPackageManager, mHealthPermissions);
+                new AppOpLogsHelper(mAppOpsManager, mContext, mDeviceUtils, mHealthPermissions);
         Set<Integer> recordsWithSystemAppOps = appOpLogsHelper.getRecordsWithSystemAppOps();
 
         assertThat(recordsWithSystemAppOps)
@@ -120,7 +123,7 @@ public class AppOpLogsHelperTest {
         UserHandle userHandle = UserHandle.getUserHandleForUid(10);
 
         AppOpLogsHelper appOpLogsHelper =
-                new AppOpLogsHelper(mAppOpsManager, mPackageManager, mHealthPermissions);
+                new AppOpLogsHelper(mAppOpsManager, mContext, mDeviceUtils, mHealthPermissions);
         List<AccessLog> accessLogs =
                 appOpLogsHelper.getAccessLogsFromAppOps(userHandle, /* limit= */ 10);
 
@@ -166,7 +169,7 @@ public class AppOpLogsHelperTest {
         UserHandle userHandle = UserHandle.getUserHandleForUid(10);
 
         AppOpLogsHelper appOpLogsHelper =
-                new AppOpLogsHelper(mAppOpsManager, mPackageManager, mHealthPermissions);
+                new AppOpLogsHelper(mAppOpsManager, mContext, mDeviceUtils, mHealthPermissions);
         List<AccessLog> accessLogs =
                 appOpLogsHelper.getAccessLogsFromAppOps(userHandle, /* limit= */ 10);
 

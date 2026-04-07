@@ -25,6 +25,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
+import android.health.connect.common.DeviceUtils;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
@@ -78,6 +79,7 @@ public class TrackerManagerImpl implements TrackerManager {
     private final HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     private final UserManager mUserManager;
     private final PackageManager mPackageManager;
+    private final DeviceUtils mDeviceUtils;
     private final PreferenceHelper mPreferenceHelper;
 
     private boolean mSubscribed = false;
@@ -103,6 +105,7 @@ public class TrackerManagerImpl implements TrackerManager {
             @Nullable DeviceDataProviderManager deviceDataProviderManager,
             HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
             UserManager userManager,
+            DeviceUtils deviceUtils,
             PreferenceHelper preferenceHelper,
             UserHandle userHandle,
             NativeStepsNotificationStateManager nativeStepsNotificationStateManager,
@@ -119,6 +122,7 @@ public class TrackerManagerImpl implements TrackerManager {
                         mDeviceDataProviderManager);
         mUserManager = userManager;
         mPackageManager = context.getPackageManager();
+        mDeviceUtils = deviceUtils;
         mPreferenceHelper = preferenceHelper;
         mNativeStepsNotificationSender = nativeStepsNotificationSender;
         mNativeStepsNotificationStateManager = nativeStepsNotificationStateManager;
@@ -129,7 +133,7 @@ public class TrackerManagerImpl implements TrackerManager {
     @SuppressLint("MissingPermission")
     @Override
     public void initializeOrRefresh() {
-        if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)) {
+        if (mDeviceUtils.doesHardwareOnlySupportPermissions(mContext)) {
             // Health Connect runs on Wear for permission management but we don't want to enable
             // passive step tracking for it
             return;
@@ -153,7 +157,7 @@ public class TrackerManagerImpl implements TrackerManager {
 
     @Override
     public void clearTracker() {
-        if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)) {
+        if (mDeviceUtils.doesHardwareOnlySupportPermissions(mContext)) {
             // Health Connect runs on Wear for permission management but we don't want to enable
             // passive step tracking for it
             return;
