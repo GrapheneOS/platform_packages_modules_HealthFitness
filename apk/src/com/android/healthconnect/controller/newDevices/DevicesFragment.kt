@@ -25,15 +25,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.connectedapps.HealthAppPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
+import com.android.healthconnect.controller.shared.preference.topIntroPreference
 import com.android.healthconnect.controller.utils.asAppMetadata
 import com.android.healthconnect.controller.utils.isDisabledByAllProviders
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.shouldNavigateToCurrentDeviceManagement
-import com.android.settingslib.widget.TopIntroPreference
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -51,11 +52,13 @@ class DevicesFragment : Hilt_DevicesFragment() {
 
     private val enabledDevicesCategory: PreferenceGroup by pref(ENABLED_CATEGORY)
     private val notEnabledDevicesCategory: PreferenceGroup by pref(NOT_ENABLED_CATEGORY)
-    private val introPreference: TopIntroPreference by pref(INTRO_KEY)
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
         setPreferencesFromResource(R.xml.new_devices_screen, rootKey)
+
+        preferenceScreen.isOrderingAsAdded = false
+        preferenceScreen.addPreference(getTopIntroPreference())
     }
 
     override fun onResume() {
@@ -87,10 +90,9 @@ class DevicesFragment : Hilt_DevicesFragment() {
     }
 
     private fun updateScreen(state: DeviceSourcesViewModel.DeviceSourcesState.WithData) {
-        setPreferenceTitles()
+        removeAll()
 
-        enabledDevicesCategory.removeAll()
-        notEnabledDevicesCategory.removeAll()
+        setPreferenceTitles()
 
         state.deviceSourcesInfos.forEach { deviceSourceInfo ->
             val devicePreference =
@@ -121,8 +123,21 @@ class DevicesFragment : Hilt_DevicesFragment() {
         notEnabledDevicesCategory.isVisible = notEnabledDevicesCategory.preferenceCount > 0
     }
 
+    private fun removeAll() {
+        enabledDevicesCategory.removeAll()
+        notEnabledDevicesCategory.removeAll()
+    }
+
+    private fun getTopIntroPreference(): Preference {
+        return topIntroPreference(
+            context = requireContext(),
+            preferenceTitle = getString(R.string.devices_screen_description),
+            preferenceKey = INTRO_KEY,
+            preferenceOrder = 0,
+        )
+    }
+
     private fun setPreferenceTitles() {
-        introPreference.title = getString(R.string.devices_screen_description)
         enabledDevicesCategory.title = getString(R.string.devices_screen_enabled_devices_header)
         notEnabledDevicesCategory.title =
             getString(R.string.devices_screen_not_enabled_devices_header)
