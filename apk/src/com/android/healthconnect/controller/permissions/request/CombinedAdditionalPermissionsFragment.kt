@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceCategory
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.data.AccessType
@@ -32,10 +33,12 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.RequestCombinedAdditionalPermissionsElement
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Fragment that shows a combined additional permission request screen. */
 @AndroidEntryPoint(PermissionsFragment::class)
@@ -120,8 +123,15 @@ class CombinedAdditionalPermissionsFragment : Hilt_CombinedAdditionalPermissions
 
         getAllowButton().setOnClickListener {
             logger.logInteraction(allowButtonName)
-            viewModel.requestAdditionalPermissions(getPackageNameExtra())
-            handlePermissionResults(viewModel.getPermissionGrants())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllAdditionalPermissions(getPackageNameExtra())
+                    handlePermissionResults(viewModel.getPermissionGrants())
+                }
+            } else {
+                viewModel.requestAdditionalPermissions(getPackageNameExtra())
+                handlePermissionResults(viewModel.getPermissionGrants())
+            }
         }
     }
 
@@ -131,8 +141,16 @@ class CombinedAdditionalPermissionsFragment : Hilt_CombinedAdditionalPermissions
         getDontAllowButton().setOnClickListener {
             logger.logInteraction(cancelButtonName)
             viewModel.updateAdditionalPermissions(false)
-            viewModel.requestAdditionalPermissions(this.getPackageNameExtra())
-            handlePermissionResults(viewModel.getPermissionGrants())
+
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllAdditionalPermissions(getPackageNameExtra())
+                    handlePermissionResults(viewModel.getPermissionGrants())
+                }
+            } else {
+                viewModel.requestAdditionalPermissions(this.getPackageNameExtra())
+                handlePermissionResults(viewModel.getPermissionGrants())
+            }
         }
     }
 

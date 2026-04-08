@@ -32,8 +32,12 @@ import com.android.healthconnect.controller.permissions.additionalaccess.api.ILo
 import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.GetHealthPermissionsFlagsUseCase
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isAdditionalPermission
@@ -69,6 +73,8 @@ constructor(
     private val healthPermissionReader: HealthPermissionReader,
     private val grantHealthPermissionUseCase: GrantHealthPermissionUseCase,
     private val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase,
+    private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
+    private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
     private val getGrantedHealthPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
     private val getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
@@ -435,32 +441,54 @@ constructor(
 
     /** Grants/Revokes all the [MedicalPermission]s sent by the caller. */
     fun requestMedicalPermissions(packageName: String) {
-        requestedPermissions
-            .filterKeys { it is MedicalPermission }
-            .forEach { (permission, permissionState) ->
-                internalGrantOrRevokePermission(packageName, permission, permissionState)
-            }
+        val permissions = requestedPermissions.filterKeys { it is MedicalPermission }
+        permissions.forEach { (permission, permissionState) ->
+            internalGrantOrRevokePermission(packageName, permission, permissionState)
+        }
         reloadPermissions()
+    }
+
+    /** Grants/Revokes all the [MedicalPermission]s sent by the caller and reloads permissions. */
+    suspend fun requestAllMedicalPermissions(packageName: String) {
+        val permissions = requestedPermissions.filterKeys { it is MedicalPermission }
+        internalGrantOrRevokePermissions(packageName, permissions)
+        loadPermissions(packageName, initialRequestedPermissions)
     }
 
     /** Grants/Revokes all the [FitnessPermission]s sent by the caller. */
     fun requestFitnessPermissions(packageName: String) {
-        requestedPermissions
-            .filterKeys { it is FitnessPermission }
-            .forEach { (permission, permissionState) ->
-                internalGrantOrRevokePermission(packageName, permission, permissionState)
-            }
+        val permissions = requestedPermissions.filterKeys { it is FitnessPermission }
+        permissions.forEach { (permission, permissionState) ->
+            internalGrantOrRevokePermission(packageName, permission, permissionState)
+        }
         reloadPermissions()
+    }
+
+    /** Grants/Revokes all the [FitnessPermission]s sent by the caller and reloads permissions. */
+    suspend fun requestAllFitnessPermissions(packageName: String) {
+        val permissions = requestedPermissions.filterKeys { it is FitnessPermission }
+        internalGrantOrRevokePermissions(packageName, permissions)
+        loadPermissions(packageName, initialRequestedPermissions)
     }
 
     /** Grants/Revokes all the [AdditionalPermission]s sent by the caller. */
     fun requestAdditionalPermissions(packageName: String) {
-        requestedPermissions
-            .filterKeys { it is AdditionalPermission }
-            .filterKeys { it != AdditionalPermission.READ_EXERCISE_ROUTES }
-            .forEach { (permission, permissionState) ->
-                internalGrantOrRevokePermission(packageName, permission, permissionState)
-            }
+        val permissions =
+            requestedPermissions
+                .filterKeys { it is AdditionalPermission }
+                .filterKeys { it != AdditionalPermission.READ_EXERCISE_ROUTES }
+        permissions.forEach { (permission, permissionState) ->
+            internalGrantOrRevokePermission(packageName, permission, permissionState)
+        }
+    }
+
+    /** Grants/Revokes all the [AdditionalPermission]s sent by the caller. */
+    suspend fun requestAllAdditionalPermissions(packageName: String) {
+        val permissions =
+            requestedPermissions
+                .filterKeys { it is AdditionalPermission }
+                .filterKeys { it != AdditionalPermission.READ_EXERCISE_ROUTES }
+        internalGrantOrRevokePermissions(packageName, permissions)
     }
 
     /** Grants/Revokes all the [HealthPermission]s sent by the caller. */
@@ -468,6 +496,11 @@ constructor(
         requestedPermissions.forEach { (permission, permissionState) ->
             internalGrantOrRevokePermission(packageName, permission, permissionState)
         }
+    }
+
+    /** Grants/Revokes all the [HealthPermission]s sent by the caller. */
+    suspend fun requestAllHealthPermissions(packageName: String) {
+        internalGrantOrRevokePermissions(packageName, requestedPermissions)
     }
 
     /**
@@ -533,7 +566,7 @@ constructor(
                 else -> emptyList()
             }
         // On Wear, only the system permissions are considered valid to be requested.
-        // TODO: b/404305506 - Consider moving this filter upstream into HealthPermissionReader.
+        // TODO(b/495307791): Investigate how this can be moved to the backend
         if (
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH) &&
                 SdkLevel.isAtLeastB()
@@ -812,6 +845,66 @@ constructor(
             grants[permission] = PermissionState.NOT_GRANTED
         } catch (e: Exception) {
             grants[permission] = PermissionState.ERROR
+        }
+    }
+
+    private suspend fun internalGrantOrRevokePermissions(
+        packageName: String,
+        permissions: Map<HealthPermission, PermissionState>,
+    ) {
+        val (permissionsToGrant, permissionsToRevoke) =
+            permissions.keys.partition { permission ->
+                isPermissionLocallyGranted(permission) ||
+                    permissions[permission] == PermissionState.GRANTED
+            }
+
+        internalGrantPermissions(packageName, permissionsToGrant)
+        internalRevokePermissions(packageName, permissionsToRevoke)
+    }
+
+    private suspend fun internalGrantPermissions(
+        packageName: String,
+        permissionsToGrant: List<HealthPermission>,
+    ) {
+        if (permissionsToGrant.isEmpty()) return
+
+        val grantedResult =
+            grantHealthPermissionsUseCase.invoke(
+                GrantHealthPermissionsInput(packageName, permissionsToGrant.map { it.toString() })
+            )
+
+        when (grantedResult) {
+            is UseCaseResults.Failed -> {
+                permissionsToGrant.forEach { grants[it] = PermissionState.ERROR }
+            }
+            is UseCaseResults.Success -> {
+                val (grantedRequested, notGrantedRequested) =
+                    permissionsToGrant.partition { grantedResult.data.contains(it.toString()) }
+
+                grantedRequested.forEach { grants[it] = PermissionState.GRANTED }
+                notGrantedRequested.forEach { grants[it] = PermissionState.NOT_GRANTED }
+            }
+        }
+    }
+
+    private suspend fun internalRevokePermissions(
+        packageName: String,
+        permissionsToRevoke: List<HealthPermission>,
+    ) {
+        if (permissionsToRevoke.isEmpty()) return
+
+        val revokedResult =
+            revokeHealthPermissionsUseCase.invoke(
+                RevokeHealthPermissionsInput(packageName, permissionsToRevoke.map { it.toString() })
+            )
+
+        when (revokedResult) {
+            is UseCaseResults.Failed -> {
+                permissionsToRevoke.forEach { grants[it] = PermissionState.ERROR }
+            }
+            is UseCaseResults.Success -> {
+                permissionsToRevoke.forEach { grants[it] = PermissionState.NOT_GRANTED }
+            }
         }
     }
 }

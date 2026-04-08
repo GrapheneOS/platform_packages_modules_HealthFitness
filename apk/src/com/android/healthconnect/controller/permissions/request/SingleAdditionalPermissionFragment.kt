@@ -20,6 +20,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.logging.ElementName
@@ -27,9 +28,11 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.RequestCombinedAdditionalPermissionsElement
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint(PermissionsFragment::class)
 class SingleAdditionalPermissionFragment : Hilt_SingleAdditionalPermissionFragment() {
@@ -114,8 +117,15 @@ class SingleAdditionalPermissionFragment : Hilt_SingleAdditionalPermissionFragme
         getAllowButton().setOnClickListener {
             logger.logInteraction(allowButtonName)
             viewModel.updateAdditionalPermissions(true)
-            viewModel.requestAdditionalPermissions(getPackageNameExtra())
-            handlePermissionResults(viewModel.getPermissionGrants())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllAdditionalPermissions(getPackageNameExtra())
+                    handlePermissionResults(viewModel.getPermissionGrants())
+                }
+            } else {
+                viewModel.requestAdditionalPermissions(getPackageNameExtra())
+                handlePermissionResults(viewModel.getPermissionGrants())
+            }
         }
     }
 
@@ -125,8 +135,15 @@ class SingleAdditionalPermissionFragment : Hilt_SingleAdditionalPermissionFragme
         getDontAllowButton().setOnClickListener {
             logger.logInteraction(dontAllowButtonName)
             viewModel.updateAdditionalPermissions(false)
-            viewModel.requestAdditionalPermissions(this.getPackageNameExtra())
-            handlePermissionResults(viewModel.getPermissionGrants())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllAdditionalPermissions(getPackageNameExtra())
+                    handlePermissionResults(viewModel.getPermissionGrants())
+                }
+            } else {
+                viewModel.requestAdditionalPermissions(this.getPackageNameExtra())
+                handlePermissionResults(viewModel.getPermissionGrants())
+            }
         }
     }
 }

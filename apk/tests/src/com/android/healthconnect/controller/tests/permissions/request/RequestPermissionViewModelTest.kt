@@ -34,6 +34,8 @@ import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
 import android.health.connect.HealthPermissions.WRITE_PLANNED_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_SKIN_TEMPERATURE
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -64,6 +66,9 @@ import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.DefaultDispatcher
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.MainDispatcher
+import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
@@ -72,6 +77,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthPermissionManager
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.BindValue
@@ -105,6 +111,11 @@ class RequestPermissionViewModelTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val setFlagsRule = SetFlagsRule()
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
+    private val grantHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeGrantHealthPermissionsUseCase())
+    private val revokeHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     private val testDispatcher = UnconfinedTestDispatcher()
     @BindValue @IoDispatcher val ioDispatcher: CoroutineDispatcher = testDispatcher
     @BindValue @DefaultDispatcher val defaultDispatcher: CoroutineDispatcher = testDispatcher
@@ -138,6 +149,8 @@ class RequestPermissionViewModelTest {
                 healthPermissionReader,
                 grantHealthPermissionUseCase,
                 revokeHealthPermissionUseCase,
+                grantHealthPermissionsUseCase,
+                revokeHealthPermissionsUseCase,
                 getGrantHealthPermissionUseCase,
                 getHealthPermissionsFlagsUseCase,
                 loadAccessDateUseCase,
@@ -1495,6 +1508,88 @@ class RequestPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllFitnessPermissions_updatesPermissionState_grant() = runTest {
+        val permissions =
+            arrayOf(
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+            )
+        grantHealthPermissionsUseCase.updateGrantedPermissions(permissions.toList())
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+        viewModel.updateFitnessPermissions(true)
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                )
+            )
+
+        viewModel.requestAllFitnessPermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllFitnessPermissions_updatesPermissionState_revoke() = runTest {
+        val permissions =
+            arrayOf(
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+            )
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            permissions.toList(),
+        )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(permissions.toList())
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to PermissionState.GRANTED,
+                )
+            )
+
+        viewModel.requestAllFitnessPermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to PermissionState.GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun requestFitnessPermissions_updatesPermissionState() {
         val permissions =
             arrayOf(
@@ -1522,6 +1617,104 @@ class RequestPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllMedicalPermissions_updatesPermissionState_grant() = runTest {
+        val permissions =
+            arrayOf(
+                READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES,
+                WRITE_MEDICAL_DATA,
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+            )
+        grantHealthPermissionsUseCase.updateGrantedPermissions(permissions.toList())
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+        viewModel.updateMedicalPermissions(true)
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES) to
+                        PermissionState.NOT_GRANTED,
+                    fromPermissionString(WRITE_MEDICAL_DATA) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_EXERCISE) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                )
+            )
+
+        viewModel.requestAllMedicalPermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES) to
+                        PermissionState.GRANTED,
+                    fromPermissionString(WRITE_MEDICAL_DATA) to PermissionState.GRANTED,
+                    fromPermissionString(READ_EXERCISE) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllMedicalPermissions_updatesPermissionState_revoke() = runTest {
+        val permissions =
+            arrayOf(
+                READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES,
+                WRITE_MEDICAL_DATA,
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+            )
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            permissions.toList(),
+        )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(permissions.toList())
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES) to
+                        PermissionState.GRANTED,
+                    fromPermissionString(WRITE_MEDICAL_DATA) to PermissionState.GRANTED,
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to PermissionState.GRANTED,
+                )
+            )
+
+        viewModel.requestAllMedicalPermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES) to
+                        PermissionState.NOT_GRANTED,
+                    fromPermissionString(WRITE_MEDICAL_DATA) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to PermissionState.GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun requestMedicalPermissions_updatesPermissionState() {
         val permissions =
             arrayOf(
@@ -1554,6 +1747,90 @@ class RequestPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllAdditionalPermissions_updatesPermissionState_grant() = runTest {
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_EXERCISE),
+        )
+        val permissions =
+            arrayOf(
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+            )
+        grantHealthPermissionsUseCase.updateGrantedPermissions(permissions.toList())
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+        viewModel.updateAdditionalPermissions(true)
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                )
+            )
+
+        viewModel.requestAllAdditionalPermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to PermissionState.GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllAdditionalPermissions_updatesPermissionState_revoke() = runTest {
+        val permissions =
+            arrayOf(
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+            )
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            permissions.toList(),
+        )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(permissions.toList())
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to PermissionState.GRANTED,
+                )
+            )
+
+        viewModel.requestAllAdditionalPermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun requestAdditionalPermissions_updatesPermissionState() {
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
@@ -1588,6 +1865,107 @@ class RequestPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllAdditionalPermissions_skipsExerciseRoute_updatesPermissionState_grant() =
+        runTest {
+            (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+                TEST_APP_PACKAGE_NAME,
+                listOf(READ_EXERCISE_ROUTES),
+            )
+            val permissions =
+                arrayOf(
+                    READ_EXERCISE,
+                    READ_SLEEP,
+                    READ_HEALTH_DATA_HISTORY,
+                    READ_HEALTH_DATA_IN_BACKGROUND,
+                    READ_EXERCISE_ROUTES,
+                )
+            grantHealthPermissionsUseCase.updateGrantedPermissions(permissions.toList())
+
+            viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+            viewModel.updateAdditionalPermissions(false)
+
+            assertThat(viewModel.getPermissionGrants())
+                .isEqualTo(
+                    mutableMapOf(
+                        fromPermissionString(READ_EXERCISE) to PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_HISTORY) to
+                            PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                            PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_EXERCISE_ROUTES) to PermissionState.GRANTED,
+                    )
+                )
+
+            viewModel.requestAllAdditionalPermissions(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            assertThat(viewModel.getPermissionGrants())
+                .isEqualTo(
+                    mutableMapOf(
+                        fromPermissionString(READ_EXERCISE) to PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_SLEEP) to PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_HISTORY) to
+                            PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                            PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_EXERCISE_ROUTES) to PermissionState.GRANTED,
+                    )
+                )
+        }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllAdditionalPermissions_skipsExerciseRoute_updatesPermissionState_revoke() =
+        runTest {
+            val permissions =
+                arrayOf(
+                    READ_EXERCISE,
+                    READ_SLEEP,
+                    READ_HEALTH_DATA_HISTORY,
+                    READ_HEALTH_DATA_IN_BACKGROUND,
+                    READ_EXERCISE_ROUTES,
+                )
+            (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+                TEST_APP_PACKAGE_NAME,
+                permissions.toList(),
+            )
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(permissions.toList())
+
+            viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+
+            assertThat(viewModel.getPermissionGrants())
+                .isEqualTo(
+                    mutableMapOf(
+                        fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                        fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                            PermissionState.GRANTED,
+                        fromPermissionString(READ_EXERCISE_ROUTES) to PermissionState.GRANTED,
+                    )
+                )
+
+            viewModel.requestAllAdditionalPermissions(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            assertThat(viewModel.getPermissionGrants())
+                .isEqualTo(
+                    mutableMapOf(
+                        fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                        fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_HISTORY) to
+                            PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                            PermissionState.NOT_GRANTED,
+                        fromPermissionString(READ_EXERCISE_ROUTES) to PermissionState.GRANTED,
+                    )
+                )
+        }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun requestAdditionalPermissions_skipsExerciseRoutePermission_updatesPermissionState() {
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
@@ -1621,6 +1999,52 @@ class RequestPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAllHealthPermissionsWithoutGrantingOrRevoking_doesNotUpdatePermissions() = runTest {
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_EXERCISE, READ_SLEEP, READ_HEALTH_DATA_HISTORY),
+        )
+        val permissions =
+            arrayOf(
+                READ_EXERCISE,
+                READ_SLEEP,
+                READ_HEALTH_DATA_HISTORY,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+                READ_EXERCISE_ROUTES,
+            )
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+        grantHealthPermissionsUseCase.updateGrantedPermissions(permissions.toList())
+
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_EXERCISE_ROUTES) to PermissionState.NOT_GRANTED,
+                )
+            )
+
+        viewModel.updatePermissionGrants()
+        advanceUntilIdle()
+        assertThat(viewModel.getPermissionGrants())
+            .isEqualTo(
+                mutableMapOf(
+                    fromPermissionString(READ_EXERCISE) to PermissionState.GRANTED,
+                    fromPermissionString(READ_SLEEP) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_HISTORY) to PermissionState.GRANTED,
+                    fromPermissionString(READ_HEALTH_DATA_IN_BACKGROUND) to
+                        PermissionState.NOT_GRANTED,
+                    fromPermissionString(READ_EXERCISE_ROUTES) to PermissionState.NOT_GRANTED,
+                )
+            )
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun requestHealthPermissionsWithoutGrantingOrRevoking_doesNotUpdatePermissions() = runTest {
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
