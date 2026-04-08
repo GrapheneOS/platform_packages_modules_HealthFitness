@@ -16,8 +16,11 @@
 package com.android.healthconnect.controller.tests.permissions.api
 
 import android.health.connect.HealthConnectManager
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManagerImpl
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Before
@@ -34,6 +37,7 @@ import org.mockito.kotlin.verify
 class HealthPermissionManagerImplTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     private val healthConnectManager = Mockito.mock(HealthConnectManager::class.java)
 
@@ -86,6 +90,7 @@ class HealthPermissionManagerImplTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantHealthPermissions_callsHealthConnectManager() {
         val packageName = "package.name"
         val permissions = listOf("Permission 1", "Permission 2")
@@ -107,6 +112,7 @@ class HealthPermissionManagerImplTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeHealthPermissions_callsHealthConnectManager() {
         val packageName = "package.name"
         val permissions = listOf("Permission 1", "Permission 2")
