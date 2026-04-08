@@ -586,6 +586,9 @@ android_robolectric_test {
         "androidx.compose.ui_ui-test-junit4",
         "androidx.compose.ui_ui-test-manifest",
     ],
+    libs: [
+        "Robolectric_all-target",
+    ],
     java_resource_dirs: ["config"],
     instrumentation_for: "RoboTestApp",
 }
@@ -655,6 +658,9 @@ android_robolectric_test {
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui-test-junit4",
         "androidx.compose.ui_ui-test-manifest",
+    ],
+    libs: [
+        "Robolectric_all-target",
     ],
     java_resource_dirs: ["config"],
     instrumentation_for: "RoboTestApp",
