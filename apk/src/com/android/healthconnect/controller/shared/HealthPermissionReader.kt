@@ -27,6 +27,7 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
 import android.health.connect.HealthPermissions
 import android.health.connect.HealthPermissions.isPermissionEnabled
+import android.health.connect.common.PermissionUtils
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Process
@@ -335,7 +336,10 @@ constructor(
 
     private fun appsWithDeclaredIntent(): List<String> {
         return context.packageManager
-            .queryIntentActivities(getRationaleIntent(), ResolveInfoFlags.of(RESOLVE_INFO_FLAG))
+            .queryIntentActivities(
+                PermissionUtils.getHealthPermissionsUsageIntent(null),
+                ResolveInfoFlags.of(RESOLVE_INFO_FLAG),
+            )
             .map { it.activityInfo.packageName }
             .distinct()
     }
@@ -469,17 +473,15 @@ constructor(
     }
 
     fun isRationaleIntentDeclared(packageName: String): Boolean {
-        val intent = getRationaleIntent(packageName)
-        val resolvedInfo =
-            context.packageManager.queryIntentActivities(
-                intent,
-                ResolveInfoFlags.of(RESOLVE_INFO_FLAG),
-            )
-        return resolvedInfo.any { info -> info.activityInfo.packageName == packageName }
+        return PermissionUtils.hasHealthPermissionsUsageIntent(
+            context.packageManager,
+            packageName,
+            RESOLVE_INFO_FLAG,
+        )
     }
 
     fun getApplicationRationaleIntent(packageName: String): Intent {
-        val intent = getRationaleIntent(packageName)
+        val intent = PermissionUtils.getHealthPermissionsUsageIntent(packageName)
         val resolvedInfo =
             context.packageManager.queryIntentActivities(
                 intent,
@@ -638,16 +640,5 @@ constructor(
             permissions.map { it.toString() },
             false,
         )
-    }
-
-    private fun getRationaleIntent(packageName: String? = null): Intent {
-        val intent =
-            Intent(Intent.ACTION_VIEW_PERMISSION_USAGE).apply {
-                addCategory(HealthConnectManager.CATEGORY_HEALTH_PERMISSIONS)
-                if (packageName != null) {
-                    setPackage(packageName)
-                }
-            }
-        return intent
     }
 }
