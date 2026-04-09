@@ -45,6 +45,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
+import android.health.connect.common.testing.FakeDeviceUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
 import android.os.UserManager;
 import android.platform.test.annotations.DisableFlags;
@@ -110,6 +111,7 @@ public class TrackerManagerImplTest {
     private NativeStepsNotificationStateManager mNativeStepsNotificationStateManager;
     @Mock private NativeStepsNotificationSender mNativeStepsNotificationSender;
     @Mock private HealthConnectThreadScheduler mThreadScheduler;
+    private final FakeDeviceUtils mDeviceUtils = new FakeDeviceUtils();
     private FakeSerialDeviceDataProviderManager mDeviceDataProviderManager;
     private TrackerManager mTrackerManager;
 
@@ -142,6 +144,7 @@ public class TrackerManagerImplTest {
                                 mock(HealthPermissionIntentAppsTracker.class))
                         .setAppOpLogsHelper(mock(AppOpLogsHelper.class))
                         .setUserManager(mUserManager)
+                        .setDeviceUtils(mDeviceUtils)
                         .setThreadScheduler(mThreadScheduler)
                         .setNativeStepsNotificationSender(mNativeStepsNotificationSender)
                         .setDeviceDataSourceHelper(deviceDataSourceHelper)
@@ -182,6 +185,7 @@ public class TrackerManagerImplTest {
                             mDeviceDataProviderManager,
                             mHealthDataCategoryPriorityHelper,
                             mUserManager,
+                            mDeviceUtils,
                             mHealthConnectInjector.getPreferenceHelper(),
                             mContext.getUser(),
                             mHealthConnectInjector.getNativeStepsNotificationStateManager(),
@@ -378,7 +382,7 @@ public class TrackerManagerImplTest {
 
     @Test
     public void deviceIsWearOs_stepTrackingNotStarted() throws Exception {
-        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        mDeviceUtils.setDoesHardwareOnlySupportPermissions(true);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mTrackerManager.initializeOrRefresh();
         verify(mSensorManager, never()).registerListener(any(), any(), anyInt(), anyInt());

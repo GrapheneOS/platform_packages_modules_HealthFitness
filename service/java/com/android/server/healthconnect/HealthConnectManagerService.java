@@ -20,7 +20,7 @@ import static java.util.Objects.requireNonNull;
 
 import android.annotation.Nullable;
 import android.content.Context;
-import android.content.pm.PackageManager;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.ratelimiter.RateLimiter;
 import android.os.Process;
 import android.os.UserHandle;
@@ -54,6 +54,7 @@ public class HealthConnectManagerService extends SystemService {
     private final HealthConnectServiceImpl mHealthConnectService;
     private final UserManager mUserManager;
     private final HealthConnectInjector mHealthConnectInjector;
+    private final DeviceUtils mDeviceUtils;
     private final RateLimiter mRateLimiter;
     private final HealthConnectPermissionsChangedListener mHealthConnectPermissionsChangedListener;
 
@@ -68,11 +69,12 @@ public class HealthConnectManagerService extends SystemService {
         super(context);
         mRateLimiter = new RateLimiter();
         mContext = context;
-        mSkipServiceInitialization = shouldSkipServiceInitialization(context);
-        mCurrentForegroundUser = context.getUser();
-        mUserManager = context.getSystemService(UserManager.class);
         HealthConnectInjector.setInstance(healthConnectInjector);
         mHealthConnectInjector = HealthConnectInjector.getInstance();
+        mDeviceUtils = mHealthConnectInjector.getDeviceUtils();
+        mSkipServiceInitialization = shouldSkipServiceInitialization(context, mDeviceUtils);
+        mCurrentForegroundUser = context.getUser();
+        mUserManager = context.getSystemService(UserManager.class);
         mHealthConnectService =
                 new HealthConnectServiceImpl(
                         mContext,
@@ -218,9 +220,8 @@ public class HealthConnectManagerService extends SystemService {
 
     @Override
     public boolean isUserSupported(TargetUser user) {
-        UserManager userManager =
-                getUserContext(mContext, user.getUserHandle()).getSystemService(UserManager.class);
-        return !(requireNonNull(userManager).isProfile());
+        Context userContext = getUserContext(mContext, user.getUserHandle());
+        return !mDeviceUtils.isProfile(userContext);
     }
 
     private void setupForCurrentForegroundUser() {
@@ -395,20 +396,12 @@ public class HealthConnectManagerService extends SystemService {
         }
     }
 
-    private static boolean shouldSkipServiceInitialization(Context context) {
+    private static boolean shouldSkipServiceInitialization(
+            Context context, DeviceUtils deviceUtils) {
         if (!Flags.enableHardwareSupportCheck()) {
             return false;
         }
-        PackageManager pm = context.getPackageManager();
-        // Not available on auto, tv, embedded, and pc
-        if (pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-                || pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
-                || pm.hasSystemFeature(PackageManager.FEATURE_PC)) {
-            return true;
-        }
-        // Supported everywhere else.
-        return false;
+        return !deviceUtils.isHardwareSupported(context);
     }
 
     private static Context getUserContext(Context context, UserHandle user) {

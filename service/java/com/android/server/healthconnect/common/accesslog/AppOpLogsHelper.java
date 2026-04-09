@@ -35,8 +35,9 @@ import android.app.AppOpsManager.HistoricalOps;
 import android.app.AppOpsManager.HistoricalOpsRequest;
 import android.app.AppOpsManager.HistoricalPackageOps;
 import android.app.AppOpsManager.HistoricalUidOps;
-import android.content.pm.PackageManager;
+import android.content.Context;
 import android.health.connect.accesslog.AccessLog;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.os.UserHandle;
 import android.util.Slog;
@@ -63,15 +64,18 @@ public final class AppOpLogsHelper {
     private static final int AGGREGATE_DATA_FILTER_BEGIN_DAYS_7 = 7;
 
     private final AppOpsManager mAppOpsManager;
-    private final PackageManager mPackageManager;
+    private final Context mContext;
+    private final DeviceUtils mDeviceUtils;
     private final Set<String> mGranularHealthAppOps;
 
     public AppOpLogsHelper(
             AppOpsManager appOpsManager,
-            PackageManager packageManager,
+            Context context,
+            DeviceUtils deviceUtils,
             Set<String> healthPermissions) {
         mAppOpsManager = appOpsManager;
-        mPackageManager = packageManager;
+        mContext = context;
+        mDeviceUtils = deviceUtils;
         mGranularHealthAppOps =
                 healthPermissions.stream()
                         .filter(
@@ -104,7 +108,9 @@ public final class AppOpLogsHelper {
 
         // Begin / End times are kept in sync with PermissionController.
         int aggregateDataFilterBeginDays =
-                isWatch() ? AGGREGATE_DATA_FILTER_BEGIN_DAYS_1 : AGGREGATE_DATA_FILTER_BEGIN_DAYS_7;
+                mDeviceUtils.doesHardwareOnlySupportPermissions(mContext)
+                        ? AGGREGATE_DATA_FILTER_BEGIN_DAYS_1
+                        : AGGREGATE_DATA_FILTER_BEGIN_DAYS_7;
         long beginTimeMillis =
                 Math.max(
                         System.currentTimeMillis()
@@ -196,10 +202,6 @@ public final class AppOpLogsHelper {
             }
         }
         return logs;
-    }
-
-    private boolean isWatch() {
-        return mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH);
     }
 
     /** Returns all record types that are associated with a granular AppOp. */

@@ -17,6 +17,7 @@
 package com.android.server.healthconnect.injector;
 
 import android.health.HealthFitnessStatsLog;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 
 import androidx.annotation.Nullable;
@@ -113,6 +114,9 @@ public abstract class HealthConnectInjector {
 
     /** Getter for {@link PackageInfoUtils} instance initialised by the Health Connect Injector. */
     public abstract PackageInfoUtils getPackageInfoUtils();
+
+    /** Getter for {@link DeviceUtils} instance initialised by the Health Connect Injector. */
+    public abstract DeviceUtils getDeviceUtils();
 
     /**
      * Getter for {@link TransactionManager} instance initialised by the Health Connect Injector.

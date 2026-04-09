@@ -38,6 +38,8 @@ android_test {
     static_libs: [
         "service-healthfitness.impl",
         "framework-healthfitness.impl",
+        "healthfitness-common",
+        "healthfitness-common-testing",
         "flag-junit",
         "androidx.test.ext.junit",
         "androidx.test.runner",
@@ -91,6 +93,8 @@ android_test {
         "truth",
         "TestParameterInjector",
         "compatibility-device-util-axt",
+        "healthfitness-common",
+        "healthfitness-common-testing",
         "service-healthfitness.impl",
         "framework-healthfitness.impl",
         "healthfitness-aconfig-flags-lib",
