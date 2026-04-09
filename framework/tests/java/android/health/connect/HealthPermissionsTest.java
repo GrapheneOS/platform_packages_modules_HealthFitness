@@ -16,7 +16,10 @@
 
 package android.health.connect;
 
+import static android.health.connect.HealthPermissions.READ_BLOOD_PRESSURE;
 import static android.health.connect.HealthPermissions.READ_EXERCISE_ROUTE;
+import static android.health.connect.HealthPermissions.READ_HEART_RATE;
+import static android.health.connect.HealthPermissions.READ_HEART_RATE_VARIABILITY;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_CONDITIONS;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_DEVICES;
@@ -30,6 +33,10 @@ import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_SOCIAL_
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VACCINES;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VISITS;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VITAL_SIGNS;
+import static android.health.connect.HealthPermissions.READ_OXYGEN_SATURATION;
+import static android.health.connect.HealthPermissions.READ_RESPIRATORY_RATE;
+import static android.health.connect.HealthPermissions.READ_SKIN_TEMPERATURE;
+import static android.health.connect.HealthPermissions.READ_VO2_MAX;
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 import static android.health.connect.HealthPermissions.isValidHealthPermission;
 
@@ -40,10 +47,13 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PermissionInfo;
+import android.os.Build;
+import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.FlagsParameterization;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.InstrumentationRegistry;
+import androidx.test.filters.SdkSuppress;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
@@ -335,6 +345,18 @@ public class HealthPermissionsTest {
                 .collect(Collectors.toSet());
     }
 
+    private static Set<String> getExpectedSystemHealthPermissions() {
+        return Stream.of(
+                        READ_HEART_RATE,
+                        READ_OXYGEN_SATURATION,
+                        READ_SKIN_TEMPERATURE,
+                        READ_BLOOD_PRESSURE,
+                        READ_HEART_RATE_VARIABILITY,
+                        READ_RESPIRATORY_RATE,
+                        READ_VO2_MAX)
+                .collect(Collectors.toSet());
+    }
+
     private PackageManager mPackageManager;
     private Context mContext;
     @Mock private PackageInfo mPackageInfo1;
@@ -370,6 +392,23 @@ public class HealthPermissionsTest {
         assertWithMessage(FAIL_MESSAGE)
                 .that(HealthConnectManager.getHealthPermissions(mContext))
                 .isEqualTo(getExpectedHealthPermissions());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void testHealthConnectManager_noUnexpectedSystemPermissionsReturned() throws Exception {
+        assertWithMessage(FAIL_MESSAGE)
+                .that(HealthConnectManager.getSystemHealthPermissions(mContext))
+                .isEqualTo(getExpectedSystemHealthPermissions());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testHealthConnectManager_isHealthPermission() throws Exception {
+        for (String permission : getExpectedHealthPermissions()) {
+            assertThat(HealthConnectManager.isHealthPermission(mContext, permission)).isTrue();
+        }
     }
 
     @Test

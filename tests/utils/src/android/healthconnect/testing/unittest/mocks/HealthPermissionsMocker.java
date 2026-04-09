@@ -32,7 +32,9 @@ import android.health.connect.HealthPermissions;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Helper class for tests which use mock package managers to get health connect permissions handled
@@ -42,7 +44,8 @@ public class HealthPermissionsMocker {
 
     /**
      * Add mocking to the given mock package manager to make {@link
-     * HealthConnectManager#getHealthPermissions(Context)} and {@link
+     * HealthConnectManager#getHealthPermissions(Context)}, {@link
+     * HealthConnectManager#getSystemHealthPermissions(Context)}, and {@link
      * HealthConnectManager#isHealthPermission(Context, String)} handle the current set of Health
      * Connect permissions.
      *
@@ -96,6 +99,29 @@ public class HealthPermissionsMocker {
                 .thenReturn(modulePackageInfo);
         // This is necessary in case the cache was earlier initialized when this was not mocked.
         HealthConnectManager.resetHealthPermissionsCache();
+    }
+
+    /**
+     * Injects the given sets of health and system permissions into the {@link HealthConnectManager}
+     * cache.
+     *
+     * @param healthPermissions the set of all health permissions
+     * @param systemPermissions the set of system health permissions
+     */
+    public static void setHealthPermissionsCache(
+            Set<String> healthPermissions, Set<String> systemPermissions) {
+        try {
+            Field healthField = HealthConnectManager.class.getDeclaredField("sHealthPermissions");
+            healthField.setAccessible(true);
+            healthField.set(null, Collections.unmodifiableSet(healthPermissions));
+
+            Field systemField =
+                    HealthConnectManager.class.getDeclaredField("sSystemHealthPermissions");
+            systemField.setAccessible(true);
+            systemField.set(null, Collections.unmodifiableSet(systemPermissions));
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new RuntimeException("Failed to inject health permissions cache", e);
+        }
     }
 
     private static List<String> getAllHealthPermissionsByReflection() {

@@ -55,6 +55,7 @@ import android.annotation.SystemService;
 import android.annotation.TestApi;
 import android.annotation.UserHandleAware;
 import android.annotation.WorkerThread;
+import android.app.AppOpsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -687,6 +688,7 @@ public class HealthConnectManager {
     private static final String TRACKING_PREFERENCE_PREFIX = "TRACKING_PREF_";
 
     @Nullable private static volatile Set<String> sHealthPermissions;
+    @Nullable private static volatile Set<String> sSystemHealthPermissions;
 
     private final Context mContext;
     private final IHealthConnectService mService;
@@ -2814,6 +2816,46 @@ public class HealthConnectManager {
     }
 
     /**
+     * Returns an <b>immutable</b> set of health permissions that are usable <b>outside</b> Health
+     * Connect, defined within the module and belonging to {@link
+     * android.health.connect.HealthPermissions#HEALTH_PERMISSION_GROUP}.
+     *
+     * <p>This set of permissions gains significance on devices (such as Wear) to identify health
+     * apps where Heath Connect is not available.
+     *
+     * <p>Compared to {@link #getHealthPermissions}, this method will only return permissions that
+     * map to a custom app op instead of the generic {@link
+     * AppOpsManager.OPSTR_READ_WRITE_HEALTH_DATA}, for example {@link
+     * HealthPermissions.READ_HEART_RATE} which maps to {@link AppOpsManager.OPSTR_READ_HEART_RATE}.
+     *
+     * <p><b>Note:</b> If we, for some reason, fail to retrieve these, we return an empty set rather
+     * than crashing the device. This means the health permissions infra will be inactive.
+     *
+     * @hide
+     */
+    @NonNull
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public static Set<String> getSystemHealthPermissions(@NonNull Context context) {
+        if (sSystemHealthPermissions != null) {
+            return sSystemHealthPermissions;
+        }
+
+        Set<String> result =
+                getHealthPermissions(context).stream()
+                        .filter(
+                                healthPermission -> {
+                                    String appOp = AppOpsManager.permissionToOp(healthPermission);
+                                    return appOp != null
+                                            && !appOp.equals(
+                                                    AppOpsManager.OPSTR_READ_WRITE_HEALTH_DATA);
+                                })
+                        .collect(Collectors.toUnmodifiableSet());
+
+        sSystemHealthPermissions = result;
+        return result;
+    }
+
+    /**
      * Allow tests to reset the cached Set of Health Connect permissions.
      *
      * @hide
@@ -2824,6 +2866,7 @@ public class HealthConnectManager {
         // Connect permissions is good for efficiency but can play havoc with test isolation.
         // Allow tests which modify the package manager to clear the cache.
         sHealthPermissions = null;
+        sSystemHealthPermissions = null;
     }
 
     @NonNull

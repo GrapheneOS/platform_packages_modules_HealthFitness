@@ -18,12 +18,17 @@ package com.android.server.healthconnect.permission;
 
 import static android.content.pm.PackageManager.GET_PERMISSIONS;
 
+import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY;
+import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_RATIONALE;
+
 import android.annotation.Nullable;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
 import android.os.UserHandle;
+import android.util.ArraySet;
 import android.util.Slog;
 
 import java.util.ArrayList;
@@ -91,6 +96,21 @@ public final class PackageInfoUtils {
             }
         }
         return healthAppsInfos;
+    }
+
+    /**
+     * Returns {@link PackageInfo} for all installed apps that explicitly request health permissions
+     * which are usable outside of Health Connect.
+     */
+    public List<PackageInfo> getPackagesRequestingSystemHealthPermissions(
+            Context context, UserHandle user) {
+        List<PackageInfo> allInfos =
+                getPackageManagerAsUser(context, user)
+                        .getInstalledPackages(PackageManager.PackageInfoFlags.of(GET_PERMISSIONS));
+
+        return allInfos.stream()
+                .filter(info -> hasRequestedSystemHealthPermission(context, info))
+                .toList();
     }
 
     /** Wrapper for {@link PackageManager#checkPermission(String, String)}. */
@@ -249,27 +269,86 @@ public final class PackageInfoUtils {
         }
     }
 
-    private static PackageManager getPackageManagerAsUser(Context context, UserHandle user) {
-        return context.createContextAsUser(user, /* flags */ 0).getPackageManager();
+    /**
+     * Returns the list of requested health permissions for a given package. It does not check if
+     * the given package name is valid.
+     *
+     * @param includeImplicit indicates if apps that only have implicit requests for health
+     *     permissions should be included.
+     */
+    public static Set<String> getRequestedHealthPermissions(
+            Context context, PackageInfo packageInfo, boolean includeImplicit) {
+        if (packageInfo.requestedPermissions == null
+                || packageInfo.requestedPermissionsFlags == null) {
+            return Set.of();
+        }
+
+        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
+        Set<String> declaredPermissions = new ArraySet<>();
+
+        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+            if (healthPermissions.contains(packageInfo.requestedPermissions[i])
+                    && (includeImplicit
+                            || isExplicitlyRequested(packageInfo.requestedPermissionsFlags[i]))) {
+                declaredPermissions.add(packageInfo.requestedPermissions[i]);
+            }
+        }
+
+        return declaredPermissions;
+    }
+
+    /**
+     * Returns {@code true} if the given package has legacy permissions declared, meaning it has an
+     * intent with the legacy androidx rationale and a health_permissions metadata key.
+     */
+    public static boolean hasLegacyPermission(
+            String packageName, Context context, UserHandle user) {
+        Intent legacyIntent = new Intent(OLD_PERMISSIONS_RATIONALE);
+        legacyIntent.setPackage(packageName);
+        return getPackageManagerAsUser(context, user)
+                .queryIntentActivities(legacyIntent, PackageManager.GET_META_DATA)
+                .stream()
+                .anyMatch(
+                        resolveInfo ->
+                                resolveInfo != null
+                                        && resolveInfo.activityInfo.metaData != null
+                                        && resolveInfo.activityInfo.metaData.containsKey(
+                                                OLD_PERMISSIONS_METADATA_KEY));
     }
 
     private static boolean hasRequestedHealthPermission(
             Context context, PackageInfo packageInfo, boolean includeImplicit) {
+        return hasRequestedFromPermissions(
+                packageInfo, HealthConnectManager.getHealthPermissions(context), includeImplicit);
+    }
+
+    private static boolean hasRequestedSystemHealthPermission(
+            Context context, PackageInfo packageInfo) {
+        return hasRequestedFromPermissions(
+                packageInfo,
+                HealthConnectManager.getSystemHealthPermissions(context),
+                /* includeImplicit= */ false);
+    }
+
+    private static boolean hasRequestedFromPermissions(
+            PackageInfo packageInfo, Set<String> permissions, boolean includeImplicit) {
         if (packageInfo == null
                 || packageInfo.requestedPermissions == null
                 || packageInfo.requestedPermissionsFlags == null) {
             return false;
         }
-
-        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
         for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-            if (healthPermissions.contains(packageInfo.requestedPermissions[i])
+            if (permissions.contains(packageInfo.requestedPermissions[i])
                     && (includeImplicit
                             || isExplicitlyRequested(packageInfo.requestedPermissionsFlags[i]))) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static PackageManager getPackageManagerAsUser(Context context, UserHandle user) {
+        return context.createContextAsUser(user, /* flags */ 0).getPackageManager();
     }
 
     private static boolean isExplicitlyRequested(int flags) {

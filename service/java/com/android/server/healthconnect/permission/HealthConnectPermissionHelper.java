@@ -66,6 +66,10 @@ public final class HealthConnectPermissionHelper {
     private static final String TAG = "HealthConnectPermissionHelper";
     private static final String UNKNOWN_REASON = "Unknown Reason";
 
+    public static final String OLD_PERMISSIONS_RATIONALE =
+            "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE";
+    public static final String OLD_PERMISSIONS_METADATA_KEY = "health_permissions";
+
     private static final int MASK_PERMISSION_FLAGS =
             PackageManager.FLAG_PERMISSION_USER_SET
                     | PackageManager.FLAG_PERMISSION_USER_FIXED
