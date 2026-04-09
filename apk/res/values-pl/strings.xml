@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Połączone aplikacje nie będą już mogły odczytywać tych danych z Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Zaznaczono"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nie zaznaczono"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Dostępna jest trasa ćwiczeń na mapie"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Następny dzień"</string>
@@ -1270,7 +1274,7 @@
     <string name="request_permissions_while_using_the_app" msgid="5155929974398889727">"Podczas używania aplikacji"</string>
     <string name="request_permissions_deny_all" msgid="4123735770293545320">"Odrzuć wszystkie"</string>
     <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do danych dotyczących aktywności fizycznej i samopoczucia?"</string>
-    <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> prosi o dostęp do tych danych: <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nMożesz zezwolić na wszystkie te działania lub kontrolować je pojedynczo."</string>
+    <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> prosi o dostęp do tych danych: <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nMożesz przyznać wszystkie uprawnienia lub kontrolować je pojedynczo."</string>
     <string name="wear_request_single_data_type_permission" msgid="4479262151480683518">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do tych danych: <xliff:g id="DATA_TYPE">%2$s</xliff:g>?"</string>
     <string name="fitness_and_wellness" msgid="2002316898861559748">"Fitness i dbanie o zdrowie"</string>
     <string name="view_permissions_all_the_time_cap" msgid="7703114160274796464">"Przez cały czas"</string>

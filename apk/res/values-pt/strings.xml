@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Os apps conectados não poderão mais ler esses dados da plataforma Conexão Saúde"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Marcada"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Desmarcada"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Trajeto do mapa de exercícios disponível"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Dia seguinte"</string>
@@ -1346,7 +1350,7 @@
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Seus apps de saúde"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Seus dados de saúde"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferências"</string>
-    <string name="home_screen_footer" msgid="3704528068051346905">"Com a Conexão Saúde, você compartilha seus dados de saúde e condicionamento físico entre várias fontes de dados. Assim, você acessa insights e experiências sem deixar de lado a segurança das informações."</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Com a Conexão Saúde, você compartilha seus dados de saúde e condicionamento físico entre várias fontes de dados, acessa insights e experiências. Tudo isso sem deixar de lado a segurança das informações."</string>
     <string name="home_screen_footer_link" msgid="3276430842054286014">"Mais informações sobre a Conexão Saúde"</string>
     <string name="data_and_access_summary" msgid="2698213356971774646">"Seus dados e quais fontes de dados podem acessá-los"</string>
     <string name="recent_access_summary" msgid="3933708982145999939">"Apps que usaram seus dados recentemente"</string>

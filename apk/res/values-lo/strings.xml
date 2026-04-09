@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"ແອັບທີ່ເຊື່ອມຕໍ່ໄວ້ຈະບໍ່ສາມາດອ່ານຂໍ້ມູນນີ້ຈາກ Health Connect ໄດ້ອີກຕໍ່ໄປ"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"ເລືອກແລ້ວ"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"ຍັງບໍ່ໄດ້ເລືອກ"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"ແຜນທີ່ເສັ້ນທາງອອກກໍາລັງກາຍມີໃຫ້ໃຊ້"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"ມື້ຕໍ່ໄປ"</string>
@@ -1346,7 +1350,7 @@
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"ແອັບສຸຂະພາບຂອງທ່ານ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ຂໍ້ມູນສຸຂະພາບຂອງທ່ານ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ຄ່າກຳນົດ"</string>
-    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect ໃຫ້ທ່ານແບ່ງປັນຂໍ້ມູນສຸຂະພາບ ແລະ ການອອກກຳລັງກາຍຂອງທ່ານລະຫວ່າງແຫຼ່ງຂໍ້ມູນຕ່າງໆໄດ້. ເຊິ່ງຈະຊ່ວຍໃຫ້ທ່ານປົດລັອກຂໍ້ມູນເຈາະເລິກ ແລະ ປະສົບການໃນການໃຊ້ຕ່າງໆພ້ອມກັບຮັກສາຂໍ້ມູນຂອງທ່ານໃຫ້ປອດໄພ."</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect ໃຫ້ທ່ານແບ່ງປັນຂໍ້ມູນສຸຂະພາບ ແລະ ການອອກກຳລັງກາຍຂອງທ່ານລະຫວ່າງແຫຼ່ງຂໍ້ມູນຕ່າງໆໄດ້. ເຊິ່ງຈະຊ່ວຍໃຫ້ທ່ານປົດລັອກຂໍ້ມູນເຈາະເລິກ ແລະ ປະສົບການໃນການໃຊ້ຕ່າງໆພ້ອມເກັບຮັກສາຂໍ້ມູນຂອງທ່ານໃຫ້ປອດໄພ."</string>
     <string name="home_screen_footer_link" msgid="3276430842054286014">"ເພີ່ມເຕີມກ່ຽວກັບ Health Connect"</string>
     <string name="data_and_access_summary" msgid="2698213356971774646">"ຂໍ້ມູນຂອງທ່ານ ແລະ ແຫຼ່ງຂໍ້ມູນທີ່ຈະສາມາດເຂົ້າເຖິງຂໍ້ມູນດັ່ງກ່າວໄດ້"</string>
     <string name="recent_access_summary" msgid="3933708982145999939">"ແອັບທີ່ໃຊ້ຂໍ້ມູນຂອງທ່ານເມື່ອບໍ່ດົນມານີ້"</string>

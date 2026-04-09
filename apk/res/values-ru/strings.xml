@@ -1070,11 +1070,11 @@
     <string name="cant_see_all_your_apps_description" msgid="7344859063463536472">"Если вы не видите установленное приложение, возможно, оно пока несовместимо с сервисом \"Здоровье и спорт\"."</string>
     <string name="things_to_try" msgid="8200374691546152703">"Что можно попробовать"</string>
     <string name="check_for_updates" msgid="3841090978657783101">"Проверить наличие обновлений"</string>
-    <string name="check_for_updates_description" msgid="1347667778199095160">"Убедитесь, что установлены актуальные версии приложений"</string>
+    <string name="check_for_updates_description" msgid="1347667778199095160">"Убедиться, что установлены актуальные версии приложений"</string>
     <string name="see_all_compatible_apps" msgid="6791146164535475726">"Посмотреть все совместимые приложения"</string>
     <string name="see_all_compatible_apps_description" msgid="2092325337403254491">"Найти приложения в Google Play"</string>
     <string name="send_feedback" msgid="7756927746070096780">"Отправить отзыв"</string>
-    <string name="send_feedback_description" msgid="2887207112856240778">"Расскажите, какие приложения для здоровья и фитнеса вы хотели бы использовать с сервисом \"Здоровье и спорт\""</string>
+    <string name="send_feedback_description" msgid="2887207112856240778">"Рассказать, какие приложения для здоровья и фитнеса вы хотели бы использовать со Здоровьем и спортом"</string>
     <string name="playstore_app_title" msgid="4138464328693481809">"Google Play"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Автоматическое удаление"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Автоматическое удаление"</string>
@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Связанные приложения больше не смогут считывать эти данные с платформы \"Здоровье и спорт\"."</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Выбрано"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Не выбрано"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Доступна карта маршрута тренировки"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Следующий день"</string>
