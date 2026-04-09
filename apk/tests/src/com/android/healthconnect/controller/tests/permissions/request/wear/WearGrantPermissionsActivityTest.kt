@@ -56,6 +56,9 @@ class WearGrantPermissionsActivityTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
+    // Use Robolectric's shadowOf to access ShadowPackageManager
+    val shadowPackageManager = org.robolectric.Shadows.shadowOf(context.packageManager)
+
     // Initialize these BEFORE the hiltRule.inject() to ensure they are never null
     private val healthPermissionsLiveData = MutableLiveData<List<HealthPermission>>()
     private val appMetadataLiveData = MutableLiveData<AppMetadata>()
@@ -77,6 +80,9 @@ class WearGrantPermissionsActivityTest {
 
     @Before
     fun setup() {
+        // Explicitly add the watch feature so the Activity check passes
+        shadowPackageManager.setSystemFeature(android.content.pm.PackageManager.FEATURE_WATCH, true)
+
         // Explicitly stub every possible LiveData getter in the ViewModel
         whenever(mockViewModel.grantableHealthPermissionsList).thenReturn(healthPermissionsLiveData)
         whenever(mockViewModel.appMetadata).thenReturn(appMetadataLiveData)
