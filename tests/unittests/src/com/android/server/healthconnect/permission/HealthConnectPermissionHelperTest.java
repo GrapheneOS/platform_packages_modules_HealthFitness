@@ -22,7 +22,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -30,16 +33,24 @@ import static org.mockito.Mockito.when;
 
 import android.Manifest.permission;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PermissionGroupInfo;
 import android.content.pm.PermissionInfo;
+import android.content.pm.ResolveInfo;
+import android.health.connect.HealthApp;
+import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
+import android.health.connect.common.DeviceUtils;
+import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.healthconnect.testing.unittest.mocks.HealthPermissionsMocker;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Process;
 import android.os.UserHandle;
 import android.platform.test.annotations.DisableFlags;
@@ -47,6 +58,7 @@ import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.platform.test.flag.junit.SetFlagsRule;
+import android.util.ArrayMap;
 
 import androidx.annotation.Nullable;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -56,6 +68,7 @@ import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -66,6 +79,8 @@ import org.mockito.junit.MockitoRule;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
 public class HealthConnectPermissionHelperTest {
@@ -95,6 +110,8 @@ public class HealthConnectPermissionHelperTest {
     @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock private HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     @Mock private AppInfoHelper mAppInfoHelper;
+    @Mock private PackageInfoUtils mPackageInfoUtils;
+    @Mock private DeviceUtils mDeviceUtils;
 
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
@@ -106,7 +123,9 @@ public class HealthConnectPermissionHelperTest {
                         mFirstGrantTimeManager,
                         mHealthDataCategoryPriorityHelper,
                         mAppInfoHelper,
-                        mHealthConnectMappings);
+                        mHealthConnectMappings,
+                        mPackageInfoUtils,
+                        mDeviceUtils);
         when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
         when(mContext.getApplicationContext()).thenReturn(mContext);
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
@@ -117,6 +136,11 @@ public class HealthConnectPermissionHelperTest {
                         eq(0)))
                 .thenReturn(info);
         setUpHealthPermissions();
+    }
+
+    @After
+    public void tearDown() {
+        HealthConnectManager.resetHealthPermissionsCache();
     }
 
     @Test
@@ -3374,6 +3398,7 @@ public class HealthConnectPermissionHelperTest {
         // For now add a few of the HealthPermissions just for the test.
         mockPackageInfo.permissions =
                 new PermissionInfo[] {
+                    createPermissionInfo(HealthPermissions.READ_HEALTH_DATA_HISTORY),
                     createPermissionInfo(HealthPermissions.READ_HEART_RATE),
                     createPermissionInfo(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND),
                     createPermissionInfo(HealthPermissions.READ_SKIN_TEMPERATURE),
@@ -3381,6 +3406,8 @@ public class HealthConnectPermissionHelperTest {
                     createPermissionInfo(HealthPermissions.READ_MEDICAL_DATA_VACCINES),
                     createPermissionInfo(HealthPermissions.READ_STEPS),
                     createPermissionInfo(HealthPermissions.WRITE_BLOOD_PRESSURE),
+                    createPermissionInfo(HealthPermissions.WRITE_STEPS),
+                    createPermissionInfo(HealthPermissions.WRITE_MEDICAL_DATA),
                     createPermissionInfo(
                             HealthPermissions.WRITE_DEVICE_UDI, PermissionInfo.PROTECTION_NORMAL),
                 };
@@ -3390,6 +3417,14 @@ public class HealthConnectPermissionHelperTest {
         }
         when(mPackageManager.getPackageInfo(eq(HC_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
+
+        HealthPermissionsMocker.setHealthPermissionsCache(
+                Arrays.stream(mockPackageInfo.permissions)
+                        .map(p -> p.name)
+                        .collect(Collectors.toSet()),
+                Arrays.stream(mockPackageInfo.permissions)
+                        .map(p -> p.name)
+                        .collect(Collectors.toSet()));
     }
 
     private PackageInfo getMockPackageInfo(
@@ -3427,5 +3462,775 @@ public class HealthConnectPermissionHelperTest {
         verify(mPackageManager, never()).grantRuntimePermission(any(), any(), any());
         verify(mPackageManager, never())
                 .updatePermissionFlags(any(), any(), anyInt(), anyInt(), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_noApps_returnsEmptyList() {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of());
+
+        assertThat(mPermissionHelper.getHealthApps(CURRENT_USER)).isEmpty();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_onNonWear_permissionWithoutIntent_filteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hr_app";
+        when(mPackageManager.getPackageInfo(eq("hr_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        // Does NOT support intent
+        when(mTracker.supportsPermissionUsageIntent(eq("hr_app"), any())).thenReturn(false);
+        // Not from split
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, "hr_app", CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_USER_SET);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_onNonWear_permissionWithIntent_notFilteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hr_app";
+        when(mPackageManager.getPackageInfo(eq("hr_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        // Supports intent
+        when(mTracker.supportsPermissionUsageIntent(eq("hr_app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("hr_app");
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_onWear_permissionWithoutIntent_notFilteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hr_app";
+        when(mPackageManager.getPackageInfo(eq("hr_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesRequestingSystemHealthPermissions(any(), any()))
+                .thenReturn(List.of(app));
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("hr_app");
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_splitPermissionHrWithoutIntent_onNonWear_notFilteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_HEART_RATE},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hr_app";
+        when(mPackageManager.getPackageInfo(eq("hr_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        // Does NOT support intent
+        when(mTracker.supportsPermissionUsageIntent(eq("hr_app"), any())).thenReturn(false);
+        // IS from split
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, "hr_app", CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("hr_app");
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_splitPermissionHrWithoutIntent_onWear_notFilteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hr_app";
+        when(mPackageManager.getPackageInfo(eq("hr_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesRequestingSystemHealthPermissions(any(), any()))
+                .thenReturn(List.of(app));
+        // Does NOT support intent
+        when(mTracker.supportsPermissionUsageIntent(eq("hr_app"), any())).thenReturn(false);
+        // IS from split
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, "hr_app", CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("hr_app");
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_filtersNormalHealthPermissions()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        // WRITE_DEVICE_UDI is normal
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.WRITE_DEVICE_UDI},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hidden_app";
+        when(mPackageManager.getPackageInfo(eq("hidden_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("hidden_app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_fitnessStatus_none() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_MEDICAL_DATA_VACCINES},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_fitnessStatus_declared() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {0});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_fitnessStatus_granted() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_medicalStatus_none() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_medicalStatus_declared() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_MEDICAL_DATA_VACCINES},
+                        new int[] {0});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_medicalStatus_granted() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_MEDICAL_DATA_VACCINES},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_additionalStatus_none() throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_additionalStatus_declared()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_STEPS, HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        },
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED, 0});
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_additionalStatus_granted()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_STEPS, HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_returnsLegacyPermissionStatus()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "legacy_app";
+        when(mPackageManager.getPackageInfo(eq("legacy_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("legacy_app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        ResolveInfo resolveInfo = new ResolveInfo();
+        resolveInfo.activityInfo = new ActivityInfo();
+        resolveInfo.activityInfo.packageName = "legacy_app";
+        resolveInfo.activityInfo.metaData = new Bundle();
+        resolveInfo.activityInfo.metaData.putInt(
+                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
+        when(mPackageManager.queryIntentActivities(
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        anyInt()))
+                .thenReturn(List.of(resolveInfo));
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_hasNonUserSensitivePermission_setsIsSystemAppToTrue()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "system_app";
+        when(mPackageManager.getPackageInfo(eq("system_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("system_app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        when(mPackageManager.getPermissionFlags(
+                        eq(HealthPermissions.READ_STEPS), eq("system_app"), any()))
+                .thenReturn(0);
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).isSystem()).isTrue();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_hasOnlyUserSensitivePermissions_setsIsSystemAppToFalse()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        app.packageName = "system_app";
+        when(mPackageManager.getPackageInfo(eq("system_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("system_app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        when(mPackageManager.getPermissionFlags(
+                        eq(HealthPermissions.READ_STEPS), eq("system_app"), any()))
+                .thenReturn(PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED);
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.get(0).isSystem()).isFalse();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_hasContributedData_setsContributedDataToTrue()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "contributor_app";
+        when(mPackageManager.getPackageInfo(eq("contributor_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("contributor_app"), any())).thenReturn(true);
+
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo = new AppInfoInternal(0, "contributor_app", "app", Set.of(1), 1L);
+        appInfoMap.put("contributor_app", appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).isHealthDataContributor()).isTrue();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_hasNotContributedData_setsContributedDataToFalse()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "contributor_app";
+        when(mPackageManager.getPackageInfo(eq("contributor_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("contributor_app"), any())).thenReturn(true);
+
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo = new AppInfoInternal(0, "contributor_app", "app", Set.of(), 1L);
+        appInfoMap.put("contributor_app", appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).isHealthDataContributor()).isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_onWear_onlyMedicalApp_notFilteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_MEDICAL_DATA_VACCINES},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "medical_app";
+        when(mPackageManager.getPackageInfo(eq("medical_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesRequestingSystemHealthPermissions(any(), any()))
+                .thenReturn(List.of(app));
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList())
+                .containsExactly("medical_app");
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_backgroundRead_noHealthRead_additionalStatusNone()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.WRITE_STEPS,
+                            HealthPermissions.WRITE_MEDICAL_DATA,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("app");
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_backgroundRead_withFitnessRead_additionalStatusGranted()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_STEPS,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("app");
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_backgroundRead_withMedicalRead_additionalStatusGranted()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+        when(mPackageManager.getPermissionFlags(anyString(), eq("app"), any())).thenReturn(0);
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("app");
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_readHistory_withFitnessRead_additionalStatusGranted()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_STEPS, HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("app");
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_readHistory_noRead_additionalStatusNone()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.WRITE_STEPS,
+                            HealthPermissions.WRITE_MEDICAL_DATA,
+                            HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("app");
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_readHistory_withOnlyMedicalRead_additionalStatusNone()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                            HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "app";
+        when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList()).containsExactly("app");
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
     }
 }

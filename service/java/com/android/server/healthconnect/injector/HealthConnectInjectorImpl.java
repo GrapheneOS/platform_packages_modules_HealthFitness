@@ -427,7 +427,9 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mFirstGrantTimeManager,
                                 mHealthDataCategoryPriorityHelper,
                                 mAppInfoHelper,
-                                mHealthConnectMappings)
+                                mHealthConnectMappings,
+                                mPackageInfoUtils,
+                                mDeviceUtils)
                         : builder.mHealthConnectPermissionHelper;
         mMigrationCleaner =
                 builder.mMigrationCleaner == null
