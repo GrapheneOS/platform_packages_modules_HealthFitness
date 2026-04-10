@@ -52,10 +52,7 @@ class TrampolineActivity : Hilt_TrampolineActivity() {
             WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
         )
         // Handles unsupported devices and user profiles.
-        if (
-            !deviceUtils.isHealthConnectAvailable(this) ||
-                deviceUtils.doesHardwareOnlySupportPermissions(this)
-        ) {
+        if (!deviceUtils.isHealthConnectFullyAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return

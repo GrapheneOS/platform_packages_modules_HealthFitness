@@ -152,7 +152,7 @@ class MatchmakingFragmentTest {
         whenever(viewModel.hasSelectedDevice).thenReturn(hasSelectedDevice)
         whenever(viewModel.hasSelectedApp).thenReturn(hasSelectedApp)
         whenever(viewModel.ddpOnboardingState).thenReturn(ddpOnboardingState)
-        whenever(deviceUtils.isHealthConnectAvailable(any())).thenReturn(true)
+        whenever(deviceUtils.isHealthConnectFullyAvailable(any())).thenReturn(true)
         whenever(viewModel.enabledDevicePackages).thenReturn(MutableLiveData(emptySet()))
     }
 

@@ -118,7 +118,7 @@ class TrampolineActivityTest {
             .getUiAutomation()
             .adoptShellPermissionIdentity(Manifest.permission.READ_DEVICE_CONFIG)
 
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
 
         // Disable migration to show MainActivity and DataManagementActivity
         whenever(migrationViewModel.migrationState).then {
@@ -236,7 +236,7 @@ class TrampolineActivityTest {
 
     @Test
     fun startingActivity_healthConnectNotAvailable_finishesActivity() {
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent()).use { scenario ->
             onIdle()
@@ -264,7 +264,7 @@ class TrampolineActivityTest {
 
     @Test
     fun homeSettingsIntent_launchesMainActivity() {
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_HEALTH_HOME_SETTINGS))
             .use {

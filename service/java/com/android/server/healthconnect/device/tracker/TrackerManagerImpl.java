@@ -133,9 +133,9 @@ public class TrackerManagerImpl implements TrackerManager {
     @SuppressLint("MissingPermission")
     @Override
     public void initializeOrRefresh() {
-        if (mDeviceUtils.doesHardwareOnlySupportPermissions(mContext)) {
-            // Health Connect runs on Wear for permission management but we don't want to enable
-            // passive step tracking for it
+        if (!mDeviceUtils.isHealthConnectFullyAvailable(mContext)) {
+            // Health Connect runs on some devices (like Wear) for permission management but we
+            // don't want to enable passive step tracking for them
             return;
         }
 
@@ -157,9 +157,9 @@ public class TrackerManagerImpl implements TrackerManager {
 
     @Override
     public void clearTracker() {
-        if (mDeviceUtils.doesHardwareOnlySupportPermissions(mContext)) {
-            // Health Connect runs on Wear for permission management but we don't want to enable
-            // passive step tracking for it
+        if (!mDeviceUtils.isHealthConnectFullyAvailable(mContext)) {
+            // Health Connect runs on some devices (like Wear) for permission management but we
+            // don't want to enable passive step tracking for them
             return;
         }
 

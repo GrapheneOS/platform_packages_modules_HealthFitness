@@ -24,11 +24,9 @@ import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.UserManager;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.filters.SdkSuppress;
 
 import com.android.modules.utils.build.SdkLevel;
 
@@ -55,30 +53,80 @@ public class DeviceUtilsTest {
     }
 
     @Test
-    public void isHardwareSupported_noSpecialFeatures_returnsTrue() {
+    public void isHealthConnectFullyAvailable_phone_notProfile_returnsTrue() {
         when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
-        assertThat(mDeviceUtils.isHardwareSupported(mContext)).isTrue();
+        when(mUserManager.isProfile()).thenReturn(false);
+        assertThat(mDeviceUtils.isHealthConnectFullyAvailable(mContext)).isTrue();
     }
 
     @Test
-    public void isHardwareSupported_embedded_returnsFalse() {
-        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)).thenReturn(true);
-        assertThat(mDeviceUtils.isHardwareSupported(mContext)).isFalse();
+    public void isHealthConnectFullyAvailable_phone_isProfile_returnsFalse() {
+        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
+        when(mUserManager.isProfile()).thenReturn(true);
+        assertThat(mDeviceUtils.isHealthConnectFullyAvailable(mContext)).isFalse();
     }
 
     @Test
-    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
-    public void isHardwareSupported_watch_preBaklava_returnsFalse() {
-        Assume.assumeFalse(SdkLevel.isAtLeastB());
+    public void isHealthConnectFullyAvailable_watch_returnsFalse() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
-        assertThat(mDeviceUtils.isHardwareSupported(mContext)).isFalse();
+        assertThat(mDeviceUtils.isHealthConnectFullyAvailable(mContext)).isFalse();
     }
 
     @Test
-    public void isHardwareSupported_watch_baklava_returnsTrue() {
+    public void areHealthPermissionsAvailable_phone_notProfile_returnsTrue() {
+        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
+        when(mUserManager.isProfile()).thenReturn(false);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isTrue();
+    }
+
+    @Test
+    public void areHealthPermissionsAvailable_phone_isProfile_baklava_returnsTrue() {
+        Assume.assumeTrue(SdkLevel.isAtLeastB());
+        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
+        when(mUserManager.isProfile()).thenReturn(true);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isTrue();
+    }
+
+    @Test
+    public void areHealthPermissionsAvailable_phone_isProfile_preBaklava_returnsFalse() {
+        Assume.assumeFalse(SdkLevel.isAtLeastB());
+        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
+        when(mUserManager.isProfile()).thenReturn(true);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isFalse();
+    }
+
+    @Test
+    public void areHealthPermissionsAvailable_watch_baklava_returnsTrue() {
         Assume.assumeTrue(SdkLevel.isAtLeastB());
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
-        assertThat(mDeviceUtils.isHardwareSupported(mContext)).isTrue();
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isTrue();
+    }
+
+    @Test
+    public void areHealthPermissionsAvailable_watch_preBaklava_returnsFalse() {
+        Assume.assumeFalse(SdkLevel.isAtLeastB());
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isFalse();
+    }
+
+    @Test
+    public void isWearPermissionsMode_watch_baklava_returnsTrue() {
+        Assume.assumeTrue(SdkLevel.isAtLeastB());
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        assertThat(mDeviceUtils.isWearPermissionsMode(mContext)).isTrue();
+    }
+
+    @Test
+    public void isWearPermissionsMode_watch_preBaklava_returnsFalse() {
+        Assume.assumeFalse(SdkLevel.isAtLeastB());
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+        assertThat(mDeviceUtils.isWearPermissionsMode(mContext)).isFalse();
+    }
+
+    @Test
+    public void isWearPermissionsMode_phone_returnsFalse() {
+        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
+        assertThat(mDeviceUtils.isWearPermissionsMode(mContext)).isFalse();
     }
 
     @Test
@@ -94,23 +142,8 @@ public class DeviceUtilsTest {
     }
 
     @Test
-    public void isHealthConnectAvailable_hardwareSupported_notProfile_returnsTrue() {
-        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
-        when(mUserManager.isProfile()).thenReturn(false);
-        assertThat(mDeviceUtils.isHealthConnectAvailable(mContext)).isTrue();
-    }
-
-    @Test
-    public void isHealthConnectAvailable_hardwareSupported_isProfile_returnsFalse() {
-        when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
-        when(mUserManager.isProfile()).thenReturn(true);
-        assertThat(mDeviceUtils.isHealthConnectAvailable(mContext)).isFalse();
-    }
-
-    @Test
-    public void isHealthConnectAvailable_hardwareNotSupported_notProfile_returnsFalse() {
-        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)).thenReturn(true);
-        when(mUserManager.isProfile()).thenReturn(false);
-        assertThat(mDeviceUtils.isHealthConnectAvailable(mContext)).isFalse();
+    public void isSystemUser_returnsTrue() {
+        when(mUserManager.isSystemUser()).thenReturn(true);
+        assertThat(mDeviceUtils.isSystemUser(mContext)).isTrue();
     }
 }

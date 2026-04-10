@@ -108,7 +108,7 @@ public final class AppOpLogsHelper {
 
         // Begin / End times are kept in sync with PermissionController.
         int aggregateDataFilterBeginDays =
-                mDeviceUtils.doesHardwareOnlySupportPermissions(mContext)
+                mDeviceUtils.isWearPermissionsMode(mContext)
                         ? AGGREGATE_DATA_FILTER_BEGIN_DAYS_1
                         : AGGREGATE_DATA_FILTER_BEGIN_DAYS_7;
         long beginTimeMillis =

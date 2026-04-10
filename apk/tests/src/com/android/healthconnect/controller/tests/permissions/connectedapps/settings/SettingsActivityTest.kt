@@ -136,7 +136,7 @@ class SettingsActivityTest {
     fun settingsActivityFinishes_whenHardwareUnsupported() {
         val intent = Intent(context, SettingsActivity::class.java)
 
-        (deviceUtils as FakeDeviceUtils).setHardwareSupported(false)
+        (deviceUtils as FakeDeviceUtils).setAreHealthPermissionsAvailable(false)
 
         launchActivityForResult<SettingsActivity>(intent).use { scenario ->
             onIdle()
@@ -148,8 +148,8 @@ class SettingsActivityTest {
     fun settingsActivityStarts_whenHealthConnectUnavailable() {
         val intent = Intent(context, SettingsActivity::class.java)
 
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(false)
-        (deviceUtils as FakeDeviceUtils).setHardwareSupported(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setAreHealthPermissionsAvailable(true)
 
         launchActivityForResult<SettingsActivity>(intent).use { scenario ->
             onIdle()

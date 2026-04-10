@@ -20,15 +20,18 @@ import android.content.Context;
 
 /** Utility methods for device information. */
 public interface DeviceUtils {
-    /** Returns true if health connect is available on the device. */
-    boolean isHealthConnectAvailable(Context context);
+    /** Returns true if HealthConnect is fully available (permissions and data APIs) */
+    boolean isHealthConnectFullyAvailable(Context context);
 
-    /** Returns true if the device only supports health connect permissions. */
-    boolean doesHardwareOnlySupportPermissions(Context context);
+    /** Returns true if health connect permissions are available. */
+    boolean areHealthPermissionsAvailable(Context context);
 
-    /** Returns true if the hardware is supported for health connect. */
-    boolean isHardwareSupported(Context context);
+    /** Returns true if only health connect permissions are available on watch. */
+    boolean isWearPermissionsMode(Context context);
 
     /** Returns true if the current user is a profile. */
     boolean isProfile(Context context);
+
+    /** Returns true if the current user is the system user. */
+    boolean isSystemUser(Context context);
 }

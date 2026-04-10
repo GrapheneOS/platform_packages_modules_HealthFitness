@@ -13,7 +13,7 @@ java_library {
     min_sdk_version: "34",
     libs: [
         "framework-annotations-lib",
-        "framework-healthfitness.impl",
+        "framework-healthfitness.stubs.module_lib",
     ],
     static_libs: [
         "modules-utils-build",

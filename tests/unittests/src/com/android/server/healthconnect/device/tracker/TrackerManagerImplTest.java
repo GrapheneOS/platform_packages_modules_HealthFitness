@@ -381,8 +381,8 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    public void deviceIsWearOs_stepTrackingNotStarted() throws Exception {
-        mDeviceUtils.setDoesHardwareOnlySupportPermissions(true);
+    public void healthConnectIsNotFullyAvailable_stepTrackingNotStarted() throws Exception {
+        mDeviceUtils.setHealthConnectFullyAvailable(false);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mTrackerManager.initializeOrRefresh();
         verify(mSensorManager, never()).registerListener(any(), any(), anyInt(), anyInt());

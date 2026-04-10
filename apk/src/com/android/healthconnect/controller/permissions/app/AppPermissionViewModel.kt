@@ -286,16 +286,15 @@ constructor(
             healthPermissionsList = loadAppPermissionsStatusUseCase.invoke(packageName)
             // On devices that support permissions only, like Wear devices, there are only a subset
             // of permissions supported.
-            if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
+            if (deviceUtils.isWearPermissionsMode(context)) {
                 val allowedPermissionsToRequest: Set<String> =
                     healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                         it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
                     }
-                healthPermissionsList =
-                    healthPermissionsList.filter {
-                        val healthPermissionStr: String = it.healthPermission.toString()
-                        allowedPermissionsToRequest.contains(healthPermissionStr)
-                    }
+                healthPermissionsList = healthPermissionsList.filter {
+                    val healthPermissionStr: String = it.healthPermission.toString()
+                    allowedPermissionsToRequest.contains(healthPermissionStr)
+                }
             }
 
             _fitnessPermissions.postValue(
@@ -345,7 +344,7 @@ constructor(
         viewModelScope.launch {
             var grantedPermissions =
                 loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
-            if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
+            if (deviceUtils.isWearPermissionsMode(context)) {
                 val allowedPermissionsToRequest: Set<String> =
                     healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                         it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
@@ -1017,7 +1016,7 @@ constructor(
     // TODO(b/495307791): Move definition to backend
     /** Returns True if the packageName meets the required conditions to use health permissions. */
     fun isPackageSupported(packageName: String): Boolean {
-        if (deviceUtils.doesHardwareOnlySupportPermissions(context)) {
+        if (deviceUtils.isWearPermissionsMode(context)) {
             return true
         }
 

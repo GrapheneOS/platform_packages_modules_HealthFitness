@@ -50,7 +50,7 @@ class MigrationActivityTest {
     fun setup() {
         hiltRule.inject()
         context = getInstrumentation().context
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
     }
 
     @Test

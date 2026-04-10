@@ -95,7 +95,7 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
 
     private fun shouldEnableLegacySettingsEntryPoint(context: Context): Boolean {
         return !safetyCenterManagerWrapper.isEnabled(context) &&
-            deviceUtils.isHealthConnectAvailable(context)
+            deviceUtils.isHealthConnectFullyAvailable(context)
     }
 
     private fun refreshSafetySources(

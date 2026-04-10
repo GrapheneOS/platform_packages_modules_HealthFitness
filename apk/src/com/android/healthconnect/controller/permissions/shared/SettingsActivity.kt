@@ -58,14 +58,14 @@ class SettingsActivity : Hilt_SettingsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (deviceUtils.doesHardwareOnlySupportPermissions(this)) {
+        if (deviceUtils.isWearPermissionsMode(this)) {
             startActivity(getWearTargetIntent())
             finish()
             return
         }
 
         // Allow profiles, as health permissions can be used outside Health Connect.
-        if (!deviceUtils.isHardwareSupported(this)) {
+        if (!deviceUtils.areHealthPermissionsAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this hardware, finishing!")
             finish()
             return
