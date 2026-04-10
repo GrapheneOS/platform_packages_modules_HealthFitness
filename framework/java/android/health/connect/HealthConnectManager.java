@@ -899,6 +899,33 @@ public class HealthConnectManager {
     }
 
     /**
+     * Returns a list of apps that are considered health apps on the system. For wear devices, this
+     * will entail apps that request permissions from {@link
+     * HealthConnectManager#getSystemHealthPermissions(Context)}, while devices that have Health
+     * Connect available will return compatible apps.
+     *
+     * <p>See {@link HealthConnectPermissionHelper#getHealthApps(UserHandle)} for more details on
+     * the definition of compatible apps.
+     *
+     * @return a list of {@link HealthApp} objects representing compatible applications
+     * @throws NullPointerException if any of the arguments is {@code null}.
+     * @throws SecurityException if the caller doesn't possess {@code
+     *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
+     * @hide
+     */
+    @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
+    @UserHandleAware
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @NonNull
+    public List<HealthApp> getHealthApps() {
+        try {
+            return mService.getHealthApps(mContext.getUser());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
      * Returns the date from which an app have access to the historical health data. Returns null if
      * the package doesn't have historical access date.
      *

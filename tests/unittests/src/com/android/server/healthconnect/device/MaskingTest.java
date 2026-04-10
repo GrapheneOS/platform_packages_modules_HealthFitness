@@ -190,7 +190,8 @@ public class MaskingTest {
                     Map.entry("isTrackingEnabled", DOES_NOT_INCLUDE_PACKAGE_NAMES),
                     Map.entry("getDeviceDataSourceCapabilities", DOES_NOT_INCLUDE_PACKAGE_NAMES),
                     Map.entry("dump", DOES_NOT_INCLUDE_PACKAGE_NAMES),
-                    Map.entry("hasUserEnabledTracking", DOES_NOT_INCLUDE_PACKAGE_NAMES));
+                    Map.entry("hasUserEnabledTracking", DOES_NOT_INCLUDE_PACKAGE_NAMES),
+                    Map.entry("getHealthApps", DOES_NOT_INTERACT_WITH_DEVICES));
 
     /**
      * Enforces that every method in {@code IHealthConnectService} has a defined security contract.

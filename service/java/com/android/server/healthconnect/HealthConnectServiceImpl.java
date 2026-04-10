@@ -96,6 +96,7 @@ import android.health.connect.FetchDataOriginsPriorityOrderResponse;
 import android.health.connect.GetDeviceDataSourcesResponse;
 import android.health.connect.GetMatchingDataSourcesResponse;
 import android.health.connect.GetMedicalDataSourcesRequest;
+import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectDataState;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
@@ -587,6 +588,19 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         List<String> grantedPermissions =
                 mPermissionHelper.getGrantedHealthPermissions(packageName, user);
         return grantedPermissions;
+    }
+
+    @Override
+    public List<HealthApp> getHealthApps(UserHandle user) {
+        checkParamsNonNull(user);
+
+        if (!AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            throw new UnsupportedOperationException("getHealthApps is not enabled");
+        }
+
+        throwIllegalStateExceptionIfDataSyncInProgress();
+
+        return mPermissionHelper.getHealthApps(user);
     }
 
     @Override

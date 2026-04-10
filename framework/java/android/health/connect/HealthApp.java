@@ -16,6 +16,12 @@
 
 package android.health.connect;
 
+import android.annotation.NonNull;
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import java.util.Objects;
+
 /**
  * A data class summarizing metadata for an app that should be managed by Health Connect.
  *
@@ -29,7 +35,44 @@ public record HealthApp(
         String packageName,
         boolean isSystem,
         boolean isHealthDataContributor,
-        HealthPermissionStatus healthPermissionStatus) {
+        HealthPermissionStatus healthPermissionStatus)
+        implements Parcelable {
+
+    public HealthApp {
+        Objects.requireNonNull(packageName);
+        Objects.requireNonNull(healthPermissionStatus);
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(@NonNull Parcel dest, int flags) {
+        dest.writeString(packageName);
+        dest.writeBoolean(isSystem);
+        dest.writeBoolean(isHealthDataContributor);
+        dest.writeTypedObject(healthPermissionStatus, flags);
+    }
+
+    public static final @NonNull Creator<HealthApp> CREATOR =
+            new Creator<>() {
+                @Override
+                public HealthApp createFromParcel(Parcel in) {
+                    return new HealthApp(
+                            Objects.requireNonNull(in.readString()),
+                            in.readBoolean(),
+                            in.readBoolean(),
+                            Objects.requireNonNull(
+                                    in.readTypedObject(HealthPermissionStatus.CREATOR)));
+                }
+
+                @Override
+                public HealthApp[] newArray(int size) {
+                    return new HealthApp[size];
+                }
+            };
 
     /**
      * A data class summarizing health permission statuses for an app.
@@ -40,5 +83,34 @@ public record HealthApp(
             @HealthPermissions.PermissionStatus int fitnessStatus,
             @HealthPermissions.PermissionStatus int medicalStatus,
             @HealthPermissions.PermissionStatus int additionalStatus,
-            @HealthPermissions.PermissionStatus int legacyStatus) {}
+            @HealthPermissions.PermissionStatus int legacyStatus)
+            implements Parcelable {
+
+        @Override
+        public int describeContents() {
+            return 0;
+        }
+
+        @Override
+        public void writeToParcel(@NonNull Parcel dest, int flags) {
+            dest.writeInt(fitnessStatus);
+            dest.writeInt(medicalStatus);
+            dest.writeInt(additionalStatus);
+            dest.writeInt(legacyStatus);
+        }
+
+        public static final @NonNull Creator<HealthPermissionStatus> CREATOR =
+                new Creator<>() {
+                    @Override
+                    public HealthPermissionStatus createFromParcel(Parcel in) {
+                        return new HealthPermissionStatus(
+                                in.readInt(), in.readInt(), in.readInt(), in.readInt());
+                    }
+
+                    @Override
+                    public HealthPermissionStatus[] newArray(int size) {
+                        return new HealthPermissionStatus[size];
+                    }
+                };
+    }
 }

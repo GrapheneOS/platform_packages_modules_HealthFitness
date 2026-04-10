@@ -4,6 +4,7 @@ import android.content.AttributionSource;
 import android.health.connect.CreateMedicalDataSourceRequest;
 import android.health.connect.DeleteMedicalResourcesRequest;
 import android.health.connect.GetMedicalDataSourcesRequest;
+import android.health.connect.HealthApp;
 import android.health.connect.MedicalResourceId;
 import android.health.connect.MatchmakingRequest;
 import android.health.connect.UpsertMedicalResourceRequest;
@@ -84,6 +85,9 @@ interface IHealthConnectService {
     List<String> revokeHealthPermissions(String packageName, in List<String> permissionNames, in @nullable @JavaPassthrough(annotation="@android.annotation.Nullable") String reason, in UserHandle user);
     void revokeAllHealthPermissions(String packageName, in @nullable @JavaPassthrough(annotation="@android.annotation.Nullable") String reason, in UserHandle user);
     List<String> getGrantedHealthPermissions(String packageName, in UserHandle user);
+
+    /** See {@link HealthConnectManager#getHealthApps}. */
+    List<HealthApp> getHealthApps(in UserHandle user);
 
     /**
      * Returns a Map<String, Integer> from a permission name to permission flags.

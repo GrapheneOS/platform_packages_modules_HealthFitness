@@ -35,6 +35,7 @@ import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_STARTED;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION;
+import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VACCINES;
 import static android.health.connect.HealthPermissions.READ_NUTRITION;
@@ -161,6 +162,7 @@ import android.health.connect.DeviceDataTypeSource;
 import android.health.connect.GetDeviceDataSourcesResponse;
 import android.health.connect.GetMatchingDataSourcesResponse;
 import android.health.connect.GetMedicalDataSourcesRequest;
+import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthConnectOnboardingState;
@@ -340,6 +342,7 @@ public class HealthConnectServiceImplTest {
                     "revokeHealthPermissions",
                     "revokeAllHealthPermissions",
                     "getGrantedHealthPermissions",
+                    "getHealthApps",
                     "getHealthPermissionsFlags",
                     "setHealthPermissionsUserFixedFlagValue",
                     "getHistoricalAccessStartDateInMilliseconds",
@@ -1001,6 +1004,57 @@ public class HealthConnectServiceImplTest {
         assertThat(result).isEqualTo(expectedResult);
         verify(mHealthConnectPermissionHelper)
                 .revokeHealthPermissions(packageName, permissions, reason, mUserHandle);
+    }
+
+    @Test
+    @EnableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testGetHealthApps_callsPermissionHelper() {
+        when(mServiceContext.checkPermission(eq(MANAGE_HEALTH_PERMISSIONS), anyInt(), anyInt()))
+                .thenReturn(PERMISSION_GRANTED);
+        List<HealthApp> healthApps =
+                List.of(
+                        new HealthApp(
+                                "test.package",
+                                true,
+                                true,
+                                new HealthApp.HealthPermissionStatus(1, 1, 1, 1)));
+        when(mHealthConnectPermissionHelper.getHealthApps(mUserHandle)).thenReturn(healthApps);
+
+        List<HealthApp> result = mHealthConnectService.getHealthApps(mUserHandle);
+
+        assertThat(result).isEqualTo(healthApps);
+        verify(mHealthConnectPermissionHelper).getHealthApps(mUserHandle);
+    }
+
+    @Test
+    @DisableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testGetHealthApps_flagDisabled_throwsException() {
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> mHealthConnectService.getHealthApps(mUserHandle));
+    }
+
+    @Test
+    @EnableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testGetHealthApps_noPermission_throwsSecurityException() {
+        doThrow(new SecurityException())
+                .when(mHealthConnectPermissionHelper)
+                .getHealthApps(mUserHandle);
+
+        assertThrows(
+                SecurityException.class, () -> mHealthConnectService.getHealthApps(mUserHandle));
+    }
+
+    @Test
+    @EnableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testGetHealthApps_dataSyncInProgress_throwsException() {
+        when(mServiceContext.checkPermission(eq(MANAGE_HEALTH_PERMISSIONS), anyInt(), anyInt()))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mMigrationStateManager.isMigrationInProgress()).thenReturn(true);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> mHealthConnectService.getHealthApps(mUserHandle));
     }
 
     @Test

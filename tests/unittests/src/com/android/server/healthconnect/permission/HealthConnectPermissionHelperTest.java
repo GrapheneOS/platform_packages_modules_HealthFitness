@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.permission;
 
+import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertFalse;
@@ -27,6 +29,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -3462,6 +3465,16 @@ public class HealthConnectPermissionHelperTest {
         verify(mPackageManager, never()).grantRuntimePermission(any(), any(), any());
         verify(mPackageManager, never())
                 .updatePermissionFlags(any(), any(), anyInt(), anyInt(), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_noPermission_throwsSecurityException() {
+        doThrow(new SecurityException())
+                .when(mContext)
+                .enforceCallingOrSelfPermission(eq(MANAGE_HEALTH_PERMISSIONS), anyString());
+
+        assertThrows(SecurityException.class, () -> mPermissionHelper.getHealthApps(CURRENT_USER));
     }
 
     @Test
