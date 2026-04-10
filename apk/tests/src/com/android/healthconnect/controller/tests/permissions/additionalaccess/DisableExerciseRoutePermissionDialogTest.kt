@@ -19,7 +19,11 @@
 package com.android.healthconnect.controller.tests.permissions.additionalaccess
 
 import android.content.Intent
+import android.health.connect.HealthPermissions.READ_EXERCISE
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -28,13 +32,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.additionalaccess.DisableExerciseRoutePermissionDialog
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
 import com.android.healthconnect.controller.shared.Constants
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchDialog
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +55,7 @@ import org.mockito.kotlin.verify
 class DisableExerciseRoutePermissionDialogTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @BindValue val viewModel: AppPermissionViewModel = mock()
 
@@ -75,12 +83,37 @@ class DisableExerciseRoutePermissionDialogTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun onClick_No_callsHideExerciseRoutePermissionDialog() {
         launchDialog<DisableExerciseRoutePermissionDialog>(bundle, TAG).use {
             onView(withText(R.string.exercise_permission_dialog_negative_button))
                 .inRoot(isDialog())
                 .perform(click())
 
+            verify(viewModel)
+                .updatePermission(
+                    eq(TEST_APP_PACKAGE_NAME),
+                    eq(fromPermissionString(READ_EXERCISE)),
+                    eq(true),
+                )
+            verify(viewModel).hideExerciseRoutePermissionDialog()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun onClick_No_callsHideExerciseRoutePermissionDialog_withReaderImprovements() = runTest {
+        launchDialog<DisableExerciseRoutePermissionDialog>(bundle, TAG).use {
+            onView(withText(R.string.exercise_permission_dialog_negative_button))
+                .inRoot(isDialog())
+                .perform(click())
+
+            verify(viewModel)
+                .updateFitnessPermissionsAsync(
+                    eq(TEST_APP_PACKAGE_NAME),
+                    eq(listOf(fromPermissionString(READ_EXERCISE))),
+                    eq(true),
+                )
             verify(viewModel).hideExerciseRoutePermissionDialog()
         }
     }

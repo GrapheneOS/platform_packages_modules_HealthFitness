@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -31,6 +30,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,9 +43,11 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionSt
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.shared.WearPermissionsPaddingValues
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthfitness.flags.Flags
 import com.android.permissioncontroller.wear.permission.components.ScrollableScreen
 import com.android.permissioncontroller.wear.permission.components.material2.ToggleChip
 import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionToggleControlType
+import kotlinx.coroutines.launch
 
 /**
  * Wear View App Permissions Screen. This screen includes: Allow/Deny foreground and background
@@ -53,6 +55,7 @@ import com.android.permissioncontroller.wear.permission.components.material3.Wea
  */
 @Composable
 fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
+    val coroutineScope = rememberCoroutineScope()
     val res = LocalContext.current.resources
     val appMetadata: State<AppMetadata?> = viewModel.appInfo.observeAsState(null)
     val appName = appMetadata.value?.appName ?: ""
@@ -121,10 +124,20 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
                     for (i in checkedStates.indices) {
                         checkedStates[i] = isChecked
                     }
-                    if (isChecked) {
-                        viewModel.grantAllFitnessPermissions(packageName)
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        coroutineScope.launch {
+                            if (isChecked) {
+                                viewModel.grantAllFitness(packageName)
+                            } else {
+                                viewModel.revokeAllFitnessAndMaybeAdditional(packageName)
+                            }
+                        }
                     } else {
-                        viewModel.revokeAllFitnessAndMaybeAdditionalPermissions(packageName)
+                        if (isChecked) {
+                            viewModel.grantAllFitnessPermissions(packageName)
+                        } else {
+                            viewModel.revokeAllFitnessAndMaybeAdditionalPermissions(packageName)
+                        }
                     }
                 },
                 label = res.getString(R.string.request_permissions_allow_all),
@@ -152,11 +165,21 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
                 checked = isChecked,
                 onCheckedChanged = { newCheckedValue ->
                     checkedStates[index] = newCheckedValue
-                    viewModel.updatePermission(
-                        packageName,
-                        allFitnessPermissions.value[index],
-                        newCheckedValue as Boolean,
-                    )
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        coroutineScope.launch {
+                            viewModel.updateFitnessPermissions(
+                                packageName,
+                                listOf(allFitnessPermissions.value[index]),
+                                newCheckedValue as Boolean,
+                            )
+                        }
+                    } else {
+                        viewModel.updatePermission(
+                            packageName,
+                            allFitnessPermissions.value[index],
+                            newCheckedValue as Boolean,
+                        )
+                    }
                 },
                 label = dataType,
                 toggleControl = WearPermissionToggleControlType.Switch,
@@ -198,11 +221,21 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
                     checked = allowAllTheTimeGranted,
                     onCheckedChanged = { checked ->
                         if (checked) {
-                            viewModel.updateAdditionalPermission(
-                                packageName,
-                                AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND,
-                                true,
-                            )
+                            if (Flags.healthPermissionReaderImprovements()) {
+                                coroutineScope.launch {
+                                    viewModel.updateAdditionalPermissions(
+                                        packageName,
+                                        listOf(AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND),
+                                        true,
+                                    )
+                                }
+                            } else {
+                                viewModel.updateAdditionalPermission(
+                                    packageName,
+                                    AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND,
+                                    true,
+                                )
+                            }
                         }
                     },
                     label = res.getString(R.string.view_permissions_all_the_time_cap),
@@ -217,11 +250,21 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
                     checked = !allowAllTheTimeGranted,
                     onCheckedChanged = { checked ->
                         if (checked) {
-                            viewModel.updateAdditionalPermission(
-                                packageName,
-                                AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND,
-                                false,
-                            )
+                            if (Flags.healthPermissionReaderImprovements()) {
+                                coroutineScope.launch {
+                                    viewModel.updateAdditionalPermissions(
+                                        packageName,
+                                        listOf(AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND),
+                                        false,
+                                    )
+                                }
+                            } else {
+                                viewModel.updateAdditionalPermission(
+                                    packageName,
+                                    AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND,
+                                    false,
+                                )
+                            }
                         }
                     },
                     label = res.getString(R.string.view_permissions_while_in_use_cap),

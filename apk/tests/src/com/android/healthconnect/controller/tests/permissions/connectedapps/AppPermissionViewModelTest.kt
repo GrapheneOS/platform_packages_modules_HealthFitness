@@ -20,6 +20,8 @@ import android.health.connect.HealthPermissions.READ_EXERCISE
 import android.health.connect.HealthPermissions.READ_STEPS
 import android.health.connect.common.DeviceUtils
 import android.os.Build
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,6 +47,8 @@ import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppData
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.tests.permissions.additionalaccess.api.FakeLoadExerciseRoutePermissionUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.NOW
@@ -52,11 +56,13 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.di.FakeGetGrantedHealthPermissionsUseCase
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -98,6 +104,10 @@ class AppPermissionViewModelTest {
     private val revokeAllHealthPermissionsUseCase: RevokeAllHealthPermissionsUseCase = mock()
     private val revokePermissionStatusUseCase: RevokeHealthPermissionUseCase = mock()
     private val grantPermissionsUseCase: GrantHealthPermissionUseCase = mock()
+    private val grantHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeGrantHealthPermissionsUseCase())
+    private val revokeHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     private val loadExerciseRoutePermissionUseCase =
         fakeUseCaseRule.watch(FakeLoadExerciseRoutePermissionUseCase())
     private val deviceUtils: DeviceUtils = mock()
@@ -151,6 +161,8 @@ class AppPermissionViewModelTest {
                 loadAppPermissionsStatusUseCase,
                 grantPermissionsUseCase,
                 revokePermissionStatusUseCase,
+                grantHealthPermissionsUseCase,
+                revokeHealthPermissionsUseCase,
                 revokeAllHealthPermissionsUseCase,
                 deleteAppDataUseCase,
                 loadAccessDateUseCase,
@@ -646,6 +658,7 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateFitnessPermissions_grant_whenSuccessful_returnsTrue() = runTest {
         val grantedPermissionsObserver = TestObserver<Set<FitnessPermission>>()
         val readExercisePermission =
@@ -666,6 +679,35 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_grant_whenAllSuccessful_returnsTrue() = runTest {
+        val readExercisePermission =
+            FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission.toString()))
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            listOf(readExercisePermission.toString())
+        )
+        getGrantedHealthPermissionsUseCase.updateData(TEST_APP_PACKAGE_NAME, listOf())
+
+        assertPermissions(
+            declaredFitness = listOf(readExercisePermission),
+            grantedPreUpdateFitness = emptyList(),
+            grantedPostUpdateFitness = listOf(readExercisePermission),
+        ) {
+            val result =
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission),
+                    true,
+                )
+            assertThat(result).isTrue()
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateFitnessPermissions_grant_whenUnsuccessful_returnsFalse() = runTest {
         val grantedPermissionsObserver = TestObserver<Set<FitnessPermission>>()
         val readExercisePermission =
@@ -686,6 +728,199 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_grant_whenAnyUnsuccessful_returnsFalse() = runTest {
+        val readExercisePermission =
+            FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission.toString()))
+        grantHealthPermissionsUseCase.updateGrantedPermissions(listOf())
+
+        assertPermissions(
+            declaredFitness = listOf(readExercisePermission),
+            grantedPreUpdateFitness = emptyList(),
+            grantedPostUpdateFitness = emptyList(),
+        ) {
+            val result =
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission),
+                    true,
+                )
+            assertThat(result).isFalse()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_whenUseCaseFails_returnsFalse() = runTest {
+        val readExercisePermission =
+            FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission.toString()))
+        grantHealthPermissionsUseCase.setForceFail(true)
+
+        assertPermissions(
+            declaredFitness = listOf(readExercisePermission),
+            grantedPreUpdateFitness = emptyList(),
+            grantedPostUpdateFitness = emptyList(),
+        ) {
+            val result =
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission),
+                    true,
+                )
+            assertThat(result).isFalse()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateAdditionalPermissions_grant_whenAllSuccessful_returnsTrue() = runTest {
+        val readStepsPermission = fromPermissionString(READ_STEPS)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            getAllAdditionalPermissions().map { it.toString() }
+        )
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(readStepsPermission.toString()),
+        )
+
+        assertPermissions(
+            declaredFitness = listOf(readStepsPermission),
+            grantedPreUpdateFitness = listOf(readStepsPermission),
+            grantedPostUpdateFitness = listOf(readStepsPermission),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = emptyList(),
+            grantedPostUpdateAdditional = getAllAdditionalPermissions(),
+        ) {
+            val result =
+                appPermissionViewModel.updateAdditionalPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    getAllAdditionalPermissions(),
+                    true,
+                )
+            assertThat(result).isTrue()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateAdditionalPermissions_grant_whenAnyUnsuccessful_returnsFalse() = runTest {
+        val readStepsPermission = fromPermissionString(READ_STEPS)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            listOf(readHistoryDataPermission.toString())
+        )
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(readStepsPermission.toString()),
+        )
+
+        assertPermissions(
+            declaredFitness = listOf(readStepsPermission),
+            grantedPreUpdateFitness = listOf(readStepsPermission),
+            grantedPostUpdateFitness = listOf(readStepsPermission),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = emptyList(),
+            grantedPostUpdateAdditional = listOf(readHistoryDataPermission),
+        ) {
+            val result =
+                appPermissionViewModel.updateAdditionalPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    getAllAdditionalPermissions(),
+                    true,
+                )
+            assertThat(result).isFalse()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateAdditionalPermissions_revoke_whenAllSuccessful_returnsTrue() = runTest {
+        val readStepsPermission = fromPermissionString(READ_STEPS)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            getAllAdditionalPermissions().map { it.toString() }
+        )
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readStepsPermission.toString(),
+                readExerciseRoutesPermission.additionalPermission,
+                readHistoryDataPermission.additionalPermission,
+                readDataInBackgroundPermission.additionalPermission,
+            ),
+        )
+
+        assertPermissions(
+            declaredFitness = listOf(readStepsPermission),
+            grantedPreUpdateFitness = listOf(readStepsPermission),
+            grantedPostUpdateFitness = listOf(readStepsPermission),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+            grantedPostUpdateAdditional = emptyList(),
+        ) {
+            val result =
+                appPermissionViewModel.updateAdditionalPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    getAllAdditionalPermissions(),
+                    false,
+                )
+            assertThat(result).isTrue()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateAdditionalPermissions_deny_whenAnyUnsuccessful_returnsFalse() = runTest {
+        val readStepsPermission = fromPermissionString(READ_STEPS)
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(readHistoryDataPermission.toString())
+        )
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readStepsPermission.toString(),
+                readHistoryDataPermission.additionalPermission,
+                readDataInBackgroundPermission.additionalPermission,
+            ),
+        )
+
+        assertPermissions(
+            declaredFitness = listOf(readStepsPermission),
+            grantedPreUpdateFitness = listOf(readStepsPermission),
+            grantedPostUpdateFitness = listOf(readStepsPermission),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+            grantedPostUpdateAdditional = listOf(readDataInBackgroundPermission),
+        ) {
+            val result =
+                appPermissionViewModel.updateAdditionalPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    getAllAdditionalPermissions(),
+                    false,
+                )
+            assertThat(result).isFalse()
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateFitnessPermissions_deny_whenSuccessful_returnsTrue() = runTest {
         setupDeclaredAndGrantedFitnessPermissions()
         val appPermissionsObserver = TestObserver<List<FitnessPermission>>()
@@ -725,6 +960,54 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_deny_whenAllSuccessful_returnsTrue() = runTest {
+        setupDeclaredAndGrantedFitnessPermissions()
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(writeDistancePermission.toString())
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+            grantedPostUpdateFitness = listOf(readExercisePermission),
+        ) {
+            val result =
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(writeDistancePermission),
+                    false,
+                )
+            assertThat(result).isTrue()
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_deny_whenAnyUnsuccessful_returnsFalse() = runTest {
+        setupDeclaredAndGrantedFitnessPermissions()
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(writeDistancePermission.toString())
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+            grantedPostUpdateFitness = listOf(readExercisePermission),
+        ) {
+            val result =
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(writeDistancePermission, readExercisePermission),
+                    false,
+                )
+            assertThat(result).isFalse()
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_denyLastReadFitnessPermission_noReadMedicalGranted_updatesAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -811,6 +1094,61 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_denyLastRead_noReadMedicalGranted_updatesAdditionalPermissions() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(getPermissionsFromAllCategoriesIncludingER())
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readNutritionPermission.toString(),
+                    writeDistancePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    writeMedicalData.toString(),
+                ),
+            )
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readNutritionPermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    readHistoryDataPermission.additionalPermission,
+                )
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readNutritionPermission, writeDistancePermission),
+                grantedPostUpdateFitness = listOf(writeDistancePermission),
+                declaredMedical = getAllMedicalPermissions(),
+                grantedPreUpdateMedical = listOf(writeMedicalData),
+                grantedPostUpdateMedical = listOf(writeMedicalData),
+                declaredAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPostUpdateAdditional = listOf(),
+            ) {
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readNutritionPermission),
+                    false,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_denyLastReadFitnessPermission_noReadMedicalGranted_skipsERIfAlreadyAskEveryTime() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -890,6 +1228,71 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_denyLastRead_noReadMedicalGranted_skipsERIfAlreadyAskEveryTime() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(
+                    listOf(
+                        readExercisePermission.toString(),
+                        readNutritionPermission.toString(),
+                        readExerciseRoutesPermission.toString(),
+                        readDataInBackgroundPermission.toString(),
+                        readHistoryDataPermission.toString(),
+                        writeSleepPermission.toString(),
+                        writeDistancePermission.toString(),
+                        writeMedicalData.toString(),
+                    )
+                )
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readExercisePermission.toString(),
+                    writeDistancePermission.toString(),
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    writeMedicalData.toString(),
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readExercisePermission.toString(),
+                    readDataInBackgroundPermission.toString(),
+                    readHistoryDataPermission.toString(),
+                )
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+                grantedPostUpdateFitness = listOf(writeDistancePermission),
+                declaredMedical = listOf(writeMedicalData),
+                grantedPreUpdateMedical = listOf(writeMedicalData),
+                grantedPostUpdateMedical = listOf(writeMedicalData),
+                declaredAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+                grantedPostUpdateAdditional = listOf(),
+            ) {
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission),
+                    false,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_denyLastReadFitnessPermission_withMedicalGranted_doesNotUpdateAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -972,6 +1375,67 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateFitnessPermissions_denyLastRead_withMedicalGranted_doesNotUpdateAdditional() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(getPermissionsFromAllCategoriesIncludingER())
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readNutritionPermission.toString(),
+                    writeDistancePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    readImmunization.toString(),
+                    writeMedicalData.toString(),
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readNutritionPermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    readImmunization.toString(),
+                    writeMedicalData.toString(),
+                )
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readNutritionPermission, writeDistancePermission),
+                grantedPostUpdateFitness = listOf(writeDistancePermission),
+                declaredMedical = getAllMedicalPermissions(),
+                grantedPreUpdateMedical = getAllMedicalPermissions(),
+                grantedPostUpdateMedical = getAllMedicalPermissions(),
+                declaredAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPostUpdateAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+            ) {
+                appPermissionViewModel.updateFitnessPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readNutritionPermission),
+                    false,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_denyLastReadMedicalPermission_noReadFitnessGranted_updatesAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -1045,6 +1509,60 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateMedicalPermissions_denyLastRead_noReadFitnessGranted_updatesAdditionalPermissions() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(getPermissionsFromAllCategoriesIncludingER())
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    writeSleepPermission.toString(),
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    readImmunization.toString(),
+                    writeMedicalData.toString(),
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                    exercisePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                )
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readImmunization.toString(),
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                )
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(writeSleepPermission),
+                grantedPostUpdateFitness = listOf(writeSleepPermission),
+                declaredMedical = getAllMedicalPermissions(),
+                grantedPreUpdateMedical = getAllMedicalPermissions(),
+                grantedPostUpdateMedical = listOf(writeMedicalData),
+                declaredAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+                grantedPostUpdateAdditional = listOf(),
+            ) {
+                appPermissionViewModel.updateMedicalPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readImmunization),
+                    false,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_denyLastReadMedicalPermission_withFitnessGranted_doesNotUpdateAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -1119,6 +1637,63 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateMedicalPermissions_denyLastRead_withFitnessGranted_doesNotUpdateAdditional() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(getPermissionsFromAllCategoriesIncludingER())
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readNutritionPermission.toString(),
+                    writeSleepPermission.toString(),
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    readImmunization.toString(),
+                    writeMedicalData.toString(),
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                    exercisePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                )
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readImmunization.toString(),
+                    readHistoryDataPermission.additionalPermission,
+                    readDataInBackgroundPermission.additionalPermission,
+                    readNutritionPermission.toString(),
+                    writeSleepPermission.toString(),
+                )
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readNutritionPermission, writeSleepPermission),
+                grantedPostUpdateFitness = listOf(readNutritionPermission, writeSleepPermission),
+                declaredMedical = getAllMedicalPermissions(),
+                grantedPreUpdateMedical = getAllMedicalPermissions(),
+                grantedPostUpdateMedical = listOf(writeMedicalData),
+                declaredAdditional =
+                    getAllAdditionalPermissions() + listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+                grantedPostUpdateAdditional = getAllAdditionalPermissions(),
+            ) {
+                appPermissionViewModel.updateMedicalPermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readImmunization),
+                    false,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_deny_whenUnsuccessful_returnsFalse() = runTest {
         setupDeclaredAndGrantedFitnessPermissions()
 
@@ -1160,6 +1735,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllFitnessPermissions_whenSuccessful_returnsTrue() = runTest {
         setupDeclaredAndGrantedFitnessPermissions()
 
@@ -1202,6 +1778,26 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantAllFitness_whenAllSuccessful_returnsTrue() = runTest {
+        setupDeclaredAndGrantedFitnessPermissions()
+
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            getAllFitnessPermissions().map { it.toString() }
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+            grantedPostUpdateFitness = getAllFitnessPermissions(),
+        ) {
+            val result = appPermissionViewModel.grantAllFitness(TEST_APP_PACKAGE_NAME)
+            assertThat(result).isTrue()
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllFitnessPermissions_whenSuccessful_noChangeInMedicalPermissions() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
@@ -1231,6 +1827,35 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantAllFitness_whenAllSuccessful_noChangeInMedical() = runTest {
+        setupDeclaredAndGrantedFitnessAndMedicalPermissions()
+
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            listOf(
+                readExercisePermission.toString(),
+                readNutritionPermission.toString(),
+                readImmunization.toString(),
+                writeSleepPermission.toString(),
+                writeDistancePermission.toString(),
+                writeMedicalData.toString(),
+            )
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission),
+            grantedPostUpdateFitness = getAllFitnessPermissions(),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization),
+            grantedPostUpdateMedical = listOf(readImmunization),
+        ) {
+            appPermissionViewModel.grantAllFitness(TEST_APP_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllFitnessPermissions_whenUnsuccessful_returnsFalse() = runTest {
         setupDeclaredAndGrantedFitnessPermissions()
         val appPermissionsObserver = TestObserver<List<FitnessPermission>>()
@@ -1265,6 +1890,24 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantAllFitness_whenAnyUnsuccessful_returnsFalse() = runTest {
+        setupDeclaredAndGrantedFitnessPermissions()
+
+        grantHealthPermissionsUseCase.updateGrantedPermissions(emptyList())
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+            grantedPostUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+        ) {
+            val result = appPermissionViewModel.grantAllFitness(TEST_APP_PACKAGE_NAME)
+            assertThat(result).isFalse()
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllFitnessPermissions_whenUnsuccessful_noChangeInMedicalPermission() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
@@ -1294,6 +1937,28 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantAllFitness_whenAnyUnsuccessful_noChangeInMedical() = runTest {
+        setupDeclaredAndGrantedFitnessAndMedicalPermissions()
+
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            getAllMedicalPermissions().map { it.toString() }
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission),
+            grantedPostUpdateFitness = listOf(readExercisePermission),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization),
+            grantedPostUpdateMedical = listOf(readImmunization),
+        ) {
+            appPermissionViewModel.grantAllFitness(TEST_APP_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllMedicalPermissions_whenSuccessful_returnsTrue() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
@@ -1344,6 +2009,29 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantAllMedical_whenAllSuccessful_returnsTrue() = runTest {
+        setupDeclaredAndGrantedFitnessAndMedicalPermissions()
+
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            getAllMedicalPermissions().map { it.toString() }
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission),
+            grantedPostUpdateFitness = listOf(readExercisePermission),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization),
+            grantedPostUpdateMedical = getAllMedicalPermissions(),
+        ) {
+            val result = appPermissionViewModel.grantAllMedical(TEST_APP_PACKAGE_NAME)
+            assertThat(result).isTrue()
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllMedicalPermissions_whenUnsuccessful_returnsFalse() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
@@ -1382,6 +2070,26 @@ class AppPermissionViewModelTest {
         assertThat(grantedMedicalPermissionsObserver.getLastValue())
             .containsExactlyElementsIn(setOf(readImmunization))
         assertThat(result).isFalse()
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantAllMedical_whenAnyUnsuccessful_returnsFalse() = runTest {
+        setupDeclaredAndGrantedFitnessAndMedicalPermissions()
+
+        grantHealthPermissionsUseCase.updateGrantedPermissions(listOf(readImmunization.toString()))
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission),
+            grantedPostUpdateFitness = listOf(readExercisePermission),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization),
+            grantedPostUpdateMedical = listOf(readImmunization),
+        ) {
+            val result = appPermissionViewModel.grantAllMedical(TEST_APP_PACKAGE_NAME)
+            assertThat(result).isFalse()
+        }
     }
 
     @Test
@@ -1660,7 +2368,8 @@ class AppPermissionViewModelTest {
         }
 
     @Test
-    fun revokeAllFitness_fitnessOnly_revokesFitnessOnly() = runTest {
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_fitnessDeclaredOnly_revokesFitnessOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
             .thenReturn(
@@ -1741,7 +2450,32 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    fun revokeAllFitness_fitnessAndMedical_revokesFitnessOnly() = runTest {
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_fitnessDeclaredOnly_revokesFitnessOnly_withReaderImprovements() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getAllFitnessPermissions().map { it.toString() })
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(readExercisePermission.toString(), writeSleepPermission.toString()),
+        )
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            getPermissionsFromAllCategoriesIncludingER()
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission, writeSleepPermission),
+            grantedPostUpdateFitness = emptyList(),
+        ) {
+            appPermissionViewModel.revokeAllFitnessAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_fitnessAndMedicalGranted_revokesFitnessOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
             .thenReturn(
@@ -1832,22 +2566,129 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    fun revokeAllFitness_fitnessAndMedicalAndAdditional_medicalReadGranted_revokesFitnessOnly() =
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_fitnessAndMedicalGranted_revokesFitnessOnly_withReaderImprovements() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
             whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
                 .thenReturn(
-                    listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
-                    )
+                    (getAllFitnessPermissions() + getAllMedicalPermissions()).map { it.toString() }
                 )
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readExercisePermission.toString(),
+                    writeSleepPermission.toString(),
+                    readImmunization.toString(),
+                    writeMedicalData.toString(),
+                ),
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                getPermissionsFromAllCategoriesIncludingER()
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readExercisePermission, writeSleepPermission),
+                grantedPostUpdateFitness = emptyList(),
+                declaredMedical = getAllMedicalPermissions(),
+                grantedPreUpdateMedical = getAllMedicalPermissions(),
+                grantedPostUpdateMedical = getAllMedicalPermissions(),
+            ) {
+                appPermissionViewModel.revokeAllFitnessAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_allCategories_medicalReadGranted_revokesFitnessOnly() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getPermissionsFromAllCategoriesWithoutER())
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readExercisePermission.toString(),
+                writeSleepPermission.toString(),
+                readHistoryDataPermission.additionalPermission,
+                readDataInBackgroundPermission.additionalPermission,
+                readImmunization.toString(),
+                writeMedicalData.toString(),
+            ),
+        )
+
+        val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
+        val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
+        val grantedAdditionalPermissionsObserver = TestObserver<Set<AdditionalPermission>>()
+        val grantedFitnessPermissionsObserver = TestObserver<Set<FitnessPermission>>()
+        val grantedMedicalPermissionsObserver = TestObserver<Set<MedicalPermission>>()
+        appPermissionViewModel.fitnessPermissions.observeForever(fitnessPermissionsObserver)
+        appPermissionViewModel.medicalPermissions.observeForever(medicalPermissionsObserver)
+        appPermissionViewModel.grantedAdditionalPermissions.observeForever(
+            grantedAdditionalPermissionsObserver
+        )
+        appPermissionViewModel.grantedFitnessPermissions.observeForever(
+            grantedFitnessPermissionsObserver
+        )
+        appPermissionViewModel.grantedMedicalPermissions.observeForever(
+            grantedMedicalPermissionsObserver
+        )
+
+        appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val fitnessPermissionsResult = fitnessPermissionsObserver.getLastValue()
+        val medicalPermissionsResult = medicalPermissionsObserver.getLastValue()
+        val grantedAdditionalPermissionsResult = grantedAdditionalPermissionsObserver.getLastValue()
+        val grantedFitnessPermissionsResult = grantedFitnessPermissionsObserver.getLastValue()
+        val grantedMedicalPermissionsResult = grantedMedicalPermissionsObserver.getLastValue()
+
+        assertThat(fitnessPermissionsResult).containsExactlyElementsIn(getAllFitnessPermissions())
+        assertThat(medicalPermissionsResult).containsExactlyElementsIn(getAllMedicalPermissions())
+
+        assertThat(grantedAdditionalPermissionsResult)
+            .containsExactlyElementsIn(
+                setOf(readDataInBackgroundPermission, readHistoryDataPermission)
+            )
+
+        assertThat(grantedFitnessPermissionsResult)
+            .containsExactlyElementsIn(setOf(readExercisePermission, writeSleepPermission))
+        assertThat(grantedMedicalPermissionsResult)
+            .containsExactlyElementsIn(setOf(readImmunization, writeMedicalData))
+
+        val result =
+            appPermissionViewModel.revokeAllFitnessAndMaybeAdditionalPermissions(
+                TEST_APP_PACKAGE_NAME
+            )
+        advanceUntilIdle()
+        assertThat(grantedFitnessPermissionsObserver.getLastValue()).isEmpty()
+        assertThat(grantedMedicalPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(setOf(readImmunization, writeMedicalData))
+        assertThat(grantedAdditionalPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(
+                setOf(readDataInBackgroundPermission, readHistoryDataPermission)
+            )
+        // we revoke all declared fitness permissions
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, readExercisePermission.toString())
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, readNutritionPermission.toString())
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, writeSleepPermission.toString())
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, writeDistancePermission.toString())
+        verifyNoMoreInteractions(revokePermissionStatusUseCase)
+        assertThat(result).isTrue()
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_all_medicalReadGranted_revokesFitnessOnly_withReaderImprovements() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(getPermissionsFromAllCategoriesWithoutER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
                 listOf(
@@ -1860,97 +2701,34 @@ class AppPermissionViewModelTest {
                 ),
             )
 
-            val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
-            val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
-            val grantedAdditionalPermissionsObserver = TestObserver<Set<AdditionalPermission>>()
-            val grantedFitnessPermissionsObserver = TestObserver<Set<FitnessPermission>>()
-            val grantedMedicalPermissionsObserver = TestObserver<Set<MedicalPermission>>()
-            appPermissionViewModel.fitnessPermissions.observeForever(fitnessPermissionsObserver)
-            appPermissionViewModel.medicalPermissions.observeForever(medicalPermissionsObserver)
-            appPermissionViewModel.grantedAdditionalPermissions.observeForever(
-                grantedAdditionalPermissionsObserver
-            )
-            appPermissionViewModel.grantedFitnessPermissions.observeForever(
-                grantedFitnessPermissionsObserver
-            )
-            appPermissionViewModel.grantedMedicalPermissions.observeForever(
-                grantedMedicalPermissionsObserver
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(readExercisePermission.toString(), writeSleepPermission.toString()) +
+                    getAllMedicalPermissions().map { it.toString() } +
+                    getAllAdditionalPermissions().map { it.toString() }
             )
 
-            appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
-            advanceUntilIdle()
-
-            val fitnessPermissionsResult = fitnessPermissionsObserver.getLastValue()
-            val medicalPermissionsResult = medicalPermissionsObserver.getLastValue()
-            val grantedAdditionalPermissionsResult =
-                grantedAdditionalPermissionsObserver.getLastValue()
-            val grantedFitnessPermissionsResult = grantedFitnessPermissionsObserver.getLastValue()
-            val grantedMedicalPermissionsResult = grantedMedicalPermissionsObserver.getLastValue()
-
-            assertThat(fitnessPermissionsResult)
-                .containsExactlyElementsIn(
-                    listOf(
-                        readExercisePermission,
-                        readNutritionPermission,
-                        writeSleepPermission,
-                        writeDistancePermission,
-                    )
-                )
-            assertThat(medicalPermissionsResult)
-                .containsExactlyElementsIn(listOf(readImmunization, writeMedicalData))
-
-            assertThat(grantedAdditionalPermissionsResult)
-                .containsExactlyElementsIn(
-                    setOf(readDataInBackgroundPermission, readHistoryDataPermission)
-                )
-
-            assertThat(grantedFitnessPermissionsResult)
-                .containsExactlyElementsIn(setOf(readExercisePermission, writeSleepPermission))
-            assertThat(grantedMedicalPermissionsResult)
-                .containsExactlyElementsIn(setOf(readImmunization, writeMedicalData))
-
-            val result =
-                appPermissionViewModel.revokeAllFitnessAndMaybeAdditionalPermissions(
-                    TEST_APP_PACKAGE_NAME
-                )
-            advanceUntilIdle()
-            assertThat(grantedFitnessPermissionsObserver.getLastValue()).isEmpty()
-            assertThat(grantedMedicalPermissionsObserver.getLastValue())
-                .containsExactlyElementsIn(setOf(readImmunization, writeMedicalData))
-            assertThat(grantedAdditionalPermissionsObserver.getLastValue())
-                .containsExactlyElementsIn(
-                    setOf(readDataInBackgroundPermission, readHistoryDataPermission)
-                )
-            // we revoke all declared fitness permissions
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, readExercisePermission.toString())
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, readNutritionPermission.toString())
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, writeSleepPermission.toString())
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, writeDistancePermission.toString())
-            verifyNoMoreInteractions(revokePermissionStatusUseCase)
-            assertThat(result).isTrue()
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readExercisePermission, writeSleepPermission),
+                grantedPostUpdateFitness = emptyList(),
+                declaredMedical = getAllMedicalPermissions(),
+                grantedPreUpdateMedical = listOf(readImmunization, writeMedicalData),
+                grantedPostUpdateMedical = listOf(readImmunization, writeMedicalData),
+                declaredAdditional = getAllAdditionalPermissions(),
+                grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+                grantedPostUpdateAdditional = getAllAdditionalPermissions(),
+            ) {
+                appPermissionViewModel.revokeAllFitnessAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+            }
         }
 
     @Test
-    fun revokeAllFitness_fitnessAndMedicalAndAdditional_medicalNotGranted_revokesFitnessAndAdditional() =
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_allCategories_readMedicalNotGranted_revokesFitnessAndAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
             whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-                .thenReturn(
-                    listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
-                    )
-                )
+                .thenReturn(getPermissionsFromAllCategoriesWithoutER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
                 listOf(
@@ -2040,7 +2818,46 @@ class AppPermissionViewModelTest {
         }
 
     @Test
-    fun revokeAllMedical_medicalOnly_revokesMedicalOnly() = runTest {
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllFitness_all_readMedicalNotGranted_revokesFitnessAndAdditional() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getPermissionsFromAllCategoriesWithoutER())
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readExercisePermission.toString(),
+                writeSleepPermission.toString(),
+                readHistoryDataPermission.additionalPermission,
+                readDataInBackgroundPermission.additionalPermission,
+                writeMedicalData.toString(),
+            ),
+        )
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(readExercisePermission.toString(), writeSleepPermission.toString()) +
+                getAllMedicalPermissions().map { it.toString() } +
+                getAllAdditionalPermissions().map { it.toString() }
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readExercisePermission, writeSleepPermission),
+            grantedPostUpdateFitness = emptyList(),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(writeMedicalData),
+            grantedPostUpdateMedical = listOf(writeMedicalData),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+            grantedPostUpdateAdditional = emptyList(),
+        ) {
+            appPermissionViewModel.revokeAllFitnessAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_medicalDeclaredOnly_revokesMedicalOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
             .thenReturn(
@@ -2111,6 +2928,31 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_medicalDeclaredOnly_revokesMedicalOnly_withReaderImprovements() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getAllMedicalPermissions().map { it.toString() })
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(readImmunization.toString(), writeMedicalData.toString()),
+        )
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            getPermissionsFromAllCategoriesIncludingER()
+        )
+
+        assertPermissions(
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization, writeMedicalData),
+            grantedPostUpdateMedical = emptyList(),
+        ) {
+            appPermissionViewModel.revokeAllMedicalAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_fitnessAndMedical_revokesMedicalOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
@@ -2192,106 +3034,175 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    fun revokeAllMedical_fitnessAndMedicalAndAdditional_fitnessGranted_revokesMedicalOnly() =
-        runTest {
-            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-                .thenReturn(
-                    listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readAllergies.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
-                    )
-                )
-            getGrantedHealthPermissionsUseCase.updateData(
-                TEST_APP_PACKAGE_NAME,
-                listOf(
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                ),
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_fitnessAndMedical_revokesMedicalOnly_withReaderImprovements() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(
+                (getAllFitnessPermissions() + getAllMedicalPermissions()).map { it.toString() }
             )
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readNutritionPermission.toString(),
+                writeSleepPermission.toString(),
+                readImmunization.toString(),
+                writeMedicalData.toString(),
+            ),
+        )
 
-            val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
-            val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
-            val grantedAdditionalPermissionsObserver = TestObserver<Set<AdditionalPermission>>()
-            val grantedFitnessPermissionsObserver = TestObserver<Set<FitnessPermission>>()
-            val grantedMedicalPermissionsObserver = TestObserver<Set<MedicalPermission>>()
-            appPermissionViewModel.fitnessPermissions.observeForever(fitnessPermissionsObserver)
-            appPermissionViewModel.medicalPermissions.observeForever(medicalPermissionsObserver)
-            appPermissionViewModel.grantedAdditionalPermissions.observeForever(
-                grantedAdditionalPermissionsObserver
-            )
-            appPermissionViewModel.grantedFitnessPermissions.observeForever(
-                grantedFitnessPermissionsObserver
-            )
-            appPermissionViewModel.grantedMedicalPermissions.observeForever(
-                grantedMedicalPermissionsObserver
-            )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            getPermissionsFromAllCategoriesIncludingER()
+        )
 
-            appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
-            advanceUntilIdle()
-
-            val fitnessPermissionsResult = fitnessPermissionsObserver.getLastValue()
-            val medicalPermissionsResult = medicalPermissionsObserver.getLastValue()
-            val grantedAdditionalPermissionsResult =
-                grantedAdditionalPermissionsObserver.getLastValue()
-            val grantedFitnessPermissionsResult = grantedFitnessPermissionsObserver.getLastValue()
-            val grantedMedicalPermissionsResult = grantedMedicalPermissionsObserver.getLastValue()
-
-            assertThat(fitnessPermissionsResult)
-                .containsExactlyElementsIn(
-                    listOf(readExercisePermission, readNutritionPermission, writeSleepPermission)
-                )
-            assertThat(medicalPermissionsResult)
-                .containsExactlyElementsIn(
-                    listOf(readAllergies, readImmunization, writeMedicalData)
-                )
-
-            assertThat(grantedAdditionalPermissionsResult)
-                .containsExactlyElementsIn(
-                    setOf(readDataInBackgroundPermission, readHistoryDataPermission)
-                )
-
-            assertThat(grantedFitnessPermissionsResult)
-                .containsExactlyElementsIn(setOf(readNutritionPermission, writeSleepPermission))
-            assertThat(grantedMedicalPermissionsResult)
-                .containsExactlyElementsIn(setOf(readImmunization, writeMedicalData))
-
-            val result =
-                appPermissionViewModel.revokeAllMedicalAndMaybeAdditionalPermissions(
-                    TEST_APP_PACKAGE_NAME
-                )
-            advanceUntilIdle()
-            assertThat(grantedFitnessPermissionsObserver.getLastValue())
-                .containsExactlyElementsIn(setOf(readNutritionPermission, writeSleepPermission))
-            assertThat(grantedMedicalPermissionsObserver.getLastValue()).isEmpty()
-            assertThat(grantedAdditionalPermissionsObserver.getLastValue())
-                .containsExactlyElementsIn(
-                    setOf(readDataInBackgroundPermission, readHistoryDataPermission)
-                )
-            // we revoke all declared medical permissions
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, readAllergies.toString())
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, readImmunization.toString())
-            verify(revokePermissionStatusUseCase)
-                .invoke(TEST_APP_PACKAGE_NAME, writeMedicalData.toString())
-            verifyNoMoreInteractions(revokePermissionStatusUseCase)
-            assertThat(result).isTrue()
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readNutritionPermission, writeSleepPermission),
+            grantedPostUpdateFitness = listOf(readNutritionPermission, writeSleepPermission),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization, writeMedicalData),
+            grantedPostUpdateMedical = emptyList(),
+        ) {
+            appPermissionViewModel.revokeAllMedicalAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
         }
+    }
 
     @Test
-    fun revokeAllMedical_fitnessAndMedicalAndAdditional_fitnessReadNotGranted_revokesMedicalAndAdditional() =
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_allCategories_fitnessGranted_revokesMedicalOnly() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(
+                listOf(
+                    readExercisePermission.toString(),
+                    readNutritionPermission.toString(),
+                    writeSleepPermission.toString(),
+                    readExerciseRoutesPermission.toString(),
+                    readDataInBackgroundPermission.toString(),
+                    readHistoryDataPermission.toString(),
+                    readAllergies.toString(),
+                    readImmunization.toString(),
+                    writeMedicalData.toString(),
+                )
+            )
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readNutritionPermission.toString(),
+                writeSleepPermission.toString(),
+                readImmunization.toString(),
+                writeMedicalData.toString(),
+                readDataInBackgroundPermission.toString(),
+                readHistoryDataPermission.toString(),
+            ),
+        )
+
+        val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
+        val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
+        val grantedAdditionalPermissionsObserver = TestObserver<Set<AdditionalPermission>>()
+        val grantedFitnessPermissionsObserver = TestObserver<Set<FitnessPermission>>()
+        val grantedMedicalPermissionsObserver = TestObserver<Set<MedicalPermission>>()
+        appPermissionViewModel.fitnessPermissions.observeForever(fitnessPermissionsObserver)
+        appPermissionViewModel.medicalPermissions.observeForever(medicalPermissionsObserver)
+        appPermissionViewModel.grantedAdditionalPermissions.observeForever(
+            grantedAdditionalPermissionsObserver
+        )
+        appPermissionViewModel.grantedFitnessPermissions.observeForever(
+            grantedFitnessPermissionsObserver
+        )
+        appPermissionViewModel.grantedMedicalPermissions.observeForever(
+            grantedMedicalPermissionsObserver
+        )
+
+        appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val fitnessPermissionsResult = fitnessPermissionsObserver.getLastValue()
+        val medicalPermissionsResult = medicalPermissionsObserver.getLastValue()
+        val grantedAdditionalPermissionsResult = grantedAdditionalPermissionsObserver.getLastValue()
+        val grantedFitnessPermissionsResult = grantedFitnessPermissionsObserver.getLastValue()
+        val grantedMedicalPermissionsResult = grantedMedicalPermissionsObserver.getLastValue()
+
+        assertThat(fitnessPermissionsResult)
+            .containsExactlyElementsIn(
+                listOf(readExercisePermission, readNutritionPermission, writeSleepPermission)
+            )
+        assertThat(medicalPermissionsResult)
+            .containsExactlyElementsIn(listOf(readAllergies, readImmunization, writeMedicalData))
+
+        assertThat(grantedAdditionalPermissionsResult)
+            .containsExactlyElementsIn(
+                setOf(readDataInBackgroundPermission, readHistoryDataPermission)
+            )
+
+        assertThat(grantedFitnessPermissionsResult)
+            .containsExactlyElementsIn(setOf(readNutritionPermission, writeSleepPermission))
+        assertThat(grantedMedicalPermissionsResult)
+            .containsExactlyElementsIn(setOf(readImmunization, writeMedicalData))
+
+        val result =
+            appPermissionViewModel.revokeAllMedicalAndMaybeAdditionalPermissions(
+                TEST_APP_PACKAGE_NAME
+            )
+        advanceUntilIdle()
+        assertThat(grantedFitnessPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(setOf(readNutritionPermission, writeSleepPermission))
+        assertThat(grantedMedicalPermissionsObserver.getLastValue()).isEmpty()
+        assertThat(grantedAdditionalPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(
+                setOf(readDataInBackgroundPermission, readHistoryDataPermission)
+            )
+        // we revoke all declared medical permissions
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, readAllergies.toString())
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, readImmunization.toString())
+        verify(revokePermissionStatusUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, writeMedicalData.toString())
+        verifyNoMoreInteractions(revokePermissionStatusUseCase)
+        assertThat(result).isTrue()
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_all_fitnessGranted_revokesMedicalOnly_withReaderImprovements() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getPermissionsFromAllCategoriesWithoutER())
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                readNutritionPermission.toString(),
+                writeSleepPermission.toString(),
+                readImmunization.toString(),
+                writeMedicalData.toString(),
+                readDataInBackgroundPermission.toString(),
+                readHistoryDataPermission.toString(),
+            ),
+        )
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            getPermissionsFromAllCategoriesIncludingER()
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(readNutritionPermission, writeSleepPermission),
+            grantedPostUpdateFitness = listOf(readNutritionPermission, writeSleepPermission),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization, writeMedicalData),
+            grantedPostUpdateMedical = emptyList(),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+            grantedPostUpdateAdditional = getAllAdditionalPermissions(),
+        ) {
+            appPermissionViewModel.revokeAllMedicalAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_allCategories_fitnessReadNotGranted_revokesMedicalAndAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
             whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
@@ -2388,6 +3299,42 @@ class AppPermissionViewModelTest {
             verifyNoMoreInteractions(revokePermissionStatusUseCase)
             assertThat(result).isTrue()
         }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeAllMedical_all_fitnessReadNotGranted_revokesMedicalAndAdditional() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getPermissionsFromAllCategoriesWithoutER())
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(
+                writeSleepPermission.toString(),
+                readImmunization.toString(),
+                writeMedicalData.toString(),
+                readDataInBackgroundPermission.toString(),
+                readHistoryDataPermission.toString(),
+            ),
+        )
+
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            getPermissionsFromAllCategoriesIncludingER()
+        )
+
+        assertPermissions(
+            declaredFitness = getAllFitnessPermissions(),
+            grantedPreUpdateFitness = listOf(writeSleepPermission),
+            grantedPostUpdateFitness = listOf(writeSleepPermission),
+            declaredMedical = getAllMedicalPermissions(),
+            grantedPreUpdateMedical = listOf(readImmunization, writeMedicalData),
+            grantedPostUpdateMedical = emptyList(),
+            declaredAdditional = getAllAdditionalPermissions(),
+            grantedPreUpdateAdditional = getAllAdditionalPermissions(),
+            grantedPostUpdateAdditional = emptyList(),
+        ) {
+            appPermissionViewModel.revokeAllMedicalAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+        }
+    }
 
     // TODO (b/376085889) unignore when we can mock suspend functions
     @Test
@@ -2500,6 +3447,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllFitnessPermissions_isAllFitnessPermissionsGranted_returnTrue() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
@@ -2514,6 +3462,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllFitnessPermissions_isAllMedicalPermissionsGranted_returnFalse() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
@@ -2528,6 +3477,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllMedicalPermissions_isAllFitnessPermissionsGranted_returnFalse() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
@@ -2542,6 +3492,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun grantAllMedicalPermissions_isAllMedicalPermissionsGranted_returnTrue() = runTest {
         setupDeclaredAndGrantedFitnessAndMedicalPermissions()
         appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
@@ -3424,6 +4375,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateHealthPermissions_grant_updatesGrantedFitnessPermissions() = runTest {
         val permissions =
             listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
@@ -3437,6 +4389,34 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateHealthPermissions_grant_updatesGrantedFitnessPermissions_withReaderImprovements() =
+        runTest {
+            val permissions =
+                listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
+
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(permissions.map { it.toString() })
+            grantHealthPermissionsUseCase.updateGrantedPermissions(
+                permissions.map { it.toString() }
+            )
+
+            assertPermissions(
+                declaredFitness = permissions,
+                grantedPreUpdateFitness = emptyList(),
+                grantedPostUpdateFitness = permissions,
+            ) {
+                appPermissionViewModel.updatePermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    permissions,
+                    grant = true,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateHealthPermissions_revoke_updatesGrantedFitnessPermissions() = runTest {
         val permissions =
             listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
@@ -3453,6 +4433,36 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateHealthPermissions_revoke_updatesGrantedFitnessPermissions_withReaderImprovements() =
+        runTest {
+            val permissions =
+                listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
+
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(permissions.map { it.toString() })
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                permissions.map { it.toString() },
+            )
+            grantHealthPermissionsUseCase.updateGrantedPermissions(emptyList())
+
+            assertPermissions(
+                declaredFitness = permissions,
+                grantedPreUpdateFitness = permissions,
+                grantedPostUpdateFitness = emptyList(),
+            ) {
+                appPermissionViewModel.updatePermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    permissions,
+                    grant = false,
+                )
+            }
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_revokeReadExercise_whenExerciseRouteIsAlwaysOn_showsDialog() = runTest {
         setupDeclaredAndGrantedFitnessPermissions()
         loadExerciseRoutePermissionUseCase.setExerciseRouteState(
@@ -3495,6 +4505,43 @@ class AppPermissionViewModelTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissions_revokeReadExercise_whenExerciseRouteIsAlwaysOn_showsDialog_withReaderImprovements() =
+        runTest {
+            setupDeclaredAndGrantedFitnessPermissions()
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+
+            val showDialogObserver =
+                TestObserver<AppPermissionViewModel.DisableExerciseRouteDialogEvent>()
+            appPermissionViewModel.showDisableExerciseRouteEvent.observeForever(showDialogObserver)
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(writeDistancePermission.toString())
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+                grantedPostUpdateFitness = listOf(readExercisePermission),
+            ) {
+                appPermissionViewModel.updatePermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission, writeDistancePermission),
+                    grant = false,
+                )
+            }
+
+            val dialogEvent = showDialogObserver.getLastValue()
+            assertThat(dialogEvent.shouldShowDialog).isTrue()
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_revokeReadExercise_whenExerciseRouteIsAskEveryTime_doNotShowDialog() =
         runTest {
             setupDeclaredAndGrantedFitnessPermissions()
@@ -3537,6 +4584,43 @@ class AppPermissionViewModelTest {
         }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissions_revokeReadExercise_whenExerciseRouteIsAskEveryTime_doNotShowDialog_withReaderImprovements() =
+        runTest {
+            setupDeclaredAndGrantedFitnessPermissions()
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                    exercisePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                )
+            )
+
+            val showDialogObserver =
+                TestObserver<AppPermissionViewModel.DisableExerciseRouteDialogEvent>()
+            appPermissionViewModel.showDisableExerciseRouteEvent.observeForever(showDialogObserver)
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(readExercisePermission.toString(), writeDistancePermission.toString())
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+                grantedPostUpdateFitness = emptyList(),
+            ) {
+                appPermissionViewModel.updatePermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission, writeDistancePermission),
+                    grant = false,
+                )
+            }
+
+            val dialogEvent = showDialogObserver.getLastValue()
+            assertThat(dialogEvent.shouldShowDialog).isFalse()
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissions_revokeReadExercise_whenExerciseRouteIsNeverAllow_doNotShowDialog() =
         runTest {
             setupDeclaredAndGrantedFitnessPermissions()
@@ -3578,17 +4662,209 @@ class AppPermissionViewModelTest {
             assertThat(grantedPermissionsObserver.getLastValue()).isEmpty()
         }
 
-    private fun setupDeclaredAndGrantedFitnessPermissions() {
-        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissions_revokeReadExercise_whenExerciseRouteIsNeverAllow_doNotShowDialog_withReaderImprovements() =
+        runTest {
+            setupDeclaredAndGrantedFitnessPermissions()
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.NEVER_ALLOW,
+                    exercisePermissionState = PermissionUiState.NEVER_ALLOW,
+                )
+            )
+
+            val showDialogObserver =
+                TestObserver<AppPermissionViewModel.DisableExerciseRouteDialogEvent>()
+            appPermissionViewModel.showDisableExerciseRouteEvent.observeForever(showDialogObserver)
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(readExercisePermission.toString(), writeDistancePermission.toString())
+            )
+
+            assertPermissions(
+                declaredFitness = getAllFitnessPermissions(),
+                grantedPreUpdateFitness = listOf(readExercisePermission, writeDistancePermission),
+                grantedPostUpdateFitness = emptyList(),
+            ) {
+                appPermissionViewModel.updatePermissions(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(readExercisePermission, writeDistancePermission),
+                    grant = false,
+                )
+            }
+
+            val dialogEvent = showDialogObserver.getLastValue()
+            assertThat(dialogEvent.shouldShowDialog).isFalse()
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun disableExerciseRoutePermission_whenExerciseRouteIsAlwaysOn_revokesExerciseRoute() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(
+                    listOf(
+                        readExercisePermission.toString(),
+                        readNutritionPermission.toString(),
+                        writeDistancePermission.toString(),
+                        readExerciseRoutesPermission.toString(),
+                    )
+                )
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
                 listOf(
                     readExercisePermission.toString(),
                     readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
                     writeDistancePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
                 )
             )
+
+            appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            appPermissionViewModel.disableExerciseRoutePermission(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            verify(revokePermissionStatusUseCase)
+                .invoke(TEST_APP_PACKAGE_NAME, readExercisePermission.toString())
+            verify(revokePermissionStatusUseCase)
+                .invoke(TEST_APP_PACKAGE_NAME, readExerciseRoutesPermission.additionalPermission)
+        }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun disableExerciseRoutePermission_whenExerciseRouteIsAlwaysOn_revokesExerciseRoute_withFlag() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(
+                    listOf(
+                        readExercisePermission.toString(),
+                        readNutritionPermission.toString(),
+                        writeDistancePermission.toString(),
+                        readExerciseRoutesPermission.toString(),
+                    )
+                )
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readExercisePermission.toString(),
+                    readNutritionPermission.toString(),
+                    writeDistancePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readExercisePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                )
+            )
+
+            assertPermissions(
+                declaredFitness =
+                    listOf(
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                    ),
+                grantedPreUpdateFitness =
+                    listOf(
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                    ),
+                grantedPostUpdateFitness = listOf(readNutritionPermission, writeDistancePermission),
+                declaredAdditional = listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional = listOf(readExerciseRoutesPermission),
+                grantedPostUpdateAdditional = emptyList(),
+            ) {
+                appPermissionViewModel.disableExerciseRoutePermission(TEST_APP_PACKAGE_NAME)
+            }
+        }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun disableExerciseRoutePermission_whenExerciseRouteIsAsk_doesNotRevokeExerciseRoute() =
+        runTest {
+            whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+                .thenReturn(
+                    listOf(
+                        readExercisePermission.toString(),
+                        readNutritionPermission.toString(),
+                        writeDistancePermission.toString(),
+                        readExerciseRoutesPermission.toString(),
+                    )
+                )
+            getGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    readExercisePermission.toString(),
+                    readNutritionPermission.toString(),
+                    writeDistancePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                ),
+            )
+
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+
+            revokeHealthPermissionsUseCase.updateRevokedPermissions(
+                listOf(
+                    readExercisePermission.toString(),
+                    readExerciseRoutesPermission.additionalPermission,
+                )
+            )
+
+            assertPermissions(
+                declaredFitness =
+                    listOf(
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                    ),
+                grantedPreUpdateFitness =
+                    listOf(
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                    ),
+                grantedPostUpdateFitness = listOf(readNutritionPermission, writeDistancePermission),
+                declaredAdditional = listOf(readExerciseRoutesPermission),
+                grantedPreUpdateAdditional = listOf(readExerciseRoutesPermission),
+                grantedPostUpdateAdditional = listOf(readExerciseRoutesPermission),
+            ) {
+                appPermissionViewModel.disableExerciseRoutePermission(TEST_APP_PACKAGE_NAME)
+            }
+        }
+
+    private fun setupDeclaredAndGrantedFitnessPermissions() {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            .thenReturn(getAllFitnessPermissions().map { it.toString() })
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(readExercisePermission.toString(), writeDistancePermission.toString()),
@@ -3612,5 +4888,114 @@ class AppPermissionViewModelTest {
             TEST_APP_PACKAGE_NAME,
             listOf(readExercisePermission.toString(), readImmunization.toString()),
         )
+    }
+
+    private fun getPermissionsFromAllCategoriesIncludingER() =
+        listOf(
+            readExercisePermission.toString(),
+            readNutritionPermission.toString(),
+            readExerciseRoutesPermission.toString(),
+            readDataInBackgroundPermission.toString(),
+            readHistoryDataPermission.toString(),
+            writeSleepPermission.toString(),
+            writeDistancePermission.toString(),
+            readImmunization.toString(),
+            writeMedicalData.toString(),
+        )
+
+    private fun getPermissionsFromAllCategoriesWithoutER() =
+        listOf(
+            readExercisePermission.toString(),
+            readNutritionPermission.toString(),
+            readDataInBackgroundPermission.toString(),
+            readHistoryDataPermission.toString(),
+            writeSleepPermission.toString(),
+            writeDistancePermission.toString(),
+            readImmunization.toString(),
+            writeMedicalData.toString(),
+        )
+
+    private fun getAllFitnessPermissions() =
+        listOf(
+            readExercisePermission,
+            readNutritionPermission,
+            writeSleepPermission,
+            writeDistancePermission,
+        )
+
+    private fun getAllMedicalPermissions() = listOf(readImmunization, writeMedicalData)
+
+    private fun getAllAdditionalPermissions() =
+        listOf(readDataInBackgroundPermission, readHistoryDataPermission)
+
+    private suspend fun TestScope.assertPermissions(
+        declaredFitness: List<FitnessPermission> = emptyList(),
+        grantedPreUpdateFitness: List<FitnessPermission> = emptyList(),
+        grantedPostUpdateFitness: List<FitnessPermission> = emptyList(),
+        declaredMedical: List<MedicalPermission> = emptyList(),
+        grantedPreUpdateMedical: List<MedicalPermission> = emptyList(),
+        grantedPostUpdateMedical: List<MedicalPermission> = emptyList(),
+        declaredAdditional: List<AdditionalPermission> = emptyList(),
+        grantedPreUpdateAdditional: List<AdditionalPermission> = emptyList(),
+        grantedPostUpdateAdditional: List<AdditionalPermission> = emptyList(),
+        permissionUpdate: suspend () -> Unit,
+    ) {
+        val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
+        val grantedFitnessPermissionsObserver = TestObserver<Set<FitnessPermission>>()
+
+        val medicalPermissionsObserver = TestObserver<List<MedicalPermission>>()
+        val grantedMedicalPermissionsObserver = TestObserver<Set<MedicalPermission>>()
+
+        val additionalPermissionsObserver = TestObserver<List<AdditionalPermission>>()
+        val grantedAdditionalPermissionsObserver = TestObserver<Set<AdditionalPermission>>()
+
+        appPermissionViewModel.fitnessPermissions.observeForever(fitnessPermissionsObserver)
+        appPermissionViewModel.grantedFitnessPermissions.observeForever(
+            grantedFitnessPermissionsObserver
+        )
+
+        appPermissionViewModel.medicalPermissions.observeForever(medicalPermissionsObserver)
+        appPermissionViewModel.grantedMedicalPermissions.observeForever(
+            grantedMedicalPermissionsObserver
+        )
+
+        appPermissionViewModel.additionalPermissions.observeForever(additionalPermissionsObserver)
+        appPermissionViewModel.grantedAdditionalPermissions.observeForever(
+            grantedAdditionalPermissionsObserver
+        )
+
+        appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val fitnessPermissionsResult = fitnessPermissionsObserver.getLastValue()
+        val grantedFitnessPermissionsResult = grantedFitnessPermissionsObserver.getLastValue()
+
+        val medicalPermissionsResult = medicalPermissionsObserver.getLastValue()
+        val grantedMedicalPermissionsResult = grantedMedicalPermissionsObserver.getLastValue()
+
+        val additionalPermissionsResult = additionalPermissionsObserver.getLastValue()
+        val grantedAdditionalPermissionsResult = grantedAdditionalPermissionsObserver.getLastValue()
+
+        assertThat(fitnessPermissionsResult).containsExactlyElementsIn(declaredFitness)
+        assertThat(grantedFitnessPermissionsResult)
+            .containsExactlyElementsIn(grantedPreUpdateFitness)
+
+        assertThat(medicalPermissionsResult).containsExactlyElementsIn(declaredMedical)
+        assertThat(grantedMedicalPermissionsResult)
+            .containsExactlyElementsIn(grantedPreUpdateMedical)
+
+        assertThat(additionalPermissionsResult).containsExactlyElementsIn(declaredAdditional)
+        assertThat(grantedAdditionalPermissionsResult)
+            .containsExactlyElementsIn(grantedPreUpdateAdditional)
+
+        permissionUpdate()
+        advanceUntilIdle()
+
+        assertThat(grantedFitnessPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(grantedPostUpdateFitness)
+        assertThat(grantedMedicalPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(grantedPostUpdateMedical)
+        assertThat(grantedAdditionalPermissionsObserver.getLastValue())
+            .containsExactlyElementsIn(grantedPostUpdateAdditional)
     }
 }

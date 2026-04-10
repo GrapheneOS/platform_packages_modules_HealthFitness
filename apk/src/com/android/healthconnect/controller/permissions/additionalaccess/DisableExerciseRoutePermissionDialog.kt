@@ -35,6 +35,7 @@ import com.android.healthconnect.controller.utils.logging.AdditionalAccessElemen
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement.DISABLE_EXERCISE_PERMISSION_DIALOG_POSITIVE_BUTTON
 import com.android.healthconnect.controller.utils.logging.ErrorPageElement.UNKNOWN_ELEMENT
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -82,11 +83,19 @@ class DisableExerciseRoutePermissionDialog : Hilt_DisableExerciseRoutePermission
                     R.string.exercise_permission_dialog_negative_button,
                     DISABLE_EXERCISE_PERMISSION_DIALOG_NEGATIVE_BUTTON,
                 ) { _, _ ->
-                    viewModel.updatePermission(
-                        packageName,
-                        fromPermissionString(READ_EXERCISE),
-                        grant = true,
-                    )
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        viewModel.updateFitnessPermissionsAsync(
+                            packageName,
+                            listOf(fromPermissionString(READ_EXERCISE)),
+                            grant = true,
+                        )
+                    } else {
+                        viewModel.updatePermission(
+                            packageName,
+                            fromPermissionString(READ_EXERCISE),
+                            grant = true,
+                        )
+                    }
                     dismiss()
                 }
                 .create()
