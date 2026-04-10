@@ -20,6 +20,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -63,6 +64,7 @@ public class HealthPermissionIntentAppsTrackerTest {
         MockitoAnnotations.initMocks(this);
 
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
+        when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
         when(mContext.getSystemService(eq(UserManager.class))).thenReturn(mUserManager);
         when(mUserManager.getUserHandles(anyBoolean())).thenReturn(List.of(CURRENT_USER));
     }
@@ -104,8 +106,7 @@ public class HealthPermissionIntentAppsTrackerTest {
 
         mTracker.supportsPermissionUsageIntent(SELF_PACKAGE_NAME, CURRENT_USER);
 
-        verify(mPackageManager)
-                .queryIntentActivitiesAsUser(any(), mResolveInfoFlagsCaptor.capture(), any());
+        verify(mPackageManager).queryIntentActivities(any(), mResolveInfoFlagsCaptor.capture());
         assertThat(mResolveInfoFlagsCaptor.getValue().getValue())
                 .isEqualTo(
                         PackageManager.MATCH_ALL
@@ -134,7 +135,12 @@ public class HealthPermissionIntentAppsTrackerTest {
     }
 
     private void setSelfIntentSupport(boolean intentSupported) {
+        List<ResolveInfo> resolveInfos =
+                intentSupported ? List.of(new ResolveInfo()) : Collections.emptyList();
         when(mPackageManager.queryIntentActivitiesAsUser(any(), any(), eq(CURRENT_USER)))
-                .thenReturn(intentSupported ? List.of(new ResolveInfo()) : Collections.emptyList());
+                .thenReturn(resolveInfos);
+        when(mPackageManager.queryIntentActivities(
+                        any(), any(PackageManager.ResolveInfoFlags.class)))
+                .thenReturn(resolveInfos);
     }
 }

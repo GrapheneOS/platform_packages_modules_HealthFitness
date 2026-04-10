@@ -18,11 +18,11 @@ package com.android.server.healthconnect.permission;
 
 import android.annotation.Nullable;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.Constants;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.common.PermissionUtils;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.ArraySet;
@@ -46,16 +46,15 @@ import java.util.Set;
  */
 public class HealthPermissionIntentAppsTracker {
     private static final String TAG = "HealthPermIntentTracker";
-    private static final Intent HEALTH_PERMISSIONS_USAGE_INTENT = getHealthPermissionsUsageIntent();
 
-    private final PackageManager mPackageManager;
+    private final Context mContext;
     private final Object mLock = new Object();
 
     @GuardedBy("mLock")
     private final Map<UserHandle, Set<String>> mUserToHealthPackageNamesMap;
 
     public HealthPermissionIntentAppsTracker(Context context) {
-        mPackageManager = context.getPackageManager();
+        mContext = context;
         synchronized (mLock) {
             mUserToHealthPackageNamesMap = new HashMap<>();
         }
@@ -70,8 +69,8 @@ public class HealthPermissionIntentAppsTracker {
      * Checks if the given app supports {@link android.content.Intent#ACTION_VIEW_PERMISSION_USAGE}
      * with {@link HealthConnectManager#CATEGORY_HEALTH_PERMISSIONS}
      *
-     * @param packageName: name of the package to check
-     * @param userHandle: the user to query
+     * @param packageName name of the package to check
+     * @param userHandle the user to query
      */
     boolean supportsPermissionUsageIntent(String packageName, UserHandle userHandle) {
         synchronized (mLock) {
@@ -97,19 +96,14 @@ public class HealthPermissionIntentAppsTracker {
                 mUserToHealthPackageNamesMap.put(userHandle, new ArraySet<>());
             }
 
-            Intent permissionPackageUsageIntent = getHealthPermissionsUsageIntent();
-            permissionPackageUsageIntent.setPackage(packageName);
-            if (mPackageManager
-                    .queryIntentActivitiesAsUser(
-                            permissionPackageUsageIntent,
-                            // MATCH_ALL doesn't really match all, we need the MATCH_DIRECT_BOOT_
-                            // flags to ensure there's no filtering if the user is locked.
-                            PackageManager.ResolveInfoFlags.of(
-                                    PackageManager.MATCH_ALL
-                                            | PackageManager.MATCH_DIRECT_BOOT_AWARE
-                                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE),
-                            userHandle)
-                    .isEmpty()) {
+            if (!PermissionUtils.hasHealthPermissionsUsageIntent(
+                    mContext.createContextAsUser(userHandle, 0).getPackageManager(),
+                    packageName,
+                    // MATCH_ALL doesn't really match all, we need the MATCH_DIRECT_BOOT_
+                    // flags to ensure there's no filtering if the user is locked.
+                    PackageManager.MATCH_ALL
+                            | PackageManager.MATCH_DIRECT_BOOT_AWARE
+                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE)) {
                 mUserToHealthPackageNamesMap.get(userHandle).remove(packageName);
                 return false;
             } else {
@@ -117,12 +111,6 @@ public class HealthPermissionIntentAppsTracker {
                 return true;
             }
         }
-    }
-
-    private static Intent getHealthPermissionsUsageIntent() {
-        Intent healthIntent = new Intent(Intent.ACTION_VIEW_PERMISSION_USAGE);
-        healthIntent.addCategory(HealthConnectManager.CATEGORY_HEALTH_PERMISSIONS);
-        return healthIntent;
     }
 
     private void initPerUserMapping(Context context) {
@@ -151,10 +139,11 @@ public class HealthPermissionIntentAppsTracker {
     }
 
     private List<ResolveInfo> getHealthIntentSupportiveAppsForUser(UserHandle userHandle) {
-        return mPackageManager.queryIntentActivitiesAsUser(
-                HEALTH_PERMISSIONS_USAGE_INTENT,
-                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL),
-                userHandle);
+        return mContext.createContextAsUser(userHandle, 0)
+                .getPackageManager()
+                .queryIntentActivities(
+                        PermissionUtils.getHealthPermissionsUsageIntent(null),
+                        PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL));
     }
 
     @Nullable

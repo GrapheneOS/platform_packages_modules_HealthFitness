@@ -11,6 +11,10 @@ java_library {
     ],
     sdk_version: "module_current",
     min_sdk_version: "34",
+    libs: [
+        "framework-annotations-lib",
+        "framework-healthfitness.impl",
+    ],
     static_libs: [
         "modules-utils-build",
     ],
@@ -54,6 +58,7 @@ android_robolectric_test {
         "android.test.base.stubs.system",
         "android.test.mock.stubs.system",
         "android.test.runner.stubs.system",
+        "framework-healthfitness.stubs.module_lib",
     ],
     instrumentation_for: "HealthConnectFakeTestApp",
     test_suites: [
