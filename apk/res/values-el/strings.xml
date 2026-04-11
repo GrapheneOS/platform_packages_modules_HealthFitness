@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Οι συνδεδεμένες εφαρμογές δεν θα έχουν πλέον τη δυνατότητα ανάγνωσης αυτών των δεδομένων από το Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Επιλεγμένο"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Μη επιλεγμένο"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Διατίθεται χάρτης διαδρομής άσκησης"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Επόμενη ημέρα"</string>
@@ -1354,7 +1358,7 @@
     <string name="empty_apps_section_title" msgid="1808646811838427261">"Εγκαταστήστε εφαρμογές που λειτουργούν με το Health Connect για να εμφανίζονται εδώ"</string>
     <string name="empty_apps_section_link" msgid="5227373618435407625">"Εμφάνιση συμβατών εφαρμογών"</string>
     <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Εμφάνιση περισσότερων εφαρμογών υγείας"</string>
-    <string name="app_not_connected_summary" msgid="3898921378270235598">"Δεν είναι συνδεδεμένη"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Δεν είναι συνδεδεμένο"</string>
     <string name="connect_app_button_content_description" msgid="8652692724367722351">"Κάντε κλικ, για να συνδέσετε αυτή την εφαρμογή στο Health Connect"</string>
     <string name="devices_screen_description" msgid="5009317766902606842">"Ελέγξτε ποιες συσκευές μπορούν να συγχρονίζουν δεδομένα με το Health Connect"</string>
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Ενεργοποιήθηκε"</string>

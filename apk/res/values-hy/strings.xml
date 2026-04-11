@@ -466,7 +466,7 @@
     <string name="pretty_fhir_header_view_source_data" msgid="6928222157951266082">"Դիտել աղբյուրի տվյալները"</string>
     <string name="health_permission_header_description" msgid="7497601695462373927">"Այս թույլտվությունն ունեցող հավելվածները կարող են կարդալ և գրանցել ձեր առողջության և ֆիզիկական ակտիվության վերաբերյալ տվյալները"</string>
     <string name="connected_apps_text" msgid="1177626440966855831">"Ընտրեք, թե որ հավելվածներին կարող են հասանելի լինել Health Connect-ում պահվող տվյալները։ Հպեք հավելվածին՝ դիտելու տվյալները, որոնք այն կարող է կարդալ կամ գրանցել։"</string>
-    <string name="connected_apps_section_title" msgid="2415288099612126258">"Թույլատրված մուտք"</string>
+    <string name="connected_apps_section_title" msgid="2415288099612126258">"Թույլատրված հասանելիություն"</string>
     <string name="not_connected_apps_section_title" msgid="452718769894103039">"Արգելված հասանելիություն"</string>
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"Անհրաժեշտ է թարմացնել"</string>
     <string name="settings_and_help_header" msgid="5749710693017621168">"Կարգավորումներ և օգնություն"</string>
@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Կապված հավելվածներն այլևս չեն կարողանա կարդալ Health Connect-ի այս տվյալները"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Նշված է"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Նշված չէ"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Մարզումների երթուղին հասանելի է քարտեզի վրա"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Հաջորդ օրը"</string>
@@ -1351,10 +1355,10 @@
     <string name="data_and_access_summary" msgid="2698213356971774646">"Ձեր տվյալները, և թե որ աղբյուրներին կարող են դրանք հասանելի լինել"</string>
     <string name="recent_access_summary" msgid="3933708982145999939">"Հավելվածներ, որոնք վերջերս օգտագործել են ձեր տվյալները"</string>
     <string name="home_devices_summary" msgid="6056984338393523399">"Դիտեք հավելվածները, որոնց հասանելի են առողջության մասին տվյալները"</string>
-    <string name="empty_apps_section_title" msgid="1808646811838427261">"Տեղադրեք Health Connect-ի հետ աշխատող հավելվածներ՝ դրանց այստեղ տեսնելու համար"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Տեղադրեք Health Connect-ի հետ աշխատող հավելվածներ՝ դրանք այստեղ տեսնելու համար"</string>
     <string name="empty_apps_section_link" msgid="5227373618435407625">"Տեսնել համատեղելի հավելվածները"</string>
     <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Առողջությանը հետևելու այլ հավելվածներ"</string>
-    <string name="app_not_connected_summary" msgid="3898921378270235598">"Միացած չէ"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Միացված չէ"</string>
     <string name="connect_app_button_content_description" msgid="8652692724367722351">"Սեղմեք՝ այս հավելվածը Health Connect-ի հետ միացնելու համար"</string>
     <string name="devices_screen_description" msgid="5009317766902606842">"Ընտրեք, թե որ սարքերը կարող են տվյալներ համաժամացնել Health Connect-ի հետ"</string>
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Միացված"</string>
@@ -1486,8 +1490,8 @@
     <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Գրանցել հեշտոցի չորության մասին տվյալները"</string>
     <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Կարդալ հեշտոցում քորի մասին տվյալները"</string>
     <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Գրանցել հեշտոցում քորի մասին տվյալները"</string>
-    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Կարդալ շշմածություն մասին տվյալները"</string>
-    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Գրանցել շշմածության մասին տվյալները"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Կարդալ ուղեղի մշուշի մասին տվյալները"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Գրանցել ուղեղի մշուշի մասին տվյալները"</string>
     <string name="mood_change_read_content_description" msgid="5114563193264125173">"Կարդալ տրամադրության փոփոխության մասին տվյալները"</string>
     <string name="mood_change_write_content_description" msgid="7613564641235985120">"Գրանցել տրամադրության փոփոխության մասին տվյալները"</string>
     <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Կարդալ հիշողության կորստի մասին տվյալները"</string>
@@ -1508,8 +1512,8 @@
     <string name="back_pain_lowercase_label" msgid="7487168354843582888">"մեջքի ցավ"</string>
     <string name="bloating_uppercase_label" msgid="2827024204358491650">"Փքվածություն"</string>
     <string name="bloating_lowercase_label" msgid="4108236897678347488">"փքվածություն"</string>
-    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Շշմածություն"</string>
-    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"շշմածություն"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Ուղեղի մշուշ"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"ուղեղի մշուշ"</string>
     <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Կրծքագեղձի ցավ"</string>
     <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"կրծքագեղձի ցավ"</string>
     <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Եղունգների փխրունություն"</string>

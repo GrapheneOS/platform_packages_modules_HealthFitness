@@ -204,7 +204,7 @@
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"Branje skupaj porabljenih kalorij"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"Zapisovanje skupaj porabljenih kalorij"</string>
     <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"Najvišji VO2"</string>
-    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"Najvišji VO2"</string>
+    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"najvišji VO2"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Branje najvišjega VO2"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Zapisovanje najvišjega VO2"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Število potiskov invalidskega vozička"</string>
@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Povezane aplikacije ne bodo več mogle brati teh podatkov v storitvi Health Connect."</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Potrjeno"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nepotrjeno"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Na voljo je vadbena pot na zemljevidu"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Naslednji dan"</string>

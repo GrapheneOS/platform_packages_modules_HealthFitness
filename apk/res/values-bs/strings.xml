@@ -1229,6 +1229,10 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Povezane aplikacije više neće moći čitati ove podatke iz Health Connecta"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Označeno"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nije označeno"</string>
+    <!-- no translation found for selected (2421505215017029361) -->
+    <skip />
+    <!-- no translation found for not_selected (1743050565318342993) -->
+    <skip />
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Dostupno je vježbanje rute na mapi"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Sljedeći dan"</string>
@@ -1337,7 +1341,7 @@
     <string name="device_data_label" msgid="2056618513138892435">"Upravljajte uređajem"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Pogledajte podatke uređaja"</string>
     <string name="device_sync_button" msgid="2075007109033449483">"Sinhroniziraj s Health Connectom"</string>
-    <string name="native_steps_banner_title" msgid="8990874387340782536">"Koraci koji se prate na telefonu će se prikazivati u Health Connectu"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Koraci koji se prate na telefonu prikazivat će se u Health Connectu"</string>
     <string name="native_steps_banner_summary" msgid="8255767487167444809">"Koraci koje prati uređaj sada se pohranjuju u Health Connectu da im povezane aplikacije mogu pristupati"</string>
     <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Odbaci"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Pregledajte"</string>
