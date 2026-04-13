@@ -16,12 +16,32 @@
 
 package com.android.healthconnect.controller.tests.permissions.api
 
+import android.health.connect.HealthApp
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.tests.utils.di.FakeUseCase
 import kotlinx.coroutines.Dispatchers
+
+class FakeGetHealthAppsUseCase :
+    FakeUseCase<Unit, List<HealthApp>>(dispatcher = Dispatchers.Unconfined), IGetHealthAppsUseCase {
+    private var healthApps: List<HealthApp> = emptyList()
+
+    fun updateHealthApps(healthApps: List<HealthApp>) {
+        this.healthApps = healthApps
+    }
+
+    override suspend fun successValue(input: Unit): List<HealthApp> {
+        return healthApps
+    }
+
+    override fun reset() {
+        super.reset()
+        healthApps = emptyList()
+    }
+}
 
 class FakeGrantHealthPermissionsUseCase :
     FakeUseCase<GrantHealthPermissionsInput, List<String>>(dispatcher = Dispatchers.Unconfined),

@@ -37,4 +37,8 @@ interface PermissionUseCaseModule {
     abstract fun bindRevokeHealthPermissionsUseCase(
         useCase: RevokeHealthPermissionsUseCase
     ): IRevokeHealthPermissionsUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindGetHealthAppsUseCase(useCase: GetHealthAppsUseCase): IGetHealthAppsUseCase
 }

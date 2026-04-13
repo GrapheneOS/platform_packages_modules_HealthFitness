@@ -100,6 +100,14 @@ class HealthPermissionManagerImplTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun getHealthApps_callsHealthConnectManager() {
+        healthPermissionManager.getHealthApps()
+
+        verify(healthConnectManager).getHealthApps()
+    }
+
+    @Test
     fun revokeHealthPermission_callsHealthConnectManager() {
         val packageName = "package.name"
         val permission = "Permission 1"

@@ -16,6 +16,7 @@
 
 package com.android.healthconnect.controller.permissions.api
 
+import android.health.connect.HealthApp
 import java.time.Instant
 
 /** Wrapper for HealthConnectManager permission apis. */
@@ -33,6 +34,8 @@ interface HealthPermissionManager {
     fun grantHealthPermission(packageName: String, permissionName: String)
 
     fun grantHealthPermissions(packageName: String, permissions: List<String>): List<String>
+
+    fun getHealthApps(): List<HealthApp>
 
     fun revokeHealthPermission(packageName: String, permissionName: String)
 

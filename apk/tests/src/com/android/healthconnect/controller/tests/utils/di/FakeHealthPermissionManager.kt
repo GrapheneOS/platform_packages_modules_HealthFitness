@@ -19,6 +19,7 @@ package com.android.healthconnect.controller.tests.utils.di
 import android.content.pm.PackageManager.FLAG_PERMISSION_USER_FIXED
 import android.content.pm.PackageManager.FLAG_PERMISSION_USER_SET
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.health.connect.HealthApp
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
 import com.android.healthconnect.controller.tests.utils.NOW
 import java.time.Instant
@@ -27,6 +28,7 @@ class FakeHealthPermissionManager : HealthPermissionManager {
 
     private val grantedPermissions = mutableMapOf<String, MutableList<String>>()
     private val healthPermissionFlags = mutableMapOf<String, Map<String, Int>>()
+    private var healthApps = listOf<HealthApp>()
 
     var revokeHealthPermissionInvocations = 0
     var grantHealthPermissionInvocations = 0
@@ -36,6 +38,11 @@ class FakeHealthPermissionManager : HealthPermissionManager {
         grantHealthPermissionInvocations = 0
         grantedPermissions.clear()
         healthPermissionFlags.clear()
+        healthApps = emptyList()
+    }
+
+    fun setHealthApps(healthApps: List<HealthApp>) {
+        this.healthApps = healthApps
     }
 
     fun setHealthPermissionFlags(packageName: String, flags: Map<String, Int>) {
@@ -83,6 +90,10 @@ class FakeHealthPermissionManager : HealthPermissionManager {
         permissions.forEach { grantHealthPermission(packageName, it) }
 
         return permissions
+    }
+
+    override fun getHealthApps(): List<HealthApp> {
+        return healthApps
     }
 
     override fun revokeHealthPermission(packageName: String, permissionName: String) {

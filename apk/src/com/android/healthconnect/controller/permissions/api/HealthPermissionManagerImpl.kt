@@ -16,6 +16,7 @@
 
 package com.android.healthconnect.controller.permissions.api
 
+import android.health.connect.HealthApp
 import android.health.connect.HealthConnectManager
 import java.time.Instant
 import javax.inject.Inject
@@ -50,6 +51,10 @@ class HealthPermissionManagerImpl @Inject constructor(private val manager: Healt
         permissions: List<String>,
     ): List<String> {
         return manager.grantHealthPermissions(packageName, permissions)
+    }
+
+    override fun getHealthApps(): List<HealthApp> {
+        return manager.getHealthApps()
     }
 
     override fun revokeHealthPermission(packageName: String, permissionName: String) {
