@@ -1229,10 +1229,8 @@
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"कनेक्ट गरिएका एपहरूले अबदेखि Health Connect मा भएको यो जानकारी रिड गर्न सक्ने छैनन्"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"चिन्ह लगाइएको"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"चिन्ह नलगाइएको"</string>
-    <!-- no translation found for selected (2421505215017029361) -->
-    <skip />
-    <!-- no translation found for not_selected (1743050565318342993) -->
-    <skip />
+    <string name="selected" msgid="2421505215017029361">"चयन गरिएको"</string>
+    <string name="not_selected" msgid="1743050565318342993">"चयन नगरिएको"</string>
     <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"कसरत गर्ने ठाउँमा जाने मार्गको नक्सा उपलब्ध छ"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"अर्को दिन"</string>
