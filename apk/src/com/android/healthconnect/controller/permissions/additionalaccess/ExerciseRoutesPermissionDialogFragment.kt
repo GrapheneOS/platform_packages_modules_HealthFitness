@@ -29,6 +29,7 @@ import androidx.annotation.IdRes
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState
 import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.ALWAYS_ALLOW
@@ -42,9 +43,11 @@ import com.android.healthconnect.controller.utils.logging.AdditionalAccessElemen
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement.EXERCISE_ROUTES_DIALOG_DENY_BUTTON
 import com.android.healthconnect.controller.utils.logging.ErrorPageElement.UNKNOWN_ELEMENT
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Dialog fragment to allow the user to change Exercise routes permission state. */
 @AndroidEntryPoint(DialogFragment::class)
@@ -58,24 +61,36 @@ class ExerciseRoutesPermissionDialogFragment : Hilt_ExerciseRoutesPermissionDial
 
     private val viewModel: AdditionalAccessViewModel by activityViewModels()
     private val permissionsViewModel: AppPermissionViewModel by activityViewModels()
-    private val permissionChangedListener =
-        RadioGroup.OnCheckedChangeListener { _, selectedId ->
-            when (selectedId) {
-                R.id.radio_button_always_allow -> {
-                    viewModel.updateExerciseRouteState(packageName, ALWAYS_ALLOW)
-                    logger.logInteraction(EXERCISE_ROUTES_ALLOW_ALL_BUTTON)
+    private val permissionChangedListener = RadioGroup.OnCheckedChangeListener { _, selectedId ->
+        val updateRouteAction = { exerciseRouteNewState: PermissionUiState ->
+            if (Flags.healthPermissionReaderImprovements()) {
+                lifecycleScope.launch {
+                    viewModel.updateExerciseRouteStateAndRefreshUi(
+                        packageName,
+                        exerciseRouteNewState,
+                    )
                 }
-                R.id.radio_button_ask -> {
-                    viewModel.updateExerciseRouteState(packageName, ASK_EVERY_TIME)
-                    logger.logInteraction(EXERCISE_ROUTES_ASK_BUTTON)
-                }
-                R.id.radio_button_revoke -> {
-                    viewModel.updateExerciseRouteState(packageName, NEVER_ALLOW)
-                    logger.logInteraction(EXERCISE_ROUTES_DIALOG_DENY_BUTTON)
-                }
+            } else {
+                viewModel.updateExerciseRouteState(packageName, exerciseRouteNewState)
             }
-            this.dismiss()
         }
+
+        when (selectedId) {
+            R.id.radio_button_always_allow -> {
+                updateRouteAction(ALWAYS_ALLOW)
+                logger.logInteraction(EXERCISE_ROUTES_ALLOW_ALL_BUTTON)
+            }
+            R.id.radio_button_ask -> {
+                updateRouteAction(ASK_EVERY_TIME)
+                logger.logInteraction(EXERCISE_ROUTES_ASK_BUTTON)
+            }
+            R.id.radio_button_revoke -> {
+                updateRouteAction(NEVER_ALLOW)
+                logger.logInteraction(EXERCISE_ROUTES_DIALOG_DENY_BUTTON)
+            }
+        }
+        this.dismiss()
+    }
     private val extraLogger = {
         logger.logImpression(EXERCISE_ROUTES_ALLOW_ALL_BUTTON)
         logger.logImpression(EXERCISE_ROUTES_ASK_BUTTON)

@@ -22,26 +22,34 @@ import android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY
 import android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
 import android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VACCINES
 import android.health.connect.HealthPermissions.WRITE_DISTANCE
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.additionalaccess.AdditionalAccessViewModel
 import com.android.healthconnect.controller.permissions.additionalaccess.api.ExerciseRouteState
 import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState
 import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.SetHealthPermissionsUserFixedFlagValueUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.tests.permissions.additionalaccess.api.FakeGetAdditionalPermissionUseCase
 import com.android.healthconnect.controller.tests.permissions.additionalaccess.api.FakeLoadDeclaredHealthPermissionUseCase
 import com.android.healthconnect.controller.tests.permissions.additionalaccess.api.FakeLoadExerciseRoutePermissionUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -60,6 +68,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -70,11 +79,16 @@ class AdditionalAccessViewModelTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val setFlagsRule = SetFlagsRule()
     @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private val grantHealthPermissionUseCase: GrantHealthPermissionUseCase = mock()
     private val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase = mock()
+    private val grantHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeGrantHealthPermissionsUseCase())
+    private val revokeHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     private val setHealthPermissionsUserFixedFlagValueUseCase:
         SetHealthPermissionsUserFixedFlagValueUseCase =
         mock()
@@ -106,6 +120,8 @@ class AdditionalAccessViewModelTest {
                 loadExerciseRoutePermissionUseCase,
                 grantHealthPermissionUseCase,
                 revokeHealthPermissionUseCase,
+                grantHealthPermissionsUseCase,
+                revokeHealthPermissionsUseCase,
                 setHealthPermissionsUserFixedFlagValueUseCase,
                 getAdditionalPermissionUseCase,
                 getGrantedHealthPermissionsUseCase,
@@ -367,6 +383,7 @@ class AdditionalAccessViewModelTest {
         }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateExerciseRouteState_toAlwaysAllow_noExercisePermission_showsDialog() = runTest {
         whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
             .thenReturn(listOf(WRITE_DISTANCE))
@@ -408,6 +425,50 @@ class AdditionalAccessViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateExerciseRouteStateAndRefreshUi_toAlwaysAllow_noExercisePermission_showsDialog() =
+        runTest {
+            whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
+                .thenReturn(listOf(WRITE_DISTANCE))
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exercisePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                )
+            )
+
+            val additionalAccessStateObserver = TestObserver<AdditionalAccessViewModel.State>()
+            val showEnableExerciseEventObserver =
+                TestObserver<AdditionalAccessViewModel.EnableExerciseDialogEvent>()
+
+            additionalAccessViewModel.additionalAccessState.observeForever(
+                additionalAccessStateObserver
+            )
+            additionalAccessViewModel.showEnableExerciseEvent.observeForever(
+                showEnableExerciseEventObserver
+            )
+            additionalAccessViewModel.loadAdditionalAccessPreferences(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            val additionalAccessResult = additionalAccessStateObserver.getLastValue()
+
+            assertThat(additionalAccessResult.exercisePermissionUIState)
+                .isEqualTo(PermissionUiState.ASK_EVERY_TIME)
+            assertThat(additionalAccessResult.exerciseRoutePermissionUIState)
+                .isEqualTo(PermissionUiState.ASK_EVERY_TIME)
+
+            additionalAccessViewModel.updateExerciseRouteStateAndRefreshUi(
+                TEST_APP_PACKAGE_NAME,
+                PermissionUiState.ALWAYS_ALLOW,
+            )
+            advanceUntilIdle()
+
+            val enableExerciseEventResult = showEnableExerciseEventObserver.getLastValue()
+            assertThat(enableExerciseEventResult.shouldShowDialog).isTrue()
+        }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateExerciseRouteState_toAlwaysAllow_withExercisePermission_grantsPermission() = runTest {
         whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
             .thenReturn(listOf(READ_EXERCISE, WRITE_DISTANCE))
@@ -447,9 +508,61 @@ class AdditionalAccessViewModelTest {
         val enableExerciseEventResult = showEnableExerciseEventObserver.getLastValue()
         assertThat(enableExerciseEventResult.shouldShowDialog).isFalse()
         verify(grantHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+        assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(0)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateExerciseRouteStateAndRefreshUi_toAlwaysAllow_withExercisePermission_grants() =
+        runTest {
+            whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
+                .thenReturn(listOf(READ_EXERCISE, WRITE_DISTANCE))
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exerciseRoutePermissionState = PermissionUiState.ASK_EVERY_TIME,
+                )
+            )
+
+            val additionalAccessStateObserver = TestObserver<AdditionalAccessViewModel.State>()
+            val showEnableExerciseEventObserver =
+                TestObserver<AdditionalAccessViewModel.EnableExerciseDialogEvent>()
+
+            additionalAccessViewModel.additionalAccessState.observeForever(
+                additionalAccessStateObserver
+            )
+            additionalAccessViewModel.showEnableExerciseEvent.observeForever(
+                showEnableExerciseEventObserver
+            )
+            additionalAccessViewModel.loadAdditionalAccessPreferences(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            val additionalAccessResult = additionalAccessStateObserver.getLastValue()
+
+            assertThat(additionalAccessResult.exercisePermissionUIState)
+                .isEqualTo(PermissionUiState.ALWAYS_ALLOW)
+            assertThat(additionalAccessResult.exerciseRoutePermissionUIState)
+                .isEqualTo(PermissionUiState.ASK_EVERY_TIME)
+
+            additionalAccessViewModel.updateExerciseRouteStateAndRefreshUi(
+                TEST_APP_PACKAGE_NAME,
+                PermissionUiState.ALWAYS_ALLOW,
+            )
+            advanceUntilIdle()
+
+            val enableExerciseEventResult = showEnableExerciseEventObserver.getLastValue()
+            assertThat(enableExerciseEventResult.shouldShowDialog).isFalse()
+            verify(grantHealthPermissionUseCase, never())
+                .invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+            assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(grantHealthPermissionsUseCase.invokedInputs.last())
+                .isEqualTo(
+                    GrantHealthPermissionsInput(TEST_APP_PACKAGE_NAME, listOf(READ_EXERCISE_ROUTES))
+                )
+        }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateExerciseRouteState_toAskEveryTime_fromAlwaysAllow_revokesPermission() = runTest {
         whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
             .thenReturn(listOf(READ_EXERCISE, READ_EXERCISE_ROUTES, WRITE_DISTANCE))
@@ -489,7 +602,61 @@ class AdditionalAccessViewModelTest {
         val enableExerciseEventResult = showEnableExerciseEventObserver.getLastValue()
         assertThat(enableExerciseEventResult.shouldShowDialog).isFalse()
         verify(revokeHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(0)
     }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateExerciseRouteStateAndRefreshUi_toAskEveryTime_fromAlwaysAllow_revokesPermission() =
+        runTest {
+            whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
+                .thenReturn(listOf(READ_EXERCISE, READ_EXERCISE_ROUTES, WRITE_DISTANCE))
+            loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+                ExerciseRouteState(
+                    exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                    exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                )
+            )
+
+            val additionalAccessStateObserver = TestObserver<AdditionalAccessViewModel.State>()
+            val showEnableExerciseEventObserver =
+                TestObserver<AdditionalAccessViewModel.EnableExerciseDialogEvent>()
+
+            additionalAccessViewModel.additionalAccessState.observeForever(
+                additionalAccessStateObserver
+            )
+            additionalAccessViewModel.showEnableExerciseEvent.observeForever(
+                showEnableExerciseEventObserver
+            )
+            additionalAccessViewModel.loadAdditionalAccessPreferences(TEST_APP_PACKAGE_NAME)
+            advanceUntilIdle()
+
+            val additionalAccessResult = additionalAccessStateObserver.getLastValue()
+
+            assertThat(additionalAccessResult.exercisePermissionUIState)
+                .isEqualTo(PermissionUiState.ALWAYS_ALLOW)
+            assertThat(additionalAccessResult.exerciseRoutePermissionUIState)
+                .isEqualTo(PermissionUiState.ALWAYS_ALLOW)
+
+            additionalAccessViewModel.updateExerciseRouteStateAndRefreshUi(
+                TEST_APP_PACKAGE_NAME,
+                PermissionUiState.ASK_EVERY_TIME,
+            )
+            advanceUntilIdle()
+
+            val enableExerciseEventResult = showEnableExerciseEventObserver.getLastValue()
+            assertThat(enableExerciseEventResult.shouldShowDialog).isFalse()
+            verify(revokeHealthPermissionUseCase, never())
+                .invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+            assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(revokeHealthPermissionsUseCase.invokedInputs.last())
+                .isEqualTo(
+                    RevokeHealthPermissionsInput(
+                        TEST_APP_PACKAGE_NAME,
+                        listOf(READ_EXERCISE_ROUTES),
+                    )
+                )
+        }
 
     @Test
     fun updateExerciseRouteState_toAskEveryTime_fromNeverAllow_setsFlag() = runTest {
@@ -536,6 +703,7 @@ class AdditionalAccessViewModelTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateExerciseRouteState_toNeverAllow_revokesPermission_setsFlag() = runTest {
         whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
             .thenReturn(listOf(READ_EXERCISE, READ_EXERCISE_ROUTES, WRITE_DISTANCE))
@@ -577,6 +745,58 @@ class AdditionalAccessViewModelTest {
         verify(revokeHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
         verify(setHealthPermissionsUserFixedFlagValueUseCase)
             .invoke(TEST_APP_PACKAGE_NAME, listOf(READ_EXERCISE_ROUTES), true)
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(0)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateExerciseRouteStateAndRefreshUi_toNeverAllow_revokesPermission_setsFlag() = runTest {
+        whenever(getGrantedHealthPermissionsUseCase.invoke(TEST_APP_PACKAGE_NAME))
+            .thenReturn(listOf(READ_EXERCISE, READ_EXERCISE_ROUTES, WRITE_DISTANCE))
+        loadExerciseRoutePermissionUseCase.setExerciseRouteState(
+            ExerciseRouteState(
+                exercisePermissionState = PermissionUiState.ALWAYS_ALLOW,
+                exerciseRoutePermissionState = PermissionUiState.ALWAYS_ALLOW,
+            )
+        )
+
+        val additionalAccessStateObserver = TestObserver<AdditionalAccessViewModel.State>()
+        val showEnableExerciseEventObserver =
+            TestObserver<AdditionalAccessViewModel.EnableExerciseDialogEvent>()
+
+        additionalAccessViewModel.additionalAccessState.observeForever(
+            additionalAccessStateObserver
+        )
+        additionalAccessViewModel.showEnableExerciseEvent.observeForever(
+            showEnableExerciseEventObserver
+        )
+        additionalAccessViewModel.loadAdditionalAccessPreferences(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val additionalAccessResult = additionalAccessStateObserver.getLastValue()
+
+        assertThat(additionalAccessResult.exercisePermissionUIState)
+            .isEqualTo(PermissionUiState.ALWAYS_ALLOW)
+        assertThat(additionalAccessResult.exerciseRoutePermissionUIState)
+            .isEqualTo(PermissionUiState.ALWAYS_ALLOW)
+
+        additionalAccessViewModel.updateExerciseRouteStateAndRefreshUi(
+            TEST_APP_PACKAGE_NAME,
+            PermissionUiState.NEVER_ALLOW,
+        )
+        advanceUntilIdle()
+
+        val enableExerciseEventResult = showEnableExerciseEventObserver.getLastValue()
+        assertThat(enableExerciseEventResult.shouldShowDialog).isFalse()
+        verify(revokeHealthPermissionUseCase, never())
+            .invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(revokeHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(
+                RevokeHealthPermissionsInput(TEST_APP_PACKAGE_NAME, listOf(READ_EXERCISE_ROUTES))
+            )
+        verify(setHealthPermissionsUserFixedFlagValueUseCase)
+            .invoke(TEST_APP_PACKAGE_NAME, listOf(READ_EXERCISE_ROUTES), true)
     }
 
     @Test
@@ -615,14 +835,76 @@ class AdditionalAccessViewModelTest {
     }
 
     @Test
-    fun updatePermission_grants() {
-        additionalAccessViewModel.updatePermission(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE, true)
-        verify(grantHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun enableExercisePermission_grantsPermission() {
+        additionalAccessViewModel.enableExercisePermission(TEST_APP_PACKAGE_NAME)
+        verify(grantHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+        verify(grantHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE)
+        assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(0)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun enableExercisePermissions_grantsPermission_bulk() = runTest {
+        additionalAccessViewModel.enableExercisePermissions(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+        assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(grantHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(
+                GrantHealthPermissionsInput(
+                    TEST_APP_PACKAGE_NAME,
+                    listOf(READ_EXERCISE_ROUTES, READ_EXERCISE),
+                )
+            )
+
+        verify(grantHealthPermissionUseCase, never())
+            .invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE_ROUTES)
+        verify(grantHealthPermissionUseCase, never()).invoke(TEST_APP_PACKAGE_NAME, READ_EXERCISE)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermission_grants() {
+        additionalAccessViewModel.updatePermission(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE, true)
+        verify(grantHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE)
+        assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(0)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissions_grants() = runTest {
+        additionalAccessViewModel.updatePermissions(
+            TEST_APP_PACKAGE_NAME,
+            listOf(WRITE_DISTANCE),
+            true,
+        )
+        advanceUntilIdle()
+        assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(grantHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(GrantHealthPermissionsInput(TEST_APP_PACKAGE_NAME, listOf(WRITE_DISTANCE)))
+        verify(grantHealthPermissionUseCase, never()).invoke(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermission_revokes() {
         additionalAccessViewModel.updatePermission(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE, false)
         verify(revokeHealthPermissionUseCase).invoke(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE)
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(0)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissions_revokes() = runTest {
+        additionalAccessViewModel.updatePermissions(
+            TEST_APP_PACKAGE_NAME,
+            listOf(WRITE_DISTANCE),
+            false,
+        )
+        advanceUntilIdle()
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(revokeHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(RevokeHealthPermissionsInput(TEST_APP_PACKAGE_NAME, listOf(WRITE_DISTANCE)))
+        verify(revokeHealthPermissionUseCase, never()).invoke(TEST_APP_PACKAGE_NAME, WRITE_DISTANCE)
     }
 }
