@@ -35,7 +35,9 @@ class FormattersIntegrationTest {
         val healthConnectMappings = HealthConnectMappings()
         val frameworkRecordClasses = healthConnectMappings.recordIdToExternalRecordClassMap.values
         val controllerRecordClasses =
-            HealthPermissionToDatatypeMapper.getAllDataTypes().values.flatten().distinct()
+            FitnessPermissionType.values()
+                .flatMap { HealthPermissionToDatatypeMapper.getDataTypes(it) }
+                .distinct()
 
         assertThat(controllerRecordClasses).containsExactlyElementsIn(frameworkRecordClasses)
 
@@ -48,14 +50,9 @@ class FormattersIntegrationTest {
                 val expectedRecordClass =
                     healthConnectMappings.recordIdToExternalRecordClassMap[recordTypeId]!!
 
-                assertThat(HealthPermissionToDatatypeMapper.getAllDataTypes())
-                    .containsKey(fitnessPermissionType)
-                assertThat(
-                        HealthPermissionToDatatypeMapper.getAllDataTypes()[fitnessPermissionType]!!
-                    )
-                    .contains(expectedRecordClass)
-                assertThat(HealthPermissionToDatatypeMapper.getDataTypes(fitnessPermissionType))
-                    .contains(expectedRecordClass)
+                val dataTypes = HealthPermissionToDatatypeMapper.getDataTypes(fitnessPermissionType)
+                assertThat(dataTypes).isNotEmpty()
+                assertThat(dataTypes).contains(expectedRecordClass)
             }
         }
     }
