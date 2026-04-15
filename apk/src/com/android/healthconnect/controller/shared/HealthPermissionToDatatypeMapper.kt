@@ -30,10 +30,6 @@ object HealthPermissionToDatatypeMapper {
         return map[permissionType].orEmpty()
     }
 
-    fun getAllDataTypes(): Map<FitnessPermissionType, List<Class<out Record>>> {
-        return map
-    }
-
     fun getPermissionType(dataType: Class<out Record>): FitnessPermissionType? {
         return map.entries.firstOrNull { it.value.contains(dataType) }?.key
     }

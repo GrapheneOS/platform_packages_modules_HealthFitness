@@ -16,7 +16,7 @@
 package com.android.healthconnect.controller.shared
 
 import android.health.connect.datatypes.Record
-import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.safelyFromFitnessPermissionType
+import android.health.connect.internal.datatypes.utils.HealthConnectMappings
 
 fun dataTypeToCategory(dataType: Class<out Record>): @HealthDataCategoryInt Int {
     return safelyDataTypeToCategory(dataType)
@@ -24,9 +24,10 @@ fun dataTypeToCategory(dataType: Class<out Record>): @HealthDataCategoryInt Int 
 }
 
 fun safelyDataTypeToCategory(dataType: Class<out Record>): @HealthDataCategoryInt Int? {
-    return HealthPermissionToDatatypeMapper.getAllDataTypes()
-        .filterValues { it.contains(dataType) }
-        .keys
-        .firstOrNull()
-        ?.let { safelyFromFitnessPermissionType(it) }
+    val mappings = HealthConnectMappings.getInstance()
+    if (!mappings.hasRecordType(dataType)) {
+        return null
+    }
+    val recordType = mappings.getRecordType(dataType)
+    return mappings.getRecordCategoryForRecordType(recordType)
 }
