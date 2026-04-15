@@ -16,6 +16,9 @@
 
 package com.android.server.healthconnect.device;
 
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
+
+import android.annotation.Nullable;
 import android.content.Context;
 import android.health.connect.datatypes.Device;
 
@@ -24,25 +27,28 @@ import android.health.connect.datatypes.Device;
  *
  * @hide
  */
-public class DeviceDataSource {
+public final class DeviceDataSource {
 
     private final String mManufacturer;
     private final String mModel;
     @Device.DeviceType private final int mDeviceType;
     private final String mDeviceId;
     private final String mDisplayName;
+    @Nullable private final String mUdi;
 
-    public DeviceDataSource(
+    DeviceDataSource(
             String manufacturer,
             String model,
             @Device.DeviceType int deviceType,
             String deviceId,
-            String displayName) {
+            String displayName,
+            @Nullable String udi) {
         mManufacturer = manufacturer;
         mModel = model;
         mDeviceType = deviceType;
         this.mDeviceId = deviceId;
         this.mDisplayName = displayName;
+        mUdi = isDeviceUdiEnabled() ? udi : null;
     }
 
     public String getManufacturer() {
@@ -68,5 +74,10 @@ public class DeviceDataSource {
 
     public String getDisplayName() {
         return mDisplayName;
+    }
+
+    @Nullable
+    public String getUdi() {
+        return mUdi;
     }
 }

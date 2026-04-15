@@ -157,7 +157,7 @@ public final class AconfigFlagHelper {
         return Flags.cyclePhasesFlag() && isDbFlagEnabled(DB_VERSION_MENSTRUAL_CYCLE_PHASE);
     }
 
-    /** Returns a boolean indicating whether Cycle Phases data type is enabled. */
+    /** Returns a boolean indicating whether Device UDI feature is enabled. */
     public static boolean isDeviceUdiEnabled() {
         return Flags.deviceUdi() && isDbFlagEnabled(DB_VERSION_DEVICE_UDI);
     }

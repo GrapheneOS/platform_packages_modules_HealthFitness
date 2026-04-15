@@ -24,6 +24,8 @@ import static android.healthconnect.testing.shared.DataFactory.getHeartRateRecor
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -87,6 +89,8 @@ public class AdvertiseDeviceDataSourcesTest {
                     .setDisplayName("Some Name")
                     .setType(Device.DEVICE_TYPE_PHONE)
                     .build();
+
+    private static final String TEST_UDI = "test_udi_123";
 
     @Before
     public void before() throws Exception {
@@ -648,5 +652,27 @@ public class AdvertiseDeviceDataSourcesTest {
                 .contains(
                         "The device with id com.android.healthconnect.phone"
                                 + " has already been used for a different device type.");
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
+    public void advertiseDevice_withUdi_retrievesUdiCorrectly() throws InterruptedException {
+        Device device =
+                new Device.Builder()
+                        .setManufacturer("TestManufacturer")
+                        .setModel("TestModel")
+                        .setType(Device.DEVICE_TYPE_PHONE)
+                        .setDisplayName("TestDisplayName")
+                        .setUdi(TEST_UDI)
+                        .build();
+        String deviceId = "TestDeviceId";
+        advertiseDevice(deviceId, device, StepsRecord.class);
+
+        List<DeviceDataSourceInfo> sources = getDeviceDataSourceInfos();
+        DeviceDataSourceInfo advertisedSource =
+                sources.stream().filter(s -> s.getDevice().equals(device)).findFirst().orElse(null);
+
+        assertThat(advertisedSource).isNotNull();
+        assertThat(advertisedSource.getDevice().getUdi()).isEqualTo(TEST_UDI);
     }
 }

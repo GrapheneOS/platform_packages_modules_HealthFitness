@@ -27,6 +27,8 @@ import static android.healthconnect.testing.shared.DataFactory.getStepsRecordWit
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -52,6 +54,7 @@ import android.healthconnect.testing.cts.HealthConnectReceiver;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -92,6 +95,8 @@ public class InsertDeviceRecordsTest {
     public void after() throws InterruptedException {
         deleteAllDataFromHealthConnect();
     }
+
+    private static final String TEST_UDI = "test_udi_123";
 
     @Test
     public void withoutAdvertisement_insertDeviceRecords_throws() throws InterruptedException {
@@ -651,5 +656,65 @@ public class InsertDeviceRecordsTest {
                                                         now.plusSeconds(30), 52.3, 0.3)
                                                 .build())))
                 .build();
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        FLAG_DEVICE_DATA_PROVIDERS_API,
+        FLAG_DEVICE_DATA_PROVIDERS_DB,
+        FLAG_DEVICE_UDI,
+        FLAG_DEVICE_UDI_DB
+    })
+    public void insertsDeviceRecords_withUdi_flagEnabled_recordIsCorrect()
+            throws InterruptedException {
+        String deviceId = "TestDeviceId";
+        Device device = new Device.Builder().setUdi(TEST_UDI).build();
+        advertiseDevice(deviceId, device, StepsRecord.class);
+
+        StepsRecord stepsRecord = getStepsRecord();
+        TestUtils.insertDeviceRecords(
+                deviceId, List.of(stepsRecord), outcomeExecutor(), new HealthConnectReceiver<>());
+
+        ReadRecordsRequestUsingFilters<StepsRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                        .setDeviceId(deviceId)
+                        .build();
+        List<StepsRecord> insertedRecords = TestUtils.readDeviceRecords(request);
+
+        assertThat(insertedRecords).hasSize(1);
+        StepsRecord insertedRecord = insertedRecords.get(0);
+        assertThat(insertedRecord.getMetadata().getDevice().getUdi()).isEqualTo(TEST_UDI);
+        assertThat(
+                        TestUtils.isMaskedSyntheticPackageName(
+                                insertedRecord.getMetadata().getDataOrigin().getPackageName()))
+                .isTrue();
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
+    @RequiresFlagsDisabled({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
+    public void insertsDeviceRecords_withUdi_flagDisabled_recordHasNullUdi()
+            throws InterruptedException {
+        String deviceId = "TestDeviceId";
+        Device device = new Device.Builder().setUdi(TEST_UDI).build();
+        advertiseDevice(deviceId, device, StepsRecord.class);
+
+        StepsRecord stepsRecord = getStepsRecord();
+        TestUtils.insertDeviceRecords(
+                deviceId, List.of(stepsRecord), outcomeExecutor(), new HealthConnectReceiver<>());
+
+        ReadRecordsRequestUsingFilters<StepsRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                        .setDeviceId(deviceId)
+                        .build();
+        List<StepsRecord> insertedRecords = TestUtils.readDeviceRecords(request);
+
+        assertThat(insertedRecords).hasSize(1);
+        StepsRecord insertedRecord = insertedRecords.get(0);
+        assertThat(insertedRecord.getMetadata().getDevice().getUdi()).isNull();
+        assertThat(
+                        TestUtils.isMaskedSyntheticPackageName(
+                                insertedRecord.getMetadata().getDataOrigin().getPackageName()))
+                .isTrue();
     }
 }
