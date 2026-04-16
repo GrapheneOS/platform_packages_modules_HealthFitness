@@ -4011,6 +4011,15 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                 mTransactionManager.getDatabaseVersion(),
                 mTransactionManager.getDatabaseSize() / 1024);
 
+        // Rate Limiter Dump
+        try {
+            mRateLimiter.dump(
+                    pw,
+                    uid -> String.join(",", mContext.getPackageManager().getPackagesForUid(uid)));
+        } catch (Exception e) {
+            Slog.e(TAG, "Failed to dump RateLimiter", e);
+        }
+
         // B&R State
         pw.println("Health Connect Backup Status");
         pw.printf(

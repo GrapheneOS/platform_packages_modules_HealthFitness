@@ -20,15 +20,17 @@ import android.annotation.IntDef;
 import android.health.connect.HealthConnectException;
 import android.os.SystemClock;
 
+import java.io.PrintWriter;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.time.Duration;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 
 /**
@@ -61,14 +63,15 @@ public final class RateLimiter {
     public static final int DATA_PUSH_LIMIT_PER_APP_15M_DEFAULT_FLAG_VALUE = 35000000;
     public static final int DATA_PUSH_LIMIT_ACROSS_APPS_15M_DEFAULT_FLAG_VALUE = 100000000;
 
-    private final Map<Integer, Integer> mQuotaBucketToMaxRollingQuota = new HashMap<>();
-    private final Map<String, Integer> mQuotaBucketToMaxMemoryQuota = new HashMap<>();
+    private final Map<Integer, Integer> mQuotaBucketToMaxRollingQuota = new ConcurrentHashMap<>();
+    private final Map<String, Integer> mQuotaBucketToMaxMemoryQuota = new ConcurrentHashMap<>();
 
     private final ReentrantReadWriteLock mLockAcrossAppQuota = new ReentrantReadWriteLock();
     private final Map<Integer, Quota> mQuotaBucketToAcrossAppsRemainingMemoryQuota =
-            new HashMap<>();
+            new ConcurrentHashMap<>();
 
-    private final Map<Integer, Map<Integer, Quota>> mUserIdToQuotasMap = new HashMap<>();
+    private final Map<Integer, ConcurrentMap<Integer, Quota>> mUserIdToQuotasMap =
+            new ConcurrentHashMap<>();
 
     private final ConcurrentMap<Integer, Integer> mLocks = new ConcurrentHashMap<>();
 
@@ -237,6 +240,65 @@ public final class RateLimiter {
         mQuotaBucketToAcrossAppsRemainingMemoryQuota.clear();
     }
 
+    /** Dumps the current state of the rate limiter. */
+    public void dump(PrintWriter pw, IntFunction<String> uidToPackageNames) {
+        pw.println("Health Connect Rate Limiter Status");
+        pw.println("  Global Memory Quotas:");
+        mQuotaBucketToAcrossAppsRemainingMemoryQuota.forEach(
+                (bucket, quota) -> {
+                    pw.printf(
+                            Locale.ROOT,
+                            "    %s: remaining=%.2f, lastUpdate=%d ms ago\n",
+                            quotaBucketToString(bucket),
+                            quota.getRemainingQuota(),
+                            SystemClock.elapsedRealtime() - quota.getLastUpdatedTimeMillis());
+                });
+
+        pw.println("  Per-UID Quotas:");
+        mUserIdToQuotasMap.forEach(
+                (uid, bucketMap) -> {
+                    pw.printf(Locale.ROOT, "    UID %d (%s):\n", uid, uidToPackageNames.apply(uid));
+                    bucketMap.forEach(
+                            (bucket, quota) -> {
+                                pw.printf(
+                                        Locale.ROOT,
+                                        "      %s: remaining=%.2f, lastUpdate=%d ms ago\n",
+                                        quotaBucketToString(bucket),
+                                        quota.getRemainingQuota(),
+                                        SystemClock.elapsedRealtime()
+                                                - quota.getLastUpdatedTimeMillis());
+                            });
+                });
+        pw.println();
+    }
+
+    private static String quotaBucketToString(@QuotaBucket.Type int quotaBucket) {
+        switch (quotaBucket) {
+            case QuotaBucket.QUOTA_BUCKET_READS_PER_15M_FOREGROUND:
+                return "READS_PER_15M_FOREGROUND";
+            case QuotaBucket.QUOTA_BUCKET_READS_PER_24H_FOREGROUND:
+                return "READS_PER_24H_FOREGROUND";
+            case QuotaBucket.QUOTA_BUCKET_READS_PER_15M_BACKGROUND:
+                return "READS_PER_15M_BACKGROUND";
+            case QuotaBucket.QUOTA_BUCKET_READS_PER_24H_BACKGROUND:
+                return "READS_PER_24H_BACKGROUND";
+            case QuotaBucket.QUOTA_BUCKET_WRITES_PER_15M_FOREGROUND:
+                return "WRITES_PER_15M_FOREGROUND";
+            case QuotaBucket.QUOTA_BUCKET_WRITES_PER_24H_FOREGROUND:
+                return "WRITES_PER_24H_FOREGROUND";
+            case QuotaBucket.QUOTA_BUCKET_WRITES_PER_15M_BACKGROUND:
+                return "WRITES_PER_15M_BACKGROUND";
+            case QuotaBucket.QUOTA_BUCKET_WRITES_PER_24H_BACKGROUND:
+                return "WRITES_PER_24H_BACKGROUND";
+            case QuotaBucket.QUOTA_BUCKET_DATA_PUSH_LIMIT_PER_APP_15M:
+                return "DATA_PUSH_LIMIT_PER_APP_15M";
+            case QuotaBucket.QUOTA_BUCKET_DATA_PUSH_LIMIT_ACROSS_APPS_15M:
+                return "DATA_PUSH_LIMIT_ACROSS_APPS_15M";
+            default:
+                return "UNKNOWN_" + quotaBucket;
+        }
+    }
+
     private Object getLockObject(int uid) {
         Integer previous = mLocks.putIfAbsent(uid, uid);
         return previous == null ? uid : previous;
@@ -352,7 +414,7 @@ public final class RateLimiter {
     private Quota getQuota(int uid, @QuotaBucket.Type int quotaBucket) {
         // Handles first request scenario.
         if (!mUserIdToQuotasMap.containsKey(uid)) {
-            mUserIdToQuotasMap.put(uid, new HashMap<>());
+            mUserIdToQuotasMap.put(uid, new ConcurrentHashMap<>());
         }
         Map<Integer, Quota> packageQuotas = mUserIdToQuotasMap.get(uid);
         Quota quota = packageQuotas.get(quotaBucket);
