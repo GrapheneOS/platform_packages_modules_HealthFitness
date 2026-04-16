@@ -21,24 +21,25 @@ import android.health.connect.common.DeviceUtils;
 
 /** Fake implementation of {@link DeviceUtils} for testing. */
 public class FakeDeviceUtils implements DeviceUtils {
-    private boolean mIsHealthConnectAvailable = true;
-    private boolean mDoesHardwareOnlySupportPermissions = false;
-    private boolean mIsHardwareSupported = true;
+    private boolean mIsHealthConnectFullyAvailable = true;
+    private boolean mAreHealthPermissionsAvailable = true;
+    private boolean mIsWearPermissionsMode = false;
     private boolean mIsProfile = false;
+    private boolean mIsSystemUser = true;
 
-    /** Sets the health connect availability. */
-    public void setHealthConnectAvailable(boolean isAvailable) {
-        mIsHealthConnectAvailable = isAvailable;
+    /** Sets the health connect fully available value. */
+    public void setHealthConnectFullyAvailable(boolean isAvailable) {
+        mIsHealthConnectFullyAvailable = isAvailable;
     }
 
-    /** Sets the hardware only support permissions value. */
-    public void setDoesHardwareOnlySupportPermissions(boolean doesSupport) {
-        mDoesHardwareOnlySupportPermissions = doesSupport;
+    /** Sets the health connect permissions available value. */
+    public void setAreHealthPermissionsAvailable(boolean areAvailable) {
+        mAreHealthPermissionsAvailable = areAvailable;
     }
 
-    /** Sets the hardware supported value. */
-    public void setHardwareSupported(boolean isSupported) {
-        mIsHardwareSupported = isSupported;
+    /** Sets the watch only mode value. */
+    public void setWearPermissionsMode(boolean isMode) {
+        mIsWearPermissionsMode = isMode;
     }
 
     /** Sets the profile value. */
@@ -46,23 +47,33 @@ public class FakeDeviceUtils implements DeviceUtils {
         mIsProfile = isProfile;
     }
 
-    @Override
-    public boolean isHealthConnectAvailable(Context context) {
-        return mIsHealthConnectAvailable;
+    /** Sets the system user value. */
+    public void setIsSystemUser(boolean isSystemUser) {
+        mIsSystemUser = isSystemUser;
     }
 
     @Override
-    public boolean doesHardwareOnlySupportPermissions(Context context) {
-        return mDoesHardwareOnlySupportPermissions;
+    public boolean isHealthConnectFullyAvailable(Context context) {
+        return mIsHealthConnectFullyAvailable;
     }
 
     @Override
-    public boolean isHardwareSupported(Context context) {
-        return mIsHardwareSupported;
+    public boolean areHealthPermissionsAvailable(Context context) {
+        return mAreHealthPermissionsAvailable;
+    }
+
+    @Override
+    public boolean isWearPermissionsMode(Context context) {
+        return mIsWearPermissionsMode;
     }
 
     @Override
     public boolean isProfile(Context context) {
         return mIsProfile;
+    }
+
+    @Override
+    public boolean isSystemUser(Context context) {
+        return mIsSystemUser;
     }
 }

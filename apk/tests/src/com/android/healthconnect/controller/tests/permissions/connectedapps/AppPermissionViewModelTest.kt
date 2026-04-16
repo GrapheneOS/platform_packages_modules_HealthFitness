@@ -380,7 +380,7 @@ class AppPermissionViewModelTest {
 
     @Test
     fun whenPackageSupported_hardwareOnlySupportsPermissions_loadOnlySystemPermissions() = runTest {
-        whenever(deviceUtils.doesHardwareOnlySupportPermissions(any())).thenReturn(true)
+        whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
         whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
             .thenReturn(
@@ -596,7 +596,7 @@ class AppPermissionViewModelTest {
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     fun whenPackageNotSupported_wearReturnsOnlySystemPermissions_loadOnlyGrantedPermissions() =
         runTest {
-            whenever(deviceUtils.doesHardwareOnlySupportPermissions(any())).thenReturn(true)
+            whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
             whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
                 .thenReturn(
@@ -3430,7 +3430,7 @@ class AppPermissionViewModelTest {
 
     @Test
     fun isPackageSupported_whenHardwareOnlySupportsPermissions_returnsTrue() {
-        whenever(deviceUtils.doesHardwareOnlySupportPermissions(any())).thenReturn(true)
+        whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
 
         assertThat(appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).isTrue()
         verify(healthPermissionReader, never()).isRationaleIntentDeclared(any())

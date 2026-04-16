@@ -401,7 +401,7 @@ public class HealthConnectManagerService extends SystemService {
         if (!Flags.enableHardwareSupportCheck()) {
             return false;
         }
-        return !deviceUtils.isHardwareSupported(context);
+        return !deviceUtils.areHealthPermissionsAvailable(context);
     }
 
     private static Context getUserContext(Context context, UserHandle user) {

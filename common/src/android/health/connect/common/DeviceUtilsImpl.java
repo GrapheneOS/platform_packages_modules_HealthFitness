@@ -26,33 +26,42 @@ import com.android.modules.utils.build.SdkLevel;
 public class DeviceUtilsImpl implements DeviceUtils {
 
     @Override
-    public boolean isHealthConnectAvailable(Context context) {
-        return isHardwareSupported(context) && !isProfile(context);
+    public boolean isHealthConnectFullyAvailable(Context context) {
+        return isHardwareSupported(context) && !isWatch(context) && !isProfile(context);
     }
 
     @Override
-    public boolean doesHardwareOnlySupportPermissions(Context context) {
-        PackageManager pm = context.getPackageManager();
-        return pm.hasSystemFeature(PackageManager.FEATURE_WATCH) && SdkLevel.isAtLeastB();
+    public boolean areHealthPermissionsAvailable(Context context) {
+        return isHealthConnectFullyAvailable(context)
+                || (isHardwareSupported(context) && SdkLevel.isAtLeastB());
     }
 
     @Override
-    public boolean isHardwareSupported(Context context) {
-        if (doesHardwareOnlySupportPermissions(context)) {
-            return true;
-        }
-
-        PackageManager pm = context.getPackageManager();
-        return (!pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_WATCH)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_PC));
+    public boolean isWearPermissionsMode(Context context) {
+        return isWatch(context) && SdkLevel.isAtLeastB();
     }
 
     @Override
     public boolean isProfile(Context context) {
         UserManager userManager = context.getSystemService(UserManager.class);
         return userManager.isProfile();
+    }
+
+    @Override
+    public boolean isSystemUser(Context context) {
+        UserManager userManager = context.getSystemService(UserManager.class);
+        return userManager.isSystemUser();
+    }
+
+    private boolean isHardwareSupported(Context context) {
+        PackageManager pm = context.getPackageManager();
+        return !pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
+                && !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                && !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
+                && !pm.hasSystemFeature(PackageManager.FEATURE_PC);
+    }
+
+    private boolean isWatch(Context context) {
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
     }
 }

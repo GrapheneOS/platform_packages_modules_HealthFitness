@@ -182,7 +182,7 @@ class MockedPermissionsActivityTest {
         }
 
         whenever(healthPermissionReader.isRationaleIntentDeclared(anyString())).thenReturn(true)
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
     }
 
     @After
@@ -192,7 +192,7 @@ class MockedPermissionsActivityTest {
 
     @Test
     fun whenHealthConnectNotAvailable_sendsResultCanceled() {
-        (deviceUtils as FakeDeviceUtils).setHealthConnectAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(getPermissionScreenIntent(arrayOf(READ_STEPS)))
             .use { scenario -> assertThat(scenario.result.resultCode).isEqualTo(RESULT_CANCELED) }

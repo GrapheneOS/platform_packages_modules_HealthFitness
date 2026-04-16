@@ -259,7 +259,7 @@ class MigrationActivity : Hilt_MigrationActivity() {
         )
 
         // Handles unsupported devices and user profiles.
-        if (!deviceUtils.isHealthConnectAvailable(this)) {
+        if (!deviceUtils.isHealthConnectFullyAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return
