@@ -26,11 +26,15 @@ import android.health.connect.HealthPermissions.READ_SKIN_TEMPERATURE
 import android.health.connect.HealthPermissions.READ_VO2_MAX
 import android.health.connect.accesslog.AccessLog
 import android.health.connect.datatypes.RecordTypeIdentifier
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.app.HealthPermissionStatus
 import com.android.healthconnect.controller.permissions.app.ILoadAppPermissionsStatusUseCase
 import com.android.healthconnect.controller.permissions.connectedapps.ILoadHealthPermissionApps
@@ -43,12 +47,15 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Ad
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission.Companion.READ_HEALTH_DATA_IN_BACKGROUND
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.shared.HealthPermissionReader
+import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.tests.recentaccess.api.FakeRecentAccessUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthPermissionAppsUseCase
 import com.android.healthconnect.controller.tests.utils.di.FakeLoadAppPermissionsStatusUseCase
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -94,6 +101,10 @@ class WearConnectedAppsViewModelTest {
 
     @BindValue val grantPermissionsStatusUseCase: GrantHealthPermissionUseCase = mock()
     @BindValue val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase = mock()
+    private val grantHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeGrantHealthPermissionsUseCase())
+    private val revokeHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
 
     private lateinit var wearConnectedAppsViewModel: WearConnectedAppsViewModel
@@ -117,6 +128,8 @@ class WearConnectedAppsViewModelTest {
                 loadAppPermissionsStatusUseCase,
                 grantPermissionsStatusUseCase,
                 revokeHealthPermissionUseCase,
+                grantHealthPermissionsUseCase,
+                revokeHealthPermissionsUseCase,
                 loadRecentAccessUseCase,
                 healthPermissionReader,
             )
@@ -924,6 +937,7 @@ class WearConnectedAppsViewModelTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissionToGrant_grantsPermission_reloadsApps() = runTest {
         val app1 =
             AppConnectionsAndRecentAccess(
@@ -988,6 +1002,80 @@ class WearConnectedAppsViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissionToGrant_bulk_grantsPermission_reloadsApps() = runTest {
+        val app1 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = appMetadataOne,
+                permissionStatus =
+                    listOf(
+                        GRANTED_READ_HEART_RATE_PERMISSION,
+                        DENIED_READ_SKIN_TEMPERATURE_PERMISSION,
+                    ),
+                recentAccess = listOf(),
+                isSystem = false,
+            )
+
+        val app2 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = systemAppMetadataOne,
+                permissionStatus = listOf(GRANTED_READ_HEART_RATE_PERMISSION),
+                recentAccess = listOf(),
+                isSystem = true,
+            )
+        setupConnectedApps(
+            listOf(app1, app2),
+            loadHealthPermissionApps,
+            loadAppPermissionsStatusUseCase,
+            loadRecentAccessUseCase,
+        )
+        grantHealthPermissionsUseCase.updateGrantedPermissions(
+            listOf(READ_SKIN_TEMPERATURE_PERMISSION.toString())
+        )
+
+        wearConnectedAppsViewModel.loadConnectedApps()
+        advanceUntilIdle()
+
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat(
+                (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).numberOfInvocations
+            )
+            .isEqualTo(2)
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat((loadRecentAccessUseCase as FakeRecentAccessUseCase).numberOfInvocations)
+            .isEqualTo(2)
+        // invoked once for each connected app. not invoked in setup since no apps are mocked at
+        // that point
+        assertThat(
+                (loadAppPermissionsStatusUseCase as FakeLoadAppPermissionsStatusUseCase)
+                    .numberOfInvocations
+            )
+            .isEqualTo(2)
+
+        wearConnectedAppsViewModel.updatePermission(
+            READ_SKIN_TEMPERATURE_PERMISSION,
+            appMetadataOne,
+            grant = true,
+        )
+        advanceUntilIdle()
+
+        // Since we are mocking the UseCases, we cannot expect the permissions to change here, but
+        // we can verify that we call the useCases again for reloading
+        assertThat(grantHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(grantHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(
+                GrantHealthPermissionsInput(
+                    appMetadataOne.packageName,
+                    listOf(READ_SKIN_TEMPERATURE_PERMISSION.toString()),
+                )
+            )
+        assertThat(loadHealthPermissionApps.numberOfInvocations).isEqualTo(3)
+        assertThat(loadRecentAccessUseCase.numberOfInvocations).isEqualTo(3)
+        assertThat(loadAppPermissionsStatusUseCase.numberOfInvocations).isEqualTo(4)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updatePermissionToRevoke_revokesPermission_reloadsApps() = runTest {
         val app1 =
             AppConnectionsAndRecentAccess(
@@ -1052,6 +1140,78 @@ class WearConnectedAppsViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updatePermissionToRevoke_bulk_revokesPermission_reloadsApps() = runTest {
+        val app1 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = appMetadataOne,
+                permissionStatus =
+                    listOf(
+                        GRANTED_READ_HEART_RATE_PERMISSION,
+                        DENIED_READ_SKIN_TEMPERATURE_PERMISSION,
+                    ),
+                recentAccess = listOf(),
+                isSystem = false,
+            )
+
+        val app2 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = systemAppMetadataOne,
+                permissionStatus = listOf(GRANTED_READ_HEART_RATE_PERMISSION),
+                recentAccess = listOf(),
+                isSystem = true,
+            )
+        setupConnectedApps(
+            listOf(app1, app2),
+            loadHealthPermissionApps,
+            loadAppPermissionsStatusUseCase,
+            loadRecentAccessUseCase,
+        )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(READ_HEART_RATE_PERMISSION.toString())
+        )
+
+        wearConnectedAppsViewModel.loadConnectedApps()
+        advanceUntilIdle()
+
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat(
+                (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).numberOfInvocations
+            )
+            .isEqualTo(2)
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat((loadRecentAccessUseCase as FakeRecentAccessUseCase).numberOfInvocations)
+            .isEqualTo(2)
+        // invoked once for each connected app. not invoked in setup since no apps are mocked at
+        // that point
+        assertThat(
+                (loadAppPermissionsStatusUseCase as FakeLoadAppPermissionsStatusUseCase)
+                    .numberOfInvocations
+            )
+            .isEqualTo(2)
+
+        wearConnectedAppsViewModel.updatePermission(
+            READ_HEART_RATE_PERMISSION,
+            appMetadataOne,
+            grant = false,
+        )
+        advanceUntilIdle()
+
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(revokeHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(
+                RevokeHealthPermissionsInput(
+                    appMetadataOne.packageName,
+                    listOf(READ_HEART_RATE_PERMISSION.toString()),
+                )
+            )
+        assertThat(loadHealthPermissionApps.numberOfInvocations).isEqualTo(3)
+        assertThat(loadRecentAccessUseCase.numberOfInvocations).isEqualTo(3)
+        assertThat(loadAppPermissionsStatusUseCase.numberOfInvocations).isEqualTo(4)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateLastPermissionToRevoke_revokesPermissionAndBackground_reloadsApps() = runTest {
         val app1 =
             AppConnectionsAndRecentAccess(
@@ -1119,6 +1279,82 @@ class WearConnectedAppsViewModelTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun updateLastPermissionToRevoke_bulk_revokesPermissionAndBackground_reloadsApps() = runTest {
+        val app1 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = appMetadataOne,
+                permissionStatus =
+                    listOf(
+                        GRANTED_READ_HEART_RATE_PERMISSION,
+                        DENIED_READ_SKIN_TEMPERATURE_PERMISSION,
+                        GRANTED_READ_HEALTH_DATA_IN_BACKGROUND_PERMISSION,
+                    ),
+                recentAccess = listOf(),
+                isSystem = false,
+            )
+
+        val app2 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = systemAppMetadataOne,
+                permissionStatus = listOf(GRANTED_READ_HEART_RATE_PERMISSION),
+                recentAccess = listOf(),
+                isSystem = true,
+            )
+        setupConnectedApps(
+            listOf(app1, app2),
+            loadHealthPermissionApps,
+            loadAppPermissionsStatusUseCase,
+            loadRecentAccessUseCase,
+        )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(READ_HEART_RATE_PERMISSION.toString(), READ_HEALTH_DATA_IN_BACKGROUND.toString())
+        )
+
+        wearConnectedAppsViewModel.loadConnectedApps()
+        advanceUntilIdle()
+
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat(
+                (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).numberOfInvocations
+            )
+            .isEqualTo(2)
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat((loadRecentAccessUseCase as FakeRecentAccessUseCase).numberOfInvocations)
+            .isEqualTo(2)
+        // invoked once for each connected app. not invoked in setup since no apps are mocked at
+        // that point
+        assertThat(
+                (loadAppPermissionsStatusUseCase as FakeLoadAppPermissionsStatusUseCase)
+                    .numberOfInvocations
+            )
+            .isEqualTo(2)
+
+        wearConnectedAppsViewModel.updatePermission(
+            READ_HEART_RATE_PERMISSION,
+            appMetadataOne,
+            grant = false,
+        )
+        advanceUntilIdle()
+
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(revokeHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(
+                RevokeHealthPermissionsInput(
+                    appMetadataOne.packageName,
+                    listOf(
+                        READ_HEART_RATE_PERMISSION.toString(),
+                        READ_HEALTH_DATA_IN_BACKGROUND.toString(),
+                    ),
+                )
+            )
+        assertThat(loadHealthPermissionApps.numberOfInvocations).isEqualTo(3)
+        assertThat(loadRecentAccessUseCase.numberOfInvocations).isEqualTo(3)
+        assertThat(loadAppPermissionsStatusUseCase.numberOfInvocations).isEqualTo(4)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun removePermissionForAllApps_removesNonSystemAppsOnly() = runTest {
         val app1 =
             AppConnectionsAndRecentAccess(
@@ -1179,6 +1415,78 @@ class WearConnectedAppsViewModelTest {
         // Since we are mocking the UseCases, we cannot expect the permissions to change here, but
         // we can
         // verify that we call the useCases again for reloading
+        assertThat(loadHealthPermissionApps.numberOfInvocations).isEqualTo(3)
+        assertThat(loadRecentAccessUseCase.numberOfInvocations).isEqualTo(3)
+        assertThat(loadAppPermissionsStatusUseCase.numberOfInvocations).isEqualTo(4)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun removePermissionForAllApps_bulk_removesNonSystemAppsOnly() = runTest {
+        val app1 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = appMetadataOne,
+                permissionStatus =
+                    listOf(
+                        GRANTED_READ_HEART_RATE_PERMISSION,
+                        DENIED_READ_SKIN_TEMPERATURE_PERMISSION,
+                        GRANTED_READ_HEALTH_DATA_IN_BACKGROUND_PERMISSION,
+                    ),
+                recentAccess = listOf(),
+                isSystem = false,
+            )
+
+        val app2 =
+            AppConnectionsAndRecentAccess(
+                appMetadata = systemAppMetadataOne,
+                permissionStatus = listOf(GRANTED_READ_HEART_RATE_PERMISSION),
+                recentAccess = listOf(),
+                isSystem = true,
+            )
+        setupConnectedApps(
+            listOf(app1, app2),
+            loadHealthPermissionApps,
+            loadAppPermissionsStatusUseCase,
+            loadRecentAccessUseCase,
+        )
+        revokeHealthPermissionsUseCase.updateRevokedPermissions(
+            listOf(READ_HEART_RATE_PERMISSION.toString(), READ_HEALTH_DATA_IN_BACKGROUND.toString())
+        )
+
+        wearConnectedAppsViewModel.loadConnectedApps()
+        advanceUntilIdle()
+
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat(
+                (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).numberOfInvocations
+            )
+            .isEqualTo(2)
+        // invoked once in the setup method, and once when calling loadConnectedApps()
+        assertThat((loadRecentAccessUseCase as FakeRecentAccessUseCase).numberOfInvocations)
+            .isEqualTo(2)
+        // invoked once for each connected app. not invoked in setup since no apps are mocked at
+        // that point
+        assertThat(
+                (loadAppPermissionsStatusUseCase as FakeLoadAppPermissionsStatusUseCase)
+                    .numberOfInvocations
+            )
+            .isEqualTo(2)
+
+        wearConnectedAppsViewModel.removeFitnessPermissionForAllApps(READ_HEART_RATE_PERMISSION)
+        advanceUntilIdle()
+
+        assertThat(revokeHealthPermissionsUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(revokeHealthPermissionsUseCase.invokedInputs.last())
+            .isEqualTo(
+                RevokeHealthPermissionsInput(
+                    appMetadataOne.packageName,
+                    listOf(
+                        READ_HEART_RATE_PERMISSION.toString(),
+                        READ_HEALTH_DATA_IN_BACKGROUND.toString(),
+                    ),
+                )
+            )
+
         assertThat(loadHealthPermissionApps.numberOfInvocations).isEqualTo(3)
         assertThat(loadRecentAccessUseCase.numberOfInvocations).isEqualTo(3)
         assertThat(loadAppPermissionsStatusUseCase.numberOfInvocations).isEqualTo(4)

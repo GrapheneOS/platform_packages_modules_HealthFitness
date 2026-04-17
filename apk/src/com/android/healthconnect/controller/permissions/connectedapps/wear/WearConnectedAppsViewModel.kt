@@ -21,7 +21,11 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.app.ILoadAppPermissionsStatusUseCase
 import com.android.healthconnect.controller.permissions.connectedapps.ILoadHealthPermissionApps
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionStrings
@@ -35,6 +39,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMap
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -51,6 +56,8 @@ constructor(
     private val loadAppPermissionsStatusUseCase: ILoadAppPermissionsStatusUseCase,
     private val grantPermissionsStatusUseCase: GrantHealthPermissionUseCase,
     private val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase,
+    private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
+    private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
     private val loadRecentAccessUseCase: ILoadRecentAccessUseCase,
     private val healthPermissionReader: HealthPermissionReader,
 ) : ViewModel() {
@@ -206,43 +213,146 @@ constructor(
 
     /** Grant or revoke a specific permission for an app. */
     fun updatePermission(permission: HealthPermission, appMetadata: AppMetadata, grant: Boolean) {
-        if (grant) {
-            grantPermissionsStatusUseCase.invoke(appMetadata.packageName, permission.toString())
-        } else {
-            revokeHealthPermissionUseCase.invoke(appMetadata.packageName, permission.toString())
-            val healthApp = wearHealthApps.value.firstOrNull { it.appMetadata == appMetadata }
-
-            // If this was the last granted permission, also remove BG read
-            if (healthApp?.shouldRevokeBackgroundReadAlongWith(permission) == true) {
-                revokeHealthPermissionUseCase.invoke(
-                    appMetadata.packageName,
-                    READ_HEALTH_DATA_IN_BACKGROUND.toString(),
-                )
+        if (Flags.healthPermissionReaderImprovements()) {
+            viewModelScope.launch {
+                updatePermissionAndMaybeBackground(permission, appMetadata, grant)
             }
+        } else {
+            if (grant) {
+                grantPermissionsStatusUseCase.invoke(appMetadata.packageName, permission.toString())
+            } else {
+                revokeHealthPermissionUseCase.invoke(appMetadata.packageName, permission.toString())
+                val healthApp = wearHealthApps.value.firstOrNull { it.appMetadata == appMetadata }
+
+                // If this was the last granted permission, also remove BG read
+                if (healthApp?.shouldRevokeBackgroundReadAlongWith(permission) == true) {
+                    revokeHealthPermissionUseCase.invoke(
+                        appMetadata.packageName,
+                        READ_HEALTH_DATA_IN_BACKGROUND.toString(),
+                    )
+                }
+            }
+            viewModelScope.launch { loadConnectedApps() }
         }
-        viewModelScope.launch { loadConnectedApps() }
+    }
+
+    private suspend fun updatePermissionAndMaybeBackground(
+        permission: HealthPermission,
+        appMetadata: AppMetadata,
+        isGranted: Boolean,
+    ) {
+        if (isGranted) {
+            grantPermissionsAndLogFailures(appMetadata.packageName, listOf(permission.toString()))
+        } else {
+            val permissionsToRevoke = buildList {
+                add(permission.toString())
+                val healthApp = wearHealthApps.value.firstOrNull { it.appMetadata == appMetadata }
+                // If this was the last granted permission, also remove BG read
+                if (healthApp?.shouldRevokeBackgroundReadAlongWith(permission) == true) {
+                    add(READ_HEALTH_DATA_IN_BACKGROUND.toString())
+                }
+            }
+            revokePermissionsAndLogFailures(appMetadata.packageName, permissionsToRevoke)
+        }
+        loadConnectedApps()
     }
 
     /** Removes all non-system apps from accessing a specific fitness permission. */
     fun removeFitnessPermissionForAllApps(permission: HealthPermission) {
+        if (Flags.healthPermissionReaderImprovements()) {
+            viewModelScope.launch {
+                removeFitnessPermissionAndMaybeBackgroundForAllApps(permission)
+            }
+        } else {
+            val permissionStr = permission.toString()
+
+            wearHealthApps.value
+                .filterNot { it.isSystem }
+                .forEach { wearHealthApp ->
+                    revokeHealthPermissionUseCase.invoke(
+                        wearHealthApp.appMetadata.packageName,
+                        permissionStr,
+                    )
+                    if (wearHealthApp.shouldRevokeBackgroundReadAlongWith(permission)) {
+                        revokeHealthPermissionUseCase.invoke(
+                            wearHealthApp.appMetadata.packageName,
+                            READ_HEALTH_DATA_IN_BACKGROUND.toString(),
+                        )
+                    }
+                }
+
+            viewModelScope.launch { loadConnectedApps() }
+        }
+    }
+
+    private suspend fun removeFitnessPermissionAndMaybeBackgroundForAllApps(
+        permission: HealthPermission
+    ) {
         val permissionStr = permission.toString()
 
         wearHealthApps.value
             .filterNot { it.isSystem }
             .forEach { wearHealthApp ->
-                revokeHealthPermissionUseCase.invoke(
-                    wearHealthApp.appMetadata.packageName,
-                    permissionStr,
-                )
-                if (wearHealthApp.shouldRevokeBackgroundReadAlongWith(permission)) {
-                    revokeHealthPermissionUseCase.invoke(
-                        wearHealthApp.appMetadata.packageName,
-                        READ_HEALTH_DATA_IN_BACKGROUND.toString(),
-                    )
+                val permissionsToRevoke = buildList {
+                    add(permissionStr)
+                    if (wearHealthApp.shouldRevokeBackgroundReadAlongWith(permission)) {
+                        add(READ_HEALTH_DATA_IN_BACKGROUND.toString())
+                    }
                 }
+
+                revokePermissionsAndLogFailures(
+                    wearHealthApp.appMetadata.packageName,
+                    permissionsToRevoke,
+                )
             }
 
-        viewModelScope.launch { loadConnectedApps() }
+        loadConnectedApps()
+    }
+
+    private suspend fun revokePermissionsAndLogFailures(
+        packageName: String,
+        permissionsToRevoke: List<String>,
+    ) {
+        val input = RevokeHealthPermissionsInput(packageName, permissionsToRevoke)
+
+        when (val revokeResult = revokeHealthPermissionsUseCase.invoke(input)) {
+            is UseCaseResults.Failed -> {
+                Log.e(TAG, "Error revoking permissions: ${revokeResult.exception.toString()}")
+            }
+            is UseCaseResults.Success -> {
+                logFailedPermissionChanges(revokeResult.data, permissionsToRevoke, false)
+            }
+        }
+    }
+
+    private suspend fun grantPermissionsAndLogFailures(
+        packageName: String,
+        permissionsToGrant: List<String>,
+    ) {
+        val input = GrantHealthPermissionsInput(packageName, permissionsToGrant)
+
+        when (val grantResult = grantHealthPermissionsUseCase.invoke(input)) {
+            is UseCaseResults.Failed -> {
+                Log.e(TAG, "Error granting permissions: ${grantResult.exception.toString()}")
+            }
+            is UseCaseResults.Success -> {
+                logFailedPermissionChanges(grantResult.data, permissionsToGrant, true)
+            }
+        }
+    }
+
+    private fun logFailedPermissionChanges(
+        changedPermissions: List<String>,
+        requestedPermissions: List<String>,
+        wasGrant: Boolean,
+    ) {
+        if (changedPermissions.size == requestedPermissions.size) return
+
+        val unsuccessfulChanges = requestedPermissions.filterNot { changedPermissions.contains(it) }
+        Log.e(
+            TAG,
+            "${if (wasGrant) "Grant" else "Revoke"} permissions has been unsuccessful for: ${unsuccessfulChanges.joinToString()}",
+        )
     }
 
     companion object {
