@@ -114,6 +114,7 @@ import com.android.server.healthconnect.telemetry.dataquality.DataGranularitySta
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsLogger;
+import com.android.server.healthconnect.telemetry.dataquality.UdiStatsLogger;
 import com.android.server.healthconnect.utils.TimeSource;
 import com.android.server.healthconnect.utils.TimeSourceImpl;
 
@@ -198,6 +199,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     private final LatencyMetricsCollector mLatencyMetricsCollector;
     private final LatencyMetricsLogger mLatencyMetricsLogger;
     private final CompletenessStatsLogger mCompletenessStatsLogger;
+    private final UdiStatsLogger mUdiStatsLogger;
     private final DataGranularityStatsCollector mDataGranularityStatsCollector;
     private final DataGranularityStatsLogger mDataGranularityStatsLogger;
     private final MatchmakingManager mMatchmakingManager;
@@ -235,6 +237,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         mNotificationStatsLogger = new NotificationStatsLogger(mHealthFitnesssStatsLog);
         mBackupRestoreLogger = new BackupRestoreLogger(mHealthFitnesssStatsLog);
         mCompletenessStatsLogger = new CompletenessStatsLogger(mHealthFitnesssStatsLog);
+        mUdiStatsLogger = new UdiStatsLogger(mHealthFitnesssStatsLog);
 
         HealthConnectContext hcContext =
                 HealthConnectContext.create(
@@ -1056,6 +1059,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     }
 
     @Override
+    public UdiStatsLogger getUdiStatsLogger() {
+        return mUdiStatsLogger;
+    }
+
+    @Override
     public DataGranularityStatsLogger getDataGranularityStatsLogger() {
         return mDataGranularityStatsLogger;
     }
@@ -1102,6 +1110,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                 mLatencyMetricsLogger,
                 getCompletenessStatsCollector(),
                 mCompletenessStatsLogger,
+                mUdiStatsLogger,
                 mDataGranularityStatsLogger);
     }
 

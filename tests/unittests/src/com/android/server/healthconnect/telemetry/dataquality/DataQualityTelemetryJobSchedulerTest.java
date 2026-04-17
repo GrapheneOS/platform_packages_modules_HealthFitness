@@ -69,6 +69,7 @@ public class DataQualityTelemetryJobSchedulerTest {
     @Mock private CompletenessStatsCollector mCompletenessStatsCollector;
     @Mock private CompletenessStatsLogger mCompletenessStatsLogger;
     @Mock private DataGranularityStatsLogger mDataGranularityStatsLogger;
+    @Mock private UdiStatsLogger mUdiStatsLogger;
     @Captor private ArgumentCaptor<JobInfo> mJobInfoArgumentCaptor;
     private DataQualityTelemetryJobScheduler mDataQualityTelemetryJobScheduler;
 
@@ -85,6 +86,7 @@ public class DataQualityTelemetryJobSchedulerTest {
                         mLatencyMetricsLogger,
                         mCompletenessStatsCollector,
                         mCompletenessStatsLogger,
+                        mUdiStatsLogger,
                         mDataGranularityStatsLogger);
     }
 

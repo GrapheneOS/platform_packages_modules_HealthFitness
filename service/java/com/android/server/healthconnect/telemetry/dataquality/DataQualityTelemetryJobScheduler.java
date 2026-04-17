@@ -52,6 +52,7 @@ public final class DataQualityTelemetryJobScheduler {
     private final LatencyMetricsLogger mLatencyMetricsLogger;
     private final CompletenessStatsCollector mCompletenessStatsCollector;
     private final CompletenessStatsLogger mCompletenessStatsLogger;
+    private final UdiStatsLogger mUdiStatsLogger;
     private final DataGranularityStatsLogger mDataGranularityStatsLogger;
 
     public DataQualityTelemetryJobScheduler(
@@ -59,11 +60,13 @@ public final class DataQualityTelemetryJobScheduler {
             LatencyMetricsLogger latencyMetricsLogger,
             CompletenessStatsCollector completenessStatsCollector,
             CompletenessStatsLogger completenessStatsLogger,
+            UdiStatsLogger udiStatsLogger,
             DataGranularityStatsLogger dataGranularityStatsLogger) {
         mContext = context;
         mLatencyMetricsLogger = latencyMetricsLogger;
         mCompletenessStatsCollector = completenessStatsCollector;
         mCompletenessStatsLogger = completenessStatsLogger;
+        mUdiStatsLogger = udiStatsLogger;
         mDataGranularityStatsLogger = dataGranularityStatsLogger;
     }
 
