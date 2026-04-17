@@ -28,7 +28,9 @@ import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import android.annotation.FlaggedApi;
+import android.annotation.IntDef;
 import android.annotation.NonNull;
+import android.annotation.Nullable;
 import android.annotation.SystemApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -40,8 +42,12 @@ import android.util.ArraySet;
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 // TODO(b/255340973): consider generate this class.
 /**
@@ -52,6 +58,56 @@ import java.util.Set;
  * permissions.
  */
 public final class HealthPermissions {
+
+    /**
+     * Represents the specific state of a health-related permission for an application.
+     *
+     * <p>The status determines how a permission is recognized by the system, specifically tracking
+     * whether the permission is present in the application's manifest ("declared") and whether the
+     * user or system has authorized it ("granted").
+     *
+     * @hide
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @IntDef({
+        PERMISSION_STATUS_NONE,
+        PERMISSION_STATUS_DECLARED,
+        PERMISSION_STATUS_GRANTED_AND_DECLARED,
+        PERMISSION_STATUS_GRANTED_NOT_DECLARED
+    })
+    public @interface PermissionStatus {}
+
+    /**
+     * The permission is neither declared nor granted.
+     *
+     * @hide
+     */
+    public static final int PERMISSION_STATUS_NONE = 0;
+
+    /**
+     * The permission is in the manifest but not yet granted.
+     *
+     * @hide
+     */
+    public static final int PERMISSION_STATUS_DECLARED = 1;
+
+    /**
+     * The permission is in the manifest and granted.
+     *
+     * @hide
+     */
+    public static final int PERMISSION_STATUS_GRANTED_AND_DECLARED = 2;
+
+    /**
+     * The permission is granted but not declared in the manifest.
+     *
+     * <p>This status is possible for apps sharing the same UID as apps granting a permission but
+     * not declaring the permission themselves.
+     *
+     * @hide
+     */
+    public static final int PERMISSION_STATUS_GRANTED_NOT_DECLARED = 3;
+
     /**
      * Allows an application to grant/revoke health-related permissions.
      *
@@ -2025,6 +2081,14 @@ public final class HealthPermissions {
     @FlaggedApi(FLAG_PERSONAL_HEALTH_RECORD)
     public static final String WRITE_MEDICAL_DATA = "android.permission.health.WRITE_MEDICAL_DATA";
 
+    @Nullable private static Set<String> sAllMedicalPermissions;
+
+    @Nullable private static Set<String> sAllFitnessPermissions;
+
+    @Nullable private static Set<String> sAllAdditionalPermissions;
+
+    @Nullable private static Set<String> sNormalHealthPermissions;
+
     private HealthPermissions() {}
 
     /**
@@ -2033,6 +2097,17 @@ public final class HealthPermissions {
      * @hide
      */
     public static Set<String> getAllMedicalPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sAllMedicalPermissions == null) {
+                sAllMedicalPermissions =
+                        Collections.unmodifiableSet(getAllMedicalPermissionsInternal());
+            }
+            return sAllMedicalPermissions;
+        }
+        return getAllMedicalPermissionsInternal();
+    }
+
+    private static Set<String> getAllMedicalPermissionsInternal() {
         Set<String> permissions = new ArraySet<>();
         permissions.add(WRITE_MEDICAL_DATA);
         permissions.add(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES);
@@ -2050,6 +2125,75 @@ public final class HealthPermissions {
         permissions.add(READ_MEDICAL_DATA_VACCINES);
         permissions.add(READ_MEDICAL_DATA_VISITS);
         permissions.add(READ_MEDICAL_DATA_VITAL_SIGNS);
+        return permissions;
+    }
+
+    /**
+     * Returns all fitness permissions (read and write).
+     *
+     * @hide
+     */
+    public static Set<String> getAllFitnessPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sAllFitnessPermissions == null) {
+                sAllFitnessPermissions =
+                        Collections.unmodifiableSet(getAllFitnessPermissionsInternal());
+            }
+            return sAllFitnessPermissions;
+        }
+        return getAllFitnessPermissionsInternal();
+    }
+
+    private static Set<String> getAllFitnessPermissionsInternal() {
+        return HealthConnectMappings.getInstance().getAllFitnessPermissions().stream()
+                .filter(HealthPermissions::isPermissionEnabled)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Returns all additional permissions.
+     *
+     * @hide
+     */
+    public static Set<String> getAllAdditionalPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sAllAdditionalPermissions == null) {
+                sAllAdditionalPermissions =
+                        Collections.unmodifiableSet(getAllAdditionalPermissionsInternal());
+            }
+            return sAllAdditionalPermissions;
+        }
+        return getAllAdditionalPermissionsInternal();
+    }
+
+    private static Set<String> getAllAdditionalPermissionsInternal() {
+        Set<String> permissions = new ArraySet<>();
+        permissions.add(READ_EXERCISE_ROUTES);
+        permissions.add(READ_HEALTH_DATA_IN_BACKGROUND);
+        permissions.add(READ_HEALTH_DATA_HISTORY);
+        return permissions;
+    }
+
+    /**
+     * Returns a collection of all permissions that belong to {@link HEALTH_PERMISSION_GROUP} but
+     * should not be exposed to the user when managing an app's permissions.
+     *
+     * @hide
+     */
+    public static Set<String> getNormalHealthPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sNormalHealthPermissions == null) {
+                sNormalHealthPermissions =
+                        Collections.unmodifiableSet(getNormalHealthPermissionsInternal());
+            }
+            return sNormalHealthPermissions;
+        }
+        return getNormalHealthPermissionsInternal();
+    }
+
+    private static Set<String> getNormalHealthPermissionsInternal() {
+        Set<String> permissions = new ArraySet<>();
+        permissions.add(WRITE_DEVICE_UDI);
         return permissions;
     }
 

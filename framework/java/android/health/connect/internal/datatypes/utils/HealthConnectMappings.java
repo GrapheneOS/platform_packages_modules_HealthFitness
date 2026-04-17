@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** @hide */
@@ -142,7 +143,7 @@ public final class HealthConnectMappings {
     }
 
     /**
-     * @return true if {@code permissionName} is a write-permission
+     * @return true if {@code permissionName} is a fitness write-permission
      * @hide
      */
     public boolean isWritePermission(@NonNull String permissionName) {
@@ -150,11 +151,22 @@ public final class HealthConnectMappings {
     }
 
     /**
-     * @return true if {@code permissionName} is a read-permission
+     * @return true if {@code permissionName} is a fitness read-permission
      * @hide
      */
     public boolean isReadPermission(@NonNull String permissionName) {
         return mReadPermissionToPermissionCategoryMap.containsKey(permissionName);
+    }
+
+    /**
+     * @return A list of all fitness permissions (read and write).
+     * @hide
+     */
+    public Set<String> getAllFitnessPermissions() {
+        return Stream.concat(
+                        mReadPermissionToPermissionCategoryMap.keySet().stream(),
+                        mWritePermissionToDataCategoryMap.keySet().stream())
+                .collect(Collectors.toSet());
     }
 
     /**

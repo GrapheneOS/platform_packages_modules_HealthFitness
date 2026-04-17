@@ -21,8 +21,10 @@ import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_W
 import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED;
 import static android.content.pm.PackageManager.GET_PERMISSIONS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.READ_HEART_RATE;
+import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 
 import static com.android.server.healthconnect.permission.PackageInfoUtils.getPackageInfoUnchecked;
 
@@ -33,8 +35,11 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PermissionInfo;
+import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
+import android.health.connect.common.DeviceUtils;
+import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Binder;
 import android.os.Build;
@@ -52,9 +57,11 @@ import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A handler for HealthConnect permission-related logic.
@@ -82,6 +89,8 @@ public final class HealthConnectPermissionHelper {
     private final HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     private final AppInfoHelper mAppInfoHelper;
     private final HealthConnectMappings mHealthConnectMappings;
+    private final PackageInfoUtils mPackageInfoUtils;
+    private final DeviceUtils mDeviceUtils;
 
     /**
      * Constructs a {@link HealthConnectPermissionHelper}.
@@ -99,7 +108,9 @@ public final class HealthConnectPermissionHelper {
             FirstGrantTimeManager firstGrantTimeManager,
             HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
             AppInfoHelper appInfoHelper,
-            HealthConnectMappings healthConnectMappings) {
+            HealthConnectMappings healthConnectMappings,
+            PackageInfoUtils packageInfoUtils,
+            DeviceUtils deviceUtils) {
         mContext = context;
         mPackageManager = packageManager;
         mPermissionIntentAppsTracker = permissionIntentTracker;
@@ -107,6 +118,8 @@ public final class HealthConnectPermissionHelper {
         mHealthDataCategoryPriorityHelper = healthDataCategoryPriorityHelper;
         mAppInfoHelper = appInfoHelper;
         mHealthConnectMappings = healthConnectMappings;
+        mPackageInfoUtils = packageInfoUtils;
+        mDeviceUtils = deviceUtils;
     }
 
     /**
@@ -362,6 +375,163 @@ public final class HealthConnectPermissionHelper {
     }
 
     /**
+     * Returns a list of apps that are considered health apps on the system. For wear devices, this
+     * will entail apps that request permissions from {@link
+     * HealthConnectManager#getSystemHealthPermissions(Context)}, while devices that have Health
+     * Connect available will return compatible apps.
+     *
+     * <p>An app is considered compatible if it meets the following criteria:
+     *
+     * <ul>
+     *   <li>The app declares health-related permissions in its manifest as defined in {@link
+     *       HealthConnectManager#getHealthPermissions(Context)}.
+     *   <li>The app must have a valid composition of permissions. This filters out apps that only
+     *       request "additional" permissions without requesting the underlying data type
+     *       permissions they modify (e.g. requesting {@link
+     *       HealthPermissions#READ_HEALTH_DATA_IN_BACKGROUND} without requesting any specific data
+     *       type READ permission), see {@link #filterValidAdditionalPermissions}.
+     *   <li>If the app explicitly requests health permissions, it must also support the {@link
+     *       android.content.Intent#ACTION_VIEW_PERMISSION_USAGE} intent with the {@link
+     *       HealthConnectManager#CATEGORY_HEALTH_PERMISSIONS} category. Apps that only hold health
+     *       permissions implicitly as a result of a platform migration (e.g. the body sensors split
+     *       permission) are exempted from this requirement until they explicitly request a health
+     *       permission.
+     * </ul>
+     *
+     * <p>The returned {@link HealthApp} objects contain metadata such as whether the app is a
+     * system app, whether it has already contributed data to Health Connect, and the grant status
+     * of its various health permissions (fitness, medical, additional, and legacy).
+     *
+     * @param user the user for which to return the health apps
+     * @return a list of {@link HealthApp} objects representing compatible applications
+     * @hide
+     */
+    public List<HealthApp> getHealthApps(UserHandle user) {
+        enforceManageHealthPermissions(/* message= */ "getHealthApps");
+        boolean isWearPermissionMode = mDeviceUtils.isWearPermissionsMode(mContext);
+
+        List<PackageInfo> compatiblePackages;
+        if (isWearPermissionMode) {
+            compatiblePackages =
+                    mPackageInfoUtils.getPackagesRequestingSystemHealthPermissions(mContext, user);
+        } else {
+            compatiblePackages =
+                    mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(
+                            mContext, user, /* includeImplicitPermissions */ true);
+        }
+
+        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(mContext);
+        Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
+        Set<String> additionalPermissions = HealthPermissions.getAllAdditionalPermissions();
+        Set<String> normalPermissions = HealthPermissions.getNormalHealthPermissions();
+
+        List<HealthApp> validPackages = new ArrayList<>();
+        for (PackageInfo packageInfo : compatiblePackages) {
+            Set<String> validPermissions =
+                    filterValidRequestedHealthPermissions(
+                            packageInfo, healthPermissions, normalPermissions, medicalPermissions);
+
+            // While simply requesting any system permissions suffices for apps to be
+            // displayed on Wear, all other devices checking health permissions
+            // might encounter compatible apps that don't make sense to display in
+            // Health Connect - e.g. a package requesting READ_HEALTH_DATA_IN_BACKGROUND
+            // without a single READ permission - which we need to filter out.
+            if (!isWearPermissionMode
+                    && !hasValidPermissionsComposition(packageInfo, user, validPermissions)) {
+                continue;
+            }
+
+            boolean isSystem =
+                    hasNonUserSensitiveHealthPermission(packageInfo.packageName, user, mContext);
+
+            AppInfoInternal appInfo = mAppInfoHelper.getAppInfoMap().get(packageInfo.packageName);
+            boolean contributedData =
+                    appInfo != null
+                            && appInfo.getRecordTypesUsed() != null
+                            && !appInfo.getRecordTypesUsed().isEmpty();
+
+            validPackages.add(
+                    new HealthApp(
+                            packageInfo.packageName,
+                            isSystem,
+                            contributedData,
+                            getPermissionStatusForPackage(
+                                    packageInfo,
+                                    user,
+                                    validPermissions,
+                                    medicalPermissions,
+                                    additionalPermissions)));
+        }
+
+        return validPackages;
+    }
+
+    private boolean hasValidPermissionsComposition(
+            PackageInfo info, UserHandle user, Set<String> validRequestedHealthPermissions) {
+        boolean supportsIntent =
+                mPermissionIntentAppsTracker.supportsPermissionUsageIntent(info.packageName, user);
+
+        // Apps requesting permissions from split must ensure they support the usage intent
+        // as soon as they have an explicit permission
+        if (shouldEnforcePermissionUsageIntent(info.packageName, user) && !supportsIntent) {
+            return false;
+        }
+
+        // When there is at least one permission left after invalid and user hidden permissions have
+        // been filtered out, this app can be displayed and managed by health connect
+        return !validRequestedHealthPermissions.isEmpty();
+    }
+
+    /**
+     * Filter requested permissions of {@code info} to only contain health permissions, valid
+     * additional permissions, and non-user-hidden permissions.
+     */
+    private Set<String> filterValidRequestedHealthPermissions(
+            PackageInfo info,
+            Set<String> healthPermissions,
+            Set<String> normalPermissions,
+            Set<String> medicalPermissions) {
+        return filterValidAdditionalPermissions(
+                        PackageInfoUtils.getRequestedHealthPermissions(mContext, info, true),
+                        medicalPermissions)
+                .filter(permission -> !normalPermissions.contains(permission))
+                .filter(healthPermissions::contains)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Filters out invalid additional permissions. READ_HEALTH_DATA_HISTORY is valid if at least one
+     * FITNESS READ permission is declared. READ_HEALTH_DATA_IN_BACKGROUND is valid if at least one
+     * HEALTH READ permission is declared.
+     */
+    private Stream<String> filterValidAdditionalPermissions(
+            Set<String> requestedHealthPermissions, Set<String> medicalPermissions) {
+        boolean atLeastOneFitnessReadDeclared =
+                requestedHealthPermissions.stream()
+                        .anyMatch(mHealthConnectMappings::isReadPermission);
+        boolean atLeastOneMedicalReadDeclared =
+                requestedHealthPermissions.stream()
+                        .anyMatch(
+                                permission ->
+                                        medicalPermissions.contains(permission)
+                                                && !Objects.equals(permission, WRITE_MEDICAL_DATA));
+        boolean atLeastOneHealthReadDeclared =
+                atLeastOneFitnessReadDeclared || atLeastOneMedicalReadDeclared;
+
+        return requestedHealthPermissions.stream()
+                .filter(
+                        permission -> {
+                            if (Objects.equals(permission, READ_HEALTH_DATA_HISTORY)) {
+                                return atLeastOneFitnessReadDeclared;
+                            }
+                            if (Objects.equals(permission, READ_HEALTH_DATA_IN_BACKGROUND)) {
+                                return atLeastOneHealthReadDeclared;
+                            }
+                            return true;
+                        });
+    }
+
+    /**
      * Returns {@code true} if there is at least one granted permission for the provided {@code
      * packageName}, {@code false} otherwise.
      */
@@ -511,6 +681,61 @@ public final class HealthConnectPermissionHelper {
         return isGranted
                 ? (permissionFlag & FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED) != 0
                 : (permissionFlag & FLAG_PERMISSION_USER_SENSITIVE_WHEN_DENIED) != 0;
+    }
+
+    /**
+     * Returns the permission status for a given package and user within the defined sets.
+     *
+     * @return The permission status for fitness, medical, additional and legacy permissions.
+     */
+    private HealthApp.HealthPermissionStatus getPermissionStatusForPackage(
+            PackageInfo packageInfo,
+            UserHandle user,
+            Set<String> validRequestedHealthPermissions,
+            Set<String> medicalPermissions,
+            Set<String> additionalPermissions) {
+        int fitnessStatus = HealthPermissions.PERMISSION_STATUS_NONE;
+        int medicalStatus = HealthPermissions.PERMISSION_STATUS_NONE;
+        int additionalStatus = HealthPermissions.PERMISSION_STATUS_NONE;
+        int legacyStatus = HealthPermissions.PERMISSION_STATUS_NONE;
+
+        if (PackageInfoUtils.hasLegacyPermission(packageInfo.packageName, mContext, user)) {
+            legacyStatus = updateStatus(legacyStatus, false);
+        }
+
+        if (packageInfo.requestedPermissions == null
+                || packageInfo.requestedPermissionsFlags == null) {
+            return new HealthApp.HealthPermissionStatus(
+                    fitnessStatus, medicalStatus, additionalStatus, legacyStatus);
+        }
+
+        Map<String, Integer> validPermissionFlags =
+                getHealthPermissionsFlags(
+                        packageInfo.packageName,
+                        user,
+                        validRequestedHealthPermissions.stream().toList());
+
+        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+            String permission = packageInfo.requestedPermissions[i];
+            if (!validRequestedHealthPermissions.contains(permission)) {
+                continue;
+            }
+
+            int packageFlag = packageInfo.requestedPermissionsFlags[i];
+            int permissionFlag = validPermissionFlags.getOrDefault(permission, 0);
+            boolean isGranted = isPermissionGranted(packageFlag, permissionFlag);
+
+            if (mHealthConnectMappings.isFitnessPermission(permission)) {
+                fitnessStatus = updateStatus(fitnessStatus, isGranted);
+            } else if (medicalPermissions.contains(permission)) {
+                medicalStatus = updateStatus(medicalStatus, isGranted);
+            } else if (additionalPermissions.contains(permission)) {
+                additionalStatus = updateStatus(additionalStatus, isGranted);
+            }
+        }
+
+        return new HealthApp.HealthPermissionStatus(
+                fitnessStatus, medicalStatus, additionalStatus, legacyStatus);
     }
 
     /** Returns true if we should enforce permission usage intent for this package. */
@@ -1048,5 +1273,22 @@ public final class HealthConnectPermissionHelper {
                 "toLegacyPermission() encounters unexpected permission "
                         + permissionName
                         + ", should be one of READ_HEART_RATE and READ_HEALTH_DATA_IN_BACKGROUND");
+    }
+
+    /**
+     * Returns the new, appropriate status based on the {@code previousState} and whether the
+     * permission {@code isGranted}.
+     *
+     * @hide
+     */
+    @HealthPermissions.PermissionStatus
+    private static int updateStatus(
+            @HealthPermissions.PermissionStatus int previousState, boolean isGranted) {
+        if (isGranted) {
+            return HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED;
+        } else if (previousState == HealthPermissions.PERMISSION_STATUS_NONE) {
+            return HealthPermissions.PERMISSION_STATUS_DECLARED;
+        }
+        return previousState;
     }
 }
