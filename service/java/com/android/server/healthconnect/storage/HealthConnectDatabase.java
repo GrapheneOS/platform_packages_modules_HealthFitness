@@ -17,6 +17,7 @@
 package com.android.server.healthconnect.storage;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.getDbVersion;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.checkTableExists;
 
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -93,8 +94,22 @@ public final class HealthConnectDatabase extends SQLiteOpenHelper {
         return mContext.getDatabasePath(getDatabaseName());
     }
 
-    /** Runs create table request on database. */
+    /** Runs create table request on database if it does not already exist. */
     public static void createTable(SQLiteDatabase db, CreateTableRequest createTableRequest) {
+        // NOTE: This method only handles initial table creation.
+        // If the table already exists, we skip all logic (including index and child
+        // table creation). This prevents crashes during rollbacks where the existing
+        // table schema is older than the current CreateTableRequest definition.
+        if (Flags.deviceDataProvidersApi()
+                && checkTableExists(db, createTableRequest.getTableName())) {
+            Slog.i(
+                    TAG,
+                    "Table "
+                            + createTableRequest.getTableName()
+                            + " already exists, skipping creation.");
+            return;
+        }
+
         db.execSQL(createTableRequest.getCreateCommand());
         createTableRequest.getCreateIndexStatements().forEach(db::execSQL);
         for (CreateTableRequest childRequest : createTableRequest.getChildTableRequests()) {
