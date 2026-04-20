@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.telemetry.dataquality;
 
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_LATENCY_METRICS_FLAG;
 import static com.android.server.healthconnect.telemetry.TelemetryJobService.EXTRA_USER_ID;
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler.JOB_FLEX_INTERVAL;
@@ -69,6 +71,7 @@ public class DataQualityTelemetryJobSchedulerTest {
     @Mock private CompletenessStatsCollector mCompletenessStatsCollector;
     @Mock private CompletenessStatsLogger mCompletenessStatsLogger;
     @Mock private DataGranularityStatsLogger mDataGranularityStatsLogger;
+    @Mock private UdiStatsCollector mUdiStatsCollector;
     @Mock private UdiStatsLogger mUdiStatsLogger;
     @Captor private ArgumentCaptor<JobInfo> mJobInfoArgumentCaptor;
     private DataQualityTelemetryJobScheduler mDataQualityTelemetryJobScheduler;
@@ -86,6 +89,7 @@ public class DataQualityTelemetryJobSchedulerTest {
                         mLatencyMetricsLogger,
                         mCompletenessStatsCollector,
                         mCompletenessStatsLogger,
+                        mUdiStatsCollector,
                         mUdiStatsLogger,
                         mDataGranularityStatsLogger);
     }
@@ -106,28 +110,31 @@ public class DataQualityTelemetryJobSchedulerTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
+    @EnableFlags({FLAG_LATENCY_METRICS_FLAG, FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
     public void execute_flagsEnabled_logsAll() {
         when(mCompletenessStatsCollector.readRecordingMethodStats())
                 .thenReturn(Collections.emptyList());
         when(mCompletenessStatsCollector.readDeviceInfoStats()).thenReturn(Collections.emptySet());
+        when(mUdiStatsCollector.readUdiStats()).thenReturn(Collections.emptyList());
 
         mDataQualityTelemetryJobScheduler.execute();
 
         verify(mLatencyMetricsLogger).log();
         verify(mCompletenessStatsLogger).logRecordingMethodStats(Collections.emptyList());
         verify(mCompletenessStatsLogger).logDeviceInfoStats(Collections.emptySet());
+        verify(mUdiStatsLogger).logUdiStats(Collections.emptyList());
         verify(mDataGranularityStatsLogger).logGranularityStats();
     }
 
     @Test
-    @DisableFlags(FLAG_LATENCY_METRICS_FLAG)
+    @DisableFlags({FLAG_LATENCY_METRICS_FLAG, FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
     public void execute_allFlagsDisabled_logsNothing() {
         mDataQualityTelemetryJobScheduler.execute();
 
         verify(mLatencyMetricsLogger, never()).log();
         verify(mCompletenessStatsLogger, never()).logRecordingMethodStats(anyList());
         verify(mCompletenessStatsLogger, never()).logDeviceInfoStats(anySet());
+        verify(mUdiStatsLogger, never()).logUdiStats(anyList());
         verify(mDataGranularityStatsLogger, never()).logGranularityStats();
     }
 
@@ -167,6 +174,16 @@ public class DataQualityTelemetryJobSchedulerTest {
 
         verify(mCompletenessStatsLogger).logRecordingMethodStats(Collections.emptyList());
         verify(mCompletenessStatsLogger, never()).logDeviceInfoStats(anySet());
+    }
+
+    @Test
+    @EnableFlags({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
+    public void execute_udiStatsException_exceptionCaught() {
+        when(mUdiStatsCollector.readUdiStats()).thenThrow(new RuntimeException("Test exception"));
+
+        mDataQualityTelemetryJobScheduler.execute();
+
+        verify(mUdiStatsLogger, never()).logUdiStats(anyList());
     }
 
     @Test

@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.telemetry.dataquality;
 
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 import static com.android.server.healthconnect.telemetry.TelemetryJobService.EXTRA_USER_ID;
 
 import static java.util.Objects.requireNonNull;
@@ -52,6 +53,7 @@ public final class DataQualityTelemetryJobScheduler {
     private final LatencyMetricsLogger mLatencyMetricsLogger;
     private final CompletenessStatsCollector mCompletenessStatsCollector;
     private final CompletenessStatsLogger mCompletenessStatsLogger;
+    private final UdiStatsCollector mUdiStatsCollector;
     private final UdiStatsLogger mUdiStatsLogger;
     private final DataGranularityStatsLogger mDataGranularityStatsLogger;
 
@@ -60,12 +62,14 @@ public final class DataQualityTelemetryJobScheduler {
             LatencyMetricsLogger latencyMetricsLogger,
             CompletenessStatsCollector completenessStatsCollector,
             CompletenessStatsLogger completenessStatsLogger,
+            UdiStatsCollector udiStatsCollector,
             UdiStatsLogger udiStatsLogger,
             DataGranularityStatsLogger dataGranularityStatsLogger) {
         mContext = context;
         mLatencyMetricsLogger = latencyMetricsLogger;
         mCompletenessStatsCollector = completenessStatsCollector;
         mCompletenessStatsLogger = completenessStatsLogger;
+        mUdiStatsCollector = udiStatsCollector;
         mUdiStatsLogger = udiStatsLogger;
         mDataGranularityStatsLogger = dataGranularityStatsLogger;
     }
@@ -99,6 +103,9 @@ public final class DataQualityTelemetryJobScheduler {
             logLatencyMetrics();
             logCompletenessStats();
             logGranularityStats();
+        }
+        if (isDeviceUdiEnabled()) {
+            logUdiStats();
         }
     }
 
@@ -134,6 +141,14 @@ public final class DataQualityTelemetryJobScheduler {
                     mCompletenessStatsCollector.readDeviceInfoStats());
         } catch (Exception exception) {
             Slog.e(TAG, "Failed to log device info stats", exception);
+        }
+    }
+
+    private void logUdiStats() {
+        try {
+            mUdiStatsLogger.logUdiStats(mUdiStatsCollector.readUdiStats());
+        } catch (Exception exception) {
+            Slog.e(TAG, "Failed to log UDI stats", exception);
         }
     }
 

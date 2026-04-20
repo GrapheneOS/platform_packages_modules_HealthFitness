@@ -148,6 +148,16 @@ public final class WhereClauses {
         return this;
     }
 
+    /** Adds a clause for a column being not null. */
+    public WhereClauses addWhereNotNullClause(String columnName) {
+        if (columnName == null || columnName.isEmpty()) {
+            return this;
+        }
+
+        mClauses.add(columnName + " IS NOT NULL");
+        return this;
+    }
+
     public WhereClauses addWhereGreaterThanClause(String columnName, String value) {
         mClauses.add(columnName + " > '" + value + "'");
 

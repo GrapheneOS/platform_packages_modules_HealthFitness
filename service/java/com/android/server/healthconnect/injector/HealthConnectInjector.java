@@ -99,6 +99,7 @@ import com.android.server.healthconnect.telemetry.dataquality.DataGranularitySta
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsLogger;
+import com.android.server.healthconnect.telemetry.dataquality.UdiStatsCollector;
 import com.android.server.healthconnect.telemetry.dataquality.UdiStatsLogger;
 import com.android.server.healthconnect.utils.TimeSource;
 
@@ -484,6 +485,9 @@ public abstract class HealthConnectInjector {
      * Injector.
      */
     public abstract CompletenessStatsCollector getCompletenessStatsCollector();
+
+    /** Getter for {@link UdiStatsCollector} instance initialised by the Health Connect Injector. */
+    public abstract UdiStatsCollector getUdiStatsCollector();
 
     /**
      * Getter for {@link SyntheticPackageNameResolver} instance initialised by the Health Connect
