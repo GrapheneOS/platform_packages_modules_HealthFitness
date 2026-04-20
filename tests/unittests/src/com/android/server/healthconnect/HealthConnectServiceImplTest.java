@@ -5032,6 +5032,7 @@ public class HealthConnectServiceImplTest {
         PrintWriter pw = mock(PrintWriter.class);
         mHealthConnectService.dump(new FileDescriptor(), pw, null);
         verify(mRateLimiter).dump(eq(pw), any());
+        verify(mHealthConnectPermissionHelper).getHealthAppsWithoutPermissionCheck(any());
     }
 
     @Test
@@ -5048,6 +5049,7 @@ public class HealthConnectServiceImplTest {
         String output = sw.toString();
         assertThat(output).contains("Health Connect Storage Status");
         assertThat(output).contains("Health Connect Backup Status");
+        verify(mHealthConnectPermissionHelper).getHealthAppsWithoutPermissionCheck(any());
     }
 
     @Test
@@ -5057,6 +5059,7 @@ public class HealthConnectServiceImplTest {
         PrintWriter pw = mock(PrintWriter.class);
         mHealthConnectService.dump(new FileDescriptor(), pw, null);
         verify(mRateLimiter, never()).dump(eq(pw), any());
+        verify(mHealthConnectPermissionHelper, never()).getHealthAppsWithoutPermissionCheck(any());
         verify(pw).println(argThat((String s) -> s.contains("Permission Denial")));
     }
 

@@ -109,6 +109,25 @@ public final class HealthPermissions {
     public static final int PERMISSION_STATUS_GRANTED_NOT_DECLARED = 3;
 
     /**
+     * Returns a string representation of the given {@code status}.
+     *
+     * @hide
+     */
+    public static String permissionStatusToString(@PermissionStatus int status) {
+        switch (status) {
+            case PERMISSION_STATUS_DECLARED:
+                return "DECLARED";
+            case PERMISSION_STATUS_GRANTED_AND_DECLARED:
+                return "GRANTED_AND_DECLARED";
+            case PERMISSION_STATUS_GRANTED_NOT_DECLARED:
+                return "GRANTED_NOT_DECLARED";
+            case PERMISSION_STATUS_NONE:
+            default:
+                return "NONE";
+        }
+    }
+
+    /**
      * Allows an application to grant/revoke health-related permissions.
      *
      * <p>Protection level: signature.

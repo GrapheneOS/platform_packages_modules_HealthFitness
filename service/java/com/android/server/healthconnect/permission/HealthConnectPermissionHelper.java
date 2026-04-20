@@ -407,6 +407,11 @@ public final class HealthConnectPermissionHelper {
      */
     public List<HealthApp> getHealthApps(UserHandle user) {
         enforceManageHealthPermissions(/* message= */ "getHealthApps");
+        return getHealthAppsWithoutPermissionCheck(user);
+    }
+
+    /** Returns all apps that have at least one Health Connect permission. */
+    public List<HealthApp> getHealthAppsWithoutPermissionCheck(UserHandle user) {
         List<HealthApp> validPackages = new ArrayList<>();
 
         final long token = Binder.clearCallingIdentity();

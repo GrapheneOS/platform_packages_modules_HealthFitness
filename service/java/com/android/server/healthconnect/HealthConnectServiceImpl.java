@@ -103,6 +103,7 @@ import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthConnectManager.DataDownloadState;
 import android.health.connect.HealthConnectOnboardingState;
 import android.health.connect.HealthDataCategory;
+import android.health.connect.HealthPermissions;
 import android.health.connect.MatchmakingRequest;
 import android.health.connect.MatchmakingResponse;
 import android.health.connect.MedicalResourceId;
@@ -4032,6 +4033,49 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     uid -> String.join(",", mContext.getPackageManager().getPackagesForUid(uid)));
         } catch (Exception e) {
             Slog.e(TAG, "Failed to dump RateLimiter", e);
+        }
+
+        // Health Apps Summary
+        try {
+            pw.println("Health Connect Connected Apps");
+            List<HealthApp> healthApps =
+                    mPermissionHelper.getHealthAppsWithoutPermissionCheck(
+                            Binder.getCallingUserHandle());
+            if (healthApps.isEmpty()) {
+                pw.println("  No health apps found.");
+            } else {
+                Map<String, AppInfoInternal> appInfoMap = mAppInfoHelper.getAppInfoMap();
+                for (HealthApp app : healthApps) {
+                    AppInfoInternal appInfo = appInfoMap.get(app.packageName());
+                    String appName =
+                            (appInfo != null)
+                                    ? appInfo.getName()
+                                    : "App Name not Found in HealthConnect Database";
+                    pw.printf(Locale.ROOT, "  - %s (%s)\n", app.packageName(), appName);
+                    pw.printf(
+                            Locale.ROOT,
+                            "      System App: %b | Contributed Data: %b\n",
+                            app.isSystem(),
+                            app.isHealthDataContributor());
+                    HealthApp.HealthPermissionStatus status = app.healthPermissionStatus();
+                    pw.printf(
+                            Locale.ROOT,
+                            """
+                                      Permissions:
+                                        Fitness    : %s
+                                        Medical    : %s
+                                        Additional : %s
+                                        Legacy     : %s
+                                    """,
+                            HealthPermissions.permissionStatusToString(status.fitnessStatus()),
+                            HealthPermissions.permissionStatusToString(status.medicalStatus()),
+                            HealthPermissions.permissionStatusToString(status.additionalStatus()),
+                            HealthPermissions.permissionStatusToString(status.legacyStatus()));
+                }
+            }
+            pw.println();
+        } catch (Exception e) {
+            Slog.e(TAG, "Failed to dump Health Apps summary", e);
         }
 
         // B&R State
