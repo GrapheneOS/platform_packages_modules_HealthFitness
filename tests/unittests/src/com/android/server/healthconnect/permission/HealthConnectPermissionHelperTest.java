@@ -67,6 +67,7 @@ import androidx.annotation.Nullable;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
@@ -3421,13 +3422,15 @@ public class HealthConnectPermissionHelperTest {
         when(mPackageManager.getPackageInfo(eq(HC_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
 
-        HealthPermissionsMocker.setHealthPermissionsCache(
-                Arrays.stream(mockPackageInfo.permissions)
-                        .map(p -> p.name)
-                        .collect(Collectors.toSet()),
-                Arrays.stream(mockPackageInfo.permissions)
-                        .map(p -> p.name)
-                        .collect(Collectors.toSet()));
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            HealthPermissionsMocker.setHealthPermissionsCache(
+                    Arrays.stream(mockPackageInfo.permissions)
+                            .map(p -> p.name)
+                            .collect(Collectors.toSet()),
+                    Arrays.stream(mockPackageInfo.permissions)
+                            .map(p -> p.name)
+                            .collect(Collectors.toSet()));
+        }
     }
 
     private PackageInfo getMockPackageInfo(
