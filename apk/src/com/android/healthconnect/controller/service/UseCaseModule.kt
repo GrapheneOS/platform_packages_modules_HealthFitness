@@ -27,6 +27,7 @@ import com.android.healthconnect.controller.onboarding.LoadFitnessPermissionApps
 import com.android.healthconnect.controller.onboarding.api.LoadOnboardingStateUseCase
 import com.android.healthconnect.controller.onboarding.api.OnboardingState
 import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.GetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
 import com.android.healthconnect.controller.permissions.api.IGetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.app.ILoadAppPermissionsStatusUseCase
@@ -58,6 +59,7 @@ class UseCaseModule {
         loadGrantedPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
         getContributorAppInfoUseCase: GetContributorAppInfoUseCase,
         queryRecentAccessUseCase: QueryRecentAccessLogsUseCase,
+        getHealthAppsUseCase: GetHealthAppsUseCase,
         appInfoReader: AppInfoReader,
         @IoDispatcher dispatcher: CoroutineDispatcher,
     ): ILoadHealthPermissionApps {
@@ -66,6 +68,7 @@ class UseCaseModule {
             loadGrantedPermissionsUseCase,
             getContributorAppInfoUseCase,
             queryRecentAccessUseCase,
+            getHealthAppsUseCase,
             appInfoReader,
             dispatcher,
         )

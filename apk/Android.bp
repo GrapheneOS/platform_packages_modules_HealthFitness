@@ -340,7 +340,7 @@ android_app {
         "hilt_android",
     ],
     libs: [
-        "framework-healthfitness.stubs.module_lib",
+        "framework-healthfitness.impl",
         "framework-annotations-lib",
     ],
     apex_available: ["com.android.healthfitness"],
@@ -355,6 +355,9 @@ android_library {
     static_libs: [
         "HealthConnectLibrary",
         "hilt_android",
+    ],
+    libs: [
+        "framework-healthfitness.impl",
     ],
     visibility: [
         "//vendor:__subpackages__",
