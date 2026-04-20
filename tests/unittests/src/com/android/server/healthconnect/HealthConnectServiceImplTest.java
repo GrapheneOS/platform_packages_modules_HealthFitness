@@ -300,8 +300,8 @@ import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -4972,15 +4972,38 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    public void testDump_doesNotCrash() throws Exception {
-        mHealthConnectService.dump(
-                new FileDescriptor(),
-                new PrintWriter(
-                        new OutputStream() {
-                            @Override
-                            public void write(int i) throws IOException {}
-                        }),
-                null);
+    public void testDump_callsRateLimiterDump() throws Exception {
+        when(mServiceContext.checkCallingOrSelfPermission(Manifest.permission.DUMP))
+                .thenReturn(PERMISSION_GRANTED);
+        PrintWriter pw = mock(PrintWriter.class);
+        mHealthConnectService.dump(new FileDescriptor(), pw, null);
+        verify(mRateLimiter).dump(eq(pw), any());
+    }
+
+    @Test
+    public void testDump_rateLimiterDumpFails_doesNotCrash() throws Exception {
+        when(mServiceContext.checkCallingOrSelfPermission(Manifest.permission.DUMP))
+                .thenReturn(PERMISSION_GRANTED);
+        doThrow(new RuntimeException("Test exception")).when(mRateLimiter).dump(any(), any());
+
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        mHealthConnectService.dump(new FileDescriptor(), pw, null);
+        pw.flush();
+
+        String output = sw.toString();
+        assertThat(output).contains("Health Connect Storage Status");
+        assertThat(output).contains("Health Connect Backup Status");
+    }
+
+    @Test
+    public void testDump_noPermission_doesNotCallRateLimiterDump() throws Exception {
+        when(mServiceContext.checkCallingOrSelfPermission(Manifest.permission.DUMP))
+                .thenReturn(PERMISSION_DENIED);
+        PrintWriter pw = mock(PrintWriter.class);
+        mHealthConnectService.dump(new FileDescriptor(), pw, null);
+        verify(mRateLimiter, never()).dump(eq(pw), any());
+        verify(pw).println(argThat((String s) -> s.contains("Permission Denial")));
     }
 
     @Test
