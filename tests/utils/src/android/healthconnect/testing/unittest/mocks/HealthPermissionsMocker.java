@@ -29,6 +29,8 @@ import android.content.pm.PermissionInfo;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -110,6 +112,10 @@ public class HealthPermissionsMocker {
      */
     public static void setHealthPermissionsCache(
             Set<String> healthPermissions, Set<String> systemPermissions) {
+        if (!AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            return;
+        }
+
         try {
             Field healthField = HealthConnectManager.class.getDeclaredField("sHealthPermissions");
             healthField.setAccessible(true);

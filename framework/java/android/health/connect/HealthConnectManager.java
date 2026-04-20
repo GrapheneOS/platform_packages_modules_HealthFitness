@@ -2866,7 +2866,9 @@ public class HealthConnectManager {
         // Connect permissions is good for efficiency but can play havoc with test isolation.
         // Allow tests which modify the package manager to clear the cache.
         sHealthPermissions = null;
-        sSystemHealthPermissions = null;
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            sSystemHealthPermissions = null;
+        }
     }
 
     @NonNull
