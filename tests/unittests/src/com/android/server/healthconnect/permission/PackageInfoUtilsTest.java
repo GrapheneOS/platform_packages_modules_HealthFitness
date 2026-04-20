@@ -264,19 +264,18 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void hasLegacyPermission_noIntent_returnsFalse() {
+    public void getPackagesWithLegacyIntent_noIntent_returnsEmptySet() {
         when(mPackageManager.queryIntentActivities(
                         argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         anyInt()))
                 .thenReturn(Collections.emptyList());
 
-        assertThat(PackageInfoUtils.hasLegacyPermission(TEST_PACKAGE_NAME, mContext, mUserHandle))
-                .isFalse();
+        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle)).isEmpty();
     }
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void hasLegacyPermission_withIntentAndMetadata_returnsTrue() {
+    public void getPackagesWithLegacyIntent_withIntentAndMetadata_returnsPackage() {
         ResolveInfo resolveInfo = new ResolveInfo();
         resolveInfo.activityInfo = new ActivityInfo();
         resolveInfo.activityInfo.packageName = TEST_PACKAGE_NAME;
@@ -288,13 +287,13 @@ public class PackageInfoUtilsTest {
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
-        assertThat(PackageInfoUtils.hasLegacyPermission(TEST_PACKAGE_NAME, mContext, mUserHandle))
-                .isTrue();
+        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle))
+                .containsExactly(TEST_PACKAGE_NAME);
     }
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void hasLegacyPermission_withIntentButEmptyMetadata_returnsFalse() {
+    public void getPackagesWithLegacyIntent_withIntentButEmptyMetadata_returnsEmptySet() {
         ResolveInfo resolveInfo = new ResolveInfo();
         resolveInfo.activityInfo = new ActivityInfo();
         resolveInfo.activityInfo.packageName = TEST_PACKAGE_NAME;
@@ -306,13 +305,12 @@ public class PackageInfoUtilsTest {
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
-        assertThat(PackageInfoUtils.hasLegacyPermission(TEST_PACKAGE_NAME, mContext, mUserHandle))
-                .isFalse();
+        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle)).isEmpty();
     }
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void hasLegacyPermission_withIntentButNoMetadata_returnsFalse() {
+    public void getPackagesWithLegacyIntent_withIntentButNoMetadata_returnsEmptySet() {
         ResolveInfo resolveInfo = new ResolveInfo();
         resolveInfo.activityInfo = new ActivityInfo();
         resolveInfo.activityInfo.packageName = TEST_PACKAGE_NAME;
@@ -323,29 +321,7 @@ public class PackageInfoUtilsTest {
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
-        assertThat(PackageInfoUtils.hasLegacyPermission(TEST_PACKAGE_NAME, mContext, mUserHandle))
-                .isFalse();
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void hasLegacyPermission_withIntentAndMetadataButWrongPackage_returnsFalse() {
-        ResolveInfo resolveInfo = new ResolveInfo();
-        resolveInfo.activityInfo = new ActivityInfo();
-        resolveInfo.activityInfo.packageName = "other.package";
-        resolveInfo.activityInfo.metaData = new Bundle();
-        resolveInfo.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
-
-        when(mPackageManager.queryIntentActivities(
-                        argThat(
-                                intent ->
-                                        intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)
-                                                && intent.getPackage().equals("other.package")),
-                        eq(PackageManager.GET_META_DATA)))
-                .thenReturn(List.of(resolveInfo));
-
-        assertThat(PackageInfoUtils.hasLegacyPermission(TEST_PACKAGE_NAME, mContext, mUserHandle))
-                .isFalse();
+        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle)).isEmpty();
     }
 
     @Test
@@ -363,12 +339,16 @@ public class PackageInfoUtilsTest {
         resolveInfo2.activityInfo.metaData = new Bundle();
         resolveInfo2.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
 
+        ResolveInfo resolveInfo3 = new ResolveInfo();
+        resolveInfo3.activityInfo = new ActivityInfo();
+        resolveInfo3.activityInfo.packageName = "no.metadata.package";
+
         when(mPackageManager.queryIntentActivities(
                         argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
-                .thenReturn(List.of(resolveInfo1, resolveInfo2));
+                .thenReturn(List.of(resolveInfo1, resolveInfo2, resolveInfo3));
 
-        assertThat(PackageInfoUtils.hasLegacyPermission(TEST_PACKAGE_NAME, mContext, mUserHandle))
-                .isTrue();
+        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle))
+                .containsExactly("other.package", TEST_PACKAGE_NAME);
     }
 }

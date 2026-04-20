@@ -26,6 +26,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectManager;
 import android.os.UserHandle;
 import android.util.ArraySet;
@@ -280,7 +281,7 @@ public final class PackageInfoUtils {
             Context context, PackageInfo packageInfo, boolean includeImplicit) {
         if (packageInfo.requestedPermissions == null
                 || packageInfo.requestedPermissionsFlags == null) {
-            return Set.of();
+            return new ArraySet<>();
         }
 
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
@@ -298,22 +299,25 @@ public final class PackageInfoUtils {
     }
 
     /**
-     * Returns {@code true} if the given package has legacy permissions declared, meaning it has an
-     * intent with the legacy androidx rationale and a health_permissions metadata key.
+     * Returns a Collection of packages that have legacy permissions declared, meaning each package
+     * has an intent with the legacy androidx rationale and a health_permissions metadata key.
      */
-    public static boolean hasLegacyPermission(
-            String packageName, Context context, UserHandle user) {
+    public static Set<String> getPackagesWithLegacyIntent(Context context, UserHandle user) {
         Intent legacyIntent = new Intent(OLD_PERMISSIONS_RATIONALE);
-        legacyIntent.setPackage(packageName);
-        return getPackageManagerAsUser(context, user)
-                .queryIntentActivities(legacyIntent, PackageManager.GET_META_DATA)
-                .stream()
-                .anyMatch(
-                        resolveInfo ->
-                                resolveInfo != null
-                                        && resolveInfo.activityInfo.metaData != null
-                                        && resolveInfo.activityInfo.metaData.containsKey(
-                                                OLD_PERMISSIONS_METADATA_KEY));
+        List<ResolveInfo> resolveInfos =
+                getPackageManagerAsUser(context, user)
+                        .queryIntentActivities(legacyIntent, PackageManager.GET_META_DATA);
+        Set<String> packages = new ArraySet<>();
+        for (ResolveInfo resolveInfo : resolveInfos) {
+            if (resolveInfo != null
+                    && resolveInfo.activityInfo != null
+                    && resolveInfo.activityInfo.metaData != null
+                    && resolveInfo.activityInfo.metaData.containsKey(
+                            OLD_PERMISSIONS_METADATA_KEY)) {
+                packages.add(resolveInfo.activityInfo.packageName);
+            }
+        }
+        return packages;
     }
 
     private static boolean hasRequestedHealthPermission(
