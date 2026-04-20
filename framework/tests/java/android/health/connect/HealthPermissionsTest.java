@@ -346,14 +346,16 @@ public class HealthPermissionsTest {
     }
 
     private static Set<String> getExpectedSystemHealthPermissions() {
-        return Stream.of(
-                        READ_HEART_RATE,
-                        READ_OXYGEN_SATURATION,
-                        READ_SKIN_TEMPERATURE,
-                        READ_BLOOD_PRESSURE,
-                        READ_HEART_RATE_VARIABILITY,
-                        READ_RESPIRATORY_RATE,
-                        READ_VO2_MAX)
+        return Stream.<Stream<String>>of(
+                        Stream.of(READ_HEART_RATE, READ_OXYGEN_SATURATION, READ_SKIN_TEMPERATURE),
+                        Flags.granularHealthPermissionsPhaseTwoEnabled()
+                                ? Stream.of(
+                                        READ_BLOOD_PRESSURE,
+                                        READ_HEART_RATE_VARIABILITY,
+                                        READ_RESPIRATORY_RATE,
+                                        READ_VO2_MAX)
+                                : Stream.of())
+                .flatMap(s -> s)
                 .collect(Collectors.toSet());
     }
 
