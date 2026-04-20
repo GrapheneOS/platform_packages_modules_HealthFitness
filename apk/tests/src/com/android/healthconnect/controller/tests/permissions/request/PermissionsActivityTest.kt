@@ -52,7 +52,6 @@ import android.health.connect.common.DeviceUtils
 import android.health.connect.common.testing.FakeDeviceUtils
 import android.os.Build
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
-import android.widget.Button
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -66,6 +65,7 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions.scrollToLastPosition
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -230,7 +230,10 @@ class PermissionsActivityTest {
                 )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -265,7 +268,10 @@ class PermissionsActivityTest {
                 )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -296,9 +302,15 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Conditions")).inRoot(isDialog()).perform(click())
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             onIdle()
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             onIdle()
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
@@ -334,8 +346,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Conditions")).inRoot(isDialog()).perform(click())
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -373,8 +391,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Conditions")).inRoot(isDialog()).perform(click())
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             onIdle()
 
@@ -416,8 +440,14 @@ class PermissionsActivityTest {
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
             // This should not be granted even if we toggled it on
-            onView(withText("Conditions")).inRoot(isDialog()).perform(click())
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             onIdle()
             onView(withId(androidx.preference.R.id.recycler_view))
@@ -455,8 +485,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Conditions")).inRoot(isDialog()).perform(click())
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             onIdle()
 
@@ -491,8 +527,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Conditions")).inRoot(isDialog()).perform(click())
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -533,9 +575,15 @@ class PermissionsActivityTest {
         onView(withId(androidx.preference.R.id.recycler_view))
             .inRoot(isDialog())
             .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-        onView(withText("Heart rate")).inRoot(isDialog()).perform(click())
+        onView(withText("Heart rate"))
+            .inRoot(isDialog())
+            .check(matches(isDisplayingAtLeast(90)))
+            .perform(click())
         onIdle()
-        onView(withText("Allow")).inRoot(isDialog()).perform(click())
+        onView(withText("Allow"))
+            .inRoot(isDialog())
+            .check(matches(isDisplayingAtLeast(90)))
+            .perform(click())
 
         assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
         val returnedIntent = scenario.result.resultData
@@ -569,15 +617,24 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Heart rate")).inRoot(isDialog()).perform(click())
+            onView(withText("Heart rate"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             onIdle()
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             onIdle()
 
             onView(withText("Allow $BODY_SENSORS_TEST_APP_NAME to access data in the background?"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             onIdle()
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
@@ -611,8 +668,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Exercise")).inRoot(isDialog()).perform(click())
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Exercise"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -650,8 +713,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Exercise")).inRoot(isDialog()).perform(click())
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Exercise"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -694,8 +763,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Exercise")).inRoot(isDialog()).perform(click())
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Exercise"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             onIdle()
 
@@ -732,8 +807,14 @@ class PermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Exercise")).inRoot(isDialog()).perform(click())
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Exercise"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
 
             onIdle()
 
@@ -830,7 +911,7 @@ class PermissionsActivityTest {
             TEST_APP_PACKAGE_NAME,
             listOf(READ_HEALTH_DATA_IN_BACKGROUND, READ_SLEEP),
         )
-        launchActivityForResult<PermissionsActivity>(startActivityIntent).use {
+        launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
             onView(withText("Allow $TEST_APP_NAME to access past data?"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -849,8 +930,12 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withText("Access past fitness and wellness data"))
                 .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
                 .perform(click())
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
 
@@ -878,8 +963,12 @@ class PermissionsActivityTest {
             // This should not be granted even if it's toggled on
             onView(withText("Access past fitness and wellness data"))
                 .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
                 .perform(click())
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
 
@@ -907,7 +996,10 @@ class PermissionsActivityTest {
             onView(withText("Allow $TEST_APP_NAME to access past data?"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
 
@@ -935,7 +1027,10 @@ class PermissionsActivityTest {
             onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
 
@@ -964,8 +1059,8 @@ class PermissionsActivityTest {
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
             onIdle()
 
-            onView(withText("Sleep")).perform(click())
-            onView(withText("Allow")).perform(click())
+            onView(withText("Sleep")).check(matches(isDisplayingAtLeast(90))).perform(click())
+            onView(withText("Allow")).check(matches(isDisplayingAtLeast(90))).perform(click())
             onIdle()
             // At this point, READ_EXERCISE should be USER_FIXED
             assertThat(
@@ -986,7 +1081,7 @@ class PermissionsActivityTest {
             scenario.onActivity { activity ->
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
-            onView(withText("Allow")).perform(click())
+            onView(withText("Allow")).check(matches(isDisplayingAtLeast(90))).perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -1023,10 +1118,10 @@ class PermissionsActivityTest {
             onIdle()
 
             onView(withText("Immunizations")).check(matches(isDisplayed()))
-            onView(withText("Immunizations")).perform(click())
-            scenario.onActivity { activity: PermissionsActivity ->
-                activity.findViewById<Button>(R.id.allow).callOnClick()
-            }
+            onView(withText("Immunizations"))
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onView(withText("Allow")).check(matches(isDisplayingAtLeast(90))).perform(click())
             onIdle()
             // At this point, READ_MEDICAL_DATA_ALLERGY_INTOLERANCE should be USER_FIXED
             assertThat(
@@ -1052,14 +1147,14 @@ class PermissionsActivityTest {
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
             onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText("Exercise")).perform(click())
-            onView(withText("Allow")).perform(click())
+            onView(withText("Exercise")).check(matches(isDisplayingAtLeast(90))).perform(click())
+            onView(withText("Allow")).check(matches(isDisplayingAtLeast(90))).perform(click())
 
             onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
                 .check(matches(isDisplayed()))
 
             onIdle()
-            onView(withText("Allow")).perform(click())
+            onView(withText("Allow")).check(matches(isDisplayingAtLeast(90))).perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.result.resultData
@@ -1108,7 +1203,7 @@ class PermissionsActivityTest {
             .check(matches(isDisplayed()))
         onView(withText("Don't allow"))
             .inRoot(isDialog())
-            .check(matches(isDisplayed()))
+            .check(matches(isDisplayingAtLeast(90)))
             .perform(click())
         onIdle()
         assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
