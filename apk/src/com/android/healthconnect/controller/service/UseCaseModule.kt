@@ -22,7 +22,7 @@ import com.android.healthconnect.controller.exportimport.api.IUpdateExportSettin
 import com.android.healthconnect.controller.exportimport.api.UpdateExportSettingsUseCase
 import com.android.healthconnect.controller.migration.api.LoadMigrationRestoreStateUseCase
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
-import com.android.healthconnect.controller.onboarding.ConnectedFitnessAppMetadata
+import com.android.healthconnect.controller.onboarding.ILoadFitnessPermissionAppsUseCase
 import com.android.healthconnect.controller.onboarding.LoadFitnessPermissionAppsUseCase
 import com.android.healthconnect.controller.onboarding.api.LoadOnboardingStateUseCase
 import com.android.healthconnect.controller.onboarding.api.OnboardingState
@@ -114,7 +114,7 @@ class UseCaseModule {
     @Provides
     fun providesLoadFitnessPermissionAppsUseCase(
         useCase: LoadFitnessPermissionAppsUseCase
-    ): BaseUseCase<Unit, List<ConnectedFitnessAppMetadata>> {
+    ): ILoadFitnessPermissionAppsUseCase {
         return useCase
     }
 

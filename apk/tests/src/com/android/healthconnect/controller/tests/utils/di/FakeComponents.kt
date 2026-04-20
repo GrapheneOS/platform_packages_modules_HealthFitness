@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.tests.utils.di
 import com.android.healthconnect.controller.migration.api.DEFAULT_MIGRATION_RESTORE_STATE
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
 import com.android.healthconnect.controller.onboarding.ConnectedFitnessAppMetadata
+import com.android.healthconnect.controller.onboarding.ILoadFitnessPermissionAppsUseCase
 import com.android.healthconnect.controller.onboarding.api.OnboardingState
 import com.android.healthconnect.controller.permissions.api.IGetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.app.HealthPermissionStatus
@@ -140,8 +141,14 @@ class FakeQueryRecentAccessLogsUseCase : IQueryRecentAccessLogsUseCase {
 }
 
 class FakeLoadFitnessPermissionAppsUseCase :
-    FakeUseCase<Unit, List<ConnectedFitnessAppMetadata>>(dispatcher = Dispatchers.Unconfined) {
+    FakeUseCase<Unit, List<ConnectedFitnessAppMetadata>>(dispatcher = Dispatchers.Unconfined),
+    ILoadFitnessPermissionAppsUseCase {
     private var connectedApps: List<ConnectedFitnessAppMetadata> = emptyList()
+
+    override fun reset() {
+        super.reset()
+        connectedApps = emptyList()
+    }
 
     override suspend fun successValue(input: Unit): List<ConnectedFitnessAppMetadata> {
         return this.connectedApps
