@@ -584,3 +584,19 @@ flag {
     bug: "485496373"
     is_exported: false
 }
+
+flag {
+    name: "change_logs_row_offset_db"
+    namespace: "health_fitness_aconfig"
+    description: "Enables DB changes to support row offset in change logs request table."
+    bug: "504873869"
+    is_exported: false
+}
+
+flag {
+    name: "change_logs_pagination"
+    namespace: "health_fitness_aconfig"
+    description: "Enables proper pagination support for change logs (with dynamic reads as well)."
+    bug: "504873869"
+    is_exported: false
+}

@@ -177,4 +177,9 @@ public final class AconfigFlagHelper {
     public static boolean isHealthPermissionReaderImprovementsEnabled() {
         return Flags.healthPermissionReaderImprovements();
     }
+
+    /** Returns a boolean indicating whether change logs pagination fix is enabled. */
+    public static boolean isChangeLogPaginationFixEnabled() {
+        return Flags.changeLogsPagination() && Flags.changeLogsRowOffsetDb();
+    }
 }
