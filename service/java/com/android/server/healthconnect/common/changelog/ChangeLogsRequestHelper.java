@@ -37,6 +37,7 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.Pair;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.storage.DatabaseHelper;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -69,6 +70,7 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
     private static final String RECORD_TYPES_COLUMN_NAME = "record_types";
     private static final String PACKAGE_NAME_COLUMN_NAME = "package_name";
     private static final String ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME = "row_id_change_logs_table";
+    public static final String OFFSET_COLUMN_NAME = "row_offset";
 
     /**
      * Public because it is used in {@link
@@ -110,6 +112,12 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         return new AlterTableRequest(TABLE_NAME, columns);
     }
 
+    /** Adds the required columns for the change log offset feature. */
+    public static AlterTableRequest getAlterTableRequestForChangeLogOffset() {
+        var columns = List.of(new Pair<>(OFFSET_COLUMN_NAME, INTEGER));
+        return new AlterTableRequest(TABLE_NAME, columns);
+    }
+
     public static Duration getChangeLogRetentionDuration() {
         return isCloudBackupRestoreEnabled()
                 ? NEW_CHANGE_LOG_RETENTION
@@ -132,6 +140,11 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         contentValues.put(PACKAGE_NAME_COLUMN_NAME, packageName);
         contentValues.put(ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME, latestChangeLogRowId);
         contentValues.put(TIME_COLUMN_NAME, Instant.now().toEpochMilli());
+        // New token requested via getChangeLogToken will always start from the first UUID in the
+        // first Change Log row.
+        if (Flags.changeLogsRowOffsetDb()) {
+            contentValues.put(OFFSET_COLUMN_NAME, 0);
+        }
         if (AconfigFlagHelper.isPhrChangeLogsEnabled()) {
             contentValues.put(
                     MEDICAL_RESOURCE_TYPES_COLUMN_NAME,

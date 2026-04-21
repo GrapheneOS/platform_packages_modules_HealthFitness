@@ -16,8 +16,14 @@
 
 package com.android.server.healthconnect.common.changelog;
 
+import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
+import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.OFFSET_COLUMN_NAME;
+import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.TABLE_NAME;
+import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.PRIMARY_COLUMN_NAME;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
+import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -25,6 +31,7 @@ import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.health.connect.changelog.ChangeLogTokenRequest;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.MedicalResource;
@@ -41,6 +48,9 @@ import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
+import com.android.server.healthconnect.storage.TransactionManager;
+import com.android.server.healthconnect.storage.request.ReadTableRequest;
+import com.android.server.healthconnect.storage.utils.WhereClauses;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -63,6 +73,7 @@ public class ChangeLogsRequestHelperTest {
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
     private ChangeLogsRequestHelper mChangeLogsRequestHelper;
+    private TransactionManager mTransactionManager;
 
     @Before
     public void setUp() throws Exception {
@@ -76,6 +87,49 @@ public class ChangeLogsRequestHelperTest {
                         .build();
 
         mChangeLogsRequestHelper = injector.getChangeLogsRequestHelper();
+        mTransactionManager = injector.getTransactionManager();
+    }
+
+    @Test
+    @EnableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB})
+    public void getToken_changeLogOffsetEnabled_insertsOffset() {
+        ChangeLogTokenRequest apiRequest =
+                new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();
+
+        String token =
+                mChangeLogsRequestHelper.getToken(
+                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
+
+        ReadTableRequest readTableRequest =
+                new ReadTableRequest(TABLE_NAME)
+                        .setWhereClause(
+                                new WhereClauses(AND)
+                                        .addWhereEqualsClause(PRIMARY_COLUMN_NAME, token));
+        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+            assertThat(cursor.moveToFirst()).isTrue();
+            assertThat(getCursorInt(cursor, OFFSET_COLUMN_NAME)).isEqualTo(0);
+        }
+    }
+
+    @Test
+    @DisableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB})
+    public void getToken_changeLogOffsetDisabled_doesNotInsertOffset() {
+        ChangeLogTokenRequest apiRequest =
+                new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();
+
+        String token =
+                mChangeLogsRequestHelper.getToken(
+                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
+
+        ReadTableRequest readTableRequest =
+                new ReadTableRequest(TABLE_NAME)
+                        .setWhereClause(
+                                new WhereClauses(AND)
+                                        .addWhereEqualsClause(PRIMARY_COLUMN_NAME, token));
+        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+            assertThat(cursor.moveToFirst()).isTrue();
+            assertThat(cursor.isNull(cursor.getColumnIndex(OFFSET_COLUMN_NAME))).isTrue();
+        }
     }
 
     @Test

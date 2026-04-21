@@ -27,6 +27,7 @@ import android.util.Slog;
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
+import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
 import com.android.server.healthconnect.storage.request.AlterTableRequest;
 
 /**
@@ -46,7 +47,7 @@ public final class DevelopmentDatabaseHelper {
      * The current version number for the development database features. Increment this whenever you
      * make a breaking schema change to a development feature.
      */
-    @VisibleForTesting static final int CURRENT_VERSION = 28;
+    @VisibleForTesting static final int CURRENT_VERSION = 29;
 
     /** The name of the table to store development specific key value pairs. */
     private static final String SETTINGS_TABLE_NAME = "development_database_settings";
@@ -95,6 +96,7 @@ public final class DevelopmentDatabaseHelper {
 
         // Code for under development schema changes goes in this method but below this comment
         applyChangeLogsColumnUpgrade(db);
+        applyChangeLogsRequestColumnUpgrade(db);
     }
 
     private static void applyChangeLogsColumnUpgrade(SQLiteDatabase db) {
@@ -110,6 +112,22 @@ public final class DevelopmentDatabaseHelper {
 
         AlterTableRequest alterChangelogsRequest =
                 ChangeLogsHelper.getAlterTableRequestForChangeLogs();
+        executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
+    }
+
+    private static void applyChangeLogsRequestColumnUpgrade(SQLiteDatabase db) {
+        if (!Flags.changeLogsRowOffsetDb()) {
+            return;
+        }
+        if (checkColumnExists(
+                db,
+                ChangeLogsRequestHelper.TABLE_NAME,
+                ChangeLogsRequestHelper.OFFSET_COLUMN_NAME)) {
+            return;
+        }
+
+        AlterTableRequest alterChangelogsRequest =
+                ChangeLogsRequestHelper.getAlterTableRequestForChangeLogOffset();
         executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
     }
 
