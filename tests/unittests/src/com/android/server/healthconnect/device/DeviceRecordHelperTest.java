@@ -214,7 +214,8 @@ public class DeviceRecordHelperTest {
                         /* recordTypes= */ Collections.emptyList(),
                         /* medicalResourceTypes= */ Collections.emptyList(),
                         /* requestingPackageName= */ TEST_PACKAGE_NAME,
-                        /* rowIdChangeLogs= */ initialChangeLogRowId);
+                        /* rowIdChangeLogs= */ initialChangeLogRowId,
+                        /* offset= */ 0);
 
         ChangeLogsRequest changeLogsRequest =
                 new ChangeLogsRequest.Builder(

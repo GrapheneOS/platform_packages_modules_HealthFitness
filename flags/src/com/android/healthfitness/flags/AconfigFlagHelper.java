@@ -155,7 +155,9 @@ public final class AconfigFlagHelper {
 
     /** Returns a boolean indicating whether change logs pagination fix is enabled. */
     public static boolean isChangeLogPaginationFixEnabled() {
-        return Flags.changeLogsPagination() && Flags.changeLogsRowOffsetDb();
+        return Flags.changeLogsPagination()
+                && Flags.changeLogsRowOffsetDb()
+                && Flags.developmentDatabaseRw();
     }
 
     /** Returns a boolean indicating whether distance and calories from step tracking is enabled. */

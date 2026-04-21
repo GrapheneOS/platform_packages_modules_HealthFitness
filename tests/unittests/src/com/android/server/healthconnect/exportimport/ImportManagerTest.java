@@ -40,8 +40,6 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import static java.util.Collections.emptyList;
-
 import android.content.ContentResolver;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
@@ -100,6 +98,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -639,11 +638,12 @@ public class ImportManagerTest {
         ChangeLogsRequestHelper.TokenRequest tokenRequest =
                 new ChangeLogsRequestHelper.TokenRequest(
                         /* packageNamesToFilter= */ List.of(),
-                        emptyList(),
+                        Collections.emptyList(),
                         /* medicalResourceTypes= */ List.of(),
                         // Pass empty string to avoid package filters.
                         /* requestingPackageName= */ "",
-                        /* rowIdChangeLogs= */ 0);
+                        /* rowIdChangeLogs= */ 0,
+                        /* offset= */ 0);
         mChangeLogsRequestHelper.getNextPageToken(tokenRequest, /* lastRowId= */ 0);
 
         mImportManagerSpy.runImport(mContext.getUser(), Uri.fromFile(zipToImport));

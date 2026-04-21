@@ -2965,7 +2965,8 @@ public class HealthConnectServiceImplTest {
                         List.of(RECORD_TYPE_HEART_RATE),
                         List.of(), // No medical types
                         mTestPackageName,
-                        100L); // Example row ID
+                        100L,
+                        /* offset= */ 0); // Example row ID
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, token)).thenReturn(tokenRequest);
 
         mHealthConnectService.getChangeLogs(
@@ -2998,7 +2999,8 @@ public class HealthConnectServiceImplTest {
                         List.of(),
                         List.of(MEDICAL_RESOURCE_TYPE_VACCINES), // No medical types
                         mTestPackageName,
-                        100L); // Example row ID
+                        100L,
+                        /* offset= */ 0); // Example row ID
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, token)).thenReturn(tokenRequest);
 
         mHealthConnectService.getChangeLogs(
@@ -3061,7 +3063,8 @@ public class HealthConnectServiceImplTest {
                         List.of(), // No record types
                         List.of(), // No medical types
                         mTestPackageName,
-                        100L);
+                        100L,
+                        /* offset= */ 0);
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, emptyToken))
                 .thenReturn(tokenRequest);
 
@@ -3102,7 +3105,8 @@ public class HealthConnectServiceImplTest {
                                 MEDICAL_RESOURCE_TYPE_VACCINES,
                                 MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES),
                         mTestPackageName,
-                        100L);
+                        100L,
+                        /* offset= */ 0);
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, emptyToken))
                 .thenReturn(tokenRequest);
 
@@ -3141,7 +3145,8 @@ public class HealthConnectServiceImplTest {
                         List.of(), // No record types
                         List.of(), // No medical types
                         mTestPackageName,
-                        100L);
+                        100L,
+                        /* offset= */ 0);
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, emptyToken))
                 .thenReturn(tokenRequest);
 
@@ -3179,7 +3184,8 @@ public class HealthConnectServiceImplTest {
                         List.of(RECORD_TYPE_HEART_RATE, RECORD_TYPE_STEPS),
                         List.of(), // No medical types
                         mTestPackageName,
-                        initialRowId);
+                        initialRowId,
+                        /* offset= */ 0);
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, token)).thenReturn(tokenRequest);
         ChangeLogsHelper.ChangeLogsResponse mockChangeLogsResponse =
                 mock(ChangeLogsHelper.ChangeLogsResponse.class);
@@ -3250,7 +3256,8 @@ public class HealthConnectServiceImplTest {
                                 MEDICAL_RESOURCE_TYPE_VACCINES,
                                 MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES),
                         mTestPackageName,
-                        initialRowId);
+                        initialRowId,
+                        /* offset= */ 0);
         when(mChangeLogsRequestHelper.getRequest(mTestPackageName, token)).thenReturn(tokenRequest);
         ChangeLogsHelper.ChangeLogsResponse mockChangeLogsResponse =
                 mock(ChangeLogsHelper.ChangeLogsResponse.class);
