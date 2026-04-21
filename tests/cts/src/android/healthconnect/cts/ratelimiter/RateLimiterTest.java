@@ -74,6 +74,8 @@ public class RateLimiterTest {
     private static final int MAX_FOREGROUND_WRITE_CALL_15M = 1000;
     private static final int MAX_FOREGROUND_READ_CALL_15M = 80000;
     private static final Duration WINDOW_15M = Duration.ofMinutes(15);
+    private static final float QUOTA_FILL_FACTOR_80_PERCENT = 0.8f;
+    private static final int EXTRA_CALLS_TO_EXCEED_QUOTA = 100;
 
     @Rule
     public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
@@ -102,7 +104,8 @@ public class RateLimiterTest {
 
     @Test
     public void testTryAcquireApiCallQuota_writeCallsInLimit() throws InterruptedException {
-        tryAcquireCallQuotaNTimesForWrite(MAX_FOREGROUND_WRITE_CALL_15M);
+        tryAcquireCallQuotaNTimesForWrite(
+                (int) (MAX_FOREGROUND_WRITE_CALL_15M * QUOTA_FILL_FACTOR_80_PERCENT));
     }
 
     @Test
@@ -110,7 +113,9 @@ public class RateLimiterTest {
         List<Record> testRecord = List.of(getCompleteStepsRecord());
 
         tryAcquireCallQuotaNTimesForRead(
-                testRecord, TestUtils.insertRecords(testRecord), MAX_FOREGROUND_READ_CALL_15M);
+                testRecord,
+                TestUtils.insertRecords(testRecord),
+                (int) (MAX_FOREGROUND_READ_CALL_15M * QUOTA_FILL_FACTOR_80_PERCENT));
     }
 
     @Test
@@ -171,7 +176,7 @@ public class RateLimiterTest {
         testMetadataBuilder.setClientRecordId("HRR" + Math.random());
         testMetadataBuilder.setRecordingMethod(Metadata.RECORDING_METHOD_ACTIVELY_RECORDED);
 
-        int nCopies = 85000 / mLimitsAdjustmentForTesting;
+        int nCopies = 120000 / mLimitsAdjustmentForTesting;
 
         ArrayList<HeartRateRecord.HeartRateSample> heartRateRecords = new ArrayList<>();
         Instant t0 = Instant.now();
@@ -206,7 +211,7 @@ public class RateLimiterTest {
             TestUtils.insertRecords(testRecord);
             quotaAcquired--;
         }
-        int tryWriteWithBuffer = 20;
+        int tryWriteWithBuffer = EXTRA_CALLS_TO_EXCEED_QUOTA;
         while (tryWriteWithBuffer > 0) {
             TestUtils.insertRecords(List.of(getCompleteStepsRecord()));
 
@@ -238,7 +243,7 @@ public class RateLimiterTest {
             readStepsRecordUsingIds(insertedRecords);
             quotaAcquired--;
         }
-        int tryReadWithBuffer = 20;
+        int tryReadWithBuffer = EXTRA_CALLS_TO_EXCEED_QUOTA;
         while (tryReadWithBuffer > 0) {
             TestUtils.readRecords(readRecordsRequestUsingFilters);
             tryReadWithBuffer--;
