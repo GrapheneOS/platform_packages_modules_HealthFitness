@@ -203,8 +203,8 @@
     <string name="total_calories_burned_lowercase_label" msgid="3185370725975873922">"sum forbrente kalorier"</string>
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"Les totalt antall forbrente kalorier"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"Skriv totalt antall forbrente kalorier"</string>
-    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"Maksimalt oksygenopptak"</string>
-    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"Maksimalt oksygenopptak"</string>
+    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"VO2-maks"</string>
+    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"VO2-maks"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Les maksimalt oksygenopptak"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Skriv maksimalt oksygenopptak"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Rullestoldytt"</string>
