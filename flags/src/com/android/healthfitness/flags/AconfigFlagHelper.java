@@ -172,4 +172,9 @@ public final class AconfigFlagHelper {
     public static boolean isDistanceAndCaloriesTrackingEnabled() {
         return Flags.distanceAndCaloriesTrackingEnabled();
     }
+
+    /** Returns a boolean indicating whether improved caching for AppInfoReader is enabled. */
+    public static boolean isAppInfoReaderImprovementsEnabled() {
+        return Flags.distanceAndCaloriesTrackingEnabled();
+    }
 }

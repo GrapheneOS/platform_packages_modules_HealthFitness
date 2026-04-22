@@ -25,10 +25,14 @@ import android.health.connect.device.SyntheticPackageNameMatcher
 import android.provider.Settings
 import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.utils.isDevicePackage
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @Singleton
 class AppInfoReader
@@ -38,11 +42,23 @@ constructor(
     private val applicationsInfoUseCase: IGetContributorAppInfoUseCase,
 ) {
 
-    private var cache: HashMap<String, AppMetadata> = HashMap()
+    private val legacyCache = HashMap<String, AppMetadata>()
     private val packageManager = context.packageManager
 
+    private val cache = ConcurrentHashMap<String, AppMetadata>()
+    private val locks = ConcurrentHashMap<String, Mutex>()
+    private val contributorAppsLock = Mutex()
+
     suspend fun getAppMetadata(packageName: String): AppMetadata {
-        cache[packageName]?.let {
+        return if (AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            newGetAppMetadata(packageName)
+        } else {
+            legacyGetAppMetadata(packageName)
+        }
+    }
+
+    suspend fun legacyGetAppMetadata(packageName: String): AppMetadata {
+        legacyCache[packageName]?.let {
             // TODO(b/422986550): Remove special casing when DDP name updates in service
             if (packageName == DEVICE_DATA_PROVIDER_PACKAGE) {
                 return getWithCurrentDeviceName(it)
@@ -63,7 +79,7 @@ constructor(
                                 .toString(),
                         icon = packageManager.getApplicationIcon(packageName),
                     )
-                cache[packageName] = app
+                legacyCache[packageName] = app
                 return app
             } catch (e: PackageManager.NameNotFoundException) {
                 // Fallthrough to reading from storage.
@@ -72,7 +88,7 @@ constructor(
         val contributorApps = applicationsInfoUseCase.invoke()
 
         // Devices can change their display name. Exclude them from the cache
-        cache.putAll(
+        legacyCache.putAll(
             contributorApps.filterNot {
                 deviceDataProvidersApi() && SyntheticPackageNameMatcher.matches(it.key)
             }
@@ -82,6 +98,61 @@ constructor(
             contributorApps[packageName]!!
         } else {
             getFallBackAppMetadata(packageName)
+        }
+    }
+
+    suspend fun newGetAppMetadata(packageName: String): AppMetadata {
+        val lock = locks.computeIfAbsent(packageName) { Mutex() }
+        return lock.withLock {
+            cache[packageName]?.let {
+                // TODO(b/422986550): Remove special casing when DDP name updates in service
+                if (packageName == DEVICE_DATA_PROVIDER_PACKAGE) {
+                    return@withLock getWithCurrentDeviceName(it)
+                }
+                return@withLock it
+            }
+
+            // Always read device packages directly from the service, as these are either unknown
+            // or non-sensical from the package manager
+            if (!isDevicePackage(packageName)) {
+                try {
+                    val app =
+                        AppMetadata(
+                            packageName = packageName,
+                            appName =
+                                packageManager
+                                    .getApplicationLabel(getPackageInfo(packageName))
+                                    .toString(),
+                            icon = packageManager.getApplicationIcon(packageName),
+                        )
+                    cache[packageName] = app
+                    return@withLock app
+                } catch (e: PackageManager.NameNotFoundException) {
+                    // Fallthrough to reading from storage.
+                }
+            }
+
+            contributorAppsLock.withLock {
+                // Check cache AGAIN after taking the global lock
+                cache[packageName]?.let {
+                    return@withLock it
+                }
+
+                val contributorApps = applicationsInfoUseCase.invoke()
+
+                // Devices can change their display name. Exclude them from the cache
+                cache.putAll(
+                    contributorApps.filterNot {
+                        deviceDataProvidersApi() && SyntheticPackageNameMatcher.matches(it.key)
+                    }
+                )
+
+                if (contributorApps.containsKey(packageName)) {
+                    contributorApps[packageName]!!
+                } else {
+                    getFallBackAppMetadata(packageName)
+                }
+            }
         }
     }
 

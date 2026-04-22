@@ -39,6 +39,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMap
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -73,7 +74,9 @@ constructor(
     val showSystemFlow = MutableStateFlow(false)
 
     init {
-        loadConnectedApps()
+        if (!AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            loadConnectedApps()
+        }
     }
 
     fun loadConnectedApps() {

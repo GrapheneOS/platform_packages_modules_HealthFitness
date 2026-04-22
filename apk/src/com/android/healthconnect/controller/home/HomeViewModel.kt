@@ -124,7 +124,9 @@ constructor(
             )
 
     init {
-        loadInitialData()
+        if (!AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            loadInitialData()
+        }
     }
 
     fun setShouldShowSystemApps(shouldShowSystemApps: Boolean) {
@@ -145,6 +147,10 @@ constructor(
 
             launch { loadConnectedApps() }
 
+            // TODO(b/508217381): Either remove, limit, or wait for all jobs depending on best UX
+            // Note: This does not wait for all the jobs to finish but switches to false when
+            // all jobs have been launched. Waiting for all jobs introduces noticeable loading
+            // screens, even when navigating back from other screens which worsens user experience.
             _isLoading.value = false
         }
     }

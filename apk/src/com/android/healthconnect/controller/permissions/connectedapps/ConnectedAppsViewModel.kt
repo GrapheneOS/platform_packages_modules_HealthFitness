@@ -28,6 +28,7 @@ import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.isDevicePackage
 import com.android.healthconnect.controller.utils.postValueIfUpdated
+import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -70,7 +71,9 @@ constructor(
         get() = _showSystemApps
 
     init {
-        loadConnectedApps()
+        if (!AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            loadConnectedApps()
+        }
     }
 
     fun setAlertDialogStatus(isActive: Boolean) {

@@ -35,18 +35,21 @@ import com.android.healthconnect.controller.tests.utils.DEVICE_DATA_PROVIDER_PAC
 import com.android.healthconnect.controller.tests.utils.di.FakeGetContributorAppInfoUseCase
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.stub
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -98,6 +101,28 @@ class AppInfoReaderTest {
 
     @Test
     @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_legacy_syntheticPackage_notCached() = runBlocking {
+        val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
+        assertThat(oldMetaData.appName).isEqualTo("Some device")
+
+        getContributorAppInfoUseCase.setAppInfo(
+            mapOf(
+                TEST_SYNTHETIC_PACKAGE to
+                    AppMetadata(
+                        packageName = TEST_SYNTHETIC_PACKAGE,
+                        appName = "My fancy device",
+                        icon = null,
+                    )
+            )
+        )
+
+        val newMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
+        assertThat(newMetaData.appName).isEqualTo("My fancy device")
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun getAppMetadata_syntheticPackage_notCached() = runBlocking {
         val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
         assertThat(oldMetaData.appName).isEqualTo("Some device")
@@ -119,6 +144,16 @@ class AppInfoReaderTest {
 
     @Test
     @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_legacy_syntheticPackage_packageManagerNotCalled(): Unit = runBlocking {
+        val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
+        assertThat(oldMetaData.appName).isEqualTo("Some device")
+
+        verify(mockPackageManager, never()).getApplicationInfo(any(), any<ApplicationInfoFlags>())
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun getAppMetadata_syntheticPackage_packageManagerNotCalled(): Unit = runBlocking {
         val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
         assertThat(oldMetaData.appName).isEqualTo("Some device")
@@ -127,6 +162,21 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun uninstalledApp_legacy_returnsMetadataFromStorage() = runBlocking {
+        mockPackageManager.stub {
+            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doThrow
+                NameNotFoundException()
+            on { getApplicationIcon(PACKAGE_NAME) } doThrow NameNotFoundException()
+        }
+
+        val appMetadata = appInfoReader.getAppMetadata(PACKAGE_NAME)
+        assertThat(appMetadata.packageName).isEqualTo(PACKAGE_NAME)
+        assertThat(appMetadata.appName).isEqualTo(STORED_LABEL)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun uninstalledApp_returnsMetadataFromStorage() = runBlocking {
         mockPackageManager.stub {
             on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doThrow
@@ -140,6 +190,26 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun enabledApp_legacy_returnsMetadataFromPackageManager() = runBlocking {
+        val applicationInfo =
+            ApplicationInfo().apply() {
+                packageName = PACKAGE_NAME
+                enabled = true
+            }
+        mockPackageManager.stub {
+            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doReturn
+                applicationInfo
+            on { getApplicationLabel(applicationInfo) } doReturn PACKAGE_MANAGER_LABEL
+        }
+
+        val appMetadata = appInfoReader.getAppMetadata(PACKAGE_NAME)
+        assertThat(appMetadata.packageName).isEqualTo(PACKAGE_NAME)
+        assertThat(appMetadata.appName).isEqualTo(PACKAGE_MANAGER_LABEL)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun enabledApp_returnsMetadataFromPackageManager() = runBlocking {
         val applicationInfo =
             ApplicationInfo().apply() {
@@ -158,6 +228,26 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun disabledApp_legacy_returnsMetadataFromPackageManager() = runBlocking {
+        val applicationInfo =
+            ApplicationInfo().apply() {
+                packageName = PACKAGE_NAME
+                enabled = false
+            }
+        mockPackageManager.stub {
+            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doReturn
+                applicationInfo
+            on { getApplicationLabel(applicationInfo) } doReturn PACKAGE_MANAGER_LABEL
+        }
+
+        val appMetadata = appInfoReader.getAppMetadata(PACKAGE_NAME)
+        assertThat(appMetadata.packageName).isEqualTo(PACKAGE_NAME)
+        assertThat(appMetadata.appName).isEqualTo(PACKAGE_MANAGER_LABEL)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun disabledApp_returnsMetadataFromPackageManager() = runBlocking {
         val applicationInfo =
             ApplicationInfo().apply() {
@@ -176,6 +266,20 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun deviceDataProviderPackage_legacy_returnsMetadataFromStorage() {
+        runBlocking {
+            val appMetadata = appInfoReader.getAppMetadata(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+            assertThat(appMetadata.packageName).isEqualTo(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+            assertThat(appMetadata.appName).isEqualTo(DEVICE_DATA_PROVIDER_LABEL)
+            verify(mockPackageManager, never()).getApplicationLabel(any())
+            verify(mockPackageManager, never())
+                .getApplicationIcon(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun deviceDataProviderPackage_returnsMetadataFromStorage() {
         runBlocking {
             val appMetadata = appInfoReader.getAppMetadata(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
@@ -188,6 +292,25 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun deviceDataProviderPackage_legacy_returnsUpdatedDeviceName() {
+        runBlocking {
+            val oldMetaData = appInfoReader.getAppMetadata(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+            assertThat(oldMetaData.appName).isEqualTo(DEVICE_DATA_PROVIDER_LABEL)
+
+            Settings.Global.putString(
+                mockContext.contentResolver,
+                Settings.Global.DEVICE_NAME,
+                "A New Phone",
+            )
+
+            val newMetaData = appInfoReader.getAppMetadata(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+            assertThat(newMetaData.appName).isEqualTo("A New Phone")
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun deviceDataProviderPackage_returnsUpdatedDeviceName() {
         runBlocking {
             val oldMetaData = appInfoReader.getAppMetadata(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
@@ -205,6 +328,24 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun deviceDataProviderPackage_legacy_fallbackData_containsDeviceName() {
+        runBlocking {
+            Settings.Global.putString(
+                mockContext.contentResolver,
+                Settings.Global.DEVICE_NAME,
+                "Pixel 9a",
+            )
+
+            val appMetadata = emptyInfoReader.getAppMetadata(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+            assertThat(appMetadata.packageName).isEqualTo(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
+            assertThat(appMetadata.appName).isEqualTo("Pixel 9a")
+            assertThat(appMetadata.icon).isEqualTo(null)
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun deviceDataProviderPackage_fallbackData_containsDeviceName() {
         runBlocking {
             Settings.Global.putString(
@@ -221,6 +362,24 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun regularPackage_legacy_fallbackData_containsEmptyName() {
+        runBlocking {
+            mockPackageManager.stub {
+                on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doThrow
+                    NameNotFoundException()
+                on { getApplicationIcon(PACKAGE_NAME) } doThrow NameNotFoundException()
+            }
+
+            val appMetadata = emptyInfoReader.getAppMetadata(PACKAGE_NAME)
+            assertThat(appMetadata.packageName).isEqualTo(PACKAGE_NAME)
+            assertThat(appMetadata.appName).isEqualTo("")
+            assertThat(appMetadata.icon).isEqualTo(null)
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun regularPackage_fallbackData_containsEmptyName() {
         runBlocking {
             mockPackageManager.stub {
@@ -237,6 +396,29 @@ class AppInfoReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun regularPackage_legacy_usesPackageManagerFirst() {
+        runBlocking {
+            val applicationInfo =
+                ApplicationInfo().apply() {
+                    packageName = PACKAGE_NAME
+                    enabled = true
+                }
+            mockPackageManager.stub {
+                on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doReturn
+                    applicationInfo
+                on { getApplicationLabel(applicationInfo) } doReturn PACKAGE_MANAGER_LABEL
+            }
+
+            val appMetadata = appInfoReader.getAppMetadata(PACKAGE_NAME)
+            assertThat(appMetadata.packageName).isEqualTo(PACKAGE_NAME)
+            // Verifies it's not STORED_LABEL
+            assertThat(appMetadata.appName).isEqualTo(PACKAGE_MANAGER_LABEL)
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun regularPackage_usesPackageManagerFirst() {
         runBlocking {
             val applicationInfo =
@@ -259,14 +441,81 @@ class AppInfoReaderTest {
 
     @Test
     @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun getAppMetadata_flagOn_regularPackage_isCached() = runBlocking {
+    @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_legacy_ddpFlagOn_regularPackage_isCached() = runBlocking {
         assertRegularPackageIsCached()
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun getAppMetadata_flagOff_regularPackage_isCached() = runBlocking {
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_ddpFlagOn_regularPackage_isCached() = runBlocking {
         assertRegularPackageIsCached()
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_legacy_ddpFlagOff_regularPackage_isCached() = runBlocking {
+        assertRegularPackageIsCached()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    fun getAppMetadata_ddpFlagOff_regularPackage_isCached() = runBlocking {
+        assertRegularPackageIsCached()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_concurrentCalls_invokesUseCaseOnlyOnce() = runBlocking {
+        mockPackageManager.stub {
+            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doThrow
+                NameNotFoundException()
+        }
+        val appMetadata =
+            AppMetadata(packageName = PACKAGE_NAME, appName = STORED_LABEL, icon = null)
+
+        whenever(mockUseCase.invoke()).thenAnswer {
+            Thread.sleep(100)
+            mapOf(PACKAGE_NAME to appMetadata)
+        }
+
+        val deferred1 = async { appInfoReaderWithMockUseCase.getAppMetadata(PACKAGE_NAME) }
+        val deferred2 = async { appInfoReaderWithMockUseCase.getAppMetadata(PACKAGE_NAME) }
+
+        val result1 = deferred1.await()
+        val result2 = deferred2.await()
+
+        verify(mockUseCase, times(1)).invoke()
+        assertThat(result1).isEqualTo(appMetadata)
+        assertThat(result2).isEqualTo(appMetadata)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    fun getAppMetadata_concurrentCalls_invokesPackageManagerOnlyOnce(): Unit = runBlocking {
+        val applicationInfo =
+            ApplicationInfo().apply {
+                packageName = PACKAGE_NAME
+                enabled = true
+            }
+        mockPackageManager.stub {
+            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doAnswer
+                {
+                    Thread.sleep(100)
+                    applicationInfo
+                }
+            on { getApplicationLabel(applicationInfo) } doReturn PACKAGE_MANAGER_LABEL
+        }
+
+        val deferred1 = async { appInfoReader.getAppMetadata(PACKAGE_NAME) }
+        val deferred2 = async { appInfoReader.getAppMetadata(PACKAGE_NAME) }
+
+        deferred1.await()
+        deferred2.await()
+
+        verify(mockPackageManager, times(1))
+            .getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>())
     }
 
     private suspend fun assertRegularPackageIsCached() {

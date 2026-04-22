@@ -572,3 +572,10 @@ flag {
     is_fixed_read_only: true
     is_exported: true
 }
+
+flag {
+    name: "app_info_reader_improvements"
+    namespace: "health_fitness_aconfig"
+    description: "Improves the caching of AppInfoReader."
+    bug: "508192054"
+}
