@@ -28,6 +28,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.common.PermissionUtils;
 import android.os.UserHandle;
 import android.util.ArraySet;
 import android.util.Slog;
@@ -92,7 +93,8 @@ public final class PackageInfoUtils {
         List<PackageInfo> healthAppsInfos = new ArrayList<>();
 
         for (PackageInfo info : allInfos) {
-            if (hasRequestedHealthPermission(context, info, includeImplicitPermissions)) {
+            if (PermissionUtils.isPackageRequestingHealthPermissions(
+                    context, info, includeImplicitPermissions)) {
                 healthAppsInfos.add(info);
             }
         }
@@ -110,7 +112,12 @@ public final class PackageInfoUtils {
                         .getInstalledPackages(PackageManager.PackageInfoFlags.of(GET_PERMISSIONS));
 
         return allInfos.stream()
-                .filter(info -> hasRequestedSystemHealthPermission(context, info))
+                .filter(
+                        info ->
+                                PermissionUtils.hasRequestedFromPermissions(
+                                        info,
+                                        HealthConnectManager.getSystemHealthPermissions(context),
+                                        /* includeImplicit= */ false))
                 .toList();
     }
 
@@ -279,23 +286,7 @@ public final class PackageInfoUtils {
      */
     public static Set<String> getRequestedHealthPermissions(
             Context context, PackageInfo packageInfo, boolean includeImplicit) {
-        if (packageInfo.requestedPermissions == null
-                || packageInfo.requestedPermissionsFlags == null) {
-            return new ArraySet<>();
-        }
-
-        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
-        Set<String> declaredPermissions = new ArraySet<>();
-
-        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-            if (healthPermissions.contains(packageInfo.requestedPermissions[i])
-                    && (includeImplicit
-                            || isExplicitlyRequested(packageInfo.requestedPermissionsFlags[i]))) {
-                declaredPermissions.add(packageInfo.requestedPermissions[i]);
-            }
-        }
-
-        return declaredPermissions;
+        return PermissionUtils.getRequestedHealthPermissions(context, packageInfo, includeImplicit);
     }
 
     /**
@@ -320,43 +311,8 @@ public final class PackageInfoUtils {
         return packages;
     }
 
-    private static boolean hasRequestedHealthPermission(
-            Context context, PackageInfo packageInfo, boolean includeImplicit) {
-        return hasRequestedFromPermissions(
-                packageInfo, HealthConnectManager.getHealthPermissions(context), includeImplicit);
-    }
-
-    private static boolean hasRequestedSystemHealthPermission(
-            Context context, PackageInfo packageInfo) {
-        return hasRequestedFromPermissions(
-                packageInfo,
-                HealthConnectManager.getSystemHealthPermissions(context),
-                /* includeImplicit= */ false);
-    }
-
-    private static boolean hasRequestedFromPermissions(
-            PackageInfo packageInfo, Set<String> permissions, boolean includeImplicit) {
-        if (packageInfo == null
-                || packageInfo.requestedPermissions == null
-                || packageInfo.requestedPermissionsFlags == null) {
-            return false;
-        }
-        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-            if (permissions.contains(packageInfo.requestedPermissions[i])
-                    && (includeImplicit
-                            || isExplicitlyRequested(packageInfo.requestedPermissionsFlags[i]))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private static PackageManager getPackageManagerAsUser(Context context, UserHandle user) {
         return context.createContextAsUser(user, /* flags */ 0).getPackageManager();
-    }
-
-    private static boolean isExplicitlyRequested(int flags) {
-        return (flags & PackageInfo.REQUESTED_PERMISSION_IMPLICIT) == 0;
     }
 
     /**

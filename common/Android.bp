@@ -42,7 +42,7 @@ java_library {
 android_robolectric_test {
     name: "HealthFitnessCommonRoboTests",
     srcs: [
-        "tests/src/**/*.java",
+        "tests/src/android/health/connect/common/**/*.java",
     ],
     sdk_version: "module_current",
     static_libs: [

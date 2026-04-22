@@ -19,31 +19,49 @@ package android.health.connect.common;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.HealthPermissions;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.MockedStatic;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
 public class PermissionUtilsTest {
 
     private PackageManager mPackageManager;
+    private Context mContext;
+    private MockedStatic<HealthConnectManager> mHealthConnectManagerMock;
 
     @Before
     public void setUp() {
         mPackageManager = mock(PackageManager.class);
+        mContext = mock(Context.class);
+        mHealthConnectManagerMock = mockStatic(HealthConnectManager.class);
+    }
+
+    @After
+    public void tearDown() {
+        mHealthConnectManagerMock.close();
     }
 
     @Test
@@ -98,5 +116,189 @@ public class PermissionUtilsTest {
                         mPackageManager, testPackage, flags);
 
         assertThat(result).isFalse();
+    }
+
+    @Test
+    public void getPackagesWithSharedUid_validPackage_returnsPackages() throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] expectedPackages = new String[] {"com.test.app", "com.test.app2"};
+
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(expectedPackages);
+
+        String[] result = PermissionUtils.getPackagesWithSharedUid(mPackageManager, testPackage);
+
+        assertThat(result).isEqualTo(expectedPackages);
+    }
+
+    @Test
+    public void isPackageRequestingHealthPermissions_requestsHealth_returnsTrue() throws Exception {
+        String testPackage = "com.test.app";
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        packageInfo.requestedPermissionsFlags = new int[] {0};
+        when(mPackageManager.getPackageInfo(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(packageInfo);
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS));
+
+        boolean result =
+                PermissionUtils.isPackageRequestingHealthPermissions(
+                        mPackageManager, testPackage, mContext);
+
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    public void isPackageRequestingHealthPermissions_noHealth_returnsFalse() throws Exception {
+        String testPackage = "com.test.app";
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.requestedPermissions = new String[] {"android.permission.INTERNET"};
+        packageInfo.requestedPermissionsFlags = new int[] {0};
+        when(mPackageManager.getPackageInfo(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(packageInfo);
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS));
+
+        boolean result =
+                PermissionUtils.isPackageRequestingHealthPermissions(
+                        mPackageManager, testPackage, mContext);
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void uidHasHealthPermissionsUsageIntent_missingIntentOnNonDeclaringPartner_returnsFalse()
+            throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 requests health and HAS usage intent
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, true);
+        // pkg2 does NOT request health, but also DOES NOT have usage intent
+        setupPackage(mPackageManager, "pkg2", new String[] {}, false);
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS));
+
+        boolean result =
+                PermissionUtils.uidHasHealthPermissionsUsageIntent(
+                        mPackageManager, testPackage, mContext, 0);
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void uidHasHealthPermissionsUsageIntent_missingIntent_returnsFalse() throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 requests health and HAS usage intent
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, true);
+        // pkg2 requests health and DOES NOT have usage intent
+        setupPackage(mPackageManager, "pkg2", new String[] {HealthPermissions.READ_STEPS}, false);
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS));
+
+        boolean result =
+                PermissionUtils.uidHasHealthPermissionsUsageIntent(
+                        mPackageManager, testPackage, mContext, 0);
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void getPackageDeclaringPermission_findsDeclarer_returnsPackage() throws Exception {
+        String testPackage = "pkg1";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 does not declare it
+        setupPackage(mPackageManager, "pkg1", new String[] {}, false);
+        // pkg2 declares it
+        setupPackage(mPackageManager, "pkg2", new String[] {HealthPermissions.READ_STEPS}, false);
+
+        String result =
+                PermissionUtils.getPackageDeclaringPermission(
+                        mPackageManager, testPackage, HealthPermissions.READ_STEPS);
+
+        assertThat(result).isEqualTo("pkg2");
+    }
+
+    @Test
+    public void getDeclaredHealthPermissionsForUid_aggregatesAcrossUid() throws Exception {
+        String testPackage = "pkg1";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 requests READ_STEPS
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, false);
+        // pkg2 requests WRITE_STEPS
+        setupPackage(mPackageManager, "pkg2", new String[] {HealthPermissions.WRITE_STEPS}, false);
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS));
+
+        Set<String> result =
+                PermissionUtils.getDeclaredHealthPermissionsForUid(
+                        mPackageManager, testPackage, mContext);
+
+        assertThat(result)
+                .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS);
+    }
+
+    private void setupPackage(PackageManager pm, String pkgName, String[] perms, boolean hasIntent)
+            throws Exception {
+        PackageInfo info = new PackageInfo();
+        info.requestedPermissions = perms;
+        info.requestedPermissionsFlags = new int[perms.length];
+        when(pm.getPackageInfo(eq(pkgName), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info);
+
+        if (hasIntent) {
+            when(pm.queryIntentActivities(
+                            argThat(
+                                    intent ->
+                                            intent != null
+                                                    && pkgName.equals(intent.getPackage())
+                                                    && Intent.ACTION_VIEW_PERMISSION_USAGE.equals(
+                                                            intent.getAction())),
+                            any(PackageManager.ResolveInfoFlags.class)))
+                    .thenReturn(List.of(new ResolveInfo()));
+        } else {
+            when(pm.queryIntentActivities(
+                            argThat(
+                                    intent ->
+                                            intent != null
+                                                    && pkgName.equals(intent.getPackage())
+                                                    && Intent.ACTION_VIEW_PERMISSION_USAGE.equals(
+                                                            intent.getAction())),
+                            any(PackageManager.ResolveInfoFlags.class)))
+                    .thenReturn(Collections.emptyList());
+        }
     }
 }
