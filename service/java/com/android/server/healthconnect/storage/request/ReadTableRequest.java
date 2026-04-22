@@ -16,9 +16,11 @@
 
 package com.android.server.healthconnect.storage.request;
 
+import static com.android.server.healthconnect.storage.utils.StorageUtils.COUNT_ALL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.DELIMITER;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.DISTINCT;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.FROM;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.GROUP_BY;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.LIMIT_SIZE;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.SELECT;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.SELECT_ALL;
@@ -59,10 +61,12 @@ public class ReadTableRequest {
 
     private final String mTableName;
     @Nullable private List<String> mColumnNames;
+    @Nullable private List<String> mGroupByColumns;
     @Nullable private SqlJoin mJoinClause;
     private WhereClauses mWhereClauses = new WhereClauses(AND);
     private WhereClauses mPostJoinWhereClauses = new WhereClauses(AND);
     private boolean mDistinct = false;
+    private boolean mIncludeCount = false;
     private OrderByClause mOrderByClause = new OrderByClause();
     private OrderByClause mFinalOrderByClause = new OrderByClause();
 
@@ -80,6 +84,23 @@ public class ReadTableRequest {
     /** Sets the column names to select. */
     public ReadTableRequest setColumnNames(List<String> columnNames) {
         mColumnNames = columnNames;
+        return this;
+    }
+
+    /** Sets the column names to group by. */
+    public ReadTableRequest setGroupByColumns(List<String> groupByColumns) {
+        mGroupByColumns = groupByColumns;
+        return this;
+    }
+
+    /**
+     * Use this method to include COUNT(*) in the selection.
+     *
+     * <p>Note: make sure to use {@link ReadTableRequest#setColumnNames(List)} to set the column
+     * names to be used as the selection args.
+     */
+    public ReadTableRequest setIncludeCount(boolean includeCount) {
+        mIncludeCount = includeCount;
         return this;
     }
 
@@ -186,6 +207,9 @@ public class ReadTableRequest {
      *     results
      */
     private String getReadQuery(boolean asCount) {
+        if (asCount && mIncludeCount) {
+            throw new IllegalArgumentException("mIncludeCount and asCount cannot both be true");
+        }
         String selectStatement = buildSelectStatement(asCount);
 
         String readQuery;
@@ -235,6 +259,10 @@ public class ReadTableRequest {
                 columns = String.join(DELIMITER, mColumnNames);
             }
             selectStatement.append(columns);
+
+            if (mIncludeCount && !asCount) {
+                selectStatement.append(DELIMITER).append(COUNT_ALL);
+            }
         }
         if (asCount) {
             selectStatement.append(")");
@@ -248,8 +276,16 @@ public class ReadTableRequest {
         return selectStatement
                 + mTableName
                 + mWhereClauses.get(/* withWhereKeyword */ true)
+                + getGroupByClause()
                 + mOrderByClause.getOrderBy()
                 + (mLimit == null ? "" : LIMIT_SIZE + mLimit);
+    }
+
+    private String getGroupByClause() {
+        if (mGroupByColumns == null || mGroupByColumns.isEmpty()) {
+            return "";
+        }
+        return GROUP_BY + String.join(DELIMITER, mGroupByColumns);
     }
 
     private String addPostJoinWhereClauses(String query) {

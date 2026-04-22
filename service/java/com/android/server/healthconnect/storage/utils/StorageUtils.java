@@ -77,6 +77,8 @@ public final class StorageUtils {
     public static final String DELIMITER = ",";
     public static final String BLOB = "BLOB";
     public static final String BLOB_UNIQUE_NULL = "BLOB UNIQUE";
+    public static final String COUNT_ALL = "COUNT(*)";
+    public static final String GROUP_BY = " GROUP BY ";
     public static final String BLOB_NULL = "BLOB NULL";
     public static final String BLOB_UNIQUE_NON_NULL = "BLOB NOT NULL UNIQUE";
     public static final String BLOB_NON_NULL = "BLOB NOT NULL";

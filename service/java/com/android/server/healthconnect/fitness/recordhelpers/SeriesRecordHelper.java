@@ -33,6 +33,7 @@ import androidx.annotation.Nullable;
 
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
+import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
 import com.android.server.healthconnect.storage.request.UpsertTableRequest;
@@ -123,6 +124,33 @@ public abstract class SeriesRecordHelper<
         seriesDataRequest.setWhereClause(inClause);
 
         return Collections.singletonList(seriesDataRequest);
+    }
+
+    @Override
+    public Map<Integer, Integer> getSampleCounts(
+            TransactionManager transactionManager, List<Integer> rowIds) {
+        if (rowIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<Integer, Integer> counts = new HashMap<>();
+        WhereClauses whereClauses = new WhereClauses(AND);
+        whereClauses.addWhereInIntsClause(PARENT_KEY_COLUMN_NAME, rowIds);
+
+        ReadTableRequest request =
+                new ReadTableRequest(getSeriesDataTableName())
+                        .setColumnNames(List.of(PARENT_KEY_COLUMN_NAME))
+                        .setIncludeCount(true)
+                        .setWhereClause(whereClauses)
+                        .setGroupByColumns(List.of(PARENT_KEY_COLUMN_NAME));
+
+        try (Cursor cursor = transactionManager.read(request)) {
+            while (cursor.moveToNext()) {
+                counts.put(cursor.getInt(0), cursor.getInt(1));
+            }
+        }
+
+        return Collections.unmodifiableMap(counts);
     }
 
     @Override

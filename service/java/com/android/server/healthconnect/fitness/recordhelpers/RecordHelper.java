@@ -104,6 +104,10 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
     public static final String LAST_MODIFIED_TIME_COLUMN_NAME = "last_modified_time";
     public static final String RECORDING_METHOD_COLUMN_NAME = "recording_method";
     public static final String DEVICE_INFO_ID_COLUMN_NAME = "device_info_id";
+
+    // This allows safe transactions size of 5MB which is the allowed limit for insertion as per
+    // RateLimiter
+    public static final int MAX_SERIES_SAMPLES_PER_READ = 250000;
     private static final String CLIENT_RECORD_VERSION_COLUMN_NAME = "client_record_version";
     private static final String DEDUPE_HASH_COLUMN_NAME = "dedupe_hash";
     private static final List<Pair<String, Integer>> UNIQUE_COLUMNS_INFO =
@@ -563,28 +567,6 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
     }
 
     /**
-     * Returns a list of Internal records from the cursor up to the requested size, with pagination
-     * handled.
-     *
-     * @see #getNextInternalRecordsPageAndToken
-     */
-    public Pair<List<RecordInternal<?>>, PageTokenWrapper> getNextInternalRecordsPageAndToken(
-            DeviceInfoHelper deviceInfoHelper,
-            Cursor cursor,
-            int requestSize,
-            PageTokenWrapper pageToken,
-            AppInfoHelper appInfoHelper) {
-        return getNextInternalRecordsPageAndToken(
-                deviceInfoHelper,
-                cursor,
-                requestSize,
-                pageToken,
-                /* appIdToPackageNameMap= */ null,
-                /* deviceIdToDeviceInfoMap= */ null,
-                appInfoHelper);
-    }
-
-    /**
      * Returns List of Internal records from the cursor up to the requested size, with pagination
      * handled.
      *
@@ -615,26 +597,10 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             @Nullable Map<Long, DeviceInfoHelper.DeviceInfo> deviceIdToDeviceInfoMap,
             AppInfoHelper appInfoHelper) {
         Slog.d("HealthConnectRecordHelper", "requestSize = " + requestSize);
-        // Ignore <offset> records of the same start time, because it was returned in previous
-        // page(s).
-        // If the offset is greater than number of records in the cursor, it'll move to the last
-        // index and will not enter the while loop below.
-        long prevStartTime;
-        long currentStartTime = DEFAULT_LONG;
-        for (int i = 0; i < prevPageToken.offset(); i++) {
-            if (!cursor.moveToNext()) {
-                break;
-            }
-            prevStartTime = currentStartTime;
-            currentStartTime = getCursorLong(cursor, getStartTimeColumnName());
-            if (prevStartTime != DEFAULT_LONG && prevStartTime != currentStartTime) {
-                // The current record should not be skipped
-                cursor.moveToPrevious();
-                break;
-            }
-        }
+        skipOffsetRecords(cursor, prevPageToken);
 
-        currentStartTime = DEFAULT_LONG;
+        long currentStartTime = DEFAULT_LONG;
+        long prevStartTime;
         int offset = 0;
         List<RecordInternal<?>> recordInternalList = new ArrayList<>();
         PageTokenWrapper nextPageToken = EMPTY_PAGE_TOKEN;
@@ -662,6 +628,35 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             }
         }
         return Pair.create(recordInternalList, nextPageToken);
+    }
+
+    /**
+     * Ignore offset records of the same start time, because it was returned in previous page(s). If
+     * the offset is greater than number of records in the cursor, it'll move to the last index.
+     */
+    public void skipOffsetRecords(Cursor cursor, PageTokenWrapper pageToken) {
+        long prevStartTime;
+        long currentStartTime = DEFAULT_LONG;
+        for (int i = 0; i < pageToken.offset(); i++) {
+            if (!cursor.moveToNext()) {
+                break;
+            }
+            prevStartTime = currentStartTime;
+            currentStartTime = getCursorLong(cursor, getStartTimeColumnName());
+            if (prevStartTime != DEFAULT_LONG && prevStartTime != currentStartTime) {
+                cursor.moveToPrevious();
+                break;
+            }
+        }
+    }
+
+    /**
+     * Returns a map of row ID to number of samples for the given row IDs. Subclasses should
+     * override this if they want to support sample-based pagination.
+     */
+    public Map<Integer, Integer> getSampleCounts(
+            TransactionManager transactionManager, List<Integer> rowIds) {
+        return Collections.emptyMap();
     }
 
     private T getRecord(

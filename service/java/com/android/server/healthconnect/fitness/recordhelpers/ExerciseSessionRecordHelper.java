@@ -66,6 +66,7 @@ import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.RecordReadTableRequest;
 import com.android.server.healthconnect.fitness.aggregation.AggregateParams;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
+import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.storage.request.AlterTableRequest;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
@@ -80,6 +81,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -107,6 +109,11 @@ public final class ExerciseSessionRecordHelper
     private static final int ROUTE_READ_ACCESS_TYPE_NONE = 0;
     private static final int ROUTE_READ_ACCESS_TYPE_OWN = 1;
     private static final int ROUTE_READ_ACCESS_TYPE_ALL = 2;
+
+    // These weights are assigned based on size of individual sample for each type.
+    private static final int ROUTE_LOCATION_SAMPLE_WEIGHT = 3;
+    private static final int LAP_SAMPLE_WEIGHT = 2;
+    private static final int SEGMENT_SAMPLE_WEIGHT = 3;
 
     public ExerciseSessionRecordHelper() {
         super(RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION);
@@ -558,6 +565,64 @@ public final class ExerciseSessionRecordHelper
                 new RecordReadTableRequest(
                         affectedTrainingPlanReadRequest, plannedExerciseSessionRecordHelper));
         return result;
+    }
+
+    @Override
+    public Map<Integer, Integer> getSampleCounts(
+            TransactionManager transactionManager, List<Integer> rowIds) {
+        if (rowIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<Integer, Integer> counts = new HashMap<>();
+        // Query route locations
+        updateCountsWithTable(
+                transactionManager,
+                EXERCISE_ROUTE_RECORD_TABLE_NAME,
+                rowIds,
+                counts,
+                ROUTE_LOCATION_SAMPLE_WEIGHT);
+        // Query laps
+        updateCountsWithTable(
+                transactionManager,
+                EXERCISE_LAPS_RECORD_TABLE_NAME,
+                rowIds,
+                counts,
+                LAP_SAMPLE_WEIGHT);
+        // Query segments
+        updateCountsWithTable(
+                transactionManager,
+                EXERCISE_SEGMENT_RECORD_TABLE_NAME,
+                rowIds,
+                counts,
+                SEGMENT_SAMPLE_WEIGHT);
+
+        return Collections.unmodifiableMap(counts);
+    }
+
+    private void updateCountsWithTable(
+            TransactionManager transactionManager,
+            String tableName,
+            List<Integer> rowIds,
+            Map<Integer, Integer> counts,
+            int weight) {
+        WhereClauses whereClauses = new WhereClauses(AND);
+        whereClauses.addWhereInIntsClause(PARENT_KEY_COLUMN_NAME, rowIds);
+
+        ReadTableRequest request =
+                new ReadTableRequest(tableName)
+                        .setColumnNames(List.of(PARENT_KEY_COLUMN_NAME))
+                        .setIncludeCount(true)
+                        .setWhereClause(whereClauses)
+                        .setGroupByColumns(List.of(PARENT_KEY_COLUMN_NAME));
+
+        try (Cursor cursor = transactionManager.read(request)) {
+            while (cursor.moveToNext()) {
+                int rowId = cursor.getInt(0);
+                int count = cursor.getInt(1);
+                counts.put(rowId, counts.getOrDefault(rowId, 0) + count * weight);
+            }
+        }
     }
 
     @Override

@@ -38,6 +38,7 @@ import androidx.annotation.Nullable;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.aggregation.AggregateParams;
+import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
 import com.android.server.healthconnect.storage.request.UpsertTableRequest;
@@ -49,6 +50,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -64,6 +66,9 @@ public final class SleepSessionRecordHelper
     // Sleep session columns names
     private static final String NOTES_COLUMN_NAME = "notes";
     private static final String TITLE_COLUMN_NAME = "title";
+
+    // These weights are assigned based on size of individual sample for each type.
+    private static final float SLEEP_STAGE_SAMPLE_WEIGHT = 1.5f;
 
     public SleepSessionRecordHelper() {
         super(RecordTypeIdentifier.RECORD_TYPE_SLEEP_SESSION);
@@ -150,6 +155,34 @@ public final class SleepSessionRecordHelper
             return null;
         }
         return SleepStageRecordHelper.getJoinReadRequest(getMainTableName());
+    }
+
+    @Override
+    public Map<Integer, Integer> getSampleCounts(
+            TransactionManager transactionManager, List<Integer> rowIds) {
+        if (rowIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<Integer, Integer> counts = new HashMap<>();
+        WhereClauses whereClauses = new WhereClauses(AND);
+        whereClauses.addWhereInIntsClause(PARENT_KEY_COLUMN_NAME, rowIds);
+
+        ReadTableRequest request =
+                new ReadTableRequest(SleepStageRecordHelper.getTableName())
+                        .setColumnNames(List.of(PARENT_KEY_COLUMN_NAME))
+                        .setIncludeCount(true)
+                        .setWhereClause(whereClauses)
+                        .setGroupByColumns(List.of(PARENT_KEY_COLUMN_NAME));
+
+        try (Cursor cursor = transactionManager.read(request)) {
+            while (cursor.moveToNext()) {
+                int count = cursor.getInt(1);
+                counts.put(cursor.getInt(0), (int) (count * SLEEP_STAGE_SAMPLE_WEIGHT));
+            }
+        }
+
+        return Collections.unmodifiableMap(counts);
     }
 
     @Override

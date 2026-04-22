@@ -71,6 +71,13 @@ public class ReadTableRequestTest {
     }
 
     @Test
+    public void testGetCountCommand_withIncludeCount_throws() {
+        ReadTableRequest request = new ReadTableRequest("tableName").setIncludeCount(true);
+
+        assertThrows(IllegalArgumentException.class, () -> request.getCountCommand());
+    }
+
+    @Test
     public void testGetReadCommand_simpleQuery() {
         ReadTableRequest request = new ReadTableRequest("tableName");
 
