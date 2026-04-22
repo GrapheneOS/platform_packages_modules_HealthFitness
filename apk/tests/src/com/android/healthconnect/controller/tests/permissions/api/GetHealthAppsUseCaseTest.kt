@@ -18,10 +18,12 @@ package com.android.healthconnect.controller.tests.permissions.api
 
 import android.health.connect.HealthApp
 import android.health.connect.HealthPermissions
+import android.platform.test.annotations.EnableFlags
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.api.GetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -36,6 +38,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
+@EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
 @RunWith(AndroidJUnit4::class)
 class GetHealthAppsUseCaseTest {
 
