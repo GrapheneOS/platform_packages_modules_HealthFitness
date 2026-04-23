@@ -315,7 +315,7 @@ public final class MatchmakingManager {
 
     private boolean dataSourceListContains(Set<DataOrigin> dataSourceList, String packageName) {
         return dataSourceList.stream()
-                .map(DataOrigin::getPackageName)
+                .map(origin -> origin.getPackageName())
                 .collect(Collectors.toSet())
                 .contains(packageName);
     }
