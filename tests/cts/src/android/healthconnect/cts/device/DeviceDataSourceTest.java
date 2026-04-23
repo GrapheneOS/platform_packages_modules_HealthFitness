@@ -27,6 +27,7 @@ import static android.healthconnect.testing.cts.TestUtils.hasPedometer;
 import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -36,6 +37,7 @@ import android.health.connect.DeviceDataSource;
 import android.health.connect.DeviceDataTypeSource;
 import android.health.connect.GetDeviceDataSourcesResponse;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.StepsRecord;
@@ -46,6 +48,7 @@ import android.healthconnect.testing.cts.HealthConnectReceiver;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -104,8 +107,10 @@ public class DeviceDataSourceTest {
     }
 
     @Test
-    public void getDeviceDataSources_noCallerAdvertisements_returnsCurrentDeviceIfCapable()
-            throws InterruptedException {
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void
+            getDeviceDataSources_noCallerAdvertisements_returnsCurrentDeviceIfCapable_flagDisabled()
+                    throws InterruptedException {
         List<DeviceDataSource> dataSources =
                 HealthConnectReceiver.<GetDeviceDataSourcesResponse>callAndGetResponse(
                                 (executor, receiver) ->
@@ -126,6 +131,55 @@ public class DeviceDataSourceTest {
         assertThat(currentDeviceTypeSource.getDataType()).isEqualTo(StepsRecord.class);
 
         assertThat(currentDeviceTypeSource.isUserEnabled()).isTrue();
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void
+            getDeviceDataSources_noCallerAdvertisements_returnsCurrentDeviceIfCapable_flagEnabled()
+                    throws InterruptedException {
+        List<DeviceDataSource> dataSources =
+                HealthConnectReceiver.<GetDeviceDataSourcesResponse>callAndGetResponse(
+                                (executor, receiver) ->
+                                        mManager.getDeviceDataSources(executor, receiver))
+                        .getDeviceDataSources();
+        assertThat(dataSources).hasSize(1);
+        DeviceDataSource currentDeviceSource = dataSources.get(0);
+
+        assertThat(currentDeviceSource.getDeviceDataOrigin().getPackageName())
+                .isEqualTo(getCurrentDeviceId());
+        assertThat(currentDeviceSource.getDeviceDataTypeSources()).hasSize(3);
+        assertThat(currentDeviceSource.getDevice().getType()).isEqualTo(DEVICE_TYPE_PHONE);
+
+        Set<DeviceDataTypeSource> currentDeviceTypeSources =
+                currentDeviceSource.getDeviceDataTypeSources();
+        DeviceDataTypeSource stepsSource =
+                currentDeviceTypeSources.stream()
+                        .filter(s -> s.getDataType().equals(StepsRecord.class))
+                        .findFirst()
+                        .get();
+        assertThat(stepsSource.isAvailable()).isEqualTo(hasPedometer());
+        assertThat(stepsSource.getSymptomType()).isEqualTo(SYMPTOM_TYPE_UNKNOWN);
+        assertThat(stepsSource.getDataType()).isEqualTo(StepsRecord.class);
+        assertThat(stepsSource.isUserEnabled()).isTrue();
+        DeviceDataTypeSource distanceSource =
+                currentDeviceTypeSources.stream()
+                        .filter(s -> s.getDataType().equals(DistanceRecord.class))
+                        .findFirst()
+                        .get();
+        assertThat(distanceSource.isAvailable()).isEqualTo(hasPedometer());
+        assertThat(distanceSource.getSymptomType()).isEqualTo(SYMPTOM_TYPE_UNKNOWN);
+        assertThat(distanceSource.getDataType()).isEqualTo(DistanceRecord.class);
+        assertThat(distanceSource.isUserEnabled()).isTrue();
+        DeviceDataTypeSource caloriesSource =
+                currentDeviceTypeSources.stream()
+                        .filter(s -> s.getDataType().equals(ActiveCaloriesBurnedRecord.class))
+                        .findFirst()
+                        .get();
+        assertThat(caloriesSource.isAvailable()).isEqualTo(hasPedometer());
+        assertThat(caloriesSource.getSymptomType()).isEqualTo(SYMPTOM_TYPE_UNKNOWN);
+        assertThat(caloriesSource.getDataType()).isEqualTo(ActiveCaloriesBurnedRecord.class);
+        assertThat(caloriesSource.isUserEnabled()).isTrue();
     }
 
     @Test

@@ -18,6 +18,8 @@ package com.android.server.healthconnect.device;
 
 import static android.health.connect.datatypes.Device.DEVICE_TYPE_PHONE;
 import static android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildExerciseSessionRecordWithRoute;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildExerciseSessionRecordWithSegment;
@@ -62,6 +64,7 @@ import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.accesslog.AccessLog;
 import android.health.connect.aidl.DeleteUsingFiltersRequestParcel;
 import android.health.connect.aidl.RecordIdFiltersParcel;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.DistanceRecord;
@@ -129,7 +132,11 @@ import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+@EnableFlags({
+    Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+    Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+    Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+})
 public class DeviceDataProviderManagerTest {
 
     private static final String PACKAGE_NAME = "com.example.app";
@@ -2632,18 +2639,60 @@ public class DeviceDataProviderManagerTest {
                 .isEqualTo(DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE);
 
         // Combination available as key in device data sources
-        DeviceDataSourcesHelper.DeviceDataProviderKey key =
+        assertThat(mDeviceDataSourcesHelper.getDdpMap()).hasSize(3);
+
+        DeviceDataSourcesHelper.DeviceDataProviderKey stepsKey =
                 new DeviceDataSourcesHelper.DeviceDataProviderKey(
                         DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
                         expectedDeviceInfoId,
                         RECORD_TYPE_STEPS,
                         SymptomRecord.SYMPTOM_TYPE_UNKNOWN);
-        assertThat(mDeviceDataSourcesHelper.getDdpMap()).hasSize(1);
-        assertThat(mDeviceDataSourcesHelper.getDdpMap()).containsKey(key);
-        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(key).isAvailable()).isEqualTo(true);
-        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(key).isUserEnabled()).isEqualTo(true);
-        // TODO(b/469717403): Decide Matchmaking behavior
-        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(key).isVisibleByDefaultInMatchmaking())
+        assertThat(mDeviceDataSourcesHelper.getDdpMap()).containsKey(stepsKey);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(stepsKey).isAvailable())
+                .isEqualTo(true);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(stepsKey).isUserEnabled())
+                .isEqualTo(true);
+        assertThat(
+                        mDeviceDataSourcesHelper
+                                .getDdpMap()
+                                .get(stepsKey)
+                                .isVisibleByDefaultInMatchmaking())
+                .isEqualTo(true);
+
+        DeviceDataSourcesHelper.DeviceDataProviderKey distanceKey =
+                new DeviceDataSourcesHelper.DeviceDataProviderKey(
+                        DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
+                        expectedDeviceInfoId,
+                        RECORD_TYPE_DISTANCE,
+                        SymptomRecord.SYMPTOM_TYPE_UNKNOWN);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap()).containsKey(distanceKey);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(distanceKey).isAvailable())
+                .isEqualTo(true);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(distanceKey).isUserEnabled())
+                .isEqualTo(true);
+        assertThat(
+                        mDeviceDataSourcesHelper
+                                .getDdpMap()
+                                .get(distanceKey)
+                                .isVisibleByDefaultInMatchmaking())
+                .isEqualTo(true);
+
+        DeviceDataSourcesHelper.DeviceDataProviderKey caloriesKey =
+                new DeviceDataSourcesHelper.DeviceDataProviderKey(
+                        DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
+                        expectedDeviceInfoId,
+                        RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                        SymptomRecord.SYMPTOM_TYPE_UNKNOWN);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap()).containsKey(caloriesKey);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(caloriesKey).isAvailable())
+                .isEqualTo(true);
+        assertThat(mDeviceDataSourcesHelper.getDdpMap().get(caloriesKey).isUserEnabled())
+                .isEqualTo(true);
+        assertThat(
+                        mDeviceDataSourcesHelper
+                                .getDdpMap()
+                                .get(caloriesKey)
+                                .isVisibleByDefaultInMatchmaking())
                 .isEqualTo(true);
     }
 
@@ -2686,16 +2735,27 @@ public class DeviceDataProviderManagerTest {
         assertThat(currentDeviceProvider.getOnboardingActivityLabel()).isEqualTo("");
         assertThat(currentDeviceProvider.getManagementActivityLabel()).isEqualTo("");
 
-        assertThat(currentDeviceProvider.getDeviceDataTypeAdvertisements()).hasSize(1);
-        DeviceDataTypeAdvertisement expectedAd =
-                new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
-                        .setAvailable(true)
-                        .setUserEnabled(true)
-                        // TODO(b/469717403): Decide Matchmaking behavior
-                        .setVisibleByDefaultInMatchmaking(true)
-                        .build();
-        assertThat(currentDeviceProvider.getDeviceDataTypeAdvertisements().iterator().next())
-                .isEqualTo(expectedAd);
+        assertThat(currentDeviceProvider.getDeviceDataTypeAdvertisements()).hasSize(3);
+        Set<DeviceDataTypeAdvertisement> ads =
+                currentDeviceProvider.getDeviceDataTypeAdvertisements();
+        assertThat(ads)
+                .contains(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(true)
+                                .setUserEnabled(true)
+                                .build());
+        assertThat(ads)
+                .contains(
+                        new DeviceDataTypeAdvertisement.Builder(DistanceRecord.class)
+                                .setAvailable(true)
+                                .setUserEnabled(true)
+                                .build());
+        assertThat(ads)
+                .contains(
+                        new DeviceDataTypeAdvertisement.Builder(ActiveCaloriesBurnedRecord.class)
+                                .setAvailable(true)
+                                .setUserEnabled(true)
+                                .build());
     }
 
     @Test
@@ -2737,16 +2797,27 @@ public class DeviceDataProviderManagerTest {
         assertThat(currentDeviceProvider.getOnboardingActivityLabel()).isEqualTo("");
         assertThat(currentDeviceProvider.getManagementActivityLabel()).isEqualTo("");
 
-        assertThat(currentDeviceProvider.getDeviceDataTypeAdvertisements()).hasSize(1);
-        DeviceDataTypeAdvertisement expectedAd =
-                new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
-                        .setAvailable(false)
-                        .setUserEnabled(true)
-                        // TODO(b/469717403): Decide Matchmaking behavior
-                        .setVisibleByDefaultInMatchmaking(true)
-                        .build();
-        assertThat(currentDeviceProvider.getDeviceDataTypeAdvertisements().iterator().next())
-                .isEqualTo(expectedAd);
+        assertThat(currentDeviceProvider.getDeviceDataTypeAdvertisements()).hasSize(3);
+        Set<DeviceDataTypeAdvertisement> ads =
+                currentDeviceProvider.getDeviceDataTypeAdvertisements();
+        assertThat(ads)
+                .contains(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(false)
+                                .setUserEnabled(true)
+                                .build());
+        assertThat(ads)
+                .contains(
+                        new DeviceDataTypeAdvertisement.Builder(DistanceRecord.class)
+                                .setAvailable(false)
+                                .setUserEnabled(true)
+                                .build());
+        assertThat(ads)
+                .contains(
+                        new DeviceDataTypeAdvertisement.Builder(ActiveCaloriesBurnedRecord.class)
+                                .setAvailable(false)
+                                .setUserEnabled(true)
+                                .build());
     }
 
     @Test
@@ -2764,13 +2835,12 @@ public class DeviceDataProviderManagerTest {
         DeviceDataProviderInfo currentDeviceProvider =
                 firstSourceInfos.get(0).getDeviceDataProviderInfos().get(0);
 
-        assertThat(
-                        currentDeviceProvider
-                                .getDeviceDataTypeAdvertisements()
-                                .iterator()
-                                .next()
-                                .isUserEnabled())
-                .isFalse();
+        DeviceDataTypeAdvertisement stepsAd =
+                currentDeviceProvider.getDeviceDataTypeAdvertisements().stream()
+                        .filter(ad -> ad.getDataType() == StepsRecord.class)
+                        .findFirst()
+                        .get();
+        assertThat(stepsAd.isUserEnabled()).isFalse();
     }
 
     @Test
@@ -2788,13 +2858,12 @@ public class DeviceDataProviderManagerTest {
         DeviceDataProviderInfo currentDeviceProvider =
                 firstSourceInfos.get(0).getDeviceDataProviderInfos().get(0);
 
-        assertThat(
-                        currentDeviceProvider
-                                .getDeviceDataTypeAdvertisements()
-                                .iterator()
-                                .next()
-                                .isUserEnabled())
-                .isTrue();
+        DeviceDataTypeAdvertisement stepsAd =
+                currentDeviceProvider.getDeviceDataTypeAdvertisements().stream()
+                        .filter(ad -> ad.getDataType() == StepsRecord.class)
+                        .findFirst()
+                        .get();
+        assertThat(stepsAd.isUserEnabled()).isTrue();
 
         mPreferenceHelper.insertOrReplacePreference(
                 DeviceDataProviderManager.getNativeTrackingPrefKey(StepsRecord.class),
@@ -2807,13 +2876,12 @@ public class DeviceDataProviderManagerTest {
         DeviceDataProviderInfo newCurrentDeviceProvider =
                 updatedSourceInfos.get(0).getDeviceDataProviderInfos().get(0);
 
-        assertThat(
-                        newCurrentDeviceProvider
-                                .getDeviceDataTypeAdvertisements()
-                                .iterator()
-                                .next()
-                                .isUserEnabled())
-                .isFalse();
+        DeviceDataTypeAdvertisement newStepsAd =
+                newCurrentDeviceProvider.getDeviceDataTypeAdvertisements().stream()
+                        .filter(ad -> ad.getDataType() == StepsRecord.class)
+                        .findFirst()
+                        .get();
+        assertThat(newStepsAd.isUserEnabled()).isFalse();
     }
 
     @Test

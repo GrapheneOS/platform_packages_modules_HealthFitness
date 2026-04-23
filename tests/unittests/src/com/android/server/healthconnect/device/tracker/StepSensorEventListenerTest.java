@@ -17,6 +17,9 @@ package com.android.server.healthconnect.device.tracker;
 
 import static android.health.connect.Constants.DEFAULT_LONG;
 import static android.health.connect.datatypes.Device.DEVICE_TYPE_PHONE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 
 import static com.android.server.healthconnect.device.tracker.StepSensorEventListener.MIN_STEPS_PER_MINUTE;
@@ -36,6 +39,8 @@ import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorManager;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
+import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
@@ -164,6 +169,12 @@ public class StepSensorEventListenerTest {
                                 mDeviceRecordHelper,
                                 deviceDataSourceHelper,
                                 mDeviceDataProviderManager));
+
+        mStepSensorEventListener.setActiveRecordTypes(
+                List.of(
+                        RECORD_TYPE_STEPS,
+                        RECORD_TYPE_DISTANCE,
+                        RECORD_TYPE_ACTIVE_CALORIES_BURNED));
 
         mStepSensorEventListener.setWriteCompleteCallbackForTest(this::latchCountDown);
         // Reduce the batching delay to speed up the tests
@@ -715,6 +726,99 @@ public class StepSensorEventListenerTest {
         assertThat(laterStepsRecord.getCount()).isEqualTo(firstStepCount);
         assertThat(laterStepsRecord.getStartTimeInMillis()).isEqualTo(1234568470000L);
         assertThat(laterStepsRecord.getEndTimeInMillis()).isEqualTo(1234568490000L);
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void writeDistance_hasDdpSource() throws Throwable {
+        int stepCount = 100;
+        long endTimestampNanos = MINUTES.toNanos(2);
+
+        awaitPassiveSensorTasksComplete(
+                2,
+                () -> {
+                    try {
+                        setBaselineStepCount(0);
+                        triggerStepEvent(stepCount, endTimestampNanos);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+        List<RecordInternal<?>> records =
+                mFitnessTestUtils.readAllRecordsOfType(
+                        mDeviceDataProviderManager.getStableCurrentDeviceId(),
+                        DistanceRecord.class);
+
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).getPackageName())
+                .isEqualTo(mDeviceDataProviderManager.getStableCurrentDeviceId());
+        assertThat(records.get(0).getDeviceType()).isEqualTo(DEVICE_TYPE_PHONE);
+        assertThat(records.get(0).getDeviceDataProviderId()).isEqualTo(1L);
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void writeActiveCalories_hasDdpSource() throws Throwable {
+        int stepCount = 100;
+        long endTimestampNanos = MINUTES.toNanos(2);
+
+        awaitPassiveSensorTasksComplete(
+                2,
+                () -> {
+                    try {
+                        setBaselineStepCount(0);
+                        triggerStepEvent(stepCount, endTimestampNanos);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+        List<RecordInternal<?>> records =
+                mFitnessTestUtils.readAllRecordsOfType(
+                        mDeviceDataProviderManager.getStableCurrentDeviceId(),
+                        ActiveCaloriesBurnedRecord.class);
+
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).getPackageName())
+                .isEqualTo(mDeviceDataProviderManager.getStableCurrentDeviceId());
+        assertThat(records.get(0).getDeviceType()).isEqualTo(DEVICE_TYPE_PHONE);
+        assertThat(records.get(0).getDeviceDataProviderId()).isEqualTo(1L);
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void distCalFlagEnabled_noActiveRecordTypes_noRecordsWritten() throws Throwable {
+        int stepCount = 100;
+        long endTimestampNanos = MINUTES.toNanos(2);
+
+        mStepSensorEventListener.setActiveRecordTypes(List.of());
+        awaitPassiveSensorTasksComplete(
+                2,
+                () -> {
+                    try {
+                        setBaselineStepCount(0);
+                        triggerStepEvent(stepCount, endTimestampNanos);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+        List<RecordInternal<?>> records =
+                mFitnessTestUtils.readAllRecordsOfType(
+                        mDeviceDataProviderManager.getStableCurrentDeviceId(),
+                        ActiveCaloriesBurnedRecord.class);
+
+        assertThat(records).hasSize(0);
     }
 
     @Test

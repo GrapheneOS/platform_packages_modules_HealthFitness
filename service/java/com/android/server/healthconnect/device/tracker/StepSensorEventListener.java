@@ -16,6 +16,9 @@
 package com.android.server.healthconnect.device.tracker;
 
 import static android.health.connect.datatypes.Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
 import static java.util.concurrent.TimeUnit.MINUTES;
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -25,6 +28,10 @@ import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
+import android.health.connect.internal.datatypes.ActiveCaloriesBurnedRecordInternal;
+import android.health.connect.internal.datatypes.DistanceRecordInternal;
+import android.health.connect.internal.datatypes.IntervalRecordInternal;
+import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.os.SystemClock;
 import android.util.Slog;
@@ -35,9 +42,12 @@ import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
 import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
+import com.android.server.healthconnect.fitness.utils.DeriveHealthDataFromStepsUtil;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -75,6 +85,8 @@ class StepSensorEventListener implements SensorEventListener {
     @VisibleForTesting Optional<ScheduledFuture<?>> mPendingBatchWriteFuture = Optional.empty();
     @VisibleForTesting Optional<Runnable> mWriteCompleteCallbackForTest = Optional.empty();
 
+    private List<Integer> mActiveRecordTypes = new ArrayList<>();
+
     StepSensorEventListener(
             Context context,
             HealthConnectThreadScheduler threadScheduler,
@@ -110,10 +122,16 @@ class StepSensorEventListener implements SensorEventListener {
     public void reset() {
         mLastSavedData = null;
         mPendingData = null;
+        mActiveRecordTypes = new ArrayList<>();
         if (mPendingBatchWriteFuture.isPresent()) {
             mPendingBatchWriteFuture.get().cancel(/* mayInterruptIfRunning= */ false);
             mPendingBatchWriteFuture = Optional.empty();
         }
+    }
+
+    /** Sets the record types that should be written to the database. */
+    public void setActiveRecordTypes(List<Integer> activeRecordTypes) {
+        mActiveRecordTypes = activeRecordTypes;
     }
 
     private void processSensorEvent(SensorEvent event) {
@@ -232,7 +250,9 @@ class StepSensorEventListener implements SensorEventListener {
                                 isDelayedTask));
         Instant realEndTimestamp =
                 calculateRealEventTimestamp(bootTime, mPendingData.sensorTimestampNanos);
-        writeSteps(getStepsRecordInternal(stepDelta, realStartTimestamp, realEndTimestamp));
+
+        writeTrackedRecords(stepDelta, realStartTimestamp, realEndTimestamp);
+
         mLastSavedData = mPendingData;
 
         mPendingBatchWriteFuture =
@@ -243,6 +263,50 @@ class StepSensorEventListener implements SensorEventListener {
             Slog.e(TAG, "Failed to schedule a write");
         }
         mWriteCompleteCallbackForTest.ifPresent(Runnable::run);
+    }
+
+    private void writeTrackedRecords(
+            int stepDelta, Instant realStartTimestamp, Instant realEndTimestamp) {
+        if (mLastSavedData == null || mPendingData == null) {
+            Slog.w(TAG, "Last saved or pending data is null, aborting");
+            return;
+        }
+
+        List<RecordInternal<?>> recordsToWrite = new ArrayList<>();
+        if (mActiveRecordTypes.contains(RECORD_TYPE_STEPS)) {
+            recordsToWrite.add(
+                    getStepsRecordInternal(stepDelta, realStartTimestamp, realEndTimestamp));
+        }
+
+        float cadence =
+                getCadence(
+                        stepDelta,
+                        mLastSavedData.sensorTimestampNanos,
+                        mPendingData.sensorTimestampNanos);
+
+        double distanceMeters =
+                DeriveHealthDataFromStepsUtil.calculateDistanceMeters(stepDelta, cadence);
+
+        if (mActiveRecordTypes.contains(RECORD_TYPE_DISTANCE)) {
+            recordsToWrite.add(
+                    getDistanceRecordInternal(
+                            distanceMeters, realStartTimestamp, realEndTimestamp));
+        }
+
+        if (mActiveRecordTypes.contains(RECORD_TYPE_ACTIVE_CALORIES_BURNED)) {
+            recordsToWrite.add(
+                    getActiveCaloriesBurnedRecordInternal(
+                            DeriveHealthDataFromStepsUtil.calculateMaxActiveCalories(
+                                    distanceMeters,
+                                    Duration.between(realStartTimestamp, realEndTimestamp),
+                                    DeriveHealthDataFromStepsUtil.DEFAULT_WEIGHT_KG),
+                            realStartTimestamp,
+                            realEndTimestamp));
+        }
+
+        if (!recordsToWrite.isEmpty()) {
+            writeRecords(recordsToWrite);
+        }
     }
 
     /**
@@ -314,6 +378,30 @@ class StepSensorEventListener implements SensorEventListener {
             float stepCount, Instant eventStartTimestamp, Instant eventEndTimestamp) {
         StepsRecordInternal record = new StepsRecordInternal();
         record.setCount((int) stepCount);
+        populateCommonFields(record, eventStartTimestamp, eventEndTimestamp);
+        return record;
+    }
+
+    private DistanceRecordInternal getDistanceRecordInternal(
+            double distanceMeters, Instant eventStartTimestamp, Instant eventEndTimestamp) {
+        DistanceRecordInternal record = new DistanceRecordInternal();
+        record.setDistance(distanceMeters);
+        populateCommonFields(record, eventStartTimestamp, eventEndTimestamp);
+        return record;
+    }
+
+    private ActiveCaloriesBurnedRecordInternal getActiveCaloriesBurnedRecordInternal(
+            double activeCaloriesKcal, Instant eventStartTimestamp, Instant eventEndTimestamp) {
+        ActiveCaloriesBurnedRecordInternal record = new ActiveCaloriesBurnedRecordInternal();
+        record.setEnergy(activeCaloriesKcal);
+        populateCommonFields(record, eventStartTimestamp, eventEndTimestamp);
+        return record;
+    }
+
+    private void populateCommonFields(
+            IntervalRecordInternal<?> record,
+            Instant eventStartTimestamp,
+            Instant eventEndTimestamp) {
         record.setRecordingMethod(RECORDING_METHOD_AUTOMATICALLY_RECORDED);
 
         record.setStartTime(eventStartTimestamp.toEpochMilli());
@@ -329,13 +417,11 @@ class StepSensorEventListener implements SensorEventListener {
                         .getOffset(eventEndTimestamp)
                         .getTotalSeconds());
         record.setLastModifiedTime(System.currentTimeMillis());
-
-        return record;
     }
 
-    private void writeSteps(StepsRecordInternal stepsRecordInternal) {
+    private void writeRecords(List<RecordInternal<?>> records) {
         if (android.health.connect.Constants.DEBUG) {
-            Slog.d(TAG, "Writing steps");
+            Slog.d(TAG, "Writing steps and health data records: " + records.size());
         }
 
         // Records are written into the DB on the internal background executor in
@@ -345,11 +431,10 @@ class StepSensorEventListener implements SensorEventListener {
             mDeviceDataProviderManager.insertDeviceRecords(
                     DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
                     mDeviceDataProviderManager.getStableCurrentDeviceId(),
-                    List.of(stepsRecordInternal));
+                    records);
         } else {
             mDeviceRecordHelper.insertRecords(
-                    mDeviceDataSourceHelper.getCurrentDevice(mContext),
-                    List.of(stepsRecordInternal));
+                    mDeviceDataSourceHelper.getCurrentDevice(mContext), records);
         }
     }
 

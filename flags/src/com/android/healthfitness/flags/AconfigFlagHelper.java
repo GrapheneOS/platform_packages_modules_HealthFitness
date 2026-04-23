@@ -182,4 +182,9 @@ public final class AconfigFlagHelper {
     public static boolean isChangeLogPaginationFixEnabled() {
         return Flags.changeLogsPagination() && Flags.changeLogsRowOffsetDb();
     }
+
+    /** Returns a boolean indicating whether distance and calories from step tracking is enabled. */
+    public static boolean isDistanceAndCaloriesTrackingEnabled() {
+        return Flags.distanceAndCaloriesTrackingEnabled();
+    }
 }

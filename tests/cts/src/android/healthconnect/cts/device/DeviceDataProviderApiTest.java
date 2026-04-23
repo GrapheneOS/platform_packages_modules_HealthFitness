@@ -38,6 +38,7 @@ import static android.healthconnect.testing.shared.DataFactory.getStepsRecord;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -56,9 +57,11 @@ import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.RecordIdFilter;
 import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.accesslog.AccessLog;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.BasalBodyTemperatureRecord;
 import android.health.connect.datatypes.BloodGlucoseRecord;
 import android.health.connect.datatypes.Device;
+import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.HydrationRecord;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.OvulationTestRecord;
@@ -69,6 +72,7 @@ import android.healthconnect.testing.cts.HealthConnectReceiver;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -329,8 +333,10 @@ public class DeviceDataProviderApiTest {
     }
 
     @Test
-    public void onStartup_advertisesCurrentDeviceCapabilitiesWithSteps()
-            throws InterruptedException {
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void
+            onStartup_advertisesCurrentDeviceCapabilitiesWithSteps_distanceCaloriesFlagDisabled()
+                    throws InterruptedException {
         List<DeviceDataSourceInfo> response = getDeviceDataSourceInfos();
         String currentDeviceId = getCurrentDeviceId();
 
@@ -361,8 +367,55 @@ public class DeviceDataProviderApiTest {
     }
 
     @Test
-    public void getDeviceDataSourceCapabilities_withSensitiveTypes_onlyReturnsPermitted()
+    @RequiresFlagsEnabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void onStartup_advertisesCurrentDeviceCapabilitiesWithSteps_distanceCaloriesFlagEnabled()
             throws InterruptedException {
+        List<DeviceDataSourceInfo> response = getDeviceDataSourceInfos();
+        String currentDeviceId = getCurrentDeviceId();
+
+        assertThat(response).hasSize(1);
+        DeviceDataSourceInfo sourceInfo = response.get(0);
+        assertThat(sourceInfo.getDeviceDataOrigin().getPackageName()).isEqualTo(currentDeviceId);
+        assertThat(sourceInfo.isCurrentDevice()).isTrue();
+
+        assertThat(sourceInfo.getDeviceDataProviderInfos()).hasSize(1);
+        DeviceDataProviderInfo deviceDataProviderInfo =
+                sourceInfo.getDeviceDataProviderInfos().iterator().next();
+
+        assertThat(deviceDataProviderInfo.getPackageName()).isEqualTo("android");
+        assertThat(deviceDataProviderInfo.getDeviceId()).isEqualTo(currentDeviceId);
+        assertThat(deviceDataProviderInfo.getOnboardingActivityLabel()).isEqualTo("");
+        assertThat(deviceDataProviderInfo.getManagementActivityLabel()).isEqualTo("");
+
+        assertThat(deviceDataProviderInfo.getDeviceDataTypeAdvertisements()).hasSize(3);
+        Set<DeviceDataTypeAdvertisement> expectedAd =
+                Set.of(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(TestUtils.hasPedometer())
+                                .setUserEnabled(true)
+                                // TODO(b/469717403): Decide Matchmaking behavior
+                                .setVisibleByDefaultInMatchmaking(true)
+                                .build(),
+                        new DeviceDataTypeAdvertisement.Builder(DistanceRecord.class)
+                                .setAvailable(TestUtils.hasPedometer())
+                                .setUserEnabled(true)
+                                .setVisibleByDefaultInMatchmaking(true)
+                                .build(),
+                        new DeviceDataTypeAdvertisement.Builder(ActiveCaloriesBurnedRecord.class)
+                                .setAvailable(TestUtils.hasPedometer())
+                                .setUserEnabled(true)
+                                .setVisibleByDefaultInMatchmaking(true)
+                                .build());
+        Set<DeviceDataTypeAdvertisement> actualAd =
+                deviceDataProviderInfo.getDeviceDataTypeAdvertisements();
+        assertThat(actualAd).isEqualTo(expectedAd);
+    }
+
+    @Test
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void
+            getDeviceDataSourceCapabilities_withSensitiveTypes_onlyReturnsPermitted_flagDisabled()
+                    throws InterruptedException {
         Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements =
                 Set.of(
                         // Non-sensitive
@@ -399,6 +452,57 @@ public class DeviceDataProviderApiTest {
             assertThat(response.getRecordTypes())
                     .containsExactly(
                             StepsRecord.class,
+                            HydrationRecord.class,
+                            BasalBodyTemperatureRecord.class);
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void
+            getDeviceDataSourceCapabilities_withSensitiveTypes_onlyReturnsPermitted_flagEnabled()
+                    throws InterruptedException {
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements =
+                Set.of(
+                        // Non-sensitive
+                        new DeviceDataTypeAdvertisement.Builder(HydrationRecord.class)
+                                .setAvailable(true)
+                                .build(),
+                        // Sensitive
+                        new DeviceDataTypeAdvertisement.Builder(BasalBodyTemperatureRecord.class)
+                                .setAvailable(true)
+                                .build(),
+                        new DeviceDataTypeAdvertisement.Builder(OvulationTestRecord.class)
+                                .setAvailable(true)
+                                .build(),
+                        new DeviceDataTypeAdvertisement.Builder(BloodGlucoseRecord.class)
+                                .setAvailable(true)
+                                .build());
+        advertiseDevice("testId", buildDevice(), deviceDataTypeAdvertisements);
+
+        // TODO(b/464299514): Instead of adopting shell identity, replace with multi app
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(READ_OVULATION_TEST, READ_BLOOD_GLUCOSE);
+        HealthConnectReceiver<DeviceDataSourceCapabilities> receiver =
+                new HealthConnectReceiver<>();
+
+        try {
+            getHealthConnectManager().getDeviceDataSourceCapabilities(outcomeExecutor(), receiver);
+            receiver.awaitUnchecked();
+            DeviceDataSourceCapabilities response = receiver.getResponse();
+
+            // Response should include
+            // - steps, distance, calories (is always included because Health Connect can provide
+            // natively tracked data)
+            // - hydration (non-sensitive)
+            // - basal body (sensitive, but has read permissions)
+            assertThat(response.getRecordTypes())
+                    .containsExactly(
+                            StepsRecord.class,
+                            DistanceRecord.class,
+                            ActiveCaloriesBurnedRecord.class,
                             HydrationRecord.class,
                             BasalBodyTemperatureRecord.class);
         } finally {

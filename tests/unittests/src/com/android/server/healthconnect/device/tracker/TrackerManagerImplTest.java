@@ -16,6 +16,9 @@
 
 package com.android.server.healthconnect.device.tracker;
 
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.unittest.TaskUtils.TEST_USER;
 
 import static com.android.server.healthconnect.device.DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE;
@@ -220,7 +223,8 @@ public class TrackerManagerImplTest {
     @Test
     public void noAppsGrantedReadSteps_noPackagesReturned() {
         List<String> packages =
-                TrackerManagerImpl.packagesEligibleForStepTracking(mContext, mPackageManager);
+                ((TrackerManagerImpl) mTrackerManager)
+                        .getPackagesHoldingPermission(HealthPermissions.READ_STEPS);
 
         assertThat(packages).isEmpty();
     }
@@ -230,7 +234,8 @@ public class TrackerManagerImplTest {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
 
         List<String> packages =
-                TrackerManagerImpl.packagesEligibleForStepTracking(mContext, mPackageManager);
+                ((TrackerManagerImpl) mTrackerManager)
+                        .getPackagesHoldingPermission(HealthPermissions.READ_STEPS);
 
         assertThat(packages).containsExactly(TEST_PACKAGE_NAME);
     }
@@ -241,7 +246,8 @@ public class TrackerManagerImplTest {
         setAsPregrantedApp(TEST_PACKAGE_NAME);
 
         List<String> packages =
-                TrackerManagerImpl.packagesEligibleForStepTracking(mContext, mPackageManager);
+                ((TrackerManagerImpl) mTrackerManager)
+                        .getPackagesHoldingPermission(HealthPermissions.READ_STEPS);
 
         assertThat(packages).isEmpty();
     }
@@ -738,7 +744,17 @@ public class TrackerManagerImplTest {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector
                 .getPreferenceHelper()
-                .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(false));
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_STEPS, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_DISTANCE, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                        String.valueOf(false));
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
     }
@@ -790,7 +806,17 @@ public class TrackerManagerImplTest {
 
         mHealthConnectInjector
                 .getPreferenceHelper()
-                .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(false));
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_STEPS, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_DISTANCE, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                        String.valueOf(false));
         mTrackerManager.initializeOrRefresh();
         verify(mPackageManager)
                 .removeOnPermissionsChangeListener(
