@@ -59,6 +59,7 @@ class BannerFactory(
         const val ONBOARDING_ZERO_APPS_BANNER_KEY = "onboarding_zero_apps_banner_key"
         const val ONBOARDING_ONE_APP_BANNER_KEY = "onboarding_one_app_banner_key"
         const val NATIVE_STEPS_BANNER_KEY = "native_steps_banner_key"
+        const val NATIVE_DISTANCE_CALORIES_BANNER_KEY = "native_distance_calories_banner_key"
         private val securitySettingsIntent = Intent(Settings.ACTION_SECURITY_SETTINGS)
         private val onboardingActivityIntent = Intent(HealthConnectManager.ACTION_SYNC_MORE_APPS)
     }
@@ -67,6 +68,8 @@ class BannerFactory(
         return when (bannerData) {
             is BannerData.LockScreenBanner -> getLockScreenBanner(bannerData)
             is BannerData.NativeStepsBanner -> getNativeStepsBanner(bannerData)
+            is BannerData.NativeDistanceCaloriesBanner ->
+                getNativeDistanceCaloriesBanner(bannerData)
             is BannerData.ZeroAppsOnboardingBanner -> getZeroAppsOnboardingBanner(bannerData)
             is BannerData.OneAppOnboardingBanner -> getOneAppConnectedBanner(bannerData)
             is BannerData.MigrationBanner -> getMigrationBanner()
@@ -186,6 +189,37 @@ class BannerFactory(
             banner.summary = context.getString(R.string.native_steps_banner_summary)
             banner.icon = AttributeResolver.getNullableDrawable(context, R.attr.healthConnectIcon)
             banner.key = NATIVE_STEPS_BANNER_KEY
+        }
+    }
+
+    // TODO(b/485497008): Use native distance and calorie specific logging.
+    private fun getNativeDistanceCaloriesBanner(
+        bannerData: BannerData.NativeDistanceCaloriesBanner
+    ): HealthBannerPreference {
+        return HealthBannerPreference(context, HomePageElement.NATIVE_STEPS_BANNER).also { banner ->
+            banner.setPositiveButton(
+                text = context.getString(R.string.native_steps_banner_review_button),
+                logName = HomePageElement.NATIVE_STEPS_BANNER_REVIEW_BUTTON,
+            ) {
+                onAction(
+                    BannerAction.NavigateAndDismiss(
+                        R.id.action_newHomeFragment_to_newDevicesFragment,
+                        bannerData,
+                    )
+                )
+            }
+
+            banner.setNegativeButton(
+                text = context.getString(R.string.native_steps_banner_dismiss_button),
+                logName = HomePageElement.NATIVE_STEPS_BANNER_DISMISS_BUTTON,
+            ) {
+                onAction(BannerAction.Dismiss(bannerData))
+            }
+
+            banner.title = context.getString(R.string.native_distance_calories_banner_title)
+            banner.summary = context.getString(R.string.native_distance_calories_banner_summary)
+            banner.icon = AttributeResolver.getNullableDrawable(context, R.attr.healthConnectIcon)
+            banner.key = NATIVE_DISTANCE_CALORIES_BANNER_KEY
         }
     }
 

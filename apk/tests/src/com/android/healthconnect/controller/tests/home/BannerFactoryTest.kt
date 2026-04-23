@@ -153,4 +153,17 @@ class BannerFactoryTest {
             .isEqualTo("Set up another app so it can start sharing fitness and wellness data")
         assertThat(banner.key).isEqualTo(ONBOARDING_ONE_APP_BANNER_KEY)
     }
+
+    @Test
+    fun getNativeDistanceCaloriesBanner_returnsCorrectBanner() {
+        val bannerData = BannerData.NativeDistanceCaloriesBanner
+        val banner = bannerFactory.getBanner(bannerData)
+        assertThat(banner.key).isEqualTo(BannerFactory.NATIVE_DISTANCE_CALORIES_BANNER_KEY)
+        assertThat(banner.title)
+            .isEqualTo("Activity data tracked on your phone will appear in Health Connect")
+        assertThat(banner.summary)
+            .isEqualTo(
+                "Steps, distance, and calories tracked by this device are now stored in Health Connect for connected apps to access"
+            )
+    }
 }
