@@ -70,7 +70,7 @@ public class ExerciseSessionRecordApiTest extends BaseApiTest<ExerciseSessionRec
                         .map(Record.class::cast)
                         .toList();
 
-        TestUtils.insertRecords(recordsToInsert);
+        TestUtils.insertRecords(recordsToInsert, /* timeoutSeconds= */ 20);
 
         assertThat(
                         TestUtils.readRecords(
