@@ -1078,7 +1078,7 @@
     <string name="playstore_app_title" msgid="4138464328693481809">"Play Store"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Eliminação automática"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Eliminação automática"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"Agende a eliminação dos dados após um certo período para definir o tempo durante o qual estes ficam armazenados na Saúde Connect"</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"Agende a eliminação dos dados para assim definir durante quanto tempo ficam armazenados na Saúde Connect"</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"Saiba mais sobre a Eliminação automática"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"Eliminação automática dos dados"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{Após # mês}other{Após # meses}}"</string>
@@ -1188,7 +1188,7 @@
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Atualização necessária"</string>
     <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Para continuar a restaurar os dados, atualize o sistema do dispositivo."</string>
     <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Procurar atualizações"</string>
-    <string name="data_totals_header" msgid="8316977153276216025">"Totais de dados"</string>
+    <string name="data_totals_header" msgid="8316977153276216025">"Total de dados"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Origens de dados"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Adicione origens de dados à lista para ver como os totais de dados podem mudar. Se remover uma origem de dados desta lista, esta deixa de contribuir para os totais, mas continua a ter autorizações de escrita."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"Sem origens de dados"</string>

@@ -1092,7 +1092,7 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{# నెల కంటే పాతదైన డేటా మొత్తాన్ని Health Connect తొలగిస్తుంది. ఈ మార్పులు, కనెక్ట్ అయిన మీ యాప్‌లలో కనిపించడానికి ఒక రోజు సమయం పట్టవచ్చు.}other{# నెలల కంటే పాతదైన డేటా మొత్తాన్ని Health Connect తొలగిస్తుంది. ఈ మార్పులు, కనెక్ట్ అయిన మీ యాప్‌లలో కనిపించడానికి ఒక రోజు సమయం పట్టవచ్చు.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"ఈ కింద ఉన్న వాటి నుండి తొలగించాల్సిన డేటా"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"పూర్తయింది"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెల కంటే ముందు ఉన్న పాత డేటా తొలగించబడుతుంది}other{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెలల కంటే ముందు ఉన్న పాత డేటా తొలగించబడుతుంది}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెల కంటే ముందు ఉన్న పాత డేటా డిలీట్ అవుతుంది}other{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెలల కంటే ముందు ఉన్న పాత డేటా డిలీట్ అవుతుంది}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"ఆటోమేటిక్ తొలగింపు ఆఫ్‌లో ఉంది"</string>
     <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"యాప్ ప్రాధాన్యతను సెట్ చేయండి"</string>

@@ -1188,7 +1188,7 @@
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"အပ်ဒိတ်လုပ်ရန် လိုအပ်သည်"</string>
     <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"သင့်ဒေတာကို ဆက်လက်၍ ပြန်ယူရန်အတွက် စက်စနစ်ကို အပ်ဒိတ်လုပ်ပါ။"</string>
     <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"အပ်ဒိတ်များ ရှာရန်"</string>
-    <string name="data_totals_header" msgid="8316977153276216025">"ဒေတာစုစုပေါင်း"</string>
+    <string name="data_totals_header" msgid="8316977153276216025">"ဒေတာစုစုပေါင်းများ"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"ဒေတာရင်းမြစ်များ"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"ဒေတာစုစုပေါင်း မည်သို့ပြောင်းလဲနိုင်ကြောင်း မြင်ရရန် ဒေတာရင်းမြစ်များကို စာရင်းတွင် ထည့်နိုင်သည်။ ဒေတာရင်းမြစ်ကို ဤစာရင်းမှဖယ်ရှားခြင်းသည် စုစုပေါင်းတွင် ၎င်းပံ့ပိုးပါဝင်နေသည်ကို ရပ်လိုက်မည်ဖြစ်သော်လည်း ရေးခွင့်များရှိပါဦးမည်။"</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"ဒေတာရင်းမြစ် မရှိပါ"</string>

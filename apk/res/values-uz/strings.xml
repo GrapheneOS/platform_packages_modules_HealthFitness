@@ -888,7 +888,7 @@
     <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Noaniq sikl"</string>
     <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>-kun"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> d"</string>
-    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> st <xliff:g id="MIN">%2$s</xliff:g> d"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> st <xliff:g id="MIN">%2$s</xliff:g> dq"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> st"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 soat}other{# soat}}"</string>
@@ -1188,7 +1188,7 @@
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Yangilash zarur"</string>
     <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Maʼlumotlarni tiklashda davom etish uchun qurilma tizimini yangilang."</string>
     <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Yangilanish mavjudligini tekshiring"</string>
-    <string name="data_totals_header" msgid="8316977153276216025">"Axborotlar sarhisobi"</string>
+    <string name="data_totals_header" msgid="8316977153276216025">"Umumiy maʼlumotlar"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Axborot manbalari"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Axborotlar sarhisobi qanday oʻzgarishini koʻrish uchun roʻyxatga axborot manbalarini kiriting. Axborot manbasi roʻyxatdan olib tashlansa, sarhisobga taʼsir qilishi tugatiladi, lekin ilovaning axborot yozish ruxsati saqlanib qoladi."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"Axborot manbasi yoʻq"</string>

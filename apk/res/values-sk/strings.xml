@@ -1078,7 +1078,7 @@
     <string name="playstore_app_title" msgid="4138464328693481809">"Obchod Play"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Automatické odstraňovanie"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Automatické odstraňovanie"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"Majte kontrolu nad tým, ako dlho sa vaše údaje uchovávajú v Dátach o zdraví. Naplánujte ich odstránenie po stanovenej lehote."</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"Určite, ako dlho sa vaše údaje uchovávajú v Dátach o zdraví, nastavením obdobia, po ktorom sa odstránia"</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"Ďalšie informácie o automatickom odstraňovaní"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"Automatické odstraňovanie údajov"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{Po # mesiaci}few{Po # mesiacoch}many{Po # mesiaca}other{Po # mesiacoch}}"</string>

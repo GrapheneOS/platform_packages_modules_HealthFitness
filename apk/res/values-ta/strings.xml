@@ -1189,7 +1189,7 @@
     <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"தொடர்ந்து உங்கள் தரவை மீட்டெடுக்க, உங்கள் சாதன சிஸ்டத்தைப் புதுப்பியுங்கள்."</string>
     <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"புதுப்பிப்புகள் உள்ளனவா எனப் பாருங்கள்"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"மொத்தத் தரவு"</string>
-    <string name="app_sources_header" msgid="3776247928235433963">"தரவு மூலங்கள்"</string>
+    <string name="app_sources_header" msgid="3776247928235433963">"தரவு ஆதாரங்கள்"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"தரவின் மொத்த மதிப்புகள் எப்படி மாறலாம் என்பதைப் பார்க்க பட்டியலில் தரவு ஆதாரங்களைச் சேருங்கள். இந்தப் பட்டியலிலிருந்து ஒரு தரவு ஆதாரத்தை அகற்றினால் மொத்த மதிப்புகளுக்கான அதன் பங்களிப்பு நிறுத்தப்படும், ஆனால் எழுதுவதற்கான அனுமதிகள் அதனிடம் தொடர்ந்து இருக்கும்."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"தரவு மூலங்கள் இல்லை"</string>
     <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"<xliff:g id="CATEGORY_NAME">%1$s</xliff:g> தரவை எழுத ஒரு தரவு ஆதாரத்திற்கு நீங்கள் அனுமதியளித்த பிறகு ஆதாரங்கள் இங்கே காட்டப்படும்."</string>
