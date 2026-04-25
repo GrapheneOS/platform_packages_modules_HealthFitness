@@ -1092,7 +1092,7 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{Health Connect # महिन्यापेक्षा जुना असलेला सर्व डेटा हटवेल. तुमच्या कनेक्ट केलेल्या ॲप्समध्ये हे बदल दिसण्यासाठी कदाचित एक दिवस लागू शकतो.}other{Health Connect # महिन्यांपेक्षा जुना असलेला सर्व डेटा हटवेल. तुमच्या कनेक्ट केलेल्या ॲप्समध्ये हे बदल दिसण्यासाठी कदाचित एक दिवस लागू शकतो.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"यांमधून हटवायचा डेटा"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"पूर्ण झाले"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ऑटो-डिलीट सुरू आहे. # महिन्याहून जुना डेटा हटवला जाईल}other{ऑटो-डिलीट सुरू आहे. # महिन्यांहून जुना डेटा हटवला जाईल}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ऑटोमॅटिक-डिलीट सुरू आहे. # महिन्याहून जुना डेटा हटवला जाईल}other{ऑटोमॅटिक-डिलीट सुरू आहे. # महिन्यांहून जुना डेटा हटवला जाईल}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"ऑटो-डिलीट बंद आहे"</string>
     <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"अ‍ॅप प्राधान्य सेट करा"</string>

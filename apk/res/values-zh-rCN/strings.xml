@@ -1078,13 +1078,13 @@
     <string name="playstore_app_title" msgid="4138464328693481809">"Play 商店"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"自动删除"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"自动删除"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"安排系统在设定的期限过后删除您在“健康数据共享”内存储的数据，从而控制这类数据的存储时长"</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"通过设置定时删除，轻松管控数据在“健康数据共享”中的保存时长"</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"详细了解自动删除"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"自动删除数据"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{# 个月后}other{# 个月后}}"</string>
     <string name="range_never" msgid="4429478261788361233">"永不"</string>
     <string name="range_off" msgid="8178520557618184215">"已关闭"</string>
-    <string name="auto_delete_rationale" msgid="5255442126521464878">"更改这些设置后，“健康数据共享”会根据您的新偏好设置删除现有数据"</string>
+    <string name="auto_delete_rationale" msgid="5255442126521464878">"更改以上设置后，“健康数据共享”会根据您的新偏好设置，删除相应的现有数据"</string>
     <string name="confirming_question_x_months" msgid="8204363800605282103">"{count,plural, =1{要在 # 个月后自动删除数据吗？}other{要在 # 个月后自动删除数据吗？}}"</string>
     <string name="confirming_message_x_months" msgid="986840333220382321">"{count,plural, =1{此操作也会删除“健康数据共享”中保留时长超过 # 个月的数据。\n\n如要从关联的应用中彻底删除数据，请检查每个可能保存您数据的应用。}other{此操作也会删除“健康数据共享”中保留时长超过 # 个月的数据。\n\n如要从关联的应用中彻底删除数据，请检查每个可能保存您数据的应用。}}"</string>
     <string name="set_auto_delete_button" msgid="268450418318199197">"设置自动删除"</string>

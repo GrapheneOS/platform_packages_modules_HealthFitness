@@ -1092,7 +1092,7 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{Health Connect kustutab kõik andmed, mis on vanemad kui # kuud. Nende muudatuste kajastamiseks teie ühendatud rakendustes võib kuluda päev.}other{Health Connect kustutab kõik andmed, mis on vanemad kui # kuud. Nende muudatuste kajastamiseks teie ühendatud rakendustes võib kuluda päev.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"Nende kategooriate andmed kustutatakse"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Valmis"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Automaatne kustutamine on sisse lülitatud. Andmed, mis on vanemad kui # kuu, kustutatakse.}other{Automaatne kustutamine on sisse lülitatud. Andmed, mis on vanemad kui # kuud, kustutatakse.}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Automaatne kustutamine on sees. Andmed, mis on vanemad kui # kuu, kustutatakse.}other{Automaatne kustutamine on sees. Andmed, mis on vanemad kui # kuud, kustutatakse.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automaatne kustutamine on välja lülitatud"</string>
     <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Rakenduste prioriteetsuse määramine"</string>
