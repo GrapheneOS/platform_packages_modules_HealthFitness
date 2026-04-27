@@ -114,6 +114,7 @@ import com.android.server.healthconnect.telemetry.dataquality.DataGranularitySta
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsLogger;
+import com.android.server.healthconnect.telemetry.dataquality.UdiStatsCollector;
 import com.android.server.healthconnect.telemetry.dataquality.UdiStatsLogger;
 import com.android.server.healthconnect.utils.TimeSource;
 import com.android.server.healthconnect.utils.TimeSourceImpl;
@@ -1110,6 +1111,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                 mLatencyMetricsLogger,
                 getCompletenessStatsCollector(),
                 mCompletenessStatsLogger,
+                getUdiStatsCollector(),
                 mUdiStatsLogger,
                 mDataGranularityStatsLogger);
     }
@@ -1117,6 +1119,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     @Override
     public CompletenessStatsCollector getCompletenessStatsCollector() {
         return new CompletenessStatsCollector(mTransactionManager, mAppInfoHelper, mClock);
+    }
+
+    @Override
+    public UdiStatsCollector getUdiStatsCollector() {
+        return new UdiStatsCollector(mTransactionManager, mAppInfoHelper, mClock);
     }
 
     @Override
