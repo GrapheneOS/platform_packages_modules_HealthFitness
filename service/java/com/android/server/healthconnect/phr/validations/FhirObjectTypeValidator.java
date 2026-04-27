@@ -65,8 +65,7 @@ public class FhirObjectTypeValidator {
      * Validates the provided {@code fhirJsonObject} against the schema of the provided {@code
      * fhirResourceType}.
      *
-     * <p>If {@link Flags#FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION} is enabled, nested types are also
-     * validated, otherwise just the top level resource fields.
+     * <p>Nested types are also validated.
      *
      * @throws IllegalArgumentException if the resource is invalid.
      */
@@ -80,10 +79,6 @@ public class FhirObjectTypeValidator {
                         mFhirSpec.getFhirResourceTypeConfig(fhirResourceType),
                         "",
                         0);
-
-        if (!Flags.phrFhirComplexTypeValidation()) {
-            return;
-        }
 
         // We use a queue to keep track of nested objects that still need to be validated instead of
         // validating recursively to prevent the risk of getting stack overflow from too many
@@ -246,7 +241,7 @@ public class FhirObjectTypeValidator {
      * and that the type of this field is as expected.
      *
      * <p>Null values are not allowed, except in the case of primitive type extension or value
-     *  arrays.
+     * arrays.
      *
      * @param fhirJsonObject The JSONObject to validate
      * @param fieldToConfig The map of allowed field to field config for this object
@@ -339,10 +334,11 @@ public class FhirObjectTypeValidator {
                     "Invalid resource structure. Expected array for field: " + fullFieldName);
         }
         JSONArray jsonArray = (JSONArray) fieldObject;
-        if (Flags.phrFhirValidationDisallowEmptyObjectsArrays() && jsonArray.length() == 0) {
+        if (jsonArray.length() == 0) {
             throw new IllegalArgumentException("Found empty array in field: " + fullFieldName);
         }
         List<Object> arrayObjects = new ArrayList<>();
+
 
         for (int i = 0; i < jsonArray.length(); i++) {
             Object objectInArray;
@@ -372,7 +368,7 @@ public class FhirObjectTypeValidator {
                     "Invalid resource structure. Expected object in field: " + fullFieldName);
         }
         JSONObject jsonObject = (JSONObject) fieldObject;
-        if (Flags.phrFhirValidationDisallowEmptyObjectsArrays() && jsonObject.length() == 0) {
+        if (jsonObject.length() == 0) {
             throw new IllegalArgumentException("Found empty object in field: " + fullFieldName);
         }
 

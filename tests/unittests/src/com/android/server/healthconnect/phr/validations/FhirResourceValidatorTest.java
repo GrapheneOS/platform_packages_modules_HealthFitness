@@ -26,8 +26,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSI
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSION_R4B;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_RESOURCE;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_EXTENSION_VALIDATION;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_XHTML_VALIDATION;
 
@@ -138,7 +136,6 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_resourceWithDoubleChildType_succeeds()
             throws JSONException {
@@ -167,7 +164,6 @@ public class FhirResourceValidatorTest {
                 medicationRequestJson, FHIR_RESOURCE_TYPE_MEDICATION_REQUEST, FHIR_VERSION_R4);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_resourceComplexTypeWithChildType_succeeds()
             throws JSONException {
@@ -798,7 +794,6 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testValidateFhirResource_r4bExtensionCodeableReferenceValue_succeeds()
             throws JSONException {
@@ -826,7 +821,6 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4B);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testValidateFhirResource_r4bExtensionRatioRangeValue_succeeds()
             throws JSONException {
@@ -851,7 +845,6 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4B);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testValidateFhirResource_r4ExtensionCodeableReferenceValue_throws()
             throws JSONException {
@@ -884,7 +877,6 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field extension.valueCodeableReference");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testValidateFhirResource_r4ExtensionRatioRangeValue_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
@@ -1016,7 +1008,6 @@ public class FhirResourceValidatorTest {
                                 + "Found non boolean object in field: primarySource");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestedComplexTypeRequiredFieldMissing_throws()
             throws JSONException {
@@ -1047,7 +1038,6 @@ public class FhirResourceValidatorTest {
         assertThat(thrown).hasMessageThat().contains("Missing required field note.text");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestedComplexTypeUnknownField_throws()
             throws JSONException {
@@ -1080,7 +1070,7 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field vaccineCode.unknown_field");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
+    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestedComplexTypeInvalidPrimitiveField_throws()
             throws JSONException {
@@ -1115,7 +1105,6 @@ public class FhirResourceValidatorTest {
                                 + " vaccineCode.text");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_childTypeHasUnknownField_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
@@ -1149,7 +1138,6 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field performer.unknown_field");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_childTypeInComplexTypeHasUnknownField_throws()
             throws JSONException {
@@ -1185,7 +1173,7 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field effectiveTiming.repeat");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
+    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_invalidType_fieldsCheckedInOrder() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
@@ -1231,7 +1219,7 @@ public class FhirResourceValidatorTest {
                                 + " statusReason.text");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
+    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestedComplexTypeInvalidType_fieldsCheckedInOrder()
             throws JSONException {
@@ -1270,9 +1258,8 @@ public class FhirResourceValidatorTest {
                                 + " identifier.type");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
-    public void testValidateFhirResource_nestedComplexTypeMoreThanOneMultiTypeFieldSet_throws()
+    public void testValidateFhirResource_nestedComplexTypeMoreThanOneOneOfFieldSet_throws()
             throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
         // The "note" field is an array of complex type "Annotation", that has a multi type field
@@ -1305,7 +1292,6 @@ public class FhirResourceValidatorTest {
                 .contains("Only one type should be set for field note.author[x]");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_invalidDoubleNestedComplexType_throws()
             throws JSONException {
@@ -1340,7 +1326,6 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field vaccineCode.coding.unknown_field");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestingLevelExceeds20_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
@@ -1377,7 +1362,7 @@ public class FhirResourceValidatorTest {
                 .contains("Found data nested deeper than the max allowed nesting level: 20");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
+    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_resourceWithXhtmlNarrative_succeeds()
             throws JSONException {
@@ -1389,11 +1374,7 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4);
     }
 
-    @EnableFlags({
-        FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION,
-        FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION,
-        FLAG_PHR_XHTML_VALIDATION
-    })
+    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidateFhirResource_narrativeHasInvalidXhtml_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();

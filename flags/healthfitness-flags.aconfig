@@ -54,32 +54,11 @@ flag {
     is_exported: true
 }
 
-flag {
-    name: "phr_fhir_complex_type_validation"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for full validation of FHIR complex types when upserting medical data."
-    bug: "377701407"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
-flag {
-    name: "phr_fhir_validation_disallow_empty_objects_arrays"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for disallowing empty objects and arrays."
-    bug: "382469576"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
-flag {
-    name: "phr_fhir_extension_validation"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for validating the structure of Extension data type."
-    bug: "377706021"
-    is_fixed_read_only: true
-    is_exported: true
-}
+
+
+
 
 flag {
     name: "phr_fhir_resource_validator_use_weak_reference"
@@ -606,4 +585,32 @@ flag {
     description: "Enables proper pagination support for change logs (with dynamic reads as well)."
     bug: "504873869"
     is_exported: false
+}
+
+# Cleaned up flags
+flag {
+    name: "phr_fhir_complex_type_validation"
+    namespace: "health_fitness_aconfig"
+    description: "Flag for full validation of FHIR complex types when upserting medical data."
+    bug: "377701407"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "phr_fhir_extension_validation"
+    namespace: "health_fitness_aconfig"
+    description: "Flag for validating the structure of Extension data type."
+    bug: "377706021"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "phr_fhir_validation_disallow_empty_objects_arrays"
+    namespace: "health_fitness_aconfig"
+    description: "Flag for disallowing empty objects and arrays."
+    bug: "382469576"
+    is_fixed_read_only: true
+    is_exported: true
 }
