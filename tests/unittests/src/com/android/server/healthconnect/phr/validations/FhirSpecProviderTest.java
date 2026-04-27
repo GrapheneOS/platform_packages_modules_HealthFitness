@@ -33,8 +33,6 @@ import static android.health.connect.datatypes.FhirResource.FHIR_RESOURCE_TYPE_P
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSION_R4;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSION_R4B;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_EXTENSION_VALIDATION;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_ADDRESS;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_AGE;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_ANNOTATION;
@@ -204,7 +202,6 @@ public class FhirSpecProviderTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_allTypesWithoutValidation_returnNull() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -216,7 +213,6 @@ public class FhirSpecProviderTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_allPrimitiveTypes_throwException() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -229,7 +225,6 @@ public class FhirSpecProviderTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_complexTypes_returnNonEmptyConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -700,7 +695,6 @@ public class FhirSpecProviderTest {
                 () -> spec.getFhirResourceTypeConfig(FHIR_RESOURCE_TYPE_DEVICE));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_identifier_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -725,7 +719,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_period_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -746,7 +739,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_codeableConcept_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -767,7 +759,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_coding_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -791,7 +782,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_annotation_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -824,7 +814,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_quantity_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -848,7 +837,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_doubleChildTypeMedicationRequest_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -894,7 +882,6 @@ public class FhirSpecProviderTest {
                 .containsAtLeastEntriesIn(expectedFieldConfigsMapDoubleChildType);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_extensionForR4_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -930,7 +917,6 @@ public class FhirSpecProviderTest {
                 .doesNotContain("valueCodeableReference");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_extensionForR4B_returnsConfigWithAdditionalFields() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4B);
@@ -966,7 +952,6 @@ public class FhirSpecProviderTest {
                         "valueCodeableReference");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_ratioRange_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -988,7 +973,6 @@ public class FhirSpecProviderTest {
                 .containsExactlyEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION, FLAG_PHR_FHIR_EXTENSION_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_codeableReference_returnsConfig() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
@@ -1013,7 +997,6 @@ public class FhirSpecProviderTest {
                 .containsExactlyEntriesIn(expectedFieldConfigsMap);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     @Test
     public void testGetFhirComplexTypeConfig_contentReferenceInSpec_configReferencesCorrectType() {
         FhirSpecProvider spec = new FhirSpecProvider(FHIR_VERSION_R4);
