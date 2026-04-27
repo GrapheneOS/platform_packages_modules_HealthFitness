@@ -731,9 +731,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             deleteTableRequest.setPackageFilter(
                     APP_INFO_ID_COLUMN_NAME, appInfoHelper.getAppInfoIds(packageFilters));
         }
-        if (AconfigFlagHelper.isSymptomsEnabled()) {
-            addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
-        }
+        addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
 
         if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
             deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
@@ -750,9 +748,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                 new DeleteTableRequest(getMainTableName())
                         .setPackageColumnName(APP_INFO_ID_COLUMN_NAME)
                         .setIds(UUID_COLUMN_NAME, StorageUtils.getListOfHexStrings(ids));
-        if (AconfigFlagHelper.isSymptomsEnabled()) {
-            addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
-        }
+        addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
         if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
             deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
         }

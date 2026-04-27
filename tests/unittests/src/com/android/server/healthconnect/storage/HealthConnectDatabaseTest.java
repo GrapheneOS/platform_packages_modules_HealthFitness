@@ -16,14 +16,7 @@
 
 package com.android.server.healthconnect.storage;
 
-import static android.healthconnect.testing.unittest.StorageUtils.assertNumberOfTables;
-
-import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS_DB;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.checkColumnExists;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.checkTableExists;
 
@@ -37,7 +30,6 @@ import android.database.sqlite.SQLiteDatabase;
 import android.health.connect.datatypes.MedicalDataSource;
 import android.healthconnect.testing.shared.phr.PhrDataFactory;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
-import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.Pair;
@@ -73,7 +65,7 @@ public class HealthConnectDatabaseTest {
     // The number of table we released to the public. This number can only increase, as we are not
     // allowed to make changes that remove tables or columns.
     // Development tables that haven't reached prod are excluded.
-    static final int NUM_OF_TABLES = 70;
+    static final int NUM_OF_TABLES = 77;
     private static final String TEST_PACKAGE_NAME = "package.test";
 
     private Context mContext;
@@ -85,22 +77,6 @@ public class HealthConnectDatabaseTest {
     @Before
     public void setup() {
         mContext = InstrumentationRegistry.getInstrumentation().getContext();
-    }
-
-    @Test
-    @DisableFlags({
-        FLAG_DEVELOPMENT_DATABASE_RW,
-        FLAG_SMOKING_DB,
-        FLAG_SYMPTOMS_DB,
-        FLAG_ALCOHOL_CONSUMPTION_DB
-    })
-    public void onCreate_dbWithLatestSchemaCreated() {
-        SQLiteDatabase sqliteDatabase =
-                initializeEmptyHealthConnectDatabase().getWritableDatabase();
-
-        assertThat(sqliteDatabase).isNotNull();
-        assertNumberOfTables(sqliteDatabase, NUM_OF_TABLES);
-        assertThat(sqliteDatabase.getVersion()).isEqualTo(LAST_ROLLED_OUT_DB_VERSION);
     }
 
     @Test

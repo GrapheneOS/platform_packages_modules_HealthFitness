@@ -218,7 +218,7 @@ public class HealthConnectMappingsTest {
                 .isEqualTo(DEFAULT_INT);
     }
 
-    @RequiresFlagsEnabled({Flags.FLAG_SMOKING, Flags.FLAG_SMOKING_DB})
+    @RequiresFlagsEnabled({Flags.FLAG_SMOKING})
     @Test
     public void getHealthDataCategoryForWritePermission_supportsNewDataTypes() {
         HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
@@ -393,10 +393,7 @@ public class HealthConnectMappingsTest {
                 .contains(RECORD_TYPE_ACTIVITY_INTENSITY);
     }
 
-    @RequiresFlagsEnabled({
-        Flags.FLAG_SMOKING,
-        Flags.FLAG_SMOKING_DB,
-    })
+    @RequiresFlagsEnabled({Flags.FLAG_SMOKING})
     @Test
     public void nicotineIntakeFlagEnabled_containsNicotineIntake() {
         HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
@@ -405,20 +402,9 @@ public class HealthConnectMappingsTest {
                 .contains(RECORD_TYPE_NICOTINE_INTAKE);
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_SMOKING_DB)
     @RequiresFlagsDisabled(Flags.FLAG_SMOKING)
     @Test
     public void nicotineIntakeFlagDisabled_doesNotContainsNicotineIntake() {
-        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
-
-        assertThat(healthConnectMappings.getAllRecordTypeIdentifiers())
-                .doesNotContain(RECORD_TYPE_NICOTINE_INTAKE);
-    }
-
-    @RequiresFlagsEnabled(Flags.FLAG_SMOKING)
-    @RequiresFlagsDisabled(Flags.FLAG_SMOKING_DB)
-    @Test
-    public void nicotineIntakeDbFlagDisabled_doesNotContainsNicotineIntake() {
         HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
 
         assertThat(healthConnectMappings.getAllRecordTypeIdentifiers())
@@ -464,32 +450,11 @@ public class HealthConnectMappingsTest {
         }
     }
 
-    @RequiresFlagsEnabled({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     @Test
     public void symptomsFlagEnabled_containsSymptoms() {
         HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
 
         assertThat(healthConnectMappings.getAllRecordTypeIdentifiers())
                 .contains(RECORD_TYPE_SYMPTOM);
-    }
-
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS_DB)
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS)
-    @Test
-    public void symptomsFlagDisabled_doesNotContainSymptoms() {
-        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
-
-        assertThat(healthConnectMappings.getAllRecordTypeIdentifiers())
-                .doesNotContain(RECORD_TYPE_SYMPTOM);
-    }
-
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS_DB)
-    @Test
-    public void symptomsDbFlagDisabled_doesNotContainSymptoms() {
-        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
-
-        assertThat(healthConnectMappings.getAllRecordTypeIdentifiers())
-                .doesNotContain(RECORD_TYPE_SYMPTOM);
     }
 }

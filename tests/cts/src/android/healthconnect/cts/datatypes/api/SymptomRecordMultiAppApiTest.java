@@ -16,10 +16,6 @@
 
 package android.healthconnect.cts.datatypes.api;
 
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS_DB;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
@@ -38,7 +34,6 @@ import android.health.connect.datatypes.SymptomRecord;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.recordfactory.SymptomRecordFactory;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -50,7 +45,6 @@ import java.util.stream.Collectors;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_SYMPTOMS, FLAG_SYMPTOMS_DB, FLAG_SMOKING_DB})
 public class SymptomRecordMultiAppApiTest extends BaseMultiAppApiTest<SymptomRecord> {
 
     private final SymptomRecordFactory mSymptomRecordFactory;

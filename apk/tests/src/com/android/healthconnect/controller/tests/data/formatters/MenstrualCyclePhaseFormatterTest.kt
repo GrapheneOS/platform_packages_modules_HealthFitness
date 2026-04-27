@@ -34,20 +34,13 @@ import java.util.TimeZone
 import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
-@RequiresFlagsEnabled(
-    Flags.FLAG_CYCLE_PHASES_FLAG,
-    Flags.FLAG_CYCLE_PHASES_DB,
-    Flags.FLAG_SMOKING_DB,
-    Flags.FLAG_SYMPTOMS_DB,
-    Flags.FLAG_ALCOHOL_CONSUMPTION_DB,
-)
+@RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
 class MenstrualCyclePhaseFormatterTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)

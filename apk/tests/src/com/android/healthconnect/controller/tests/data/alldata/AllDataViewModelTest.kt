@@ -16,8 +16,6 @@
 package com.android.healthconnect.controller.tests.data.alldata
 
 import android.health.connect.HealthDataCategory
-import android.platform.test.annotations.RequiresFlagsDisabled
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.data.alldata.AllDataViewModel
@@ -33,7 +31,6 @@ import com.android.healthconnect.controller.tests.data.alldata.api.FakeGetMedica
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TestObserver
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -86,7 +83,6 @@ class AllDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun loadAllData_symptomsFlagEnabled_noFitnessData_returnsEmptyList() = runTest {
         fakeGetFitnessPermissionTypesWithDataUseCase.setPermissionTypesPerCategory(emptyList())
 
@@ -100,21 +96,6 @@ class AllDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun loadAllData_symptomsFlagDisabled_noFitnessData_returnsEmptyList() = runTest {
-        fakeGetFitnessPermissionTypesWithDataUseCase.setPermissionTypesPerCategory(emptyList())
-
-        val testObserver = TestObserver<AllDataViewModel.AllDataState>()
-        viewModel.allData.observeForever(testObserver)
-        viewModel.loadAllFitnessData()
-        advanceUntilIdle()
-
-        val expected = emptyList<PermissionTypesPerCategory>()
-        assertThat(testObserver.getLastValue()).isEqualTo(WithData(expected))
-    }
-
-    @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun loadAllData_symptomsFlagEnabled_hasData_returnsDataWrittenByAllFitnessApps() = runTest {
         val permissionTypes =
             listOf(
@@ -154,34 +135,6 @@ class AllDataViewModelTest {
                 ),
             )
         assertThat(testObserver.getLastValue()).isEqualTo(WithData(expected))
-    }
-
-    @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun loadAllData_symptomsFlagDisabled_hasData_returnsDataWrittenByAllFitnessApps() = runTest {
-        val permissionTypes =
-            listOf(
-                PermissionTypesPerCategory(
-                    HealthDataCategory.ACTIVITY,
-                    listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    HealthDataCategory.BODY_MEASUREMENTS,
-                    listOf(FitnessPermissionType.WEIGHT),
-                ),
-                PermissionTypesPerCategory(
-                    HealthDataCategory.VITALS,
-                    listOf(FitnessPermissionType.HEART_RATE),
-                ),
-            )
-        fakeGetFitnessPermissionTypesWithDataUseCase.setPermissionTypesPerCategory(permissionTypes)
-
-        val testObserver = TestObserver<AllDataViewModel.AllDataState>()
-        viewModel.allData.observeForever(testObserver)
-        viewModel.loadAllFitnessData()
-        advanceUntilIdle()
-
-        assertThat(testObserver.getLastValue()).isEqualTo(WithData(permissionTypes))
     }
 
     @Test
@@ -282,7 +235,6 @@ class AllDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun getNumOfPermissionTypes_withSymptoms_returnsCorrect() = runTest {
         val permissionTypes =
             listOf(
@@ -314,7 +266,6 @@ class AllDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun prepareDeletionType_withAllSymptoms_returnsAllSymptomTypes() = runTest {
         val permissionTypes =
             listOf(
@@ -447,7 +398,6 @@ class AllDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun prepareDeletionType_symptomsOnly_setsCorrectly() = runTest {
         val permissionTypes =
             listOf(

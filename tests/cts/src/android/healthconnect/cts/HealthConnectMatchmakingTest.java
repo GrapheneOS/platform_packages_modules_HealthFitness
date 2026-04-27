@@ -30,7 +30,6 @@ import static android.healthconnect.testing.cts.TestUtils.deleteAllDataFromHealt
 import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
@@ -64,7 +63,6 @@ import java.util.List;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled(FLAG_MATCHMAKING)
 public class HealthConnectMatchmakingTest {
 
     private static final TestAppProxy APP_A_WITH_READ_WRITE_PERMS =
@@ -600,7 +598,6 @@ public class HealthConnectMatchmakingTest {
                 .isFalse();
     }
 
-    @RequiresFlagsEnabled(FLAG_MATCHMAKING)
     @Test
     public void testCreateMatchingAppsIntent_success() {
         Intent matchingAppsIntent = createMatchmakingIntent(Set.of());
@@ -610,7 +607,6 @@ public class HealthConnectMatchmakingTest {
     }
 
     @RequiresFlagsEnabled({
-        FLAG_MATCHMAKING,
         FLAG_DEVICE_DATA_PROVIDERS_API,
         FLAG_DEVICE_DATA_PROVIDERS_DB,
         FLAG_DEVELOPMENT_DATABASE_RW
@@ -627,7 +623,6 @@ public class HealthConnectMatchmakingTest {
         assertThat(matchingAppsIntent.getStringArrayExtra(EXTRA_EXCLUDED_DATA_SOURCES)).isEmpty();
     }
 
-    @RequiresFlagsEnabled(FLAG_MATCHMAKING)
     @Test
     public void testCreateMatchingAppsIntent_multipleRecordsPassed_success() {
         Intent matchingAppsIntent =
@@ -642,7 +637,6 @@ public class HealthConnectMatchmakingTest {
     }
 
     @RequiresFlagsEnabled({
-        FLAG_MATCHMAKING,
         FLAG_DEVICE_DATA_PROVIDERS_API,
         FLAG_DEVICE_DATA_PROVIDERS_DB,
         FLAG_DEVELOPMENT_DATABASE_RW
@@ -664,7 +658,6 @@ public class HealthConnectMatchmakingTest {
     }
 
     @RequiresFlagsEnabled({
-        FLAG_MATCHMAKING,
         FLAG_DEVICE_DATA_PROVIDERS_API,
         FLAG_DEVICE_DATA_PROVIDERS_DB,
         FLAG_DEVELOPMENT_DATABASE_RW

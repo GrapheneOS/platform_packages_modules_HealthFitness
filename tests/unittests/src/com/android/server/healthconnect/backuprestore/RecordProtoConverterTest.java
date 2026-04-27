@@ -31,7 +31,6 @@ import static org.junit.Assume.assumeTrue;
 import android.annotation.SuppressLint;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.platform.test.annotations.EnableFlags;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -72,11 +71,6 @@ public final class RecordProtoConverterTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_SMOKING_DB,
-        Flags.FLAG_SYMPTOMS_DB,
-        Flags.FLAG_ALCOHOL_CONSUMPTION_DB
-    })
     @EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
     public void canConvertEveryRecordType() throws Exception {
         assumeTrue(AconfigFlagHelper.isCyclePhasesEnabled());

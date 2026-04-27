@@ -20,7 +20,6 @@ import android.health.connect.datatypes.AlcoholConsumptionRecord.ALCOHOL_CONSUMP
 import android.health.connect.datatypes.AlcoholConsumptionRecord.AlcoholConsumptionBeverageType
 import android.health.connect.datatypes.units.Percentage
 import android.health.connect.datatypes.units.Volume
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -29,7 +28,6 @@ import com.android.healthconnect.controller.data.formatters.AlcoholConsumptionFo
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.getMetaData
 import com.android.healthconnect.controller.tests.utils.setLocale
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -45,7 +43,6 @@ import org.junit.runner.RunWith
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
-@RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
 class AlcoholConsumptionFormatterTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)

@@ -382,7 +382,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testIsMatchmakingPossible_usesExceptionFromService() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -412,7 +411,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testIsMatchmakingPossible_matchingApps_true() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -441,7 +439,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testIsMatchmakingPossible_noMatchingApps_false() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -470,7 +467,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testGetMatchingDataSources_usesExceptionFromService() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -500,7 +496,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testGetMatchingDataSources_noMatchingDataSources_emptyMap() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -527,7 +522,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testGetMatchingDataSources_matchingDataSources_usesResultFromService()
             throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
@@ -557,7 +551,6 @@ public class HealthConnectManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -594,7 +587,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testRecordMatchmakingDenial_usesResultFromService() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -619,7 +611,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testRecordMatchmakingDenial_emptyPermissionsList_callsService() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
@@ -640,7 +631,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testRecordMatchmakingDenial_withPermissions_callsServiceWithPermissions()
             throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
@@ -664,7 +654,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     public void testRecordMatchmakingDenial_usesExceptionFromService() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);

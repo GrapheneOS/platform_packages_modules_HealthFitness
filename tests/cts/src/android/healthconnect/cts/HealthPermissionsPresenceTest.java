@@ -218,11 +218,8 @@ import static android.health.connect.HealthPermissions.WRITE_VO2_MAX;
 import static android.health.connect.HealthPermissions.WRITE_WEIGHT;
 import static android.health.connect.HealthPermissions.WRITE_WHEELCHAIR_PUSHES;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
@@ -480,19 +477,16 @@ public class HealthPermissionsPresenceTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_SYMPTOMS)
     public void testHealthPermissions_symptoms_isDefined() throws Exception {
         assertPermissionsAreDefined(SYMPTOMS_PERMISSIONS, PermissionInfo.PROTECTION_DANGEROUS);
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_SMOKING)
     public void testHealthPermissions_smoking_isDefined() throws Exception {
         assertPermissionsAreDefined(SMOKING_PERMISSIONS, PermissionInfo.PROTECTION_DANGEROUS);
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_ALCOHOL_CONSUMPTION)
     public void testHealthPermissions_alcohol_isDefined() throws Exception {
         assertPermissionsAreDefined(ALCOHOL_PERMISSIONS, PermissionInfo.PROTECTION_DANGEROUS);
     }
@@ -515,19 +509,16 @@ public class HealthPermissionsPresenceTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_SYMPTOMS)
     public void testGetHealthPermissions_returns_symptomsPermissions() {
         assertGetHealthPermissionsReturnsPermissions(SYMPTOMS_PERMISSIONS);
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_SMOKING)
     public void testGetHealthPermissions_returns_smokingPermissions() {
         assertGetHealthPermissionsReturnsPermissions(SMOKING_PERMISSIONS);
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_ALCOHOL_CONSUMPTION)
     public void testGetHealthPermissions_returns_alcoholPermissions() {
         assertGetHealthPermissionsReturnsPermissions(ALCOHOL_PERMISSIONS);
     }

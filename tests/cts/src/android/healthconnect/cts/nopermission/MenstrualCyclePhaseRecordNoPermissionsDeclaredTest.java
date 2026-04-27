@@ -29,13 +29,7 @@ import org.junit.runner.RunWith;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({
-    Flags.FLAG_CYCLE_PHASES_FLAG,
-    Flags.FLAG_CYCLE_PHASES_DB,
-    Flags.FLAG_SMOKING_DB,
-    Flags.FLAG_SYMPTOMS_DB,
-    Flags.FLAG_ALCOHOL_CONSUMPTION_DB
-})
+@RequiresFlagsEnabled({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
 public class MenstrualCyclePhaseRecordNoPermissionsDeclaredTest
         extends BaseNoPermissionsDeclaredTest<MenstrualCyclePhaseRecord> {
     public MenstrualCyclePhaseRecordNoPermissionsDeclaredTest() {

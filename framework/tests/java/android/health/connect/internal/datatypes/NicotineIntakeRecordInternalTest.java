@@ -25,7 +25,6 @@ import static android.health.connect.datatypes.NicotineIntakeRecord.NICOTINE_INT
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_NICOTINE_INTAKE;
 
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -54,7 +53,7 @@ import java.util.TimeZone;
 import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_SMOKING, FLAG_SMOKING_DB})
+@RequiresFlagsEnabled({FLAG_SMOKING})
 public class NicotineIntakeRecordInternalTest {
 
     @Rule

@@ -28,9 +28,6 @@ import static android.health.connect.datatypes.Metadata.RECORDING_METHOD_MANUAL_
 import static android.health.connect.datatypes.Metadata.RECORDING_METHOD_UNKNOWN;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION_DB;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import android.health.connect.datatypes.AlcoholConsumptionRecord;
@@ -41,7 +38,6 @@ import android.health.connect.datatypes.units.Percentage;
 import android.health.connect.datatypes.units.Volume;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Parcel;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
@@ -60,7 +56,6 @@ import java.util.TimeZone;
 import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_ALCOHOL_CONSUMPTION, FLAG_ALCOHOL_CONSUMPTION_DB})
 public class AlcoholConsumptionInternalTest {
 
     @Rule

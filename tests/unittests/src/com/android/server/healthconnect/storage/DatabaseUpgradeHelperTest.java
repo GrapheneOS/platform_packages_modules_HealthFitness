@@ -32,14 +32,11 @@ import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_NICOTI
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_SYMPTOMS;
 import static com.android.healthfitness.flags.DatabaseVersions.MIN_SUPPORTED_DB_VERSION;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS_DB;
 import static com.android.server.healthconnect.fitness.recordhelpers.AlcoholConsumptionRecordHelper.ALCOHOL_CONSUMPTION_RECORD_TABLE_NAME;
 import static com.android.server.healthconnect.storage.DatabaseUpgradeHelper.onUpgrade;
 
@@ -112,6 +109,7 @@ public class DatabaseUpgradeHelperTest {
      * specifying e.g. 'IF NOT EXISTS'.
      */
     @Test
+    @EnableFlags({FLAG_CYCLE_PHASES_DB, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void onUpgrade_calledMultipleTimes_eachOneIsIdempotent() {
         onUpgrade(mSQLiteDatabase, 0, LATEST_DB_VERSION_IN_STAGING);
 
@@ -130,6 +128,7 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
+    @EnableFlags({FLAG_CYCLE_PHASES_DB, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void onUpgrade_newVersionGreaterThanMaxSupportedVersion_upgradeToMaxSupportedVersion() {
         onUpgrade(mSQLiteDatabase, 0, Integer.MAX_VALUE);
         assertNumberOfTables(mSQLiteDatabase, NUM_OF_TABLES_IN_STAGING);
@@ -220,10 +219,7 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        FLAG_SMOKING,
-        FLAG_SMOKING_DB,
-    })
+    @EnableFlags({FLAG_SMOKING})
     public void onUpgrade_nicotineIntake_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
             onUpgrade(db, 0, DB_VERSION_NICOTINE_INTAKE);
@@ -240,7 +236,6 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_SMOKING_DB, FLAG_SYMPTOMS_DB})
     public void onUpgrade_symptoms_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
             onUpgrade(db, 0, DB_VERSION_SYMPTOMS);
@@ -259,7 +254,6 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ALCOHOL_CONSUMPTION_DB, FLAG_SYMPTOMS_DB, FLAG_SMOKING_DB})
     public void onUpgrade_alcohol_consumption_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
             onUpgrade(db, 0, DB_VERSION_ALCOHOL_CONSUMPTION);

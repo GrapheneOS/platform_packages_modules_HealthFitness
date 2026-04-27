@@ -339,8 +339,7 @@ public abstract class RecordFactory<T extends Record> {
             return new ActiveCaloriesBurnedRecordFactory();
         } else if (recordClass.equals(ActivityIntensityRecord.class)) {
             return new ActivityIntensityRecordFactory();
-        } else if (Flags.alcoholConsumption()
-                && recordClass.equals(AlcoholConsumptionRecord.class)) {
+        } else if (recordClass.equals(AlcoholConsumptionRecord.class)) {
             return new AlcoholConsumptionRecordFactory();
         } else if (recordClass.equals(BasalBodyTemperatureRecord.class)) {
             return new BasalBodyTemperatureRecordFactory();
@@ -418,7 +417,7 @@ public abstract class RecordFactory<T extends Record> {
             return new StepsCadenceRecordFactory();
         } else if (recordClass.equals(StepsRecord.class)) {
             return new StepsRecordFactory();
-        } else if (Flags.symptoms() && recordClass.equals(SymptomRecord.class)) {
+        } else if (recordClass.equals(SymptomRecord.class)) {
             return new SymptomRecordFactory();
         } else if (recordClass.equals(TotalCaloriesBurnedRecord.class)) {
             return new TotalCaloriesBurnedRecordFactory();

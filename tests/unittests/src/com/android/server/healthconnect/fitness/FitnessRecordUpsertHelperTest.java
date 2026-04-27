@@ -28,13 +28,11 @@ import android.health.connect.internal.datatypes.SymptomRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.RecordInternalFactory;
 import android.os.UserHandle;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
@@ -137,7 +135,6 @@ public class FitnessRecordUpsertHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void insertSymptomsRecords_updateSymptomType_throwsException() {
         SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
         symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
@@ -174,7 +171,6 @@ public class FitnessRecordUpsertHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void insertSymptomsRecords_doNotUpdateSymptomType_successfulInsert() {
         SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
         symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
@@ -207,7 +203,6 @@ public class FitnessRecordUpsertHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void updateSymptomsRecords_updateSymptomType_throwsException() {
         SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
         symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
@@ -240,7 +235,6 @@ public class FitnessRecordUpsertHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void updateSymptomsRecords_doNotUpdateSymptomType_successfulUpdate() {
         SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
         symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);

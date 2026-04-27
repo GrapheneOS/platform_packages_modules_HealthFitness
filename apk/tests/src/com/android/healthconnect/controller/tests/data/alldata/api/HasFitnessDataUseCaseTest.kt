@@ -24,8 +24,6 @@ import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.data.alldata.api.HasFitnessDataUseCase
@@ -33,7 +31,6 @@ import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthconnect.controller.tests.utils.getDataOrigin
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -111,29 +108,6 @@ class HasFitnessDataUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_SYMPTOMS)
-    fun invoke_symptomDataOnly_flagOff_returnsFalse() = runTest {
-        val recordTypeInfoMap =
-            mapOf(
-                SymptomRecord::class.java to
-                    RecordTypeInfoResponse(
-                        emptySet(),
-                        HealthDataCategory.SYMPTOMS,
-                        listOf(getDataOrigin(TEST_APP_PACKAGE_NAME)),
-                    )
-            )
-        healthConnectManager.stub {
-            on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
-                Result.success(recordTypeInfoMap)
-        }
-
-        val result = hasFitnessDataUseCase.invoke(Unit)
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        assertThat((result as UseCaseResults.Success).data).isFalse()
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_SYMPTOMS)
     fun invoke_symptomDataOnly_flagOn_returnsTrue() = runTest {
         val recordTypeInfoMap =
             mapOf(
@@ -155,7 +129,6 @@ class HasFitnessDataUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_SYMPTOMS)
     fun invoke_fitnessAndSymptomData_flagOff_returnsTrue() = runTest {
         val recordTypeInfoMap =
             mapOf(

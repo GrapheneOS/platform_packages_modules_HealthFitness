@@ -29,14 +29,12 @@ import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
 import android.os.OutcomeReceiver
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteFitnessPermissionTypesUseCase
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -113,7 +111,6 @@ class DeleteFitnessPermissionTypesUseCaseTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun invoke_deleteAnySymptomPermissionType_deletesAllSymptomRecords() = runTest {
         doAnswer(prepareAnswer())
             .`when`(manager)
@@ -133,7 +130,6 @@ class DeleteFitnessPermissionTypesUseCaseTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun invoke_deleteSymptomAndOtherType_deletesAllSymptomRecordsAndOther() = runTest {
         doAnswer(prepareAnswer())
             .`when`(manager)

@@ -17,8 +17,6 @@ package com.android.healthconnect.controller.tests.data.appdata
 
 import android.content.Context
 import android.health.connect.HealthDataCategory
-import android.platform.test.annotations.RequiresFlagsDisabled
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -43,7 +41,6 @@ import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
 import com.android.healthconnect.controller.tests.utils.setLocale
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -106,7 +103,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun noData_symptomsFlagEnabled_returnsEmptyList() = runTest {
         getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
             TEST_APP_PACKAGE_NAME,
@@ -123,47 +119,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun noData_symptomsFlagDisabled_returnsEmptyList() = runTest {
-        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_APP_PACKAGE_NAME,
-            listOf(),
-        )
-
-        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
-        viewModel.appFitnessData.observeForever(testObserver)
-        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
-        advanceUntilIdle()
-        assertThat(testObserver.getLastValue())
-            .isEqualTo(AppDataViewModel.AppDataState.WithData(listOf()))
-    }
-
-    @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun symptomsOnly_symptomsFlagDisabled_returnsEmptyList() = runTest {
-        val permissionTypesPerCategory =
-            listOf(
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.SYMPTOMS,
-                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
-                )
-            )
-        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_APP_PACKAGE_NAME,
-            permissionTypesPerCategory,
-        )
-
-        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
-        viewModel.appFitnessData.observeForever(testObserver)
-        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
-        advanceUntilIdle()
-
-        assertThat(testObserver.getLastValue())
-            .isEqualTo(AppDataViewModel.AppDataState.WithData(listOf()))
-    }
-
-    @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun fitnessData_symptomsFlagEnabled_returnsDataWrittenByGivenApp() = runTest {
         val permissionTypesPerCategoryForTestApp =
             listOf(
@@ -233,63 +188,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun fitnessData_symptomsFlagDisabled_returnsDataWrittenByGivenApp() = runTest {
-        val permissionTypesPerCategoryForTestApp =
-            listOf(
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.ACTIVITY,
-                    data = listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.VITALS,
-                    data = listOf(FitnessPermissionType.HEART_RATE),
-                ),
-            )
-
-        val permissionTypesPerCategoryForTestApp2 =
-            listOf(
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.ACTIVITY,
-                    data = listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.BODY_MEASUREMENTS,
-                    data = listOf(FitnessPermissionType.WEIGHT),
-                ),
-            )
-        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_APP_PACKAGE_NAME,
-            permissionTypesPerCategoryForTestApp,
-        )
-        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_APP_PACKAGE_NAME_2,
-            permissionTypesPerCategoryForTestApp2,
-        )
-
-        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
-        viewModel.appFitnessData.observeForever(testObserver)
-        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
-        advanceUntilIdle()
-
-        val expected =
-            listOf(
-                PermissionTypesPerCategory(
-                    HealthDataCategory.ACTIVITY,
-                    listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    HealthDataCategory.VITALS,
-                    listOf(FitnessPermissionType.HEART_RATE),
-                ),
-            )
-        assertThat(testObserver.getLastValue())
-            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
-        assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(2)
-    }
-
-    @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun fitnessAndMedicalData_symptomsFlagEnabled_returnsDataWrittenByGivenApp() = runTest {
         val permissionTypesPerCategoryForTestApp =
             listOf(
@@ -364,68 +262,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun fitnessAndMedicalData_symptomsFlagDisabled_returnsDataWrittenByGivenApp() = runTest {
-        val permissionTypesPerCategoryForTestApp =
-            listOf(
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.ACTIVITY,
-                    data = listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.VITALS,
-                    data = listOf(FitnessPermissionType.HEART_RATE),
-                ),
-            )
-
-        val permissionTypesPerCategoryForTestApp2 =
-            listOf(
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.ACTIVITY,
-                    data = listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    category = HealthDataCategory.BODY_MEASUREMENTS,
-                    data = listOf(FitnessPermissionType.WEIGHT),
-                ),
-            )
-        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_APP_PACKAGE_NAME,
-            permissionTypesPerCategoryForTestApp,
-        )
-        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_APP_PACKAGE_NAME_2,
-            permissionTypesPerCategoryForTestApp2,
-        )
-        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_MEDICAL_DATA_SOURCE.packageName,
-            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
-        )
-
-        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
-        viewModel.fitnessAndMedicalData.observeForever(testObserver)
-        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
-        advanceUntilIdle()
-
-        val expected =
-            listOf(
-                PermissionTypesPerCategory(
-                    HealthDataCategory.ACTIVITY,
-                    listOf(FitnessPermissionType.STEPS),
-                ),
-                PermissionTypesPerCategory(
-                    HealthDataCategory.VITALS,
-                    listOf(FitnessPermissionType.HEART_RATE),
-                ),
-                PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)),
-            )
-        assertThat(testObserver.getLastValue())
-            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
-        assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(3)
-    }
-
-    @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun medicalDataOnly_symptomsFlagEnabled_returnsDataWrittenByGivenApp() = runTest {
         getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
             TEST_MEDICAL_DATA_SOURCE.packageName,
@@ -444,26 +280,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun medicalDataOnly_symptomsFlagDisabled_returnsDataWrittenByGivenApp() = runTest {
-        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
-            TEST_MEDICAL_DATA_SOURCE.packageName,
-            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
-        )
-
-        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
-        viewModel.fitnessAndMedicalData.observeForever(testObserver)
-        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
-        advanceUntilIdle()
-
-        val expected = listOf(PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)))
-        assertThat(testObserver.getLastValue())
-            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
-        assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(1)
-    }
-
-    @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun medicalDataFromDifferentAppOnly_symptomsFlagEnabled_returnsNoMedicalData() = runTest {
         getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
             TEST_MEDICAL_DATA_SOURCE_DIFFERENT_APP.packageName,
@@ -645,7 +461,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun getNumOfPermissionTypes_withSymptoms_returnsCorrect() = runTest {
         val permissionTypesPerCategoryForTestApp =
             listOf(
@@ -695,7 +510,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun prepareDeletionType_withAllSymptoms_returnsAllSymptomTypes() = runTest {
         val permissionTypesPerCategoryForTestApp =
             listOf(
@@ -932,7 +746,6 @@ class AppDataViewModelTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun prepareDeletionType_symptomsOnly_setsCorrectly() = runTest {
         val permissionTypesPerCategoryForTestApp =
             listOf(

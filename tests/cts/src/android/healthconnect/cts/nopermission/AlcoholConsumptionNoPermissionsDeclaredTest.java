@@ -18,21 +18,13 @@ package android.healthconnect.cts.nopermission;
 import android.health.connect.datatypes.AlcoholConsumptionRecord;
 import android.healthconnect.testing.shared.recordfactory.AlcoholConsumptionRecordFactory;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.runner.RunWith;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({
-    Flags.FLAG_ALCOHOL_CONSUMPTION,
-    Flags.FLAG_ALCOHOL_CONSUMPTION_DB,
-    Flags.FLAG_SMOKING_DB
-})
 public class AlcoholConsumptionNoPermissionsDeclaredTest
         extends BaseNoPermissionsDeclaredTest<AlcoholConsumptionRecord> {
     public AlcoholConsumptionNoPermissionsDeclaredTest() {

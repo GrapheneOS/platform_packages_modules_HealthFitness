@@ -26,7 +26,6 @@ import android.health.connect.datatypes.MedicalDataSource
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
@@ -84,7 +83,6 @@ import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.logging.AllDataElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -312,7 +310,6 @@ class AllDataFragmentIntegrationTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun whenSymptomsShown_navigatesToAllSymptoms() {
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             mapOf(
@@ -482,7 +479,6 @@ class AllDataFragmentIntegrationTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun inDeletionState_clickAllSymptoms_togglesRepresentativeTypeInSet() = runTest {
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             mapOf(
@@ -1046,7 +1042,6 @@ class AllDataFragmentIntegrationTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun givenSymptomData_displaysAllSymptomsEntry() {
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             mapOf(
@@ -1073,7 +1068,6 @@ class AllDataFragmentIntegrationTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun givenMultipleSymptomData_displaysOnlyOneAllSymptomsEntry() {
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             mapOf(
@@ -1126,20 +1120,18 @@ class AllDataFragmentIntegrationTest {
     }
 
     private fun mockData(permissionTypesList: List<FitnessPermissionType>) {
-        val recordTypeInfoMap =
-            permissionTypesList.associate { fitnessPermissionType ->
-                val permissionCategory = fitnessPermissionType.category
-                val healthCategory = fromFitnessPermissionType(fitnessPermissionType)
-                val dataType =
-                    HealthPermissionToDatatypeMapper.getDataTypes(fitnessPermissionType)[0]
+        val recordTypeInfoMap = permissionTypesList.associate { fitnessPermissionType ->
+            val permissionCategory = fitnessPermissionType.category
+            val healthCategory = fromFitnessPermissionType(fitnessPermissionType)
+            val dataType = HealthPermissionToDatatypeMapper.getDataTypes(fitnessPermissionType)[0]
 
-                dataType to
-                    RecordTypeInfoResponse(
-                        setOf(permissionCategory),
-                        healthCategory,
-                        listOf(getDataOrigin(TEST_APP_PACKAGE_NAME)),
-                    )
-            }
+            dataType to
+                RecordTypeInfoResponse(
+                    setOf(permissionCategory),
+                    healthCategory,
+                    listOf(getDataOrigin(TEST_APP_PACKAGE_NAME)),
+                )
+        }
 
         manager.stub {
             on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
@@ -1151,10 +1143,9 @@ class AllDataFragmentIntegrationTest {
         permissionTypesList: List<MedicalPermissionType>,
         medicalDataSources: Set<MedicalDataSource>,
     ) {
-        val medicalResourceTypeResources =
-            permissionTypesList.map {
-                MedicalResourceTypeInfo(toMedicalResourceType(it), medicalDataSources)
-            }
+        val medicalResourceTypeResources = permissionTypesList.map {
+            MedicalResourceTypeInfo(toMedicalResourceType(it), medicalDataSources)
+        }
 
         manager.stub {
             on { queryAllMedicalResourceTypeInfos(any(), any()) } doReturnResult

@@ -232,32 +232,7 @@ flag {
     is_exported: true
 }
 
-flag {
-    name: "symptoms"
-    namespace: "health_fitness_aconfig"
-    description: "Enables the symptoms data type."
-    bug: "391627288"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
-flag {
-    name: "symptoms_db"
-    namespace: "health_fitness_aconfig"
-    description: "Enables DB changes to support the symptoms data type."
-    bug: "391627288"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
-   name: "smoking_db"
-   namespace: "health_fitness_aconfig"
-   description: "Enables DB changes to support the nicotine intake data type."
-   bug: "394115085"
-   is_fixed_read_only: true
-   is_exported: true
-}
 
 flag {
     name: "extend_export_import_telemetry"
@@ -340,14 +315,7 @@ flag {
 }
 
 
-flag {
-    name: "matchmaking"
-    namespace: "health_fitness_aconfig"
-    description: "Guards matchmaking APIs"
-    bug: "424125125"
-    is_fixed_read_only: true
-    is_exported: true
-}
+
 
 flag {
     name: "matchmaking_counter"
@@ -385,32 +353,9 @@ flag {
     is_exported: false
 }
 
-flag {
-    name: "mindfulness_aggregation"
-    namespace: "health_fitness_aconfig"
-    description: "adds mindfulness aggregation"
-    bug: "380271142"
-    is_fixed_read_only: true
-    is_exported: false
-}
 
-flag {
-    name: "alcohol_consumption"
-    namespace: "health_fitness_aconfig"
-    description: "Enables the alcohol consumption data type."
-    bug: "397369117"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
-flag {
-    name: "alcohol_consumption_db"
-    namespace: "health_fitness_aconfig"
-    description: "Enables DB changes to support the alcohol consumption data type."
-    bug: "397369117"
-    is_fixed_read_only: true
-    is_exported: false
-}
+
 
 flag {
     name: "device_data_providers_db"
@@ -589,6 +534,24 @@ flag {
 
 # Cleaned up flags
 flag {
+    name: "alcohol_consumption"
+    namespace: "health_fitness_aconfig"
+    description: "Enables the alcohol consumption data type."
+    bug: "397369117"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "matchmaking"
+    namespace: "health_fitness_aconfig"
+    description: "Guards matchmaking APIs"
+    bug: "424125125"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
     name: "phr_fhir_complex_type_validation"
     namespace: "health_fitness_aconfig"
     description: "Flag for full validation of FHIR complex types when upserting medical data."
@@ -611,6 +574,15 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Flag for disallowing empty objects and arrays."
     bug: "382469576"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "symptoms"
+    namespace: "health_fitness_aconfig"
+    description: "Enables the symptoms data type."
+    bug: "391627288"
     is_fixed_read_only: true
     is_exported: true
 }

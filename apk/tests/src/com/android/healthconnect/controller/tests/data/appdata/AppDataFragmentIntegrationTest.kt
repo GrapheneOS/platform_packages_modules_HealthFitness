@@ -26,7 +26,6 @@ import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
-import android.platform.test.annotations.RequiresFlagsEnabled
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
 import androidx.preference.PreferenceCategory
@@ -73,7 +72,6 @@ import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.utils.logging.AppDataElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -1195,7 +1193,6 @@ class AppDataFragmentIntegrationTest {
         }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun inDeletionState_clickAllSymptoms_togglesRepresentativeTypeInSet() = runTest {
         mockData(listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN))
 

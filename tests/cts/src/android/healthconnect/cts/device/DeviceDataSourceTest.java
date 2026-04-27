@@ -28,7 +28,6 @@ import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -219,7 +218,6 @@ public class DeviceDataSourceTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_SYMPTOMS)
     public void getDeviceDataSources_symptomTypes_returnsCorrectSymptomTypes()
             throws InterruptedException {
         Set<DeviceDataTypeAdvertisement> ads =

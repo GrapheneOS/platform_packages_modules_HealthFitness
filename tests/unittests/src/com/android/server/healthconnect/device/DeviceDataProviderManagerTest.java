@@ -1861,7 +1861,6 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void withSymptoms_readDeviceRecords_returns() {
         advertiseDevice(DEVICE_ID, PACKAGE_NAME, SymptomRecord.class);
 
@@ -2279,7 +2278,6 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void withSymptomsAndEmptyRequest_deleteDeviceRecords_deletesAll() {
         advertiseDevice(DEVICE_ID, PACKAGE_NAME, SymptomRecord.class);
 
@@ -2402,7 +2400,6 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void insertDeviceRecords_withSymptomRecord_insertsCorrectly() {
         List<RecordInternal<?>> records =
                 SymptomRecord.VALID_SYMPTOM_TYPES.stream()
