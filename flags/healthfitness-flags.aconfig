@@ -587,6 +587,13 @@ flag {
     is_exported: false
 }
 
+flag {
+    name: "shared_uid_support"
+    namespace: "health_fitness_aconfig"
+    description: "Enables support for shared UID in Health Connect"
+    bug: "507335848"
+}
+
 # Cleaned up flags
 flag {
     name: "phr_fhir_complex_type_validation"
