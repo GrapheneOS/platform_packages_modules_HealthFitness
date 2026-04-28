@@ -73,6 +73,7 @@ import com.android.healthconnect.controller.tests.devices.api.FakeGetCurrentDevi
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE
+import com.android.healthconnect.controller.tests.utils.UseCaseIdlingResourceRule
 import com.android.healthconnect.controller.tests.utils.checkTextIsDisplayed
 import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthconnect.controller.tests.utils.getDataOrigin
@@ -104,6 +105,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.atLeast
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.stub
@@ -118,6 +120,7 @@ class AllDataFragmentIntegrationTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
     @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
+    @get:Rule val idlingResourceRule = UseCaseIdlingResourceRule()
 
     @BindValue val manager: HealthConnectManager = mock()
     private val fakeGetCurrentDeviceIdUseCase =
@@ -152,6 +155,7 @@ class AllDataFragmentIntegrationTest {
         manager.stub {
             on { readRecords<Record>(any(), any(), any()) } doReturnResult
                 Result.success(ReadRecordsResponse<Record>(emptyList(), -1))
+            on { currentDeviceId } doReturn "test_device_id"
         }
         fakeGetCurrentDeviceIdUseCase.updateDeviceId("test_device_id")
 
@@ -811,8 +815,6 @@ class AllDataFragmentIntegrationTest {
                     val fragment = activity.supportFragmentManager.findFragmentByTag("")
                     (fragment as AllDataFragment).triggerDeletionState(DELETE)
                 }
-
-                Thread.sleep(5000)
 
                 assertCheckboxShown("Distance")
                 assertCheckboxShown("Menstruation")
