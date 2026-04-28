@@ -362,8 +362,8 @@ public final class BackupRestore {
                         e);
             } finally {
                 // Now that the callback for the stageAllHealthConnectRemoteData API has been called
-                // we can start the merging process.
-                merge();
+                // we can start the merging process by scheduling the merging job.
+                scheduleMergingJob(DATA_MERGING_DELAY_MILLIS);
             }
         }
     }
@@ -650,6 +650,8 @@ public final class BackupRestore {
         if (hasVersionMismatch()) {
             Slog.i(TAG, "Module needs upgrade for merging");
             setDataRestoreError(RESTORE_ERROR_VERSION_DIFF);
+            // We don't schedule a new merging job here as it will be scheduled by
+            // scheduleAllJobs on the next device restart.
             return;
         }
 

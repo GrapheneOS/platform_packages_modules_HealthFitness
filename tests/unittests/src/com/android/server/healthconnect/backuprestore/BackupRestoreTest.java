@@ -71,6 +71,7 @@ import android.app.job.JobScheduler;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.restore.BackupFileNamesSet;
 import android.health.connect.restore.StageRemoteDataRequest;
@@ -1016,5 +1017,29 @@ public class BackupRestoreTest {
             db.setVersion(version);
         }
         return dbFile;
+    }
+
+    @Test
+    public void testStageAllHealthConnectRemoteData_schedulesMergingJob() {
+        Map<String, ParcelFileDescriptor> pfdsByFileName = new ArrayMap<>();
+        Map<String, HealthConnectException> exceptionsByFileName = new ArrayMap<>();
+        android.health.connect.aidl.IDataStagingFinishedCallback callback =
+                new android.health.connect.aidl.IDataStagingFinishedCallback.Stub() {
+                    @Override
+                    public void onResult() {}
+
+                    @Override
+                    public void onError(
+                            android.health.connect.restore.StageRemoteDataException e) {}
+                };
+
+        mBackupRestore.stageAllHealthConnectRemoteData(
+                pfdsByFileName, exceptionsByFileName, mUserHandle, callback);
+
+        verify(mBackupRestoreJobScheduler)
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+        JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
+        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY)).isEqualTo(DATA_MERGING_KEY);
     }
 }
