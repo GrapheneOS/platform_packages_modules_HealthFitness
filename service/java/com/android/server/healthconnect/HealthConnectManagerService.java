@@ -179,9 +179,7 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.shutdownThreadPools();
         mRateLimiter.clearCache();
         HealthConnectDailyJobs.cancelAllJobs(mContext);
-        if (Flags.onboarding()) {
-            OnboardingNotificationJob.cancelAllJobs(mContext);
-        }
+        OnboardingNotificationJob.cancelAllJobs(mContext);
         if (Flags.latencyMetricsFlag()) {
             mHealthConnectInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
         }
@@ -344,19 +342,17 @@ public class HealthConnectManagerService extends SystemService {
                         }
                     });
         }
-        if (Flags.onboarding()) {
-            threadScheduler.scheduleInternalTask(
-                    () -> {
-                        try {
-                            OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                                    mContext,
-                                    mCurrentForegroundUser,
-                                    mHealthConnectInjector.getResourcesContext());
-                        } catch (Exception e) {
-                            Slog.e(TAG, "Failed to schedule onboarding notification job.", e);
-                        }
-                    });
-        }
+        threadScheduler.scheduleInternalTask(
+                () -> {
+                    try {
+                        OnboardingNotificationJob.scheduleJobIfNotScheduled(
+                                mContext,
+                                mCurrentForegroundUser,
+                                mHealthConnectInjector.getResourcesContext());
+                    } catch (Exception e) {
+                        Slog.e(TAG, "Failed to schedule onboarding notification job.", e);
+                    }
+                });
 
         if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
             threadScheduler.scheduleInternalTask(

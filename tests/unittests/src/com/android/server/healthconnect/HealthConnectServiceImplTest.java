@@ -82,7 +82,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTOR
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 import static com.android.healthfitness.flags.Flags.FLAG_IMMEDIATE_EXPORT;
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_STATE_KEY;
@@ -2839,7 +2838,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ONBOARDING})
     public void testGetOnboardingStatus_noAppConnected_returnsTheUpdatedOnboardingStatus()
             throws Exception {
         int onboardingState = ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
@@ -2853,7 +2851,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void testGetOnboardingStatus_oneAppConnected_returnsTheUpdatedOnboardingStatus()
             throws Exception {
         int onboardingState = ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;
@@ -2864,18 +2861,6 @@ public class HealthConnectServiceImplTest {
                 mGetHealthConnectOnboardingStateCallback);
 
         verifyOnboardingState(onboardingState);
-    }
-
-    @Test
-    @DisableFlags(FLAG_ONBOARDING)
-    public void testGetOnboardingStatus_flagDisabled_unsupportedOperation() throws Exception {
-        mHealthConnectService.getHealthConnectOnboardingState(
-                mGetHealthConnectOnboardingStateCallback);
-
-        verify(mGetHealthConnectOnboardingStateCallback, timeout(5000).times(1))
-                .onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
     }
 
     @Test

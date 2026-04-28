@@ -19,7 +19,6 @@ import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BAN
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.server.healthconnect.HealthConnectDailyService.EXTRA_USER_ID;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.EXTRA_JOB_NAME_KEY;
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationJob.ONBOARDING_NOTIFICATION_JOB_NAME;
@@ -46,8 +45,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.UserHandle;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -106,7 +103,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void scheduleJobIfNotScheduled_noExistingJob_scheduled() {
         when(mOnboardingNotificationJobScheduler.getAllPendingJobs()).thenReturn(List.of());
 
@@ -121,7 +117,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void scheduleJobIfNotScheduled_existingJob_notScheduled() {
         JobInfo dummyJob =
                 new JobInfo.Builder(
@@ -135,7 +130,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void scheduleJobIfNotScheduled_discoveryDisabled_notScheduled() {
         when(mOnboardingNotificationJobScheduler.getAllPendingJobs()).thenReturn(List.of());
         when(mResourcesContext.getBoolByName(OnboardingNotificationJob.CONFIG_ENABLE_DISCOVERY))
@@ -167,26 +161,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @DisableFlags(FLAG_ONBOARDING)
-    public void executeOnboardingNotificationJob_flagDisabled_noOp() {
-        when(mOnboardingStateManager.updateAndGetOnboardingState())
-                .thenReturn(ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED);
-        when(mOnboardingNotificationStateManager.getOnboardingNotificationState())
-                .thenReturn(SHOULD_SHOW_ALL_NOTIFICATIONS);
-
-        executeOnboardingNotificationJob(
-                mContext,
-                mOnboardingStateManager,
-                mOnboardingNotificationSender,
-                mOnboardingNotificationStateManager,
-                mUserHandle,
-                mResourcesContext);
-
-        verifyNoNotificationSent();
-    }
-
-    @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_discoveryDisabled_noOp() {
         when(mOnboardingStateManager.updateAndGetOnboardingState())
                 .thenReturn(ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED);
@@ -207,7 +181,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_callsUpdateAndGetOnboardingState_withoutBypass() {
         executeOnboardingNotificationJob(
                 mContext,
@@ -222,7 +195,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_noAppConnected_notificationSent() {
         when(mOnboardingStateManager.updateAndGetOnboardingState())
                 .thenReturn(ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED);
@@ -242,7 +214,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_noAppConnected_shouldNotShow_noNotification() {
         when(mOnboardingStateManager.updateAndGetOnboardingState())
                 .thenReturn(ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED);
@@ -263,7 +234,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_oneAppConnected_notificationSent() {
         when(mOnboardingStateManager.updateAndGetOnboardingState())
                 .thenReturn(ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED);
@@ -283,7 +253,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_oneAppConnected_shouldNotShow_noNotification() {
         when(mOnboardingStateManager.updateAndGetOnboardingState())
                 .thenReturn(ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED);
@@ -304,7 +273,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_hide_noNotification() {
         when(mOnboardingStateManager.updateAndGetOnboardingState())
                 .thenReturn(ONBOARDING_BANNER_STATE_HIDE);
@@ -321,7 +289,6 @@ public class OnboardingNotificationJobTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void executeOnboardingNotificationJob_shouldShowNoNotification_jobCancelled() {
         when(mOnboardingNotificationStateManager.getOnboardingNotificationState())
                 .thenReturn(SHOULD_SHOW_NO_NOTIFICATION);

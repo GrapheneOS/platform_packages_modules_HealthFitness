@@ -31,7 +31,6 @@ import android.health.connect.Constants;
 import android.health.connect.HealthConnectManager;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.modules.utils.BackgroundThread;
 import com.android.server.healthconnect.notifications.NotificationStatsLogger;
 
@@ -79,9 +78,6 @@ public final class HealthConnectOnboardingReceiver extends BroadcastReceiver {
     }
 
     private void onReceiveInternal(Context context, Intent intent) {
-        if (!Flags.onboarding()) {
-            return;
-        }
         String action = intent.getAction();
         if (Constants.DEBUG) {
             Slog.d(TAG, "HCOnboardingReceiver onReceive: " + action);
