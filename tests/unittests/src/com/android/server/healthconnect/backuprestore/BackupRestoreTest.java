@@ -435,6 +435,20 @@ public class BackupRestoreTest {
     }
 
     @Test
+    public void testScheduleAllJobs_doesNotResetTimeoutStartTime() {
+        long oldStartTime = Instant.now().minusSeconds(100).toEpochMilli();
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_STARTED));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_DOWNLOAD_TIMEOUT_KEY, String.valueOf(oldStartTime));
+
+        mBackupRestore.scheduleAllJobs();
+
+        assertThat(mFakePreferenceHelper.getPreference(DATA_DOWNLOAD_TIMEOUT_KEY))
+                .isEqualTo(String.valueOf(oldStartTime));
+    }
+
+    @Test
     public void testScheduleAllPendingJobs_waitingForStaging_schedulesStagingTimeoutJob() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_WAITING_FOR_STAGING));
