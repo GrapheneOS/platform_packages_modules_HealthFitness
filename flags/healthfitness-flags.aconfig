@@ -27,14 +27,6 @@ flag {
     is_exported: true
 }
 
-flag {
-    name: "personal_health_record_entries_screen"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for guarding the improved Health Record Entries screen."
-    bug: "362672526"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
 flag {
     name: "personal_health_record_enable_export_import"
@@ -557,6 +549,7 @@ flag {
     is_fixed_read_only: true
     is_exported: true
 }
+
 
 flag {
     name: "phr_fhir_complex_type_validation"
