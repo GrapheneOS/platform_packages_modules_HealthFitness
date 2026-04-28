@@ -70,11 +70,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags({
-    Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    Flags.FLAG_SYMPTOMS
-})
+@EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
 public class DeviceDataSourcesHelperTest {
 
     @Rule public final MockitoRule mockitoRule = MockitoJUnit.rule();

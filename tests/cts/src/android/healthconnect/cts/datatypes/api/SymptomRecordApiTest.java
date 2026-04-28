@@ -31,11 +31,8 @@ import android.health.connect.datatypes.SymptomRecord;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.recordfactory.SymptomRecordFactory;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -44,10 +41,6 @@ import java.util.List;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({
-    Flags.FLAG_SYMPTOMS,
-    Flags.FLAG_SYMPTOMS_DB,
-})
 public class SymptomRecordApiTest extends BaseApiTest<SymptomRecord> {
     public SymptomRecordApiTest() {
         super(

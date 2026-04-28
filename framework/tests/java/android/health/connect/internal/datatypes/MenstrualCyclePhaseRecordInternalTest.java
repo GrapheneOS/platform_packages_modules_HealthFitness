@@ -47,13 +47,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags({
-    Flags.FLAG_CYCLE_PHASES_FLAG,
-    Flags.FLAG_CYCLE_PHASES_DB,
-    Flags.FLAG_SMOKING_DB,
-    Flags.FLAG_SYMPTOMS_DB,
-    Flags.FLAG_ALCOHOL_CONSUMPTION_DB
-})
+@EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
 public class MenstrualCyclePhaseRecordInternalTest {
     @Rule public final SetFlagsRule mSetFlagRule = new SetFlagsRule();
 

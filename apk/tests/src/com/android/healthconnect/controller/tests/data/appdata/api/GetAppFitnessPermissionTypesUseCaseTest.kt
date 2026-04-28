@@ -27,8 +27,6 @@ import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
-import android.platform.test.annotations.RequiresFlagsDisabled
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -162,29 +160,6 @@ class GetAppFitnessPermissionTypesUseCaseTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
-    fun invoke_symptomsFlagOff_excludesSymptoms() = runTest {
-        val recordTypeInfoMap =
-            mapOf(
-                SymptomRecord::class.java to
-                    RecordTypeInfoResponse(
-                        emptySet(),
-                        HealthDataCategory.SYMPTOMS,
-                        listOf(getDataOrigin(TEST_APP_PACKAGE_NAME)),
-                    )
-            )
-        healthConnectManager.stub {
-            on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
-                Result.success(recordTypeInfoMap)
-        }
-
-        val result = getAppFitnessPermissionTypesUseCase.invoke(TEST_APP_PACKAGE_NAME)
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        assertThat((result as UseCaseResults.Success).data).isEmpty()
-    }
-
-    @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB)
     fun invoke_symptomsFlagOn_returnsOneSymptomCategory() = runTest {
         val recordTypeInfoMap =
             mapOf(

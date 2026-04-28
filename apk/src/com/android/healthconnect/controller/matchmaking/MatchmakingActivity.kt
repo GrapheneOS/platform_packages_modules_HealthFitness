@@ -32,7 +32,6 @@ import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomShe
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
-import com.android.healthfitness.flags.Flags.matchmaking
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -60,10 +59,6 @@ class MatchmakingActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
 
         super.onCreate(savedInstanceState)
-
-        if (!matchmaking()) {
-            finishWithCancelResult()
-        }
 
         if (SettingsThemeHelper.isExpressiveTheme(this)) {
             setTheme(R.style.Theme_HealthConnect_MatchMakingActivity_Overlay_Expressive)

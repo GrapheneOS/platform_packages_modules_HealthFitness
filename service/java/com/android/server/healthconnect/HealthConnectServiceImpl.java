@@ -3629,10 +3629,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!Flags.matchmaking()) {
-                        throw new UnsupportedOperationException(
-                                "getMatchingDataSources is not supported");
-                    }
                     enforceIsForegroundUser(userHandle);
                     throwExceptionIfDataSyncInProgress();
                     String requestPackageName = request.getCallingPackageName();
@@ -3715,11 +3711,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleControllerTaskWithExceptionHandling(
                 () -> {
-                    if (!Flags.matchmaking()) {
-                        throw new UnsupportedOperationException(
-                                "recordMatchmakingDenial is not supported");
-                    }
-
                     Map<String, List<String>> unmaskedMatchingDataSources =
                             matchingDataSources.entrySet().stream()
                                     .collect(
@@ -4061,12 +4052,12 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     pw.printf(
                             Locale.ROOT,
                             """
-                                      Permissions:
-                                        Fitness    : %s
-                                        Medical    : %s
-                                        Additional : %s
-                                        Legacy     : %s
-                                    """,
+                              Permissions:
+                                Fitness    : %s
+                                Medical    : %s
+                                Additional : %s
+                                Legacy     : %s
+                            """,
                             HealthPermissions.permissionStatusToString(status.fitnessStatus()),
                             HealthPermissions.permissionStatusToString(status.medicalStatus()),
                             HealthPermissions.permissionStatusToString(status.additionalStatus()),

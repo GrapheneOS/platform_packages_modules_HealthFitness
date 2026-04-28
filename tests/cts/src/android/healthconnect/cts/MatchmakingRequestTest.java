@@ -18,7 +18,6 @@ package android.healthconnect.cts;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -47,7 +46,6 @@ import java.util.Set;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_MATCHMAKING})
 public class MatchmakingRequestTest {
 
     @Rule

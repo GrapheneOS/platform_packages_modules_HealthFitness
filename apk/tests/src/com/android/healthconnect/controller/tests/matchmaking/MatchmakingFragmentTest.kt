@@ -162,7 +162,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_withDataState_showsCorrectContent() {
         val apps =
             listOf(
@@ -246,7 +245,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_allowAllToggleOn_updatesAllPermissions() {
         val apps =
             listOf(
@@ -298,7 +296,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_allowAllToggleOff_updatesAllPermissions() {
         val apps =
             listOf(
@@ -351,7 +348,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_allowPermissionsClicked_interactionIsLogged() {
         val apps =
             listOf(
@@ -407,7 +403,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_cancelPermissionsClicked_interactionIsLogged() {
         val apps =
             listOf(
@@ -462,7 +457,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_withSingleApp_expandsPreferenceByDefault() {
         val apps =
             listOf(
@@ -507,7 +501,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_withMultipleApps_doesNotExpandPreferenceByDefault() {
         val apps =
             listOf(
@@ -560,7 +553,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingHeaderIconView_correctlyDisplaysIcons() {
         val numberOfMatchedApps = 3
         val mockAppIcon: Drawable = ColorDrawable(Color.RED)
@@ -610,7 +602,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingHeaderIconView_activityRecreated_correctlyDisplaysIcons() {
         val numberOfMatchedApps = 3
         val mockAppIcon: Drawable = ColorDrawable(Color.RED)
@@ -663,7 +654,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_partialAppPermissions_switchOff() {
         val app =
             MatchmakingAppData(
@@ -713,7 +703,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_allAppPermissions_switchOn() {
         val app =
             MatchmakingAppData(
@@ -758,7 +747,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_expandablePreferenceSwitchOn_addsAppPermissions() {
         val appWithMultiplePermissions =
             MatchmakingAppData(
@@ -800,7 +788,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingFragment_expandablePreferenceSwitchOff_removesAppPermissions() {
         val appWithMultiplePermissions =
             MatchmakingAppData(
@@ -952,7 +939,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
@@ -1455,7 +1441,6 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun grantedPermissionsUpdate_appNotFound_doesNotCrash() {
         val apps =
             listOf(

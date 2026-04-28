@@ -33,13 +33,10 @@ import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Parcel;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -53,7 +50,6 @@ import java.util.TimeZone;
 import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
 public class SymptomRecordInternalTest {
 
     @Rule

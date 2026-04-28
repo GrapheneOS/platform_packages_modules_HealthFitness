@@ -16,12 +16,9 @@
 
 package com.android.healthfitness.flags;
 
-import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MENSTRUAL_CYCLE_PHASE;
-import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_NICOTINE_INTAKE;
-import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_SYMPTOMS;
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
 import static com.android.internal.annotations.VisibleForTesting.Visibility.PRIVATE;
 
@@ -107,9 +104,7 @@ public final class AconfigFlagHelper {
     @VisibleForTesting(visibility = PRIVATE)
     public static SortedMap<Integer, BooleanSupplier> getDbVersionToDbFlagMap() {
         TreeMap<Integer, BooleanSupplier> map = new TreeMap<>();
-        map.put(DB_VERSION_NICOTINE_INTAKE, Flags::smokingDb);
-        map.put(DB_VERSION_SYMPTOMS, Flags::symptomsDb);
-        map.put(DB_VERSION_ALCOHOL_CONSUMPTION, Flags::alcoholConsumptionDb);
+
         map.put(DB_VERSION_MENSTRUAL_CYCLE_PHASE, Flags::cyclePhasesDb);
         map.put(DB_VERSION_DEVICE_DATA_PROVIDERS, Flags::deviceDataProvidersDb);
         map.put(DB_VERSION_DEVICE_UDI, Flags::deviceUdiDb);
@@ -124,7 +119,7 @@ public final class AconfigFlagHelper {
 
     /** Returns a boolean indicating whether Nicotine Intake data type is enabled. */
     public static boolean isNicotineIntakeEnabled() {
-        return Flags.smoking() && isDbFlagEnabled(DB_VERSION_NICOTINE_INTAKE);
+        return Flags.smoking();
     }
 
     /** Returns a boolean indicating whether exercise segment improvements are enabled. */
@@ -137,19 +132,9 @@ public final class AconfigFlagHelper {
         return Flags.phrChangeLogs();
     }
 
-    /** Returns a boolean indicating whether Alcohol Consumption data type is enabled. */
-    public static boolean isAlcoholConsumptionEnabled() {
-        return Flags.alcoholConsumption() && isDbFlagEnabled(DB_VERSION_ALCOHOL_CONSUMPTION);
-    }
-
     /** Returns a boolean indicating whether device data providers feature is enabled. */
     public static boolean isDeviceDataProvidersEnabled() {
         return Flags.deviceDataProvidersApi() && isDbFlagEnabled(DB_VERSION_DEVICE_DATA_PROVIDERS);
-    }
-
-    /** Returns a boolean indicating whether Symptoms data type is enabled. */
-    public static boolean isSymptomsEnabled() {
-        return Flags.symptoms() && isDbFlagEnabled(DB_VERSION_SYMPTOMS);
     }
 
     /** Returns a boolean indicating whether Cycle Phases data type is enabled. */

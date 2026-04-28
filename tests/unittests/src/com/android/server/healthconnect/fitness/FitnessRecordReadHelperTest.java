@@ -58,7 +58,6 @@ import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.os.UserHandle;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -873,7 +872,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void readRecords_withGranularPermissions_filtersCorrectly() {
         mFitnessTestUtils.insertRecords(
                 TEST_PACKAGE_NAME,
@@ -914,7 +912,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB, Flags.FLAG_SMOKING_DB})
     public void readRecordsUnrestrictedByDataType_returnsAllRecords() {
         List<String> ids =
                 mFitnessTestUtils.insertRecords(
@@ -947,7 +944,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB, Flags.FLAG_SMOKING_DB})
     public void readRecordsUnrestrictedById_returnsAllRecords() {
         List<String> symptomsIds =
                 mFitnessTestUtils.insertRecords(

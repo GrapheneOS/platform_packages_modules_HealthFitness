@@ -391,9 +391,6 @@ public class FitnessRecordUpsertHelper {
 
     private void enforcePreUpsertChecks(
             Map<Integer, List<RecordInternal<?>>> recordTypesToRecordInternals) {
-        if (!AconfigFlagHelper.isSymptomsEnabled()) {
-            return;
-        }
 
         for (Map.Entry<Integer, List<RecordInternal<?>>> recordTypeToRecordInternals :
                 recordTypesToRecordInternals.entrySet()) {

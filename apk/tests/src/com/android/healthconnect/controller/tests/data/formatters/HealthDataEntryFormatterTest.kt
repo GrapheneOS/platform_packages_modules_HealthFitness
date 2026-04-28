@@ -49,7 +49,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -149,13 +148,7 @@ class HealthDataEntryFormatterTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(
-        Flags.FLAG_CYCLE_PHASES_FLAG,
-        Flags.FLAG_CYCLE_PHASES_DB,
-        Flags.FLAG_SMOKING_DB,
-        Flags.FLAG_SYMPTOMS_DB,
-        Flags.FLAG_ALCOHOL_CONSUMPTION_DB,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
     fun format_formatsMenstrualCyclePhaseRecord() {
         val record =
             getMenstrualCyclePhaseRecord(

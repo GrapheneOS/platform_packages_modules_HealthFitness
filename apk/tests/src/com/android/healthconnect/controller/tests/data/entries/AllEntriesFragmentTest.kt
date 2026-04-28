@@ -27,7 +27,6 @@ import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -287,7 +286,6 @@ class AllEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
     fun withAlcoholConsumptionData_showsListOfEntries() {
         whenever(viewModel.entries)
             .thenReturn(MutableLiveData(With(FORMATTED_ALCOHOL_CONSUMPTION_LIST)))
@@ -302,7 +300,6 @@ class AllEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
     fun withSymptomsData_showsListOfEntries() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
@@ -317,7 +314,6 @@ class AllEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
     fun withSymptomsData_noNotes_hidesNotesView() {
         val symptomListNoNotes =
             listOf(
@@ -343,7 +339,6 @@ class AllEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
     fun withSymptomsData_noSeverity_showsListOfEntries() {
 
         whenever(viewModel.entries)
@@ -359,7 +354,6 @@ class AllEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
     fun inDeletion_checkedSymptomsAddedToDeleteSet() = runTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())

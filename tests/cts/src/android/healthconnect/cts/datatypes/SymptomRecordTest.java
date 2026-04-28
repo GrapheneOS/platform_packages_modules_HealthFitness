@@ -21,9 +21,6 @@ import static android.health.connect.datatypes.SymptomRecord.SEVERITY_MILD;
 import static android.health.connect.datatypes.SymptomRecord.SEVERITY_MODERATE;
 import static android.health.connect.datatypes.SymptomRecord.SYMPTOM_TYPE_COUGH;
 
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS_DB;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import android.health.connect.datatypes.Metadata;
@@ -32,7 +29,6 @@ import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
@@ -51,7 +47,6 @@ import java.time.ZoneOffset;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_SYMPTOMS, FLAG_SYMPTOMS_DB})
 public class SymptomRecordTest {
 
     @Rule

@@ -25,12 +25,9 @@ import android.health.connect.datatypes.units.Percentage
 import android.health.connect.datatypes.units.Volume
 import android.healthconnect.testing.shared.recordfactory.RecordFactory.YESTERDAY_11AM
 import android.healthconnect.testing.shared.recordfactory.RecordFactory.newEmptyMetadata
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.text.format.DateFormat.is24HourFormat
-import com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION
 import java.time.ZoneOffset
 
-@RequiresFlagsEnabled(FLAG_ALCOHOL_CONSUMPTION)
 class AlcoholConsumptionTest : BaseDataTypeTest<AlcoholConsumptionRecord>() {
 
     override val dataTypeString = "Alcohol consumption"

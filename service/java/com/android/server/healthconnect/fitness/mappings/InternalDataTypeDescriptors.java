@@ -249,14 +249,12 @@ public class InternalDataTypeDescriptors {
                         .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_ACTIVITY_INTENSITY)
                         .setLoggingEnum(LOGGING_ENUM_ACTIVITY_INTENSITY)
                         .build(),
-                AconfigFlagHelper.isAlcoholConsumptionEnabled()
-                        ? InternalDataTypeDescriptor.builder()
-                                .setRecordTypeIdentifier(RECORD_TYPE_ALCOHOL_CONSUMPTION)
-                                .setRecordHelper(new AlcoholConsumptionRecordHelper())
-                                .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_ALCOHOL_CONSUMPTION)
-                                .setLoggingEnum(LOGGING_ENUM_ALCOHOL_CONSUMPTION)
-                                .build()
-                        : null,
+                InternalDataTypeDescriptor.builder()
+                        .setRecordTypeIdentifier(RECORD_TYPE_ALCOHOL_CONSUMPTION)
+                        .setRecordHelper(new AlcoholConsumptionRecordHelper())
+                        .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_ALCOHOL_CONSUMPTION)
+                        .setLoggingEnum(LOGGING_ENUM_ALCOHOL_CONSUMPTION)
+                        .build(),
                 InternalDataTypeDescriptor.builder()
                         .setRecordTypeIdentifier(RECORD_TYPE_BASAL_BODY_TEMPERATURE)
                         .setRecordHelper(new BasalBodyTemperatureRecordHelper())
@@ -545,16 +543,14 @@ public class InternalDataTypeDescriptors {
                         .setLoggingEnum(
                                 HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__WHEELCHAIR_PUSHES)
                         .build(),
-                AconfigFlagHelper.isSymptomsEnabled()
-                        ? InternalDataTypeDescriptor.builder()
-                                .setRecordTypeIdentifier(RECORD_TYPE_SYMPTOM)
-                                .setRecordHelper(new SymptomRecordHelper())
-                                .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_SYMPTOMS)
-                                // TODO(b/425404543): Use the correct logging enum for Symptoms once
-                                // it is available.
-                                .setLoggingEnum(LOGGING_ENUM_NOT_ASSIGNED)
-                                .build()
-                        : null);
+                InternalDataTypeDescriptor.builder()
+                        .setRecordTypeIdentifier(RECORD_TYPE_SYMPTOM)
+                        .setRecordHelper(new SymptomRecordHelper())
+                        .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_SYMPTOMS)
+                        // TODO(b/425404543): Use the correct logging enum for Symptoms once
+                        // it is available.
+                        .setLoggingEnum(LOGGING_ENUM_NOT_ASSIGNED)
+                        .build());
     }
 
     @SafeVarargs

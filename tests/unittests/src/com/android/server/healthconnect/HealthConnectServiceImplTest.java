@@ -82,7 +82,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTOR
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 import static com.android.healthfitness.flags.Flags.FLAG_IMMEDIATE_EXPORT;
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
 import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE;
@@ -3349,21 +3348,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_MATCHMAKING)
-    public void getMatchingDataSources_flagOff_exception() throws Exception {
-        MatchmakingRequest request = new MatchmakingRequest.Builder().build();
-
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
-                .onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-    }
-
-    @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_emptyRecordTypesRequest_emptyMapReturned_success()
             throws Exception {
@@ -3384,7 +3368,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3412,7 +3395,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_nonEmptyRecordTypeRequest_emptyMapReturned_success()
             throws Exception {
@@ -3433,7 +3415,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3461,7 +3442,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_emptyRecordTypeRequest_nonEmptyMapReturned_success()
             throws Exception {
@@ -3483,7 +3463,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3514,7 +3493,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_nonEmptyRecordTypeRequest_nonEmptyMapReturned_success()
             throws Exception {
@@ -3536,7 +3514,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3568,7 +3545,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3603,7 +3579,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3639,7 +3614,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void getMatchingDataSources_noDMPermission_invalidPackageNameInRequest_throws()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
@@ -3676,7 +3650,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_noDMPermission_packageNameSameAsCalling_success()
             throws Exception {
@@ -3701,7 +3674,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3736,7 +3708,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void getMatchingDataSources_hasDMPermission_noPackageNameInRequest_throws()
             throws Exception {
         setDataManagementPermission(PERMISSION_GRANTED);
@@ -3758,7 +3729,6 @@ public class HealthConnectServiceImplTest {
                 .contains("package name must be provided");
     }
 
-    @EnableFlags({FLAG_MATCHMAKING})
     @Test
     public void getMatchingDataSources_hasDMPermission_packageProvided_recordsProvided_success()
             throws Exception {
@@ -3782,7 +3752,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_MATCHMAKING})
     public void getMatchingDataSources_packageProvided_noRecordsProvided_success()
             throws Exception {
         Set<Class<? extends Record>> recordTypes = Set.of();
@@ -3809,7 +3778,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_MATCHMAKING})
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_packageProvided_areAvailableApps_success() throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
@@ -3853,7 +3821,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -3908,21 +3875,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_MATCHMAKING)
-    public void isMatchmakingPossible_flagOff_exception() throws Exception {
-        MatchmakingRequest request = new MatchmakingRequest.Builder().build();
-
-        mHealthConnectService.isMatchmakingPossible(
-                mAttributionSource, request, mIsMatchmakingPossibleCallback);
-
-        verify(mIsMatchmakingPossibleCallback, timeout(5000).times(1))
-                .onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-    }
-
-    @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void isMatchmakingPossible_noDMPermission_emptySetRequest_emptyMapReturned_false()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
@@ -3941,7 +3893,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void isMatchmakingPossible_noDMPermission_nonEmptySetRequest_emptyMapReturned_false()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
@@ -3960,7 +3911,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_noDMPermission_emptySetRequest_nonEmptyMapReturned_true()
             throws Exception {
@@ -3982,7 +3932,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -4012,7 +3961,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_noDMPermission_nonEmptySetRequest_nonEmptyMapReturned_true()
             throws Exception {
@@ -4034,7 +3982,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -4069,7 +4016,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void isMatchmakingPossible_noDMPermission_invalidPackageNameInRequest_throws()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
@@ -4106,7 +4052,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_noDMPermission_packageNameSameAsCalling_true()
             throws Exception {
@@ -4142,7 +4087,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -4184,7 +4128,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void isMatchmakingPossible_hasDMPermission_noPackageNameInRequest_throws()
             throws Exception {
         setDataManagementPermission(PERMISSION_GRANTED);
@@ -4206,7 +4149,6 @@ public class HealthConnectServiceImplTest {
                 .contains("package name must be provided");
     }
 
-    @EnableFlags({FLAG_MATCHMAKING})
     @Test
     public void isMatchmakingPossible_hasDMPermission_packageProvided_recordsProvided_false()
             throws Exception {
@@ -4230,7 +4172,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_MATCHMAKING})
     public void isMatchmakingPossible_packageProvided_noRecordsProvided_false() throws Exception {
         Set<Class<? extends Record>> recordTypes = Set.of();
         MatchmakingRequest request =
@@ -4251,7 +4192,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_MATCHMAKING})
     @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_packageProvided_areAvailableApps_true() throws Exception {
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
@@ -4278,7 +4218,6 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
@@ -4321,7 +4260,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void recordMatchmakingDenial_noPermission_throws() throws Exception {
         doThrow(SecurityException.class)
                 .when(mServiceContext)
@@ -4340,7 +4278,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void recordMatchmakingDenial_withPermission_callsManager() throws RemoteException {
         setDataManagementPermission(PERMISSION_GRANTED);
 
@@ -4354,11 +4291,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void recordMatchmakingDenial_withMaskedNames_unmasks() throws RemoteException {
         setDataManagementPermission(PackageManager.PERMISSION_GRANTED);
 
@@ -4405,7 +4338,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void recordMatchmakingDenial_noMatchingApps_callsManager() throws RemoteException {
         setDataManagementPermission(PERMISSION_GRANTED);
 
@@ -4416,7 +4348,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MATCHMAKING)
     public void recordMatchmakingDenial_emptyRecordedPermissionList_callsManager()
             throws RemoteException {
         setDataManagementPermission(PERMISSION_GRANTED);

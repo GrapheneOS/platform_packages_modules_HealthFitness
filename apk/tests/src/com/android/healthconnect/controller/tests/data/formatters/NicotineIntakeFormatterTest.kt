@@ -27,7 +27,7 @@ import com.android.healthconnect.controller.data.formatters.NicotineIntakeFormat
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.getMetaData
 import com.android.healthconnect.controller.tests.utils.setLocale
-import com.android.healthfitness.flags.Flags
+import com.android.healthfitness.flags.Flags.FLAG_SMOKING
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -42,7 +42,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-@RequiresFlagsEnabled(Flags.FLAG_SMOKING, Flags.FLAG_SMOKING_DB)
+@RequiresFlagsEnabled(FLAG_SMOKING)
 @HiltAndroidTest
 class NicotineIntakeFormatterTest {
     @get:Rule val mCheckFlagsRule: CheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()

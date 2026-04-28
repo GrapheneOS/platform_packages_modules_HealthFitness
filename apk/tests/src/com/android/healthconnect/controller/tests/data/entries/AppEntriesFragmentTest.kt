@@ -26,7 +26,6 @@ import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -270,7 +269,6 @@ class AppEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
     fun withSymptomsData_showsListOfEntries() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
@@ -400,7 +398,6 @@ class AppEntriesFragmentTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_SYMPTOMS)
     fun inDeletion_checkedSymptomsAddedToDeleteSet() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())

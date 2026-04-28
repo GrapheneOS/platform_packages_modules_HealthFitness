@@ -27,7 +27,6 @@ import android.health.connect.common.DeviceUtils
 import android.health.connect.common.testing.FakeDeviceUtils
 import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.StepsRecord
-import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
@@ -144,17 +143,6 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_MATCHMAKING)
-    fun matchmakingActivity_whenFlagIsOff_finishesWithCancelledResult() {
-        val intent = Intent(context, MatchmakingActivity::class.java)
-
-        launchActivityForResult<MatchmakingActivity>(intent).use { scenario ->
-            assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_CANCELED)
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingActivity_withZeroMatchingApps_finishesWithCanceledResult() {
         matchmakingState.postValue(
             MatchmakingViewModel.MatchmakingState.WithData(
@@ -170,7 +158,6 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingActivity_nullRecordTypes_loadsAppsWithNull() {
         val intent = Intent(context, MatchmakingActivity::class.java)
         launchActivityForResult<MatchmakingActivity>(intent).use {
@@ -179,7 +166,6 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingActivity_invalidRecordTypes_loadsAppsWithInvalidRecordType() {
         val intent =
             Intent(context, MatchmakingActivity::class.java).apply {
@@ -192,7 +178,6 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingActivity_validRecordTypes_loadsAppsWithCorrectRecordTypes() {
         val intent =
             Intent(context, MatchmakingActivity::class.java).apply {
@@ -213,7 +198,6 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     fun matchmakingActivity_validAndInvalidRecordTypes_loadsAppsWithValidRecordType() {
         val intent =
             Intent(context, MatchmakingActivity::class.java).apply {
@@ -235,7 +219,6 @@ class MatchmakingActivityTest {
 
     @Test
     @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
@@ -250,7 +233,6 @@ class MatchmakingActivityTest {
         }
     }
 
-    @EnableFlags(Flags.FLAG_MATCHMAKING)
     @Test
     fun matchmakingScreen_dontAllowButton_isClicked_finishesWithResultCanceled() {
         launchMatchmakingActivity().use { scenario ->

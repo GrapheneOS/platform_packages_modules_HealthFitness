@@ -280,7 +280,6 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void
             fetchMatchingApps_querySymptomsRecordType_noMatchForSymptomPermission_returnsEmpty() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
@@ -305,7 +304,6 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void fetchMatchingApps_querySymptomsRecordType_matchExists_returnMatchingApp() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
         mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
@@ -341,7 +339,6 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_SYMPTOMS, Flags.FLAG_SYMPTOMS_DB})
     public void fetchMatchingApps_queryMixedRecordTypes_matchExists_returnMatchingApp() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_SLEEP
         mockReadingApp(
@@ -1216,9 +1213,7 @@ public class MatchmakingManagerTest {
     @EnableFlags({
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
-        Flags.FLAG_SYMPTOMS,
-        Flags.FLAG_SYMPTOMS_DB
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void
             fetchMatchingDevices_querySymptomsRecordType_noMatchForSymptomPermission_returnsEmpty() {
@@ -1260,9 +1255,7 @@ public class MatchmakingManagerTest {
     @EnableFlags({
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
-        Flags.FLAG_SYMPTOMS,
-        Flags.FLAG_SYMPTOMS_DB
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_querySymptomRecordType_matchExists_returnMatchingDevice() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
@@ -1451,9 +1444,7 @@ public class MatchmakingManagerTest {
     @EnableFlags({
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
-        Flags.FLAG_SYMPTOMS,
-        Flags.FLAG_SYMPTOMS_DB
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_queryMixedRecordType_matchExists_returnMatchingDevices() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_STEPS

@@ -145,7 +145,7 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION, Flags.FLAG_ALCOHOL_CONSUMPTION_DB)
+    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
     @Test
     fun getHealthPermissions_alcoholConsumptionFlagsEnabled_returnsPermissions() {
         assertThat(permissionReader.getHealthPermissions())
@@ -155,7 +155,6 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION_DB)
     @RequiresFlagsDisabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
     @Test
     fun getHealthPermissions_alcoholConsumptionFlagDisabled_doesNotReturnPermissions() {
@@ -166,24 +165,7 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
-    @RequiresFlagsDisabled(Flags.FLAG_ALCOHOL_CONSUMPTION_DB)
-    @Test
-    fun getHealthPermissions_alcoholConsumptionDbFlagDisabled_doesNotReturnPermissions() {
-        assertThat(permissionReader.getHealthPermissions())
-            .containsNoneOf(
-                HealthPermissions.READ_ALCOHOL_CONSUMPTION,
-                HealthPermissions.WRITE_ALCOHOL_CONSUMPTION,
-            )
-    }
-
-    @RequiresFlagsEnabled(
-        Flags.FLAG_CYCLE_PHASES_FLAG,
-        Flags.FLAG_CYCLE_PHASES_DB,
-        Flags.FLAG_SMOKING_DB,
-        Flags.FLAG_SYMPTOMS_DB,
-        Flags.FLAG_ALCOHOL_CONSUMPTION_DB,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
     @Test
     fun getHealthPermissions_cyclePhasesEnabled_returnsPermissions() {
         assumeTrue(
@@ -198,12 +180,6 @@ class HealthPermissionReaderTest {
     }
 
     @RequiresFlagsDisabled(Flags.FLAG_CYCLE_PHASES_FLAG)
-    @RequiresFlagsEnabled(
-        Flags.FLAG_CYCLE_PHASES_DB,
-        Flags.FLAG_SMOKING_DB,
-        Flags.FLAG_SYMPTOMS_DB,
-        Flags.FLAG_ALCOHOL_CONSUMPTION_DB,
-    )
     @Test
     fun getHealthPermissions_cyclePhasesDisabled_doesNotReturnPermissions() {
         assumeFalse(

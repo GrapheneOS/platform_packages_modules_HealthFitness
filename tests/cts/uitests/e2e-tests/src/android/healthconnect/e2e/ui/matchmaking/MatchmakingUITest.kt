@@ -39,17 +39,14 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.revokePermissionViaPacka
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForIdle
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitMatchmakingActivityDisplayed
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.core.content.ContextCompat.getSystemService
-import com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
-@RequiresFlagsEnabled(FLAG_MATCHMAKING)
 class MatchmakingUITest : HealthConnectBaseTest() {
 
     @get:Rule val mCheckFlagsRule: CheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()

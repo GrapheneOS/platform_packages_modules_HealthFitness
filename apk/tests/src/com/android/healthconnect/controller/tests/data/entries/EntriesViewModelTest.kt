@@ -20,8 +20,6 @@ import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.MindfulnessSessionRecord
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.internal.datatypes.utils.SymptomTypePermissionMapper
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -46,7 +44,6 @@ import com.android.healthconnect.controller.tests.utils.TestTimeSource
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
 import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.toInstant
-import com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS_AGGREGATION
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -368,7 +365,6 @@ class EntriesViewModelTest {
     }
 
     @Test
-    @EnableFlags(FLAG_MINDFULNESS_AGGREGATION)
     fun testMindfulnessAggregation_getMindfulnesHeader() = runTest {
         fakeLoadDataEntriesUseCase.updateList(listOf(FORMATTED_MINDFULNESS))
         fakeLoadDataAggregationsUseCase.updateAggregation(formattedAggregation("2h 3m"))
@@ -383,23 +379,6 @@ class EntriesViewModelTest {
 
         assertThat(viewModel.getEntriesList())
             .containsExactly(formattedAggregation("2h 3m"), FORMATTED_MINDFULNESS)
-    }
-
-    @Test
-    @DisableFlags(FLAG_MINDFULNESS_AGGREGATION)
-    fun testMindfulness_getMindfulnesHeader() = runTest {
-        fakeLoadDataEntriesUseCase.updateList(listOf(FORMATTED_MINDFULNESS))
-        fakeLoadDataAggregationsUseCase.updateAggregation(formattedAggregation("2h 3m"))
-
-        val testObserver = TestObserver<EntriesViewModel.EntriesFragmentState>()
-        viewModel.entries.observeForever(testObserver)
-        viewModel.loadEntries(
-            selectedDate = Instant.ofEpochMilli(timeSource.currentTimeMillis()),
-            period = DateNavigationPeriod.PERIOD_WEEK,
-            permissionType = FitnessPermissionType.MINDFULNESS,
-        )
-
-        assertThat(viewModel.getEntriesList()).containsExactly(FORMATTED_MINDFULNESS)
     }
 
     @Test
