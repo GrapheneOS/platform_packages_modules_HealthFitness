@@ -631,9 +631,10 @@ class HomeViewModelTest {
 
     // endregion
 
-    // region Steps banner
+    // region Native tracking banners
     @Test
     @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun loadNativeStepsBanner_whenNativeStepsEnabledAndBannerNotSeen_addsNativeStepsBanner() =
         runTest {
             setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, false)
@@ -661,6 +662,7 @@ class HomeViewModelTest {
 
     @Test
     @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun onDismissBanner_nativeStepsBanner_setsSharedPreferenceSeen() = runTest {
         setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, false)
         val state = loadBannerState()
@@ -670,6 +672,36 @@ class HomeViewModelTest {
         viewModel.onDismissBanner(BannerData.NativeStepsBanner)
         advanceUntilIdle()
         assertPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    fun loadNativeDistanceCaloriesBanner_whenEnabledAndNotSeen_addsBanner() = runTest {
+        setPreferenceSeen(context, Constants.NATIVE_DISTANCE_CALORIES_BANNER_SEEN, false)
+        val state = loadBannerState()
+        assertThat(state).isInstanceOf(HomeBannerState.ShowBanners::class.java)
+        assertThat((state as HomeBannerState.ShowBanners).banners)
+            .contains(BannerData.NativeDistanceCaloriesBanner)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    fun loadNativeDistanceCaloriesBanner_whenDisabled_doesNotAddBanner() = runTest {
+        setPreferenceSeen(context, Constants.NATIVE_DISTANCE_CALORIES_BANNER_SEEN, false)
+        val state = loadBannerState()
+        assertThat(state).isInstanceOf(HomeBannerState.NoBanner::class.java)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    fun loadNativeStepsBanner_whenDistanceAndCaloriesEnabled_doesNotAddStepsBanner() = runTest {
+        setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, false)
+        setPreferenceSeen(context, Constants.NATIVE_DISTANCE_CALORIES_BANNER_SEEN, false)
+        val state = loadBannerState()
+        assertThat(state).isInstanceOf(HomeBannerState.ShowBanners::class.java)
+        val banners = (state as HomeBannerState.ShowBanners).banners
+        assertThat(banners).doesNotContain(BannerData.NativeStepsBanner)
+        assertThat(banners).contains(BannerData.NativeDistanceCaloriesBanner)
     }
 
     // endregion
@@ -996,6 +1028,7 @@ class HomeViewModelTest {
 
     @Test
     @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun loadBanners_canAddAllBanners() = runTest {
         // Lock screen banner
         whenever(keyguardManagerUtil.isDeviceSecure(any())).thenReturn(false)
@@ -1049,6 +1082,7 @@ class HomeViewModelTest {
 
     @Test
     @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun loadInitialData_doesNotDuplicateBanners() = runTest {
         // Lock screen banner
         whenever(keyguardManagerUtil.isDeviceSecure(any())).thenReturn(false)
@@ -1164,6 +1198,7 @@ class HomeViewModelTest {
         setPreferenceSeen(context, Constants.LOCK_SCREEN_BANNER_SEEN_FITNESS, true)
         setPreferenceSeen(context, Constants.LOCK_SCREEN_BANNER_SEEN_MEDICAL, true)
         setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, true)
+        setPreferenceSeen(context, Constants.NATIVE_DISTANCE_CALORIES_BANNER_SEEN, true)
         setPreferenceSeen(context, Constants.ONBOARDING_ZERO_APPS_BANNER_SEEN, true)
         setPreferenceSeen(context, Constants.ONBOARDING_ONE_APP_BANNER_SEEN, true)
     }

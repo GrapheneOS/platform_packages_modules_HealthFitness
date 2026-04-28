@@ -40,6 +40,7 @@ import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.KeyguardManagerUtil
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags.stepTrackingEnabled
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -138,6 +139,7 @@ constructor(
             launch { loadMigrationData() }
             launch { loadExportErrorBanner() }
             launch { loadNativeStepsBanner() }
+            launch { loadNativeDistanceCaloriesBanner() }
             launch { loadLockScreenBanner() }
             launch { loadOnboardingBanners() }
 
@@ -322,10 +324,28 @@ constructor(
             if (!stepTrackingEnabled()) {
                 return@launch
             }
+            if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
+                // If distance and calories tracking is enabled, we show that banner which also
+                // mentions steps and suppress the steps-only banner
+                return@launch
+            }
             val nativeStepsBannerSeen =
                 sharedPreferences.getBoolean(Constants.NATIVE_STEPS_BANNER_SEEN, false)
             if (!nativeStepsBannerSeen) {
                 addBanner(BannerData.NativeStepsBanner)
+            }
+        }
+    }
+
+    private fun loadNativeDistanceCaloriesBanner() {
+        viewModelScope.launch {
+            if (!AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
+                return@launch
+            }
+            val nativeDistanceCaloriesBannerSeen =
+                sharedPreferences.getBoolean(Constants.NATIVE_DISTANCE_CALORIES_BANNER_SEEN, false)
+            if (!nativeDistanceCaloriesBannerSeen) {
+                addBanner(BannerData.NativeDistanceCaloriesBanner)
             }
         }
     }
@@ -377,6 +397,8 @@ constructor(
                 }
                 is BannerData.NativeStepsBanner ->
                     putBoolean(Constants.NATIVE_STEPS_BANNER_SEEN, true)
+                is BannerData.NativeDistanceCaloriesBanner ->
+                    putBoolean(Constants.NATIVE_DISTANCE_CALORIES_BANNER_SEEN, true)
                 is BannerData.ZeroAppsOnboardingBanner ->
                     putBoolean(Constants.ONBOARDING_ZERO_APPS_BANNER_SEEN, true)
                 is BannerData.OneAppOnboardingBanner ->
@@ -440,6 +462,8 @@ constructor(
         ) : BannerData("LockScreenBanner")
 
         object NativeStepsBanner : BannerData("NativeStepsBanner")
+
+        object NativeDistanceCaloriesBanner : BannerData("NativeDistanceCaloriesBanner")
 
         object ZeroAppsOnboardingBanner : BannerData("ZeroAppsOnboardingBanner")
 

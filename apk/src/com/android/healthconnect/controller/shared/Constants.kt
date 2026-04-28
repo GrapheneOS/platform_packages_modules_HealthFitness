@@ -41,6 +41,7 @@ object Constants {
     // Device data
     const val DEVICE_DATA_PROVIDER_PACKAGE = "android"
 
-    // Native steps
+    // Native tracking
     const val NATIVE_STEPS_BANNER_SEEN = "native_steps_banner_seen"
+    const val NATIVE_DISTANCE_CALORIES_BANNER_SEEN = "native_distance_calories_banner_seen"
 }
