@@ -21,11 +21,19 @@ package com.android.healthconnect.controller.tests.permissions.request.wear
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_NAMES
+import android.health.connect.HealthPermissions.READ_HEART_RATE
+import android.health.connect.HealthPermissions.READ_OXYGEN_SATURATION
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionStrings
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.request.AdditionalScreenState
 import com.android.healthconnect.controller.permissions.request.FitnessScreenState
@@ -34,6 +42,7 @@ import com.android.healthconnect.controller.permissions.request.PermissionsActiv
 import com.android.healthconnect.controller.permissions.request.RequestPermissionViewModel
 import com.android.healthconnect.controller.permissions.request.wear.WearGrantPermissionsActivity
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -46,13 +55,19 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.whenever
 
+@EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class WearGrantPermissionsActivityTest {
 
-    @get:Rule var hiltRule = HiltAndroidRule(this)
+    @get:Rule(order = 0) var hiltRule = HiltAndroidRule(this)
+    @get:Rule(order = 1) val composeTestRule = createEmptyComposeRule()
+    @get:Rule(order = 2) val setFlagsRule = SetFlagsRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -122,12 +137,9 @@ class WearGrantPermissionsActivityTest {
         hiltRule.inject()
     }
 
-    private fun createStartIntent(): Intent {
+    private fun createStartIntent(permissions: Array<String> = arrayOf(READ_HEART_RATE)): Intent {
         return Intent(context, WearGrantPermissionsActivity::class.java).apply {
-            putExtra(
-                EXTRA_REQUEST_PERMISSIONS_NAMES,
-                arrayOf("android.permission.health.READ_HEART_RATE"),
-            )
+            putExtra(EXTRA_REQUEST_PERMISSIONS_NAMES, permissions)
             putExtra(Intent.EXTRA_PACKAGE_NAME, "android.permissionui.cts.usepermission")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -166,7 +178,7 @@ class WearGrantPermissionsActivityTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             // Use a REAL permission object instead of a mock so Compose has actual data to draw
             val realPermission =
-                HealthPermission.fromPermissionString("android.permission.health.READ_HEART_RATE")
+                HealthPermission.fromPermissionString(READ_HEART_RATE)
                     as HealthPermission.FitnessPermission
 
             // Mirror the expected state transition
@@ -185,6 +197,142 @@ class WearGrantPermissionsActivityTest {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
 
         scenario.onActivity { activity -> assertThat(activity.isFinishing).isFalse() }
+        scenario.close()
+    }
+
+    @Test
+    fun grantMultipleFitnessPermissions_allowAll_callsUpdateFitnessPermissions() {
+        val perm1 =
+            HealthPermission.fromPermissionString(READ_HEART_RATE)
+                as HealthPermission.FitnessPermission
+        val perm2 =
+            HealthPermission.fromPermissionString(READ_OXYGEN_SATURATION)
+                as HealthPermission.FitnessPermission
+        val scenario =
+            ActivityScenario.launch<WearGrantPermissionsActivity>(
+                createStartIntent(arrayOf(READ_HEART_RATE, READ_OXYGEN_SATURATION))
+            )
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            healthPermissionsLiveData.value = listOf(perm1, perm2)
+            fitnessPermissionsList.value = listOf(perm1, perm2)
+            permissionsActivityState.value = PermissionsActivityState.ShowFitness
+            fitnessScreenState.value =
+                FitnessScreenState.ShowFitnessRead(
+                    hasMedical = false,
+                    appMetadata = appMetadataLiveData.value!!,
+                    fitnessPermissions = listOf(perm1, perm2),
+                    historyGranted = false,
+                )
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithText(
+                context.getString(
+                    com.android.healthconnect.controller.R.string.request_permissions_allow_all
+                )
+            )
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        verify(mockViewModel).updateFitnessPermissions(true)
+        verify(mockViewModel, never())
+            .updateHealthPermission(any<HealthPermission>(), any<Boolean>())
+        verifyBlocking(mockViewModel) { requestAllHealthPermissions(any()) }
+
+        scenario.close()
+    }
+
+    @Test
+    fun grantMultipleFitnessPermissions_denyAll_callsUpdateFitnessPermissions() {
+        val perm1 =
+            HealthPermission.fromPermissionString(READ_HEART_RATE)
+                as HealthPermission.FitnessPermission
+        val perm2 =
+            HealthPermission.fromPermissionString(READ_OXYGEN_SATURATION)
+                as HealthPermission.FitnessPermission
+        val scenario =
+            ActivityScenario.launch<WearGrantPermissionsActivity>(
+                createStartIntent(arrayOf(READ_HEART_RATE, READ_OXYGEN_SATURATION))
+            )
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            healthPermissionsLiveData.value = listOf(perm1, perm2)
+            fitnessPermissionsList.value = listOf(perm1, perm2)
+            permissionsActivityState.value = PermissionsActivityState.ShowFitness
+            fitnessScreenState.value =
+                FitnessScreenState.ShowFitnessRead(
+                    hasMedical = false,
+                    appMetadata = appMetadataLiveData.value!!,
+                    fitnessPermissions = listOf(perm1, perm2),
+                    historyGranted = false,
+                )
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithText(
+                context.getString(
+                    com.android.healthconnect.controller.R.string.request_permissions_deny_all
+                )
+            )
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        verify(mockViewModel).updateFitnessPermissions(false)
+        verify(mockViewModel, never())
+            .updateHealthPermission(any<HealthPermission>(), any<Boolean>())
+        verifyBlocking(mockViewModel) { requestAllHealthPermissions(any()) }
+
+        scenario.close()
+    }
+
+    @Test
+    fun grantMultipleFitnessPermissions_allowSelected_callsUpdateHealthPermission() {
+        val perm1 =
+            HealthPermission.fromPermissionString(READ_HEART_RATE)
+                as HealthPermission.FitnessPermission
+        val perm2 =
+            HealthPermission.fromPermissionString(READ_OXYGEN_SATURATION)
+                as HealthPermission.FitnessPermission
+        val scenario =
+            ActivityScenario.launch<WearGrantPermissionsActivity>(
+                createStartIntent(arrayOf(READ_HEART_RATE, READ_OXYGEN_SATURATION))
+            )
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            healthPermissionsLiveData.value = listOf(perm1, perm2)
+            fitnessPermissionsList.value = listOf(perm1, perm2)
+            permissionsActivityState.value = PermissionsActivityState.ShowFitness
+            fitnessScreenState.value =
+                FitnessScreenState.ShowFitnessRead(
+                    hasMedical = false,
+                    appMetadata = appMetadataLiveData.value!!,
+                    fitnessPermissions = listOf(perm1, perm2),
+                    historyGranted = false,
+                )
+        }
+        composeTestRule.waitForIdle()
+
+        // Uncheck OXYGEN_SATURATION
+        val oxygenLabelText =
+            context.getString(
+                FitnessPermissionStrings.fromPermissionType(perm2.fitnessPermissionType)
+                    .uppercaseLabel
+            )
+        composeTestRule.onNodeWithText(oxygenLabelText).performClick()
+
+        composeTestRule
+            .onNodeWithText(
+                context.getString(
+                    com.android.healthconnect.controller.R.string.request_permissions_allow_selected
+                )
+            )
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        verify(mockViewModel).updateFitnessPermissions(true)
+        verify(mockViewModel).updateHealthPermission(perm2, false)
+        verifyBlocking(mockViewModel) { requestAllHealthPermissions(any()) }
+
         scenario.close()
     }
 }

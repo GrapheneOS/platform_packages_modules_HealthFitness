@@ -111,6 +111,7 @@ fun GrantMultipleFitnessPermissions(
         remember(fitnessPermissions) { // Recalculate when fitness permissions change.
             mutableStateListOf(*(fitnessPermissions).map { true }.toTypedArray())
         }
+    LaunchedEffect(fitnessPermissions) { updateFitnessPermissions(true) }
 
     val lowercaseLabels =
         fitnessPermissions.map {
@@ -176,12 +177,7 @@ fun GrantMultipleFitnessPermissions(
                     } else {
                         res.getString(R.string.request_permissions_allow_all)
                     },
-                onClick = {
-                    if (checkedStates.all { it }) {
-                        updateFitnessPermissions(true)
-                    }
-                    onButtonClicked()
-                },
+                onClick = { onButtonClicked() },
                 modifier =
                     Modifier.fillMaxWidth()
                         .padding(WearPermissionsPaddingValues.defaultButtonPaddingValues),
