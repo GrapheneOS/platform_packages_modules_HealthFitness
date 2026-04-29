@@ -789,9 +789,12 @@ public final class BackupRestore {
                 "Scheduling download state timeout job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_DOWNLOAD_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_DOWNLOAD_TIMEOUT_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_DOWNLOAD_TIMEOUT_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_DOWNLOAD_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeDownloadStateTimeoutJob() {
@@ -842,9 +845,12 @@ public final class BackupRestore {
         Slog.i(TAG, "Scheduling staging timeout job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_STAGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_STAGING_TIMEOUT_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_STAGING_TIMEOUT_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_STAGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeStagingTimeoutJob() {
@@ -894,9 +900,12 @@ public final class BackupRestore {
         Slog.i(TAG, "Scheduling merging timeout job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_MERGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_MERGING_TIMEOUT_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_MERGING_TIMEOUT_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_MERGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeMergingTimeoutJob() {
@@ -942,9 +951,12 @@ public final class BackupRestore {
         Slog.i(TAG, "Scheduling retry merging job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_MERGING_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_MERGING_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_MERGING_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_MERGING_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeMergingJob() {
