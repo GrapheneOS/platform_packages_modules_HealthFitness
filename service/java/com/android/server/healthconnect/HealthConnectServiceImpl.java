@@ -3546,10 +3546,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         final ErrorCallback errorCallback = callback::onError;
         scheduleControllerTaskWithExceptionHandling(
                 () -> {
-                    if (!Flags.onboarding()) {
-                        throw new UnsupportedOperationException(
-                                "Getting health connect onboarding state is not supported");
-                    }
                     enforceIsForegroundUser(userHandle);
                     mContext.enforcePermission(
                             MANAGE_HEALTH_DATA_PERMISSION,

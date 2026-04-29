@@ -37,7 +37,6 @@ import android.health.connect.Constants;
 import android.os.UserHandle;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.jobs.DailyCleanupJob;
 import com.android.server.healthconnect.common.jobs.HealthConnectDailyJobs;
 import com.android.server.healthconnect.common.logging.DatabaseStatsCollector;
@@ -51,7 +50,6 @@ import com.android.server.healthconnect.exportimport.ExportManager;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.migration.MigrationStateChangeJob;
 import com.android.server.healthconnect.migration.MigrationStateManager;
-import com.android.server.healthconnect.onboarding.OnboardingNotificationJob;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 
 import java.util.Objects;
@@ -172,23 +170,18 @@ public final class HealthConnectDailyService extends JobService {
                         });
                 return true;
             case ONBOARDING_NOTIFICATION_JOB_NAME:
-                if (Flags.onboarding()) {
-                    threadScheduler.scheduleInternalTask(
-                            () -> {
-                                // TODO(b/414949807): Use injector
-                                executeOnboardingNotificationJob(
-                                        context,
-                                        healthConnectInjector.getOnboardingStateManager(),
-                                        healthConnectInjector.getOnboardingNotificationSender(),
-                                        healthConnectInjector
-                                                .getOnboardingNotificationStateManager(),
-                                        requireNonNull(sUserHandle),
-                                        healthConnectInjector.getResourcesContext());
-                                jobFinished(params, /* wantsReschedule= */ false);
-                            });
-                } else {
-                    OnboardingNotificationJob.cancelAllJobs(context);
-                }
+                threadScheduler.scheduleInternalTask(
+                        () -> {
+                            // TODO(b/414949807): Use injector
+                            executeOnboardingNotificationJob(
+                                    context,
+                                    healthConnectInjector.getOnboardingStateManager(),
+                                    healthConnectInjector.getOnboardingNotificationSender(),
+                                    healthConnectInjector.getOnboardingNotificationStateManager(),
+                                    requireNonNull(sUserHandle),
+                                    healthConnectInjector.getResourcesContext());
+                            jobFinished(params, /* wantsReschedule= */ false);
+                        });
                 return true;
             default:
                 Slog.w(TAG, "Job name " + jobName + " is not supported.");

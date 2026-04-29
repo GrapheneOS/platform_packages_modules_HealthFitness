@@ -38,7 +38,6 @@ import android.os.PersistableBundle;
 import android.os.UserHandle;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectDailyService;
 import com.android.server.healthconnect.migration.notification.HealthConnectResourcesContext;
@@ -151,9 +150,6 @@ public final class OnboardingNotificationJob {
 
     private static boolean isOnboardingNotificationEnabled(
             HealthConnectResourcesContext resourcesContext, Context context) {
-        if (!Flags.onboarding()) {
-            return false;
-        }
         // We do not send notification on wear
         PackageManager pm = context.getPackageManager();
         if (pm.hasSystemFeature(PackageManager.FEATURE_WATCH)) {

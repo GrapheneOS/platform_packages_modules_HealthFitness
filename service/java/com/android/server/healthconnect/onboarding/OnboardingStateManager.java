@@ -30,7 +30,6 @@ import android.util.Slog;
 
 import androidx.annotation.NonNull;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -138,10 +137,6 @@ public final class OnboardingStateManager {
      */
     @HealthConnectOnboardingState.OnboardingState
     public int updateAndGetOnboardingState(boolean bypassInstallTime) {
-        if (!Flags.onboarding()) {
-            return ONBOARDING_BANNER_STATE_HIDE;
-        }
-
         int onboardingState = evaluateCurrentOnboardingState(bypassInstallTime);
         updateOnboardingState(onboardingState);
         return onboardingState;
