@@ -83,6 +83,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
@@ -170,11 +171,13 @@ public class StepSensorEventListenerTest {
                                 deviceDataSourceHelper,
                                 mDeviceDataProviderManager));
 
-        mStepSensorEventListener.setActiveRecordTypes(
-                List.of(
-                        RECORD_TYPE_STEPS,
-                        RECORD_TYPE_DISTANCE,
-                        RECORD_TYPE_ACTIVE_CALORIES_BURNED));
+        List<Integer> activeRecordTypes = new ArrayList<>();
+        activeRecordTypes.add(RECORD_TYPE_STEPS);
+        if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
+            activeRecordTypes.add(RECORD_TYPE_DISTANCE);
+            activeRecordTypes.add(RECORD_TYPE_ACTIVE_CALORIES_BURNED);
+        }
+        mStepSensorEventListener.setActiveRecordTypes(activeRecordTypes);
 
         mStepSensorEventListener.setWriteCompleteCallbackForTest(this::latchCountDown);
         // Reduce the batching delay to speed up the tests
