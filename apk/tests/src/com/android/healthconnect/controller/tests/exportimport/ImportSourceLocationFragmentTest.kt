@@ -269,7 +269,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
-
+            onIdle()
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isChecked()))
         }
     }
@@ -297,9 +297,10 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_2_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_2_TITLE)).perform(click())
-
+            onIdle()
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isNotChecked()))
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_2_TITLE)).check(matches(isChecked()))
         }
@@ -328,7 +329,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
-
+            onIdle()
             onView(withId(R.id.primary_button_full)).check(matches(isEnabled()))
         }
     }
@@ -356,9 +357,10 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
             onView(withId(R.id.primary_button_full)).perform(click())
-
+            onIdle()
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             intended(hasType("application/zip"))
             intended(
@@ -404,9 +406,10 @@ class ImportSourceLocationFragmentTest {
 
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+                onIdle()
                 onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
                 onView(withId(R.id.primary_button_full)).perform(click())
-
+                onIdle()
                 onView(withText("Import this file?"))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
@@ -444,9 +447,10 @@ class ImportSourceLocationFragmentTest {
 
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+                onIdle()
                 onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
                 onView(withId(R.id.primary_button_full)).perform(click())
-
+                onIdle()
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.importSourceLocationFragment)
             }
@@ -478,9 +482,10 @@ class ImportSourceLocationFragmentTest {
 
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+                onIdle()
                 onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
                 onView(withId(R.id.primary_button_full)).perform(click())
-
+                onIdle()
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.importSourceLocationFragment)
             }
@@ -548,6 +553,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
 
             onView(withText("Choose an account")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY))
@@ -591,6 +597,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -599,6 +606,7 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
 
             onView(
                     withTitleAndSummary(
@@ -640,6 +648,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -648,8 +657,10 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
             onView(withText("Next")).check(matches(isDisplayed()))
             onView(withText("Next")).perform(click())
+            onIdle()
 
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             intended(hasType("application/zip"))
@@ -727,6 +738,7 @@ class ImportSourceLocationFragmentTest {
             .use {
                 onView(withText("Go to the Play Store")).check(matches(isDisplayed()))
                 onView(withText("Go to the Play Store")).perform(click())
+                onIdle()
 
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.play_store_activity)
@@ -786,6 +798,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText("Next")).check(matches(isDisplayed()))
             onView(withText("Next")).perform(click())
+            onIdle()
 
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             intended(hasType("application/zip"))
@@ -843,6 +856,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
 
             onView(withText("Choose an account")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY))
@@ -879,6 +893,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -887,6 +902,7 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
 
             onView(
                     withTitleAndSummary(
@@ -921,6 +937,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -929,8 +946,10 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
             onView(withText("Next")).check(matches(isDisplayed()))
             onView(withText("Next")).perform(click())
+            onIdle()
 
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             intended(hasType("application/zip"))
@@ -1049,6 +1068,7 @@ class ImportSourceLocationFragmentTest {
             }
             .use {
                 onView(withText("Go to the Play Store")).perform(click())
+                onIdle()
 
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.play_store_activity)
@@ -1086,6 +1106,7 @@ class ImportSourceLocationFragmentTest {
             // Selects the second account for provider 1.
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -1094,6 +1115,7 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
             onView(
                     withTitleAndSummary(
                         TEST_DOCUMENT_PROVIDER_1_TITLE,
@@ -1108,6 +1130,7 @@ class ImportSourceLocationFragmentTest {
             // Switches back to provider 1.
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
 
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -1145,6 +1168,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use { scenario ->
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -1153,6 +1177,7 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
 
             scenario.recreate()
             onIdle()
@@ -1198,6 +1223,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ImportSourceLocationFragment>(Bundle()).use { scenario ->
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -1206,11 +1232,13 @@ class ImportSourceLocationFragmentTest {
                 .perform(click())
             onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onIdle()
 
             scenario.recreate()
             onIdle()
             onView(withText("Next")).check(matches(isDisplayed()))
             onView(withText("Next")).perform(click())
+            onIdle()
 
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             intended(hasType("application/zip"))
