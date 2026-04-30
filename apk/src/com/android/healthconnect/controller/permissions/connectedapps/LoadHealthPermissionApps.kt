@@ -15,7 +15,12 @@
  */
 package com.android.healthconnect.controller.permissions.connectedapps
 
+import android.health.connect.HealthApp
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_NOT_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
 import com.android.healthconnect.controller.permissions.api.IGetGrantedHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.shared.IQueryRecentAccessLogsUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
@@ -25,9 +30,14 @@ import com.android.healthconnect.controller.shared.app.IGetContributorAppInfoUse
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.utils.asAppPermissionsType
+import com.android.healthfitness.flags.AconfigFlagHelper
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 @Singleton
 class LoadHealthPermissionApps
@@ -37,6 +47,7 @@ constructor(
     private val loadGrantedHealthPermissionsUseCase: IGetGrantedHealthPermissionsUseCase,
     private val getContributorAppInfoUseCase: IGetContributorAppInfoUseCase,
     private val queryRecentAccessLogsUseCase: IQueryRecentAccessLogsUseCase,
+    private val getHealthAppsUseCase: IGetHealthAppsUseCase,
     private val appInfoReader: AppInfoReader,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : ILoadHealthPermissionApps, BaseUseCase<Unit, List<ConnectedAppMetadata>>(dispatcher) {
@@ -47,6 +58,14 @@ constructor(
 
     /** Returns a list of [ConnectedAppMetadata]. */
     override suspend fun execute(input: Unit): List<ConnectedAppMetadata> {
+        return if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            newExecute()
+        } else {
+            legacyExecute()
+        }
+    }
+
+    private suspend fun legacyExecute(): List<ConnectedAppMetadata> {
         val appsWithHealthPermissions = healthPermissionReader.getAppsWithHealthPermissions()
         val appsWithData = getContributorAppInfoUseCase.invoke()
         val connectedApps = mutableListOf<ConnectedAppMetadata>()
@@ -94,6 +113,49 @@ constructor(
         connectedApps.addAll(inactiveApps)
         connectedApps.addAll(appsThatNeedUpdating)
         return connectedApps
+    }
+
+    private suspend fun newExecute(): List<ConnectedAppMetadata> = coroutineScope {
+        val healthApps =
+            when (val result = getHealthAppsUseCase.invoke(Unit)) {
+                is UseCaseResults.Success -> result.data
+                is UseCaseResults.Failed -> throw result.exception
+            }
+        val recentAccess = queryRecentAccessLogsUseCase.invoke()
+
+        healthApps
+            .map { healthApp ->
+                async {
+                    val packageName = healthApp.packageName()
+                    ConnectedAppMetadata(
+                        appMetadata = appInfoReader.getAppMetadata(packageName),
+                        status = healthApp.mapToConnectedAppStatus(),
+                        permissionsType = healthApp.asAppPermissionsType(),
+                        healthUsageLastAccess = recentAccess[packageName],
+                        isSystem = healthApp.isSystem,
+                    )
+                }
+            }
+            .awaitAll()
+    }
+
+    private fun HealthApp.mapToConnectedAppStatus(): ConnectedAppStatus {
+        val status = healthPermissionStatus()
+        val grantedStatuses =
+            listOf(PERMISSION_STATUS_GRANTED_AND_DECLARED, PERMISSION_STATUS_GRANTED_NOT_DECLARED)
+
+        return when {
+            status.fitnessStatus() in grantedStatuses ||
+                status.medicalStatus() in grantedStatuses -> ConnectedAppStatus.ALLOWED
+
+            status.legacyStatus() != PERMISSION_STATUS_NONE -> ConnectedAppStatus.NEEDS_UPDATE
+
+            // If it has data but no permissions, it's inactive
+            isHealthDataContributor -> ConnectedAppStatus.INACTIVE
+
+            // Otherwise, it's an app that exists but has no access granted
+            else -> ConnectedAppStatus.DENIED
+        }
     }
 }
 
