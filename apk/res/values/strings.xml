@@ -1394,10 +1394,10 @@
     <!--endregion-->
 
     <!-- region Energy -->
-    <string name="calories_long" translation_description="Calories formatted. [ICU SYNTAX][CHAR LIMIT=60]">{count, plural, =1 {1 calorie} other {# calories}}</string>
-    <string name="calories" translation_description="Calories formatted. [ICU SYNTAX][CHAR LIMIT=60]">{count, plural, =1 {1 Cal} other {# Cal}}</string>
-    <string name="kj" translation_description="KiloJoules (the energy unit) formatted. [ICU SYNTAX][CHAR LIMIT=20]">{count, plural, =1 {1 kJ} other {# kJ}}</string>
-    <string name="kj_long" translation_description="KiloJoules (the energy unit) formatted to be spoken aloud. [ICU SYNTAX][CHAR LIMIT=20]">{count, plural, =1 {1 kilojoule} other {# kilojoules}}</string>
+    <string name="calories_long" translation_description="Calories formatted. [ICU SYNTAX][CHAR LIMIT=60]">{count, plural, =1 {1 calorie} other {{formatted_count} calories}}</string>
+    <string name="calories" translation_description="Calories formatted. The unit is kilocalories. If using Cal, please keep the capital C in Cal so it represents kilocalories. [ICU SYNTAX][CHAR LIMIT=60]">{count, plural, =1 {1 Cal} other {{formatted_count} Cal}}</string>
+    <string name="kj" translation_description="KiloJoules (the energy unit) formatted. [ICU SYNTAX][CHAR LIMIT=20]">{count, plural, =1 {1 kJ} other {{formatted_count} kJ}}</string>
+    <string name="kj_long" translation_description="KiloJoules (the energy unit) formatted to be spoken aloud. [ICU SYNTAX][CHAR LIMIT=20]">{count, plural, =1 {1 kilojoule} other {{formatted_count} kilojoules}}</string>
     <!--endregion-->
 
     <!-- region percent -->
