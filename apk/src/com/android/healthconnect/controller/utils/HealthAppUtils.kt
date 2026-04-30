@@ -17,7 +17,13 @@
 package com.android.healthconnect.controller.utils
 
 import android.health.connect.HealthApp
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_NOT_DECLARED
 import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
+import com.android.healthconnect.controller.data.access.AppAccessMetadata
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.HealthPermissionType
+import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 
 fun HealthApp.asAppPermissionsType(): AppPermissionsType {
@@ -29,4 +35,22 @@ fun HealthApp.asAppPermissionsType(): AppPermissionsType {
         hasMedical -> AppPermissionsType.MEDICAL_PERMISSIONS_ONLY
         else -> AppPermissionsType.FITNESS_PERMISSIONS_ONLY
     }
+}
+
+suspend fun HealthApp.asAppAccessMetadata(appInfoReader: AppInfoReader): AppAccessMetadata =
+    AppAccessMetadata(appInfoReader.getAppMetadata(packageName()), asAppPermissionsType())
+
+fun HealthApp.hasAnyFitnessPermissionGranted(): Boolean {
+    val status = healthPermissionStatus().fitnessStatus()
+    return status == PERMISSION_STATUS_GRANTED_AND_DECLARED ||
+        status == PERMISSION_STATUS_GRANTED_NOT_DECLARED
+}
+
+fun HealthApp.isGrantingAnyPermissionForCategoryOf(type: HealthPermissionType): Boolean {
+    val status =
+        if (type is FitnessPermissionType) healthPermissionStatus().fitnessStatus()
+        else healthPermissionStatus().medicalStatus()
+
+    return status == PERMISSION_STATUS_GRANTED_AND_DECLARED ||
+        status == PERMISSION_STATUS_GRANTED_NOT_DECLARED
 }
