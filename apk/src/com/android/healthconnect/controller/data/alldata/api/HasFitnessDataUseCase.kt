@@ -19,12 +19,10 @@ package com.android.healthconnect.controller.data.alldata.api
 import android.health.connect.HealthConnectManager
 import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.Record
-import android.health.connect.datatypes.SymptomRecord
 import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseContract
-import com.android.healthfitness.flags.Flags
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -52,14 +50,7 @@ constructor(
                 )
             }
 
-        return recordTypeInfoMap.any { (recordClass, info) ->
-            val hasData = info.contributingPackages.isNotEmpty()
-            if (recordClass == SymptomRecord::class.java) {
-                hasData && Flags.symptoms()
-            } else {
-                hasData
-            }
-        }
+        return recordTypeInfoMap.any { it.value.contributingPackages.isNotEmpty() }
     }
 }
 

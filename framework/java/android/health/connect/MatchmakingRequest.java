@@ -17,7 +17,6 @@
 package android.health.connect;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
 
 import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
@@ -50,7 +49,6 @@ import java.util.stream.Collectors;
  * HealthConnectManager#isMatchmakingPossible(MatchmakingRequest, Executor, OutcomeReceiver)} and
  * {@link HealthConnectManager#createMatchmakingIntent(MatchmakingRequest)}.
  */
-@FlaggedApi(FLAG_MATCHMAKING)
 public final class MatchmakingRequest implements Parcelable {
     @NonNull private final Set<Class<? extends Record>> mRecordTypes;
     @Nullable private final String mCallingPackageName;

@@ -19,7 +19,6 @@ import static android.health.connect.datatypes.validation.ValidationUtils.requir
 import static android.health.connect.datatypes.validation.ValidationUtils.requirePositive;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.Flags.FLAG_TEMPORAL_FIELD_API;
 
 import static java.util.Objects.requireNonNull;
@@ -48,7 +47,6 @@ import java.util.Set;
  * alcoholic beverage, consumed either at an instant, over an interval of time, or on a specific
  * day.
  */
-@FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION)
 public class AlcoholConsumptionRecord extends IntervalRecord {
 

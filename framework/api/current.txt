@@ -142,7 +142,7 @@ package android.health.connect {
     method public <T> void aggregate(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.AggregateRecordsResponse<T>, android.health.connect.HealthConnectException>);
     method public <T> void aggregateGroupByDuration(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.time.Duration, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.AggregateRecordsGroupedByDurationResponse<T>>, android.health.connect.HealthConnectException>);
     method public <T> void aggregateGroupByPeriod(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.time.Period, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.AggregateRecordsGroupedByPeriodResponse<T>>, android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.matchmaking") @NonNull public android.content.Intent createMatchmakingIntent(@NonNull android.health.connect.MatchmakingRequest);
+    method @NonNull public android.content.Intent createMatchmakingIntent(@NonNull android.health.connect.MatchmakingRequest);
     method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA) public void createMedicalDataSource(@NonNull android.health.connect.CreateMedicalDataSourceRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.datatypes.MedicalDataSource, android.health.connect.HealthConnectException>);
     method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalDataSourceWithData(@NonNull String, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
     method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalResources(@NonNull android.health.connect.DeleteMedicalResourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
@@ -158,7 +158,7 @@ package android.health.connect {
     method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void getMedicalDataSources(@NonNull java.util.List<String>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalDataSource>, android.health.connect.HealthConnectException>);
     method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public static java.util.Set<Class<? extends android.health.connect.datatypes.Record>> getPermissionSensitiveDeviceDataSourceCapabilities();
     method public void insertRecords(@NonNull java.util.List<android.health.connect.datatypes.Record>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.InsertRecordsResponse, android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.matchmaking") public void isMatchmakingPossible(@NonNull android.health.connect.MatchmakingRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.MatchmakingResponse, android.health.connect.HealthConnectException>);
+    method public void isMatchmakingPossible(@NonNull android.health.connect.MatchmakingRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.MatchmakingResponse, android.health.connect.HealthConnectException>);
     method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void readMedicalResources(@NonNull android.health.connect.ReadMedicalResourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.ReadMedicalResourcesResponse, android.health.connect.HealthConnectException>);
     method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void readMedicalResources(@NonNull java.util.List<android.health.connect.MedicalResourceId>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalResource>, android.health.connect.HealthConnectException>);
     method public <T extends android.health.connect.datatypes.Record> void readRecords(@NonNull android.health.connect.ReadRecordsRequest<T>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.ReadRecordsResponse<T>, android.health.connect.HealthConnectException>);
@@ -175,7 +175,7 @@ package android.health.connect {
   public final class HealthPermissions {
     field public static final String READ_ACTIVE_CALORIES_BURNED = "android.permission.health.READ_ACTIVE_CALORIES_BURNED";
     field @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final String READ_ACTIVITY_INTENSITY = "android.permission.health.READ_ACTIVITY_INTENSITY";
-    field @FlaggedApi("com.android.healthfitness.flags.alcohol_consumption") public static final String READ_ALCOHOL_CONSUMPTION = "android.permission.health.READ_ALCOHOL_CONSUMPTION";
+    field public static final String READ_ALCOHOL_CONSUMPTION = "android.permission.health.READ_ALCOHOL_CONSUMPTION";
     field public static final String READ_BASAL_BODY_TEMPERATURE = "android.permission.health.READ_BASAL_BODY_TEMPERATURE";
     field public static final String READ_BASAL_METABOLIC_RATE = "android.permission.health.READ_BASAL_METABOLIC_RATE";
     field public static final String READ_BLOOD_GLUCOSE = "android.permission.health.READ_BLOOD_GLUCOSE";
@@ -226,65 +226,65 @@ package android.health.connect {
     field public static final String READ_SLEEP = "android.permission.health.READ_SLEEP";
     field public static final String READ_SPEED = "android.permission.health.READ_SPEED";
     field public static final String READ_STEPS = "android.permission.health.READ_STEPS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_ABDOMINAL_PAIN = "android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_ACNE = "android.permission.health.READ_SYMPTOM_ACNE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_BACK_PAIN = "android.permission.health.READ_SYMPTOM_BACK_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_BLOATING = "android.permission.health.READ_SYMPTOM_BLOATING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_BRAIN_FOG = "android.permission.health.READ_SYMPTOM_BRAIN_FOG";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_BREAST_TENDERNESS = "android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_BRITTLE_NAILS = "android.permission.health.READ_SYMPTOM_BRITTLE_NAILS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_BURNING_MOUTH = "android.permission.health.READ_SYMPTOM_BURNING_MOUTH";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_CHEST_PAIN = "android.permission.health.READ_SYMPTOM_CHEST_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_CHEST_TIGHTNESS = "android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_CHILLS = "android.permission.health.READ_SYMPTOM_CHILLS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_CONSTIPATION = "android.permission.health.READ_SYMPTOM_CONSTIPATION";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_COUGH = "android.permission.health.READ_SYMPTOM_COUGH";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_CRAMPS = "android.permission.health.READ_SYMPTOM_CRAMPS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_CRAVINGS = "android.permission.health.READ_SYMPTOM_CRAVINGS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_DEHYDRATION = "android.permission.health.READ_SYMPTOM_DEHYDRATION";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_DIARRHEA = "android.permission.health.READ_SYMPTOM_DIARRHEA";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_DIFFICULTY_SWALLOWING = "android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_DIZZINESS = "android.permission.health.READ_SYMPTOM_DIZZINESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_DRY_SKIN = "android.permission.health.READ_SYMPTOM_DRY_SKIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_EARACHES = "android.permission.health.READ_SYMPTOM_EARACHES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_FATIGUE = "android.permission.health.READ_SYMPTOM_FATIGUE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_FEVER = "android.permission.health.READ_SYMPTOM_FEVER";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_GENERALIZED_BODY_ACHE = "android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_HAIR_LOSS = "android.permission.health.READ_SYMPTOM_HAIR_LOSS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_HEADACHE = "android.permission.health.READ_SYMPTOM_HEADACHE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_HEARTBURN = "android.permission.health.READ_SYMPTOM_HEARTBURN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_HEART_PALPITATIONS = "android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_HOT_FLASHES = "android.permission.health.READ_SYMPTOM_HOT_FLASHES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_INSOMNIA = "android.permission.health.READ_SYMPTOM_INSOMNIA";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_JOINT_PAIN = "android.permission.health.READ_SYMPTOM_JOINT_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_JOINT_STIFFNESS = "android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_LOSS_OF_APPETITE = "android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS = "android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_LOWER_BACK_PAIN = "android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_MEMORY_LAPSE = "android.permission.health.READ_SYMPTOM_MEMORY_LAPSE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_MOOD_CHANGE = "android.permission.health.READ_SYMPTOM_MOOD_CHANGE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_MUSCLE_PAIN = "android.permission.health.READ_SYMPTOM_MUSCLE_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_NAUSEA = "android.permission.health.READ_SYMPTOM_NAUSEA";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_NIGHT_SWEATS = "android.permission.health.READ_SYMPTOM_NIGHT_SWEATS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_PELVIC_PAIN = "android.permission.health.READ_SYMPTOM_PELVIC_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = "android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = "android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_RUNNY_NOSE = "android.permission.health.READ_SYMPTOM_RUNNY_NOSE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SHORTNESS_OF_BREATH = "android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SKIPPED_HEARTBEAT = "android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SLEEPINESS = "android.permission.health.READ_SYMPTOM_SLEEPINESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SLEEP_CHANGES = "android.permission.health.READ_SYMPTOM_SLEEP_CHANGES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SNEEZING = "android.permission.health.READ_SYMPTOM_SNEEZING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SNORE = "android.permission.health.READ_SYMPTOM_SNORE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_SORE_THROAT = "android.permission.health.READ_SYMPTOM_SORE_THROAT";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_STOMACH_ACHE = "android.permission.health.READ_SYMPTOM_STOMACH_ACHE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_STUFFY_NOSE = "android.permission.health.READ_SYMPTOM_STUFFY_NOSE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = "android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_VAGINAL_DRYNESS = "android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_VAGINAL_ITCHINESS = "android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_VOMITING = "android.permission.health.READ_SYMPTOM_VOMITING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_WATER_RETENTION = "android.permission.health.READ_SYMPTOM_WATER_RETENTION";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String READ_SYMPTOM_WHEEZING = "android.permission.health.READ_SYMPTOM_WHEEZING";
+    field public static final String READ_SYMPTOM_ABDOMINAL_PAIN = "android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN";
+    field public static final String READ_SYMPTOM_ACNE = "android.permission.health.READ_SYMPTOM_ACNE";
+    field public static final String READ_SYMPTOM_BACK_PAIN = "android.permission.health.READ_SYMPTOM_BACK_PAIN";
+    field public static final String READ_SYMPTOM_BLOATING = "android.permission.health.READ_SYMPTOM_BLOATING";
+    field public static final String READ_SYMPTOM_BRAIN_FOG = "android.permission.health.READ_SYMPTOM_BRAIN_FOG";
+    field public static final String READ_SYMPTOM_BREAST_TENDERNESS = "android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS";
+    field public static final String READ_SYMPTOM_BRITTLE_NAILS = "android.permission.health.READ_SYMPTOM_BRITTLE_NAILS";
+    field public static final String READ_SYMPTOM_BURNING_MOUTH = "android.permission.health.READ_SYMPTOM_BURNING_MOUTH";
+    field public static final String READ_SYMPTOM_CHEST_PAIN = "android.permission.health.READ_SYMPTOM_CHEST_PAIN";
+    field public static final String READ_SYMPTOM_CHEST_TIGHTNESS = "android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS";
+    field public static final String READ_SYMPTOM_CHILLS = "android.permission.health.READ_SYMPTOM_CHILLS";
+    field public static final String READ_SYMPTOM_CONSTIPATION = "android.permission.health.READ_SYMPTOM_CONSTIPATION";
+    field public static final String READ_SYMPTOM_COUGH = "android.permission.health.READ_SYMPTOM_COUGH";
+    field public static final String READ_SYMPTOM_CRAMPS = "android.permission.health.READ_SYMPTOM_CRAMPS";
+    field public static final String READ_SYMPTOM_CRAVINGS = "android.permission.health.READ_SYMPTOM_CRAVINGS";
+    field public static final String READ_SYMPTOM_DEHYDRATION = "android.permission.health.READ_SYMPTOM_DEHYDRATION";
+    field public static final String READ_SYMPTOM_DIARRHEA = "android.permission.health.READ_SYMPTOM_DIARRHEA";
+    field public static final String READ_SYMPTOM_DIFFICULTY_SWALLOWING = "android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING";
+    field public static final String READ_SYMPTOM_DIZZINESS = "android.permission.health.READ_SYMPTOM_DIZZINESS";
+    field public static final String READ_SYMPTOM_DRY_SKIN = "android.permission.health.READ_SYMPTOM_DRY_SKIN";
+    field public static final String READ_SYMPTOM_EARACHES = "android.permission.health.READ_SYMPTOM_EARACHES";
+    field public static final String READ_SYMPTOM_FATIGUE = "android.permission.health.READ_SYMPTOM_FATIGUE";
+    field public static final String READ_SYMPTOM_FEVER = "android.permission.health.READ_SYMPTOM_FEVER";
+    field public static final String READ_SYMPTOM_GENERALIZED_BODY_ACHE = "android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE";
+    field public static final String READ_SYMPTOM_HAIR_LOSS = "android.permission.health.READ_SYMPTOM_HAIR_LOSS";
+    field public static final String READ_SYMPTOM_HEADACHE = "android.permission.health.READ_SYMPTOM_HEADACHE";
+    field public static final String READ_SYMPTOM_HEARTBURN = "android.permission.health.READ_SYMPTOM_HEARTBURN";
+    field public static final String READ_SYMPTOM_HEART_PALPITATIONS = "android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS";
+    field public static final String READ_SYMPTOM_HOT_FLASHES = "android.permission.health.READ_SYMPTOM_HOT_FLASHES";
+    field public static final String READ_SYMPTOM_INSOMNIA = "android.permission.health.READ_SYMPTOM_INSOMNIA";
+    field public static final String READ_SYMPTOM_JOINT_PAIN = "android.permission.health.READ_SYMPTOM_JOINT_PAIN";
+    field public static final String READ_SYMPTOM_JOINT_STIFFNESS = "android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS";
+    field public static final String READ_SYMPTOM_LOSS_OF_APPETITE = "android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE";
+    field public static final String READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS = "android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
+    field public static final String READ_SYMPTOM_LOWER_BACK_PAIN = "android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN";
+    field public static final String READ_SYMPTOM_MEMORY_LAPSE = "android.permission.health.READ_SYMPTOM_MEMORY_LAPSE";
+    field public static final String READ_SYMPTOM_MOOD_CHANGE = "android.permission.health.READ_SYMPTOM_MOOD_CHANGE";
+    field public static final String READ_SYMPTOM_MUSCLE_PAIN = "android.permission.health.READ_SYMPTOM_MUSCLE_PAIN";
+    field public static final String READ_SYMPTOM_NAUSEA = "android.permission.health.READ_SYMPTOM_NAUSEA";
+    field public static final String READ_SYMPTOM_NIGHT_SWEATS = "android.permission.health.READ_SYMPTOM_NIGHT_SWEATS";
+    field public static final String READ_SYMPTOM_PELVIC_PAIN = "android.permission.health.READ_SYMPTOM_PELVIC_PAIN";
+    field public static final String READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = "android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
+    field public static final String READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = "android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
+    field public static final String READ_SYMPTOM_RUNNY_NOSE = "android.permission.health.READ_SYMPTOM_RUNNY_NOSE";
+    field public static final String READ_SYMPTOM_SHORTNESS_OF_BREATH = "android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH";
+    field public static final String READ_SYMPTOM_SKIPPED_HEARTBEAT = "android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT";
+    field public static final String READ_SYMPTOM_SLEEPINESS = "android.permission.health.READ_SYMPTOM_SLEEPINESS";
+    field public static final String READ_SYMPTOM_SLEEP_CHANGES = "android.permission.health.READ_SYMPTOM_SLEEP_CHANGES";
+    field public static final String READ_SYMPTOM_SNEEZING = "android.permission.health.READ_SYMPTOM_SNEEZING";
+    field public static final String READ_SYMPTOM_SNORE = "android.permission.health.READ_SYMPTOM_SNORE";
+    field public static final String READ_SYMPTOM_SORE_THROAT = "android.permission.health.READ_SYMPTOM_SORE_THROAT";
+    field public static final String READ_SYMPTOM_STOMACH_ACHE = "android.permission.health.READ_SYMPTOM_STOMACH_ACHE";
+    field public static final String READ_SYMPTOM_STUFFY_NOSE = "android.permission.health.READ_SYMPTOM_STUFFY_NOSE";
+    field public static final String READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = "android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
+    field public static final String READ_SYMPTOM_VAGINAL_DRYNESS = "android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS";
+    field public static final String READ_SYMPTOM_VAGINAL_ITCHINESS = "android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS";
+    field public static final String READ_SYMPTOM_VOMITING = "android.permission.health.READ_SYMPTOM_VOMITING";
+    field public static final String READ_SYMPTOM_WATER_RETENTION = "android.permission.health.READ_SYMPTOM_WATER_RETENTION";
+    field public static final String READ_SYMPTOM_WHEEZING = "android.permission.health.READ_SYMPTOM_WHEEZING";
     field public static final String READ_TOTAL_CALORIES_BURNED = "android.permission.health.READ_TOTAL_CALORIES_BURNED";
     field public static final String READ_VO2_MAX = "android.permission.health.READ_VO2_MAX";
     field public static final String READ_WEIGHT = "android.permission.health.READ_WEIGHT";
@@ -293,7 +293,7 @@ package android.health.connect {
     field @FlaggedApi("com.android.healthfitness.flags.launch_onboarding_activity") public static final String START_ONBOARDING = "android.permission.health.START_ONBOARDING";
     field public static final String WRITE_ACTIVE_CALORIES_BURNED = "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED";
     field @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final String WRITE_ACTIVITY_INTENSITY = "android.permission.health.WRITE_ACTIVITY_INTENSITY";
-    field @FlaggedApi("com.android.healthfitness.flags.alcohol_consumption") public static final String WRITE_ALCOHOL_CONSUMPTION = "android.permission.health.WRITE_ALCOHOL_CONSUMPTION";
+    field public static final String WRITE_ALCOHOL_CONSUMPTION = "android.permission.health.WRITE_ALCOHOL_CONSUMPTION";
     field public static final String WRITE_BASAL_BODY_TEMPERATURE = "android.permission.health.WRITE_BASAL_BODY_TEMPERATURE";
     field public static final String WRITE_BASAL_METABOLIC_RATE = "android.permission.health.WRITE_BASAL_METABOLIC_RATE";
     field public static final String WRITE_BLOOD_GLUCOSE = "android.permission.health.WRITE_BLOOD_GLUCOSE";
@@ -332,65 +332,65 @@ package android.health.connect {
     field public static final String WRITE_SLEEP = "android.permission.health.WRITE_SLEEP";
     field public static final String WRITE_SPEED = "android.permission.health.WRITE_SPEED";
     field public static final String WRITE_STEPS = "android.permission.health.WRITE_STEPS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_ABDOMINAL_PAIN = "android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_ACNE = "android.permission.health.WRITE_SYMPTOM_ACNE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_BACK_PAIN = "android.permission.health.WRITE_SYMPTOM_BACK_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_BLOATING = "android.permission.health.WRITE_SYMPTOM_BLOATING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_BRAIN_FOG = "android.permission.health.WRITE_SYMPTOM_BRAIN_FOG";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_BREAST_TENDERNESS = "android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_BRITTLE_NAILS = "android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_BURNING_MOUTH = "android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_CHEST_PAIN = "android.permission.health.WRITE_SYMPTOM_CHEST_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_CHEST_TIGHTNESS = "android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_CHILLS = "android.permission.health.WRITE_SYMPTOM_CHILLS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_CONSTIPATION = "android.permission.health.WRITE_SYMPTOM_CONSTIPATION";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_COUGH = "android.permission.health.WRITE_SYMPTOM_COUGH";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_CRAMPS = "android.permission.health.WRITE_SYMPTOM_CRAMPS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_CRAVINGS = "android.permission.health.WRITE_SYMPTOM_CRAVINGS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_DEHYDRATION = "android.permission.health.WRITE_SYMPTOM_DEHYDRATION";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_DIARRHEA = "android.permission.health.WRITE_SYMPTOM_DIARRHEA";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_DIFFICULTY_SWALLOWING = "android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_DIZZINESS = "android.permission.health.WRITE_SYMPTOM_DIZZINESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_DRY_SKIN = "android.permission.health.WRITE_SYMPTOM_DRY_SKIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_EARACHES = "android.permission.health.WRITE_SYMPTOM_EARACHES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_FATIGUE = "android.permission.health.WRITE_SYMPTOM_FATIGUE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_FEVER = "android.permission.health.WRITE_SYMPTOM_FEVER";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_GENERALIZED_BODY_ACHE = "android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_HAIR_LOSS = "android.permission.health.WRITE_SYMPTOM_HAIR_LOSS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_HEADACHE = "android.permission.health.WRITE_SYMPTOM_HEADACHE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_HEARTBURN = "android.permission.health.WRITE_SYMPTOM_HEARTBURN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_HEART_PALPITATIONS = "android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_HOT_FLASHES = "android.permission.health.WRITE_SYMPTOM_HOT_FLASHES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_INSOMNIA = "android.permission.health.WRITE_SYMPTOM_INSOMNIA";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_JOINT_PAIN = "android.permission.health.WRITE_SYMPTOM_JOINT_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_JOINT_STIFFNESS = "android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_LOSS_OF_APPETITE = "android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS = "android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_LOWER_BACK_PAIN = "android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_MEMORY_LAPSE = "android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_MOOD_CHANGE = "android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_MUSCLE_PAIN = "android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_NAUSEA = "android.permission.health.WRITE_SYMPTOM_NAUSEA";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_NIGHT_SWEATS = "android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_PELVIC_PAIN = "android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = "android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = "android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_RUNNY_NOSE = "android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SHORTNESS_OF_BREATH = "android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SKIPPED_HEARTBEAT = "android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SLEEPINESS = "android.permission.health.WRITE_SYMPTOM_SLEEPINESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SLEEP_CHANGES = "android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SNEEZING = "android.permission.health.WRITE_SYMPTOM_SNEEZING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SNORE = "android.permission.health.WRITE_SYMPTOM_SNORE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_SORE_THROAT = "android.permission.health.WRITE_SYMPTOM_SORE_THROAT";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_STOMACH_ACHE = "android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_STUFFY_NOSE = "android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = "android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_VAGINAL_DRYNESS = "android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_VAGINAL_ITCHINESS = "android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_VOMITING = "android.permission.health.WRITE_SYMPTOM_VOMITING";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_WATER_RETENTION = "android.permission.health.WRITE_SYMPTOM_WATER_RETENTION";
-    field @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final String WRITE_SYMPTOM_WHEEZING = "android.permission.health.WRITE_SYMPTOM_WHEEZING";
+    field public static final String WRITE_SYMPTOM_ABDOMINAL_PAIN = "android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN";
+    field public static final String WRITE_SYMPTOM_ACNE = "android.permission.health.WRITE_SYMPTOM_ACNE";
+    field public static final String WRITE_SYMPTOM_BACK_PAIN = "android.permission.health.WRITE_SYMPTOM_BACK_PAIN";
+    field public static final String WRITE_SYMPTOM_BLOATING = "android.permission.health.WRITE_SYMPTOM_BLOATING";
+    field public static final String WRITE_SYMPTOM_BRAIN_FOG = "android.permission.health.WRITE_SYMPTOM_BRAIN_FOG";
+    field public static final String WRITE_SYMPTOM_BREAST_TENDERNESS = "android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS";
+    field public static final String WRITE_SYMPTOM_BRITTLE_NAILS = "android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS";
+    field public static final String WRITE_SYMPTOM_BURNING_MOUTH = "android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH";
+    field public static final String WRITE_SYMPTOM_CHEST_PAIN = "android.permission.health.WRITE_SYMPTOM_CHEST_PAIN";
+    field public static final String WRITE_SYMPTOM_CHEST_TIGHTNESS = "android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS";
+    field public static final String WRITE_SYMPTOM_CHILLS = "android.permission.health.WRITE_SYMPTOM_CHILLS";
+    field public static final String WRITE_SYMPTOM_CONSTIPATION = "android.permission.health.WRITE_SYMPTOM_CONSTIPATION";
+    field public static final String WRITE_SYMPTOM_COUGH = "android.permission.health.WRITE_SYMPTOM_COUGH";
+    field public static final String WRITE_SYMPTOM_CRAMPS = "android.permission.health.WRITE_SYMPTOM_CRAMPS";
+    field public static final String WRITE_SYMPTOM_CRAVINGS = "android.permission.health.WRITE_SYMPTOM_CRAVINGS";
+    field public static final String WRITE_SYMPTOM_DEHYDRATION = "android.permission.health.WRITE_SYMPTOM_DEHYDRATION";
+    field public static final String WRITE_SYMPTOM_DIARRHEA = "android.permission.health.WRITE_SYMPTOM_DIARRHEA";
+    field public static final String WRITE_SYMPTOM_DIFFICULTY_SWALLOWING = "android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING";
+    field public static final String WRITE_SYMPTOM_DIZZINESS = "android.permission.health.WRITE_SYMPTOM_DIZZINESS";
+    field public static final String WRITE_SYMPTOM_DRY_SKIN = "android.permission.health.WRITE_SYMPTOM_DRY_SKIN";
+    field public static final String WRITE_SYMPTOM_EARACHES = "android.permission.health.WRITE_SYMPTOM_EARACHES";
+    field public static final String WRITE_SYMPTOM_FATIGUE = "android.permission.health.WRITE_SYMPTOM_FATIGUE";
+    field public static final String WRITE_SYMPTOM_FEVER = "android.permission.health.WRITE_SYMPTOM_FEVER";
+    field public static final String WRITE_SYMPTOM_GENERALIZED_BODY_ACHE = "android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE";
+    field public static final String WRITE_SYMPTOM_HAIR_LOSS = "android.permission.health.WRITE_SYMPTOM_HAIR_LOSS";
+    field public static final String WRITE_SYMPTOM_HEADACHE = "android.permission.health.WRITE_SYMPTOM_HEADACHE";
+    field public static final String WRITE_SYMPTOM_HEARTBURN = "android.permission.health.WRITE_SYMPTOM_HEARTBURN";
+    field public static final String WRITE_SYMPTOM_HEART_PALPITATIONS = "android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS";
+    field public static final String WRITE_SYMPTOM_HOT_FLASHES = "android.permission.health.WRITE_SYMPTOM_HOT_FLASHES";
+    field public static final String WRITE_SYMPTOM_INSOMNIA = "android.permission.health.WRITE_SYMPTOM_INSOMNIA";
+    field public static final String WRITE_SYMPTOM_JOINT_PAIN = "android.permission.health.WRITE_SYMPTOM_JOINT_PAIN";
+    field public static final String WRITE_SYMPTOM_JOINT_STIFFNESS = "android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS";
+    field public static final String WRITE_SYMPTOM_LOSS_OF_APPETITE = "android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE";
+    field public static final String WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS = "android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
+    field public static final String WRITE_SYMPTOM_LOWER_BACK_PAIN = "android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN";
+    field public static final String WRITE_SYMPTOM_MEMORY_LAPSE = "android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE";
+    field public static final String WRITE_SYMPTOM_MOOD_CHANGE = "android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE";
+    field public static final String WRITE_SYMPTOM_MUSCLE_PAIN = "android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN";
+    field public static final String WRITE_SYMPTOM_NAUSEA = "android.permission.health.WRITE_SYMPTOM_NAUSEA";
+    field public static final String WRITE_SYMPTOM_NIGHT_SWEATS = "android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS";
+    field public static final String WRITE_SYMPTOM_PELVIC_PAIN = "android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN";
+    field public static final String WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = "android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
+    field public static final String WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = "android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
+    field public static final String WRITE_SYMPTOM_RUNNY_NOSE = "android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE";
+    field public static final String WRITE_SYMPTOM_SHORTNESS_OF_BREATH = "android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH";
+    field public static final String WRITE_SYMPTOM_SKIPPED_HEARTBEAT = "android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT";
+    field public static final String WRITE_SYMPTOM_SLEEPINESS = "android.permission.health.WRITE_SYMPTOM_SLEEPINESS";
+    field public static final String WRITE_SYMPTOM_SLEEP_CHANGES = "android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES";
+    field public static final String WRITE_SYMPTOM_SNEEZING = "android.permission.health.WRITE_SYMPTOM_SNEEZING";
+    field public static final String WRITE_SYMPTOM_SNORE = "android.permission.health.WRITE_SYMPTOM_SNORE";
+    field public static final String WRITE_SYMPTOM_SORE_THROAT = "android.permission.health.WRITE_SYMPTOM_SORE_THROAT";
+    field public static final String WRITE_SYMPTOM_STOMACH_ACHE = "android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE";
+    field public static final String WRITE_SYMPTOM_STUFFY_NOSE = "android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE";
+    field public static final String WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = "android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
+    field public static final String WRITE_SYMPTOM_VAGINAL_DRYNESS = "android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS";
+    field public static final String WRITE_SYMPTOM_VAGINAL_ITCHINESS = "android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS";
+    field public static final String WRITE_SYMPTOM_VOMITING = "android.permission.health.WRITE_SYMPTOM_VOMITING";
+    field public static final String WRITE_SYMPTOM_WATER_RETENTION = "android.permission.health.WRITE_SYMPTOM_WATER_RETENTION";
+    field public static final String WRITE_SYMPTOM_WHEEZING = "android.permission.health.WRITE_SYMPTOM_WHEEZING";
     field public static final String WRITE_TOTAL_CALORIES_BURNED = "android.permission.health.WRITE_TOTAL_CALORIES_BURNED";
     field public static final String WRITE_VO2_MAX = "android.permission.health.WRITE_VO2_MAX";
     field public static final String WRITE_WEIGHT = "android.permission.health.WRITE_WEIGHT";
@@ -414,7 +414,7 @@ package android.health.connect {
     method @NonNull public android.health.connect.LocalTimeRangeFilter.Builder setStartTime(@Nullable java.time.LocalDateTime);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.matchmaking") public final class MatchmakingRequest implements android.os.Parcelable {
+  public final class MatchmakingRequest implements android.os.Parcelable {
     method public int describeContents();
     method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public java.util.Set<android.health.connect.datatypes.DataOrigin> getExcludedDataSources();
     method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public java.util.Set<android.health.connect.datatypes.DataOrigin> getIncludedDataSources();
@@ -423,7 +423,7 @@ package android.health.connect {
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.MatchmakingRequest> CREATOR;
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.matchmaking") public static final class MatchmakingRequest.Builder {
+  public static final class MatchmakingRequest.Builder {
     ctor public MatchmakingRequest.Builder();
     method @NonNull public android.health.connect.MatchmakingRequest.Builder addRecordType(@NonNull Class<? extends android.health.connect.datatypes.Record>);
     method @NonNull public android.health.connect.MatchmakingRequest.Builder addRecordTypes(@NonNull java.util.Set<Class<? extends android.health.connect.datatypes.Record>>);
@@ -432,14 +432,14 @@ package android.health.connect {
     method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public android.health.connect.MatchmakingRequest.Builder setIncludedDataSources(@NonNull java.util.Set<android.health.connect.datatypes.DataOrigin>);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.matchmaking") public final class MatchmakingResponse implements android.os.Parcelable {
+  public final class MatchmakingResponse implements android.os.Parcelable {
     method public int describeContents();
     method public boolean isMatchmakingPossible();
     method public void writeToParcel(@NonNull android.os.Parcel, int);
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.MatchmakingResponse> CREATOR;
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.matchmaking") public static final class MatchmakingResponse.Builder {
+  public static final class MatchmakingResponse.Builder {
     ctor public MatchmakingResponse.Builder(boolean);
     method @NonNull public android.health.connect.MatchmakingResponse build();
     method @NonNull public android.health.connect.MatchmakingResponse.Builder setMatchmakingPossible(boolean);
@@ -687,7 +687,7 @@ package android.health.connect.datatypes {
   public final class AggregationType<T> {
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.alcohol_consumption") public class AlcoholConsumptionRecord extends android.health.connect.datatypes.IntervalRecord {
+  public class AlcoholConsumptionRecord extends android.health.connect.datatypes.IntervalRecord {
     method @Nullable public android.health.connect.datatypes.units.Percentage getAlcoholByVolume();
     method public int getBeverageType();
     method @Nullable public java.time.LocalDate getDate();
@@ -718,7 +718,7 @@ package android.health.connect.datatypes {
     field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_LOCAL_DATE = 2; // 0x2
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.alcohol_consumption") public static final class AlcoholConsumptionRecord.Builder {
+  public static final class AlcoholConsumptionRecord.Builder {
     ctor public AlcoholConsumptionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, int);
     ctor public AlcoholConsumptionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant, int);
     ctor public AlcoholConsumptionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.LocalDate, int);
@@ -2109,7 +2109,7 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.StepsRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.symptoms") public final class SymptomRecord extends android.health.connect.datatypes.IntervalRecord {
+  public final class SymptomRecord extends android.health.connect.datatypes.IntervalRecord {
     method public int getCount();
     method @Nullable public java.time.LocalDate getDate();
     method @Nullable public String getNotes();
@@ -2185,7 +2185,7 @@ package android.health.connect.datatypes {
     field public static final int SYMPTOM_TYPE_WHEEZING = 59; // 0x3b
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.symptoms") public static final class SymptomRecord.Builder {
+  public static final class SymptomRecord.Builder {
     ctor public SymptomRecord.Builder(int, @NonNull java.time.Instant, @NonNull android.health.connect.datatypes.Metadata);
     ctor public SymptomRecord.Builder(int, @NonNull java.time.Instant, @NonNull java.time.Instant, @NonNull android.health.connect.datatypes.Metadata);
     ctor public SymptomRecord.Builder(int, @NonNull java.time.LocalDate, @NonNull android.health.connect.datatypes.Metadata);

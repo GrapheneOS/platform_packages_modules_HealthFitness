@@ -17,7 +17,6 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 import static com.android.healthfitness.flags.Flags.FLAG_TEMPORAL_FIELD_API;
 
 import android.annotation.FlaggedApi;
@@ -67,7 +66,6 @@ import java.util.Set;
 // TODO(b/448882608): Add multi app API CTS tests for SymptomRecord.
 // TODO(b/448836403): Add change log handling for symptoms permissions, so that each change log is
 // filtered based on the correct symptom permission for the corresponding symptom type.
-@FlaggedApi(FLAG_SYMPTOMS)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_SYMPTOM)
 public final class SymptomRecord extends IntervalRecord {
 

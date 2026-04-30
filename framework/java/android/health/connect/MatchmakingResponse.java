@@ -15,9 +15,6 @@
  */
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
-
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.os.OutcomeReceiver;
 import android.os.Parcel;
@@ -29,7 +26,6 @@ import java.util.concurrent.Executor;
  * A response for {@link HealthConnectManager#isMatchmakingPossible(MatchmakingRequest, Executor,
  * OutcomeReceiver)}.
  */
-@FlaggedApi(FLAG_MATCHMAKING)
 public final class MatchmakingResponse implements Parcelable {
     private final boolean mIsMatchmakingPossible;
 

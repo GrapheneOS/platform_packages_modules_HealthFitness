@@ -17,7 +17,6 @@
 package android.health.connect;
 
 import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
@@ -25,7 +24,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIV
 import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
@@ -565,7 +563,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
     public static final String READ_ALCOHOL_CONSUMPTION =
             "android.permission.health.READ_ALCOHOL_CONSUMPTION";
 
@@ -574,7 +571,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_ABDOMINAL_PAIN =
             "android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN";
 
@@ -583,7 +579,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_ACNE = "android.permission.health.READ_SYMPTOM_ACNE";
 
     /**
@@ -591,7 +586,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_BACK_PAIN =
             "android.permission.health.READ_SYMPTOM_BACK_PAIN";
 
@@ -600,7 +594,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_BLOATING =
             "android.permission.health.READ_SYMPTOM_BLOATING";
 
@@ -609,7 +602,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_BRAIN_FOG =
             "android.permission.health.READ_SYMPTOM_BRAIN_FOG";
 
@@ -618,7 +610,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_BREAST_TENDERNESS =
             "android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS";
 
@@ -627,7 +618,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_BRITTLE_NAILS =
             "android.permission.health.READ_SYMPTOM_BRITTLE_NAILS";
 
@@ -636,7 +626,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_BURNING_MOUTH =
             "android.permission.health.READ_SYMPTOM_BURNING_MOUTH";
 
@@ -645,7 +634,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_CHEST_PAIN =
             "android.permission.health.READ_SYMPTOM_CHEST_PAIN";
 
@@ -654,7 +642,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_CHEST_TIGHTNESS =
             "android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS";
 
@@ -663,7 +650,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_CHILLS =
             "android.permission.health.READ_SYMPTOM_CHILLS";
 
@@ -672,7 +658,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_CONSTIPATION =
             "android.permission.health.READ_SYMPTOM_CONSTIPATION";
 
@@ -681,7 +666,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_COUGH = "android.permission.health.READ_SYMPTOM_COUGH";
 
     /**
@@ -689,7 +673,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_CRAMPS =
             "android.permission.health.READ_SYMPTOM_CRAMPS";
 
@@ -698,7 +681,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_CRAVINGS =
             "android.permission.health.READ_SYMPTOM_CRAVINGS";
 
@@ -707,7 +689,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_DEHYDRATION =
             "android.permission.health.READ_SYMPTOM_DEHYDRATION";
 
@@ -716,7 +697,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_DIARRHEA =
             "android.permission.health.READ_SYMPTOM_DIARRHEA";
 
@@ -725,7 +705,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_DIFFICULTY_SWALLOWING =
             "android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING";
 
@@ -734,7 +713,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_DIZZINESS =
             "android.permission.health.READ_SYMPTOM_DIZZINESS";
 
@@ -743,7 +721,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_DRY_SKIN =
             "android.permission.health.READ_SYMPTOM_DRY_SKIN";
 
@@ -752,7 +729,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_EARACHES =
             "android.permission.health.READ_SYMPTOM_EARACHES";
 
@@ -761,7 +737,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_FATIGUE =
             "android.permission.health.READ_SYMPTOM_FATIGUE";
 
@@ -770,7 +745,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_FEVER = "android.permission.health.READ_SYMPTOM_FEVER";
 
     /**
@@ -778,7 +752,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_GENERALIZED_BODY_ACHE =
             "android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE";
 
@@ -787,7 +760,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_HAIR_LOSS =
             "android.permission.health.READ_SYMPTOM_HAIR_LOSS";
 
@@ -796,7 +768,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_HEADACHE =
             "android.permission.health.READ_SYMPTOM_HEADACHE";
 
@@ -805,7 +776,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_HEARTBURN =
             "android.permission.health.READ_SYMPTOM_HEARTBURN";
 
@@ -814,7 +784,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_HEART_PALPITATIONS =
             "android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS";
 
@@ -823,7 +792,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_HOT_FLASHES =
             "android.permission.health.READ_SYMPTOM_HOT_FLASHES";
 
@@ -832,7 +800,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_INSOMNIA =
             "android.permission.health.READ_SYMPTOM_INSOMNIA";
 
@@ -841,7 +808,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_JOINT_PAIN =
             "android.permission.health.READ_SYMPTOM_JOINT_PAIN";
 
@@ -850,7 +816,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_JOINT_STIFFNESS =
             "android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS";
 
@@ -859,7 +824,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_LOSS_OF_APPETITE =
             "android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE";
 
@@ -868,7 +832,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS =
             "android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
 
@@ -877,7 +840,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_LOWER_BACK_PAIN =
             "android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN";
 
@@ -886,7 +848,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_MEMORY_LAPSE =
             "android.permission.health.READ_SYMPTOM_MEMORY_LAPSE";
 
@@ -895,7 +856,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_MOOD_CHANGE =
             "android.permission.health.READ_SYMPTOM_MOOD_CHANGE";
 
@@ -904,7 +864,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_MUSCLE_PAIN =
             "android.permission.health.READ_SYMPTOM_MUSCLE_PAIN";
 
@@ -913,7 +872,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_NAUSEA =
             "android.permission.health.READ_SYMPTOM_NAUSEA";
 
@@ -922,7 +880,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_NIGHT_SWEATS =
             "android.permission.health.READ_SYMPTOM_NIGHT_SWEATS";
 
@@ -931,7 +888,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_PELVIC_PAIN =
             "android.permission.health.READ_SYMPTOM_PELVIC_PAIN";
 
@@ -940,7 +896,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT =
             "android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
 
@@ -949,7 +904,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE =
             "android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
 
@@ -958,7 +912,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_RUNNY_NOSE =
             "android.permission.health.READ_SYMPTOM_RUNNY_NOSE";
 
@@ -967,7 +920,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SHORTNESS_OF_BREATH =
             "android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH";
 
@@ -976,7 +928,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SKIPPED_HEARTBEAT =
             "android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT";
 
@@ -985,7 +936,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SLEEP_CHANGES =
             "android.permission.health.READ_SYMPTOM_SLEEP_CHANGES";
 
@@ -994,7 +944,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SLEEPINESS =
             "android.permission.health.READ_SYMPTOM_SLEEPINESS";
 
@@ -1003,7 +952,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SNEEZING =
             "android.permission.health.READ_SYMPTOM_SNEEZING";
 
@@ -1012,7 +960,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SNORE = "android.permission.health.READ_SYMPTOM_SNORE";
 
     /**
@@ -1020,7 +967,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_SORE_THROAT =
             "android.permission.health.READ_SYMPTOM_SORE_THROAT";
 
@@ -1029,7 +975,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_STOMACH_ACHE =
             "android.permission.health.READ_SYMPTOM_STOMACH_ACHE";
 
@@ -1038,7 +983,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_STUFFY_NOSE =
             "android.permission.health.READ_SYMPTOM_STUFFY_NOSE";
 
@@ -1047,7 +991,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES =
             "android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
 
@@ -1056,7 +999,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_VAGINAL_DRYNESS =
             "android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS";
 
@@ -1065,7 +1007,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_VAGINAL_ITCHINESS =
             "android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS";
 
@@ -1074,7 +1015,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_VOMITING =
             "android.permission.health.READ_SYMPTOM_VOMITING";
 
@@ -1083,7 +1023,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_WATER_RETENTION =
             "android.permission.health.READ_SYMPTOM_WATER_RETENTION";
 
@@ -1092,7 +1031,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String READ_SYMPTOM_WHEEZING =
             "android.permission.health.READ_SYMPTOM_WHEEZING";
 
@@ -1427,7 +1365,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
     public static final String WRITE_ALCOHOL_CONSUMPTION =
             "android.permission.health.WRITE_ALCOHOL_CONSUMPTION";
 
@@ -1436,7 +1373,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_COUGH =
             "android.permission.health.WRITE_SYMPTOM_COUGH";
 
@@ -1445,7 +1381,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_ACNE = "android.permission.health.WRITE_SYMPTOM_ACNE";
 
     /**
@@ -1453,7 +1388,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_BRITTLE_NAILS =
             "android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS";
 
@@ -1462,7 +1396,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_BURNING_MOUTH =
             "android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH";
 
@@ -1471,7 +1404,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_CHILLS =
             "android.permission.health.WRITE_SYMPTOM_CHILLS";
 
@@ -1480,7 +1412,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_DEHYDRATION =
             "android.permission.health.WRITE_SYMPTOM_DEHYDRATION";
 
@@ -1489,7 +1420,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_DRY_SKIN =
             "android.permission.health.WRITE_SYMPTOM_DRY_SKIN";
 
@@ -1498,7 +1428,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_FEVER =
             "android.permission.health.WRITE_SYMPTOM_FEVER";
 
@@ -1507,7 +1436,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_JOINT_PAIN =
             "android.permission.health.WRITE_SYMPTOM_JOINT_PAIN";
 
@@ -1516,7 +1444,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_JOINT_STIFFNESS =
             "android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS";
 
@@ -1525,7 +1452,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_MUSCLE_PAIN =
             "android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN";
 
@@ -1534,7 +1460,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS =
             "android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
 
@@ -1543,7 +1468,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE =
             "android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
 
@@ -1552,7 +1476,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES =
             "android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
 
@@ -1561,7 +1484,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_GENERALIZED_BODY_ACHE =
             "android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE";
 
@@ -1570,7 +1492,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_FATIGUE =
             "android.permission.health.WRITE_SYMPTOM_FATIGUE";
 
@@ -1579,7 +1500,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_CONSTIPATION =
             "android.permission.health.WRITE_SYMPTOM_CONSTIPATION";
 
@@ -1588,7 +1508,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_DIARRHEA =
             "android.permission.health.WRITE_SYMPTOM_DIARRHEA";
 
@@ -1597,7 +1516,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_LOSS_OF_APPETITE =
             "android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE";
 
@@ -1606,7 +1524,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_NAUSEA =
             "android.permission.health.WRITE_SYMPTOM_NAUSEA";
 
@@ -1615,7 +1532,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_STOMACH_ACHE =
             "android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE";
 
@@ -1624,7 +1540,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_VOMITING =
             "android.permission.health.WRITE_SYMPTOM_VOMITING";
 
@@ -1633,7 +1548,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_CHEST_PAIN =
             "android.permission.health.WRITE_SYMPTOM_CHEST_PAIN";
 
@@ -1642,7 +1556,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_CHEST_TIGHTNESS =
             "android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS";
 
@@ -1651,7 +1564,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_HEART_PALPITATIONS =
             "android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS";
 
@@ -1660,7 +1572,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SHORTNESS_OF_BREATH =
             "android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH";
 
@@ -1669,7 +1580,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_WHEEZING =
             "android.permission.health.WRITE_SYMPTOM_WHEEZING";
 
@@ -1678,7 +1588,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_HEARTBURN =
             "android.permission.health.WRITE_SYMPTOM_HEARTBURN";
 
@@ -1687,7 +1596,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SKIPPED_HEARTBEAT =
             "android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT";
 
@@ -1696,7 +1604,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT =
             "android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
 
@@ -1705,7 +1612,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_DIFFICULTY_SWALLOWING =
             "android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING";
 
@@ -1714,7 +1620,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_DIZZINESS =
             "android.permission.health.WRITE_SYMPTOM_DIZZINESS";
 
@@ -1723,7 +1628,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_EARACHES =
             "android.permission.health.WRITE_SYMPTOM_EARACHES";
 
@@ -1732,7 +1636,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_HAIR_LOSS =
             "android.permission.health.WRITE_SYMPTOM_HAIR_LOSS";
 
@@ -1741,7 +1644,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_HEADACHE =
             "android.permission.health.WRITE_SYMPTOM_HEADACHE";
 
@@ -1750,7 +1652,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_RUNNY_NOSE =
             "android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE";
 
@@ -1759,7 +1660,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SNEEZING =
             "android.permission.health.WRITE_SYMPTOM_SNEEZING";
 
@@ -1768,7 +1668,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SORE_THROAT =
             "android.permission.health.WRITE_SYMPTOM_SORE_THROAT";
 
@@ -1777,7 +1676,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_STUFFY_NOSE =
             "android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE";
 
@@ -1786,7 +1684,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_BACK_PAIN =
             "android.permission.health.WRITE_SYMPTOM_BACK_PAIN";
 
@@ -1795,7 +1692,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_LOWER_BACK_PAIN =
             "android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN";
 
@@ -1804,7 +1700,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_HOT_FLASHES =
             "android.permission.health.WRITE_SYMPTOM_HOT_FLASHES";
 
@@ -1813,7 +1708,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_NIGHT_SWEATS =
             "android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS";
 
@@ -1822,7 +1716,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_WATER_RETENTION =
             "android.permission.health.WRITE_SYMPTOM_WATER_RETENTION";
 
@@ -1831,7 +1724,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_CRAVINGS =
             "android.permission.health.WRITE_SYMPTOM_CRAVINGS";
 
@@ -1840,7 +1732,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_BLOATING =
             "android.permission.health.WRITE_SYMPTOM_BLOATING";
 
@@ -1849,7 +1740,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_CRAMPS =
             "android.permission.health.WRITE_SYMPTOM_CRAMPS";
 
@@ -1858,7 +1748,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_ABDOMINAL_PAIN =
             "android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN";
 
@@ -1867,7 +1756,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_BREAST_TENDERNESS =
             "android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS";
 
@@ -1876,7 +1764,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_PELVIC_PAIN =
             "android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN";
 
@@ -1885,7 +1772,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_VAGINAL_DRYNESS =
             "android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS";
 
@@ -1894,7 +1780,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_VAGINAL_ITCHINESS =
             "android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS";
 
@@ -1903,7 +1788,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_BRAIN_FOG =
             "android.permission.health.WRITE_SYMPTOM_BRAIN_FOG";
 
@@ -1912,7 +1796,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_MOOD_CHANGE =
             "android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE";
 
@@ -1921,7 +1804,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_MEMORY_LAPSE =
             "android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE";
 
@@ -1930,7 +1812,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SLEEPINESS =
             "android.permission.health.WRITE_SYMPTOM_SLEEPINESS";
 
@@ -1939,7 +1820,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SLEEP_CHANGES =
             "android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES";
 
@@ -1948,7 +1828,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_INSOMNIA =
             "android.permission.health.WRITE_SYMPTOM_INSOMNIA";
 
@@ -1957,7 +1836,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final String WRITE_SYMPTOM_SNORE =
             "android.permission.health.WRITE_SYMPTOM_SNORE";
 
@@ -2272,127 +2150,7 @@ public final class HealthPermissions {
     // TODO(b/377285620): flag the permissions in the Manifest when fully supported.
     public static boolean isPermissionEnabled(@NonNull String permission) {
         return switch (permission) {
-            case READ_ALCOHOL_CONSUMPTION, WRITE_ALCOHOL_CONSUMPTION -> Flags.alcoholConsumption();
             case READ_NICOTINE_INTAKE, WRITE_NICOTINE_INTAKE -> Flags.smoking();
-            case READ_SYMPTOM_ABDOMINAL_PAIN,
-                    READ_SYMPTOM_ACNE,
-                    READ_SYMPTOM_BACK_PAIN,
-                    READ_SYMPTOM_BLOATING,
-                    READ_SYMPTOM_BRAIN_FOG,
-                    READ_SYMPTOM_BREAST_TENDERNESS,
-                    READ_SYMPTOM_BRITTLE_NAILS,
-                    READ_SYMPTOM_BURNING_MOUTH,
-                    READ_SYMPTOM_CHEST_PAIN,
-                    READ_SYMPTOM_CHEST_TIGHTNESS,
-                    READ_SYMPTOM_CHILLS,
-                    READ_SYMPTOM_CONSTIPATION,
-                    READ_SYMPTOM_COUGH,
-                    READ_SYMPTOM_CRAMPS,
-                    READ_SYMPTOM_CRAVINGS,
-                    READ_SYMPTOM_DEHYDRATION,
-                    READ_SYMPTOM_DIARRHEA,
-                    READ_SYMPTOM_DIFFICULTY_SWALLOWING,
-                    READ_SYMPTOM_DIZZINESS,
-                    READ_SYMPTOM_DRY_SKIN,
-                    READ_SYMPTOM_EARACHES,
-                    READ_SYMPTOM_FATIGUE,
-                    READ_SYMPTOM_FEVER,
-                    READ_SYMPTOM_GENERALIZED_BODY_ACHE,
-                    READ_SYMPTOM_HAIR_LOSS,
-                    READ_SYMPTOM_HEADACHE,
-                    READ_SYMPTOM_HEARTBURN,
-                    READ_SYMPTOM_HEART_PALPITATIONS,
-                    READ_SYMPTOM_HOT_FLASHES,
-                    READ_SYMPTOM_INSOMNIA,
-                    READ_SYMPTOM_JOINT_PAIN,
-                    READ_SYMPTOM_JOINT_STIFFNESS,
-                    READ_SYMPTOM_LOSS_OF_APPETITE,
-                    READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS,
-                    READ_SYMPTOM_LOWER_BACK_PAIN,
-                    READ_SYMPTOM_MEMORY_LAPSE,
-                    READ_SYMPTOM_MOOD_CHANGE,
-                    READ_SYMPTOM_MUSCLE_PAIN,
-                    READ_SYMPTOM_NAUSEA,
-                    READ_SYMPTOM_NIGHT_SWEATS,
-                    READ_SYMPTOM_PELVIC_PAIN,
-                    READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT,
-                    READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE,
-                    READ_SYMPTOM_RUNNY_NOSE,
-                    READ_SYMPTOM_SHORTNESS_OF_BREATH,
-                    READ_SYMPTOM_SKIPPED_HEARTBEAT,
-                    READ_SYMPTOM_SLEEPINESS,
-                    READ_SYMPTOM_SLEEP_CHANGES,
-                    READ_SYMPTOM_SNEEZING,
-                    READ_SYMPTOM_SNORE,
-                    READ_SYMPTOM_SORE_THROAT,
-                    READ_SYMPTOM_STOMACH_ACHE,
-                    READ_SYMPTOM_STUFFY_NOSE,
-                    READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES,
-                    READ_SYMPTOM_VAGINAL_DRYNESS,
-                    READ_SYMPTOM_VAGINAL_ITCHINESS,
-                    READ_SYMPTOM_VOMITING,
-                    READ_SYMPTOM_WATER_RETENTION,
-                    READ_SYMPTOM_WHEEZING,
-                    WRITE_SYMPTOM_ABDOMINAL_PAIN,
-                    WRITE_SYMPTOM_ACNE,
-                    WRITE_SYMPTOM_BACK_PAIN,
-                    WRITE_SYMPTOM_BLOATING,
-                    WRITE_SYMPTOM_BRAIN_FOG,
-                    WRITE_SYMPTOM_BREAST_TENDERNESS,
-                    WRITE_SYMPTOM_BRITTLE_NAILS,
-                    WRITE_SYMPTOM_BURNING_MOUTH,
-                    WRITE_SYMPTOM_CHEST_PAIN,
-                    WRITE_SYMPTOM_CHEST_TIGHTNESS,
-                    WRITE_SYMPTOM_CHILLS,
-                    WRITE_SYMPTOM_CONSTIPATION,
-                    WRITE_SYMPTOM_COUGH,
-                    WRITE_SYMPTOM_CRAMPS,
-                    WRITE_SYMPTOM_CRAVINGS,
-                    WRITE_SYMPTOM_DEHYDRATION,
-                    WRITE_SYMPTOM_DIARRHEA,
-                    WRITE_SYMPTOM_DIFFICULTY_SWALLOWING,
-                    WRITE_SYMPTOM_DIZZINESS,
-                    WRITE_SYMPTOM_DRY_SKIN,
-                    WRITE_SYMPTOM_EARACHES,
-                    WRITE_SYMPTOM_FATIGUE,
-                    WRITE_SYMPTOM_FEVER,
-                    WRITE_SYMPTOM_GENERALIZED_BODY_ACHE,
-                    WRITE_SYMPTOM_HAIR_LOSS,
-                    WRITE_SYMPTOM_HEADACHE,
-                    WRITE_SYMPTOM_HEARTBURN,
-                    WRITE_SYMPTOM_HEART_PALPITATIONS,
-                    WRITE_SYMPTOM_HOT_FLASHES,
-                    WRITE_SYMPTOM_INSOMNIA,
-                    WRITE_SYMPTOM_JOINT_PAIN,
-                    WRITE_SYMPTOM_JOINT_STIFFNESS,
-                    WRITE_SYMPTOM_LOSS_OF_APPETITE,
-                    WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS,
-                    WRITE_SYMPTOM_LOWER_BACK_PAIN,
-                    WRITE_SYMPTOM_MEMORY_LAPSE,
-                    WRITE_SYMPTOM_MOOD_CHANGE,
-                    WRITE_SYMPTOM_MUSCLE_PAIN,
-                    WRITE_SYMPTOM_NAUSEA,
-                    WRITE_SYMPTOM_NIGHT_SWEATS,
-                    WRITE_SYMPTOM_PELVIC_PAIN,
-                    WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT,
-                    WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE,
-                    WRITE_SYMPTOM_RUNNY_NOSE,
-                    WRITE_SYMPTOM_SHORTNESS_OF_BREATH,
-                    WRITE_SYMPTOM_SKIPPED_HEARTBEAT,
-                    WRITE_SYMPTOM_SLEEPINESS,
-                    WRITE_SYMPTOM_SLEEP_CHANGES,
-                    WRITE_SYMPTOM_SNEEZING,
-                    WRITE_SYMPTOM_SNORE,
-                    WRITE_SYMPTOM_SORE_THROAT,
-                    WRITE_SYMPTOM_STOMACH_ACHE,
-                    WRITE_SYMPTOM_STUFFY_NOSE,
-                    WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES,
-                    WRITE_SYMPTOM_VAGINAL_DRYNESS,
-                    WRITE_SYMPTOM_VAGINAL_ITCHINESS,
-                    WRITE_SYMPTOM_VOMITING,
-                    WRITE_SYMPTOM_WATER_RETENTION,
-                    WRITE_SYMPTOM_WHEEZING ->
-                    Flags.symptoms();
             case READ_MEDICAL_DATA_DEVICES -> Flags.deviceResource();
             case READ_MENSTRUAL_CYCLE_PHASE, WRITE_MENSTRUAL_CYCLE_PHASE ->
                     AconfigFlagHelper.isCyclePhasesEnabled();

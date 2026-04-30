@@ -17,11 +17,9 @@
 package android.health.connect.datatypes;
 
 import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
@@ -393,7 +391,6 @@ public final class RecordTypeIdentifier {
     /**
      * @see SymptomRecord
      */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int RECORD_TYPE_SYMPTOM = 44;
 
     /**
@@ -403,7 +400,6 @@ public final class RecordTypeIdentifier {
      *
      * @see AlcoholConsumptionRecord
      */
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
     public static final int RECORD_TYPE_ALCOHOL_CONSUMPTION = 45;
 
     /**

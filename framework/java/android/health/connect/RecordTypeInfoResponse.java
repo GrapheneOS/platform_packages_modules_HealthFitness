@@ -16,13 +16,10 @@
 
 package android.health.connect;
 
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.RecordTypeIdentifier;
-
-import com.android.healthfitness.flags.Flags;
 
 import java.util.List;
 import java.util.Set;
@@ -73,7 +70,6 @@ public class RecordTypeInfoResponse {
      *     permission category associated with it.
      */
     @Deprecated
-    @FlaggedApi(Flags.FLAG_SYMPTOMS)
     @HealthPermissionCategory.Type
     public int getPermissionCategory() {
         return mPermissionCategories.iterator().next();
@@ -84,7 +80,6 @@ public class RecordTypeInfoResponse {
      * RecordTypeIdentifier.RecordType}.
      */
     @NonNull
-    @FlaggedApi(Flags.FLAG_SYMPTOMS)
     public @HealthPermissionCategory.Type int[] getPermissionCategories() {
         return mPermissionCategories.stream().mapToInt(Integer::intValue).toArray();
     }
