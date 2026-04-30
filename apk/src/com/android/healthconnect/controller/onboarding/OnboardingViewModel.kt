@@ -39,7 +39,7 @@ class OnboardingViewModel
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    private val loadFitnessPermissionApps: BaseUseCase<Unit, List<ConnectedFitnessAppMetadata>>,
+    private val loadFitnessPermissionApps: ILoadFitnessPermissionAppsUseCase,
     private val loadOnboardingStateUseCase: BaseUseCase<Unit, OnboardingState>,
 ) : ViewModel() {
 
