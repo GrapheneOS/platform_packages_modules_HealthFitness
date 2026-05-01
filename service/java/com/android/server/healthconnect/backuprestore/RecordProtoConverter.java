@@ -90,7 +90,6 @@ import android.health.connect.internal.datatypes.WeightRecordInternal;
 import android.health.connect.internal.datatypes.WheelchairPushesRecordInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActiveCaloriesBurned;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActivityIntensity;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.AlcoholConsumption;
@@ -391,8 +390,7 @@ public final class RecordProtoConverter {
                     exerciseSessionRecordInternal.getPlannedExerciseSessionId().toString());
         }
 
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()
-                && exerciseSessionRecordInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
+        if (exerciseSessionRecordInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
             builder.setSessionRateOfPerceivedExertion(
                     exerciseSessionRecordInternal.getRateOfPerceivedExertion());
         }
@@ -426,16 +424,14 @@ public final class RecordProtoConverter {
                 .setEndTime(segmentInternal.getEndTime())
                 .setSegmentType(segmentInternal.getSegmentType())
                 .setRepetitionsCount(segmentInternal.getRepetitionsCount());
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (segmentInternal.getWeightGrams() != null) {
-                builder.setWeight(segmentInternal.getWeightGrams());
-            }
-            if (segmentInternal.getSetIndex() != DEFAULT_INT) {
-                builder.setSetIndex(segmentInternal.getSetIndex());
-            }
-            if (segmentInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
-                builder.setRateOfPerceivedExertion(segmentInternal.getRateOfPerceivedExertion());
-            }
+        if (segmentInternal.getWeightGrams() != null) {
+            builder.setWeight(segmentInternal.getWeightGrams());
+        }
+        if (segmentInternal.getSetIndex() != DEFAULT_INT) {
+            builder.setSetIndex(segmentInternal.getSetIndex());
+        }
+        if (segmentInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
+            builder.setRateOfPerceivedExertion(segmentInternal.getRateOfPerceivedExertion());
         }
         return builder.build();
     }
@@ -1407,17 +1403,15 @@ public final class RecordProtoConverter {
                                             .setEndTime(segment.getEndTime())
                                             .setSegmentType(segment.getSegmentType())
                                             .setRepetitionsCount(segment.getRepetitionsCount());
-                                    if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-                                        if (segment.hasWeight()) {
-                                            segmentInternal.setWeightGrams(segment.getWeight());
-                                        }
-                                        if (segment.hasSetIndex()) {
-                                            segmentInternal.setSetIndex(segment.getSetIndex());
-                                        }
-                                        if (segment.hasRateOfPerceivedExertion()) {
-                                            segmentInternal.setRateOfPerceivedExertion(
-                                                    segment.getRateOfPerceivedExertion());
-                                        }
+                                    if (segment.hasWeight()) {
+                                        segmentInternal.setWeightGrams(segment.getWeight());
+                                    }
+                                    if (segment.hasSetIndex()) {
+                                        segmentInternal.setSetIndex(segment.getSetIndex());
+                                    }
+                                    if (segment.hasRateOfPerceivedExertion()) {
+                                        segmentInternal.setRateOfPerceivedExertion(
+                                                segment.getRateOfPerceivedExertion());
                                     }
                                     return segmentInternal;
                                 })

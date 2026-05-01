@@ -35,7 +35,6 @@ import android.health.connect.internal.datatypes.ExerciseSegmentInternal;
 import android.util.ArraySet;
 import android.util.Pair;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.storage.request.AlterTableRequest;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.UpsertTableRequest;
@@ -112,19 +111,15 @@ public class ExerciseSegmentRecordHelper {
                         .setSegmentType(getCursorInt(cursor, EXERCISE_SEGMENT_TYPE))
                         .setRepetitionsCount(
                                 getCursorInt(cursor, EXERCISE_SEGMENT_REPETITIONS_COUNT));
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
-                segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
-            }
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
-                segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
-            }
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
-                segment.setRateOfPerceivedExertion(
-                        (float)
-                                getCursorDouble(
-                                        cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
-            }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
+            segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
+            segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
+            segment.setRateOfPerceivedExertion(
+                    (float) getCursorDouble(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
         }
         segmentsSet.add(segment);
     }
@@ -134,13 +129,10 @@ public class ExerciseSegmentRecordHelper {
         contentValues.put(EXERCISE_SEGMENT_END_TIME, segment.getEndTime());
         contentValues.put(EXERCISE_SEGMENT_TYPE, segment.getSegmentType());
         contentValues.put(EXERCISE_SEGMENT_REPETITIONS_COUNT, segment.getRepetitionsCount());
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            contentValues.put(EXERCISE_SEGMENT_WEIGHT_GRAMS, segment.getWeightGrams());
-            contentValues.put(EXERCISE_SEGMENT_SET_INDEX, segment.getSetIndex());
-            contentValues.put(
-                    EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION,
-                    segment.getRateOfPerceivedExertion());
-        }
+        contentValues.put(EXERCISE_SEGMENT_WEIGHT_GRAMS, segment.getWeightGrams());
+        contentValues.put(EXERCISE_SEGMENT_SET_INDEX, segment.getSetIndex());
+        contentValues.put(
+                EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION, segment.getRateOfPerceivedExertion());
     }
 
     static ExerciseSegmentInternal populateSegment(Cursor cursor) {
@@ -151,19 +143,15 @@ public class ExerciseSegmentRecordHelper {
                         .setSegmentType(getCursorInt(cursor, EXERCISE_SEGMENT_TYPE))
                         .setRepetitionsCount(
                                 getCursorInt(cursor, EXERCISE_SEGMENT_REPETITIONS_COUNT));
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
-                segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
-            }
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
-                segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
-            }
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
-                segment.setRateOfPerceivedExertion(
-                        (float)
-                                getCursorDouble(
-                                        cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
-            }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
+            segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
+            segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
+            segment.setRateOfPerceivedExertion(
+                    (float) getCursorDouble(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
         }
         return segment;
     }

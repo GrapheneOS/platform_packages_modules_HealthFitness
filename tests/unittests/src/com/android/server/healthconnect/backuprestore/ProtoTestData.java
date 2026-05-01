@@ -42,8 +42,6 @@ import static android.health.connect.datatypes.PlannedExerciseStep.EXERCISE_CATE
 import static android.health.connect.datatypes.SexualActivityRecord.SexualActivityProtectionUsed.PROTECTION_USED_PROTECTED;
 import static android.health.connect.datatypes.SleepSessionRecord.StageType.STAGE_TYPE_SLEEPING_DEEP;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isExerciseSegmentImprovementsEnabled;
-
 import android.health.connect.datatypes.RecordTypeIdentifier;
 
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActiveCaloriesBurned;
@@ -508,10 +506,8 @@ final class ProtoTestData {
                                         .setEndTime(654321)
                                         .setLength(10));
 
-        if (isExerciseSegmentImprovementsEnabled()) {
-            segmentBuilder.setWeight(5000).setSetIndex(1).setRateOfPerceivedExertion(5.5f);
-            sessionBuilder.setSessionRateOfPerceivedExertion(4.5f);
-        }
+        segmentBuilder.setWeight(5000).setSetIndex(1).setRateOfPerceivedExertion(5.5f);
+        sessionBuilder.setSessionRateOfPerceivedExertion(4.5f);
 
         return sessionBuilder.addSegment(segmentBuilder).build();
     }

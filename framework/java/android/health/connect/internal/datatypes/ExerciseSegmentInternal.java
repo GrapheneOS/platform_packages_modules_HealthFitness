@@ -26,8 +26,6 @@ import android.health.connect.datatypes.ExerciseSegmentType;
 import android.health.connect.datatypes.units.Mass;
 import android.os.Parcel;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.time.Instant;
@@ -64,14 +62,12 @@ public class ExerciseSegmentInternal {
                         .setEndTime(parcel.readLong())
                         .setRepetitionsCount(parcel.readInt())
                         .setSegmentType(parcel.readInt());
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            boolean weightIsSet = parcel.readBoolean();
-            if (weightIsSet) {
-                segment.setWeightGrams(parcel.readDouble());
-            }
-            segment.setSetIndex(parcel.readInt());
-            segment.setRateOfPerceivedExertion(parcel.readFloat());
+        boolean weightIsSet = parcel.readBoolean();
+        if (weightIsSet) {
+            segment.setWeightGrams(parcel.readDouble());
         }
+        segment.setSetIndex(parcel.readInt());
+        segment.setRateOfPerceivedExertion(parcel.readFloat());
         return segment;
     }
 
@@ -112,15 +108,13 @@ public class ExerciseSegmentInternal {
         parcel.writeLong(mEndTime);
         parcel.writeInt(mRepetitionsCount);
         parcel.writeInt(mSegmentType);
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            boolean weightIsSet = mWeightGrams != null;
-            parcel.writeBoolean(weightIsSet);
-            if (weightIsSet) {
-                parcel.writeDouble(mWeightGrams);
-            }
-            parcel.writeInt(mSetIndex);
-            parcel.writeFloat(mRateOfPerceivedExertion);
+        boolean weightIsSet = mWeightGrams != null;
+        parcel.writeBoolean(weightIsSet);
+        if (weightIsSet) {
+            parcel.writeDouble(mWeightGrams);
         }
+        parcel.writeInt(mSetIndex);
+        parcel.writeFloat(mRateOfPerceivedExertion);
     }
 
     /** Sets segment type. Returns record with type set. */
@@ -132,19 +126,14 @@ public class ExerciseSegmentInternal {
                         Instant.ofEpochMilli(mEndTime),
                         getSegmentType());
         builder.setRepetitionsCount(mRepetitionsCount);
-        // Check flag directly as well as the helper method to remove lint check errors that aren't
-        // able to detect that this flag is checked in the helper method.
-        if (Flags.exerciseSegmentImprovements()
-                && AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (mWeightGrams != null) {
-                builder.setWeight(Mass.fromGrams(mWeightGrams));
-            }
-            if (mSetIndex != DEFAULT_INT) {
-                builder.setSetIndex(mSetIndex);
-            }
-            if (mRateOfPerceivedExertion != DEFAULT_FLOAT) {
-                builder.setRateOfPerceivedExertion(mRateOfPerceivedExertion);
-            }
+        if (mWeightGrams != null) {
+            builder.setWeight(Mass.fromGrams(mWeightGrams));
+        }
+        if (mSetIndex != DEFAULT_INT) {
+            builder.setSetIndex(mSetIndex);
+        }
+        if (mRateOfPerceivedExertion != DEFAULT_FLOAT) {
+            builder.setRateOfPerceivedExertion(mRateOfPerceivedExertion);
         }
         return builder.buildWithoutValidation();
     }

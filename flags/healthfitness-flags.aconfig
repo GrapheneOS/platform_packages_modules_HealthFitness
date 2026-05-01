@@ -222,15 +222,6 @@ flag {
 }
 
 flag {
-    name: "exercise_segment_improvements"
-    namespace: "health_fitness_aconfig"
-    description: "Enables changes to add new optional fields, weight, set index and RPE to exercise segments APIs"
-    bug: "396405077"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
     name: "step_tracking_enabled"
     namespace: "health_fitness_aconfig"
     description: "Enables native step tracking within Health Connect. This flag has been rolled and cleaned up."
@@ -514,6 +505,15 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Enables the alcohol consumption data type."
     bug: "397369117"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "exercise_segment_improvements"
+    namespace: "health_fitness_aconfig"
+    description: "Enables changes to add new optional fields, weight, set index and RPE to exercise segments APIs"
+    bug: "396405077"
     is_fixed_read_only: true
     is_exported: true
 }

@@ -19,9 +19,6 @@ package android.health.connect.datatypes;
 import static android.health.connect.Constants.DEFAULT_FLOAT;
 import static android.health.connect.Constants.DEFAULT_INT;
 
-import static com.android.healthfitness.flags.Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS;
-
-import android.annotation.FlaggedApi;
 import android.annotation.FloatRange;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
@@ -29,8 +26,6 @@ import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Mass;
 import android.health.connect.datatypes.validation.ValidationUtils;
 import android.health.connect.internal.datatypes.ExerciseSegmentInternal;
-
-import com.android.healthfitness.flags.AconfigFlagHelper;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -98,7 +93,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
      * <p>Returns {@code null} if weight is not set.
      */
     @Nullable
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
     public Mass getWeight() {
         return mWeight;
     }
@@ -128,7 +122,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
      *
      * @throws IllegalStateException if set index is not set.
      */
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
     @IntRange(from = 0)
     public int getSetIndex() {
         if (mSetIndex == DEFAULT_INT) {
@@ -139,10 +132,7 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
         return mSetIndex;
     }
 
-    /**
-     * Returns true if this segment has an associated set index.
-     */
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
+    /** Returns true if this segment has an associated set index. */
     public boolean hasSetIndex() {
         return mSetIndex != DEFAULT_INT;
     }
@@ -158,7 +148,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
      *
      * @throws IllegalStateException if rate of perceived exertion is not set.
      */
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
     @FloatRange(from = 0, to = 10, fromInclusive = true, toInclusive = true)
     public float getRateOfPerceivedExertion() {
         if (mRateOfPerceivedExertion == DEFAULT_FLOAT) {
@@ -169,10 +158,7 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
         return mRateOfPerceivedExertion;
     }
 
-    /**
-     * Returns true if this segment has an associated rate of perceived exertion.
-     */
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
+    /** Returns true if this segment has an associated rate of perceived exertion. */
     public boolean hasRateOfPerceivedExertion() {
         return mRateOfPerceivedExertion != DEFAULT_FLOAT;
     }
@@ -231,16 +217,14 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
                         .setEndTime(getEndTime().toEpochMilli())
                         .setSegmentType(getSegmentType())
                         .setRepetitionsCount(getRepetitionsCount());
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (getWeight() != null) {
-                segment.setWeightGrams(getWeight().getInGrams());
-            }
-            if (hasSetIndex()) {
-                segment.setSetIndex(getSetIndex());
-            }
-            if (hasRateOfPerceivedExertion()) {
-                segment.setRateOfPerceivedExertion(getRateOfPerceivedExertion());
-            }
+        if (getWeight() != null) {
+            segment.setWeightGrams(getWeight().getInGrams());
+        }
+        if (hasSetIndex()) {
+            segment.setSetIndex(getSetIndex());
+        }
+        if (hasRateOfPerceivedExertion()) {
+            segment.setRateOfPerceivedExertion(getRateOfPerceivedExertion());
         }
         return segment;
     }
@@ -289,7 +273,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
          *
          * <p>Returns builder instance with weight set.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder setWeight(@NonNull Mass weight) {
             if (weight.getInGrams() < 0) {
@@ -307,7 +290,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
          *
          * <p>Returns builder instance with weight unset.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder clearWeight() {
             this.mWeight = null;
@@ -333,7 +315,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
          *
          * <p>Returns builder instance with set index set.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder setSetIndex(@IntRange(from = 0) int setIndex) {
             if (setIndex < 0) {
@@ -348,7 +329,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
          *
          * <p>Returns builder instance with set index unset.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder clearSetIndex() {
             this.mSetIndex = DEFAULT_INT;
@@ -364,7 +344,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
          *
          * <p>Returns builder instance with rate of perceived exertion set.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder setRateOfPerceivedExertion(
                 @FloatRange(from = 0, to = 10, fromInclusive = true, toInclusive = true)
@@ -382,7 +361,6 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
          *
          * <p>Returns builder instance with rate of perceived exertion unset.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder clearRateOfPerceivedExertion() {
             this.mRateOfPerceivedExertion = DEFAULT_FLOAT;

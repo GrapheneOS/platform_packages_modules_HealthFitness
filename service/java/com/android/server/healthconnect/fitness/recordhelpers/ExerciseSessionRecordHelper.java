@@ -58,7 +58,6 @@ import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.logging.ExerciseRoutesLogger;
 import com.android.server.healthconnect.common.logging.ExerciseRoutesLogger.Operations;
@@ -139,8 +138,7 @@ public final class ExerciseSessionRecordHelper
                     StorageUtils.getCursorUUID(cursor, PLANNED_EXERCISE_SESSION_ID_COLUMN_NAME));
         }
 
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()
-                && !isNullValue(cursor, RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME)) {
+        if (!isNullValue(cursor, RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME)) {
             exerciseSessionRecord.setRateOfPerceivedExertion(
                     (float) getCursorDouble(cursor, RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME));
         }
@@ -205,11 +203,9 @@ public final class ExerciseSessionRecordHelper
         } else {
             contentValues.putNull(PLANNED_EXERCISE_SESSION_ID_COLUMN_NAME);
         }
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            contentValues.put(
-                    RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME,
-                    exerciseSessionRecord.getRateOfPerceivedExertion());
-        }
+        contentValues.put(
+                RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME,
+                exerciseSessionRecord.getRateOfPerceivedExertion());
     }
 
     @Override

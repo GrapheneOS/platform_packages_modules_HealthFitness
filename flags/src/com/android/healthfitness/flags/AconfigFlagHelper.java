@@ -122,11 +122,6 @@ public final class AconfigFlagHelper {
         return Flags.smoking();
     }
 
-    /** Returns a boolean indicating whether exercise segment improvements are enabled. */
-    public static boolean isExerciseSegmentImprovementsEnabled() {
-        return Flags.exerciseSegmentImprovements();
-    }
-
     /** Returns a boolean indicating whether PHR change logs feature is enabled. */
     public static boolean isPhrChangeLogsEnabled() {
         return Flags.phrChangeLogs();
