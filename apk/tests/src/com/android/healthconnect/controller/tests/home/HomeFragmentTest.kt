@@ -921,6 +921,88 @@ class HomeFragmentTest {
     }
 
     @Test
+    fun nativeDistanceCaloriesBanner_displaysCorrectly_impressionsLogged() {
+        val stateFlow =
+            MutableStateFlow<HomeViewModel.HomeFragmentState>(
+                HomeViewModel.HomeFragmentState.WithData(
+                    connectedApps = listOf(),
+                    bannerState =
+                        HomeViewModel.HomeBannerState.ShowBanners(
+                            listOf(BannerData.NativeDistanceCaloriesBanner)
+                        ),
+                )
+            )
+        whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        launchFragmentWithNavigation().use {
+            checkTextIsDisplayed(
+                "Activity data tracked on your phone will appear in Health\u00A0Connect"
+            )
+            checkTextIsDisplayed(
+                "Steps, distance, and calories tracked by this device are now stored in Health\u00A0Connect for connected apps to access"
+            )
+            checkTextIsDisplayed("Review")
+            checkTextIsDisplayed("Dismiss")
+            verify(healthConnectLogger)
+                .logImpression(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER)
+            verify(healthConnectLogger)
+                .logImpression(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER_REVIEW_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_DISMISS_BUTTON)
+        }
+    }
+
+    @Test
+    fun nativeDistanceCaloriesBanner_whenClickOnReview_navigatesToNewDevices() {
+        val stateFlow =
+            MutableStateFlow<HomeViewModel.HomeFragmentState>(
+                HomeViewModel.HomeFragmentState.WithData(
+                    connectedApps = listOf(),
+                    bannerState =
+                        HomeViewModel.HomeBannerState.ShowBanners(
+                            listOf(BannerData.NativeDistanceCaloriesBanner)
+                        ),
+                )
+            )
+        whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        launchFragmentWithNavigation().use {
+            checkTextIsDisplayed(
+                "Steps, distance, and calories tracked by this device are now stored in Health\u00A0Connect for connected apps to access"
+            )
+            onView(withText("Review")).perform(click())
+            onIdle()
+            assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.newDevicesFragment)
+            verify(homeViewModel).onDismissBanner(eq(BannerData.NativeDistanceCaloriesBanner))
+            verify(healthConnectLogger)
+                .logInteraction(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER_REVIEW_BUTTON)
+        }
+    }
+
+    @Test
+    fun nativeDistanceCaloriesBanner_whenClickOnDismiss_dismissesBanner_setsBannerSeen() {
+        val stateFlow =
+            MutableStateFlow<HomeViewModel.HomeFragmentState>(
+                HomeViewModel.HomeFragmentState.WithData(
+                    connectedApps = listOf(),
+                    bannerState =
+                        HomeViewModel.HomeBannerState.ShowBanners(
+                            listOf(BannerData.NativeDistanceCaloriesBanner)
+                        ),
+                )
+            )
+        whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        launchFragmentWithNavigation().use {
+            checkTextIsDisplayed(
+                "Steps, distance, and calories tracked by this device are now stored in Health\u00A0Connect for connected apps to access"
+            )
+            onView(withText("Dismiss")).perform(click())
+            onIdle()
+            verify(homeViewModel).onDismissBanner(eq(BannerData.NativeDistanceCaloriesBanner))
+            verify(healthConnectLogger)
+                .logInteraction(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_DISMISS_BUTTON)
+        }
+    }
+
+    @Test
     fun zeroAppsOnboardingBanner_displaysCorrectly_impressionsLogged() {
         val stateFlow =
             MutableStateFlow<HomeViewModel.HomeFragmentState>(
