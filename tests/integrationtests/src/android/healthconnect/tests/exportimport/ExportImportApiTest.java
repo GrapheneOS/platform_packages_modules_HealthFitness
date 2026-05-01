@@ -55,7 +55,6 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.android.compatibility.common.util.SystemUtil;
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 
 import org.junit.After;
@@ -163,10 +162,7 @@ public class ExportImportApiTest {
                                 .that(JobUtils.isJobScheduled(JOB_NAMESPACE))
                                 .isTrue(),
                 TIMEOUT_MS);
-        if (!Flags.immediateExport()) {
-            // If immediate export is enabled, it is run before the job is scheduled anyway.
-            JobUtils.runJobIfScheduled(JOB_NAMESPACE);
-        }
+
         SystemUtil.eventually(
                 () -> {
                     assertWithMessage(
@@ -222,10 +218,7 @@ public class ExportImportApiTest {
                                 .that(JobUtils.isJobScheduled(JOB_NAMESPACE))
                                 .isTrue(),
                 TIMEOUT_MS);
-        if (!Flags.immediateExport()) {
-            // If immediate export is enabled, it is run before the job is scheduled anyway.
-            JobUtils.runJobIfScheduled(JOB_NAMESPACE);
-        }
+
         SystemUtil.eventually(
                 () -> {
                     assertWithMessage(

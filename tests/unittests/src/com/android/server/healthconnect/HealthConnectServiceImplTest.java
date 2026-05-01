@@ -81,7 +81,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTOR
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
-import static com.android.healthfitness.flags.Flags.FLAG_IMMEDIATE_EXPORT;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_STATE_KEY;
@@ -906,7 +905,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_IMMEDIATE_EXPORT})
     public void testConfigureScheduledExport_withPeriodZero_schedulesOneInternalTask()
             throws Exception {
         long taskCount = mInternalTaskScheduler.getCompletedTaskCount();
@@ -922,7 +920,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_IMMEDIATE_EXPORT})
     public void testConfigureScheduledExport_withPeriodGreaterThanZero_schedulesTwoInternalTask()
             throws Exception {
         long taskCount = mInternalTaskScheduler.getCompletedTaskCount();
