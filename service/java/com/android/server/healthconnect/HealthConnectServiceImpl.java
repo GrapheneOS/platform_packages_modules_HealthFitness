@@ -2450,7 +2450,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
             mExportImportSettingsStorage.configure(settings);
 
             // Trigger a one time immediate export when periodic export is scheduled.
-            if (Flags.immediateExport() && settings != null && settings.getPeriodInDays() > 0) {
+            if (settings != null && settings.getPeriodInDays() > 0) {
                 mThreadScheduler.scheduleInternalTask(
                         () -> {
                             try {

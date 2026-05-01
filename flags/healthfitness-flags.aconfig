@@ -120,14 +120,7 @@ flag {
     is_exported: false
 }
 
-flag {
-    name: "immediate_export"
-    namespace: "health_fitness_aconfig"
-    description: "Enables immediate export."
-    bug: "318484000"
-    is_fixed_read_only: true
-    is_exported: true
-}
+
 
 flag {
     name: "cloud_backup_and_restore"
