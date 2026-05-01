@@ -21,8 +21,8 @@ import android.app.SystemServiceRegistry;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.health.connect.aidl.IHealthConnectService;
-
-import com.android.modules.utils.build.SdkLevel;
+import android.health.connect.common.DeviceUtils;
+import android.health.connect.common.DeviceUtilsImpl;
 
 /**
  * Class for performing registration for Health services.
@@ -56,21 +56,13 @@ public class HealthServicesInitializer {
     }
 
     private static boolean shouldReturnHealthConnectManager(Context context) {
-        PackageManager pm = context.getPackageManager();
-        // Not available on embedded/tv/auto/pc.
-        if (pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
-                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-                || pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-                || pm.hasSystemFeature(PackageManager.FEATURE_PC)) {
-            return false;
+        DeviceUtils deviceUtils = new DeviceUtilsImpl();
+
+        if (deviceUtils.isWearPermissionsMode(context)) {
+            return context.checkSelfPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
+                    == PackageManager.PERMISSION_GRANTED;
         }
-        // Only available on Wear for permission management.
-        if (pm.hasSystemFeature(PackageManager.FEATURE_WATCH)) {
-            return SdkLevel.isAtLeastB()
-                    && context.checkSelfPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
-                            == PackageManager.PERMISSION_GRANTED;
-        }
-        // Supported everywhere else.
-        return true;
+
+        return deviceUtils.areHealthPermissionsAvailable(context);
     }
 }
