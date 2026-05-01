@@ -370,9 +370,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     private final PreferencesManager mPreferencesManager;
     private final TrackerManager mTrackerManager;
     private final RateLimiter mRateLimiter;
-    // Used if PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE is false.
-    @Nullable private FhirResourceValidator mFhirResourceValidator;
-    // Used if PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE is true.
     WeakReference<FhirResourceValidator> mFhirResourceValidatorWeakReference =
             new WeakReference<>(null);
     private final HealthConnectThreadScheduler mThreadScheduler;
@@ -3018,24 +3015,14 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
     /** Creates a FhirResourceValidator if it does not exist and returns it. */
     private FhirResourceValidator getOrCreateFhirResourceValidator() {
-        // If the flag FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE is enabled, we use a
-        // WeakReference so that the FhirResourceValidator can be shared between API
+        // We use a WeakReference so that the FhirResourceValidator can be shared between API
         // calls but garbage collected when not in use, due to its size.
-        if (Flags.phrFhirResourceValidatorUseWeakReference()) {
-            FhirResourceValidator fhirResourceValidator = mFhirResourceValidatorWeakReference.get();
-            if (fhirResourceValidator == null) {
-                fhirResourceValidator = new FhirResourceValidator();
-                mFhirResourceValidatorWeakReference = new WeakReference<>(fhirResourceValidator);
-            }
-            return fhirResourceValidator;
-        } else {
-            if (mFhirResourceValidator == null) {
-                // The FhirResourceValidator is initialised here if null, to avoid
-                // unnecessary initialisation when PHR APIs are not used.
-                mFhirResourceValidator = new FhirResourceValidator();
-            }
-            return mFhirResourceValidator;
+        FhirResourceValidator fhirResourceValidator = mFhirResourceValidatorWeakReference.get();
+        if (fhirResourceValidator == null) {
+            fhirResourceValidator = new FhirResourceValidator();
+            mFhirResourceValidatorWeakReference = new WeakReference<>(fhirResourceValidator);
         }
+        return fhirResourceValidator;
     }
 
     @Override

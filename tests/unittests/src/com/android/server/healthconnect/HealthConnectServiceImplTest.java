@@ -83,7 +83,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_A
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 import static com.android.healthfitness.flags.Flags.FLAG_IMMEDIATE_EXPORT;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_STATE_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_RESTORE_STATE_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.INTERNAL_RESTORE_STATE_STAGING_DONE;
@@ -1607,23 +1606,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({FLAG_PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE})
-    public void testUpsertMedicalResourcesFromRequestsParcel_weakReferenceFlagOff_succeeds()
-            throws RemoteException {
-        setUpPhrMocksWithIrrelevantResponses();
-        setDataManagementPermission(PERMISSION_DENIED);
-        setDataReadWritePermissionGranted(WRITE_MEDICAL_DATA);
-
-        mHealthConnectService.upsertMedicalResourcesFromRequestsParcel(
-                mAttributionSource,
-                new UpsertMedicalResourceRequestsParcel(List.of(getUpsertMedicalResourceRequest())),
-                mMedicalResourceListParcelResponseCallback);
-
-        verify(mMedicalResourceListParcelResponseCallback, timeout(5000)).onResult(any());
-    }
-
-    @Test
-    @EnableFlags({FLAG_PHR_FHIR_RESOURCE_VALIDATOR_USE_WEAK_REFERENCE})
     public void testUpsertMedicalResourcesFromRequestsParcel_weakReferenceFlagOn_succeeds()
             throws RemoteException {
         setUpPhrMocksWithIrrelevantResponses();
