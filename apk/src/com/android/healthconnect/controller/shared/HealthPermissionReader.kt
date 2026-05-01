@@ -41,7 +41,6 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Co
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isMedicalReadPermission
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthfitness.flags.AconfigFlagHelper
-import com.android.healthfitness.flags.Flags
 import com.android.modules.utils.build.SdkLevel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -526,7 +525,7 @@ constructor(
 
     fun getOnboardingActivityIntent(context: Context, packageName: String): Intent? {
         return getActivityIntentIfExported(
-            { Flags.launchOnboardingActivity() },
+            { true },
             context,
             ACTION_SHOW_ONBOARDING,
             HealthPermissions.START_ONBOARDING,

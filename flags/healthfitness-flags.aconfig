@@ -46,14 +46,6 @@ flag {
     is_exported: true
 }
 
-
-
-
-
-
-
-
-
 flag {
     name: "phr_read_medical_resources_fix_query_limit"
     namespace: "health_fitness_aconfig"
@@ -201,22 +193,11 @@ flag {
     is_exported: true
 }
 
-
-
 flag {
     name: "extend_export_import_telemetry"
     namespace: "health_fitness_aconfig"
     description: "Flag for adding improved logging for export import"
     bug: "375394408"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
-    name: "launch_onboarding_activity"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for launching an onboarding activity exported by a client app"
-    bug: "270672374"
     is_fixed_read_only: true
     is_exported: true
 }
@@ -274,9 +255,6 @@ flag {
     is_exported: false
 }
 
-
-
-
 flag {
     name: "matchmaking_counter"
     namespace: "health_fitness_aconfig"
@@ -312,10 +290,6 @@ flag {
     is_fixed_read_only: true
     is_exported: false
 }
-
-
-
-
 
 flag {
     name: "device_data_providers_db"

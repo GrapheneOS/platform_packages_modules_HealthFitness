@@ -43,7 +43,6 @@ import com.android.healthconnect.controller.shared.preference.HealthPreferenceFr
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
 import com.android.healthfitness.flags.AconfigFlagHelper
-import com.android.healthfitness.flags.Flags.launchOnboardingActivity
 import dagger.hilt.android.EntryPointAccessors
 
 private lateinit var deviceInfoUtils: DeviceInfoUtils
@@ -146,13 +145,11 @@ fun Fragment.tryLaunchAppOnboardingActivity(
     healthPermissionReader: HealthPermissionReader,
     packageName: String,
 ): Boolean {
-    if (launchOnboardingActivity()) {
-        val maybeOnboardingIntent =
-            healthPermissionReader.getOnboardingActivityIntent(requireContext(), packageName)
-        if (maybeOnboardingIntent != null) {
-            activity?.startActivity(maybeOnboardingIntent)
-            return true
-        }
+    val maybeOnboardingIntent =
+        healthPermissionReader.getOnboardingActivityIntent(requireContext(), packageName)
+    if (maybeOnboardingIntent != null) {
+        activity?.startActivity(maybeOnboardingIntent)
+        return true
     }
     return false
 }
