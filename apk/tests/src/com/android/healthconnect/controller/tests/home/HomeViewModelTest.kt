@@ -17,7 +17,7 @@ package com.android.healthconnect.controller.tests.newhome
 
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule

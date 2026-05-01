@@ -35,7 +35,7 @@ import android.health.connect.HealthPermissions.WRITE_DISTANCE
 import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView

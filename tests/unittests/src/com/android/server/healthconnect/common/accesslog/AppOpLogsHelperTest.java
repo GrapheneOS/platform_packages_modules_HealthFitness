@@ -28,9 +28,9 @@ import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.accesslog.AccessLog;
 import android.health.connect.common.DeviceUtils;
-import android.health.connect.common.testing.FakeDeviceUtils;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.RecordTypeIdentifier;
+import android.healthconnect.testing.unittest.FakeDeviceUtils;
 import android.os.Build;
 import android.os.UserHandle;
 

@@ -53,7 +53,6 @@ java_sdk_library {
         "healthfitness-aconfig-flags-helper",
     ],
     static_libs: [
-        "healthfitness-common",
         "modules-utils-build",
         "modules-utils-backgroundthread",
         "fhirspec-java-proto-lite",

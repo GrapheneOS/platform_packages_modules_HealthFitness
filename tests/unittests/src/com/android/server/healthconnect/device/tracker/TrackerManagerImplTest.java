@@ -48,7 +48,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
-import android.health.connect.common.testing.FakeDeviceUtils;
+import android.healthconnect.testing.unittest.FakeDeviceUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
 import android.os.UserManager;
 import android.platform.test.annotations.DisableFlags;

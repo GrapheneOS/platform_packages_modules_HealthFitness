@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package android.health.connect.common.testing;
+package android.healthconnect.testing.unittest;
 
 import android.content.Context;
 import android.health.connect.common.DeviceUtils;

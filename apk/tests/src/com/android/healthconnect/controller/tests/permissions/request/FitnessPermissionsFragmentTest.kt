@@ -23,7 +23,7 @@ import android.health.connect.HealthPermissions.READ_STEPS
 import android.health.connect.HealthPermissions.WRITE_HEART_RATE
 import android.health.connect.HealthPermissions.WRITE_HYDRATION
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Build
 import android.os.Bundle
 import androidx.lifecycle.MutableLiveData
