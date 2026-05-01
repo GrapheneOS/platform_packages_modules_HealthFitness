@@ -122,11 +122,6 @@ public final class AconfigFlagHelper {
         return Flags.smoking();
     }
 
-    /** Returns a boolean indicating whether PHR change logs feature is enabled. */
-    public static boolean isPhrChangeLogsEnabled() {
-        return Flags.phrChangeLogs();
-    }
-
     /** Returns a boolean indicating whether device data providers feature is enabled. */
     public static boolean isDeviceDataProvidersEnabled() {
         return Flags.deviceDataProvidersApi() && isDbFlagEnabled(DB_VERSION_DEVICE_DATA_PROVIDERS);

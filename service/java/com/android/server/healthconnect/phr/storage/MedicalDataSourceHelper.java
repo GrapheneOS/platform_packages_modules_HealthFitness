@@ -23,7 +23,6 @@ import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION
 import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION_TYPE_UPSERT;
 import static android.health.connect.datatypes.FhirVersion.parseFhirVersion;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.PRIMARY_COLUMN_NAME;
 import static com.android.server.healthconnect.phr.storage.MedicalResourceHelper.getIntersectionOfResourceTypesReadAndGrantedReadPermissions;
@@ -1023,13 +1022,10 @@ public class MedicalDataSourceHelper {
                                 /* accessedMedicalDataSource= */ true);
                     }
 
-                    if (isPhrChangeLogsEnabled()) {
-                        var readRequest =
-                                getReadRequestForResourcesBelongingToDataSourceIds(
-                                        List.of(id), appId);
-                        mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
-                                db, readRequest, appId);
-                    }
+                    var readRequest =
+                            getReadRequestForResourcesBelongingToDataSourceIds(List.of(id), appId);
+                    mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
+                            db, readRequest, appId);
 
                     // This also deletes the contained data, because they are
                     // referenced by foreign key, and so are handled by ON DELETE

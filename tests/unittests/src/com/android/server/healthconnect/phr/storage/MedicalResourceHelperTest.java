@@ -43,7 +43,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.getMedical
 import static android.healthconnect.testing.unittest.PhrTestUtils.ACCESS_LOG_EQUIVALENCE;
 import static android.healthconnect.testing.unittest.PhrTestUtils.makeUpsertRequest;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.phr.storage.MedicalResourceHelper.DATA_SOURCE_ID_COLUMN_NAME;
@@ -2331,9 +2330,7 @@ public class MedicalResourceHelperTest {
                 List.of(getMedicalResourceId()), DATA_SOURCE_PACKAGE_NAME);
 
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle)).isEmpty();
-        if (isPhrChangeLogsEnabled()) {
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
-        }
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
     }
 
     @Test
@@ -2349,16 +2346,14 @@ public class MedicalResourceHelperTest {
                 List.of(resource1.getId()));
 
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle)).isEmpty();
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(resource1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(resource1.getId())));
     }
 
     @Test
@@ -2391,16 +2386,14 @@ public class MedicalResourceHelperTest {
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle))
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(vaccinePackage1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(vaccinePackage1.getId())));
     }
 
     @Test
@@ -2436,21 +2429,19 @@ public class MedicalResourceHelperTest {
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle))
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(vaccinePackage1.getId())),
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
-                                    appId,
-                                    List.of(unknownResourcePackage1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(vaccinePackage1.getId())),
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
+                                appId,
+                                List.of(unknownResourcePackage1.getId())));
     }
 
     @Test
@@ -2489,16 +2480,14 @@ public class MedicalResourceHelperTest {
 
         assertThat(result).isEmpty();
         assertThat(indicesResult).isEmpty();
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(medicalResource1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(medicalResource1.getId())));
     }
 
     @Test
@@ -2519,16 +2508,14 @@ public class MedicalResourceHelperTest {
                         List.of(medicalResource1.getId(), medicalResource2.getId()));
         assertThat(result).containsExactly(medicalResource2);
         assertThat(indicesResult).containsExactly(MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(medicalResource1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(medicalResource1.getId())));
     }
 
     @Test
@@ -2547,9 +2534,7 @@ public class MedicalResourceHelperTest {
                 mMedicalResourceHelper.readMedicalResourcesByIdsWithoutPermissionChecks(
                         List.of(medicalResource1.getId(), medicalResource2.getId()));
         assertThat(result).containsExactly(medicalResource1, medicalResource2);
-        if (isPhrChangeLogsEnabled()) {
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
-        }
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
     }
 
     @Test
@@ -2568,16 +2553,14 @@ public class MedicalResourceHelperTest {
                 mMedicalResourceHelper.readMedicalResourcesByIdsWithoutPermissionChecks(
                         List.of(medicalResource1.getId(), medicalResource2.getId()));
         assertThat(result).containsExactly(medicalResource2);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(medicalResource1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(medicalResource1.getId())));
     }
 
     @Test
@@ -2606,22 +2589,20 @@ public class MedicalResourceHelperTest {
                                 expectedResource2Source1.getId(),
                                 expectedResource2Source2.getId()));
         assertThat(result).containsExactly(expectedResource1Source2, expectedResource2Source1);
-        if (isPhrChangeLogsEnabled()) {
-            long appId1 = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            long appId2 = mAppInfoHelper.getAppInfoId(DIFFERENT_DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId1,
-                                    List.of(expectedResource1Source1.getId())),
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
-                                    appId2,
-                                    List.of(expectedResource2Source2.getId())));
-        }
+        long appId1 = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        long appId2 = mAppInfoHelper.getAppInfoId(DIFFERENT_DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId1,
+                                List.of(expectedResource1Source1.getId())),
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
+                                appId2,
+                                List.of(expectedResource2Source2.getId())));
     }
 
     @Test
@@ -2939,21 +2920,19 @@ public class MedicalResourceHelperTest {
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle))
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(resources.get(0).getId())),
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
-                                    appId,
-                                    List.of(resources.get(1).getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(resources.get(0).getId())),
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
+                                appId,
+                                List.of(resources.get(1).getId())));
     }
 
     @Test
@@ -2993,16 +2972,14 @@ public class MedicalResourceHelperTest {
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle))
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(resources.get(0).getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(resources.get(0).getId())));
     }
 
     @Test
@@ -3042,16 +3019,14 @@ public class MedicalResourceHelperTest {
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle))
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(resources.get(0).getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(resources.get(0).getId())));
     }
 
     @Test
@@ -3089,16 +3064,14 @@ public class MedicalResourceHelperTest {
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
 
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
-                                    appId,
-                                    List.of(resources.get(0).getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
+                                appId,
+                                List.of(resources.get(0).getId())));
     }
 
     @Test
@@ -3120,9 +3093,7 @@ public class MedicalResourceHelperTest {
                 /* callingPackageName= */ DATA_SOURCE_PACKAGE_NAME);
 
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle)).isEmpty();
-        if (isPhrChangeLogsEnabled()) {
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
-        }
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
     }
 
     @Test
@@ -3155,16 +3126,14 @@ public class MedicalResourceHelperTest {
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle))
                 .comparingElementsUsing(ACCESS_LOG_EQUIVALENCE)
                 .containsExactly(deleteAccessLog);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(resources.get(0).getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(resources.get(0).getId())));
     }
 
     @Test
@@ -3182,9 +3151,7 @@ public class MedicalResourceHelperTest {
                 /* callingPackageName= */ DATA_SOURCE_PACKAGE_NAME);
 
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle)).isEmpty();
-        if (isPhrChangeLogsEnabled()) {
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
-        }
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs()).isEmpty();
     }
 
     @Test
@@ -3202,16 +3169,14 @@ public class MedicalResourceHelperTest {
                         .build());
 
         assertThat(mAccessLogsHelper.queryAccessLogs(mUserHandle)).isEmpty();
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(resource.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(resource.getId())));
     }
 
     @Test
@@ -3243,22 +3208,20 @@ public class MedicalResourceHelperTest {
                         mMedicalResourceHelper.readMedicalResourcesByIdsWithoutPermissionChecks(
                                 List.of(allergyResource.getId())))
                 .hasSize(1);
-        if (isPhrChangeLogsEnabled()) {
-            long appId1 = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            long appId2 = mAppInfoHelper.getAppInfoId(DIFFERENT_DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId1,
-                                    List.of(vaccineDS1.getId())),
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId2,
-                                    List.of(vaccineDS2.getId())));
-        }
+        long appId1 = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        long appId2 = mAppInfoHelper.getAppInfoId(DIFFERENT_DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId1,
+                                List.of(vaccineDS1.getId())),
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId2,
+                                List.of(vaccineDS2.getId())));
     }
 
     @Test
@@ -3297,27 +3260,25 @@ public class MedicalResourceHelperTest {
                         mMedicalResourceHelper.readMedicalResourcesByIdsWithoutPermissionChecks(
                                 List.of(vaccineDS3.getId())))
                 .hasSize(1);
-        if (isPhrChangeLogsEnabled()) {
-            long appId1 = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            long appId2 = mAppInfoHelper.getAppInfoId(DIFFERENT_DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId1,
-                                    List.of(vaccineDS1.getId())),
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId2,
-                                    List.of(vaccineDS2.getId())),
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
-                                    appId1,
-                                    List.of(allergyDS1.getId())));
-        }
+        long appId1 = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        long appId2 = mAppInfoHelper.getAppInfoId(DIFFERENT_DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId1,
+                                List.of(vaccineDS1.getId())),
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId2,
+                                List.of(vaccineDS2.getId())),
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
+                                appId1,
+                                List.of(allergyDS1.getId())));
     }
 
     @Test
@@ -3350,16 +3311,14 @@ public class MedicalResourceHelperTest {
                         mMedicalResourceHelper.readMedicalResourcesByIdsWithoutPermissionChecks(
                                 List.of(allergyDS1.getId(), vaccineDS2.getId())))
                 .hasSize(2);
-        if (isPhrChangeLogsEnabled()) {
-            long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
-            assertThat(mUtil.getAllDeleteMedicalChangeLogs())
-                    .containsExactly(
-                            new MedicalChangeLogEntry(
-                                    DELETE,
-                                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                                    appId,
-                                    List.of(vaccineDS1.getId())));
-        }
+        long appId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        assertThat(mUtil.getAllDeleteMedicalChangeLogs())
+                .containsExactly(
+                        new MedicalChangeLogEntry(
+                                DELETE,
+                                MEDICAL_RESOURCE_TYPE_VACCINES,
+                                appId,
+                                List.of(vaccineDS1.getId())));
     }
 
     @Test

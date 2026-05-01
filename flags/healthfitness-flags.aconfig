@@ -230,14 +230,6 @@ flag {
     is_exported: true
 }
 
-flag {
-    name: "phr_change_logs"
-    namespace: "health_fitness_aconfig"
-    description: "Enables PHR support in change logs API"
-    bug: "362968743"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
 flag {
     name: "sample_time_ordering"
@@ -533,6 +525,15 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Enables onboarding elements for users, such as banners and notifications."
     bug: "356819770"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "phr_change_logs"
+    namespace: "health_fitness_aconfig"
+    description: "Enables PHR support in change logs API"
+    bug: "362968743"
     is_fixed_read_only: true
     is_exported: true
 }
