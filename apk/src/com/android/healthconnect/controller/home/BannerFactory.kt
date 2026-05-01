@@ -192,35 +192,36 @@ class BannerFactory(
         }
     }
 
-    // TODO(b/485497008): Use native distance and calorie specific logging.
     private fun getNativeDistanceCaloriesBanner(
         bannerData: BannerData.NativeDistanceCaloriesBanner
     ): HealthBannerPreference {
-        return HealthBannerPreference(context, HomePageElement.NATIVE_STEPS_BANNER).also { banner ->
-            banner.setPositiveButton(
-                text = context.getString(R.string.native_steps_banner_review_button),
-                logName = HomePageElement.NATIVE_STEPS_BANNER_REVIEW_BUTTON,
-            ) {
-                onAction(
-                    BannerAction.NavigateAndDismiss(
-                        R.id.action_newHomeFragment_to_newDevicesFragment,
-                        bannerData,
+        return HealthBannerPreference(context, HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER)
+            .also { banner ->
+                banner.setPositiveButton(
+                    text = context.getString(R.string.native_steps_banner_review_button),
+                    logName = HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER_REVIEW_BUTTON,
+                ) {
+                    onAction(
+                        BannerAction.NavigateAndDismiss(
+                            R.id.action_newHomeFragment_to_newDevicesFragment,
+                            bannerData,
+                        )
                     )
-                )
-            }
+                }
 
-            banner.setNegativeButton(
-                text = context.getString(R.string.native_steps_banner_dismiss_button),
-                logName = HomePageElement.NATIVE_STEPS_BANNER_DISMISS_BUTTON,
-            ) {
-                onAction(BannerAction.Dismiss(bannerData))
-            }
+                banner.setNegativeButton(
+                    text = context.getString(R.string.native_steps_banner_dismiss_button),
+                    logName = HomePageElement.NATIVE_DISTANCE_AND_CALORIES_DISMISS_BUTTON,
+                ) {
+                    onAction(BannerAction.Dismiss(bannerData))
+                }
 
-            banner.title = context.getString(R.string.native_distance_calories_banner_title)
-            banner.summary = context.getString(R.string.native_distance_calories_banner_summary)
-            banner.icon = AttributeResolver.getNullableDrawable(context, R.attr.healthConnectIcon)
-            banner.key = NATIVE_DISTANCE_CALORIES_BANNER_KEY
-        }
+                banner.title = context.getString(R.string.native_distance_calories_banner_title)
+                banner.summary = context.getString(R.string.native_distance_calories_banner_summary)
+                banner.icon =
+                    AttributeResolver.getNullableDrawable(context, R.attr.healthConnectIcon)
+                banner.key = NATIVE_DISTANCE_CALORIES_BANNER_KEY
+            }
     }
 
     private fun getZeroAppsOnboardingBanner(
