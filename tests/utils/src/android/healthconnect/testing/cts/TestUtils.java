@@ -66,7 +66,6 @@ import android.annotation.SuppressLint;
 import android.app.UiAutomation;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.AggregateRecordsGroupedByDurationResponse;
@@ -150,7 +149,6 @@ import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.migration.MigrationEntity;
 import android.health.connect.migration.MigrationException;
-import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.os.Build;
 import android.os.OutcomeReceiver;
 import android.util.Log;
@@ -158,8 +156,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.platform.app.InstrumentationRegistry;
-
-import com.android.modules.utils.build.SdkLevel;
 
 import java.lang.reflect.Field;
 import java.time.Duration;
@@ -1102,18 +1098,6 @@ public final class TestUtils {
         }
 
         return receiver.getResponse().getApplicationInfoList();
-    }
-
-    public static boolean areHealthPermissionsSupported() {
-        return areHealthPermissionsSupported(ApplicationProvider.getApplicationContext());
-    }
-
-    /** returns true if the hardware is supported by HealthConnect. */
-    public static boolean areHealthPermissionsSupported(Context context) {
-        PackageManager pm = context.getPackageManager();
-        boolean isWatchEnabled =
-                pm.hasSystemFeature(PackageManager.FEATURE_WATCH) && SdkLevel.isAtLeastB();
-        return DeviceSupportUtils.isHealthConnectFullySupported(context) || isWatchEnabled;
     }
 
     /** returns true if the current device has hardware to count steps. */
