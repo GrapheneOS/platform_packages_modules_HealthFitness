@@ -49,7 +49,7 @@ import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
 import android.health.connect.HealthPermissions.WRITE_SKIN_TEMPERATURE
 import android.health.connect.HealthPermissions.WRITE_SLEEP
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Build
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.lifecycle.MutableLiveData

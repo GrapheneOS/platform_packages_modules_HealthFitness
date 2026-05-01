@@ -14,7 +14,7 @@
 package com.android.healthconnect.controller.tests.permissions.connectedapps
 
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Bundle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist

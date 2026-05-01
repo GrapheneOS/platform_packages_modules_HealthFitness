@@ -18,7 +18,7 @@ package com.android.healthconnect.controller.tests.onboarding
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Bundle
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags

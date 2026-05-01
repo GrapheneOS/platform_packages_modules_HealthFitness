@@ -21,8 +21,8 @@ import android.app.Instrumentation.ActivityResult
 import android.content.Context
 import android.content.Intent
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
 import android.health.connect.exportimport.ExportImportDocumentProvider
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract

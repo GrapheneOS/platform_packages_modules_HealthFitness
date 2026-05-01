@@ -19,7 +19,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.health.connect.common.DeviceUtils
-import android.health.connect.common.testing.FakeDeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Build
 import android.os.Bundle
 import androidx.lifecycle.Lifecycle

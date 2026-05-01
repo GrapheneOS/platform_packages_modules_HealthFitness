@@ -52,6 +52,11 @@ android_test {
     srcs: [
         ":healthfitness-framework-test-src",
     ],
+    exclude_srcs: [
+        // Exclude PermissionUtilsTest on device as it uses static mocking which is not supported well on device.
+        // It is covered by HealthFitnessRoboUnitTests.
+        "java/android/health/connect/common/PermissionUtilsTest.java",
+    ],
     test_suites: [
         "mts-healthfitness",
         "general-tests",

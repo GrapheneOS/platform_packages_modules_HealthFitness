@@ -22,7 +22,11 @@ import android.os.UserManager;
 
 import com.android.modules.utils.build.SdkLevel;
 
-/** Implementation of {@link DeviceUtils}. */
+/**
+ * Implementation of {@link DeviceUtils}.
+ *
+ * @hide
+ */
 public class DeviceUtilsImpl implements DeviceUtils {
 
     @Override
