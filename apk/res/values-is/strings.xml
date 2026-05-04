@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Skoða"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Skref eru nú í Heilsutengingu"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Skref sem þetta tæki telur eru nú geymd í Heilsutengingu þar sem tengd forrit hafa aðgang að þeim"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Virknigögn sem safnað er í símanum þínum birtast í „Heilsutenging“"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Skref, vegalengd og hitaeiningar sem þetta tæki telur eru nú geymd í „Heilsutenging“ þar sem tengd forrit hafa aðgang að þeim"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Heilsuforritin þín"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Heilsugögnin þín"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Kjörstillingar"</string>

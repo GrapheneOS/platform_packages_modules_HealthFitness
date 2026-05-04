@@ -96,8 +96,8 @@
     <string name="can_read" msgid="4568261079308309564">"Možnost číst tento typ dat: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Možnost zapisovat tento typ dat: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="inactive_apps" msgid="1413060306609966606">"Neaktivní zdroje dat"</string>
-    <string name="inactive_apps_message" msgid="3499586995328856202">"Tyto zdroje dat už nemůžou číst ani zapisovat data typu <xliff:g id="DATA_TYPE">%s</xliff:g>, ale pořád mají data uložená ve službě Health Connect"</string>
-    <string name="data_access_empty_message" msgid="323965759318632888">"Zdroje dat už nemůžou číst ani zapisovat data typu <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> a ve službě Health Connect nejsou uložená žádná data typu <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Tyto zdroje dat už nemůžou číst ani zapisovat tento údaj: <xliff:g id="DATA_TYPE">%s</xliff:g>, ale pořád mají data uložená ve službě Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Zdroje dat už nemůžou číst ani zapisovat tento údaj: <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> a ve službě Health Connect nejsou uložená žádná data typu <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Tato data zahrnují informace jako čas aktivity, druh cvičení, počet kol, počet sérií nebo počet plaveckých temp"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Tato data zahrnují informace jako fáze spánku a období spánku"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Zobrazit všechny záznamy"</string>
@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Zkontrolovat"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Kroky jsou teď v aplikaci Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Kroky zaznamenané tímto zařízením se teď ukládají do Health Connect, aby k nim měly přístup připojené aplikace"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Data o aktivitě zaznamenaná na telefonu se zobrazí v aplikaci Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Kroky, vzdálenost a kalorie zaznamenané tímto zařízením se teď ukládají do aplikace Health Connect, aby k nim měly přístup připojené aplikace."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vaše zdravotní aplikace"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Vaše zdravotní údaje"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Předvolby"</string>

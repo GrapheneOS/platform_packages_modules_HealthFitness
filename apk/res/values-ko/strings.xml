@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"검토"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"이제 헬스 커넥트에서 걸음 수를 확인할 수 있습니다"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"이 기기에서 추적한 걸음 수가 이제 연결된 앱에서 액세스할 수 있도록 헬스 커넥트에 저장됩니다"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"휴대전화에서 모니터링된 활동 데이터가 헬스 커넥트에 표시됩니다"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"이 기기에서 모니터링된 걸음 수, 이동 거리, 칼로리가 이제 연결된 앱에서 액세스할 수 있도록 헬스 커넥트에 저장됩니다."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"내 건강 앱"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"내 건강 데이터"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"환경설정"</string>

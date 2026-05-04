@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ကြည့်ရန်"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"‘ခြေလှမ်းများ’ သည် Health Connect ၌ ရှိနေပြီ"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"ဤစက်က ခြေရာခံထားသော ခြေလှမ်းများကို ချိတ်ဆက်အက်ပ်များဖြင့် ဝင်ကြည့်နိုင်ရန်အတွက် Health Connect တွင် သိမ်းလိုက်ပါပြီ"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"သင့်ဖုန်းတွင် ခြေရာခံထားသော လှုပ်ရှားမှုဒေတာကို Health Connect ၌ မြင်ရမည်"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ဤစက်က ခြေရာခံထားသော ခြေလှမ်း၊ ခရီးအကွာအဝေးနှင့် ကယ်လိုရီများကို ချိတ်ဆက်အက်ပ်များဖြင့် ဝင်ကြည့်နိုင်ရန်အတွက် Health Connect တွင် သိမ်းလိုက်ပါပြီ"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"သင့်ကျန်းမာရေးအက်ပ်များ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"သင့်ကျန်းမာရေးဒေတာ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"သတ်မှတ်ချက်များ"</string>

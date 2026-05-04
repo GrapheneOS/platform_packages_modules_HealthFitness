@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Праглядзець"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Крокі цяпер у праграме \"Здароўе і спорт\""</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Даныя па падліку крокаў, якія збірае гэта прылада, цяпер захоўваюцца ў праграме \"Здароўе і спорт\", каб падключаныя праграмы мелі да іх доступ"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Даныя аб дзеяннях, якія адсочваюцца на тэлефоне, будуць з’яўляцца ў праграме \"Здароўе і спорт\""</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Даныя па падліку крокаў, пройдзенай адлегласці і спаленых калорый, якія адсочвае гэта прылада, цяпер захоўваюцца ў праграме \"Здароўе і спорт\", каб падключаныя праграмы мелі да іх доступ"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Праграмы для здароўя"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Даныя пра здароўе"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Параметры"</string>

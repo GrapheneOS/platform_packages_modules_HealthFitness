@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Rishiko"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Hapat tani janë në Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Hapat e gjurmuar nga kjo pajisje tani ruhen në Health Connect për t\'u qasur nga aplikacionet e lidhura"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Të dhënat e aktivitetit të gjurmuara në telefon do të shfaqen në Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Hapat, distanca dhe kaloritë e monitoruara nga kjo pajisje tani ruhen në Health Connect për t\'u qasur nga aplikacionet e lidhura"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Aplikacionet e tua për shëndetin"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Të dhënat e tua të shëndetit"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferencat"</string>

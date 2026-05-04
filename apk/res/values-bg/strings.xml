@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Преглед"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Крачките вече са в Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Крачките, проследявани от това устройство, вече се съхраняват в Health Connect, за да имат достъп до тях свързаните приложения"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Данните за активността, проследявани на телефона ви, ще се показват в Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Крачките, разстоянието и калориите, проследявани от това устройство, вече се съхраняват в Health Connect, за да имат достъп до тях свързаните приложения"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Вашите здравни приложения"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Вашите здравни данни"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Предпочитания"</string>

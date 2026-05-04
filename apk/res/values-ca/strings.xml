@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Revisa"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Ara els passos són a Salut connectada"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Els passos que registra aquest dispositiu ara s\'emmagatzemen a Salut connectada perquè les aplicacions connectades hi puguin accedir"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Les dades d\'activitat de què es fa un seguiment al telèfon es mostraran a Salut connectada"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Els passos, la distància i les calories de què fa un seguiment aquest dispositiu ara s\'emmagatzemen a Salut connectada perquè les aplicacions connectades hi accedeixin"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Les teves aplicacions de salut"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Les teves dades de salut"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferències"</string>
