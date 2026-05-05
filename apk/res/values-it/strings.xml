@@ -412,7 +412,7 @@
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Vai alle preferenze del dispositivo per attivare"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Consenti tutte le autorizzazioni per <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Leggi le "<a href="%2$s">"norme sulla privacy"</a>" di <xliff:g id="APP_NAME">%1$s</xliff:g> per scoprire in che modo vengono utilizzati i tuoi dati."</string>
-    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect ti consente di condividere i tuoi dati su salute e fitness tra più origini dati. In questo modo, potrai accedere ad approfondimenti ed esperienze senza compromettere la sicurezza dei dati."</string>
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect ti consente di condividere i tuoi dati su salute e fitness tra più origini dati. In questo modo, potrai accedere ad insight ed esperienze senza compromettere la sicurezza dei dati."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Scopri di più su Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"espandi"</string>
     <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"comprimi"</string>
@@ -1345,10 +1345,12 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Esamina"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"I passi sono ora in Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"I passi monitorati da questo dispositivo sono ora archiviati in Health Connect e sono accessibili alle app connesse"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"I dati relativi all\'attività monitorati sul tuo smartphone verranno visualizzati in Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"I passi, la distanza e le calorie monitorati da questo dispositivo sono ora archiviati in Health Connect e sono accessibili alle app connesse"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Le tue app per la salute"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"I tuoi dati relativi alla salute"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferenze"</string>
-    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect ti consente di condividere i tuoi dati su salute e fitness tra più origini dati. In questo modo, potrai accedere ad approfondimenti ed esperienze senza compromettere la sicurezza dei dati."</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect ti consente di condividere i tuoi dati su salute e fitness tra più origini dati. In questo modo, potrai accedere ad insight ed esperienze senza compromettere la sicurezza dei dati."</string>
     <string name="home_screen_footer_link" msgid="3276430842054286014">"Scopri di più su Health Connect"</string>
     <string name="data_and_access_summary" msgid="2698213356971774646">"I tuoi dati e quali origini dati possono accedervi"</string>
     <string name="recent_access_summary" msgid="3933708982145999939">"App che hanno utilizzato i tuoi dati di recente"</string>

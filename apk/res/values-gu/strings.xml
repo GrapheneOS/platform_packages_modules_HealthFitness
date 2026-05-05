@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"રિવ્યૂ કરો"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Health Connectમાં હવે પગલાં ટ્રૅક કરવાની સુવિધા"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"આ ડિવાઇસ દ્વારા ટ્રૅક કરવામાં આવેલા પગલાં હવે Health Connect પર સ્ટોર થાય છે કે જેથી કનેક્ટ થયેલી ઍપ તેને ઍક્સેસ કરી શકે"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"તમારા ફોન પર ટ્રૅક કરેલો ઍક્ટિવિટી ડેટા Health Connectમાં દેખાશે"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"આ ડિવાઇસ દ્વારા ટ્રૅક કરવામાં આવેલા પગલાં, અંતર અને કૅલરી હવે Health Connect પર સ્ટોર થાય છે કે જેથી કનેક્ટ થયેલી ઍપ તેને ઍક્સેસ કરી શકે"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"તમારી આરોગ્ય વિશેની ઍપ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"તમારા આરોગ્ય વિશેનો ડેટા"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"પસંદગીઓ"</string>

@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Granska"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Steg visas nu i Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"De steg som registreras av den här enheten lagras nu i Health Connect så att anslutna appar kan komma åt dem"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Aktivitetsdata som registreras på telefonen visas i Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Steg, sträckor och kalorier som registreras av den här enheten lagras nu i Health Connect så att anslutna appar kan komma åt dem"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Dina hälsoappar"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Din hälsodata"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Inställningar"</string>

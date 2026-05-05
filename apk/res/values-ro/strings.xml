@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Examinează"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Pașii se afișează acum în Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Pașii urmăriți de acest dispozitiv sunt acum stocați în Health Connect, unde pot fi accesați de aplicațiile conectate"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Datele despre activitate urmărite pe telefon vor apărea în Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Pașii, distanța și caloriile urmărite de acest dispozitiv sunt acum stocate în Health Connect, unde pot fi accesate de aplicațiile conectate"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Aplicațiile tale de sănătate"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Datele tale despre sănătate"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferințe"</string>

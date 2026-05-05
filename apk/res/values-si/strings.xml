@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"සමාලෝචන කරන්න"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"පියවර දැන් Health Connect හි ඇත"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"සම්බන්ධිත යෙදුම් වෙත ප්‍රවේශ වීම සඳහා මෙම උපාංගය මඟින් නිරීක්ෂණය කරන ලද පියවර දැන් Health Connect හි ගබඩා කර ඇත"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ඔබේ දුරකථනයේ නිරීක්ෂණය කරන ලද ක්‍රියාකාරකම් දත්ත Health Connect තුළ දිස් වනු ඇත"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"මෙම උපාංගය මඟින් නිරීක්ෂණය කරන ලද පියවර, දුර සහ කැලරි දැන් සම්බන්ධිත යෙදුම් වෙත ප්‍රවේශ වීම සඳහා Health Connect තුළ ගබඩා කර ඇත"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"ඔබේ සෞඛ්‍ය යෙදුම්"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ඔබේ සෞඛ්‍ය දත්ත"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"මනාප"</string>

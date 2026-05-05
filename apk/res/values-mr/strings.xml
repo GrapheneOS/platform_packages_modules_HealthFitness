@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"पुनरावलोकन करा"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"पायऱ्या आता Health Connect मध्ये आहेत"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"कनेक्ट केलेली अ‍ॅप्स अ‍ॅक्सेस करण्यासाठी या डिव्हाइसद्वारे माग ठेवलेली पावले आता Health Connect मध्ये स्टोअर केली आहेत"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"तुमच्या फोनवर ट्रॅक केलेला अ‍ॅक्टिव्हिटी डेटा Health Connect मध्ये दिसेल"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"कनेक्ट केलेली अ‍ॅप्स अ‍ॅक्सेस करण्यासाठी या डिव्हाइसद्वारे माग ठेवलेली पावले, अंतर आणि कॅलरी आता Health Connect मध्ये स्टोअर केल्या आहेत"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"तुमची आरोग्यविषयक अ‍ॅप्स"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"तुमचा आरोग्याशी संबंधित डेटा"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"प्राधान्ये"</string>

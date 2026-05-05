@@ -1345,6 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Suriin"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Nasa Health Connect na ang mga hakbang"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Naka-store na sa Health Connect ang mga hakbang na tina-track ng device na ito para ma-access ng mga nakakonektang app"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Lalabas sa Health Connect ang data ng aktibidad na sinusubaybayan sa iyong telepono"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Naka-store na sa Health Connect ang mga hakbang, distansya, at calories na tina-track ng device na ito para ma-access ng mga nakakonektang app"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ang iyong mga pangkalusugang app"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Ang iyong data sa kalusugan"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Mga Preference"</string>
