@@ -16,9 +16,13 @@
 package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.HealthConnectManager
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
+import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.MedicalDataSourceReader
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.AconfigFlagHelper
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,12 +39,12 @@ constructor(
     private val healthConnectManager: HealthConnectManager,
     private val healthPermissionReader: HealthPermissionReader,
     private val medicalDataSourceReader: MedicalDataSourceReader,
+    private val getHealthAppsUseCase: IGetHealthAppsUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
     suspend fun invoke() =
         withContext(dispatcher) {
-            healthPermissionReader
-                .getAppsWithMedicalPermissions()
+            appsWithMedicalPermissions()
                 .flatMap { medicalDataSourceReader.fromPackageName(it) }
                 .forEach { dataSource ->
                     healthConnectManager.deleteMedicalDataSourceWithData(
@@ -49,4 +53,25 @@ constructor(
                     ) {}
                 }
         }
+
+    private suspend fun appsWithMedicalPermissions(): List<String> {
+        return if (!AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            healthPermissionReader.getAppsWithMedicalPermissions()
+        } else {
+            when (val result = getHealthAppsUseCase.invoke(Unit)) {
+                is UseCaseResults.Success -> {
+                    result.data
+                        .filter {
+                            !it.isSystem &&
+                                it.healthPermissionStatus().medicalStatus() !=
+                                    PERMISSION_STATUS_NONE
+                        }
+                        .map { it.packageName() }
+                }
+                is UseCaseResults.Failed -> {
+                    throw result.exception
+                }
+            }
+        }
+    }
 }

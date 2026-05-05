@@ -16,12 +16,14 @@
 package com.android.healthconnect.controller.datasources.api
 
 import android.health.connect.HealthConnectManager
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
 import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.Record
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
@@ -34,6 +36,7 @@ import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.AconfigFlagHelper
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -50,6 +53,7 @@ constructor(
     private val healthPermissionReader: HealthPermissionReader,
     private val loadGrantedHealthPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
     private val loadPriorityListUseCase: ILoadPriorityListUseCase,
+    private val getHealthAppsUseCase: IGetHealthAppsUseCase,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<@HealthDataCategoryInt Int, List<AppMetadata>>(dispatcher),
@@ -128,8 +132,6 @@ constructor(
         withContext(dispatcher) {
             try {
                 val writeAppPackageNameSet: MutableSet<String> = mutableSetOf()
-                val appsWithFitnessPermissions: List<String> =
-                    healthPermissionReader.getAppsWithFitnessPermissions()
                 val fitnessPermissionsInCategory: List<String> =
                     category
                         .healthPermissionTypes()
@@ -139,7 +141,7 @@ constructor(
                                 .toString()
                         }
 
-                appsWithFitnessPermissions.forEach { packageName ->
+                appsWithFitnessPermissions().forEach { packageName ->
                     val permissionsPerPackage: List<String> =
                         loadGrantedHealthPermissionsUseCase(packageName)
 
@@ -155,6 +157,27 @@ constructor(
                 UseCaseResults.Failed(e)
             }
         }
+
+    private suspend fun appsWithFitnessPermissions(): List<String> {
+        return if (!AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            healthPermissionReader.getAppsWithFitnessPermissions()
+        } else {
+            when (val result = getHealthAppsUseCase.invoke(Unit)) {
+                is UseCaseResults.Success -> {
+                    result.data
+                        .filter {
+                            !it.isSystem &&
+                                it.healthPermissionStatus().fitnessStatus() !=
+                                    PERMISSION_STATUS_NONE
+                        }
+                        .map { it.packageName() }
+                }
+                is UseCaseResults.Failed -> {
+                    throw result.exception
+                }
+            }
+        }
+    }
 }
 
 interface ILoadPotentialPriorityListUseCase :

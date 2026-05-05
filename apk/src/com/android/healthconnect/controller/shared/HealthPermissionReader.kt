@@ -67,23 +67,6 @@ constructor(
         private const val PACKAGE_INFO_PERMISSIONS_FLAG: Long =
             PackageManager.GET_PERMISSIONS.toLong()
 
-        private val medicalPermissions =
-            setOf(
-                HealthPermissions.WRITE_MEDICAL_DATA,
-                HealthPermissions.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES,
-                HealthPermissions.READ_MEDICAL_DATA_CONDITIONS,
-                HealthPermissions.READ_MEDICAL_DATA_LABORATORY_RESULTS,
-                HealthPermissions.READ_MEDICAL_DATA_MEDICATIONS,
-                HealthPermissions.READ_MEDICAL_DATA_PERSONAL_DETAILS,
-                HealthPermissions.READ_MEDICAL_DATA_PRACTITIONER_DETAILS,
-                HealthPermissions.READ_MEDICAL_DATA_PREGNANCY,
-                HealthPermissions.READ_MEDICAL_DATA_PROCEDURES,
-                HealthPermissions.READ_MEDICAL_DATA_SOCIAL_HISTORY,
-                HealthPermissions.READ_MEDICAL_DATA_VACCINES,
-                HealthPermissions.READ_MEDICAL_DATA_VISITS,
-                HealthPermissions.READ_MEDICAL_DATA_VITAL_SIGNS,
-            )
-
         /**
          * Determines if an app's permission group is user-sensitive. If an app is not user
          * sensitive, then it is considered a system app, and hidden in the UI by default.
@@ -119,6 +102,9 @@ constructor(
      *
      * @return a map of apps to a boolean representing whether this app is a system app
      */
+    @Deprecated(
+        "The getAppsWithHealthPermissions method will be removed once the health_permission_reader_improvements flag is fully incorporated. Use GetHealthAppsUseCase instead."
+    )
     fun getAppsWithHealthPermissions(): Map<String, Boolean> {
         return if (
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH) &&
@@ -309,9 +295,11 @@ constructor(
         }
     }
 
+    @Deprecated(
+        "The getAppsWithFitnessPermissions method will be removed once the health_permission_reader_improvements flag is fully incorporated. Use GetHealthAppsUseCase and filter for fitnessStatus instead."
+    )
     fun getAppsWithFitnessPermissions(): List<String> {
         return try {
-            // TODO: b/400346245 - Should we include the split permission apps?
             appsWithDeclaredIntent().filter {
                 getValidHealthPermissions(it)
                     .filterIsInstance<HealthPermission.FitnessPermission>()
@@ -322,6 +310,9 @@ constructor(
         }
     }
 
+    @Deprecated(
+        "The getAppsWithMedicalPermissions method will be removed once the health_permission_reader_improvements flag is fully incorporated. Use GetHealthAppsUseCase and filter for medicalStatus instead."
+    )
     fun getAppsWithMedicalPermissions(): List<String> {
         return try {
             appsWithDeclaredIntent().filter {
@@ -348,6 +339,9 @@ constructor(
      * Identifies apps that have the old permissions declared - they need to update before
      * continuing to sync with Health Connect.
      */
+    @Deprecated(
+        "The getAppsWithOldHealthPermissions method will be removed once the health_permission_reader_improvements flag is fully incorporated. Use GetHealthAppsUseCase and filter for legacyStatus instead."
+    )
     fun getAppsWithOldHealthPermissions(): List<String> {
         return try {
             val oldPermissionsRationale = "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"

@@ -14,8 +14,13 @@
 package com.android.healthconnect.controller.tests.datasources.api
 
 import android.content.Context
+import android.health.connect.HealthApp
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthDataCategory
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_NOT_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
 import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.DistanceRecord
@@ -23,6 +28,9 @@ import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsRecord
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.datasources.api.LoadPotentialPriorityListUseCase
@@ -35,18 +43,25 @@ import com.android.healthconnect.controller.permissions.data.PermissionsAccessTy
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.tests.permissions.api.FakeGetHealthAppsUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_3
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
 import com.android.healthconnect.controller.tests.utils.doReturnResult
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,11 +72,13 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.stub
 
-@ExperimentalCoroutinesApi
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class LoadPotentialPriorityListUseCaseTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
+    @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
 
     private lateinit var context: Context
     private lateinit var getGrantedHealthPermissionsUseCase: GetGrantedHealthPermissionsUseCase
@@ -72,16 +89,20 @@ class LoadPotentialPriorityListUseCaseTest {
     private val healthPermissionManager: HealthPermissionManager = mock()
     private val healthConnectManager: HealthConnectManager = mock()
     private val healthPermissionReader: HealthPermissionReader = mock()
+    private val getHealthAppsUseCase = fakeUseCaseRule.watch(FakeGetHealthAppsUseCase())
+
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() = runTest {
         appInfoReader = createFakeAppInfoReader()
         hiltRule.inject()
+        Dispatchers.setMain(testDispatcher)
         context = InstrumentationRegistry.getInstrumentation().context
         getGrantedHealthPermissionsUseCase =
             GetGrantedHealthPermissionsUseCase(healthPermissionManager)
         loadPriorityListUseCase =
-            LoadPriorityListUseCase(healthConnectManager, appInfoReader, Dispatchers.Main)
+            LoadPriorityListUseCase(healthConnectManager, appInfoReader, testDispatcher)
         loadPotentialPriorityListUseCase =
             LoadPotentialPriorityListUseCase(
                 appInfoReader,
@@ -89,8 +110,14 @@ class LoadPotentialPriorityListUseCaseTest {
                 healthPermissionReader,
                 getGrantedHealthPermissionsUseCase,
                 loadPriorityListUseCase,
-                Dispatchers.Main,
+                getHealthAppsUseCase,
+                testDispatcher,
             )
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -120,6 +147,7 @@ class LoadPotentialPriorityListUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun getAppsWithWritePermission_forActivity_returnsAppsForActivity() = runTest {
         healthPermissionReader.stub {
             on { getAppsWithFitnessPermissions() } doReturn
@@ -151,6 +179,58 @@ class LoadPotentialPriorityListUseCaseTest {
     }
 
     @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun getAppsWithWritePermission_readerImprovements_forActivity_returnsAppsForActivity() =
+        runTest {
+            getHealthAppsUseCase.updateHealthApps(
+                listOf(
+                    healthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED),
+                    healthApp(
+                        TEST_APP_PACKAGE_NAME_2,
+                        fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                    ),
+                    healthApp(
+                        TEST_APP_PACKAGE_NAME_3,
+                        fitnessStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                    ),
+                )
+            )
+
+            val permissionsMap =
+                mapOf(
+                    TEST_APP_PACKAGE_NAME to
+                        FitnessPermission(
+                            FitnessPermissionType.DISTANCE,
+                            PermissionsAccessType.WRITE,
+                        ),
+                    TEST_APP_PACKAGE_NAME_2 to
+                        FitnessPermission(FitnessPermissionType.SLEEP, PermissionsAccessType.WRITE),
+                    TEST_APP_PACKAGE_NAME_3 to
+                        FitnessPermission(
+                            FitnessPermissionType.HEART_RATE,
+                            PermissionsAccessType.READ,
+                        ),
+                )
+
+            healthPermissionManager.stub {
+                on { getGrantedHealthPermissions(any()) } doAnswer
+                    { invocation ->
+                        val pkg = invocation.getArgument<String>(0)
+                        permissionsMap[pkg]?.let { listOf(it.toString()) } ?: emptyList()
+                    }
+            }
+
+            val result =
+                loadPotentialPriorityListUseCase.getAppsWithWritePermission(
+                    HealthDataCategory.ACTIVITY
+                )
+            assertThat(result is UseCaseResults.Success).isTrue()
+            assertThat((result as UseCaseResults.Success).data)
+                .isEqualTo(setOf(TEST_APP_PACKAGE_NAME))
+        }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun getAppsWithWritePermission_forSleep_returnsAppsForSleep() = runTest {
         healthPermissionReader.stub {
             on { getAppsWithFitnessPermissions() } doReturn
@@ -180,6 +260,67 @@ class LoadPotentialPriorityListUseCaseTest {
         assertThat(result is UseCaseResults.Success).isTrue()
         assertThat((result as UseCaseResults.Success).data)
             .isEqualTo(setOf(TEST_APP_PACKAGE_NAME_2))
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun getAppsWithWritePermission_readerImprovements_forSleep_returnsAppsForSleep() = runTest {
+        getHealthAppsUseCase.updateHealthApps(
+            listOf(
+                healthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED),
+                healthApp(
+                    TEST_APP_PACKAGE_NAME_2,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                healthApp(
+                    TEST_APP_PACKAGE_NAME_3,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                ),
+            )
+        )
+
+        val permissionsMap =
+            mapOf(
+                TEST_APP_PACKAGE_NAME to
+                    FitnessPermission(FitnessPermissionType.SLEEP, PermissionsAccessType.READ),
+                TEST_APP_PACKAGE_NAME_2 to
+                    FitnessPermission(FitnessPermissionType.SLEEP, PermissionsAccessType.WRITE),
+                TEST_APP_PACKAGE_NAME_3 to
+                    FitnessPermission(FitnessPermissionType.HEART_RATE, PermissionsAccessType.READ),
+            )
+
+        healthPermissionManager.stub {
+            on { getGrantedHealthPermissions(any()) } doAnswer
+                { invocation ->
+                    val pkg = invocation.getArgument<String>(0)
+                    permissionsMap[pkg]?.let { listOf(it.toString()) } ?: emptyList()
+                }
+        }
+
+        val result =
+            loadPotentialPriorityListUseCase.getAppsWithWritePermission(HealthDataCategory.SLEEP)
+        assertThat(result is UseCaseResults.Success).isTrue()
+        assertThat((result as UseCaseResults.Success).data)
+            .isEqualTo(setOf(TEST_APP_PACKAGE_NAME_2))
+    }
+
+    private fun healthApp(
+        packageName: String,
+        fitnessStatus: Int = PERMISSION_STATUS_NONE,
+        medicalStatus: Int = PERMISSION_STATUS_NONE,
+        additionalStatus: Int = PERMISSION_STATUS_NONE,
+    ): HealthApp {
+        return HealthApp(
+            packageName,
+            /* isSystem= */ false,
+            /* isHealthDataContributor= */ false,
+            HealthApp.HealthPermissionStatus(
+                fitnessStatus,
+                medicalStatus,
+                additionalStatus,
+                /* legacyStatus= */ PERMISSION_STATUS_NONE,
+            ),
+        )
     }
 
     private fun getRecordTypeInfoMap(): Map<Class<out Record>, RecordTypeInfoResponse> {
