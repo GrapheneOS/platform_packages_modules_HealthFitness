@@ -220,6 +220,7 @@ import static android.health.connect.HealthPermissions.WRITE_WHEELCHAIR_PUSHES;
 
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
+import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
@@ -482,6 +483,7 @@ public class HealthPermissionsPresenceTest {
     }
 
     @Test
+    @RequiresFlagsEnabled(FLAG_SMOKING)
     public void testHealthPermissions_smoking_isDefined() throws Exception {
         assertPermissionsAreDefined(SMOKING_PERMISSIONS, PermissionInfo.PROTECTION_DANGEROUS);
     }
@@ -514,6 +516,7 @@ public class HealthPermissionsPresenceTest {
     }
 
     @Test
+    @RequiresFlagsEnabled(FLAG_SMOKING)
     public void testGetHealthPermissions_returns_smokingPermissions() {
         assertGetHealthPermissionsReturnsPermissions(SMOKING_PERMISSIONS);
     }
