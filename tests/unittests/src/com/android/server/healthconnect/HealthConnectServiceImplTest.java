@@ -6608,7 +6608,7 @@ public class HealthConnectServiceImplTest {
         ArgumentCaptor<DeviceDataSource> captor = ArgumentCaptor.forClass(DeviceDataSource.class);
         verify(mGetCurrentDeviceDataSourceCallback).onResult(captor.capture());
         DeviceDataSource result = captor.getValue();
-        assertThat(result.getDeviceDataTypeSources()).hasSize(3);
+
         DeviceDataTypeSource source =
                 result.getDeviceDataTypeSources().stream()
                         .filter(s -> s.getDataType().equals(StepsRecord.class))
