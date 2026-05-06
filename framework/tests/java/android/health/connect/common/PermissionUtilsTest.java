@@ -65,6 +65,154 @@ public class PermissionUtilsTest {
     }
 
     @Test
+    public void getValidRequestedHealthPermissions_fitnessReadPresent_historyIncluded() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.READ_STEPS, HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.READ_STEPS,
+                                HealthPermissions.READ_HEALTH_DATA_HISTORY));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result)
+                .containsExactly(
+                        HealthPermissions.READ_STEPS, HealthPermissions.READ_HEALTH_DATA_HISTORY);
+    }
+
+    @Test
+    public void getValidRequestedHealthPermissions_noFitnessRead_historyFiltered() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.WRITE_STEPS,
+                            HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.WRITE_STEPS,
+                                HealthPermissions.READ_HEALTH_DATA_HISTORY));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result).containsExactly(HealthPermissions.WRITE_STEPS);
+    }
+
+    @Test
+    public void getValidRequestedHealthPermissions_fitnessReadPresent_backgroundIncluded() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.READ_STEPS,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.READ_STEPS,
+                                HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result)
+                .containsExactly(
+                        HealthPermissions.READ_STEPS,
+                        HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND);
+    }
+
+    @Test
+    public void getValidRequestedHealthPermissions_medicalReadPresent_backgroundIncluded() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                                HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result)
+                .containsExactly(
+                        HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                        HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND);
+    }
+
+    @Test
+    public void getValidRequestedHealthPermissions_noRead_backgroundFiltered() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.WRITE_STEPS,
+                            HealthPermissions.WRITE_MEDICAL_DATA,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.WRITE_STEPS,
+                                HealthPermissions.WRITE_MEDICAL_DATA,
+                                HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result)
+                .containsExactly(
+                        HealthPermissions.WRITE_STEPS, HealthPermissions.WRITE_MEDICAL_DATA);
+    }
+
+    @Test
+    public void getValidRequestedHealthPermissions_onlyMedicalReadPresent_historyFiltered() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                            HealthPermissions.READ_HEALTH_DATA_HISTORY
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                                HealthPermissions.READ_HEALTH_DATA_HISTORY));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result).containsExactly(HealthPermissions.READ_MEDICAL_DATA_VACCINES);
+    }
+
+    @Test
+    public void getValidRequestedHealthPermissions_normalPermission_filtered() {
+        PackageInfo packageInfo =
+                createPackageInfo(
+                        new String[] {
+                            HealthPermissions.READ_STEPS, HealthPermissions.WRITE_DEVICE_UDI
+                        });
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_DEVICE_UDI));
+
+        Set<String> result =
+                PermissionUtils.getValidRequestedHealthPermissions(mContext, packageInfo, false);
+
+        assertThat(result).containsExactly(HealthPermissions.READ_STEPS);
+    }
+
+    @Test
     public void getHealthPermissionsUsageIntent_nullPackage_returnsIntentWithoutPackage() {
         Intent intent = PermissionUtils.getHealthPermissionsUsageIntent(null);
 
@@ -300,5 +448,12 @@ public class PermissionUtilsTest {
                             any(PackageManager.ResolveInfoFlags.class)))
                     .thenReturn(Collections.emptyList());
         }
+    }
+
+    private PackageInfo createPackageInfo(String[] requestedPermissions) {
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.requestedPermissions = requestedPermissions;
+        packageInfo.requestedPermissionsFlags = new int[requestedPermissions.length];
+        return packageInfo;
     }
 }

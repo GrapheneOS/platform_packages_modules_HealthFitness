@@ -141,7 +141,6 @@ class AppPermissionViewModelTest {
         MockitoAnnotations.initMocks(this)
         hiltRule.inject()
         Dispatchers.setMain(testDispatcher)
-        whenever(healthPermissionReader.getValidHealthPermissions(any())).thenCallRealMethod()
         whenever(healthPermissionReader.getSystemHealthPermissions())
             .thenReturn(
                 listOf(readHeartRatePermission.toString(), readSkinTemperaturePermission.toString())
@@ -319,8 +318,8 @@ class AppPermissionViewModelTest {
     @Test
     fun whenPackageSupported_medicalOnly_loadAllPermissions() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(listOf(readImmunization.toString(), writeMedicalData.toString()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(readImmunization, writeMedicalData))
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(writeMedicalData.toString()),
@@ -383,17 +382,17 @@ class AppPermissionViewModelTest {
     fun whenPackageSupported_hardwareOnlySupportsPermissions_loadOnlySystemPermissions() = runTest {
         whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readHeartRatePermission.toString(),
-                    readSkinTemperaturePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readAllergies.toString(),
+                    readHeartRatePermission,
+                    readSkinTemperaturePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    readAllergies,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -466,13 +465,13 @@ class AppPermissionViewModelTest {
     @Test
     fun whenPackageNotSupported_fitnessOnly_loadOnlyGrantedPermissions() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -512,8 +511,8 @@ class AppPermissionViewModelTest {
     @Test
     fun whenPackageNotSupported_medicalOnly_loadOnlyGrantedPermissions() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(listOf(writeMedicalData.toString(), readImmunization.toString()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(writeMedicalData, readImmunization))
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(writeMedicalData.toString()),
@@ -549,15 +548,15 @@ class AppPermissionViewModelTest {
     @Test
     fun whenPackageNotSupported_fitnessAndMedical_loadOnlyGrantedPermissions() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    readImmunization.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    readImmunization,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -599,16 +598,16 @@ class AppPermissionViewModelTest {
         runTest {
             whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readHeartRatePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readImmunization.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        writeMedicalData.toString(),
-                        readDataInBackgroundPermission.toString(),
+                        readHeartRatePermission,
+                        readNutritionPermission,
+                        readImmunization,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        writeMedicalData,
+                        readDataInBackgroundPermission,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -685,8 +684,8 @@ class AppPermissionViewModelTest {
         val readExercisePermission =
             FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(listOf(readExercisePermission.toString()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission))
         grantHealthPermissionsUseCase.updateGrantedPermissions(
             listOf(readExercisePermission.toString())
         )
@@ -734,8 +733,8 @@ class AppPermissionViewModelTest {
         val readExercisePermission =
             FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(listOf(readExercisePermission.toString()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission))
         grantHealthPermissionsUseCase.updateGrantedPermissions(listOf())
 
         assertPermissions(
@@ -759,8 +758,8 @@ class AppPermissionViewModelTest {
         val readExercisePermission =
             FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(listOf(readExercisePermission.toString()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission))
         grantHealthPermissionsUseCase.setForceFail(true)
 
         assertPermissions(
@@ -783,8 +782,8 @@ class AppPermissionViewModelTest {
     fun updateAdditionalPermissions_grant_whenAllSuccessful_returnsTrue() = runTest {
         val readStepsPermission = fromPermissionString(READ_STEPS)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
         grantHealthPermissionsUseCase.updateGrantedPermissions(
             getAllAdditionalPermissions().map { it.toString() }
         )
@@ -816,8 +815,8 @@ class AppPermissionViewModelTest {
     fun updateAdditionalPermissions_grant_whenAnyUnsuccessful_returnsFalse() = runTest {
         val readStepsPermission = fromPermissionString(READ_STEPS)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
         grantHealthPermissionsUseCase.updateGrantedPermissions(
             listOf(readHistoryDataPermission.toString())
         )
@@ -849,8 +848,8 @@ class AppPermissionViewModelTest {
     fun updateAdditionalPermissions_revoke_whenAllSuccessful_returnsTrue() = runTest {
         val readStepsPermission = fromPermissionString(READ_STEPS)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
             getAllAdditionalPermissions().map { it.toString() }
         )
@@ -887,8 +886,8 @@ class AppPermissionViewModelTest {
     fun updateAdditionalPermissions_deny_whenAnyUnsuccessful_returnsFalse() = runTest {
         val readStepsPermission = fromPermissionString(READ_STEPS)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn((getAllAdditionalPermissions() + readStepsPermission).map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
 
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
             listOf(readHistoryDataPermission.toString())
@@ -1012,18 +1011,18 @@ class AppPermissionViewModelTest {
     fun updatePermissions_denyLastReadFitnessPermission_noReadMedicalGranted_updatesAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -1099,7 +1098,7 @@ class AppPermissionViewModelTest {
     fun updateFitnessPermissions_denyLastRead_noReadMedicalGranted_updatesAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(getPermissionsFromAllCategoriesIncludingER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
@@ -1153,17 +1152,17 @@ class AppPermissionViewModelTest {
     fun updatePermissions_denyLastReadFitnessPermission_noReadMedicalGranted_skipsERIfAlreadyAskEveryTime() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -1233,17 +1232,17 @@ class AppPermissionViewModelTest {
     fun updateFitnessPermissions_denyLastRead_noReadMedicalGranted_skipsERIfAlreadyAskEveryTime() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -1297,18 +1296,18 @@ class AppPermissionViewModelTest {
     fun updatePermissions_denyLastReadFitnessPermission_withMedicalGranted_doesNotUpdateAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -1380,7 +1379,7 @@ class AppPermissionViewModelTest {
     fun updateFitnessPermissions_denyLastRead_withMedicalGranted_doesNotUpdateAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(getPermissionsFromAllCategoriesIncludingER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
@@ -1440,18 +1439,18 @@ class AppPermissionViewModelTest {
     fun updatePermissions_denyLastReadMedicalPermission_noReadFitnessGranted_updatesAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -1514,7 +1513,7 @@ class AppPermissionViewModelTest {
     fun updateMedicalPermissions_denyLastRead_noReadFitnessGranted_updatesAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(getPermissionsFromAllCategoriesIncludingER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
@@ -1567,18 +1566,18 @@ class AppPermissionViewModelTest {
     fun updatePermissions_denyLastReadMedicalPermission_withFitnessGranted_doesNotUpdateAdditionalPermissions() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -1642,7 +1641,7 @@ class AppPermissionViewModelTest {
     fun updateMedicalPermissions_denyLastRead_withFitnessGranted_doesNotUpdateAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(getPermissionsFromAllCategoriesIncludingER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
@@ -2129,16 +2128,16 @@ class AppPermissionViewModelTest {
     @Ignore("b/379884589")
     fun revokeAllPermissions_fitnessAndAdditional_revokesFitnessAndAdditional() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    readExerciseRoutesPermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    readExerciseRoutesPermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -2201,15 +2200,15 @@ class AppPermissionViewModelTest {
     @Ignore("b/379884589")
     fun revokeAllPermissions_fitnessAndMedical_revokesFitnessAndMedical() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -2280,18 +2279,18 @@ class AppPermissionViewModelTest {
     fun revokeAllPermissions_fitnessAndMedicalAndAdditional_revokesFitnessAndMedicalAndAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -2372,13 +2371,13 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllFitness_fitnessDeclaredOnly_revokesFitnessOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -2454,15 +2453,15 @@ class AppPermissionViewModelTest {
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllFitness_fitnessDeclaredOnly_revokesFitnessOnly_withReaderImprovements() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(getAllFitnessPermissions().map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllFitnessPermissions())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(readExercisePermission.toString(), writeSleepPermission.toString()),
         )
 
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
-            getPermissionsFromAllCategoriesIncludingER()
+            getPermissionsFromAllCategoriesIncludingER().map { it.toString() }
         )
 
         assertPermissions(
@@ -2478,15 +2477,15 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllFitness_fitnessAndMedicalGranted_revokesFitnessOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -2571,10 +2570,8 @@ class AppPermissionViewModelTest {
     fun revokeAllFitness_fitnessAndMedicalGranted_revokesFitnessOnly_withReaderImprovements() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-                .thenReturn(
-                    (getAllFitnessPermissions() + getAllMedicalPermissions()).map { it.toString() }
-                )
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
+                .thenReturn(getAllFitnessPermissions() + getAllMedicalPermissions())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
                 listOf(
@@ -2586,7 +2583,7 @@ class AppPermissionViewModelTest {
             )
 
             revokeHealthPermissionsUseCase.updateRevokedPermissions(
-                getPermissionsFromAllCategoriesIncludingER()
+                getPermissionsFromAllCategoriesIncludingER().map { it.toString() }
             )
 
             assertPermissions(
@@ -2605,7 +2602,7 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllFitness_allCategories_medicalReadGranted_revokesFitnessOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getPermissionsFromAllCategoriesWithoutER())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
@@ -2688,7 +2685,7 @@ class AppPermissionViewModelTest {
     fun revokeAllFitness_all_medicalReadGranted_revokesFitnessOnly_withReaderImprovements() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(getPermissionsFromAllCategoriesWithoutER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
@@ -2728,7 +2725,7 @@ class AppPermissionViewModelTest {
     fun revokeAllFitness_allCategories_readMedicalNotGranted_revokesFitnessAndAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(getPermissionsFromAllCategoriesWithoutER())
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
@@ -2822,7 +2819,7 @@ class AppPermissionViewModelTest {
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllFitness_all_readMedicalNotGranted_revokesFitnessAndAdditional() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getPermissionsFromAllCategoriesWithoutER())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
@@ -2860,14 +2857,8 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_medicalDeclaredOnly_revokesMedicalOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(
-                listOf(
-                    readAllergies.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
-                )
-            )
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(readAllergies, readImmunization, writeMedicalData))
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(readImmunization.toString(), writeMedicalData.toString()),
@@ -2932,15 +2923,15 @@ class AppPermissionViewModelTest {
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_medicalDeclaredOnly_revokesMedicalOnly_withReaderImprovements() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(getAllMedicalPermissions().map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllMedicalPermissions())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(readImmunization.toString(), writeMedicalData.toString()),
         )
 
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
-            getPermissionsFromAllCategoriesIncludingER()
+            getPermissionsFromAllCategoriesIncludingER().map { it.toString() }
         )
 
         assertPermissions(
@@ -2956,14 +2947,14 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_fitnessAndMedical_revokesMedicalOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    readAllergies.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    readAllergies,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3038,10 +3029,8 @@ class AppPermissionViewModelTest {
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_fitnessAndMedical_revokesMedicalOnly_withReaderImprovements() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(
-                (getAllFitnessPermissions() + getAllMedicalPermissions()).map { it.toString() }
-            )
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllFitnessPermissions() + getAllMedicalPermissions())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(
@@ -3053,7 +3042,7 @@ class AppPermissionViewModelTest {
         )
 
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
-            getPermissionsFromAllCategoriesIncludingER()
+            getPermissionsFromAllCategoriesIncludingER().map { it.toString() }
         )
 
         assertPermissions(
@@ -3072,18 +3061,18 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_allCategories_fitnessGranted_revokesMedicalOnly() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    readExerciseRoutesPermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readAllergies.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    readExerciseRoutesPermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    readAllergies,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3168,7 +3157,7 @@ class AppPermissionViewModelTest {
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_all_fitnessGranted_revokesMedicalOnly_withReaderImprovements() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getPermissionsFromAllCategoriesWithoutER())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
@@ -3183,7 +3172,7 @@ class AppPermissionViewModelTest {
         )
 
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
-            getPermissionsFromAllCategoriesIncludingER()
+            getPermissionsFromAllCategoriesIncludingER().map { it.toString() }
         )
 
         assertPermissions(
@@ -3206,18 +3195,18 @@ class AppPermissionViewModelTest {
     fun revokeAllMedical_allCategories_fitnessReadNotGranted_revokesMedicalAndAdditional() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        readExerciseRoutesPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readAllergies.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        readExerciseRoutesPermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        readAllergies,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -3305,7 +3294,7 @@ class AppPermissionViewModelTest {
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun revokeAllMedical_all_fitnessReadNotGranted_revokesMedicalAndAdditional() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getPermissionsFromAllCategoriesWithoutER())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
@@ -3319,7 +3308,7 @@ class AppPermissionViewModelTest {
         )
 
         revokeHealthPermissionsUseCase.updateRevokedPermissions(
-            getPermissionsFromAllCategoriesIncludingER()
+            getPermissionsFromAllCategoriesIncludingER().map { it.toString() }
         )
 
         assertPermissions(
@@ -3350,13 +3339,13 @@ class AppPermissionViewModelTest {
     @Test
     fun shouldNavigateToFragment_whenPackageNameSupported_returnsTrue() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(TEST_APP_PACKAGE_NAME, listOf())
@@ -3372,13 +3361,13 @@ class AppPermissionViewModelTest {
     @Test
     fun shouldNavigateToFragment_whenAnyPermissionGranted_returnsTrue() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3398,13 +3387,13 @@ class AppPermissionViewModelTest {
     fun shouldNavigateToFragment_whenPackageNotSupported_andNoPermissionsGranted_returnsFalse() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(TEST_APP_PACKAGE_NAME, listOf())
@@ -3510,16 +3499,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludeBackground_whenBGNotDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3543,13 +3532,13 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludeBackground_whenNoReadPermissionDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    writeMedicalData.toString(),
-                    readDataInBackgroundPermission.toString(),
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    writeMedicalData,
+                    readDataInBackgroundPermission,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3571,17 +3560,17 @@ class AppPermissionViewModelTest {
         // Then we shouldn't revoke BG, because its only dependent on medical read
         // And if there is no medical read, then we can't have BG anyway
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3603,17 +3592,17 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludeBackground_whenMedicalRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3640,17 +3629,17 @@ class AppPermissionViewModelTest {
     fun revokeFitnessShouldIncludeBackground_whenBGDeclared_andFitnessRead_andNoMedicalRead_returnsTrue() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -3675,16 +3664,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludePastData_whenPastDataNotDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3708,15 +3697,15 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludePastData_whenNoFitnessReadDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3739,15 +3728,15 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludePastData_whenNoFitnessRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readDataInBackgroundPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3771,16 +3760,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeFitnessShouldIncludePastData_whenMedicalRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readDataInBackgroundPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3807,16 +3796,16 @@ class AppPermissionViewModelTest {
     fun revokeFitnessShouldIncludePastData_whenPastDataDeclared_andFitnessRead_andNoMedicalRead_returnsTrue() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readHistoryDataPermission,
+                        readDataInBackgroundPermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -3841,16 +3830,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludeBackground_whenBgNotDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3875,13 +3864,13 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludeBackground_whenNoReadPermissionDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    writeMedicalData.toString(),
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3900,16 +3889,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludeBackground_whenNoMedicalRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3933,17 +3922,17 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludeBackground_whenFitnessRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -3970,17 +3959,17 @@ class AppPermissionViewModelTest {
     fun revokeMedicalShouldIncludeBackground_whenBgDeclared_andMedicalRead_andNoFitnessRead_returnsTrue() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readDataInBackgroundPermission,
+                        readHistoryDataPermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4005,16 +3994,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludePastData_whenPastDataNotDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4039,14 +4028,13 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludePastData_whenNoFitnessReadDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4069,16 +4057,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludePastData_whenNoMedicalRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readDataInBackgroundPermission,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4103,17 +4091,17 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeMedicalShouldIncludePastData_whenFitnessRead_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readDataInBackgroundPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4140,17 +4128,17 @@ class AppPermissionViewModelTest {
     fun revokeMedicalShouldIncludePastData_whenPastDataDeclared_andMedicalRead_andNoFitnessRead_returnsTrue() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        readImmunization.toString(),
-                        writeMedicalData.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readHistoryDataPermission,
+                        readDataInBackgroundPermission,
+                        readImmunization,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4175,16 +4163,16 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeAllShouldIncludeBackground_whenBgNotDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    readImmunization.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readHistoryDataPermission,
+                    readImmunization,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4209,16 +4197,8 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeAllShouldIncludeBackground_whenNoReadPermissionDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(
-                listOf(
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    readHistoryDataPermission.toString(),
-                    writeMedicalData.toString(),
-                )
-            )
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(writeSleepPermission, writeDistancePermission, writeMedicalData))
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(writeSleepPermission.toString(), writeMedicalData.toString()),
@@ -4236,15 +4216,15 @@ class AppPermissionViewModelTest {
     fun revokeAllShouldIncludeBackground_whenBgDeclared_andAtLeastOneReadPermissionDeclared_returnsTrue() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        readDataInBackgroundPermission.toString(),
-                        writeMedicalData.toString(),
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readHistoryDataPermission,
+                        readDataInBackgroundPermission,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4268,14 +4248,14 @@ class AppPermissionViewModelTest {
     @Test
     fun revokeAllShouldIncludePastData_whenPastDataNotDeclared_returnsFalse() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readNutritionPermission.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    readDataInBackgroundPermission.toString(),
-                    writeMedicalData.toString(),
+                    readNutritionPermission,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    readDataInBackgroundPermission,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4299,15 +4279,8 @@ class AppPermissionViewModelTest {
     fun revokeAllShouldIncludePastData_whenNoReadFitnessPermissionDeclared_returnsFalse() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-                .thenReturn(
-                    listOf(
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeMedicalData.toString(),
-                    )
-                )
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
+                .thenReturn(listOf(writeSleepPermission, writeDistancePermission, writeMedicalData))
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
                 listOf(writeSleepPermission.toString(), writeMedicalData.toString()),
@@ -4325,14 +4298,14 @@ class AppPermissionViewModelTest {
     fun revokeAllShouldIncludePastData_whenPastDataDeclared_andAtLeastOneReadFitnessPermissionDeclared_returnsTrue() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readNutritionPermission.toString(),
-                        writeSleepPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readHistoryDataPermission.toString(),
-                        writeMedicalData.toString(),
+                        readNutritionPermission,
+                        writeSleepPermission,
+                        writeDistancePermission,
+                        readHistoryDataPermission,
+                        writeMedicalData,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4397,8 +4370,8 @@ class AppPermissionViewModelTest {
                 listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
 
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-                .thenReturn(permissions.map { it.toString() })
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
+                .thenReturn(permissions)
             grantHealthPermissionsUseCase.updateGrantedPermissions(
                 permissions.map { it.toString() }
             )
@@ -4441,8 +4414,8 @@ class AppPermissionViewModelTest {
                 listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
 
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-                .thenReturn(permissions.map { it.toString() })
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
+                .thenReturn(permissions)
             getGrantedHealthPermissionsUseCase.updateData(
                 TEST_APP_PACKAGE_NAME,
                 permissions.map { it.toString() },
@@ -4704,13 +4677,13 @@ class AppPermissionViewModelTest {
     fun disableExerciseRoutePermission_whenExerciseRouteIsAlwaysOn_revokesExerciseRoute() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readExerciseRoutesPermission.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                        readExerciseRoutesPermission,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4747,13 +4720,13 @@ class AppPermissionViewModelTest {
     fun disableExerciseRoutePermission_whenExerciseRouteIsAlwaysOn_revokesExerciseRoute_withFlag() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readExerciseRoutesPermission.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                        readExerciseRoutesPermission,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4807,13 +4780,13 @@ class AppPermissionViewModelTest {
     fun disableExerciseRoutePermission_whenExerciseRouteIsAsk_doesNotRevokeExerciseRoute() =
         runTest {
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-            whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+            whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
-                        readExercisePermission.toString(),
-                        readNutritionPermission.toString(),
-                        writeDistancePermission.toString(),
-                        readExerciseRoutesPermission.toString(),
+                        readExercisePermission,
+                        readNutritionPermission,
+                        writeDistancePermission,
+                        readExerciseRoutesPermission,
                     )
                 )
             getGrantedHealthPermissionsUseCase.updateData(
@@ -4864,8 +4837,8 @@ class AppPermissionViewModelTest {
 
     private fun setupDeclaredAndGrantedFitnessPermissions() {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
-            .thenReturn(getAllFitnessPermissions().map { it.toString() })
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(getAllFitnessPermissions())
         getGrantedHealthPermissionsUseCase.updateData(
             TEST_APP_PACKAGE_NAME,
             listOf(readExercisePermission.toString(), writeDistancePermission.toString()),
@@ -4874,15 +4847,15 @@ class AppPermissionViewModelTest {
 
     private fun setupDeclaredAndGrantedFitnessAndMedicalPermissions() {
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
-        whenever(healthPermissionReader.getDeclaredHealthPermissions(any()))
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
                 listOf(
-                    readExercisePermission.toString(),
-                    readNutritionPermission.toString(),
-                    readImmunization.toString(),
-                    writeSleepPermission.toString(),
-                    writeDistancePermission.toString(),
-                    writeMedicalData.toString(),
+                    readExercisePermission,
+                    readNutritionPermission,
+                    readImmunization,
+                    writeSleepPermission,
+                    writeDistancePermission,
+                    writeMedicalData,
                 )
             )
         getGrantedHealthPermissionsUseCase.updateData(
@@ -4893,27 +4866,27 @@ class AppPermissionViewModelTest {
 
     private fun getPermissionsFromAllCategoriesIncludingER() =
         listOf(
-            readExercisePermission.toString(),
-            readNutritionPermission.toString(),
-            readExerciseRoutesPermission.toString(),
-            readDataInBackgroundPermission.toString(),
-            readHistoryDataPermission.toString(),
-            writeSleepPermission.toString(),
-            writeDistancePermission.toString(),
-            readImmunization.toString(),
-            writeMedicalData.toString(),
+            readExercisePermission,
+            readNutritionPermission,
+            readExerciseRoutesPermission,
+            readDataInBackgroundPermission,
+            readHistoryDataPermission,
+            writeSleepPermission,
+            writeDistancePermission,
+            readImmunization,
+            writeMedicalData,
         )
 
     private fun getPermissionsFromAllCategoriesWithoutER() =
         listOf(
-            readExercisePermission.toString(),
-            readNutritionPermission.toString(),
-            readDataInBackgroundPermission.toString(),
-            readHistoryDataPermission.toString(),
-            writeSleepPermission.toString(),
-            writeDistancePermission.toString(),
-            readImmunization.toString(),
-            writeMedicalData.toString(),
+            readExercisePermission,
+            readNutritionPermission,
+            readDataInBackgroundPermission,
+            readHistoryDataPermission,
+            writeSleepPermission,
+            writeDistancePermission,
+            readImmunization,
+            writeMedicalData,
         )
 
     private fun getAllFitnessPermissions() =

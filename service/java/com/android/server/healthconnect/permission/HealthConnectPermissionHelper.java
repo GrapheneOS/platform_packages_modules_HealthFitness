@@ -21,10 +21,8 @@ import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_W
 import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED;
 import static android.content.pm.PackageManager.GET_PERMISSIONS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
-import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.READ_HEART_RATE;
-import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 
 import static com.android.server.healthconnect.permission.PackageInfoUtils.getPackageInfoUnchecked;
 
@@ -39,6 +37,7 @@ import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
 import android.health.connect.common.DeviceUtils;
+import android.health.connect.common.PermissionUtils;
 import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Binder;
@@ -57,7 +56,6 @@ import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -431,7 +429,6 @@ public final class HealthConnectPermissionHelper {
 
             Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
             Set<String> additionalPermissions = HealthPermissions.getAllAdditionalPermissions();
-            Set<String> normalPermissions = HealthPermissions.getNormalHealthPermissions();
 
             Set<String> packagesWithLegacyIntent =
                     PackageInfoUtils.getPackagesWithLegacyIntent(mContext, user);
@@ -439,8 +436,8 @@ public final class HealthConnectPermissionHelper {
 
             for (PackageInfo packageInfo : compatiblePackages) {
                 Set<String> validPermissions =
-                        filterValidRequestedHealthPermissions(
-                                packageInfo, normalPermissions, medicalPermissions);
+                        PermissionUtils.getValidRequestedHealthPermissions(
+                                mContext, packageInfo, /* includeImplicit */ true);
 
                 // While simply requesting any system permissions suffices for apps to be
                 // displayed on Wear, all other devices checking health permissions
@@ -483,51 +480,6 @@ public final class HealthConnectPermissionHelper {
         // When there is at least one permission left after invalid and user hidden permissions have
         // been filtered out, this app can be displayed and managed by health connect
         return !validRequestedHealthPermissions.isEmpty();
-    }
-
-    /**
-     * Filter requested permissions of {@code info} to only contain health permissions, valid
-     * additional permissions, and non-user-hidden permissions.
-     *
-     * <p>READ_HEALTH_DATA_HISTORY is valid if at least one FITNESS READ permission is declared.
-     * READ_HEALTH_DATA_IN_BACKGROUND is valid if at least one HEALTH READ permission is declared.
-     */
-    private Set<String> filterValidRequestedHealthPermissions(
-            PackageInfo info, Set<String> normalPermissions, Set<String> medicalPermissions) {
-        Set<String> requestedHealthPermissions =
-                PackageInfoUtils.getRequestedHealthPermissions(mContext, info, true);
-        ArraySet<String> validPermissions = new ArraySet<>();
-
-        boolean atLeastOneFitnessReadDeclared = false;
-        boolean atLeastOneMedicalReadDeclared = false;
-
-        for (String requestedPermission : requestedHealthPermissions) {
-            if (mHealthConnectMappings.isReadPermission(requestedPermission)) {
-                atLeastOneFitnessReadDeclared = true;
-            } else if (!Objects.equals(requestedPermission, WRITE_MEDICAL_DATA)
-                    && medicalPermissions.contains(requestedPermission)) {
-                atLeastOneMedicalReadDeclared = true;
-            }
-
-            if (atLeastOneFitnessReadDeclared && atLeastOneMedicalReadDeclared) {
-                break;
-            }
-        }
-
-        boolean atLeastOneHealthReadDeclared =
-                atLeastOneFitnessReadDeclared || atLeastOneMedicalReadDeclared;
-
-        for (String requestedPermission : requestedHealthPermissions) {
-            if (requestedPermission.equals(READ_HEALTH_DATA_HISTORY)
-                    && !atLeastOneFitnessReadDeclared) continue;
-            if (requestedPermission.equals(READ_HEALTH_DATA_IN_BACKGROUND)
-                    && !atLeastOneHealthReadDeclared) continue;
-            if (normalPermissions.contains(requestedPermission)) continue;
-
-            validPermissions.add(requestedPermission);
-        }
-
-        return validPermissions;
     }
 
     /**
