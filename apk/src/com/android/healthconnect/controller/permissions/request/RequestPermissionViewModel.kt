@@ -21,6 +21,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.content.Context
 import android.content.pm.PackageManager
 import android.health.connect.HealthPermissions
+import android.health.connect.common.DeviceUtils
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
@@ -55,7 +56,6 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
-import com.android.modules.utils.build.SdkLevel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -79,6 +79,7 @@ constructor(
     private val getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
     private val loadDeclaredHealthPermissionUseCase: ILoadDeclaredHealthPermissionUseCase,
+    private val deviceUtils: DeviceUtils,
 ) : ViewModel() {
 
     companion object {
@@ -566,17 +567,11 @@ constructor(
                 else -> emptyList()
             }
         // On Wear, only the system permissions are considered valid to be requested.
-        // TODO(b/495307791): Investigate how this can be moved to the backend
-        if (
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH) &&
-                SdkLevel.isAtLeastB()
-        ) {
-            var allowedPermissionsToRequest =
-                healthPermissionReader
-                    .getSystemHealthPermissions()
-                    .toMutableList()
-                    .also { it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND) }
-                    .toSet()
+        if (deviceUtils.isWearPermissionsMode(context)) {
+            val allowedPermissionsToRequest =
+                healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
+                    it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
+                }
 
             validPermissions =
                 validPermissions.filter { permission ->

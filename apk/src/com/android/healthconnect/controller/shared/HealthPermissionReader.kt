@@ -506,6 +506,9 @@ constructor(
 
     /** Returns a list of all system health permissions in the HEALTH permission group. */
     fun getSystemHealthPermissions(): List<String> {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            return HealthConnectManager.getSystemHealthPermissions(context).toList()
+        }
         val permissions =
             context.packageManager
                 .queryPermissionsByGroup(HEALTH_PERMISSION_GROUP, 0)
