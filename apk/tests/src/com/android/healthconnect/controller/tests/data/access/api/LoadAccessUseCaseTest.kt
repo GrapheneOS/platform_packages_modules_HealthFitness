@@ -17,6 +17,11 @@ package com.android.healthconnect.controller.tests.data.access.api
 
 import android.health.connect.DeviceDataProviderInfo
 import android.health.connect.DeviceDataSourceInfo
+import android.health.connect.HealthApp
+import android.health.connect.HealthApp.HealthPermissionStatus
+import android.health.connect.HealthPermissions
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.Device
 import android.health.connect.datatypes.MenstruationFlowRecord
@@ -42,6 +47,7 @@ import com.android.healthconnect.controller.shared.app.AppPermissionsType.COMBIN
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.tests.devices.api.FakeGetDeviceDataSourcesInfoUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeGetHealthAppsUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_2
@@ -62,7 +68,11 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -78,6 +88,8 @@ class LoadAccessUseCaseTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
     @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
 
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     private lateinit var useCase:
         BaseUseCase<HealthPermissionType, Map<AppAccessState, List<AppAccessMetadata>>>
     private val fakeLoadFitnessTypeContributorAppsUseCase =
@@ -85,6 +97,7 @@ class LoadAccessUseCaseTest {
     private val fakeLoadMedicalTypeContributorAppsUseCase =
         fakeUseCaseRule.watch(FakeLoadMedicalTypeContributorAppsUseCase())
     private val fakeGetGrantedHealthPermissionsUseCase = FakeGetGrantedHealthPermissionsUseCase()
+    private val getHealthAppsUseCase = fakeUseCaseRule.watch(FakeGetHealthAppsUseCase())
 
     private val fakeLoadDeviceDataSourcesInfosUseCase =
         fakeUseCaseRule.watch(FakeGetDeviceDataSourcesInfoUseCase())
@@ -96,12 +109,14 @@ class LoadAccessUseCaseTest {
     fun setup() {
         MockitoAnnotations.initMocks(this)
         hiltRule.inject()
+        Dispatchers.setMain(testDispatcher)
         useCase =
             LoadAccessUseCase(
                 fakeLoadFitnessTypeContributorAppsUseCase,
                 fakeLoadMedicalTypeContributorAppsUseCase,
                 fakeGetGrantedHealthPermissionsUseCase,
                 fakeLoadDeviceDataSourcesInfosUseCase,
+                getHealthAppsUseCase,
                 healthPermissionReader,
                 appInfoReader,
                 InstrumentationRegistry.getInstrumentation().context,
@@ -109,68 +124,149 @@ class LoadAccessUseCaseTest {
             )
     }
 
-    @Test
-    fun noDataNorPermission_returnsEmptyMap() = runTest {
-        val result = useCase.invoke(FitnessPermissionType.STEPS)
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
-
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun noDataNorPermission_returnsEmptyMap() = runTest {
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun noDataNorPermission_returnsEmptyMap_withReaderImprovements() = runTest {
+        setupHealthApps()
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    }
+
+    @Test
+    @DisableFlags(
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
+    )
     fun devices_ddpFlagOff_devicesAreSeenAsNormalApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_PHONE_APP))
 
         val result = useCase.invoke(FitnessPermissionType.STEPS)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!).isEmpty()
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!).isEmpty()
 
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!).isEmpty()
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!).isEmpty()
 
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!).hasSize(1)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!).hasSize(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
             .isEqualTo(TEST_PHONE_SPN)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.appName)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
+            .isEqualTo(TEST_PHONE_APP_NAME)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun devices_ddpFlagOff_devicesAreSeenAsNormalApps_withReaderImprovements() = runTest {
+        setupHealthApps()
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_PHONE_APP))
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!).isEmpty()
+
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!).isEmpty()
+
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!).hasSize(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_PHONE_SPN)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
             .isEqualTo(TEST_PHONE_APP_NAME)
     }
 
     @Test
     @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun devices_ddpFlagOn_devicesHaveSpecialHandling() = runTest {
         fakeLoadDeviceDataSourcesInfosUseCase.updateSet(getDeviceDataSourcesInfo())
 
         val result = useCase.invoke(FitnessPermissionType.STEPS)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
         // Phone has StepsRecord advertised -> In Write category
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!).hasSize(1)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!).hasSize(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
             .isEqualTo(TEST_PHONE_SPN)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.appName).isEqualTo("Some phone")
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo("Some phone")
 
         // Watch does not have StepsRecord advertised -> Not included
         // No devices in Read
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!).isEmpty()
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!).isEmpty()
 
         // Watch is not a contributor for Steps -> Not included in Inactive
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!).isEmpty()
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
+    )
+    fun devices_ddpFlagOn_devicesHaveSpecialHandling_withReaderImprovements() = runTest {
+        setupHealthApps()
+        fakeLoadDeviceDataSourcesInfosUseCase.updateSet(getDeviceDataSourcesInfo())
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        // Phone has StepsRecord advertised -> In Write category
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!).hasSize(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_PHONE_SPN)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo("Some phone")
+
+        // Watch does not have StepsRecord advertised -> Not included
+        // No devices in Read
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!).isEmpty()
+
+        // Watch is not a contributor for Steps -> Not included in Inactive
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!).isEmpty()
     }
 
     @Test
     @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun devices_writeMenstruation_deviceWithOnlyFlowConsideredWriting() = runTest {
         val deviceWithMenstruation =
             DeviceDataSourceInfo(
@@ -197,16 +293,60 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(FitnessPermissionType.MENSTRUATION)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!).hasSize(1)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!).hasSize(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
             .isEqualTo(TEST_WATCH_SPN)
     }
 
     @Test
+    @EnableFlags(
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
+    )
+    fun devices_writeMenstruation_deviceWithOnlyFlowConsideredWriting_withReaderImprovements() =
+        runTest {
+            setupHealthApps()
+            val deviceWithMenstruation =
+                DeviceDataSourceInfo(
+                    DataOrigin.Builder().setPackageName(TEST_WATCH_SPN).build(),
+                    Device.Builder().setType(Device.DEVICE_TYPE_WATCH).build(),
+                    false,
+                    listOf(
+                        DeviceDataProviderInfo(
+                            "device_id",
+                            "provider_id",
+                            "label",
+                            "description",
+                            setOf(
+                                DeviceDataTypeAdvertisement.Builder(
+                                        MenstruationFlowRecord::class.java
+                                    )
+                                    .setAvailable(true)
+                                    .setUserEnabled(true)
+                                    .build()
+                            ),
+                        )
+                    ),
+                )
+
+            fakeLoadDeviceDataSourcesInfosUseCase.updateSet(setOf(deviceWithMenstruation))
+
+            val result = useCase.invoke(FitnessPermissionType.MENSTRUATION)
+            assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+            val actualData = (result as UseCaseResults.Success).data
+
+            assertThat(actualData[AppAccessState.Write]).isNotNull()
+            assertThat(actualData[AppAccessState.Write]!!).hasSize(1)
+            assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
+                .isEqualTo(TEST_WATCH_SPN)
+        }
+
+    @Test
     @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun devices_writeMenstruation_deviceWithOnlyPeriodConsideredWriting() = runTest {
         val deviceWithMenstruation =
             DeviceDataSourceInfo(
@@ -235,15 +375,59 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(FitnessPermissionType.MENSTRUATION)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!).hasSize(1)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!).hasSize(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
             .isEqualTo(TEST_WATCH_SPN)
     }
 
     @Test
+    @EnableFlags(
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
+    )
+    fun devices_writeMenstruation_deviceWithOnlyPeriodConsideredWriting_withReaderImprovements() =
+        runTest {
+            setupHealthApps()
+            val deviceWithMenstruation =
+                DeviceDataSourceInfo(
+                    DataOrigin.Builder().setPackageName(TEST_WATCH_SPN).build(),
+                    Device.Builder().setType(Device.DEVICE_TYPE_WATCH).build(),
+                    false,
+                    listOf(
+                        DeviceDataProviderInfo(
+                            "device_id",
+                            "provider_id",
+                            "label",
+                            "description",
+                            setOf(
+                                DeviceDataTypeAdvertisement.Builder(
+                                        MenstruationPeriodRecord::class.java
+                                    )
+                                    .setAvailable(true)
+                                    .setUserEnabled(true)
+                                    .build()
+                            ),
+                        )
+                    ),
+                )
+
+            fakeLoadDeviceDataSourcesInfosUseCase.updateSet(setOf(deviceWithMenstruation))
+
+            val result = useCase.invoke(FitnessPermissionType.MENSTRUATION)
+            assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+            val actualData = (result as UseCaseResults.Success).data
+
+            assertThat(actualData[AppAccessState.Write]).isNotNull()
+            assertThat(actualData[AppAccessState.Write]!!).hasSize(1)
+            assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
+                .isEqualTo(TEST_WATCH_SPN)
+        }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun fitnessContributingApps_writeSteps_returnsCorrectApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP, TEST_APP_2))
         val writeSteps =
@@ -252,26 +436,68 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(FitnessPermissionType.STEPS)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.appName).isEqualTo(TEST_APP_NAME)
-        assertThat(actual[AppAccessState.Write]!![0].appPermissionsType)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appPermissionsType)
             .isEqualTo(COMBINED_PERMISSIONS)
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME_2)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.appName)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
             .isEqualTo(TEST_APP_NAME_2)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun fitnessContributingApps_writeSteps_returnsCorrectApps_withReaderImprovements() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                medicalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            ),
+            createHealthApp(TEST_APP_PACKAGE_NAME_2, isContributor = true),
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP, TEST_APP_2))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.WRITE_STEPS, HealthPermissions.WRITE_MEDICAL_DATA),
+        )
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appPermissionsType)
+            .isEqualTo(COMBINED_PERMISSIONS)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME_2)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME_2)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun fitnessContributingApps_readSteps_returnsCorrectApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP, TEST_APP_2))
         val writeSteps =
@@ -280,26 +506,93 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(FitnessPermissionType.STEPS)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Read]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Read]!![0].appMetadata.appName).isEqualTo(TEST_APP_NAME)
-        assertThat(actual[AppAccessState.Read]!![0].appPermissionsType)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Read]!![0].appPermissionsType)
             .isEqualTo(COMBINED_PERMISSIONS)
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME_2)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.appName)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
             .isEqualTo(TEST_APP_NAME_2)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun fitnessContributingApps_readSteps_returnsCorrectApps_withReaderImprovements() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            ),
+            createHealthApp(TEST_APP_PACKAGE_NAME_2, isContributor = true),
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP, TEST_APP_2))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.READ_STEPS),
+        )
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME_2)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME_2)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun fitnessContributingApps_readSteps_queriesHeartRate_notIncluded() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf())
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.READ_STEPS),
+        )
+
+        val result = useCase.invoke(FitnessPermissionType.HEART_RATE)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun medicalData_readImmunization_returnsCorrectApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
         fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
@@ -314,22 +607,60 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(MedicalPermissionType.VACCINES)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Read]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Read]!![0].appMetadata.appName).isEqualTo(TEST_APP_NAME)
-        assertThat(actual[AppAccessState.Read]!![0].appPermissionsType)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Read]!![0].appPermissionsType)
             .isEqualTo(COMBINED_PERMISSIONS)
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun medicalData_readImmunization_returnsCorrectApps_withReaderImprovements() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                medicalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
+        fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.WRITE_STEPS, HealthPermissions.READ_MEDICAL_DATA_VACCINES),
+        )
+
+        val result = useCase.invoke(MedicalPermissionType.VACCINES)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Read]!![0].appPermissionsType)
+            .isEqualTo(COMBINED_PERMISSIONS)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun medicalData_immunizationAndAllMedicalData_returnsCorrectApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
         fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
@@ -346,27 +677,77 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(MedicalPermissionType.VACCINES)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.appName).isEqualTo(TEST_APP_NAME)
-        assertThat(actual[AppAccessState.Write]!![0].appPermissionsType)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appPermissionsType)
             .isEqualTo(COMBINED_PERMISSIONS)
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Read]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Read]!![0].appMetadata.appName).isEqualTo(TEST_APP_NAME)
-        assertThat(actual[AppAccessState.Read]!![0].appPermissionsType)
+        assertThat(actualData[AppAccessState.Read]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Read]!![0].appPermissionsType)
             .isEqualTo(COMBINED_PERMISSIONS)
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun medicalData_immunizationAndAllMedicalData_returnsCorrectApps_withReaderImprovements() =
+        runTest {
+            setupHealthApps(
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    isContributor = true,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                    medicalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                )
+            )
+            fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
+            fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+            fakeGetGrantedHealthPermissionsUseCase.updateData(
+                TEST_APP_PACKAGE_NAME,
+                listOf(
+                    HealthPermissions.WRITE_STEPS,
+                    HealthPermissions.READ_MEDICAL_DATA_VACCINES,
+                    HealthPermissions.WRITE_MEDICAL_DATA,
+                ),
+            )
+
+            val result = useCase.invoke(MedicalPermissionType.VACCINES)
+            assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+            val actualData = (result as UseCaseResults.Success).data
+
+            assertThat(actualData[AppAccessState.Write]).isNotNull()
+            assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(1)
+            assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
+                .isEqualTo(TEST_APP_PACKAGE_NAME)
+            assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+                .isEqualTo(TEST_APP_NAME)
+            assertThat(actualData[AppAccessState.Write]!![0].appPermissionsType)
+                .isEqualTo(COMBINED_PERMISSIONS)
+            assertThat(actualData[AppAccessState.Read]).isNotNull()
+            assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(1)
+            assertThat(actualData[AppAccessState.Read]!![0].appMetadata.packageName)
+                .isEqualTo(TEST_APP_PACKAGE_NAME)
+            assertThat(actualData[AppAccessState.Read]!![0].appMetadata.appName)
+                .isEqualTo(TEST_APP_NAME)
+            assertThat(actualData[AppAccessState.Read]!![0].appPermissionsType)
+                .isEqualTo(COMBINED_PERMISSIONS)
+            assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+            assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+        }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun medicalData_writeAllMedicalData_returnsCorrectApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
         fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
@@ -381,39 +762,321 @@ class LoadAccessUseCaseTest {
 
         val result = useCase.invoke(MedicalPermissionType.ALL_MEDICAL_DATA)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Write]!![0].appMetadata.appName).isEqualTo(TEST_APP_NAME)
-        assertThat(actual[AppAccessState.Write]!![0].appPermissionsType)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appPermissionsType)
             .isEqualTo(COMBINED_PERMISSIONS)
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun medicalData_writeAllMedicalData_returnsCorrectApps_withReaderImprovements() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                medicalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
+        fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.WRITE_STEPS, HealthPermissions.WRITE_MEDICAL_DATA),
+        )
+
+        val result = useCase.invoke(MedicalPermissionType.ALL_MEDICAL_DATA)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+        assertThat(actualData[AppAccessState.Write]!![0].appPermissionsType)
+            .isEqualTo(COMBINED_PERMISSIONS)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun medicalData_immunizationInactive_returnsCorrectApps() = runTest {
         fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
         fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
 
         val result = useCase.invoke(MedicalPermissionType.VACCINES)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actual = (result as UseCaseResults.Success).data
+        val actualData = (result as UseCaseResults.Success).data
 
-        assertThat(actual[AppAccessState.Write]).isNotNull()
-        assertThat(actual[AppAccessState.Write]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Read]).isNotNull()
-        assertThat(actual[AppAccessState.Read]!!.size).isEqualTo(0)
-        assertThat(actual[AppAccessState.Inactive]).isNotNull()
-        assertThat(actual[AppAccessState.Inactive]!!.size).isEqualTo(1)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.packageName)
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
             .isEqualTo(TEST_APP_PACKAGE_NAME)
-        assertThat(actual[AppAccessState.Inactive]!![0].appMetadata.appName)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
             .isEqualTo(TEST_APP_NAME)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun medicalData_immunizationInactive_returnsCorrectApps_withReaderImprovements() = runTest {
+        setupHealthApps(
+            createHealthApp(TEST_APP_PACKAGE_NAME, isContributor = true),
+            createHealthApp(TEST_APP_PACKAGE_NAME_2, isContributor = true),
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP_2))
+        fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+
+        val result = useCase.invoke(MedicalPermissionType.VACCINES)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(1)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
+            .isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
+            .isEqualTo(TEST_APP_NAME)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun medicalData_immunization_queriesPregnancy_notIncluded() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf())
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.READ_MEDICAL_DATA_VACCINES),
+        )
+
+        val result = useCase.invoke(MedicalPermissionType.PREGNANCY)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).isNotNull()
+        assertThat(actualData[AppAccessState.Write]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Read]).isNotNull()
+        assertThat(actualData[AppAccessState.Read]!!.size).isEqualTo(0)
+        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
+        assertThat(actualData[AppAccessState.Inactive]!!.size).isEqualTo(0)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_querySteps_appHasWriteOnly_returnsOnlyInWrite() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.WRITE_STEPS),
+        )
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).hasSize(1)
+        assertThat(actualData[AppAccessState.Read]).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_querySteps_appHasReadOnly_returnsOnlyInRead() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.READ_STEPS),
+        )
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Read]).hasSize(1)
+        assertThat(actualData[AppAccessState.Write]).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_queryVaccines_appHasFitnessPermissionsOnly_returnsInactive() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.READ_STEPS),
+        )
+
+        val result = useCase.invoke(MedicalPermissionType.VACCINES)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Read]).isEmpty()
+        assertThat(actualData[AppAccessState.Write]).isEmpty()
+        assertThat(actualData[AppAccessState.Inactive]).hasSize(1)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_queryVaccines_appHasWriteMedicalData_returnsOnlyInWrite() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_NONE,
+                medicalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+            )
+        )
+        fakeLoadMedicalTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(HealthPermissions.WRITE_MEDICAL_DATA),
+        )
+
+        val result = useCase.invoke(MedicalPermissionType.VACCINES)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Write]).hasSize(1)
+        assertThat(actualData[AppAccessState.Read]).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_querySteps_appDeclaredButNotGranted_returnsInactive() = runTest {
+        setupHealthApps(
+            createHealthApp(
+                TEST_APP_PACKAGE_NAME,
+                isContributor = true,
+                fitnessStatus = PERMISSION_STATUS_NONE,
+            )
+        )
+        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_APP))
+        fakeGetGrantedHealthPermissionsUseCase.updateData(TEST_APP_PACKAGE_NAME, emptyList())
+
+        val result = useCase.invoke(FitnessPermissionType.STEPS)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val actualData = (result as UseCaseResults.Success).data
+
+        assertThat(actualData[AppAccessState.Inactive]).hasSize(1)
+        assertThat(actualData[AppAccessState.Write]).isEmpty()
+        assertThat(actualData[AppAccessState.Read]).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun fitnessContributingApps_loadFitnessContributorAppsUseCaseFails_returnsFailedResult() =
+        runTest {
+            val exception = RuntimeException("Test exception")
+            fakeLoadFitnessTypeContributorAppsUseCase.setForceFail(true, exception)
+
+            val result = useCase.invoke(FitnessPermissionType.STEPS)
+            assertThat(result).isInstanceOf(UseCaseResults.Failed::class.java)
+            assertThat((result as UseCaseResults.Failed).exception).isEqualTo(exception)
+        }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun medicalContributingApps_loadMedicalContributorAppsUseCaseFails_returnsFailedResult() =
+        runTest {
+            val exception = RuntimeException("Test exception")
+            fakeLoadMedicalTypeContributorAppsUseCase.setForceFail(true, exception)
+
+            val result = useCase.invoke(MedicalPermissionType.VACCINES)
+            assertThat(result).isInstanceOf(UseCaseResults.Failed::class.java)
+            assertThat((result as UseCaseResults.Failed).exception).isEqualTo(exception)
+        }
+
+    @Test
+    fun invoke_unsupportedPermissionType_returnsFailedResult() = runTest {
+        val unsupportedType =
+            object : HealthPermissionType {
+                override fun lowerCaseLabel(): Int = 0
+
+                override fun upperCaseLabel(): Int = 0
+
+                override fun icon(
+                    context: android.content.Context
+                ): android.graphics.drawable.Drawable? = null
+
+                override val name: String = "UNSUPPORTED"
+            }
+
+        val result = useCase.invoke(unsupportedType)
+        assertThat(result).isInstanceOf(UseCaseResults.Failed::class.java)
+        assertThat((result as UseCaseResults.Failed).exception)
+            .isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    private fun setupHealthApps(vararg apps: HealthApp) {
+        getHealthAppsUseCase.updateHealthApps(apps.toList())
+    }
+
+    private fun createHealthApp(
+        packageName: String,
+        isSystem: Boolean = false,
+        isContributor: Boolean = false,
+        fitnessStatus: Int = PERMISSION_STATUS_NONE,
+        medicalStatus: Int = PERMISSION_STATUS_NONE,
+    ): HealthApp {
+        return HealthApp(
+            packageName,
+            isSystem,
+            isContributor,
+            HealthPermissionStatus(
+                fitnessStatus,
+                medicalStatus,
+                PERMISSION_STATUS_NONE,
+                PERMISSION_STATUS_NONE,
+            ),
+        )
     }
 }

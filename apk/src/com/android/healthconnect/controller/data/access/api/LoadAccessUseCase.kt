@@ -17,11 +17,11 @@
 package com.android.healthconnect.controller.data.access.api
 
 import android.content.Context
-import android.health.connect.DeviceDataSourceInfo
 import com.android.healthconnect.controller.data.access.AppAccessMetadata
 import com.android.healthconnect.controller.data.access.AppAccessState
 import com.android.healthconnect.controller.matchmaking.api.IGetDeviceDataSourcesInfoUseCase
 import com.android.healthconnect.controller.permissions.api.IGetGrantedHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
@@ -35,8 +35,11 @@ import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.utils.asAppAccessMetadata
 import com.android.healthconnect.controller.utils.categorizeAndInsertToAppAccessState
 import com.android.healthconnect.controller.utils.isDevicePackage
+import com.android.healthconnect.controller.utils.isGrantingAnyPermissionForCategoryOf
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -55,6 +58,7 @@ constructor(
     private val loadMedicalTypeContributorAppsUseCase: ILoadMedicalTypeContributorAppsUseCase,
     private val loadGrantedHealthPermissionsUseCase: IGetGrantedHealthPermissionsUseCase,
     private val loadDeviceDataSourcesInfosUseCase: IGetDeviceDataSourcesInfoUseCase,
+    private val getHealthAppsUseCase: IGetHealthAppsUseCase,
     private val healthPermissionReader: HealthPermissionReader,
     private val appInfoReader: AppInfoReader,
     @param:ApplicationContext private val context: Context,
@@ -66,8 +70,18 @@ constructor(
     override suspend fun execute(
         input: HealthPermissionType
     ): Map<AppAccessState, List<AppAccessMetadata>> {
+        return if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            newExecute(input)
+        } else {
+            legacyExecute(input)
+        }
+    }
+
+    private suspend fun legacyExecute(
+        input: HealthPermissionType
+    ): Map<AppAccessState, List<AppAccessMetadata>> {
         val appsWithHealthPermissions: List<String> = appWithPermissions(input)
-        val contributingApps: List<AppMetadata> = contributingApps(input)
+        val contributingApps: List<AppMetadata> = legacyContributingApps(input)
 
         val readAppMetadataSet: MutableSet<AppAccessMetadata> = mutableSetOf()
         val writeAppMetadataSet: MutableSet<AppAccessMetadata> = mutableSetOf()
@@ -107,7 +121,7 @@ constructor(
 
         if (deviceDataProvidersApi() && input is FitnessPermissionType) {
             val recordTypes = HealthPermissionToDatatypeMapper.getDataTypes(input)
-            val deviceSourcesInfo = loadDeviceDataSourcesInfo()
+            val deviceSourcesInfo = loadDeviceDataSourcesInfo(loadDeviceDataSourcesInfosUseCase)
 
             deviceSourcesInfo.categorizeAndInsertToAppAccessState(
                 targetRecordTypes = recordTypes,
@@ -125,6 +139,75 @@ constructor(
         )
     }
 
+    private suspend fun newExecute(
+        input: HealthPermissionType
+    ): Map<AppAccessState, List<AppAccessMetadata>> {
+        val readAppMetadataSet: MutableSet<AppAccessMetadata> = mutableSetOf()
+        val writeAppMetadataSet: MutableSet<AppAccessMetadata> = mutableSetOf()
+        val readOrWriteAppPackageNameSet: MutableSet<String> = mutableSetOf()
+        val inactiveAppMetadataSet: MutableSet<AppAccessMetadata> = mutableSetOf()
+
+        appendReadAndWriteApps(
+            input,
+            readAppMetadataSet,
+            writeAppMetadataSet,
+            readOrWriteAppPackageNameSet,
+        )
+
+        val contributingApps: List<AppMetadata> = contributingApps(input)
+        appendContributors(contributingApps, readOrWriteAppPackageNameSet, inactiveAppMetadataSet)
+
+        if (input is FitnessPermissionType) {
+            appendDevices(
+                HealthPermissionToDatatypeMapper.getDataTypes(input),
+                loadDeviceDataSourcesInfo(loadDeviceDataSourcesInfosUseCase),
+                contributingApps,
+                writeAppMetadataSet,
+                inactiveAppMetadataSet,
+                context,
+            )
+        }
+
+        return mapOf(
+            AppAccessState.Read to alphabeticallySortedMetadataList(readAppMetadataSet),
+            AppAccessState.Write to alphabeticallySortedMetadataList(writeAppMetadataSet),
+            AppAccessState.Inactive to alphabeticallySortedMetadataList(inactiveAppMetadataSet),
+        )
+    }
+
+    private suspend fun appendReadAndWriteApps(
+        input: HealthPermissionType,
+        readAppMetadataSet: MutableSet<AppAccessMetadata>,
+        writeAppMetadataSet: MutableSet<AppAccessMetadata>,
+        readOrWriteAppPackageNameSet: MutableSet<String>,
+    ) {
+        val connectedApps =
+            when (val result = getHealthAppsUseCase.invoke(Unit)) {
+                is UseCaseResults.Success -> result.data
+                is UseCaseResults.Failed -> throw result.exception
+            }
+
+        connectedApps
+            .filter { !it.isSystem && it.isGrantingAnyPermissionForCategoryOf(input) }
+            .map { it.asAppAccessMetadata(appInfoReader) }
+            .forEach {
+                val packageName = it.appMetadata.packageName
+
+                val permissionsPerPackage: List<String> =
+                    loadGrantedHealthPermissionsUseCase(packageName)
+
+                if (canRead(input, permissionsPerPackage)) {
+                    readAppMetadataSet.add(it)
+                    readOrWriteAppPackageNameSet.add(it.appMetadata.packageName)
+                }
+
+                if (canWrite(input, permissionsPerPackage)) {
+                    writeAppMetadataSet.add(it)
+                    readOrWriteAppPackageNameSet.add(it.appMetadata.packageName)
+                }
+            }
+    }
+
     private fun appWithPermissions(healthPermissionType: HealthPermissionType): List<String> {
         return when (healthPermissionType) {
             is FitnessPermissionType -> healthPermissionReader.getAppsWithFitnessPermissions()
@@ -133,7 +216,7 @@ constructor(
         }
     }
 
-    private suspend fun contributingApps(
+    private suspend fun legacyContributingApps(
         healthPermissionType: HealthPermissionType
     ): List<AppMetadata> {
         return when (healthPermissionType) {
@@ -149,13 +232,35 @@ constructor(
         }
     }
 
-    private suspend fun loadDeviceDataSourcesInfo(): Set<DeviceDataSourceInfo> {
-        val deviceSources = loadDeviceDataSourcesInfosUseCase.invoke(Unit)
-        return if (deviceSources is UseCaseResults.Success) {
-            deviceSources.data
-        } else {
-            // TODO(b/486156654): Think of and implement alternative error handling
-            emptySet()
+    private suspend fun contributingApps(
+        healthPermissionType: HealthPermissionType
+    ): List<AppMetadata> {
+        return when (healthPermissionType) {
+            is FitnessPermissionType ->
+                when (
+                    val contributingAppsResult =
+                        loadFitnessTypeContributorAppsUseCase.invoke(healthPermissionType)
+                ) {
+                    is UseCaseResults.Success -> {
+                        contributingAppsResult.data
+                    }
+                    is UseCaseResults.Failed -> {
+                        throw contributingAppsResult.exception
+                    }
+                }
+            is MedicalPermissionType ->
+                when (
+                    val contributingAppsResult =
+                        loadMedicalTypeContributorAppsUseCase.invoke(healthPermissionType)
+                ) {
+                    is UseCaseResults.Success -> {
+                        contributingAppsResult.data
+                    }
+                    is UseCaseResults.Failed -> {
+                        throw contributingAppsResult.exception
+                    }
+                }
+            else -> throw IllegalArgumentException(exceptionMessage(healthPermissionType))
         }
     }
 
@@ -204,12 +309,6 @@ constructor(
 
     private fun exceptionMessage(healthPermissionType: HealthPermissionType): String =
         "healthPermissionType $healthPermissionType not supported"
-
-    private fun alphabeticallySortedMetadataList(
-        packageNames: Set<AppAccessMetadata>
-    ): List<AppAccessMetadata> {
-        return packageNames.sortedBy { appAccessMetadata -> appAccessMetadata.appMetadata.appName }
-    }
 }
 
 interface ILoadAccessUseCase :

@@ -45,6 +45,7 @@ import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setTitle
 import com.android.healthconnect.controller.utils.shouldNavigateToCurrentDeviceManagement
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -110,6 +111,16 @@ class AccessFragment : Hilt_AccessFragment() {
         mInactiveSection.isVisible = false
         mCanReadSection.title = getString(R.string.can_read, getString(lowerCaseTitleRes))
         mCanWriteSection.title = getString(R.string.can_write, getString(lowerCaseTitleRes))
+
+        if (AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            // Manually trigger data loading here to bypass ViewPager2's lifecycle behavior.
+            // By default, Fragments in a ViewPager2 don't reach the RESUMED state until
+            // transition animations finish. Calling this here ensures the ViewModel starts
+            // fetching data immediately upon tab selection, reducing perceived latency.
+            // The view model does not switch to a loading state if there is an existing collection
+            // of apps. Therefore, calling the method twice does not result in visual clutter.
+            viewModel.loadAppMetaDataMap(permissionType, isSymptomsEntries)
+        }
     }
 
     override fun onResume() {
