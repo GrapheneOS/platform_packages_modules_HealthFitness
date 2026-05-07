@@ -16,12 +16,79 @@
 
 package com.android.server.healthconnect.device.tracker;
 
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
+
+import android.health.connect.HealthPermissions;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
+import android.health.connect.datatypes.DistanceRecord;
+import android.health.connect.datatypes.Record;
+import android.health.connect.datatypes.StepsRecord;
+
+import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.server.healthconnect.device.DeviceDataProviderManager;
+
+import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
+
 /**
  * Provides functionality for native tracking of data types within Health Connect.
  *
  * @hide
  */
 public interface TrackerManager {
+
+    record TrackingTypeConfig(
+            int recordType,
+            List<String> permissions,
+            BooleanSupplier flagSupplier,
+            Class<? extends Record> recordClass) {
+        /** Returns the preference key for this tracking type. */
+        public String getPreferenceKey() {
+            return DeviceDataProviderManager.getNativeTrackingPrefKey(recordClass);
+        }
+
+        /** Returns whether the flag for this tracking type is enabled. */
+        public boolean isFlagEnabled() {
+            try {
+                return flagSupplier.getAsBoolean();
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+    }
+
+    List<TrackingTypeConfig> TRACKING_CONFIGS =
+            List.of(
+                    new TrackingTypeConfig(
+                            RECORD_TYPE_STEPS,
+                            List.of(HealthPermissions.READ_STEPS),
+                            () -> true, // Flag already launched and cleaned up
+                            StepsRecord.class),
+                    new TrackingTypeConfig(
+                            RECORD_TYPE_DISTANCE,
+                            List.of(HealthPermissions.READ_DISTANCE),
+                            AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
+                            DistanceRecord.class),
+                    new TrackingTypeConfig(
+                            RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                            List.of(
+                                    HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
+                                    HealthPermissions.READ_TOTAL_CALORIES_BURNED),
+                            AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
+                            ActiveCaloriesBurnedRecord.class));
+
+    /** Returns the set of native tracking record types supported by the device. */
+    static Set<Integer> getNativeTrackingRecordTypes() {
+        return TRACKING_CONFIGS.stream()
+                .filter(TrackingTypeConfig::isFlagEnabled)
+                .map(config -> config.recordType)
+                .collect(Collectors.toSet());
+    }
+
     /**
      * Called at startup or when tracking may need to start or stop. This will start continuous
      * trackers e.g. step tracking if requirements are met and disable continuous trackers if
