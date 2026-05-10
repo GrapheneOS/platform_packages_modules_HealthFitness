@@ -35,8 +35,6 @@ import java.util.Set;
  *   <li>{@link HealthDataCategory} for the record type.
  *   <li>Packages using this record type.
  * </ul>
- *
- * @hide
  */
 @SystemApi
 public class RecordTypeInfoResponse {

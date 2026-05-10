@@ -28,8 +28,6 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * An exception thrown when an error encountered during migration.
- *
- * @hide
  */
 @SystemApi
 public final class MigrationException extends RuntimeException implements Parcelable {

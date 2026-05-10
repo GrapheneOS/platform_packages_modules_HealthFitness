@@ -35,8 +35,6 @@ import java.util.function.Function;
 /**
  * Represents a physical device and the list of device data provider (DDP) applications contributing
  * to it.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)

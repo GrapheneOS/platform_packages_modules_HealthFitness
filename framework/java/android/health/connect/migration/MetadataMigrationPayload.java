@@ -24,8 +24,6 @@ import android.os.Parcelable;
 
 /**
  * Holds miscellaneous user-set preferences.
- *
- * @hide
  */
 @SystemApi
 public final class MetadataMigrationPayload extends MigrationPayload implements Parcelable {

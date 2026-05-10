@@ -38,8 +38,6 @@ import android.os.Parcelable;
  * </ul>
  *
  * Refer to existing subclasses for details.
- *
- * @hide
  */
 @SuppressWarnings({"ParcelNotFinal", "ParcelCreator"}) // Can be only extended internally
 @SystemApi

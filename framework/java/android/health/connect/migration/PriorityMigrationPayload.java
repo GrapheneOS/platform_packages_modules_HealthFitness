@@ -32,8 +32,6 @@ import java.util.Objects;
 
 /**
  * Holds app priority migration data payload.
- *
- * @hide
  */
 @SystemApi
 public final class PriorityMigrationPayload extends MigrationPayload implements Parcelable {

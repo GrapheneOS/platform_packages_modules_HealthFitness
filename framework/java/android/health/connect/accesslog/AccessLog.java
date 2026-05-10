@@ -47,8 +47,6 @@ import java.util.Set;
 /**
  * A class to represent access log which is logged whenever a package requests a read on a record
  * type
- *
- * @hide
  */
 @SystemApi
 public final class AccessLog implements Parcelable {

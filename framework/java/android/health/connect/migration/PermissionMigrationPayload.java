@@ -29,8 +29,6 @@ import java.util.List;
 
 /**
  * Holds permission migration data payload.
- *
- * @hide
  */
 @SystemApi
 public final class PermissionMigrationPayload extends MigrationPayload implements Parcelable {

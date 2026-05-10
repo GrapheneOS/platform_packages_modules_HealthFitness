@@ -26,8 +26,6 @@ import com.android.modules.utils.build.SdkLevel;
 
 /**
  * Class for performing registration for Health services.
- *
- * @hide
  */
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
 public class HealthServicesInitializer {

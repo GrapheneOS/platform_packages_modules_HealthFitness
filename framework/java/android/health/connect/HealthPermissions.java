@@ -131,8 +131,6 @@ public final class HealthPermissions {
      * Allows an application to grant/revoke health-related permissions.
      *
      * <p>Protection level: signature.
-     *
-     * @hide
      */
     @SystemApi
     public static final String MANAGE_HEALTH_PERMISSIONS =
@@ -141,12 +139,11 @@ public final class HealthPermissions {
     // Below permission was earlier declared in HealthConnectManager since it was only permission
     // used by access logs API, is now declared here along with the other system permission.
     // Please suggest if it will be ok to have it here.
+
     /**
      * Allows an application to modify health data.
      *
      * <p>Protection level: privileged.
-     *
-     * @hide
      */
     @SystemApi
     public static final String MANAGE_HEALTH_DATA_PERMISSION =
@@ -191,8 +188,6 @@ public final class HealthPermissions {
 
     /**
      * Used for runtime permissions which grant access to Health Connect data.
-     *
-     * @hide
      */
     @SystemApi
     public static final String HEALTH_PERMISSION_GROUP = "android.permission-group.HEALTH";

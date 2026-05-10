@@ -30,8 +30,6 @@ import java.util.Objects;
 
 /**
  * Represents a change in Health Connect to be backed up.
- *
- * @hide
  */
 @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
 @SystemApi

@@ -35,8 +35,6 @@ import java.lang.annotation.Target;
 /**
  * Identifier for each data type, as returned by {@link Record#getRecordType()}. This is used at
  * various places to efficiently determine operations to perform on a data type.
- *
- * @hide
  */
 @SystemApi
 public final class RecordTypeIdentifier {
