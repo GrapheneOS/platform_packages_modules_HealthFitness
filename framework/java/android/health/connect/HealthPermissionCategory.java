@@ -17,11 +17,9 @@
 package android.health.connect;
 
 import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SYMPTOMS;
 
 import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
@@ -191,243 +189,183 @@ public class HealthPermissionCategory {
     public static final int NICOTINE_INTAKE = 43;
 
     /** Permission category for {AlcoholConsumptionRecord} */
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
     public static final int ALCOHOL_CONSUMPTION = 44;
 
     /** Permission category for abdominal pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_ABDOMINAL_PAIN = 45;
 
     /** Permission category for acne. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_ACNE = 46;
 
     /** Permission category for back pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_BACK_PAIN = 47;
 
     /** Permission category for bloating. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_BLOATING = 48;
 
     /** Permission category for brain fog. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_BRAIN_FOG = 49;
 
     /** Permission category for breast tenderness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_BREAST_TENDERNESS = 50;
 
     /** Permission category for brittle nails. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_BRITTLE_NAILS = 51;
 
     /** Permission category for burning mouth. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_BURNING_MOUTH = 52;
 
     /** Permission category for chest pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_CHEST_PAIN = 53;
 
     /** Permission category for chest tightness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_CHEST_TIGHTNESS = 54;
 
     /** Permission category for chills. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_CHILLS = 55;
 
     /** Permission category for constipation. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_CONSTIPATION = 56;
 
     /** Permission category for cough. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_COUGH = 57;
 
     /** Permission category for cramps. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_CRAMPS = 58;
 
     /** Permission category for cravings. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_CRAVINGS = 59;
 
     /** Permission category for dehydration. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_DEHYDRATION = 60;
 
     /** Permission category for diarrhea. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_DIARRHEA = 61;
 
     /** Permission category for difficulty swallowing. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_DIFFICULTY_SWALLOWING = 62;
 
     /** Permission category for dizziness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_DIZZINESS = 63;
 
     /** Permission category for dry skin. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_DRY_SKIN = 64;
 
     /** Permission category for earaches. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_EARACHES = 65;
 
     /** Permission category for fatigue. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_FATIGUE = 66;
 
     /** Permission category for fever. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_FEVER = 67;
 
     /** Permission category for generalized body ache. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_GENERALIZED_BODY_ACHE = 68;
 
     /** Permission category for hair loss. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_HAIR_LOSS = 69;
 
     /** Permission category for headache. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_HEADACHE = 70;
 
     /** Permission category for heartburn. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_HEARTBURN = 71;
 
     /** Permission category for heart palpitations. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_HEART_PALPITATIONS = 72;
 
     /** Permission category for hot flashes. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_HOT_FLASHES = 73;
 
     /** Permission category for insomnia. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_INSOMNIA = 74;
 
     /** Permission category for joint pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_JOINT_PAIN = 75;
 
     /** Permission category for joint stiffness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_JOINT_STIFFNESS = 76;
 
     /** Permission category for loss of appetite. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_LOSS_OF_APPETITE = 77;
 
     /** Permission category for loss of consciousness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_LOSS_OF_CONSCIOUSNESS = 78;
 
     /** Permission category for lower back pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_LOWER_BACK_PAIN = 79;
 
     /** Permission category for memory lapse. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_MEMORY_LAPSE = 80;
 
     /** Permission category for mood change. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_MOOD_CHANGE = 81;
 
     /** Permission category for muscle pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_MUSCLE_PAIN = 82;
 
     /** Permission category for nausea. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_NAUSEA = 83;
 
     /** Permission category for night sweats. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_NIGHT_SWEATS = 84;
 
     /** Permission category for pelvic pain. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_PELVIC_PAIN = 85;
 
     /** Permission category for rapid, pounding, or fluttering heartbeat. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = 86;
 
     /** Permission category for reduced capacity for exercise. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = 87;
 
     /** Permission category for runny nose. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_RUNNY_NOSE = 88;
 
     /** Permission category for shortness of breath. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SHORTNESS_OF_BREATH = 89;
 
     /** Permission category for skipped heartbeat. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SKIPPED_HEARTBEAT = 90;
 
     /** Permission category for sleep changes. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SLEEP_CHANGES = 91;
 
     /** Permission category for sleepiness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SLEEPINESS = 92;
 
     /** Permission category for sneezing. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SNEEZING = 93;
 
     /** Permission category for snore. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SNORE = 94;
 
     /** Permission category for sore throat. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_SORE_THROAT = 95;
 
     /** Permission category for stomach ache. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_STOMACH_ACHE = 96;
 
     /** Permission category for stuffy nose. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_STUFFY_NOSE = 97;
 
     /** Permission category for unexplained weight changes. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = 98;
 
     /** Permission category for vaginal dryness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_VAGINAL_DRYNESS = 99;
 
     /** Permission category for vaginal itchiness. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_VAGINAL_ITCHINESS = 100;
 
     /** Permission category for vomiting. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_VOMITING = 101;
 
     /** Permission category for water retention. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_WATER_RETENTION = 102;
 
     /** Permission category for wheezing. */
-    @FlaggedApi(FLAG_SYMPTOMS)
     public static final int SYMPTOM_WHEEZING = 103;
 
     private HealthPermissionCategory() {}

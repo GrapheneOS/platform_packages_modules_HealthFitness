@@ -59,7 +59,6 @@ import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setTitle
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.setupSharedMenu
-import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.android.settingslib.widget.ZeroStatePreference
@@ -238,7 +237,7 @@ open class AppDataFragment : Hilt_AppDataFragment() {
                 PreferenceCategory(context).also { it.setTitle(category.uppercaseTitle()) }
             permissionTypesListGroup.addPreference(preferenceCategory)
 
-            if (category == HealthDataCategory.SYMPTOMS && Flags.symptoms()) {
+            if (category == HealthDataCategory.SYMPTOMS) {
                 preferenceCategory.addPreference(getAllSymptomsPreference())
             } else {
                 permissionTypesPerCategory.data

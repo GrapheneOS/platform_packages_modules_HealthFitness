@@ -35,7 +35,6 @@ import com.android.healthconnect.controller.shared.CategoriesMappers.VITALS_PERM
 import com.android.healthconnect.controller.shared.CategoriesMappers.WELLNESS_PERMISSION_GROUPS
 import com.android.healthconnect.controller.utils.AttributeResolver
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
-import com.android.healthfitness.flags.Flags
 
 object HealthDataCategoryExtensions {
     /** Additional category for medical permission types. */
@@ -107,10 +106,8 @@ object HealthDataCategoryExtensions {
                 HealthDataCategory.WELLNESS -> R.string.wellness_category_lowercase
                 MEDICAL -> R.string.medical_permissions_lowercase
                 else -> {
-                    if (Flags.symptoms()) {
-                        if (this == HealthDataCategory.SYMPTOMS) {
-                            return R.string.symptoms_category_lowercase
-                        }
+                    if (this == HealthDataCategory.SYMPTOMS) {
+                        return R.string.symptoms_category_lowercase
                     }
                     throw IllegalArgumentException("Category $this is not supported.")
                 }
@@ -132,10 +129,8 @@ object HealthDataCategoryExtensions {
                 HealthDataCategory.WELLNESS -> R.string.wellness_category_uppercase
                 MEDICAL -> R.string.medical_permissions
                 else -> {
-                    if (Flags.symptoms()) {
-                        if (this == HealthDataCategory.SYMPTOMS) {
-                            return R.string.symptoms_category_uppercase
-                        }
+                    if (this == HealthDataCategory.SYMPTOMS) {
+                        return R.string.symptoms_category_uppercase
                     }
                     throw IllegalArgumentException("Category $this is not supported.")
                 }
@@ -156,13 +151,8 @@ object HealthDataCategoryExtensions {
                 // TODO(b/342156345): Add default medical icon.
                 MEDICAL -> R.attr.vitalsCategoryIcon
                 else -> {
-                    if (Flags.symptoms()) {
-                        if (this == HealthDataCategory.SYMPTOMS) {
-                            return AttributeResolver.getDrawable(
-                                context,
-                                R.attr.symptomsCategoryIcon,
-                            )
-                        }
+                    if (this == HealthDataCategory.SYMPTOMS) {
+                        return AttributeResolver.getDrawable(context, R.attr.symptomsCategoryIcon)
                     }
                     throw IllegalArgumentException("Category $this is not supported.")
                 }
@@ -261,71 +251,67 @@ private object CategoriesMappers {
         listOf(FitnessPermissionType.MINDFULNESS, FitnessPermissionType.ALCOHOL_CONSUMPTION)
 
     val SYMPTOMS_PERMISSION_GROUPS =
-        if (Flags.symptoms()) {
-            listOf(
-                FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN,
-                FitnessPermissionType.SYMPTOM_ACNE,
-                FitnessPermissionType.SYMPTOM_BACK_PAIN,
-                FitnessPermissionType.SYMPTOM_BLOATING,
-                FitnessPermissionType.SYMPTOM_BRAIN_FOG,
-                FitnessPermissionType.SYMPTOM_BREAST_TENDERNESS,
-                FitnessPermissionType.SYMPTOM_BRITTLE_NAILS,
-                FitnessPermissionType.SYMPTOM_BURNING_MOUTH,
-                FitnessPermissionType.SYMPTOM_CHEST_PAIN,
-                FitnessPermissionType.SYMPTOM_CHEST_TIGHTNESS,
-                FitnessPermissionType.SYMPTOM_CHILLS,
-                FitnessPermissionType.SYMPTOM_CONSTIPATION,
-                FitnessPermissionType.SYMPTOM_COUGH,
-                FitnessPermissionType.SYMPTOM_CRAMPS,
-                FitnessPermissionType.SYMPTOM_CRAVINGS,
-                FitnessPermissionType.SYMPTOM_DEHYDRATION,
-                FitnessPermissionType.SYMPTOM_DIARRHEA,
-                FitnessPermissionType.SYMPTOM_DIFFICULTY_SWALLOWING,
-                FitnessPermissionType.SYMPTOM_DIZZINESS,
-                FitnessPermissionType.SYMPTOM_DRY_SKIN,
-                FitnessPermissionType.SYMPTOM_EARACHES,
-                FitnessPermissionType.SYMPTOM_FATIGUE,
-                FitnessPermissionType.SYMPTOM_FEVER,
-                FitnessPermissionType.SYMPTOM_GENERALIZED_BODY_ACHE,
-                FitnessPermissionType.SYMPTOM_HAIR_LOSS,
-                FitnessPermissionType.SYMPTOM_HEADACHE,
-                FitnessPermissionType.SYMPTOM_HEARTBURN,
-                FitnessPermissionType.SYMPTOM_HEART_PALPITATIONS,
-                FitnessPermissionType.SYMPTOM_HOT_FLASHES,
-                FitnessPermissionType.SYMPTOM_INSOMNIA,
-                FitnessPermissionType.SYMPTOM_JOINT_PAIN,
-                FitnessPermissionType.SYMPTOM_JOINT_STIFFNESS,
-                FitnessPermissionType.SYMPTOM_LOSS_OF_APPETITE,
-                FitnessPermissionType.SYMPTOM_LOSS_OF_CONSCIOUSNESS,
-                FitnessPermissionType.SYMPTOM_LOWER_BACK_PAIN,
-                FitnessPermissionType.SYMPTOM_MEMORY_LAPSE,
-                FitnessPermissionType.SYMPTOM_MOOD_CHANGE,
-                FitnessPermissionType.SYMPTOM_MUSCLE_PAIN,
-                FitnessPermissionType.SYMPTOM_NAUSEA,
-                FitnessPermissionType.SYMPTOM_NIGHT_SWEATS,
-                FitnessPermissionType.SYMPTOM_PELVIC_PAIN,
-                FitnessPermissionType.SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT,
-                FitnessPermissionType.SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE,
-                FitnessPermissionType.SYMPTOM_RUNNY_NOSE,
-                FitnessPermissionType.SYMPTOM_SHORTNESS_OF_BREATH,
-                FitnessPermissionType.SYMPTOM_SKIPPED_HEARTBEAT,
-                FitnessPermissionType.SYMPTOM_SLEEP_CHANGES,
-                FitnessPermissionType.SYMPTOM_SLEEPINESS,
-                FitnessPermissionType.SYMPTOM_SNEEZING,
-                FitnessPermissionType.SYMPTOM_SNORE,
-                FitnessPermissionType.SYMPTOM_SORE_THROAT,
-                FitnessPermissionType.SYMPTOM_STOMACH_ACHE,
-                FitnessPermissionType.SYMPTOM_STUFFY_NOSE,
-                FitnessPermissionType.SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES,
-                FitnessPermissionType.SYMPTOM_VAGINAL_DRYNESS,
-                FitnessPermissionType.SYMPTOM_VAGINAL_ITCHINESS,
-                FitnessPermissionType.SYMPTOM_VOMITING,
-                FitnessPermissionType.SYMPTOM_WATER_RETENTION,
-                FitnessPermissionType.SYMPTOM_WHEEZING,
-            )
-        } else {
-            emptyList()
-        }
+        listOf(
+            FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN,
+            FitnessPermissionType.SYMPTOM_ACNE,
+            FitnessPermissionType.SYMPTOM_BACK_PAIN,
+            FitnessPermissionType.SYMPTOM_BLOATING,
+            FitnessPermissionType.SYMPTOM_BRAIN_FOG,
+            FitnessPermissionType.SYMPTOM_BREAST_TENDERNESS,
+            FitnessPermissionType.SYMPTOM_BRITTLE_NAILS,
+            FitnessPermissionType.SYMPTOM_BURNING_MOUTH,
+            FitnessPermissionType.SYMPTOM_CHEST_PAIN,
+            FitnessPermissionType.SYMPTOM_CHEST_TIGHTNESS,
+            FitnessPermissionType.SYMPTOM_CHILLS,
+            FitnessPermissionType.SYMPTOM_CONSTIPATION,
+            FitnessPermissionType.SYMPTOM_COUGH,
+            FitnessPermissionType.SYMPTOM_CRAMPS,
+            FitnessPermissionType.SYMPTOM_CRAVINGS,
+            FitnessPermissionType.SYMPTOM_DEHYDRATION,
+            FitnessPermissionType.SYMPTOM_DIARRHEA,
+            FitnessPermissionType.SYMPTOM_DIFFICULTY_SWALLOWING,
+            FitnessPermissionType.SYMPTOM_DIZZINESS,
+            FitnessPermissionType.SYMPTOM_DRY_SKIN,
+            FitnessPermissionType.SYMPTOM_EARACHES,
+            FitnessPermissionType.SYMPTOM_FATIGUE,
+            FitnessPermissionType.SYMPTOM_FEVER,
+            FitnessPermissionType.SYMPTOM_GENERALIZED_BODY_ACHE,
+            FitnessPermissionType.SYMPTOM_HAIR_LOSS,
+            FitnessPermissionType.SYMPTOM_HEADACHE,
+            FitnessPermissionType.SYMPTOM_HEARTBURN,
+            FitnessPermissionType.SYMPTOM_HEART_PALPITATIONS,
+            FitnessPermissionType.SYMPTOM_HOT_FLASHES,
+            FitnessPermissionType.SYMPTOM_INSOMNIA,
+            FitnessPermissionType.SYMPTOM_JOINT_PAIN,
+            FitnessPermissionType.SYMPTOM_JOINT_STIFFNESS,
+            FitnessPermissionType.SYMPTOM_LOSS_OF_APPETITE,
+            FitnessPermissionType.SYMPTOM_LOSS_OF_CONSCIOUSNESS,
+            FitnessPermissionType.SYMPTOM_LOWER_BACK_PAIN,
+            FitnessPermissionType.SYMPTOM_MEMORY_LAPSE,
+            FitnessPermissionType.SYMPTOM_MOOD_CHANGE,
+            FitnessPermissionType.SYMPTOM_MUSCLE_PAIN,
+            FitnessPermissionType.SYMPTOM_NAUSEA,
+            FitnessPermissionType.SYMPTOM_NIGHT_SWEATS,
+            FitnessPermissionType.SYMPTOM_PELVIC_PAIN,
+            FitnessPermissionType.SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT,
+            FitnessPermissionType.SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE,
+            FitnessPermissionType.SYMPTOM_RUNNY_NOSE,
+            FitnessPermissionType.SYMPTOM_SHORTNESS_OF_BREATH,
+            FitnessPermissionType.SYMPTOM_SKIPPED_HEARTBEAT,
+            FitnessPermissionType.SYMPTOM_SLEEP_CHANGES,
+            FitnessPermissionType.SYMPTOM_SLEEPINESS,
+            FitnessPermissionType.SYMPTOM_SNEEZING,
+            FitnessPermissionType.SYMPTOM_SNORE,
+            FitnessPermissionType.SYMPTOM_SORE_THROAT,
+            FitnessPermissionType.SYMPTOM_STOMACH_ACHE,
+            FitnessPermissionType.SYMPTOM_STUFFY_NOSE,
+            FitnessPermissionType.SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES,
+            FitnessPermissionType.SYMPTOM_VAGINAL_DRYNESS,
+            FitnessPermissionType.SYMPTOM_VAGINAL_ITCHINESS,
+            FitnessPermissionType.SYMPTOM_VOMITING,
+            FitnessPermissionType.SYMPTOM_WATER_RETENTION,
+            FitnessPermissionType.SYMPTOM_WHEEZING,
+        )
 }
 
 /** List of available Health data categories. */

@@ -18,9 +18,6 @@ package android.health.connect.internal.datatypes;
 import static android.health.connect.Constants.DEFAULT_DOUBLE;
 import static android.health.connect.datatypes.AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_INSTANT;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
-
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AlcoholConsumptionRecord;
@@ -34,7 +31,6 @@ import android.os.Parcel;
  * @hide
  * @see android.health.connect.datatypes.AlcoholConsumptionRecord
  */
-@FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION)
 public class AlcoholConsumptionRecordInternal
         extends IntervalRecordInternal<AlcoholConsumptionRecord> {
@@ -77,10 +73,7 @@ public class AlcoholConsumptionRecordInternal
         } else if (mTemporalType == AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_INTERVAL) {
             builder =
                     new AlcoholConsumptionRecord.Builder(
-                            buildMetaData(),
-                            getStartTime(),
-                            getEndTime(),
-                            mBeverageType);
+                            buildMetaData(), getStartTime(), getEndTime(), mBeverageType);
         } else {
             builder =
                     new AlcoholConsumptionRecord.Builder(

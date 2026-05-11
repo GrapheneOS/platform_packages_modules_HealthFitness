@@ -16,9 +16,6 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
-
-import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -32,7 +29,6 @@ import java.lang.annotation.RetentionPolicy;
  *
  * @hide
  */
-@FlaggedApi(FLAG_ONBOARDING)
 public class HealthConnectOnboardingState implements Parcelable {
 
     /**

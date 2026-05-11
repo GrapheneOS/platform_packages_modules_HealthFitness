@@ -60,7 +60,6 @@ import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.setupSharedMenu
-import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.android.settingslib.widget.ZeroStatePreference
@@ -329,7 +328,7 @@ open class AllDataFragment : Hilt_AllDataFragment() {
                 preferenceOrder += 1
             }
 
-            if (category == HealthDataCategory.SYMPTOMS && Flags.symptoms()) {
+            if (category == HealthDataCategory.SYMPTOMS) {
                 preferenceCategory.addPreference(getAllSymptomsPreference(preferenceOrder))
                 preferenceOrder += 1
             } else {

@@ -33,8 +33,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTOR
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 import static com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY;
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 
 import static java.util.stream.Collectors.toSet;
@@ -3873,7 +3871,6 @@ public class HealthConnectManager {
      *     HealthConnectOnboardingState} or the {@link HealthConnectException}.
      * @hide
      */
-    @FlaggedApi(FLAG_ONBOARDING)
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     @UserHandleAware
     public void getHealthConnectOnboardingState(
@@ -3927,7 +3924,6 @@ public class HealthConnectManager {
      *     data sources to show. The {@code onError} method will be called if an error occurs.
      * @see #createMatchmakingIntent(MatchmakingRequest)
      */
-    @FlaggedApi(FLAG_MATCHMAKING)
     public void isMatchmakingPossible(
             @NonNull MatchmakingRequest request,
             @NonNull @CallbackExecutor Executor executor,
@@ -4055,7 +4051,6 @@ public class HealthConnectManager {
      *     android.app.Activity#startActivityForResult(Intent, int)}.
      * @see #isMatchmakingPossieble(MatchmakingRequest, Executor, OutcomeReceiver)
      */
-    @FlaggedApi(FLAG_MATCHMAKING)
     @NonNull
     public Intent createMatchmakingIntent(@NonNull MatchmakingRequest request) {
         Objects.requireNonNull(request);

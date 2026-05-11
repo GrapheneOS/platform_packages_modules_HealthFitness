@@ -17,7 +17,6 @@
 package com.android.healthconnect.controller.data.alldata.api
 
 import android.health.connect.HealthConnectManager
-import android.health.connect.HealthDataCategory
 import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.Record
 import androidx.core.os.asOutcomeReceiver
@@ -28,7 +27,6 @@ import com.android.healthconnect.controller.shared.FITNESS_DATA_CATEGORIES
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseContract
-import com.android.healthfitness.flags.Flags
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -73,7 +71,6 @@ constructor(
                     )
                 }
                 .filter { it.data.isNotEmpty() }
-                .filter { it.category != HealthDataCategory.SYMPTOMS || Flags.symptoms() }
 
         return categories
     }
