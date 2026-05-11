@@ -45,11 +45,9 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.scrollUpToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.setPermissionsAsUserFixed
 import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
 import android.os.Process
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity
-import com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY
 import com.google.common.truth.Truth.assertThat
 import java.util.regex.Pattern
 import org.junit.After
@@ -83,7 +81,6 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun onboardingActivity_launchedWhenAppPermissionsDenied() {
         context.launchMainActivity {
             revokeAllHealthPermissionsViaPackageManager(context, TEST_APP_PACKAGE_NAME)
@@ -95,7 +92,6 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun onboardingActivity_resetUserFixedPermissionFlagState() {
         context.launchMainActivity {
             revokeAllHealthPermissionsViaPackageManager(context, TEST_APP_PACKAGE_NAME)

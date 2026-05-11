@@ -66,7 +66,6 @@ import com.android.healthconnect.controller.utils.logging.ConnectSecondAddOnboar
 import com.android.healthconnect.controller.utils.logging.ConnectTwoAppsOnboardingPageElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -350,7 +349,6 @@ class ConnectAppsOnboardingFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun appWithOnboardingIntent_redirectsToApp() {
         whenever(viewModel.connectedApps).then {
             MutableLiveData(

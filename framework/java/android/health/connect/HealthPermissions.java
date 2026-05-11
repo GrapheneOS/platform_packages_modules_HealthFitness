@@ -20,7 +20,6 @@ import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
-import static com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY;
 import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
@@ -158,7 +157,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: signature.
      */
-    @FlaggedApi(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     public static final String START_ONBOARDING = "android.permission.health.START_ONBOARDING";
 
     /**

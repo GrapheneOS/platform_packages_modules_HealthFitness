@@ -24,7 +24,6 @@ import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Bundle
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -80,7 +79,6 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.MigrationElement
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -796,7 +794,6 @@ class ConnectedAppsFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun notAllowedApps_launchesOnboardingActivityIfAvailable() {
         val connectedApps =
             listOf(
