@@ -23,7 +23,6 @@ import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION
 import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION_TYPE_UPSERT;
 import static android.health.connect.datatypes.FhirVersion.parseFhirVersion;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper.getDataSourceUuidColumnName;
 import static com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper.getFhirVersionColumnName;
@@ -1070,12 +1069,10 @@ public final class MedicalResourceHelper {
                     /* nullColumnHack= */ null,
                     MedicalResourceIndicesHelper.getContentValues(rowId, medicalResourceType),
                     SQLiteDatabase.CONFLICT_REPLACE);
-            if (isPhrChangeLogsEnabled()) {
-                upsertionChangeLogs.addMedicalResourceInfo(
-                        upsertRequest.getMedicalResourceType(),
-                        appInfoId,
-                        upsertRequest.getMedicalResourceId());
-            }
+            upsertionChangeLogs.addMedicalResourceInfo(
+                    upsertRequest.getMedicalResourceType(),
+                    appInfoId,
+                    upsertRequest.getMedicalResourceId());
         }
 
         List<MedicalResource> upsertedMedicalResources = new ArrayList<>();
@@ -1094,10 +1091,8 @@ public final class MedicalResourceHelper {
                 resourceTypes,
                 OPERATION_TYPE_UPSERT,
                 /* accessedMedicalDataSource= */ false);
-        if (isPhrChangeLogsEnabled()) {
-            for (UpsertTableRequest request : upsertionChangeLogs.getUpsertTableRequests()) {
-                mTransactionManager.insertOrThrowOnConflict(db, request);
-            }
+        for (UpsertTableRequest request : upsertionChangeLogs.getUpsertTableRequests()) {
+            mTransactionManager.insertOrThrowOnConflict(db, request);
         }
         return upsertedMedicalResources;
     }
@@ -1329,10 +1324,8 @@ public final class MedicalResourceHelper {
                         }
                     }
 
-                    if (isPhrChangeLogsEnabled()) {
-                        mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
-                                db, readMedicalResourcesByIds(medicalResourceIds, appId), appId);
-                    }
+                    mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
+                            db, readMedicalResourcesByIds(medicalResourceIds, appId), appId);
 
                     db.delete(MEDICAL_RESOURCE_TABLE_NAME, whereClause, args);
                 });
@@ -1446,13 +1439,11 @@ public final class MedicalResourceHelper {
                         }
                     }
 
-                    if (isPhrChangeLogsEnabled()) {
-                        var readRequest =
-                                getFilteredReadRequestForResources(
-                                        dataSourceUuids, medicalResourceTypes, appId);
-                        mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
-                                db, readRequest, appId);
-                    }
+                    var readRequest =
+                            getFilteredReadRequestForResources(
+                                    dataSourceUuids, medicalResourceTypes, appId);
+                    mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
+                            db, readRequest, appId);
 
                     mTransactionManager.delete(
                             db,

@@ -16,9 +16,6 @@
 
 package android.health.connect.changelog;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -34,8 +31,6 @@ import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.utils.InternalExternalRecordConverter;
 import android.os.Parcel;
 import android.os.Parcelable;
-
-import com.android.healthfitness.flags.AconfigFlagHelper;
 
 import java.time.Instant;
 import java.util.List;
@@ -88,19 +83,15 @@ public final class ChangeLogsResponse implements Parcelable {
         mNextChangesToken = in.readString();
         mHasMorePages = in.readBoolean();
         mUpsertedMedicalResources =
-                AconfigFlagHelper.isPhrChangeLogsEnabled()
-                        ? in.readParcelable(
-                                        MedicalResourceListParcel.class.getClassLoader(),
-                                        MedicalResourceListParcel.class)
-                                .getMedicalResources()
-                        : List.of();
+                in.readParcelable(
+                                MedicalResourceListParcel.class.getClassLoader(),
+                                MedicalResourceListParcel.class)
+                        .getMedicalResources();
         mDeletedMedicalResources =
-                AconfigFlagHelper.isPhrChangeLogsEnabled()
-                        ? in.readParcelable(
-                                        DeletedMedicalResourcesParcel.class.getClassLoader(),
-                                        DeletedMedicalResourcesParcel.class)
-                                .getDeletedMedicalResources()
-                        : List.of();
+                in.readParcelable(
+                                DeletedMedicalResourcesParcel.class.getClassLoader(),
+                                DeletedMedicalResourcesParcel.class)
+                        .getDeletedMedicalResources();
     }
 
     @NonNull
@@ -156,7 +147,6 @@ public final class ChangeLogsResponse implements Parcelable {
      * token was generated.
      */
     @NonNull
-    @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
     public List<MedicalResource> getUpsertedMedicalResources() {
         return mUpsertedMedicalResources;
     }
@@ -169,7 +159,6 @@ public final class ChangeLogsResponse implements Parcelable {
      * deleted.
      */
     @NonNull
-    @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
     public List<DeletedMedicalResource> getDeletedMedicalResources() {
         return mDeletedMedicalResources;
     }
@@ -204,10 +193,8 @@ public final class ChangeLogsResponse implements Parcelable {
         dest.writeParcelable(new DeletedLogsParcel(mDeletedLogs), 0);
         dest.writeString(mNextChangesToken);
         dest.writeBoolean(mHasMorePages);
-        if (AconfigFlagHelper.isPhrChangeLogsEnabled()) {
-            dest.writeParcelable(new MedicalResourceListParcel(mUpsertedMedicalResources), 0);
-            dest.writeParcelable(new DeletedMedicalResourcesParcel(mDeletedMedicalResources), 0);
-        }
+        dest.writeParcelable(new MedicalResourceListParcel(mUpsertedMedicalResources), 0);
+        dest.writeParcelable(new DeletedMedicalResourcesParcel(mDeletedMedicalResources), 0);
     }
 
     @Override
@@ -247,7 +234,6 @@ public final class ChangeLogsResponse implements Parcelable {
         /**
          * @deprecated Use {@link #DeletedLog(String, Instant)}.
          */
-        @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
         @Deprecated
         public DeletedLog(@NonNull String deletedRecordId, long deletedTime) {
             Objects.requireNonNull(deletedRecordId);
@@ -255,7 +241,6 @@ public final class ChangeLogsResponse implements Parcelable {
             mDeletedTime = Instant.ofEpochMilli(deletedTime);
         }
 
-        @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
         public DeletedLog(@NonNull String deletedRecordId, @NonNull Instant deletedTime) {
             Objects.requireNonNull(deletedRecordId);
             Objects.requireNonNull(deletedTime);
@@ -296,7 +281,6 @@ public final class ChangeLogsResponse implements Parcelable {
      * identifiers along with their contents. When receiving a {@link DeletedMedicalResource} in
      * {@link ChangeLogsResponse}, use the identifiers to delete copy of the data.
      */
-    @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
     public static final class DeletedMedicalResource {
         private final MedicalResourceId mDeletedMedicalResourceId;
         private final Instant mDeletedTime;

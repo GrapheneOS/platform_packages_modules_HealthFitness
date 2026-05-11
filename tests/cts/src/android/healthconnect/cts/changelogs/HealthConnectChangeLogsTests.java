@@ -46,9 +46,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.createAlle
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.createVaccineMedicalResource;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getCreateMedicalDataSourceRequest;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-import static com.android.healthfitness.flags.Flags.phrChangeLogs;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
@@ -83,8 +80,6 @@ import android.healthconnect.testing.cts.testapphelpers.TestAppProxy;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsDisabled;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
@@ -184,16 +179,11 @@ public class HealthConnectChangeLogsTests {
                         .build();
 
         assertThat(changeLogTokenRequest.getRecordTypes()).containsExactly(StepsRecord.class);
-        if (phrChangeLogs()) {
-            assertThat(changeLogTokenRequest.getMedicalResourceTypes()).isEmpty();
-        }
+        assertThat(changeLogTokenRequest.getMedicalResourceTypes()).isEmpty();
         assertThat(changeLogTokenRequest.getDataOriginFilters()).containsExactly(dataOriginFilter);
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testGetChangeLogToken_forMedicalResource_hasFieldsSet() {
         var dataOriginFilter = new DataOrigin.Builder().setPackageName("package.name").build();
         ChangeLogTokenRequest changeLogTokenRequest =
@@ -209,21 +199,6 @@ public class HealthConnectChangeLogsTests {
     }
 
     @Test
-    @RequiresFlagsDisabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
-    public void testGetChangeLogTokenRequest_emptyRecordTypes_throwsException() {
-        Throwable thrown =
-                assertThrows(
-                        IllegalStateException.class,
-                        () -> new ChangeLogTokenRequest.Builder().build());
-        assertThat(thrown).hasMessageThat().contains("Requested record types must not be empty");
-    }
-
-    @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testGetChangeLogTokenRequest_emptyBothTypes_throwsException() {
         Throwable thrown =
                 assertThrows(
@@ -235,9 +210,6 @@ public class HealthConnectChangeLogsTests {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testGetChangeLogTokenRequest_setBothTypes_throwsException_beforeBuild() {
         Throwable thrown =
                 assertThrows(
@@ -383,16 +355,11 @@ public class HealthConnectChangeLogsTests {
 
         assertThat(response.getUpsertedRecords()).isEmpty();
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_noOperations_returnsEmptyChangelogs_phr()
             throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =
@@ -420,16 +387,11 @@ public class HealthConnectChangeLogsTests {
 
         assertThat(response.getUpsertedRecords()).containsExactlyElementsIn(testRecords);
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insert_returnsUpsertedLogsOnly_phr() throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =
                 getChangeLogToken(getChangeLogTokenRequestForTestMedicalResourceTypes().build());
@@ -465,16 +427,11 @@ public class HealthConnectChangeLogsTests {
 
         assertThat(response.getUpsertedRecords()).isEmpty();
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insert_filterNonExistingDataOrigin_returnsEmptyLogs_phr()
             throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =
@@ -515,16 +472,11 @@ public class HealthConnectChangeLogsTests {
 
         assertThat(response.getUpsertedRecords()).isEmpty();
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insertAndDelete_filterNonExistingDataOrigin_returnsEmptyLogs_phr()
             throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =
@@ -571,16 +523,11 @@ public class HealthConnectChangeLogsTests {
         ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
         assertThat(response.getUpsertedRecords()).containsExactly(stepsRecord);
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insert_filterMedicalResourceType_returnsUpsertedLogs_phr()
             throws InterruptedException {
         Context context = ApplicationProvider.getApplicationContext();
@@ -623,16 +570,11 @@ public class HealthConnectChangeLogsTests {
                 .comparingElementsUsing(DELETED_LOG_TO_RECORD_CORRESPONDENCE)
                 .containsExactlyElementsIn(testRecords);
         assertThat(response.getUpsertedRecords()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insertAndDeleteDataById_returnsDeletedLogsOnly_phr()
             throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =
@@ -673,10 +615,8 @@ public class HealthConnectChangeLogsTests {
                 .comparingElementsUsing(DELETED_LOG_TO_RECORD_CORRESPONDENCE)
                 .containsExactly(insertedRecord);
         assertThat(response.getUpsertedRecords()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -704,10 +644,8 @@ public class HealthConnectChangeLogsTests {
         ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
 
         assertThat(response.getUpsertedRecords()).containsExactlyElementsIn(expectedRecords);
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -751,10 +689,8 @@ public class HealthConnectChangeLogsTests {
         assertThat(response.getDeletedLogs())
                 .comparingElementsUsing(DELETED_LOG_TO_RECORD_CORRESPONDENCE)
                 .containsExactlyElementsIn(testRecords);
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -783,16 +719,11 @@ public class HealthConnectChangeLogsTests {
         assertThat(response.getDeletedLogs())
                 .comparingElementsUsing(DELETED_LOG_TO_RECORD_CORRESPONDENCE)
                 .containsExactly(stepsRecord);
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insertAndDelete_onlyReturnsDeletedLogsForMedicalResourceType()
             throws InterruptedException {
         Context context = ApplicationProvider.getApplicationContext();
@@ -846,10 +777,8 @@ public class HealthConnectChangeLogsTests {
                 .comparingElementsUsing(STEPS_RECORD_CORRESPONDENCE)
                 .containsExactly(getStepsRecord(/* steps= */ 123, insertedRecordMetadata));
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -876,10 +805,8 @@ public class HealthConnectChangeLogsTests {
                 .comparingElementsUsing(STEPS_RECORD_CORRESPONDENCE)
                 .containsExactly(getStepsRecord(/* steps= */ 123, insertedRecordMetadata));
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -914,10 +841,8 @@ public class HealthConnectChangeLogsTests {
                 .comparingElementsUsing(STEPS_RECORD_CORRESPONDENCE)
                 .containsExactly(getStepsRecord(/* steps= */ 11, insertedRecordMetadata));
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -944,10 +869,8 @@ public class HealthConnectChangeLogsTests {
         assertThat(response.getDeletedLogs())
                 .comparingElementsUsing(DELETED_LOG_TO_STRING_ID_CORRESPONDENCE)
                 .containsExactly(insertedRecordMetadata.getId());
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -968,10 +891,8 @@ public class HealthConnectChangeLogsTests {
         assertThat(response.getDeletedLogs())
                 .comparingElementsUsing(DELETED_LOG_TO_STRING_ID_CORRESPONDENCE)
                 .containsExactly(insertedRecordId);
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
@@ -985,16 +906,11 @@ public class HealthConnectChangeLogsTests {
         ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
         assertThat(response.getUpsertedRecords()).isEmpty();
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_noOperations_withPageSize_returnsEmptyChangeLogs_phr()
             throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =
@@ -1022,16 +938,11 @@ public class HealthConnectChangeLogsTests {
         ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
         assertThat(response.getUpsertedRecords()).containsExactly(testRecords.get(0));
         assertThat(response.getDeletedLogs()).isEmpty();
-        if (phrChangeLogs()) {
-            assertThat(response.getUpsertedMedicalResources()).isEmpty();
-            assertThat(response.getDeletedMedicalResources()).isEmpty();
-        }
+        assertThat(response.getUpsertedMedicalResources()).isEmpty();
+        assertThat(response.getDeletedMedicalResources()).isEmpty();
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_CHANGE_LOGS,
-    })
     public void testChangeLogs_insert_withPageSize_doesNotExceedPageSize_phr()
             throws InterruptedException {
         ChangeLogTokenResponse tokenResponse =

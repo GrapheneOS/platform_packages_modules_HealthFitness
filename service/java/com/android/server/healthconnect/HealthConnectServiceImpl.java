@@ -38,7 +38,6 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeSensitivity.INSENSITIVE;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isCloudBackupRestoreEnabled;
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
 import static com.android.internal.util.Preconditions.checkArgument;
 import static com.android.server.healthconnect.HealthConnectShellCommand.SHELL_PACKAGE_NAME;
 import static com.android.server.healthconnect.common.logging.HealthConnectServiceLogger.ApiMethods.ADVERTISE_DEVICE_DATA_SOURCES;
@@ -1111,31 +1110,22 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                             mAppOpsManagerLocal.isUidInForeground(uid),
                             logger);
                     throwExceptionIfDataSyncInProgress();
-                    if (isPhrChangeLogsEnabled()) {
-                        boolean hasRecordTypes = !unmaskedRequest.getRecordTypeIds().isEmpty();
-                        boolean hasMedicalResourceTypes =
-                                !unmaskedRequest.getMedicalResourceTypes().isEmpty();
-                        if (!hasRecordTypes && !hasMedicalResourceTypes) {
-                            throw new IllegalArgumentException(
-                                    "At least one Record type or Medical Resource type must be"
-                                            + " set");
-                        } else if (hasRecordTypes && hasMedicalResourceTypes) {
-                            throw new IllegalArgumentException(
-                                    "Record types and Medical Resource types can't both be set");
-                        }
-                    } else {
-                        if (unmaskedRequest.getRecordTypeIds().isEmpty()) {
-                            throw new IllegalArgumentException(
-                                    "Requested record types must not be empty.");
-                        }
+                    boolean hasRecordTypes = !unmaskedRequest.getRecordTypeIds().isEmpty();
+                    boolean hasMedicalResourceTypes =
+                            !unmaskedRequest.getMedicalResourceTypes().isEmpty();
+                    if (!hasRecordTypes && !hasMedicalResourceTypes) {
+                        throw new IllegalArgumentException(
+                                "At least one Record type or Medical Resource type must be"
+                                        + " set");
+                    } else if (hasRecordTypes && hasMedicalResourceTypes) {
+                        throw new IllegalArgumentException(
+                                "Record types and Medical Resource types can't both be set");
                     }
 
                     mDataPermissionEnforcer.enforceReadPermissions(
                             unmaskedRequest.getRecordTypeIds(), attributionSource);
-                    if (isPhrChangeLogsEnabled()) {
-                        mMedicalDataPermissionEnforcer.enforceMedicalResourceTypesReadPermissions(
-                                unmaskedRequest.getMedicalResourceTypes(), attributionSource);
-                    }
+                    mMedicalDataPermissionEnforcer.enforceMedicalResourceTypesReadPermissions(
+                            unmaskedRequest.getMedicalResourceTypes(), attributionSource);
 
                     callback.onResult(
                             new ChangeLogTokenResponse(
@@ -1146,9 +1136,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     logger.setHealthDataServiceApiStatusSuccess()
                             .setDataTypesFromRecordTypes(
                                     unmaskedRequest.getRecordTypeIds().stream().toList());
-                    if (isPhrChangeLogsEnabled()) {
-                        logger.setMedicalResourceTypes(unmaskedRequest.getMedicalResourceTypes());
-                    }
+                    logger.setMedicalResourceTypes(unmaskedRequest.getMedicalResourceTypes());
                 },
                 logger,
                 errorCallback,
@@ -1208,23 +1196,16 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     ChangeLogsRequestHelper.TokenRequest changeLogsTokenRequest =
                             mChangeLogsRequestHelper.getRequest(
                                     callerPackageName, request.getToken());
-                    if (isPhrChangeLogsEnabled()) {
-                        boolean hasRecordTypes = !changeLogsTokenRequest.getRecordTypes().isEmpty();
-                        boolean hasMedicalResourceTypes =
-                                !changeLogsTokenRequest.getMedicalResourceTypes().isEmpty();
-                        if (!hasRecordTypes && !hasMedicalResourceTypes) {
-                            throw new IllegalArgumentException(
-                                    "At least one Record type or Medical Resource type must be"
-                                            + " set");
-                        } else if (hasRecordTypes && hasMedicalResourceTypes) {
-                            throw new IllegalArgumentException(
-                                    "Record types and Medical Resource types can't both be set");
-                        }
-                    } else {
-                        if (changeLogsTokenRequest.getRecordTypes().isEmpty()) {
-                            throw new IllegalArgumentException(
-                                    "Requested record types must not be empty.");
-                        }
+                    boolean hasRecordTypes = !changeLogsTokenRequest.getRecordTypes().isEmpty();
+                    boolean hasMedicalResourceTypes =
+                            !changeLogsTokenRequest.getMedicalResourceTypes().isEmpty();
+                    if (!hasRecordTypes && !hasMedicalResourceTypes) {
+                        throw new IllegalArgumentException(
+                                "At least one Record type or Medical Resource type must be"
+                                        + " set");
+                    } else if (hasRecordTypes && hasMedicalResourceTypes) {
+                        throw new IllegalArgumentException(
+                                "Record types and Medical Resource types can't both be set");
                     }
 
                     // Permissions check.
@@ -1232,11 +1213,8 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     // enforce permissions instead of allowing self read.
                     mDataPermissionEnforcer.enforceReadPermissions(
                             changeLogsTokenRequest.getRecordTypes(), attributionSource);
-                    if (isPhrChangeLogsEnabled()) {
-                        mMedicalDataPermissionEnforcer.enforceMedicalResourceTypesReadPermissions(
-                                changeLogsTokenRequest.getMedicalResourceTypes(),
-                                attributionSource);
-                    }
+                    mMedicalDataPermissionEnforcer.enforceMedicalResourceTypesReadPermissions(
+                            changeLogsTokenRequest.getMedicalResourceTypes(), attributionSource);
 
                     final ChangeLogsHelper.ChangeLogsResponse changeLogsResponse =
                             mChangeLogsHelper.getChangeLogs(
@@ -1290,15 +1268,13 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     List<MedicalResourceId> upsertedMedicalResourceIds =
                             changeLogsResponse.getUpsertedMedicalResourceIds();
                     List<MedicalResource> upsertedMedicalResources =
-                            (isPhrChangeLogsEnabled() && !upsertedMedicalResourceIds.isEmpty())
+                            (!upsertedMedicalResourceIds.isEmpty())
                                     ? mMedicalResourceHelper
                                             .readMedicalResourcesByIdsWithoutPermissionChecks(
                                                     upsertedMedicalResourceIds)
                                     : List.of();
                     List<DeletedMedicalResource> deletedMedicalResources =
-                            isPhrChangeLogsEnabled()
-                                    ? changeLogsResponse.getDeletedMedicalResources()
-                                    : List.of();
+                            changeLogsResponse.getDeletedMedicalResources();
 
                     // Masking the ChangeLogsResponse itself would necessitate two redundant
                     // deep-copy operations(to convert to RecordInternal, mask, and convert
@@ -1322,21 +1298,17 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                                     changeLogsResponse.hasMorePages()));
 
                     var numberOfChanges =
-                            isPhrChangeLogsEnabled()
-                                    ? recordInternals.size()
-                                            + deletedLogs.size()
-                                            + upsertedMedicalResources.size()
-                                            + deletedMedicalResources.size()
-                                    : recordInternals.size() + deletedLogs.size();
+                            recordInternals.size()
+                                    + deletedLogs.size()
+                                    + upsertedMedicalResources.size()
+                                    + deletedMedicalResources.size();
                     logger.setHealthDataServiceApiStatusSuccess()
                             .setNumberOfRecords(numberOfChanges)
                             .setDataTypesFromRecordInternals(recordInternals);
-                    if (isPhrChangeLogsEnabled()) {
-                        logger.setMedicalResourceTypes(
-                                upsertedMedicalResources.stream()
-                                        .map(MedicalResource::getType)
-                                        .collect(Collectors.toSet()));
-                    }
+                    logger.setMedicalResourceTypes(
+                            upsertedMedicalResources.stream()
+                                    .map(MedicalResource::getType)
+                                    .collect(Collectors.toSet()));
                 },
                 logger,
                 errorCallback,

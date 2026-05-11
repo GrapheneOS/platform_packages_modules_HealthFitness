@@ -36,7 +36,6 @@ import android.health.connect.datatypes.MedicalResource;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.Pair;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.storage.DatabaseHelper;
@@ -145,11 +144,9 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         if (Flags.changeLogsRowOffsetDb()) {
             contentValues.put(OFFSET_COLUMN_NAME, 0);
         }
-        if (AconfigFlagHelper.isPhrChangeLogsEnabled()) {
-            contentValues.put(
-                    MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
-                    StorageUtils.flattenIntCollection(request.getMedicalResourceTypes()));
-        }
+        contentValues.put(
+                MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
+                StorageUtils.flattenIntCollection(request.getMedicalResourceTypes()));
 
         return String.valueOf(
                 mTransactionManager.insertOrThrowOnConflict(
@@ -176,10 +173,7 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
             return new TokenRequest(
                     getCursorStringList(cursor, PACKAGES_TO_FILTER_COLUMN_NAME, DELIMITER),
                     getCursorIntegerList(cursor, RECORD_TYPES_COLUMN_NAME, DELIMITER),
-                    AconfigFlagHelper.isPhrChangeLogsEnabled()
-                            ? getCursorIntegerList(
-                                    cursor, MEDICAL_RESOURCE_TYPES_COLUMN_NAME, DELIMITER)
-                            : List.of(),
+                    getCursorIntegerList(cursor, MEDICAL_RESOURCE_TYPES_COLUMN_NAME, DELIMITER),
                     getCursorString(cursor, PACKAGE_NAME_COLUMN_NAME),
                     getCursorInt(cursor, ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME));
         }
@@ -196,12 +190,9 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         contentValues.put(
                 PACKAGE_NAME_COLUMN_NAME, changeLogTokenRequest.getRequestingPackageName());
         contentValues.put(ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME, nextRowId);
-        if (AconfigFlagHelper.isPhrChangeLogsEnabled()) {
-            contentValues.put(
-                    MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
-                    StorageUtils.flattenIntCollection(
-                            changeLogTokenRequest.getMedicalResourceTypes()));
-        }
+        contentValues.put(
+                MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
+                StorageUtils.flattenIntCollection(changeLogTokenRequest.getMedicalResourceTypes()));
 
         return String.valueOf(
                 mTransactionManager.insertOrThrowOnConflict(
