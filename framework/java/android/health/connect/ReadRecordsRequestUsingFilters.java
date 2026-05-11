@@ -105,8 +105,6 @@ public final class ReadRecordsRequestUsingFilters<T extends Record> extends Read
 
     /**
      * Returns the device id to filter the request with, or {@code null} for no filter.
-     *
-     * @hide
      */
     @Nullable
     @SystemApi
@@ -228,7 +226,6 @@ public final class ReadRecordsRequestUsingFilters<T extends Record> extends Read
          *
          * @param deviceId the id of the device for which to read records.
          * @throws IllegalStateException if a device id is set along with data origins.
-         * @hide
          */
         @NonNull
         @SystemApi

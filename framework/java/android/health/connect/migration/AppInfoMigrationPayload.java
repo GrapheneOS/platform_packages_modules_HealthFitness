@@ -26,8 +26,6 @@ import android.os.Parcelable;
 
 /**
  * Holds application info migration data payload. Used to backfill application info for apps.
- *
- * @hide
  */
 @SystemApi
 public final class AppInfoMigrationPayload extends MigrationPayload implements Parcelable {

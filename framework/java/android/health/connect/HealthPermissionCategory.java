@@ -43,8 +43,6 @@ import java.lang.annotation.Target;
 /**
  * Represents the permission category of a {@link Record}. A record can only belong to one and only
  * one {@link HealthPermissionCategory}
- *
- * @hide
  */
 @SystemApi
 public class HealthPermissionCategory {

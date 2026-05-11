@@ -31,8 +31,6 @@ import java.util.Objects;
 
 /**
  * Holds record migration data payload along with any migration-specific overrides.
- *
- * @hide
  */
 @SystemApi
 public final class RecordMigrationPayload extends MigrationPayload implements Parcelable {

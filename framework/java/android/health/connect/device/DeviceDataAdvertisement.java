@@ -36,8 +36,6 @@ import java.util.function.Function;
 /**
  * A device oriented source of data. This contains metadata about the device and information about
  * each data type supported by the device.
- *
- * @hide
  */
 @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
 @SystemApi

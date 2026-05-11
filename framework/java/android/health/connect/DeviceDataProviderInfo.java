@@ -33,8 +33,6 @@ import java.util.function.Function;
 /**
  * Represents the information for a specific Device Data Provider application that manages a device
  * and its supported data types.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)

@@ -25,8 +25,6 @@ import java.util.Objects;
 
 /**
  * Response for {@link HealthConnectManager#getContributorApplicationsInfo}.
- *
- * @hide
  */
 @SystemApi
 public class ApplicationInfoResponse {

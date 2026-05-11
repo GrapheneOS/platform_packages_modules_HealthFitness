@@ -88,7 +88,6 @@ public abstract class Record {
         return mMetadata;
     }
 
-    /** @hide */
     @SystemApi
     @RecordTypeIdentifier.RecordType
     public int getRecordType() {

@@ -29,8 +29,6 @@ import java.util.Objects;
 /**
  * Response for a {@link android.health.connect.HealthConnectManager#getLatestMetadataForBackup}
  * call, which contains the latest metadata for a backup.
- *
- * @hide
  */
 @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
 @SystemApi

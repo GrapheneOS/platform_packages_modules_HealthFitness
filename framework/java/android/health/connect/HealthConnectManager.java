@@ -273,8 +273,6 @@ public class HealthConnectManager {
      * <p>Result will be delivered via [Activity.onActivityResult] with `String[]`
      * [EXTRA_PERMISSIONS] and `int[]` [EXTRA_PERMISSION_GRANT_RESULTS], similar to
      * [Activity.onRequestPermissionsResult]
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -286,8 +284,6 @@ public class HealthConnectManager {
      *
      * <p>shows a list of recent apps that accessed (e.g. read/write) health data and allows the
      * user to access health permissions and health data.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -299,8 +295,6 @@ public class HealthConnectManager {
      *
      * <p>shows a list of health data categories and actions to manage (e.g. delete/export) health
      * data.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -312,8 +306,6 @@ public class HealthConnectManager {
      * action (e.g. update the system) so that migration can take place.
      *
      * <p><b>Note:</b> Callers of the migration APIs must handle this intent.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -329,8 +321,6 @@ public class HealthConnectManager {
      * {@code android.health.connect.action.SHOW_MIGRATION_INFO}.
      *
      * <p class="note">This is a protected intent that can only be sent by the system.
-     *
-     * @hide
      */
     @SdkConstant(SdkConstant.SdkConstantType.BROADCAST_INTENT_ACTION)
     @SystemApi
@@ -341,8 +331,6 @@ public class HealthConnectManager {
      * Unknown download state considered to be the default download state.
      *
      * <p>See also {@link #updateDataDownloadState}
-     *
-     * @hide
      */
     @SystemApi public static final int DATA_DOWNLOAD_STATE_UNKNOWN = 0;
 
@@ -350,8 +338,6 @@ public class HealthConnectManager {
      * Indicates that the download has started.
      *
      * <p>See also {@link #updateDataDownloadState}
-     *
-     * @hide
      */
     @SystemApi public static final int DATA_DOWNLOAD_STARTED = 1;
 
@@ -359,8 +345,6 @@ public class HealthConnectManager {
      * Indicates that the download is being retried.
      *
      * <p>See also {@link #updateDataDownloadState}
-     *
-     * @hide
      */
     @SystemApi public static final int DATA_DOWNLOAD_RETRY = 2;
 
@@ -368,8 +352,6 @@ public class HealthConnectManager {
      * Indicates that the download has failed.
      *
      * <p>See also {@link #updateDataDownloadState}
-     *
-     * @hide
      */
     @SystemApi public static final int DATA_DOWNLOAD_FAILED = 3;
 
@@ -377,8 +359,6 @@ public class HealthConnectManager {
      * Indicates that the download has completed.
      *
      * <p>See also {@link HealthConnectManager#updateDataDownloadState}
-     *
-     * @hide
      */
     @SystemApi public static final int DATA_DOWNLOAD_COMPLETE = 4;
 
@@ -424,8 +404,6 @@ public class HealthConnectManager {
      *
      * If more than one component can handle the intent, package manager default resolution rules
      * will be used to resolve the intent.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
@@ -459,8 +437,6 @@ public class HealthConnectManager {
      *
      * If more than one component can handle the intent, package manager default resolution rules
      * will be used to resolve the intent.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
@@ -524,8 +500,6 @@ public class HealthConnectManager {
      *
      * <p>Returning any other result code including {@link android.app.Activity#RESULT_OK} will be
      * treated as {@link #RESULT_DEVICE_ONBOARDING_ABORTED}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -539,8 +513,6 @@ public class HealthConnectManager {
      *
      * <p>This result code is returned by the activity launched with {@link
      * #ACTION_SHOW_DEVICE_ONBOARDING}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -552,8 +524,6 @@ public class HealthConnectManager {
      *
      * <p>This result code is returned by the activity launched with {@link
      * #ACTION_SHOW_DEVICE_ONBOARDING}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -569,8 +539,6 @@ public class HealthConnectManager {
      * <p>Note: this result code must be returned when the user attempts to navigate <i>back</i> out
      * of the activity. This requires overriding the default activity behavior which is to return
      * {@link android.app.Activity#RESULT_CANCELED} upon back navigation.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -597,8 +565,6 @@ public class HealthConnectManager {
      * <p>Input: {@link #EXTRA_DEVICE_SYMPTOM_TYPES} optional integer arraylist extra. When present,
      * the user is requesting to manage the specified symptom subtypes, e.g. {@link
      * android.health.connect.datatypes.SymptomRecord#SYMPTOM_TYPE_COUGH}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -642,8 +608,6 @@ public class HealthConnectManager {
      *
      * <p>This is the same device ID as was advertised by the device data provider, see {@link
      * #advertiseDeviceDataSources}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -652,8 +616,6 @@ public class HealthConnectManager {
     /**
      * A string array of record type canonical class names to be used with {@link
      * #ACTION_SHOW_DEVICE_ONBOARDING} and {@link #ACTION_SHOW_DEVICE_MANAGEMENT}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -664,8 +626,6 @@ public class HealthConnectManager {
      * An integer array of symptom types to be used with {@link #ACTION_SHOW_DEVICE_ONBOARDING} and
      * {@link #ACTION_SHOW_DEVICE_MANAGEMENT}, e.g. {@link
      * android.health.connect.datatypes.SymptomRecord#SYMPTOM_TYPE_COUGH}.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -1187,7 +1147,6 @@ public class HealthConnectManager {
      * @param request Request based on which to perform delete operation
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
@@ -1407,7 +1366,6 @@ public class HealthConnectManager {
      * @param dataCategory {@link HealthDataCategory} for which to get the priority order
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1445,7 +1403,6 @@ public class HealthConnectManager {
      * @param request new priority order update request
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1468,7 +1425,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1510,7 +1466,6 @@ public class HealthConnectManager {
      *
      * @return Auto delete period in days, 0 is returned if auto delete period is not set.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1533,7 +1488,6 @@ public class HealthConnectManager {
      * @param callback Callback to receive result of performing this operation.
      * @throws RuntimeException for internal errors
      * @throws IllegalArgumentException if {@code days} is not between 0 and 7300
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1561,7 +1515,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1691,7 +1644,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1787,7 +1739,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1910,7 +1861,6 @@ public class HealthConnectManager {
      * @param pfdsByFileName The map of file names and their {@link ParcelFileDescriptor}s.
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the outcome of this call.
-     * @hide
      */
     @SystemApi
     @UserHandleAware
@@ -1985,8 +1935,6 @@ public class HealthConnectManager {
      * Deletes all previously staged HealthConnect data from the disk. For testing purposes only.
      *
      * <p>This deletes only the staged data leaving any other Health Connect data untouched.
-     *
-     * @hide
      */
     @TestApi
     @UserHandleAware
@@ -2000,8 +1948,6 @@ public class HealthConnectManager {
 
     /**
      * Allows setting lower rate limits in tests.
-     *
-     * @hide
      */
     @TestApi
     public void setLowerRateLimitsForTesting(boolean enabled) throws NullPointerException {
@@ -2039,7 +1985,6 @@ public class HealthConnectManager {
      *
      * @param downloadState The download state which needs to be purely from {@link
      *     DataDownloadState}
-     * @hide
      */
     @SystemApi
     @UserHandleAware
@@ -2132,7 +2077,6 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the current {@link HealthConnectDataState} or
      *     the {@link HealthConnectException}.
-     * @hide
      */
     @SystemApi
     @UserHandleAware
@@ -2256,7 +2200,6 @@ public class HealthConnectManager {
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
      * @throws java.lang.IllegalArgumentException If the record types list is empty.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -2298,7 +2241,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
     @SystemApi
@@ -2320,7 +2262,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
     @SystemApi
@@ -2343,7 +2284,6 @@ public class HealthConnectManager {
      * @param entities List of {@link MigrationEntity} to migrate.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
     @SystemApi
@@ -2372,7 +2312,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
@@ -2781,8 +2720,6 @@ public class HealthConnectManager {
 
     /**
      * Returns {@code true} if the given permission protects access to health connect data.
-     *
-     * @hide
      */
     @SystemApi
     public static boolean isHealthPermission(
@@ -2799,8 +2736,6 @@ public class HealthConnectManager {
      *
      * <p><b>Note:</b> If we, for some reason, fail to retrieve these, we return an empty set rather
      * than crashing the device. This means the health permissions infra will be inactive.
-     *
-     * @hide
      */
     @NonNull
     @SystemApi
@@ -3300,7 +3235,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_PERSONAL_HEALTH_RECORD)
@@ -3666,7 +3600,6 @@ public class HealthConnectManager {
      * @param changeToken The token to resume the backup from.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3711,7 +3644,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3758,7 +3690,6 @@ public class HealthConnectManager {
      * @param backupMetadata The metadata to be restored.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3791,7 +3722,6 @@ public class HealthConnectManager {
      * @param dataVersion The version of the data to be restored.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3841,7 +3771,6 @@ public class HealthConnectManager {
      * @param restoreChanges The changes to be restored back to Health Connect.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -4246,7 +4175,6 @@ public class HealthConnectManager {
      * @param recordType the record type to query the tracking status for.
      * @return {@code true} if the user has enabled tracking for {@code recordType}.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
@@ -4278,7 +4206,6 @@ public class HealthConnectManager {
      *
      * @return unique identifier for the current device.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
@@ -4293,6 +4220,7 @@ public class HealthConnectManager {
     }
 
     // TODO(b/440056683): Add information on how the data here is displayed in the controller.
+
     /**
      * Notify Health Connect of devices that can provide data and the data types each of them can
      * provide.
@@ -4323,7 +4251,6 @@ public class HealthConnectManager {
      * it will be deleted.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
@@ -4369,7 +4296,6 @@ public class HealthConnectManager {
      * @param executor executor on which to invoke the callback.
      * @param callback callback to receive the result of performing this operation.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
@@ -4426,7 +4352,6 @@ public class HealthConnectManager {
      * @throws IllegalArgumentException if at least one of the records is missing both {@link
      *     Metadata#getId} and {@link Metadata#getClientRecordId}
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
@@ -4482,7 +4407,6 @@ public class HealthConnectManager {
      *     {@link HealthConnectException} on failure.
      * @throws IllegalArgumentException if {@code request} contains {@link DataOrigin}s.
      * @throws RuntimeException for internal errors.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
@@ -4525,7 +4449,6 @@ public class HealthConnectManager {
      * @param executor executor on which to invoke the callback.
      * @param callback callback to receive the result of performing this operation.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
@@ -4570,7 +4493,6 @@ public class HealthConnectManager {
      * @param executor executor on which to invoke the callback.
      * @param callback callback to receive the result of performing this operation.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)

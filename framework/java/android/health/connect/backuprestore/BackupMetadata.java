@@ -28,8 +28,6 @@ import java.util.Arrays;
 
 /**
  * Metadata to be backed up or restored.
- *
- * @hide
  */
 @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
 @SystemApi

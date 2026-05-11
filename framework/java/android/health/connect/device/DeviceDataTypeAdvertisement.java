@@ -33,8 +33,6 @@ import java.util.Objects;
 
 /**
  * Represents information about a data type provided by a device.
- *
- * @hide
  */
 @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
 @SystemApi

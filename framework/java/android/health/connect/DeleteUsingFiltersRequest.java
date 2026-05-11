@@ -29,8 +29,6 @@ import java.util.Set;
 /**
  * A delete request based on record type and/or time and/or data origin. This is only for controller
  * APK to use
- *
- * @hide
  */
 @SystemApi
 public final class DeleteUsingFiltersRequest {

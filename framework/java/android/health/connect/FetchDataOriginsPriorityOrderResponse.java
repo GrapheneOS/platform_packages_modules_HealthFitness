@@ -23,7 +23,6 @@ import android.health.connect.datatypes.DataOrigin;
 import java.util.List;
 import java.util.Objects;
 
-/** @hide */
 @SystemApi
 public final class FetchDataOriginsPriorityOrderResponse {
 

@@ -25,8 +25,6 @@ import android.os.Parcelable;
 
 /**
  * A class to represent a migration entity.
- *
- * @hide
  */
 @SystemApi
 public final class MigrationEntity implements Parcelable {
