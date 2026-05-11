@@ -34,6 +34,8 @@ import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
 import android.health.connect.HealthPermissions.WRITE_PLANNED_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_SKIN_TEMPERATURE
+import android.health.connect.common.DeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
@@ -76,7 +78,10 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME_2
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.TestObserver
+import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthPermissionManager
+import com.android.healthconnect.controller.utils.DeviceInfoUtils
+import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -103,7 +108,11 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@UninstallModules(HealthPermissionManagerModule::class, DispatcherModule::class)
+@UninstallModules(
+    HealthPermissionManagerModule::class,
+    DispatcherModule::class,
+    DeviceInfoUtilsModule::class,
+)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class RequestPermissionViewModelTest {
@@ -132,6 +141,8 @@ class RequestPermissionViewModelTest {
     @Inject lateinit var getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase
     @Inject lateinit var loadDeclaredHealthPermissionUseCase: ILoadDeclaredHealthPermissionUseCase
     @BindValue var loadAccessDateUseCase: LoadAccessDateUseCase = mock()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
+    @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
 
     lateinit var viewModel: RequestPermissionViewModel
 
@@ -155,6 +166,7 @@ class RequestPermissionViewModelTest {
                 getHealthPermissionsFlagsUseCase,
                 loadAccessDateUseCase,
                 loadDeclaredHealthPermissionUseCase,
+                deviceUtils,
             )
         whenever(loadAccessDateUseCase.invoke(eq(TEST_APP_PACKAGE_NAME))).thenReturn(NOW)
         whenever(loadAccessDateUseCase.invoke(eq(TEST_APP_PACKAGE_NAME_2))).thenReturn(NOW)

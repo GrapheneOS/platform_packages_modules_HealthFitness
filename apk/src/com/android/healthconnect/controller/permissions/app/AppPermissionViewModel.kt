@@ -291,6 +291,7 @@ constructor(
                     healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                         it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
                     }
+
                 healthPermissionsList = healthPermissionsList.filter {
                     val healthPermissionStr: String = it.healthPermission.toString()
                     allowedPermissionsToRequest.contains(healthPermissionStr)

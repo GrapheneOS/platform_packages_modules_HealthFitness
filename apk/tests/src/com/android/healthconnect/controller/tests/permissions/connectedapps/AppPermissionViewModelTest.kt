@@ -146,6 +146,7 @@ class AppPermissionViewModelTest {
             .thenReturn(
                 listOf(readHeartRatePermission.toString(), readSkinTemperaturePermission.toString())
             )
+
         whenever(healthPermissionReader.maybeFilterOutAdditionalIfNotValid(any()))
             .thenCallRealMethod()
         loadAppPermissionsStatusUseCase =
