@@ -21,31 +21,8 @@ import java.io.Serializable
 sealed class HealthPermission : Serializable {
 
     companion object {
-        /** Special health permissions that don't represent health data types. */
-        private val additionalPermissions =
-            setOf(
-                HealthPermissions.READ_EXERCISE_ROUTES,
-                HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND,
-                HealthPermissions.READ_HEALTH_DATA_HISTORY,
-            )
-
-        /** Permissions that are grouped separately to general health data types */
-        private val medicalPermissions =
-            setOf(
-                HealthPermissions.WRITE_MEDICAL_DATA,
-                HealthPermissions.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES,
-                HealthPermissions.READ_MEDICAL_DATA_CONDITIONS,
-                HealthPermissions.READ_MEDICAL_DATA_LABORATORY_RESULTS,
-                HealthPermissions.READ_MEDICAL_DATA_MEDICATIONS,
-                HealthPermissions.READ_MEDICAL_DATA_PERSONAL_DETAILS,
-                HealthPermissions.READ_MEDICAL_DATA_PRACTITIONER_DETAILS,
-                HealthPermissions.READ_MEDICAL_DATA_PREGNANCY,
-                HealthPermissions.READ_MEDICAL_DATA_PROCEDURES,
-                HealthPermissions.READ_MEDICAL_DATA_SOCIAL_HISTORY,
-                HealthPermissions.READ_MEDICAL_DATA_VACCINES,
-                HealthPermissions.READ_MEDICAL_DATA_VISITS,
-                HealthPermissions.READ_MEDICAL_DATA_VITAL_SIGNS,
-            )
+        private val additionalPermissions = HealthPermissions.getAllAdditionalPermissions()
+        private val medicalPermissions = HealthPermissions.getAllMedicalPermissions()
 
         fun fromPermissionString(permission: String): HealthPermission {
             return if (permission in additionalPermissions) {
@@ -88,11 +65,11 @@ sealed class HealthPermission : Serializable {
         }
 
         fun isAdditionalPermission(permission: String): Boolean {
-            return additionalPermissions.contains(permission)
+            return permission in additionalPermissions
         }
 
         fun isMedicalPermission(permission: String): Boolean {
-            return medicalPermissions.contains(permission)
+            return permission in medicalPermissions
         }
 
         fun isFitnessPermission(permission: String): Boolean {
