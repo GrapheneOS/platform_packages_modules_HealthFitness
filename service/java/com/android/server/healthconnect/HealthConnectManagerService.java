@@ -128,7 +128,9 @@ public class HealthConnectManagerService extends SystemService {
                         mHealthConnectInjector.getDeviceDataProviderDebugUtil());
         mHealthConnectPermissionsChangedListener =
                 new HealthConnectPermissionsChangedListener(
-                        mContext, healthConnectInjector.getFirstGrantTimeManager());
+                        mContext,
+                        healthConnectInjector.getFirstGrantTimeManager(),
+                        healthConnectInjector.getThreadScheduler());
     }
 
     @Override
