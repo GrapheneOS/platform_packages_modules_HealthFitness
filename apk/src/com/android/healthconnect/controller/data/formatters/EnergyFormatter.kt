@@ -17,6 +17,8 @@ package com.android.healthconnect.controller.data.formatters
 
 import android.content.Context
 import android.health.connect.datatypes.units.Energy
+import android.icu.number.NumberFormatter
+import android.icu.number.Precision
 import android.icu.text.MessageFormat.format
 import androidx.annotation.StringRes
 import com.android.healthconnect.controller.R
@@ -25,6 +27,8 @@ import com.android.healthconnect.controller.units.EnergyUnit
 import com.android.healthconnect.controller.units.EnergyUnit.CALORIE
 import com.android.healthconnect.controller.units.EnergyUnit.KILOJOULE
 import com.android.healthconnect.controller.units.UnitPreferences
+import com.android.healthfitness.flags.AconfigFlagHelper
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Format energy strings (calories and kj) */
@@ -66,6 +70,39 @@ object EnergyFormatter {
                 CALORIE -> energy.inCalories / 1000.0
                 KILOJOULE -> convertToJoules(energy.inCalories) / 1000.0
             }
-        return format(context.getString(res), mapOf("count" to value.roundToInt()))
+
+        val (count, formattedString) =
+            if (
+                AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled() &&
+                    value > 0.0 &&
+                    value < 1.0
+            ) {
+                // Use high precision for values between 0.0 and 1.0 to ensure they are readable
+                formatHighPrecision(value)
+            } else {
+                // Use integer rounding for values >= 1.0
+                formatStandard(value)
+            }
+
+        return format(
+            context.getString(res),
+            mapOf("count" to count, "formatted_count" to formattedString),
+        )
+    }
+
+    private fun formatHighPrecision(value: Double): Pair<Double, String> {
+        val formattedNumber =
+            NumberFormatter.with()
+                .locale(Locale.getDefault())
+                .precision(Precision.maxSignificantDigits(1))
+                .format(value)
+        return Pair(formattedNumber.toBigDecimal().toDouble(), formattedNumber.toString())
+    }
+
+    private fun formatStandard(value: Double): Pair<Int, String> {
+        val roundedInt = value.roundToInt()
+        val formattedString =
+            NumberFormatter.with().locale(Locale.getDefault()).format(roundedInt).toString()
+        return Pair(roundedInt, formattedString)
     }
 }
