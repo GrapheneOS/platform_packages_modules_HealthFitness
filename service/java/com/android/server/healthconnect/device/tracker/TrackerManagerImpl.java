@@ -16,10 +16,6 @@
 
 package com.android.server.healthconnect.device.tracker;
 
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
-
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -28,12 +24,7 @@ import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
-import android.health.connect.HealthPermissions;
 import android.health.connect.common.DeviceUtils;
-import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
-import android.health.connect.datatypes.DistanceRecord;
-import android.health.connect.datatypes.Record;
-import android.health.connect.datatypes.StepsRecord;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
@@ -66,44 +57,6 @@ public class TrackerManagerImpl implements TrackerManager {
 
     private static final int SAMPLING_PERIOD_US = 60_000_000; // 60 seconds in microseconds
     private static final int MAX_REPORT_LATENCY_US = 60_000_000; // 60 seconds in microseconds
-
-    private static final List<TrackingTypeConfig> TRACKING_CONFIGS =
-            List.of(
-                    new TrackingTypeConfig(
-                            RECORD_TYPE_STEPS,
-                            List.of(HealthPermissions.READ_STEPS),
-                            () -> true, // Flag already launched and cleaned up
-                            StepsRecord.class),
-                    new TrackingTypeConfig(
-                            RECORD_TYPE_DISTANCE,
-                            List.of(HealthPermissions.READ_DISTANCE),
-                            AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
-                            DistanceRecord.class),
-                    new TrackingTypeConfig(
-                            RECORD_TYPE_ACTIVE_CALORIES_BURNED,
-                            List.of(
-                                    HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
-                                    HealthPermissions.READ_TOTAL_CALORIES_BURNED),
-                            AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
-                            ActiveCaloriesBurnedRecord.class));
-
-    private record TrackingTypeConfig(
-            int recordType,
-            List<String> permissions,
-            java.util.function.BooleanSupplier flagSupplier,
-            Class<? extends Record> recordClass) {
-        String getPreferenceKey() {
-            return DeviceDataProviderManager.getNativeTrackingPrefKey(recordClass);
-        }
-
-        boolean isFlagEnabled() {
-            try {
-                return flagSupplier.getAsBoolean();
-            } catch (Throwable t) {
-                return false;
-            }
-        }
-    }
 
     /**
      * Key that stores if the user has enabled or disabled native tracking for steps.
@@ -324,7 +277,7 @@ public class TrackerManagerImpl implements TrackerManager {
     private List<Integer> getActiveRecordTypes() {
         return TRACKING_CONFIGS.stream()
                 .filter(this::isTrackingTypeActive)
-                .map(config -> config.recordType)
+                .map(config -> config.recordType())
                 .collect(Collectors.toList());
     }
 
@@ -338,7 +291,7 @@ public class TrackerManagerImpl implements TrackerManager {
             return false;
         }
 
-        return config.permissions.stream()
+        return config.permissions().stream()
                 .anyMatch(permission -> !getPackagesHoldingPermission(permission).isEmpty());
     }
 

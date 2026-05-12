@@ -39,13 +39,10 @@ import android.health.connect.HealthPermissions;
 import android.health.connect.PageTokenWrapper;
 import android.health.connect.aidl.DeleteUsingFiltersRequestParcel;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
-import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
-import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.Record;
-import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.AppInfoInternal;
@@ -54,13 +51,13 @@ import android.os.Build;
 import android.util.Pair;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper.DeviceInfo;
 import com.android.server.healthconnect.common.metadata.SyntheticPackageNameCreator;
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
+import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.fitness.FitnessRecordDeleteHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordReadHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
@@ -827,52 +824,25 @@ public class DeviceDataProviderManager {
                         .setUdi(currentDeviceSource.getUdi())
                         .build();
 
-        // TODO(b/468339751): Have one shared public source for all native capability types
-        String stepsTrackingEnabledPref =
-                mPreferenceHelper.getPreference(getNativeTrackingPrefKey(StepsRecord.class));
-        boolean stepsTrackingEnabled =
-                Objects.isNull(stepsTrackingEnabledPref)
-                        || Boolean.parseBoolean(stepsTrackingEnabledPref);
-
-        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements;
-        if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
-            String distanceTrackingEnabledPref =
-                    mPreferenceHelper.getPreference(getNativeTrackingPrefKey(DistanceRecord.class));
-            boolean distanceTrackingEnabled =
-                    Objects.isNull(distanceTrackingEnabledPref)
-                            || Boolean.parseBoolean(distanceTrackingEnabledPref);
-            String activeCaloriesTrackingEnabledPref =
-                    mPreferenceHelper.getPreference(
-                            getNativeTrackingPrefKey(ActiveCaloriesBurnedRecord.class));
-            boolean activeCaloriesTrackingEnabled =
-                    Objects.isNull(activeCaloriesTrackingEnabledPref)
-                            || Boolean.parseBoolean(activeCaloriesTrackingEnabledPref);
-
-            deviceDataTypeAdvertisements =
-                    Set.of(
-                            new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
-                                    .setAvailable(hasPedometer())
-                                    .setUserEnabled(stepsTrackingEnabled)
-                                    // TODO(b/469717403): Decide Matchmaking behavior
-                                    .build(),
-                            new DeviceDataTypeAdvertisement.Builder(DistanceRecord.class)
-                                    .setAvailable(hasPedometer())
-                                    .setUserEnabled(distanceTrackingEnabled)
-                                    .build(),
-                            new DeviceDataTypeAdvertisement.Builder(
-                                            ActiveCaloriesBurnedRecord.class)
-                                    .setAvailable(hasPedometer())
-                                    .setUserEnabled(activeCaloriesTrackingEnabled)
-                                    .build());
-        } else {
-            deviceDataTypeAdvertisements =
-                    Set.of(
-                            new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
-                                    .setAvailable(hasPedometer())
-                                    .setUserEnabled(stepsTrackingEnabled)
-                                    // TODO(b/469717403): Decide Matchmaking behavior
-                                    .build());
-        }
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements =
+                TrackerManager.TRACKING_CONFIGS.stream()
+                        .filter(TrackerManager.TrackingTypeConfig::isFlagEnabled)
+                        .map(
+                                config -> {
+                                    String preferenceEnabled =
+                                            mPreferenceHelper.getPreference(
+                                                    config.getPreferenceKey());
+                                    boolean isUserEnabled =
+                                            preferenceEnabled == null
+                                                    || Boolean.parseBoolean(preferenceEnabled);
+                                    return new DeviceDataTypeAdvertisement.Builder(
+                                                    config.recordClass())
+                                            .setAvailable(hasPedometer())
+                                            .setUserEnabled(isUserEnabled)
+                                            // TODO(b/469717403): Decide Matchmaking behavior
+                                            .build();
+                                })
+                        .collect(Collectors.toSet());
 
         DeviceDataAdvertisement advertisement =
                 new DeviceDataAdvertisement(

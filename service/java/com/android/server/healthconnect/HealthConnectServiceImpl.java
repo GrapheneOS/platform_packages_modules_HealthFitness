@@ -302,7 +302,6 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * IHealthConnectService's implementation
@@ -4800,13 +4799,11 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         if (mDeviceDataSourcesHelper == null) {
             return Set.of();
         }
-        // TODO(b/464473056) remove this once native tracking is represented fully in DDP schema.
-        // TODO(b/468339751): Have one shared source for all native capability types
-        Stream<Integer> nativeTrackingRecordTypes = Stream.of(RECORD_TYPE_STEPS);
+
         Set<Integer> supportedRecordTypes =
                 concat(
                                 mDeviceDataSourcesHelper.getAllAdvertisedRecordTypes().stream(),
-                                nativeTrackingRecordTypes)
+                                TrackerManager.getNativeTrackingRecordTypes().stream())
                         .collect(toSet());
 
         return filterSensitiveDataTypes(supportedRecordTypes, attributionSource);

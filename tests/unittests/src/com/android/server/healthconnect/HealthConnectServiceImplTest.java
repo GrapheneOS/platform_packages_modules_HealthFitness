@@ -36,6 +36,8 @@ import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BAN
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
+import static android.health.connect.HealthPermissions.READ_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.HealthPermissions.READ_DISTANCE;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VACCINES;
 import static android.health.connect.HealthPermissions.READ_NUTRITION;
@@ -52,6 +54,8 @@ import static android.health.connect.backuprestore.UpdateHealthConnectRestoreSta
 import static android.health.connect.datatypes.FhirResource.FHIR_RESOURCE_TYPE_IMMUNIZATION;
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES;
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.shared.DataFactory.MAXIMUM_PAGE_SIZE;
@@ -5559,7 +5563,7 @@ public class HealthConnectServiceImplTest {
                 ArgumentCaptor.forClass(DeviceDataSourceCapabilities.class);
         verify(callback).onResult(captor.capture());
         // Steps is always included because Health Connect can provide passive steps
-        assertThat(captor.getValue().recordTypeIds).asList().containsExactly(RECORD_TYPE_STEPS);
+        assertThat(captor.getValue().recordTypeIds).asList().contains(RECORD_TYPE_STEPS);
     }
 
     @Test
@@ -5581,7 +5585,36 @@ public class HealthConnectServiceImplTest {
         verify(callback).onResult(captor.capture());
         assertThat(captor.getValue().recordTypeIds)
                 .asList()
-                .containsExactly(RECORD_TYPE_STEPS, RECORD_TYPE_HEART_RATE);
+                .containsAtLeast(RECORD_TYPE_STEPS, RECORD_TYPE_HEART_RATE);
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void getDeviceDataSourceCapabilities_noAds_flagEnabled_returnsAllNativeCaps()
+            throws Exception {
+        IDeviceDataSourceCapabilitiesCallback.Stub callback =
+                mock(IDeviceDataSourceCapabilitiesCallback.Stub.class);
+        doReturn(Set.of()).when(mDeviceDataSourcesHelper).getAllAdvertisedRecordTypes();
+        when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
+                        eq(mTestPackageName), any()))
+                .thenReturn(List.of(READ_STEPS, READ_DISTANCE, READ_ACTIVE_CALORIES_BURNED));
+
+        mHealthConnectService.getDeviceDataSourceCapabilities(mAttributionSource, callback);
+        awaitAllExecutorsIdle();
+
+        ArgumentCaptor<DeviceDataSourceCapabilities> captor =
+                ArgumentCaptor.forClass(DeviceDataSourceCapabilities.class);
+        verify(callback).onResult(captor.capture());
+        assertThat(captor.getValue().recordTypeIds)
+                .asList()
+                .containsExactly(
+                        RECORD_TYPE_STEPS,
+                        RECORD_TYPE_DISTANCE,
+                        RECORD_TYPE_ACTIVE_CALORIES_BURNED);
     }
 
     @Test
