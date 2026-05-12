@@ -26,6 +26,7 @@ import android.content.pm.PackageManager.ResolveInfoFlags
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
 import android.health.connect.HealthPermissions
+import android.health.connect.HealthPermissions.getNormalHealthPermissions
 import android.health.connect.HealthPermissions.isPermissionEnabled
 import android.health.connect.common.PermissionUtils
 import android.health.connect.datatypes.Record
@@ -255,6 +256,7 @@ constructor(
      * body-sensor permission).
      */
     public fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+        // TODO(b/512467793): Convert to its own use case
         if (!SdkLevel.isAtLeastB()) return false
         return try {
             val packageInfo =
@@ -366,9 +368,25 @@ constructor(
      * also filters out invalid additional permissions.
      */
     fun getValidHealthPermissions(packageName: String): List<HealthPermission> {
+        // TODO(b/512467793): Convert to its own use case
         return try {
-            filterInvalidAdditionalPermissions(getDeclaredHealthPermissions(packageName))
-                .mapNotNull { permission -> parsePermission(permission) }
+            if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+                val appInfo =
+                    context.packageManager.getPackageInfo(
+                        packageName,
+                        PackageInfoFlags.of(PACKAGE_INFO_PERMISSIONS_FLAG),
+                    )
+
+                PermissionUtils.getValidRequestedHealthPermissions(
+                        context,
+                        appInfo,
+                        /* includeImplicit = */ true,
+                    )
+                    .mapNotNull { permission -> parsePermission(permission) }
+            } else {
+                filterInvalidAdditionalPermissions(getDeclaredHealthPermissions(packageName))
+                    .mapNotNull { permission -> parsePermission(permission) }
+            }
         } catch (e: NameNotFoundException) {
             emptyList()
         }
@@ -422,14 +440,25 @@ constructor(
 
     /** Returns a list of health permissions that are declared by an app. */
     fun getDeclaredHealthPermissions(packageName: String): List<String> {
+        // TODO(b/512467793): Convert to its own use case
         return try {
             val appInfo =
                 context.packageManager.getPackageInfo(
                     packageName,
                     PackageInfoFlags.of(PACKAGE_INFO_PERMISSIONS_FLAG),
                 )
-            val healthPermissions = getHealthPermissions()
-            appInfo.requestedPermissions?.filter { it in healthPermissions }.orEmpty()
+
+            if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+                PermissionUtils.getRequestedHealthPermissions(
+                        context,
+                        appInfo,
+                        /* includeImplicit = */ true,
+                    )
+                    .toList()
+            } else {
+                val healthPermissions = getHealthPermissions()
+                appInfo.requestedPermissions?.filter { it in healthPermissions }.orEmpty()
+            }
         } catch (e: NameNotFoundException) {
             emptyList()
         }
@@ -460,12 +489,14 @@ constructor(
      * is valid if the correct read permissions are declared.
      */
     fun getAdditionalPermissions(packageName: String): List<String> {
+        // TODO(b/512467793): Convert to its own use case
         return getValidHealthPermissions(packageName)
             .map { it.toString() }
             .filter { perm -> isAdditionalPermission(perm) && !shouldHidePermission(perm) }
     }
 
     fun isRationaleIntentDeclared(packageName: String): Boolean {
+        // TODO(b/512467793): Convert to its own use case
         return PermissionUtils.hasHealthPermissionsUsageIntent(
             context.packageManager,
             packageName,
@@ -474,6 +505,7 @@ constructor(
     }
 
     fun getApplicationRationaleIntent(packageName: String): Intent {
+        // TODO(b/512467793): Convert to its own use case
         val intent = PermissionUtils.getHealthPermissionsUsageIntent(packageName)
         val resolvedInfo =
             context.packageManager.queryIntentActivities(
@@ -521,7 +553,7 @@ constructor(
 
     fun shouldHidePermission(permission: String): Boolean {
         return when (permission) {
-            HealthPermissions.WRITE_DEVICE_UDI -> true // We do not show this permission in UI
+            in getNormalHealthPermissions() -> true
             else -> !isPermissionEnabled(permission)
         }
     }

@@ -16,6 +16,10 @@
 
 package android.health.connect.common;
 
+import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY;
+import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
+import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
+
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -23,8 +27,11 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.HealthPermissions;
+import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.ArraySet;
 
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -61,6 +68,30 @@ public final class PermissionUtils {
         }
 
         return declaredPermissions;
+    }
+
+    /**
+     * Like {@link #getRequestedHealthPermissions} but filters out invalid additional and normal
+     * permissions. I.e., all permissions that would not make sense to display in the frontend.
+     *
+     * <p>See {@link #filterValidRequestedHealthPermissions} for more details on invalid additional
+     * permissions.
+     *
+     * @param context The context to use for retrieving health permissions.
+     * @param packageInfo The PackageInfo of the package.
+     * @param includeImplicit Whether to include implicit permissions.
+     */
+    public static Set<String> getValidRequestedHealthPermissions(
+            Context context, PackageInfo packageInfo, boolean includeImplicit) {
+        Set<String> requestedHealthPermissions =
+                getRequestedHealthPermissions(context, packageInfo, includeImplicit);
+
+        HealthConnectMappings mappings = HealthConnectMappings.getInstance();
+        Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
+        Set<String> normalPermissions = HealthPermissions.getNormalHealthPermissions();
+
+        return filterValidRequestedHealthPermissions(
+                mappings, requestedHealthPermissions, normalPermissions, medicalPermissions);
     }
 
     /** Returns true if the given package explicitly requests health permissions in its manifest. */
@@ -247,5 +278,51 @@ public final class PermissionUtils {
             }
         }
         return packageName;
+    }
+
+    /**
+     * Filter requested permissions of {@code info} to only contain health permissions, valid
+     * additional permissions, and non-user-hidden permissions.
+     *
+     * <p>READ_HEALTH_DATA_HISTORY is valid if at least one FITNESS READ permission is declared.
+     * READ_HEALTH_DATA_IN_BACKGROUND is valid if at least one HEALTH READ permission is declared.
+     */
+    private static Set<String> filterValidRequestedHealthPermissions(
+            HealthConnectMappings healthConnectMappings,
+            Set<String> requestedHealthPermissions,
+            Set<String> normalPermissions,
+            Set<String> medicalPermissions) {
+        ArraySet<String> validPermissions = new ArraySet<>();
+
+        boolean atLeastOneFitnessReadDeclared = false;
+        boolean atLeastOneMedicalReadDeclared = false;
+
+        for (String requestedPermission : requestedHealthPermissions) {
+            if (healthConnectMappings.isReadPermission(requestedPermission)) {
+                atLeastOneFitnessReadDeclared = true;
+            } else if (!Objects.equals(requestedPermission, WRITE_MEDICAL_DATA)
+                    && medicalPermissions.contains(requestedPermission)) {
+                atLeastOneMedicalReadDeclared = true;
+            }
+
+            if (atLeastOneFitnessReadDeclared && atLeastOneMedicalReadDeclared) {
+                break;
+            }
+        }
+
+        boolean atLeastOneHealthReadDeclared =
+                atLeastOneFitnessReadDeclared || atLeastOneMedicalReadDeclared;
+
+        for (String requestedPermission : requestedHealthPermissions) {
+            if (requestedPermission.equals(READ_HEALTH_DATA_HISTORY)
+                    && !atLeastOneFitnessReadDeclared) continue;
+            if (requestedPermission.equals(READ_HEALTH_DATA_IN_BACKGROUND)
+                    && !atLeastOneHealthReadDeclared) continue;
+            if (normalPermissions.contains(requestedPermission)) continue;
+
+            validPermissions.add(requestedPermission);
+        }
+
+        return validPermissions;
     }
 }
