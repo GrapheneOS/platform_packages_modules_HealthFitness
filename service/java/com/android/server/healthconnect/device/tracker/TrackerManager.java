@@ -20,6 +20,9 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.health.connect.HealthPermissions;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.DistanceRecord;
@@ -32,6 +35,7 @@ import com.android.server.healthconnect.device.DeviceDataProviderManager;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -45,7 +49,8 @@ public interface TrackerManager {
             int recordType,
             List<String> permissions,
             BooleanSupplier flagSupplier,
-            Class<? extends Record> recordClass) {
+            Class<? extends Record> recordClass,
+            Predicate<Context> isAvailable) {
         /** Returns the preference key for this tracking type. */
         public String getPreferenceKey() {
             return DeviceDataProviderManager.getNativeTrackingPrefKey(recordClass);
@@ -67,26 +72,40 @@ public interface TrackerManager {
                             RECORD_TYPE_STEPS,
                             List.of(HealthPermissions.READ_STEPS),
                             () -> true, // Flag already launched and cleaned up
-                            StepsRecord.class),
+                            StepsRecord.class,
+                            TrackerManager::hasPedometer),
                     new TrackingTypeConfig(
                             RECORD_TYPE_DISTANCE,
                             List.of(HealthPermissions.READ_DISTANCE),
                             AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
-                            DistanceRecord.class),
+                            DistanceRecord.class,
+                            TrackerManager::hasPedometer),
                     new TrackingTypeConfig(
                             RECORD_TYPE_ACTIVE_CALORIES_BURNED,
                             List.of(
                                     HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
                                     HealthPermissions.READ_TOTAL_CALORIES_BURNED),
                             AconfigFlagHelper::isDistanceAndCaloriesTrackingEnabled,
-                            ActiveCaloriesBurnedRecord.class));
+                            ActiveCaloriesBurnedRecord.class,
+                            TrackerManager::hasPedometer));
 
     /** Returns the set of native tracking record types supported by the device. */
-    static Set<Integer> getNativeTrackingRecordTypes() {
+    static Set<Integer> getNativeTrackingRecordTypes(Context context) {
         return TRACKING_CONFIGS.stream()
                 .filter(TrackingTypeConfig::isFlagEnabled)
+                .filter(config -> config.isAvailable().test(context))
                 .map(config -> config.recordType)
                 .collect(Collectors.toSet());
+    }
+
+    /** Returns whether the device has a pedometer. */
+    private static boolean hasPedometer(Context context) {
+        SensorManager sensorManager =
+                context.getApplicationContext().getSystemService(SensorManager.class);
+        if (sensorManager == null) {
+            return false;
+        }
+        return sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null;
     }
 
     /**
