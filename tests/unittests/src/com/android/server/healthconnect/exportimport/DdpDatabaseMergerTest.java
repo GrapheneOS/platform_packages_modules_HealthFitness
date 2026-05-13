@@ -31,6 +31,7 @@ import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -55,7 +56,6 @@ import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 
 import java.io.File;
@@ -68,7 +68,7 @@ import java.util.UUID;
 public class DdpDatabaseMergerTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mTempFolder = new TemporaryFolder();
+    @Rule public final PersistentTemporaryFolder mTempFolder = new PersistentTemporaryFolder();
 
     private Context mContext;
     private HealthConnectInjector mTargetInjector;

@@ -44,6 +44,7 @@ import android.health.connect.datatypes.units.TemperatureDelta;
 import android.health.connect.datatypes.units.Velocity;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -58,7 +59,6 @@ import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -78,7 +78,9 @@ public class DataGranularityStatsCollectorTest {
     private static final String TEST_PACKAGE_NAME_TWO = "test.package.name.two";
     private static final Instant NOW = Instant.parse("2023-01-01T12:00:00Z");
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 

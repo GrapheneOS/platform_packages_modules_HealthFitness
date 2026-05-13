@@ -46,7 +46,7 @@ import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.RecordInternalFactory;
-import android.platform.test.annotations.DisableFlags;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -66,7 +66,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -86,7 +85,9 @@ public class AppInfoHelperTest {
     private static final int DEFAULT_DRAWABLE_WIDTH = 100;
     private static final int DEFAULT_DRAWABLE_HEIGHT = 200;
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 

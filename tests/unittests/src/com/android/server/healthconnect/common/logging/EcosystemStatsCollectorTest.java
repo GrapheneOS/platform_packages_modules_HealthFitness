@@ -24,6 +24,7 @@ import static org.mockito.Mockito.when;
 import android.content.Context;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -39,7 +40,6 @@ import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -63,7 +63,11 @@ public class EcosystemStatsCollectorTest {
     private static final String TEST_APP_PACKAGE_WRITER_THREE = "test.app.package.writer.three";
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mTemporaryFolder = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mPersistentTemporaryFolder =
+            new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     @Mock private ReadAccessLogsHelper mReadAccessLogsHelper;
@@ -78,7 +82,7 @@ public class EcosystemStatsCollectorTest {
                         .setReadAccessLogsHelper(mReadAccessLogsHelper)
                         .setChangeLogsHelper(mChangeLogsHelper)
                         .setFirstGrantTimeManager(mock(FirstGrantTimeManager.class))
-                        .setEnvironmentDataDirectory(mTemporaryFolder.getRoot())
+                        .setEnvironmentDataDirectory(mPersistentTemporaryFolder.getRoot())
                         .build();
         mReadAccessLogsHelper = healthConnectInjector.getReadAccessLogsHelper();
         mEcosystemStatsCollector =

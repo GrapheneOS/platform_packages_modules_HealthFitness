@@ -74,6 +74,7 @@ import android.health.connect.HealthConnectManager;
 import android.health.connect.restore.BackupFileNamesSet;
 import android.health.connect.restore.StageRemoteDataRequest;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.ParcelFileDescriptor;
 import android.os.PersistableBundle;
 import android.os.UserHandle;
@@ -101,7 +102,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -128,7 +128,9 @@ public class BackupRestoreTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
-    @Rule public final TemporaryFolder mEnvironmentDataDirectory = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDirectory =
+            new PersistentTemporaryFolder();
 
     @Mock Context mServiceContext;
     @Mock private TransactionManager mTransactionManager;

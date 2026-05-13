@@ -52,6 +52,7 @@ import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.TaskUtils;
 import android.healthconnect.testing.unittest.mocks.HealthPermissionsMocker;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserManager;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
@@ -77,7 +78,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -100,7 +100,9 @@ public class HealthDataCategoryPriorityHelperTest {
             "com.android.healthconnect.watch.dae97b731dde83745b62b9111deee3456";
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     @Mock private PackageInfoUtils mPackageInfoUtils;
     @Mock private PreferenceHelper mPreferenceHelper;

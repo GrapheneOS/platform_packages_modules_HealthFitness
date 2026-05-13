@@ -82,6 +82,7 @@ import android.healthconnect.testing.unittest.PhrTestUtils;
 import android.healthconnect.testing.unittest.PhrTestUtils.MedicalChangeLogEntry;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
 import android.healthconnect.testing.unittest.fakes.FakeTimeSource;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.net.Uri;
 import android.os.Process;
 import android.os.UserHandle;
@@ -108,7 +109,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -126,7 +126,10 @@ public class MedicalDataSourceHelperTest {
     private static final long APP_INFO_ID = 123;
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private static final Instant INSTANT_NOW = Instant.now();

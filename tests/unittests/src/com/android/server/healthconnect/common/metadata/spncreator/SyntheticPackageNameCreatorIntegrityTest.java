@@ -36,6 +36,7 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
 
 import android.health.connect.datatypes.Device.DeviceType;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -45,7 +46,6 @@ import com.android.server.healthconnect.common.preferences.PreferenceHelper;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -79,7 +79,9 @@ public class SyntheticPackageNameCreatorIntegrityTest {
     @Mock PreferenceHelper mPreferenceHelper;
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     private static Collection<Object[]> getParams() {
         return Arrays.asList(

@@ -45,6 +45,7 @@ import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.Process;
 import android.os.UserHandle;
 import android.permission.PermissionManager;
@@ -69,7 +70,6 @@ import com.android.server.healthconnect.storage.HealthConnectContext;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -91,7 +91,10 @@ public class DeviceDataProviderDebugUtilTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     private static final String TEST_APP_NAME = "testAppName";
     private static final String DEVICE_PROVIDER_PACKAGE_NAME = "com.test.app";
     private static final String PREFERENCE_KEY =

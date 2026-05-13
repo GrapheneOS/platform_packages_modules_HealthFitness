@@ -29,6 +29,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -43,7 +44,6 @@ import com.google.common.base.Preconditions;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 
 import java.io.File;
@@ -61,7 +61,9 @@ public class DevelopmentDatabaseHelperTest {
     @Rule(order = 0)
     public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
-    @Rule public final TemporaryFolder mTemporaryFolder = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mPersistentTemporaryFolder =
+            new PersistentTemporaryFolder();
 
     @Before
     public void setup() {
@@ -71,7 +73,7 @@ public class DevelopmentDatabaseHelperTest {
                         context,
                         context.getUser(),
                         /* databaseDirName= */ null,
-                        mTemporaryFolder.getRoot());
+                        mPersistentTemporaryFolder.getRoot());
     }
 
     @Test

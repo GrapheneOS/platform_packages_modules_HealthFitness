@@ -27,6 +27,7 @@ import static org.mockito.Mockito.when;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.MatrixCursor;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -46,7 +47,6 @@ import com.android.server.healthconnect.storage.request.ReadTableRequest;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
@@ -63,7 +63,11 @@ import java.util.List;
 public class LatencyMetricsCollectorTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mTemporaryFolder = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mPersistentTemporaryFolder =
+            new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private static final Instant NOW = Instant.parse("2023-01-01T12:00:00Z");
@@ -81,7 +85,7 @@ public class LatencyMetricsCollectorTest {
                 HealthConnectInjectorImpl.newBuilderForTest(context)
                         .setTransactionManager(mTransactionManager)
                         .setAppInfoHelper(mAppInfoHelper)
-                        .setEnvironmentDataDirectory(mTemporaryFolder.getRoot())
+                        .setEnvironmentDataDirectory(mPersistentTemporaryFolder.getRoot())
                         .setFirstGrantTimeManager(mock(FirstGrantTimeManager.class))
                         .setClock(mClock)
                         .build();
