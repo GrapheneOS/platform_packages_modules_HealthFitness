@@ -57,6 +57,7 @@ import androidx.test.filters.SdkSuppress;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
+import com.android.modules.utils.build.SdkLevel;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -348,7 +349,7 @@ public class HealthPermissionsTest {
     private static Set<String> getExpectedSystemHealthPermissions() {
         return Stream.<Stream<String>>of(
                         Stream.of(READ_HEART_RATE, READ_OXYGEN_SATURATION, READ_SKIN_TEMPERATURE),
-                        Flags.granularHealthPermissionsPhaseTwoEnabled()
+                        Flags.granularHealthPermissionsPhaseTwoEnabled() && SdkLevel.isAtLeastC()
                                 ? Stream.of(
                                         READ_BLOOD_PRESSURE,
                                         READ_HEART_RATE_VARIABILITY,
