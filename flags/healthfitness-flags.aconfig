@@ -465,6 +465,13 @@ flag {
     bug: "507335848"
 }
 
+flag {
+    name: "app_info_reader_improvements"
+    namespace: "health_fitness_aconfig"
+    description: "Improves the caching of AppInfoReader."
+    bug: "508192054"
+}
+
 # Cleaned up flags
 flag {
     name: "alcohol_consumption"
@@ -546,11 +553,4 @@ flag {
     bug: "391627288"
     is_fixed_read_only: true
     is_exported: true
-}
-
-flag {
-    name: "app_info_reader_improvements"
-    namespace: "health_fitness_aconfig"
-    description: "Improves the caching of AppInfoReader."
-    bug: "508192054"
 }
