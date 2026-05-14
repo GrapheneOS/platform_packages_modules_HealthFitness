@@ -29,8 +29,12 @@ import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
+import android.os.Build;
 import android.util.ArraySet;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -96,7 +100,7 @@ public final class PermissionUtils {
 
     /** Returns true if the given package explicitly requests health permissions in its manifest. */
     public static boolean isPackageRequestingHealthPermissions(
-            Context context, @NonNull PackageInfo info, boolean includeImplicit) {
+            Context context, PackageInfo info, boolean includeImplicit) {
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
         return hasRequestedFromPermissions(info, healthPermissions, includeImplicit);
     }
@@ -122,7 +126,7 @@ public final class PermissionUtils {
      * @hide
      */
     public static boolean hasRequestedFromPermissions(
-            @NonNull PackageInfo info, Set<String> permissions, boolean includeImplicit) {
+            PackageInfo info, Set<String> permissions, boolean includeImplicit) {
         if (info.requestedPermissions == null || info.requestedPermissionsFlags == null) {
             return false;
         }
@@ -171,30 +175,35 @@ public final class PermissionUtils {
     }
 
     /**
-     * Returns true if all packages in the UID group that request health permissions support the
+     * Returns the package name of the first package in the UID group that supports the {@link
+     * Intent#ACTION_VIEW_PERMISSION_USAGE} intent with category {@link
+     * HealthConnectManager#CATEGORY_HEALTH_PERMISSIONS}, or null if none do.
+     */
+    @Nullable
+    public static String getPackageDeclaringUsageIntentInUid(
+            PackageManager packageManager, String packageName, long flags) {
+        String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
+        for (String pkg : packagesInUid) {
+            if (hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
+                return pkg;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns true if all packages in the UID group that declare health permissions support the
      * health permissions usage intent.
      */
     public static boolean uidHasHealthPermissionsUsageIntent(
             PackageManager packageManager, String packageName, Context context, long flags) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
-        if (packagesInUid == null) {
-            return hasHealthPermissionsUsageIntent(packageManager, packageName, flags);
+        if (packagesInUid.length == 0) {
+            return false;
         }
-
-        boolean groupRequestsHealthPermissions = false;
         for (String pkg : packagesInUid) {
-            if (isPackageRequestingHealthPermissions(packageManager, pkg, context)) {
-                groupRequestsHealthPermissions = true;
-                break;
-            }
-        }
-
-        if (!groupRequestsHealthPermissions) {
-            return true;
-        }
-
-        for (String pkg : packagesInUid) {
-            if (!hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
+            if (isPackageRequestingHealthPermissions(packageManager, pkg, context)
+                    && !hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
                 return false;
             }
         }
@@ -202,16 +211,16 @@ public final class PermissionUtils {
     }
 
     /** Returns all packages sharing the same UID as the provided package. */
-    @Nullable
     public static String[] getPackagesWithSharedUid(
             PackageManager packageManager, String packageName) {
         try {
             int uid =
                     packageManager.getPackageUid(
                             packageName, PackageManager.PackageInfoFlags.of(0));
-            return packageManager.getPackagesForUid(uid);
+            String[] packages = packageManager.getPackagesForUid(uid);
+            return (packages != null) ? packages : new String[] {packageName};
         } catch (PackageManager.NameNotFoundException e) {
-            return null;
+            return new String[0];
         }
     }
 
@@ -219,10 +228,6 @@ public final class PermissionUtils {
     public static Set<String> getDeclaredHealthPermissionsForUid(
             PackageManager packageManager, String packageName, Context context) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
-        if (packagesInUid == null) {
-            packagesInUid = new String[] {packageName};
-        }
-
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
         Set<String> allDeclared = new ArraySet<>();
 
@@ -232,7 +237,7 @@ public final class PermissionUtils {
                         packageManager.getPackageInfo(
                                 pkg,
                                 PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS));
-                if (info.requestedPermissions != null) {
+                if (info != null && info.requestedPermissions != null) {
                     for (String perm : info.requestedPermissions) {
                         if (healthPermissions.contains(perm)) {
                             allDeclared.add(perm);
@@ -240,10 +245,74 @@ public final class PermissionUtils {
                     }
                 }
             } catch (PackageManager.NameNotFoundException e) {
-                continue;
+                // Skip this package
             }
         }
         return allDeclared;
+    }
+
+    /** Returns the union of all granted health permissions for any package in the same UID. */
+    public static Set<String> getGrantedHealthPermissionsForUid(
+            PackageManager packageManager, String packageName, Context context) {
+        String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
+        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
+        Set<String> allGranted = new ArraySet<>();
+
+        for (String pkg : packagesInUid) {
+            try {
+                PackageInfo info =
+                        packageManager.getPackageInfo(
+                                pkg,
+                                PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS));
+                if (info != null
+                        && info.requestedPermissions != null
+                        && info.requestedPermissionsFlags != null) {
+                    for (int i = 0; i < info.requestedPermissions.length; i++) {
+                        String perm = info.requestedPermissions[i];
+                        if (healthPermissions.contains(perm)
+                                && (info.requestedPermissionsFlags[i]
+                                                & PackageInfo.REQUESTED_PERMISSION_GRANTED)
+                                        != 0) {
+                            allGranted.add(perm);
+                        }
+                    }
+                }
+            } catch (PackageManager.NameNotFoundException e) {
+                // Skip this package
+            }
+        }
+        return allGranted;
+    }
+
+    /**
+     * Returns a mapping from UID to the union of health permissions declared by all packages
+     * sharing that UID.
+     *
+     * @param packages The list of PackageInfo objects to process.
+     * @param context The context to use for retrieving health permissions.
+     * @return A map where keys are UIDs and values are sets of health permissions.
+     */
+    public static Map<Integer, Set<String>> getUidToPermissionsMap(
+            List<PackageInfo> packages, Context context) {
+        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
+        Map<Integer, Set<String>> uidToPermissions = new HashMap<>();
+        for (PackageInfo info : packages) {
+            if (info.applicationInfo == null) {
+                // Cannot aggregate by UID if ApplicationInfo is missing.
+                continue;
+            }
+            int uid = info.applicationInfo.uid;
+            Set<String> declaredForUid =
+                    uidToPermissions.computeIfAbsent(uid, k -> new ArraySet<>());
+            if (info.requestedPermissions != null) {
+                for (String perm : info.requestedPermissions) {
+                    if (healthPermissions.contains(perm)) {
+                        declaredForUid.add(perm);
+                    }
+                }
+            }
+        }
+        return uidToPermissions;
     }
 
     /**
@@ -256,17 +325,13 @@ public final class PermissionUtils {
     public static String getPackageDeclaringPermission(
             PackageManager packageManager, String packageName, String permission) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
-        if (packagesInUid == null) {
-            return packageName;
-        }
-
         for (String pkg : packagesInUid) {
             try {
                 PackageInfo info =
                         packageManager.getPackageInfo(
                                 pkg,
                                 PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS));
-                if (info.requestedPermissions != null) {
+                if (info != null && info.requestedPermissions != null) {
                     for (String requestedPermission : info.requestedPermissions) {
                         if (requestedPermission.equals(permission)) {
                             return pkg;
@@ -278,6 +343,18 @@ public final class PermissionUtils {
             }
         }
         return packageName;
+    }
+
+    /**
+     * Returns true if the given permission flag indicates that the permission is being requested by
+     * an app targeting a version of Android that requires split permissions.
+     *
+     * @hide
+     */
+    public static boolean isFromSplitPermission(int flags, int targetSdkVersion) {
+        return (targetSdkVersion >= Build.VERSION_CODES.M)
+                ? (flags & PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED) != 0
+                : (flags & PackageManager.FLAG_PERMISSION_REVIEW_REQUIRED) != 0;
     }
 
     /**

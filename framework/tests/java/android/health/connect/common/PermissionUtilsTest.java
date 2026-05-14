@@ -32,6 +32,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
+import android.os.Build;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -283,6 +284,34 @@ public class PermissionUtilsTest {
     }
 
     @Test
+    public void getPackagesWithSharedUid_noOtherPackages_returnsSelf() throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(null);
+
+        String[] result = PermissionUtils.getPackagesWithSharedUid(mPackageManager, testPackage);
+
+        assertThat(result).isEqualTo(new String[] {testPackage});
+    }
+
+    @Test
+    public void getPackagesWithSharedUid_packageNotFound_returnsEmptyArray() throws Exception {
+        String testPackage = "com.test.app";
+
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenThrow(new PackageManager.NameNotFoundException());
+
+        String[] result = PermissionUtils.getPackagesWithSharedUid(mPackageManager, testPackage);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
     public void isPackageRequestingHealthPermissions_requestsHealth_returnsTrue() throws Exception {
         String testPackage = "com.test.app";
         PackageInfo packageInfo = new PackageInfo();
@@ -321,7 +350,7 @@ public class PermissionUtilsTest {
     }
 
     @Test
-    public void uidHasHealthPermissionsUsageIntent_missingIntentOnNonDeclaringPartner_returnsFalse()
+    public void uidHasHealthPermissionsUsageIntent_missingIntentOnNonDeclaringPartner_returnsTrue()
             throws Exception {
         String testPackage = "com.test.app";
         int testUid = 12345;
@@ -333,7 +362,7 @@ public class PermissionUtilsTest {
 
         // pkg1 requests health and HAS usage intent
         setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, true);
-        // pkg2 does NOT request health, but also DOES NOT have usage intent
+        // pkg2 does NOT request health, and DOES NOT have usage intent
         setupPackage(mPackageManager, "pkg2", new String[] {}, false);
 
         when(HealthConnectManager.getHealthPermissions(mContext))
@@ -343,7 +372,7 @@ public class PermissionUtilsTest {
                 PermissionUtils.uidHasHealthPermissionsUsageIntent(
                         mPackageManager, testPackage, mContext, 0);
 
-        assertThat(result).isFalse();
+        assertThat(result).isTrue();
     }
 
     @Test
@@ -369,6 +398,44 @@ public class PermissionUtilsTest {
                         mPackageManager, testPackage, mContext, 0);
 
         assertThat(result).isFalse();
+    }
+
+    @Test
+    public void getPackageDeclaringUsageIntentInUid_hasIntent_returnsPackage() throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        setupPackage(mPackageManager, "pkg1", new String[0], false);
+        setupPackage(mPackageManager, "pkg2", new String[0], true);
+
+        String result =
+                PermissionUtils.getPackageDeclaringUsageIntentInUid(
+                        mPackageManager, testPackage, 0);
+        assertThat(result).isEqualTo("pkg2");
+    }
+
+    @Test
+    public void getPackageDeclaringUsageIntentInUid_noIntent_returnsNull() throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        setupPackage(mPackageManager, "pkg1", new String[0], false);
+        setupPackage(mPackageManager, "pkg2", new String[0], false);
+
+        String result =
+                PermissionUtils.getPackageDeclaringUsageIntentInUid(
+                        mPackageManager, testPackage, 0);
+        assertThat(result).isNull();
     }
 
     @Test
@@ -417,6 +484,24 @@ public class PermissionUtilsTest {
 
         assertThat(result)
                 .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS);
+    }
+
+    @Test
+    public void isFromSplitPermission_preM_reviewRequired_returnsTrue() {
+        int flags = PackageManager.FLAG_PERMISSION_REVIEW_REQUIRED;
+        assertThat(PermissionUtils.isFromSplitPermission(flags, Build.VERSION_CODES.LOLLIPOP)).isTrue();
+    }
+
+    @Test
+    public void isFromSplitPermission_postM_revokeWhenRequested_returnsTrue() {
+        int flags = PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED;
+        assertThat(PermissionUtils.isFromSplitPermission(flags, Build.VERSION_CODES.M)).isTrue();
+    }
+
+    @Test
+    public void isFromSplitPermission_notSplit_returnsFalse() {
+        int flags = 0;
+        assertThat(PermissionUtils.isFromSplitPermission(flags, Build.VERSION_CODES.M)).isFalse();
     }
 
     private void setupPackage(PackageManager pm, String pkgName, String[] perms, boolean hasIntent)
