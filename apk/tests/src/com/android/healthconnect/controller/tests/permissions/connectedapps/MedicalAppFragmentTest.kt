@@ -18,6 +18,9 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps
 import android.content.Intent
 import android.content.Intent.*
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -67,6 +70,7 @@ import com.android.healthconnect.controller.utils.logging.DisconnectAppDialogEle
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.UIAction
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -75,6 +79,12 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Before
@@ -91,17 +101,21 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class MedicalAppFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @BindValue val viewModel: AppPermissionViewModel = mock()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
     private lateinit var navHostController: TestNavHostController
+
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() {
@@ -110,6 +124,7 @@ class MedicalAppFragmentTest {
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         navHostController = TestNavHostController(context)
         hiltRule.inject()
+        Dispatchers.setMain(testDispatcher)
 
         whenever(viewModel.revokeAllHealthPermissionsState).then { MutableLiveData(NotStarted) }
         whenever(viewModel.allMedicalPermissionsGranted).then { MediatorLiveData(false) }
@@ -148,6 +163,7 @@ class MedicalAppFragmentTest {
     fun teardown() {
         reset(healthConnectLogger)
         Intents.release()
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -647,7 +663,8 @@ class MedicalAppFragmentTest {
     }
 
     @Test
-    fun allowAll_toggleOff_onDialogRemoveAllClicked_disconnectAllPermissions() {
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun allowAll_toggleOff_onDialogRemoveAllClicked_disconnectAllPermissions_readerFlagOff() {
         val writePermission = MedicalPermission(ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -677,6 +694,46 @@ class MedicalAppFragmentTest {
                 onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
             }
     }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun allowAll_toggleOff_onDialogRemoveAllClicked_disconnectAllPermissions_readerFlagOn() =
+        runTest {
+            val writePermission = MedicalPermission(ALL_MEDICAL_DATA)
+            val readPermission = MedicalPermission(VACCINES)
+            whenever(viewModel.medicalPermissions).then {
+                MutableLiveData(listOf(writePermission, readPermission))
+            }
+            whenever(viewModel.grantedMedicalPermissions).then {
+                MutableLiveData(setOf(writePermission, readPermission))
+            }
+            whenever(viewModel.allMedicalPermissionsGranted).then { MediatorLiveData(true) }
+            whenever(viewModel.revokeMedicalShouldIncludeBackground()).thenReturn(true)
+            whenever(viewModel.revokeMedicalShouldIncludePastData()).thenReturn(true)
+            whenever(viewModel.revokeAllMedicalAndMaybeAdditional(anyString())).thenReturn(true)
+
+            launchFragment<MedicalAppFragment>(
+                    Bundle().apply {
+                        putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                        putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    }
+                )
+                .use {
+                    onView(withText("Allow all")).perform(click())
+
+                    onView(withText("Remove all")).inRoot(isDialog()).perform(click())
+                    verify(healthConnectLogger)
+                        .logInteraction(
+                            DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON
+                        )
+
+                    onView(withText("All medical records")).check(matches(not(isChecked())))
+                    onView(withText("Vaccines")).check(matches(not(isChecked())))
+                    onView(withText("See app data"))
+                        .perform(scrollTo())
+                        .check(matches(isDisplayed()))
+                }
+        }
 
     @Test
     @Ignore("b/369796531 - unignore when more tests added")
