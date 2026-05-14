@@ -127,10 +127,6 @@ public class FhirPrimitiveTypeValidator {
             Pattern.compile("\\\\0{0,5}28(?: |(?![0-9a-fA-F]))");
 
     static void validate(Object fieldObject, String fullFieldName, R4FhirType type) {
-        if (!Flags.phrFhirPrimitiveTypeValidation()) {
-            throw new UnsupportedOperationException(
-                    "Validating FHIR primitive types is not supported.");
-        }
         if (fieldObject == null) {
             throw new IllegalStateException(
                     "The fieldObject cannot be null in primitive kind field: " + fullFieldName);

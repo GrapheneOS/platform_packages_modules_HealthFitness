@@ -26,7 +26,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSI
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSION_R4B;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_RESOURCE;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_XHTML_VALIDATION;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -985,7 +984,6 @@ public class FhirResourceValidatorTest {
                                 + " in field: category");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_primitiveValidationFails_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
@@ -1070,7 +1068,6 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field vaccineCode.unknown_field");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestedComplexTypeInvalidPrimitiveField_throws()
             throws JSONException {
@@ -1173,7 +1170,6 @@ public class FhirResourceValidatorTest {
                 .contains("Found unexpected field effectiveTiming.repeat");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_invalidType_fieldsCheckedInOrder() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();
@@ -1219,7 +1215,6 @@ public class FhirResourceValidatorTest {
                                 + " statusReason.text");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_nestedComplexTypeInvalidType_fieldsCheckedInOrder()
             throws JSONException {
@@ -1362,7 +1357,6 @@ public class FhirResourceValidatorTest {
                 .contains("Found data nested deeper than the max allowed nesting level: 20");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidateFhirResource_resourceWithXhtmlNarrative_succeeds()
             throws JSONException {
@@ -1374,7 +1368,7 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidateFhirResource_narrativeHasInvalidXhtml_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();

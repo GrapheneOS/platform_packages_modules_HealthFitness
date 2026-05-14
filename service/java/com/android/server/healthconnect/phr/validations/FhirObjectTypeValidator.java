@@ -22,7 +22,6 @@ import static com.android.server.healthconnect.phr.validations.FhirSpecProvider.
 
 import android.health.connect.datatypes.FhirVersion;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.proto.FhirComplexTypeConfig;
 import com.android.server.healthconnect.proto.FhirFieldConfig;
 import com.android.server.healthconnect.proto.MultiTypeFieldConfig;
@@ -339,7 +338,6 @@ public class FhirObjectTypeValidator {
         }
         List<Object> arrayObjects = new ArrayList<>();
 
-
         for (int i = 0; i < jsonArray.length(); i++) {
             Object objectInArray;
             try {
@@ -393,9 +391,7 @@ public class FhirObjectTypeValidator {
                             + fullFieldName);
         }
 
-        if (Flags.phrFhirPrimitiveTypeValidation()) {
-            FhirPrimitiveTypeValidator.validate(fieldObject, fullFieldName, type);
-        }
+        FhirPrimitiveTypeValidator.validate(fieldObject, fullFieldName, type);
     }
 
     private static boolean fieldIsPresent(

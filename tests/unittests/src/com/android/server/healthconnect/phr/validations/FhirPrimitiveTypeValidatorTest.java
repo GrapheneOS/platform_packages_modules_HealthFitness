@@ -15,7 +15,6 @@
  */
 package com.android.server.healthconnect.phr.validations;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_XHTML_VALIDATION;
 import static com.android.server.healthconnect.phr.validations.FhirPrimitiveTypeValidator.validate;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_BOOLEAN;
@@ -72,15 +71,6 @@ public class FhirPrimitiveTypeValidatorTest {
     private static final String STRING_TYPE_EXCEPTION_MESSAGE =
             "Invalid resource structure. Found non string object in field: ";
 
-    @DisableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
-    @Test
-    public void testValidate_primitiveValidationFlagDisabled_throws() {
-        assertThrows(
-                UnsupportedOperationException.class,
-                () -> validate(new Object(), "field", R4_FHIR_TYPE_BOOLEAN));
-    }
-
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_notPrimitive_complexType_throws() {
         assertThrows(
@@ -88,14 +78,12 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(null, "field", R4_FHIR_TYPE_CODEABLE_CONCEPT));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_objectIsNull_throws() {
         assertThrows(
                 IllegalStateException.class, () -> validate(null, "field", R4_FHIR_TYPE_BOOLEAN));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4BooleanValid_true_succeeds() throws JSONException {
         String booleanFieldName = "primarySource";
@@ -105,7 +93,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(booleanFieldName), booleanFieldName, R4_FHIR_TYPE_BOOLEAN);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4BooleanValid_false_succeeds() throws JSONException {
         String booleanFieldName = "primarySource";
@@ -115,7 +102,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(booleanFieldName), booleanFieldName, R4_FHIR_TYPE_BOOLEAN);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4BooleanInvalid_asString_throws() throws JSONException {
         String booleanFieldName = "primarySource";
@@ -136,7 +122,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(BOOLEAN_TYPE_EXCEPTION_MESSAGE + booleanFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4BooleanInvalid_objectIsJsonNull_throws() throws JSONException {
         String booleanFieldName = "primarySource";
@@ -158,7 +143,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(BOOLEAN_TYPE_EXCEPTION_MESSAGE + booleanFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CanonicalValid_succeeds() throws JSONException {
         String canonicalFieldName = "instantiatesCanonical";
@@ -171,7 +155,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(canonicalFieldName), canonicalFieldName, R4_FHIR_TYPE_CANONICAL);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CanonicalInvalid_containWhiteSpace_throws() throws JSONException {
         String canonicalFieldName = "instantiatesCanonical";
@@ -189,7 +172,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_CANONICAL));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CanonicalInvalid_objectIsJsonNull_throws() throws JSONException {
         String canonicalFieldName = "instantiatesCanonical";
@@ -211,7 +193,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + canonicalFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeValid_singleWord_succeeds() throws JSONException {
         String codeFieldName = "status";
@@ -221,7 +202,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(codeFieldName), codeFieldName, R4_FHIR_TYPE_CODE);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeValid_multiWords_succeeds() throws JSONException {
         String codeFieldName = "status";
@@ -231,7 +211,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(codeFieldName), codeFieldName, R4_FHIR_TYPE_CODE);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeInvalid_emptyString_throws() throws JSONException {
         String codeFieldName = "status";
@@ -243,7 +222,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(codeFieldName), codeFieldName, R4_FHIR_TYPE_CODE));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeInvalid_leadingWhiteSpaces_throws() throws JSONException {
         String codeFieldName = "status";
@@ -255,7 +233,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(codeFieldName), codeFieldName, R4_FHIR_TYPE_CODE));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeInvalid_trailingWhiteSpaces_throws() throws JSONException {
         String codeFieldName = "status";
@@ -267,7 +244,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(codeFieldName), codeFieldName, R4_FHIR_TYPE_CODE));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeInvalid_moreThanSingleWhiteSpaces_throws() throws JSONException {
         String codeFieldName = "status";
@@ -279,7 +255,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(codeFieldName), codeFieldName, R4_FHIR_TYPE_CODE));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4CodeInvalid_objectIsJsonNull_throws() throws JSONException {
         String codeFieldName = "status";
@@ -301,7 +276,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + codeFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateValid_year_succeeds() throws JSONException {
         String dateFieldName = "birthDate";
@@ -311,7 +285,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateFieldName), dateFieldName, R4_FHIR_TYPE_DATE);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateValid_yearMonth_succeeds() throws JSONException {
         String dateFieldName = "birthDate";
@@ -321,7 +294,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateFieldName), dateFieldName, R4_FHIR_TYPE_DATE);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateValid_yearMonthDay_succeeds() throws JSONException {
         String dateFieldName = "birthDate";
@@ -331,7 +303,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateFieldName), dateFieldName, R4_FHIR_TYPE_DATE);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateInvalid_month20_throws() throws JSONException {
         String dateFieldName = "birthDate";
@@ -343,7 +314,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(dateFieldName), dateFieldName, R4_FHIR_TYPE_DATE));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateInvalid_objectIsJsonNull_throws() throws JSONException {
         String dateFieldName = "birthDate";
@@ -365,7 +335,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + dateFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_year_succeeds() throws JSONException {
         String dateFieldName = "occurrenceDateTime";
@@ -375,7 +344,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateFieldName), dateFieldName, R4_FHIR_TYPE_DATE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_yearMonth_succeeds() throws JSONException {
         String dateTimeFieldName = "occurrenceDateTime";
@@ -386,7 +354,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateTimeFieldName), dateTimeFieldName, R4_FHIR_TYPE_DATE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_yearMonthDay_succeeds() throws JSONException {
         String dateTimeFieldName = "occurrenceDateTime";
@@ -397,7 +364,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateTimeFieldName), dateTimeFieldName, R4_FHIR_TYPE_DATE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_yearMonthDayTime_withUtcTimezone_succeeds()
             throws JSONException {
@@ -411,7 +377,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateTimeFieldName), dateTimeFieldName, R4_FHIR_TYPE_DATE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_yearMonthDayTime_withNonUtcTimezone_succeeds()
             throws JSONException {
@@ -425,7 +390,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateTimeFieldName), dateTimeFieldName, R4_FHIR_TYPE_DATE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_yearMonthDayTime_withMilliSeconds_succeeds()
             throws JSONException {
@@ -439,7 +403,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(dateTimeFieldName), dateTimeFieldName, R4_FHIR_TYPE_DATE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeValid_yearMonthDayTime_withoutTimezone_throws()
             throws JSONException {
@@ -459,7 +422,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_DATE_TIME));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeInvalid_noSeconds_throws() throws JSONException {
         String dateTimeFieldName = "occurrenceDateTime";
@@ -478,7 +440,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_DATE_TIME));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeInvalid_time24_throws() throws JSONException {
         String dateTimeFieldName = "occurrenceDateTime";
@@ -497,7 +458,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_DATE_TIME));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DateTimeInvalid_objectIsJsonNull_throws() throws JSONException {
         String dateTimeFieldName = "occurrenceDateTime";
@@ -519,7 +479,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + dateTimeFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DecimalValid_decimal_succeeds() throws JSONException {
         String decimalFieldName = "longitude";
@@ -531,7 +490,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(decimalFieldName), decimalFieldName, R4_FHIR_TYPE_DECIMAL);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DecimalValid_zero_succeeds() throws JSONException {
         String decimalFieldName = "longitude";
@@ -543,7 +501,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(decimalFieldName), decimalFieldName, R4_FHIR_TYPE_DECIMAL);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DecimalValid_integer_succeeds() throws JSONException {
         String decimalFieldName = "longitude";
@@ -555,7 +512,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(decimalFieldName), decimalFieldName, R4_FHIR_TYPE_DECIMAL);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DecimalValid_long_succeeds() throws JSONException {
         String decimalFieldName = "longitude";
@@ -567,7 +523,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(decimalFieldName), decimalFieldName, R4_FHIR_TYPE_DECIMAL);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DecimalInvalid_asString_throws() throws JSONException {
         String decimalFieldName = "longitude";
@@ -590,7 +545,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(DECIMAL_TYPE_EXCEPTION_MESSAGE + decimalFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4DecimalInvalid_objectIsJsonNull_throws() throws JSONException {
         String decimalFieldName = "longitude";
@@ -613,7 +567,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(DECIMAL_TYPE_EXCEPTION_MESSAGE + decimalFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IdValid_succeeds() throws JSONException {
         String idFieldName = "id";
@@ -624,7 +577,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(idFieldName), idFieldName, R4_FHIR_TYPE_ID);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IdInvalid_emptyString_throws() throws JSONException {
         String idFieldName = "id";
@@ -636,7 +588,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(idFieldName), idFieldName, R4_FHIR_TYPE_ID));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IdInvalid_specialCharacter_throws() throws JSONException {
         String idFieldName = "id";
@@ -649,7 +600,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(idFieldName), idFieldName, R4_FHIR_TYPE_ID));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IdInvalid_objectIsJsonNull_throws() throws JSONException {
         String idFieldName = "id";
@@ -671,7 +621,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + idFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4InstantValid_withUtcTimezone_succeeds() throws JSONException {
         String instantFieldName = "effectiveInstant";
@@ -685,7 +634,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(instantFieldName), instantFieldName, R4_FHIR_TYPE_INSTANT);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4InstantValid_withNonUtcTimezone_succeeds() throws JSONException {
         String instantFieldName = "effectiveInstant";
@@ -699,7 +647,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(instantFieldName), instantFieldName, R4_FHIR_TYPE_INSTANT);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4InstantInvalid_dateOnly_succeeds() throws JSONException {
         String instantFieldName = "effectiveInstant";
@@ -719,7 +666,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_INSTANT));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4InstantInvalid_objectIsJsonNull_throws() throws JSONException {
         String instantFieldName = "effectiveInstant";
@@ -744,7 +690,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + instantFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IntegerValid_succeeds() throws JSONException {
         String integerFieldName = "valueInteger";
@@ -758,7 +703,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(integerFieldName), integerFieldName, R4_FHIR_TYPE_INTEGER);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IntegerInvalid_greaterThanMax_throws() throws JSONException {
         String integerFieldName = "valueInteger";
@@ -778,7 +722,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_INTEGER));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IntegerInvalid_lessThanMin_throws() throws JSONException {
         String integerFieldName = "valueInteger";
@@ -798,7 +741,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_INTEGER));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IntegerInvalid_asString_throws() throws JSONException {
         String integerFieldName = "valueInteger";
@@ -823,7 +765,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(INTEGER_TYPE_EXCEPTION_MESSAGE + integerFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4IntegerInvalid_objectIsJsonNull_throws() throws JSONException {
         String integerFieldName = "valueInteger";
@@ -848,7 +789,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(INTEGER_TYPE_EXCEPTION_MESSAGE + integerFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4StringValid_succeeds() throws JSONException {
         String stringFieldName = "lotNumber";
@@ -858,7 +798,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(stringFieldName), stringFieldName, R4_FHIR_TYPE_STRING);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4StringInvalid_emptyString_throws() throws JSONException {
         String stringFieldName = "lotNumber";
@@ -874,7 +813,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_STRING));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4StringInvalid_objectIsJsonNull_throws() throws JSONException {
         String stringFieldName = "lotNumber";
@@ -896,7 +834,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + stringFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4PositiveIntValid_succeeds() throws JSONException {
         String positiveIntFieldName = "rank";
@@ -912,7 +849,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 R4_FHIR_TYPE_POSITIVE_INT);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4PositiveIntInvalid_greaterThanMax_throws() throws JSONException {
         String positiveIntFieldName = "rank";
@@ -931,7 +867,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_POSITIVE_INT));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4PositiveIntInvalid_lessThan1_throws() throws JSONException {
         String positiveIntFieldName = "rank";
@@ -950,7 +885,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_POSITIVE_INT));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4PositiveIntInvalid_asString_throws() throws JSONException {
         String positiveIntFieldName = "rank";
@@ -974,7 +908,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(INTEGER_TYPE_EXCEPTION_MESSAGE + positiveIntFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4PositiveIntInvalid_objectIsJsonNull_throws() throws JSONException {
         String positiveIntFieldName = "rank";
@@ -998,7 +931,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(INTEGER_TYPE_EXCEPTION_MESSAGE + positiveIntFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4TimeValid_succeeds() throws JSONException {
         String timeFieldName = "valueTime";
@@ -1012,7 +944,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObject.get(timeFieldName), timeFieldName, R4_FHIR_TYPE_TIME);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4TimeInvalid_noSeconds_throws() throws JSONException {
         String timeFieldName = "valueTime";
@@ -1028,7 +959,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(timeFieldName), timeFieldName, R4_FHIR_TYPE_TIME));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4TimeInvalid_time24_throws() throws JSONException {
         String timeFieldName = "valueTime";
@@ -1044,7 +974,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 () -> validate(jsonObject.get(timeFieldName), timeFieldName, R4_FHIR_TYPE_TIME));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4TimeInvalid_objectIsJsonNull_throws() throws JSONException {
         String timeFieldName = "valueTime";
@@ -1069,7 +998,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(STRING_TYPE_EXCEPTION_MESSAGE + timeFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4UnsignedIntValid_succeeds() throws JSONException {
         String unsignedIntFieldName = "numberOfRepeatsAllowed";
@@ -1084,7 +1012,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 R4_FHIR_TYPE_UNSIGNED_INT);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4UnsignedIntInvalid_greaterThanMax_throws() throws JSONException {
         String unsignedIntFieldName = "numberOfRepeatsAllowed";
@@ -1102,7 +1029,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_UNSIGNED_INT));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4UnsignedIntInvalid_lessThan0_throws() throws JSONException {
         String unsignedIntFieldName = "numberOfRepeatsAllowed";
@@ -1120,7 +1046,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 R4_FHIR_TYPE_UNSIGNED_INT));
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4UnsignedIntInvalid_asString_throws() throws JSONException {
         String unsignedIntFieldName = "numberOfRepeatsAllowed";
@@ -1143,7 +1068,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(INTEGER_TYPE_EXCEPTION_MESSAGE + unsignedIntFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4UnsignedIntInvalid_objectIsJsonNull_throws() throws JSONException {
         String unsignedIntFieldName = "numberOfRepeatsAllowed";
@@ -1166,7 +1090,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains(INTEGER_TYPE_EXCEPTION_MESSAGE + unsignedIntFieldName);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4XhtmlValid_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1176,7 +1099,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4Xhtml_emptyString_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1191,7 +1113,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_objectIsInt_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1214,7 +1135,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains(STRING_TYPE_EXCEPTION_MESSAGE + "text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_containsDoctypeDeclaration_throws()
             throws JSONException {
@@ -1244,7 +1165,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml containing DOCTYPE declaration in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_containsProcessingInstruction_throws()
             throws JSONException {
@@ -1274,7 +1195,7 @@ public class FhirPrimitiveTypeValidatorTest {
                         "Found invalid xhtml containing processing instruction in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWithCDATA_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1303,7 +1224,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml containing CDATA section in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     @DisableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalidMissingClosingTag_flagDisabled_succeeds()
@@ -1319,7 +1239,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_missingClosingTag_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1341,7 +1261,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_mismatchingClosingTag_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1367,7 +1287,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_unquotedAttributeValue_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1393,7 +1313,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_unterminatedCharacterReference_throws()
             throws JSONException {
@@ -1419,7 +1339,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4Xhtml_unknownCharacterReference_succeeds() throws JSONException {
         // TODO (b/402780942) Right now unknown character references (such as html entity `&nbsp;`)
@@ -1438,7 +1358,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_invalidCharacter_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1464,7 +1384,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlCharacterReference_succeeds() throws JSONException {
         // &#160; character reference resolves to a space, so should be valid
@@ -1482,7 +1402,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlNamespacePrefix_resolvesAndSucceeds() throws JSONException {
         // myprefix:p namespace prefix should resolve to the declared prefix
@@ -1500,7 +1420,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWithComment_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1517,7 +1437,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWithSelfClosingTag_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1534,7 +1454,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWitOpenTagLeftAtEnd_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1560,7 +1480,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Missing closing tag for xhtml element in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlIllegalAttributeFormat_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1588,7 +1508,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .isEqualTo("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithDisallowedTag_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1617,7 +1537,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithIncorrectCase_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1644,7 +1564,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml containing disallowed element P in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithDisallowedAttribute_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1673,7 +1593,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlAllowedAttributeOnDifferentElement_throws()
             throws JSONException {
@@ -1706,7 +1626,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlAttributeAllowedOnAllElements_succeeds() throws JSONException {
         // The class attribute is allowed on all elements
@@ -1724,7 +1644,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsRelativeUri() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1767,7 +1687,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link containing '../' in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsHttpScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1784,7 +1704,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsHttpsScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1801,7 +1721,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsMailToScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1818,7 +1738,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsTelScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1835,7 +1755,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkUnknownScheme_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1864,7 +1784,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkJavascriptScheme_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1893,7 +1813,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkInvalidUriChar_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1920,7 +1840,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link uri in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkImgLongDesc_doesNotAllowDataScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1949,7 +1869,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkAHref_doesNotAllowDataScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1978,7 +1898,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkImgSrc_allowsDataScheme() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithImgSrc("data:image/png,ABCD");
@@ -1986,7 +1906,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkImgSrc_dataUrlMediaTypeNotCaseSensitive()
             throws JSONException {
@@ -1995,7 +1915,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_nonImageMediaType_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2016,7 +1936,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_svgMediaType_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2037,7 +1957,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " data url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_svgMediaTypeWithParams_throws()
             throws JSONException {
@@ -2059,7 +1979,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " data url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_invalidUriFormat_throws() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithImgSrc("data://image/png;base64,ABCD");
@@ -2080,7 +2000,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_emptyMediaType_throws() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithImgSrc("data:,ABCD");
@@ -2100,7 +2020,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_emptyMediaTypeNoContent_throws()
             throws JSONException {
@@ -2121,7 +2041,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_emptyMediaTypeNoParameters_throws()
             throws JSONException {
@@ -2142,7 +2062,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlNotStartingWithDiv_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2171,7 +2091,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " element");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithTwoRootElements_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2200,7 +2120,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml with more than one root element in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithUnterminatedEntityRefInPath_throws()
             throws JSONException {
@@ -2227,7 +2147,7 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithHtmlEntityRefInPath_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2256,7 +2176,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link due to `&` in the path in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlRelativeLinkWithAndInQueryParams_succeeds()
             throws JSONException {
@@ -2276,7 +2196,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithHtmlEntityColon_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2306,7 +2226,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link due to `&` in the path in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithUnicodeNumericCharRefColon_detectsDisallowedScheme()
             throws JSONException {
@@ -2338,7 +2258,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithHexaDecNumericCharRefColon_detectsDisallowedScheme()
             throws JSONException {
@@ -2370,7 +2290,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithUrlEncodedColon_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2401,7 +2321,7 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithUnresolvedHtmlEntityInStyleAttr_throws()
             throws JSONException {
@@ -2421,7 +2341,7 @@ public class FhirPrimitiveTypeValidatorTest {
                         "Found invalid xhtml due to disallowed `&` in style attribute in field: ");
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithResolvedAmpersand_throws() throws JSONException {
         for (String styleString :
@@ -2446,7 +2366,7 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithResolvedAmpersandAndSpace_succeeds() throws JSONException {
         for (String styleString : List.of("&amp; ", "cssString&amp; ", "&amp; cssString&amp; ")) {
@@ -2456,7 +2376,7 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithEmptyString_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithParagraphStyle("");
@@ -2464,7 +2384,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithDisallowedFunction_throws()
             throws JSONException {
@@ -2490,7 +2410,7 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithOpenParenAfterSymbol_throws()
             throws JSONException {
@@ -2515,7 +2435,7 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithAllowedFunction_succeeds()
             throws JSONException {
@@ -2524,7 +2444,7 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION, FLAG_PHR_XHTML_VALIDATION})
+    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithCssEncodedParentheses_throws()
             throws JSONException {

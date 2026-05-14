@@ -65,7 +65,6 @@ import android.health.connect.datatypes.MedicalResource.MedicalResourceType;
 import android.util.Pair;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
@@ -707,11 +706,7 @@ public final class MedicalResourceHelper {
                 new ReadTableRequest(getMainTableName())
                         .setWhereClause(getReadByLastRowIdWhereClause(lastRowId));
 
-        if (Flags.phrReadMedicalResourcesFixQueryLimit()) {
-            request.setFinalOrderBy(getOrderByClause()).setFinalLimit(pageSize + 1);
-        } else {
-            request.setOrderBy(getOrderByClause()).setLimit(pageSize + 1);
-        }
+        request.setFinalOrderBy(getOrderByClause()).setFinalLimit(pageSize + 1);
 
         return request;
     }
@@ -1175,17 +1170,10 @@ public final class MedicalResourceHelper {
         ReadMedicalResourcesInternalResponse response;
         // Get the count from a requests with no limit,
         int totalRowCount;
-        if (Flags.phrReadMedicalResourcesFixQueryLimit()) {
-            Integer originalLimit = request.getFinalLimit();
-            request.setFinalLimit(null);
-            totalRowCount = TransactionManager.count(db, request);
-            request.setFinalLimit(originalLimit);
-        } else {
-            Integer originalLimit = request.getLimit();
-            request.setLimit(null);
-            totalRowCount = TransactionManager.count(db, request);
-            request.setLimit(originalLimit);
-        }
+        Integer originalLimit = request.getFinalLimit();
+        request.setFinalLimit(null);
+        totalRowCount = TransactionManager.count(db, request);
+        request.setFinalLimit(originalLimit);
         try (Cursor cursor = db.rawQuery(request.getReadCommand(), null)) {
             response = getMedicalResources(cursor, pageTokenWrapper, pageSize, totalRowCount);
         }

@@ -27,37 +27,6 @@ flag {
     is_exported: true
 }
 
-
-flag {
-    name: "personal_health_record_enable_export_import"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for including PHR tables from export/import flow. Because personal_health_record_disable_export_import flag has already been rolled out to mainline for M-02 2025, so it won't be rolled back. Instead, this flag is added to override that flag."
-    bug: "369809932"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
-    name: "phr_fhir_primitive_type_validation"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for validating FHIR primitive data types when upserting medical data."
-    bug: "361775172"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
-    name: "phr_read_medical_resources_fix_query_limit"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for fixing the readMedicalResources query."
-    bug: "381201968"
-    is_fixed_read_only: true
-    is_exported: true
-    metadata {
-        purpose: PURPOSE_BUGFIX
-    }
-}
-
 flag {
     name: "export_import"
     namespace: "health_fitness_aconfig"
@@ -470,7 +439,6 @@ flag {
     is_fixed_read_only: true
     is_exported: true
 }
-
 
 flag {
     name: "onboarding"

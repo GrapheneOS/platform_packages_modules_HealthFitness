@@ -57,7 +57,6 @@ import android.healthconnect.testing.unittest.PhrTestUtils;
 import android.healthconnect.testing.unittest.StorageUtils;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
 import android.net.Uri;
-import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -181,7 +180,6 @@ public class ExportManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_PERSONAL_HEALTH_RECORD_ENABLE_EXPORT_IMPORT})
     public void testWhenPhrExportImportEnableFlagIsEnabled_tableContentIsExported()
             throws Exception {
         MedicalDataSource dataSource =
@@ -200,28 +198,6 @@ public class ExportManagerTest {
             assertThat(queryNumEntries(exportedDatabase, "medical_resource_table")).isEqualTo(1);
             assertThat(queryNumEntries(exportedDatabase, "medical_resource_indices_table"))
                     .isEqualTo(1);
-        }
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_PERSONAL_HEALTH_RECORD_ENABLE_EXPORT_IMPORT})
-    public void testPhrExportImportEnableFlagIsDisabled_deletesPhrTablesContent() throws Exception {
-        MedicalDataSource dataSource =
-                mPhrTestUtils.insertR4MedicalDataSource("ds", TEST_PACKAGE_NAME);
-        mPhrTestUtils.upsertResource(PhrDataFactory::createVaccineMedicalResource, dataSource);
-        assertThat(mStorageUtils.queryNumEntries("medical_data_source_table")).isEqualTo(1);
-        assertThat(mStorageUtils.queryNumEntries("medical_resource_table")).isEqualTo(1);
-        assertThat(mStorageUtils.queryNumEntries("medical_resource_indices_table")).isEqualTo(1);
-
-        assertThat(mExportManager.runExport(mContext.getUser())).isTrue();
-
-        decompressExportedZip();
-        try (HealthConnectDatabase exportedDatabase =
-                new HealthConnectDatabase(mExportedDbContext, REMOTE_EXPORT_DATABASE_FILE_NAME)) {
-            assertThat(queryNumEntries(exportedDatabase, "medical_data_source_table")).isEqualTo(0);
-            assertThat(queryNumEntries(exportedDatabase, "medical_resource_table")).isEqualTo(0);
-            assertThat(queryNumEntries(exportedDatabase, "medical_resource_indices_table"))
-                    .isEqualTo(0);
         }
     }
 
