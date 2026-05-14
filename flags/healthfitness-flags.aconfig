@@ -77,24 +77,6 @@ flag {
 }
 
 flag {
-    name: "health_connect_mappings"
-    namespace: "health_fitness_aconfig"
-    description: "Uses new mappings for convenient data type maintenance."
-    bug: "353283052"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
-    name: "export_import_fast_follow"
-    namespace: "health_fitness_aconfig"
-    description: "Enables export/import feature updates after MVP, during the fast-follow stage."
-    bug: "318484000"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
     name: "cycle_phases_flag"
     namespace: "health_fitness_aconfig"
     description: "A new flag for cycle phases, enables menstrual cycle phases data type."
@@ -111,8 +93,6 @@ flag {
     is_fixed_read_only: false
     is_exported: false
 }
-
-
 
 flag {
     name: "cloud_backup_and_restore"
@@ -136,15 +116,6 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Enables the UI for cloud B&R in Health Connect settings."
     bug: "400640806"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
-    name: "logcat_censor_iae"
-    namespace: "health_fitness_aconfig"
-    description: "In Health Connect service only log the stack trace, not the message for IllegalArgumentExceptions."
-    bug: "372454440"
     is_fixed_read_only: true
     is_exported: true
 }
