@@ -16,7 +16,6 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
@@ -182,9 +181,7 @@ public final class HealthPermissions {
     @FlaggedApi(FLAG_DEVICE_UDI)
     public static final String WRITE_DEVICE_UDI = "android.permission.health.WRITE_DEVICE_UDI";
 
-    /**
-     * Used for runtime permissions which grant access to Health Connect data.
-     */
+    /** Used for runtime permissions which grant access to Health Connect data. */
     @SystemApi
     public static final String HEALTH_PERMISSION_GROUP = "android.permission-group.HEALTH";
 
@@ -219,7 +216,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final String READ_ACTIVITY_INTENSITY =
             "android.permission.health.READ_ACTIVITY_INTENSITY";
 
@@ -1040,7 +1036,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final String WRITE_ACTIVITY_INTENSITY =
             "android.permission.health.WRITE_ACTIVITY_INTENSITY";
 

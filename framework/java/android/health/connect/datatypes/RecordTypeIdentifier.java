@@ -16,7 +16,6 @@
 
 package android.health.connect.datatypes;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
@@ -377,7 +376,6 @@ public final class RecordTypeIdentifier {
     /**
      * @see ActivityIntensityRecord
      */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final int RECORD_TYPE_ACTIVITY_INTENSITY = 42;
 
     /**
