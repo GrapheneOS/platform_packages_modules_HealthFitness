@@ -4271,8 +4271,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                         task.execute();
                     } catch (Exception exception) {
                         int errorCode = getErrorCode(exception);
-                        if (exception instanceof IllegalArgumentException
-                                && Flags.logcatCensorIae()) {
+                        if (exception instanceof IllegalArgumentException) {
                             Slog.e(TAG, getStackTraceOnlyString(exception));
                         } else {
                             Slog.e(TAG, exception.getClass().getSimpleName() + ": ", exception);

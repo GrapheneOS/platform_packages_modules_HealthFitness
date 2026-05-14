@@ -401,7 +401,7 @@ public class ExportManager {
         return (int) (file.length() / 1024.0);
     }
 
-    /** Sends export status notification if export_import_fast_follow flag enabled. */
+    /** Sends export status notification. */
     private void sendNotificationIfEnabled(UserHandle userHandle, int notificationType) {
         mNotificationSender.sendNotificationAsUser(
                 mNotificationFactory.createNotification(notificationType), userHandle);
