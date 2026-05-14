@@ -1041,10 +1041,14 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}one{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 hitaeining}one{# hitaeining}other{# hitaeiningar}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 he}one{# he}other{# he}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}one{# kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kílójúl}one{# kílójúl}other{# kílójúl}}"</string>
+    <!-- no translation found for calories_long (741556754593567563) -->
+    <skip />
+    <!-- no translation found for calories (9097504804276171341) -->
+    <skip />
+    <!-- no translation found for kj (4661466299785739296) -->
+    <skip />
+    <!-- no translation found for kj_long (4329840539198737985) -->
+    <skip />
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 prósent}one{# prósent}other{# prósent}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Hætta við"</string>
