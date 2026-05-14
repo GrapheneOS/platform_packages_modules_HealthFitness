@@ -638,7 +638,8 @@ class MedicalAppFragmentTest {
     }
 
     @Test
-    fun toggleOnAllowAll_togglesAllPermissionsOn() {
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleOnAllowAll_togglesAllPermissionsOn_readerFlagOff() {
         val writePermission = MedicalPermission(ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -659,6 +660,34 @@ class MedicalAppFragmentTest {
                         AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE,
                         UIAction.ACTION_TOGGLE_ON,
                     )
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleOnAllowAll_togglesAllPermissionsOn_readerFlagOn() = runTest {
+        val writePermission = MedicalPermission(ALL_MEDICAL_DATA)
+        val readPermission = MedicalPermission(VACCINES)
+        whenever(viewModel.medicalPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+        whenever(viewModel.allMedicalPermissionsGranted).then { MediatorLiveData(false) }
+        whenever(viewModel.grantAllMedical(anyString())).thenReturn(true)
+        launchFragment<MedicalAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE,
+                        UIAction.ACTION_TOGGLE_ON,
+                    )
+                verify(viewModel).grantAllMedical(TEST_APP_PACKAGE_NAME)
             }
     }
 
@@ -736,8 +765,9 @@ class MedicalAppFragmentTest {
         }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     @Ignore("b/369796531 - unignore when more tests added")
-    fun allowAll_toggleOff_deleteDataSelected_onDialogRemoveAllClicked_deleteIsCalled() {
+    fun allowAll_toggleOff_deleteDataSelected_onDialogRemoveAllClicked_deleteIsCalled_readerFlagOff() {
         val writePermission = MedicalPermission(ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -768,6 +798,46 @@ class MedicalAppFragmentTest {
                 verify(viewModel).deleteAppData(eq(TEST_APP_PACKAGE_NAME), eq(TEST_APP_NAME))
             }
     }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @Ignore("b/369796531 - unignore when more tests added")
+    fun allowAll_toggleOff_deleteDataSelected_onDialogRemoveAllClicked_deleteIsCalled_readerFlagOn() =
+        runTest {
+            val writePermission = MedicalPermission(ALL_MEDICAL_DATA)
+            val readPermission = MedicalPermission(VACCINES)
+            whenever(viewModel.medicalPermissions).then {
+                MutableLiveData(listOf(writePermission, readPermission))
+            }
+            whenever(viewModel.grantedMedicalPermissions).then {
+                MutableLiveData(setOf(writePermission, readPermission))
+            }
+            whenever(viewModel.allMedicalPermissionsGranted).then { MediatorLiveData(true) }
+            whenever(viewModel.revokeAllMedicalAndMaybeAdditional(anyString())).thenReturn(true)
+            launchFragment<MedicalAppFragment>(
+                    Bundle().apply {
+                        putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                        putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    }
+                )
+                .use {
+                    onView(withText("Allow all")).perform(click())
+
+                    onView(withId(R.id.dialog_checkbox)).perform(click())
+                    onView(withText("Remove all")).perform(click())
+                    verify(healthConnectLogger)
+                        .logInteraction(
+                            DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON
+                        )
+                    verify(healthConnectLogger)
+                        .logInteraction(
+                            DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX
+                        )
+
+                    verify(viewModel).deleteAppData(eq(TEST_APP_PACKAGE_NAME), eq(TEST_APP_NAME))
+                    verify(viewModel).revokeAllMedicalAndMaybeAdditional(TEST_APP_PACKAGE_NAME)
+                }
+        }
 
     @Test
     fun footerWithGrantTime_whenNoHistoryRead_isNotDisplayed() {

@@ -318,15 +318,11 @@ public class GrantTimeIntegrationTest {
     public void testGrantHealthPermissions_permissionWasRegranted_timeChanged() throws Exception {
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-        revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM), "");
+        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        Instant grantTime2 = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
 
-        eventually(
-                () -> {
-                    Instant grantTime2 =
-                            getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-                    assertThat(grantTime.isBefore(grantTime2)).isTrue();
-                });
+        eventually(() -> assertThat(grantTime.isBefore(grantTime2)).isTrue());
     }
 
     void assertStartAccessDateIsAdequate(Instant firstGrantTime) {
