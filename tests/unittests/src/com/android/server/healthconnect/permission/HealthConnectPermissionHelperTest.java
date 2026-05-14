@@ -31,6 +31,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -45,6 +46,7 @@ import android.content.pm.PermissionInfo;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.internal.datatypes.AppInfoInternal;
@@ -2531,6 +2533,47 @@ public class HealthConnectPermissionHelperTest {
         verify(mPackageManager, never())
                 .updatePermissionFlags(
                         eq(permission.BODY_SENSORS_BACKGROUND), any(), anyInt(), anyInt(), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void
+            grantHealthPermissions_multipleWritePermissionsSameCategory_batchesPriorityListUpdates()
+                    throws PackageManager.NameNotFoundException {
+        List<String> permissions =
+                List.of(HealthPermissions.WRITE_STEPS, HealthPermissions.WRITE_DISTANCE);
+        when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
+                .thenReturn(true);
+        PackageInfo mockPackageInfo =
+                getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, permissions.toArray(new String[0]));
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
+                .thenReturn(mockPackageInfo);
+
+        mPermissionHelper.grantHealthPermissions(TEST_PACKAGE_NAME, permissions, CURRENT_USER);
+
+        verify(mHealthDataCategoryPriorityHelper, times(1))
+                .appendToPriorityList(
+                        eq(TEST_PACKAGE_NAME), eq(HealthDataCategory.ACTIVITY), eq(CURRENT_USER));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void
+            revokeHealthPermissions_multipleWritePermissionsSameCategory_batchesPriorityListUpdate()
+                    throws PackageManager.NameNotFoundException {
+        List<String> permissions =
+                List.of(HealthPermissions.WRITE_STEPS, HealthPermissions.WRITE_DISTANCE);
+        PackageInfo mockPackageInfo =
+                getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, permissions.toArray(new String[0]));
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
+                .thenReturn(mockPackageInfo);
+
+        mPermissionHelper.revokeHealthPermissions(
+                TEST_PACKAGE_NAME, permissions, null, CURRENT_USER);
+
+        verify(mHealthDataCategoryPriorityHelper, times(1))
+                .maybeRemoveAppFromPriorityList(
+                        eq(TEST_PACKAGE_NAME), eq(HealthDataCategory.ACTIVITY), eq(CURRENT_USER));
     }
 
     @Test

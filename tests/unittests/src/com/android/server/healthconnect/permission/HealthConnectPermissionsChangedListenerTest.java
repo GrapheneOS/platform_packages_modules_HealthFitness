@@ -16,7 +16,13 @@
 
 package com.android.server.healthconnect.permission;
 
+import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -27,8 +33,13 @@ import android.content.pm.PackageManager;
 import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
+import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.android.server.healthconnect.HealthConnectThreadScheduler;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -38,15 +49,20 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+import java.util.Optional;
+import java.util.concurrent.ScheduledFuture;
+
 @RunWith(AndroidJUnit4.class)
 public class HealthConnectPermissionsChangedListenerTest {
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
+    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     private HealthConnectPermissionsChangedListener mHealthConnectPermissionsChangedListener;
     @Mock FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock Context mContext;
     @Mock Context mProfileContext;
     @Mock PackageManager mPackageManager;
     @Mock UserManager mUserManager;
+    @Mock HealthConnectThreadScheduler mThreadScheduler;
 
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
@@ -54,7 +70,11 @@ public class HealthConnectPermissionsChangedListenerTest {
         when(mContext.getUser()).thenReturn(Process.myUserHandle());
 
         mHealthConnectPermissionsChangedListener =
-                new HealthConnectPermissionsChangedListener(mContext, mFirstGrantTimeManager);
+                new HealthConnectPermissionsChangedListener(
+                        mContext, mFirstGrantTimeManager, mThreadScheduler);
+
+        when(mThreadScheduler.schedulePassiveTrackerTask(any(), anyLong()))
+                .thenReturn(Optional.empty());
     }
 
     @Test
@@ -66,6 +86,7 @@ public class HealthConnectPermissionsChangedListenerTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void onPermissionsChanged_testUpdateFirstGrantTimesFromPermissionStateInvoked() {
         UserHandle currentUser = Process.myUserHandle();
         int uid = Process.myUid();
@@ -75,6 +96,62 @@ public class HealthConnectPermissionsChangedListenerTest {
 
         verify(mFirstGrantTimeManager, times(1))
                 .updateFirstGrantTimesFromPermissionState(eq(currentUser), eq(uid), eq(false));
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void
+            onPermissionsChanged_testDebouncedUpdateFirstGrantTimesFromPermissionStateInvoked() {
+        UserHandle currentUser = Process.myUserHandle();
+        int uid = Process.myUid();
+        when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+
+        // Make the mock scheduler execute the task immediately
+        when(mThreadScheduler.schedulePassiveTrackerTask(any(), anyLong()))
+                .thenAnswer(
+                        invocation -> {
+                            Runnable task = invocation.getArgument(0);
+                            task.run();
+                            return Optional.empty();
+                        });
+
+        mHealthConnectPermissionsChangedListener.onPermissionsChanged(uid);
+
+        verify(mThreadScheduler, times(1))
+                .schedulePassiveTrackerTask(
+                        any(), eq(HealthConnectThreadScheduler.CALLBACK_DEBOUNCE_MILLIS));
+
+        verify(mFirstGrantTimeManager, times(1))
+                .updateFirstGrantTimesFromPermissionState(eq(currentUser), eq(uid), eq(false));
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void onPermissionsChanged_multipleUids_independentDebouncing() {
+        int uid1 = 10001;
+        int uid2 = 10002;
+        when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+
+        ScheduledFuture<?> future1 = mock(ScheduledFuture.class);
+        ScheduledFuture<?> future2 = mock(ScheduledFuture.class);
+
+        when(mThreadScheduler.schedulePassiveTrackerTask(any(), anyLong()))
+                .thenReturn(Optional.of(future1))
+                .thenReturn(Optional.of(future2));
+
+        // First call for uid1
+        mHealthConnectPermissionsChangedListener.onPermissionsChanged(uid1);
+        // Second call for uid2 - should NOT cancel uid1's task
+        mHealthConnectPermissionsChangedListener.onPermissionsChanged(uid2);
+
+        verify(future1, times(0)).cancel(anyBoolean());
+        verify(future2, times(0)).cancel(anyBoolean());
+
+        // Third call for uid1 - SHOULD cancel uid1's previous task
+        mHealthConnectPermissionsChangedListener.onPermissionsChanged(uid1);
+
+        verify(future1, times(1)).cancel(false);
+        verify(future2, times(0)).cancel(anyBoolean());
     }
 
     @Test

@@ -181,10 +181,16 @@ public final class HealthConnectPermissionHelper {
         try {
             mAppInfoHelper.getOrInsertAppInfoId(packageName);
 
+            Set<Integer> categoriesToAppend = new ArraySet<>();
             for (String permissionName : permissionNames) {
                 try {
                     grantHealthPermissionInternal(packageName, permissionName, checkedUser, user);
                     result.add(permissionName);
+                    if (mHealthConnectMappings.isWritePermission(permissionName)) {
+                        categoriesToAppend.add(
+                                mHealthConnectMappings.getHealthDataCategoryForWritePermission(
+                                        permissionName));
+                    }
                 } catch (SecurityException | IllegalArgumentException e) {
                     Slog.e(
                             TAG,
@@ -195,6 +201,10 @@ public final class HealthConnectPermissionHelper {
                                     + ": "
                                     + e.getMessage());
                 }
+            }
+
+            for (int category : categoriesToAppend) {
+                mHealthDataCategoryPriorityHelper.appendToPriorityList(packageName, category, user);
             }
         } finally {
             Binder.restoreCallingIdentity(token);
@@ -273,11 +283,17 @@ public final class HealthConnectPermissionHelper {
         final long token = Binder.clearCallingIdentity();
         try {
             Context userContext = mContext.createContextAsUser(checkedUser, /* flags */ 0);
+            Set<Integer> categoriesToRemove = new ArraySet<>();
             for (String permissionName : permissionNames) {
                 try {
                     revokeHealthPermissionInternal(
                             userContext, packageName, permissionName, reason, checkedUser, user);
                     result.add(permissionName);
+                    if (mHealthConnectMappings.isWritePermission(permissionName)) {
+                        categoriesToRemove.add(
+                                mHealthConnectMappings.getHealthDataCategoryForWritePermission(
+                                        permissionName));
+                    }
                 } catch (SecurityException | IllegalArgumentException e) {
                     Slog.e(
                             TAG,
@@ -288,6 +304,11 @@ public final class HealthConnectPermissionHelper {
                                     + ": "
                                     + e.getMessage());
                 }
+            }
+
+            for (int category : categoriesToRemove) {
+                mHealthDataCategoryPriorityHelper.maybeRemoveAppFromPriorityList(
+                        packageName, category, user);
             }
         } finally {
             Binder.restoreCallingIdentity(token);
@@ -785,8 +806,6 @@ public final class HealthConnectPermissionHelper {
                     toLegacyPermission(permissionName),
                     PackageManager.FLAG_PERMISSION_USER_SET);
         }
-
-        addToPriorityListIfRequired(packageName, permissionName, originalUser);
     }
 
     private void revokeHealthPermissionInternal(
@@ -830,8 +849,6 @@ public final class HealthConnectPermissionHelper {
                     permissionFlags,
                     reason);
         }
-
-        removeFromPriorityListIfRequired(packageName, permissionName, originalUser);
     }
 
     private static boolean canPotentiallyBeSplitPermissions(List<String> permissions) {

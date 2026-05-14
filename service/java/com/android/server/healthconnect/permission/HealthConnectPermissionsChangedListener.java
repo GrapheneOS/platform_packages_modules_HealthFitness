@@ -18,11 +18,19 @@ package com.android.server.healthconnect.permission;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Nullable;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.UserHandle;
 import android.os.UserManager;
+
+import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.server.healthconnect.HealthConnectThreadScheduler;
+
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Listener for permission changes happening across all apps for all users on device.
@@ -34,11 +42,18 @@ public class HealthConnectPermissionsChangedListener
 
     private final Context mContext;
     private final FirstGrantTimeManager mFirstGrantTimeManager;
+    private final HealthConnectThreadScheduler mThreadScheduler;
+
+    private final ConcurrentHashMap<Integer, ScheduledFuture<?>> mPermissionChangeTaskFutures =
+            new ConcurrentHashMap<>();
 
     public HealthConnectPermissionsChangedListener(
-            Context context, FirstGrantTimeManager firstGrantTimeManager) {
+            Context context,
+            FirstGrantTimeManager firstGrantTimeManager,
+            HealthConnectThreadScheduler threadScheduler) {
         mContext = context;
         mFirstGrantTimeManager = firstGrantTimeManager;
+        mThreadScheduler = threadScheduler;
     }
 
     /**
@@ -58,8 +73,50 @@ public class HealthConnectPermissionsChangedListener
             // Avoid doing work for profiles, which we don't support.
             return;
         }
-        mFirstGrantTimeManager.updateFirstGrantTimesFromPermissionState(
-                userHandle, uid, /* sync= */ false);
+
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            mPermissionChangeTaskFutures.compute(
+                    uid,
+                    (key, existingFuture) ->
+                            updatePermissionTaskFuture(uid, userHandle, existingFuture));
+        } else {
+            mFirstGrantTimeManager.updateFirstGrantTimesFromPermissionState(
+                    userHandle, uid, /* sync= */ false);
+        }
+    }
+
+    @Nullable
+    private ScheduledFuture<?> updatePermissionTaskFuture(
+            int uid, UserHandle userHandle, @Nullable ScheduledFuture<?> existingFuture) {
+        if (existingFuture != null && !existingFuture.isDone()) {
+            existingFuture.cancel(false);
+        }
+
+        // We save up a reference to the future in an attempt to clean it up from the Map
+        // when work is done.
+        final AtomicReference<ScheduledFuture<?>> futureRef = new AtomicReference<>();
+        ScheduledFuture<?> future =
+                // TODO(b/512842727): Have a dedicated executor for delayed tasks and don't
+                // re-use the passive tracker here
+                mThreadScheduler
+                        .schedulePassiveTrackerTask(
+                                () -> {
+                                    try {
+                                        mFirstGrantTimeManager
+                                                .updateFirstGrantTimesFromPermissionState(
+                                                        userHandle, uid, /* sync= */ false);
+                                    } finally {
+                                        ScheduledFuture<?> currentFuture = futureRef.get();
+                                        if (currentFuture != null) {
+                                            mPermissionChangeTaskFutures.remove(uid, currentFuture);
+                                        }
+                                    }
+                                },
+                                HealthConnectThreadScheduler.CALLBACK_DEBOUNCE_MILLIS)
+                        .orElse(null);
+
+        futureRef.set(future);
+        return future;
     }
 
     private boolean isProfile(UserHandle userHandle) {
