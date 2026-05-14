@@ -18,7 +18,6 @@ package android.health.connect;
 
 import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
@@ -179,7 +178,6 @@ public class HealthPermissionCategory {
 
     // WELLNESS
     /** Permission category for {@link MindfulnessSessionRecord}. */
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final int MINDFULNESS = 41;
 
     /** Permission category for {@link android.health.connect.datatypes.NicotineIntakeRecord} */

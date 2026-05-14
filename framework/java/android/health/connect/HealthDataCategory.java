@@ -16,9 +16,6 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
-
-import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.Record;
@@ -40,7 +37,6 @@ public class HealthDataCategory {
     public static final int SLEEP = 5;
     public static final int VITALS = 6;
 
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final int WELLNESS = 7;
 
     public static final int SYMPTOMS = 8;

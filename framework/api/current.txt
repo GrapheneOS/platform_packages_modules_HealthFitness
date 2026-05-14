@@ -212,7 +212,7 @@ package android.health.connect {
     field @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final String READ_MEDICAL_DATA_VITAL_SIGNS = "android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS";
     field @FlaggedApi("com.android.healthfitness.flags.cycle_phases_flag") public static final String READ_MENSTRUAL_CYCLE_PHASE = "android.permission.health.READ_MENSTRUAL_CYCLE_PHASE";
     field public static final String READ_MENSTRUATION = "android.permission.health.READ_MENSTRUATION";
-    field @FlaggedApi("com.android.healthfitness.flags.mindfulness") public static final String READ_MINDFULNESS = "android.permission.health.READ_MINDFULNESS";
+    field public static final String READ_MINDFULNESS = "android.permission.health.READ_MINDFULNESS";
     field @FlaggedApi("com.android.healthfitness.flags.smoking") public static final String READ_NICOTINE_INTAKE = "android.permission.health.READ_NICOTINE_INTAKE";
     field public static final String READ_NUTRITION = "android.permission.health.READ_NUTRITION";
     field public static final String READ_OVULATION_TEST = "android.permission.health.READ_OVULATION_TEST";
@@ -318,7 +318,7 @@ package android.health.connect {
     field @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final String WRITE_MEDICAL_DATA = "android.permission.health.WRITE_MEDICAL_DATA";
     field @FlaggedApi("com.android.healthfitness.flags.cycle_phases_flag") public static final String WRITE_MENSTRUAL_CYCLE_PHASE = "android.permission.health.WRITE_MENSTRUAL_CYCLE_PHASE";
     field public static final String WRITE_MENSTRUATION = "android.permission.health.WRITE_MENSTRUATION";
-    field @FlaggedApi("com.android.healthfitness.flags.mindfulness") public static final String WRITE_MINDFULNESS = "android.permission.health.WRITE_MINDFULNESS";
+    field public static final String WRITE_MINDFULNESS = "android.permission.health.WRITE_MINDFULNESS";
     field @FlaggedApi("com.android.healthfitness.flags.smoking") public static final String WRITE_NICOTINE_INTAKE = "android.permission.health.WRITE_NICOTINE_INTAKE";
     field public static final String WRITE_NUTRITION = "android.permission.health.WRITE_NUTRITION";
     field public static final String WRITE_OVULATION_TEST = "android.permission.health.WRITE_OVULATION_TEST";
@@ -1630,7 +1630,7 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.Metadata.Builder setRecordingMethod(int);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.mindfulness") public final class MindfulnessSessionRecord extends android.health.connect.datatypes.IntervalRecord {
+  public final class MindfulnessSessionRecord extends android.health.connect.datatypes.IntervalRecord {
     method public int getMindfulnessSessionType();
     method @Nullable public CharSequence getNotes();
     method @Nullable public CharSequence getTitle();
@@ -1644,7 +1644,7 @@ package android.health.connect.datatypes {
     field public static final int MINDFULNESS_SESSION_TYPE_UNKNOWN = 0; // 0x0
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.mindfulness") public static final class MindfulnessSessionRecord.Builder {
+  public static final class MindfulnessSessionRecord.Builder {
     ctor public MindfulnessSessionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant, int);
     method @NonNull public android.health.connect.datatypes.MindfulnessSessionRecord build();
     method @NonNull public android.health.connect.datatypes.MindfulnessSessionRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);
