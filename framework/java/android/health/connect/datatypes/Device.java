@@ -18,8 +18,6 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
-import static com.android.healthfitness.flags.Flags.FLAG_NEW_DEVICE_TYPES;
-
 import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
@@ -31,8 +29,6 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * A physical device (such as phone, watch, scale, or chest strap) which captured associated health
@@ -182,15 +178,12 @@ public final class Device {
      *
      * <p>For example: CGM / Glucometers, Blood Pressure Cuff
      */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE = 9;
 
     /** Wearable glasses with integrated technology and computing capabilities. */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_GLASSES = 10;
 
     /** Electronic devices worn in or around the ears, often with audio capabilities. */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_HEARABLE = 11;
 
     /**
@@ -198,7 +191,6 @@ public final class Device {
      *
      * <p>For example: Treadmill, Indoor Cycles, Rowing Machines, Outdoor Bicycle. Outdoor Scooter
      */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_FITNESS_MACHINE = 12;
 
     /**
@@ -206,7 +198,6 @@ public final class Device {
      *
      * <p>For example: Dumbbells, Jump Ropes
      */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_FITNESS_EQUIPMENT = 13;
 
     /**
@@ -215,7 +206,6 @@ public final class Device {
      *
      * <p>For example: Handheld GPS, Cycling Computer, Rowing Computer
      */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_PORTABLE_COMPUTER = 14;
 
     /**
@@ -223,7 +213,6 @@ public final class Device {
      *
      * <p>For example: Pedal Meters, Insole Meters
      */
-    @FlaggedApi(FLAG_NEW_DEVICE_TYPES)
     public static final int DEVICE_TYPE_METER = 15;
 
     // Instant records
@@ -351,28 +340,23 @@ public final class Device {
      * @hide
      */
     public static final Set<Integer> VALID_TYPES =
-            Stream.concat(
-                            Stream.of(
-                                    DEVICE_TYPE_UNKNOWN,
-                                    DEVICE_TYPE_WATCH,
-                                    DEVICE_TYPE_PHONE,
-                                    DEVICE_TYPE_SCALE,
-                                    DEVICE_TYPE_RING,
-                                    DEVICE_TYPE_HEAD_MOUNTED,
-                                    DEVICE_TYPE_FITNESS_BAND,
-                                    DEVICE_TYPE_CHEST_STRAP,
-                                    DEVICE_TYPE_SMART_DISPLAY),
-                            Flags.newDeviceTypes()
-                                    ? Stream.of(
-                                            DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE,
-                                            DEVICE_TYPE_GLASSES,
-                                            DEVICE_TYPE_HEARABLE,
-                                            DEVICE_TYPE_FITNESS_MACHINE,
-                                            DEVICE_TYPE_FITNESS_EQUIPMENT,
-                                            DEVICE_TYPE_PORTABLE_COMPUTER,
-                                            DEVICE_TYPE_METER)
-                                    : Stream.empty())
-                    .collect(Collectors.toUnmodifiableSet());
+            Set.of(
+                    DEVICE_TYPE_UNKNOWN,
+                    DEVICE_TYPE_WATCH,
+                    DEVICE_TYPE_PHONE,
+                    DEVICE_TYPE_SCALE,
+                    DEVICE_TYPE_RING,
+                    DEVICE_TYPE_HEAD_MOUNTED,
+                    DEVICE_TYPE_FITNESS_BAND,
+                    DEVICE_TYPE_CHEST_STRAP,
+                    DEVICE_TYPE_SMART_DISPLAY,
+                    DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE,
+                    DEVICE_TYPE_GLASSES,
+                    DEVICE_TYPE_HEARABLE,
+                    DEVICE_TYPE_FITNESS_MACHINE,
+                    DEVICE_TYPE_FITNESS_EQUIPMENT,
+                    DEVICE_TYPE_PORTABLE_COMPUTER,
+                    DEVICE_TYPE_METER);
 
     /** @hide */
     @IntDef({
