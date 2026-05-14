@@ -24,6 +24,7 @@ java_library {
         "src/android/healthconnect/testing/shared/**/*.java",
     ],
     static_libs: [
+        "modules-utils-build",
         "androidx.test.ext.junit",
         "androidx.test.ext.truth",
         "androidx.test.rules",

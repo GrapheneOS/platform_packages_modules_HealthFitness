@@ -21,6 +21,8 @@ import android.os.Process;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.android.modules.utils.build.SdkLevel;
+
 /**
  * Helper class to check if HealthConnect is supported on this device, to enable tests to be skipped
  * if not.
@@ -39,11 +41,29 @@ public class DeviceSupportUtils {
 
     /** Returns true if HealthConnect is fully supported using information from this context. */
     public static boolean isHealthConnectFullySupported(Context context) {
+        return isHardwareSupported(context) && !isWatch(context);
+    }
+
+    /** Returns true if health permissions are available on this device. */
+    public static boolean areHealthPermissionsAvailable() {
+        return areHealthPermissionsAvailable(ApplicationProvider.getApplicationContext());
+    }
+
+    /** Returns true if health permissions are available using information from this context. */
+    public static boolean areHealthPermissionsAvailable(Context context) {
+        return isHealthConnectFullySupported(context)
+                || (isHardwareSupported(context) && SdkLevel.isAtLeastB());
+    }
+
+    private static boolean isHardwareSupported(Context context) {
         PackageManager pm = context.getPackageManager();
-        return (!pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_WATCH)
+        return !pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
                 && !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
                 && !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_PC));
+                && !pm.hasSystemFeature(PackageManager.FEATURE_PC);
+    }
+
+    private static boolean isWatch(Context context) {
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
     }
 }

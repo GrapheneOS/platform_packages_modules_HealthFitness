@@ -118,7 +118,7 @@ public class HealthConnectWithManagePermissionsTest {
     @Rule
     public AssumptionCheckerRule mSupportedHardwareRule =
             new AssumptionCheckerRule(
-                    TestUtils::areHealthPermissionsSupported,
+                    DeviceSupportUtils::areHealthPermissionsAvailable,
                     "Tests should run on supported hardware only.");
 
     @Before
