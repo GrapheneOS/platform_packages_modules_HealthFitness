@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps.set
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -71,6 +72,12 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -78,6 +85,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
 import org.mockito.kotlin.atLeast
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.reset
@@ -85,11 +93,13 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsMedicalAppFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @BindValue val viewModel: AppPermissionViewModel = mock()
     @BindValue val migrationViewModel: MigrationViewModel = mock()
@@ -98,13 +108,16 @@ class SettingsMedicalAppFragmentTest {
 
     private lateinit var navHostController: TestNavHostController
 
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     @Before
-    fun setup() {
+    fun setup() = runTest {
         val context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         hiltRule.inject()
         navHostController = TestNavHostController(context)
+        Dispatchers.setMain(testDispatcher)
 
         whenever(viewModel.revokeAllHealthPermissionsState).then {
             MutableLiveData(RevokeAllState.NotStarted)
@@ -143,15 +156,20 @@ class SettingsMedicalAppFragmentTest {
             )
         }
         whenever(viewModel.lastReadPermissionDisconnected).then { MutableLiveData(false) }
+
+        whenever(viewModel.updateMedicalPermissions(any(), any(), any())).thenReturn(true)
+        whenever(viewModel.grantAllMedical(any())).thenReturn(true)
+        whenever(viewModel.revokeAllMedicalAndMaybeAdditional(any())).thenReturn(true)
     }
 
     @After
     fun tearDown() {
         reset(healthConnectLogger)
+        Dispatchers.resetMain()
     }
 
     @Test
-    fun fragment_starts() {
+    fun fragment_starts() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -176,7 +194,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun fragmentStarts_logPageImpression() {
+    fun fragmentStarts_logPageImpression() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -204,7 +222,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun doesNotShowWriteHeader_whenNoWritePermissions() {
+    fun doesNotShowWriteHeader_whenNoWritePermissions() = runTest {
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then { MutableLiveData(listOf(readPermission)) }
         whenever(viewModel.grantedMedicalPermissions).then {
@@ -226,7 +244,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun doesNotShowReadHeader_whenNoReadPermissions() {
+    fun doesNotShowReadHeader_whenNoReadPermissions() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         whenever(viewModel.medicalPermissions).then { MutableLiveData(listOf(writePermission)) }
         whenever(viewModel.grantedMedicalPermissions).then {
@@ -248,7 +266,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun permissionSwitchOn_contentDescription() {
+    fun permissionSwitchOn_contentDescription() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -270,7 +288,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun permissionSwitchOff_contentDescription() {
+    fun permissionSwitchOff_contentDescription() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -289,7 +307,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun unsupportedPackage_grantedPermissionsNotLoaded_onOrientationChange() {
+    fun unsupportedPackage_grantedPermissionsNotLoaded_onOrientationChange() = runTest {
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
 
@@ -327,7 +345,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun unsupportedPackage_doesNotShowFooter() {
+    fun unsupportedPackage_doesNotShowFooter() = runTest {
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
 
@@ -360,7 +378,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun supportedPackage_whenNoHistoryRead_showsFooterWithGrantTime() {
+    fun supportedPackage_whenNoHistoryRead_showsFooterWithGrantTime() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -393,7 +411,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun supportedPackage_whenHistoryRead_showsFooterWithoutGrantTime() {
+    fun supportedPackage_whenHistoryRead_showsFooterWithoutGrantTime() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -426,7 +444,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun toggleOnAllowAll_togglesAllPermissionsOn() {
+    fun toggleOnAllowAll_togglesAllPermissionsOn() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -449,7 +467,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun toggleOffAllowAll_togglesAllPermissionsOff() {
+    fun toggleOffAllowAll_togglesAllPermissionsOff() = runTest {
         val writePermission = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         val readPermission = MedicalPermission(MedicalPermissionType.VACCINES)
         whenever(viewModel.medicalPermissions).then {
@@ -475,7 +493,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_notValid_hidesAdditionalAccess() {
+    fun additionalAccessState_notValid_hidesAdditionalAccess() = runTest {
         whenever(additionalAccessViewModel.additionalAccessState).then {
             MutableLiveData(AdditionalAccessViewModel.State())
         }
@@ -487,7 +505,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_valid_showsAdditionalAccess() {
+    fun additionalAccessState_valid_showsAdditionalAccess() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 exerciseRoutePermissionUIState = PermissionUiState.ASK_EVERY_TIME,
@@ -506,7 +524,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_onlyOneAdditionalPermission_showsAdditionalAccess() {
+    fun additionalAccessState_onlyOneAdditionalPermission_showsAdditionalAccess() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 backgroundReadUIState =
@@ -529,7 +547,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_onClick_navigatesToAdditionalAccessFragment() {
+    fun additionalAccessState_onClick_navigatesToAdditionalAccessFragment() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 exerciseRoutePermissionUIState = PermissionUiState.ASK_EVERY_TIME,
@@ -555,7 +573,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun whenMigrationPending_showsMigrationPendingDialog() {
+    fun whenMigrationPending_showsMigrationPendingDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -607,7 +625,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun whenMigrationInProgress_showsMigrationInProgressDialog() {
+    fun whenMigrationInProgress_showsMigrationInProgressDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -657,7 +675,7 @@ class SettingsMedicalAppFragmentTest {
     }
 
     @Test
-    fun whenRestoreInProgress_showsRestoreInProgressDialog() {
+    fun whenRestoreInProgress_showsRestoreInProgressDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
