@@ -92,6 +92,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 
 /** Unit tests for {@link TrackerManagerImpl} */
@@ -127,6 +128,7 @@ public class TrackerManagerImplTest {
                             return Optional.of(mock(ScheduledFuture.class));
                         });
         mContext = spy(InstrumentationRegistry.getInstrumentation().getContext());
+        doReturn(mContext).when(mContext).getApplicationContext();
         AndroidPackageMocker.addToContext(mContext);
         mPackageManager = mContext.getPackageManager();
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
@@ -834,6 +836,21 @@ public class TrackerManagerImplTest {
         permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
 
         verify(mThreadScheduler, times(1)).scheduleInternalTask(any());
+    }
+
+    @Test
+    public void getNativeTrackingRecordTypes_withSensor_returnsSupportedRecordTypes() {
+        when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER))
+                .thenReturn(mock(Sensor.class));
+        Set<Integer> recordTypes = TrackerManager.getNativeTrackingRecordTypes(mContext);
+        assertThat(recordTypes).contains(RECORD_TYPE_STEPS);
+    }
+
+    @Test
+    public void getNativeTrackingRecordTypes_noSensor_returnsEmptySet() {
+        when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
+        Set<Integer> recordTypes = TrackerManager.getNativeTrackingRecordTypes(mContext);
+        assertThat(recordTypes).isEmpty();
     }
 
     private void grantAppStepsPermission(String packageName) {

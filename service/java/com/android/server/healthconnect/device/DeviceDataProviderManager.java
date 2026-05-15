@@ -30,8 +30,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
-import android.hardware.Sensor;
-import android.hardware.SensorManager;
 import android.health.connect.DeviceDataProviderInfo;
 import android.health.connect.DeviceDataSourceInfo;
 import android.health.connect.HealthConnectManager;
@@ -837,7 +835,7 @@ public class DeviceDataProviderManager {
                                                     || Boolean.parseBoolean(preferenceEnabled);
                                     return new DeviceDataTypeAdvertisement.Builder(
                                                     config.recordClass())
-                                            .setAvailable(hasPedometer())
+                                            .setAvailable(config.isAvailable().test(mUserContext))
                                             .setUserEnabled(isUserEnabled)
                                             // TODO(b/469717403): Decide Matchmaking behavior
                                             .build();
@@ -968,15 +966,7 @@ public class DeviceDataProviderManager {
         }
     }
 
-    private synchronized boolean hasPedometer() {
-        SensorManager sensorManager =
-                mUserContext.getApplicationContext().getSystemService(SensorManager.class);
-        if (sensorManager == null) {
-            return false;
-        }
 
-        return !Objects.isNull(sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER));
-    }
 
     private synchronized void addDeviceToPriorityList(String spn, Set<Integer> categories) {
         for (int category : categories) {

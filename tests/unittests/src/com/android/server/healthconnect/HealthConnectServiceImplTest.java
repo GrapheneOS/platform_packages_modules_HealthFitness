@@ -152,6 +152,8 @@ import android.content.pm.PermissionInfo;
 import android.content.pm.ResolveInfo;
 import android.database.sqlite.SQLiteException;
 import android.graphics.drawable.Drawable;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.DeleteMedicalResourcesRequest;
 import android.health.connect.DeleteUsingFiltersRequest;
@@ -518,6 +520,10 @@ public class HealthConnectServiceImplTest {
                 .thenReturn(mContext.getSystemService(ActivityManager.class));
         when(mServiceContext.getSystemService(PermissionManager.class))
                 .thenReturn(mPermissionManager);
+        SensorManager sensorManager = mock(SensorManager.class);
+        when(mServiceContext.getSystemService(SensorManager.class)).thenReturn(sensorManager);
+        when(sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER))
+                .thenReturn(mock(Sensor.class));
         when(mPreferenceHelper.getPreference(eq(SYNTHETIC_PACKAGE_NAME_SALT_PREFERENCE_KEY)))
                 .thenReturn(UUID.randomUUID().toString());
         when(mPreferenceHelper.getPreference(eq("TRACKING_PREF_1")))

@@ -4802,7 +4802,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         Set<Integer> supportedRecordTypes =
                 concat(
                                 mDeviceDataSourcesHelper.getAllAdvertisedRecordTypes().stream(),
-                                TrackerManager.getNativeTrackingRecordTypes().stream())
+                                TrackerManager.getNativeTrackingRecordTypes(mContext).stream())
                         .collect(toSet());
 
         return filterSensitiveDataTypes(supportedRecordTypes, attributionSource);
