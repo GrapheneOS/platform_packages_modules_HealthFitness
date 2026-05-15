@@ -23,7 +23,8 @@ BANNED_PATTERNS = [
     (
         r'new TemporaryFolder\s*\(\s*\)',
         "Found direct usage of 'new TemporaryFolder()'. "
-        "Please use 'new TemporaryFolder(ApplicationProvider.getApplicationContext().getFilesDir())' instead to avoid issues on low storage.",
+        "Please use 'PersistentTemporaryFolder' (annotated with @Rule) instead to avoid issues on low storage. "
+        "PersistentTemporaryFolder ensures files are stored in the persistent files directory.",
         r'\.java$'
     ),
 ]
