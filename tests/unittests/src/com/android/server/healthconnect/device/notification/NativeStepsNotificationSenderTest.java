@@ -20,6 +20,8 @@ import static android.app.Notification.EXTRA_TITLE;
 
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.NOTIFICATION_CONTENT;
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.NOTIFICATION_TITLE;
+import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.STEPS_NOTIFICATION_CONTENT;
+import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.STEPS_NOTIFICATION_TITLE;
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -41,6 +43,7 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
 import com.android.server.healthconnect.migration.notification.HealthConnectResourcesContext;
 import com.android.server.healthconnect.notifications.HealthConnectNotificationSender;
@@ -95,7 +98,8 @@ public class NativeStepsNotificationSenderTest {
     }
 
     @Test
-    public void sendNotification_success() {
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void sendNotification_success_distanceAndCaloriesEnabled() {
         mNativeStepsNotificationSender.sendNotification(mUserHandle);
         verify(mNotificationSender)
                 .sendNotificationAsUser(mNotificationCaptor.capture(), eq(mUserHandle));
@@ -103,6 +107,20 @@ public class NativeStepsNotificationSenderTest {
         Notification notification = mNotificationCaptor.getValue();
         assertThat(notification.extras.getString(EXTRA_TITLE)).isEqualTo(NOTIFICATION_TITLE);
         assertThat(notification.extras.getString(EXTRA_BIG_TEXT)).isEqualTo(NOTIFICATION_CONTENT);
+        assertThat(notification.actions).isNull();
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void sendNotification_success_distanceAndCaloriesDisabled() {
+        mNativeStepsNotificationSender.sendNotification(mUserHandle);
+        verify(mNotificationSender)
+                .sendNotificationAsUser(mNotificationCaptor.capture(), eq(mUserHandle));
+
+        Notification notification = mNotificationCaptor.getValue();
+        assertThat(notification.extras.getString(EXTRA_TITLE)).isEqualTo(STEPS_NOTIFICATION_TITLE);
+        assertThat(notification.extras.getString(EXTRA_BIG_TEXT))
+                .isEqualTo(STEPS_NOTIFICATION_CONTENT);
         assertThat(notification.actions).isNull();
     }
 

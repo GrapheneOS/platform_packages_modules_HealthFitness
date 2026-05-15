@@ -159,11 +159,10 @@ class BannerFactoryTest {
         val bannerData = BannerData.NativeDistanceCaloriesBanner
         val banner = bannerFactory.getBanner(bannerData)
         assertThat(banner.key).isEqualTo(BannerFactory.NATIVE_DISTANCE_CALORIES_BANNER_KEY)
-        assertThat(banner.title)
-            .isEqualTo("Activity data tracked on your phone will appear in Health Connect")
+        assertThat(banner.title).isEqualTo("New activity metrics tracked")
         assertThat(banner.summary)
             .isEqualTo(
-                "Steps, distance, and calories tracked by this device are now stored in Health Connect for connected apps to access"
+                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health Connect and choose which apps can view it."
             )
     }
 }

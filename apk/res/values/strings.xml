@@ -1885,9 +1885,9 @@
     <string name="native_steps_notification_title" description="Title of notification for native step tracking in Health Connect. [CHAR_LIMIT=NONE]">Steps are now in Health&#160;Connect</string>
     <string name="native_steps_notification_content" description="Description of notification for native step tracking in Health Connect. [CHAR_LIMIT=NONE]">Steps tracked by this device are now stored in Health&#160;Connect for connected apps to access</string>
 
-    <!-- TODO(b/485495330): Finalise the strings for the distance/calories banner -->
-    <string name="native_distance_calories_banner_title" description="Title of banner for native distance and calories tracking in Health Connect. [CHAR_LIMIT=100]">Activity data tracked on your phone will appear in Health&#160;Connect</string>
-    <string name="native_distance_calories_banner_summary" description="Description of banner for native distance and calories tracking in Health Connect. [CHAR_LIMIT=NONE]">Steps, distance, and calories tracked by this device are now stored in Health&#160;Connect for connected apps to access</string>
+    <!-- TODO(b/485495330): Finalise the strings for the distance/calories banner and notification -->
+    <string name="native_activity_metrics_title" description="Title of banner and notification for native activity tracking in Health Connect. [CHAR_LIMIT=100]">New activity metrics tracked</string>
+    <string name="native_activity_metrics_body" description="Description of banner and notification for native activity tracking in Health Connect. [CHAR_LIMIT=NONE]">This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health&#160;Connect and choose which apps can view it.</string>
     <!-- endregion -->
 
     <!-- region New Home Screen -->
