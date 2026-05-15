@@ -345,6 +345,7 @@ public class HealthConnectServiceImplTest {
                     "revokeAllHealthPermissions",
                     "getGrantedHealthPermissions",
                     "getHealthApps",
+                    "isBodySensorSplitPermissionApp",
                     "getHealthPermissionsFlags",
                     "setHealthPermissionsUserFixedFlagValue",
                     "getHistoricalAccessStartDateInMilliseconds",
@@ -1061,6 +1062,61 @@ public class HealthConnectServiceImplTest {
         assertThrows(
                 IllegalStateException.class,
                 () -> mHealthConnectService.getHealthApps(mUserHandle));
+    }
+
+    @Test
+    @EnableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testIsBodySensorSplitPermissionApp_callsPermissionHelper() {
+        String packageName = "test.package";
+        when(mHealthConnectPermissionHelper.isBodySensorSplitPermissionApp(
+                        packageName, mUserHandle))
+                .thenReturn(true);
+
+        boolean result =
+                mHealthConnectService.isBodySensorSplitPermissionApp(packageName, mUserHandle);
+
+        assertThat(result).isTrue();
+        verify(mHealthConnectPermissionHelper)
+                .isBodySensorSplitPermissionApp(packageName, mUserHandle);
+    }
+
+    @Test
+    @DisableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testIsBodySensorSplitPermissionApp_flagDisabled_throwsException() {
+        String packageName = "test.package";
+        assertThrows(
+                UnsupportedOperationException.class,
+                () ->
+                        mHealthConnectService.isBodySensorSplitPermissionApp(
+                                packageName, mUserHandle));
+    }
+
+    @Test
+    @EnableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testIsBodySensorSplitPermissionApp_noPermission_throwsSecurityException() {
+        String packageName = "test.package";
+        doThrow(new SecurityException())
+                .when(mHealthConnectPermissionHelper)
+                .isBodySensorSplitPermissionApp(any(), any());
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mHealthConnectService.isBodySensorSplitPermissionApp(
+                                packageName, mUserHandle));
+    }
+
+    @Test
+    @EnableFlags({FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS})
+    public void testIsBodySensorSplitPermissionApp_dataSyncInProgress_throwsException() {
+        String packageName = "test.package";
+        when(mMigrationStateManager.isMigrationInProgress()).thenReturn(true);
+
+        assertThrows(
+                IllegalStateException.class,
+                () ->
+                        mHealthConnectService.isBodySensorSplitPermissionApp(
+                                packageName, mUserHandle));
     }
 
     @Test

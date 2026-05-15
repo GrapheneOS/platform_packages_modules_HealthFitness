@@ -4316,6 +4316,174 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
+    public void isBodySensorSplitPermissionApp_noPermission_throwsSecurityException() {
+        doThrow(new SecurityException())
+                .when(mContext)
+                .enforceCallingOrSelfPermission(eq(MANAGE_HEALTH_PERMISSIONS), anyString());
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER));
+    }
+
+    @Test
+    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    public void isBodySensorSplitPermissionApp_preBaklava_returnsFalse() {
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_noHealthPermissions_returnsFalse()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app = getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {});
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_packageNotFound_returnsFalse() throws Exception {
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
+                .thenThrow(new PackageManager.NameNotFoundException());
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_explicitHr_returnsFalse()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, TEST_PACKAGE_NAME, CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_USER_SET);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_implicitHr_returnsTrue()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, TEST_PACKAGE_NAME, CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isTrue();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_readHrAndBackground_returnsTrue()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.READ_HEART_RATE,
+                            HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+                        });
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, TEST_PACKAGE_NAME, CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND,
+                        TEST_PACKAGE_NAME,
+                        CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isTrue();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_readBackgroundOnly_returnsFalse()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND});
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND,
+                        TEST_PACKAGE_NAME,
+                        CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_appInfoNull_returnsFalse()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
+        app.applicationInfo = null;
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    public void isBodySensorSplitPermissionApp_postBaklava_notSplittablePermissions_returnsFalse()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA, new String[] {HealthPermissions.READ_STEPS});
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any())).thenReturn(app);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_STEPS, TEST_PACKAGE_NAME, CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
+
+        assertThat(
+                        mPermissionHelper.isBodySensorSplitPermissionApp(
+                                TEST_PACKAGE_NAME, CURRENT_USER))
+                .isFalse();
+    }
+
+    @Test
     @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void grantHealthPermission_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";

@@ -23,6 +23,7 @@ import static android.content.pm.PackageManager.GET_PERMISSIONS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.READ_HEART_RATE;
+import static android.health.connect.common.PermissionUtils.getRequestedHealthPermissions;
 
 import static com.android.server.healthconnect.permission.PackageInfoUtils.getPackageInfoUnchecked;
 
@@ -56,12 +57,12 @@ import java.time.Instant;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * A handler for HealthConnect permission-related logic.
@@ -386,7 +387,7 @@ public final class HealthConnectPermissionHelper {
 
     /** See {@link HealthConnectManager#getHealthPermissionsFlags(String, List)}. */
     public Map<String, Integer> getHealthPermissionsFlags(
-            String packageName, UserHandle user, List<String> permissions) {
+            String packageName, UserHandle user, Collection<String> permissions) {
         enforceManageHealthPermissions(/* message= */ "getHealthPermissionsFlags");
         UserHandle checkedUser = UserHandle.of(handleIncomingUser(user.getIdentifier()));
         enforceValidPackage(packageName, checkedUser);
@@ -513,10 +514,14 @@ public final class HealthConnectPermissionHelper {
                 Map<String, Integer> packageFlags = Collections.emptyMap();
                 if (AconfigFlagHelper.isSharedUidSupportEnabled()
                         && packageInfo.applicationInfo != null) {
-                    // For Shared UID, we use the union of all valid health permissions in the UID group
-                    // to determine if an app has a valid permissions composition. This ensures partner
-                    // apps that inherit access via the shared UID remain visible in the UI for transparency,
-                    // even if their individual manifest declarations would otherwise be filtered out as invalid.
+                    // For Shared UID, we use the union of all valid health permissions in the UID
+                    // group
+                    // to determine if an app has a valid permissions composition. This ensures
+                    // partner
+                    // apps that inherit access via the shared UID remain visible in the UI for
+                    // transparency,
+                    // even if their individual manifest declarations would otherwise be filtered
+                    // out as invalid.
                     validPermissions =
                             PermissionUtils.getValidRequestedHealthPermissionsForUid(
                                     mPackageManager, packageInfo.packageName, mContext);
@@ -555,6 +560,43 @@ public final class HealthConnectPermissionHelper {
         }
 
         return validPackages;
+    }
+
+    /**
+     * Returns whether the app is considered a "split-permission" app (i.e. an app that is only
+     * using health permissions as a result of a split-permission auto-migration of the legacy
+     * body-sensor permission).
+     */
+    public boolean isBodySensorSplitPermissionApp(String packageName, UserHandle userHandle) {
+        enforceManageHealthPermissions(/* message= */ "isBodySensorSplitPermissionApp");
+
+        if (!SdkLevel.isAtLeastB()) {
+            return false;
+        }
+
+        PackageInfo packageInfo;
+        try {
+            packageInfo =
+                    getPackageInfoUnchecked(
+                            packageName,
+                            userHandle,
+                            PackageManager.PackageInfoFlags.of(GET_PERMISSIONS),
+                            mContext);
+        } catch (IllegalArgumentException e) {
+            // If the package can't be found, be conservative and assume they
+            // are explicitly requesting a health permission.
+            return false;
+        }
+
+        Set<String> requestedHealthPermissions =
+                getRequestedHealthPermissions(mContext, packageInfo, /* includeImplicit= */ true);
+
+        if (requestedHealthPermissions.isEmpty()) {
+            return false;
+        }
+
+        return !isPackageExplicitlyRequestingHealthPermission(
+                packageName, userHandle, packageInfo, requestedHealthPermissions);
     }
 
     private boolean hasValidPermissionsComposition(
@@ -629,23 +671,32 @@ public final class HealthConnectPermissionHelper {
             // are explicitly requesting a health permission.
             return true;
         }
-        Set<String> requestedPermissions = new ArraySet<>(packageInfo.requestedPermissions);
 
-        Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(mContext);
-        List<String> requestedHealthPermissions =
-                requestedPermissions.stream()
-                        .filter(
-                                requestedPermission ->
-                                        healthPermissions.contains(requestedPermission))
-                        .collect(Collectors.toList());
+        Set<String> requestedHealthPermissions =
+                getRequestedHealthPermissions(mContext, packageInfo, /* includeImplicit= */ true);
+
+        return isPackageExplicitlyRequestingHealthPermission(
+                packageName, userHandle, packageInfo, requestedHealthPermissions);
+    }
+
+    /**
+     * Returns whether the given package is explicitly requesting health permissions (i.e. not as a
+     * result of a split permission platform migration).
+     */
+    private boolean isPackageExplicitlyRequestingHealthPermission(
+            String packageName,
+            UserHandle userHandle,
+            PackageInfo packageInfo,
+            Collection<String> requestedHealthPermissions) {
         if (requestedHealthPermissions.isEmpty()) {
             return false;
         }
 
-        if (!canPotentiallyBeSplitPermissions(requestedHealthPermissions)
-                || packageInfo.applicationInfo == null) {
+        if (packageInfo.applicationInfo == null
+                || !canPotentiallyBeSplitPermissions(requestedHealthPermissions)) {
             return true;
         }
+
         // Check the permission flags to see if these permissions are requested
         // as a result of a split-permission due to a platform upgrade.
         Map<String, Integer> permissionFlags;
@@ -795,7 +846,8 @@ public final class HealthConnectPermissionHelper {
             int permissionFlag = validPermissionFlags.getOrDefault(permission, 0);
             int packageFlag = packageFlagsToUse.getOrDefault(permission, 0);
             // isPermissionGranted is used for both paths now. For Shared UID, packageFlagsToUse is
-            // pre-aggregated upfront across the UID group to avoid slow system checkPermission calls.
+            // pre-aggregated upfront across the UID group to avoid slow system checkPermission
+            // calls.
             boolean isGranted = isPermissionGranted(packageFlag, permissionFlag);
             isSystem = isSystem || !isUserSensitive(isGranted, permissionFlag);
 
@@ -890,10 +942,8 @@ public final class HealthConnectPermissionHelper {
                                         PackageManager.PackageInfoFlags.of(GET_PERMISSIONS),
                                         mContext);
                         if (info.requestedPermissions != null
-                                && Arrays.asList(info.requestedPermissions)
-                                        .contains(permissionName)
-                                && !isRequestingSplitPermission(
-                                        pkg, userHandle, permissionName)) {
+                                && Arrays.asList(info.requestedPermissions).contains(permissionName)
+                                && !isRequestingSplitPermission(pkg, userHandle, permissionName)) {
                             // Explicitly requested by at least one package in the UID group.
                             return true;
                         }
@@ -954,7 +1004,7 @@ public final class HealthConnectPermissionHelper {
         }
     }
 
-    private static boolean canPotentiallyBeSplitPermissions(List<String> permissions) {
+    private static boolean canPotentiallyBeSplitPermissions(Collection<String> permissions) {
         return (permissions.size() == 1 && permissions.contains(HealthPermissions.READ_HEART_RATE))
                 || (permissions.size() == 2
                         && permissions.contains(HealthPermissions.READ_HEART_RATE)
@@ -1151,7 +1201,7 @@ public final class HealthConnectPermissionHelper {
     }
 
     private Map<String, Integer> getHealthPermissionsFlagsUnchecked(
-            String packageName, UserHandle user, List<String> permissions) {
+            String packageName, UserHandle user, Collection<String> permissions) {
         enforceValidHealthPermissions(packageName, user, permissions);
 
         Map<String, Integer> result = new ArrayMap<>();
@@ -1336,7 +1386,7 @@ public final class HealthConnectPermissionHelper {
     }
 
     private void enforceValidHealthPermissions(
-            String packageName, UserHandle user, List<String> permissions) {
+            String packageName, UserHandle user, Collection<String> permissions) {
         PackageInfo packageInfo =
                 getPackageInfoUnchecked(
                         packageName,
