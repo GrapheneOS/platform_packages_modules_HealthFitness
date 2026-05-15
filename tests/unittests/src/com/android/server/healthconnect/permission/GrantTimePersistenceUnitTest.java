@@ -22,6 +22,7 @@ import static com.android.server.healthconnect.permission.FirstGrantTimeDatastor
 import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
 import android.util.ArrayMap;
 
@@ -34,7 +35,6 @@ import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -75,7 +75,7 @@ public class GrantTimePersistenceUnitTest {
     private static final UserGrantTimeState EMPTY_STATE =
             new UserGrantTimeState(new ArrayMap<>(), new ArrayMap<>(), 3);
 
-    @Rule public final TemporaryFolder temporaryFolder = new TemporaryFolder();
+    @Rule public final PersistentTemporaryFolder temporaryFolder = new PersistentTemporaryFolder();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private final UserHandle mUser = UserHandle.of(UserHandle.myUserId());

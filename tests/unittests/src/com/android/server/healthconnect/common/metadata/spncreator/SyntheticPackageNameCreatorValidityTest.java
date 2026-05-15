@@ -22,6 +22,7 @@ import android.content.Context;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.Device.DeviceType;
 import android.health.connect.device.SyntheticPackageNameMatcher;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.LargeTest;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -34,7 +35,6 @@ import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 
 import java.nio.charset.Charset;
@@ -68,7 +68,8 @@ public class SyntheticPackageNameCreatorValidityTest {
     private String mCallingPackage;
     private SyntheticPackageNameCreator mSyntheticPackageNameCreator;
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     private static Collection<Object[]> getParams() {
         final List<Object[]> params = new ArrayList<>();

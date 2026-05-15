@@ -39,6 +39,7 @@ import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.permission.PermissionManager;
@@ -59,7 +60,6 @@ import com.android.server.healthconnect.permission.PermissionPackageChangesOrche
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -75,7 +75,10 @@ public class HealthConnectManagerServiceTest {
     private static final String ANDROID_SERVER_PACKAGE_NAME = "com.android.server";
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Mock private Context mContext;
     @Mock private SystemService.TargetUser mMockTargetUser;

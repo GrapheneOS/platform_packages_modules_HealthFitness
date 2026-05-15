@@ -52,6 +52,7 @@ import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.StorageUtils;
 import android.healthconnect.testing.unittest.TaskUtils;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.net.Uri;
 import android.os.UserHandle;
 import android.platform.test.annotations.EnableFlags;
@@ -84,7 +85,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -117,7 +117,10 @@ public class ImportManagerTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDirectory = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDirectory =
+            new PersistentTemporaryFolder();
 
     private ImportManager mImportManagerSpy;
 

@@ -47,6 +47,7 @@ android_library {
         "src/android/healthconnect/testing/unittest/**/*.java",
     ],
     static_libs: [
+        "androidx.test.core",
         "androidx.test.ext.junit",
         "androidx.test.ext.truth",
         "androidx.test.rules",

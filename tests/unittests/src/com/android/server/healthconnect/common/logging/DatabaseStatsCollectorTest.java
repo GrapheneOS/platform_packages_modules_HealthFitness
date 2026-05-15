@@ -33,6 +33,7 @@ import android.health.connect.datatypes.MedicalResource;
 import android.healthconnect.testing.shared.phr.ImmunizationBuilder;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.fakes.FakeTimeSource;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.net.Uri;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -50,7 +51,6 @@ import com.android.server.healthconnect.phr.storage.MedicalResourceHelper;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -64,7 +64,11 @@ import java.util.List;
 public class DatabaseStatsCollectorTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mTemporaryFolder = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mPersistentTemporaryFolder =
+            new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private static final String PACKAGE_NAME = "com.my.package";
@@ -89,7 +93,7 @@ public class DatabaseStatsCollectorTest {
                         .setHealthPermissionIntentAppsTracker(
                                 mock(HealthPermissionIntentAppsTracker.class))
                         .setTimeSource(mFakeTimeSource)
-                        .setEnvironmentDataDirectory(mTemporaryFolder.getRoot())
+                        .setEnvironmentDataDirectory(mPersistentTemporaryFolder.getRoot())
                         .build();
         mFitnessTestUtils = new FitnessTestUtils(mHealthConnectInjector);
         mFitnessTestUtils.insertApp(PACKAGE_NAME);
