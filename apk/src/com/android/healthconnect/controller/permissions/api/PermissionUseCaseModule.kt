@@ -41,4 +41,10 @@ interface PermissionUseCaseModule {
     @Binds
     @Singleton
     abstract fun bindGetHealthAppsUseCase(useCase: GetHealthAppsUseCase): IGetHealthAppsUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindIsBodySensorSplitPermissionAppUseCase(
+        useCase: IsBodySensorSplitPermissionAppUseCase
+    ): IIsBodySensorSplitPermissionAppUseCase
 }

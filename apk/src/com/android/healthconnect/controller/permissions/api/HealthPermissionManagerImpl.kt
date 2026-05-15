@@ -57,6 +57,10 @@ class HealthPermissionManagerImpl @Inject constructor(private val manager: Healt
         return manager.getHealthApps()
     }
 
+    override fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+        return manager.isBodySensorSplitPermissionApp(packageName)
+    }
+
     override fun revokeHealthPermission(packageName: String, permissionName: String) {
         manager.revokeHealthPermission(packageName, permissionName, /* reason= */ "")
     }

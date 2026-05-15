@@ -29,6 +29,7 @@ class FakeHealthPermissionManager : HealthPermissionManager {
     private val grantedPermissions = mutableMapOf<String, MutableList<String>>()
     private val healthPermissionFlags = mutableMapOf<String, Map<String, Int>>()
     private var healthApps = listOf<HealthApp>()
+    private var isBodySensorSplitPermissionApp = false
 
     var revokeHealthPermissionInvocations = 0
     var grantHealthPermissionInvocations = 0
@@ -39,6 +40,11 @@ class FakeHealthPermissionManager : HealthPermissionManager {
         grantedPermissions.clear()
         healthPermissionFlags.clear()
         healthApps = emptyList()
+        isBodySensorSplitPermissionApp = false
+    }
+
+    fun setIsBodySensorSplitPermissionApp(isBodySensorSplitPermissionApp: Boolean) {
+        this.isBodySensorSplitPermissionApp = isBodySensorSplitPermissionApp
     }
 
     fun setHealthApps(healthApps: List<HealthApp>) {
@@ -94,6 +100,10 @@ class FakeHealthPermissionManager : HealthPermissionManager {
 
     override fun getHealthApps(): List<HealthApp> {
         return healthApps
+    }
+
+    override fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+        return isBodySensorSplitPermissionApp
     }
 
     override fun revokeHealthPermission(packageName: String, permissionName: String) {

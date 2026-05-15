@@ -37,6 +37,8 @@ interface HealthPermissionManager {
 
     fun getHealthApps(): List<HealthApp>
 
+    fun isBodySensorSplitPermissionApp(packageName: String): Boolean
+
     fun revokeHealthPermission(packageName: String, permissionName: String)
 
     fun revokeHealthPermissions(packageName: String, permissions: List<String>): List<String>

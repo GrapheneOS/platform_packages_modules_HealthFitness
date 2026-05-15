@@ -108,6 +108,14 @@ class HealthPermissionManagerImplTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun isBodySensorSplitPermissionApp_callsHealthConnectManager() {
+        healthPermissionManager.isBodySensorSplitPermissionApp("packageName")
+
+        verify(healthConnectManager).isBodySensorSplitPermissionApp("packageName")
+    }
+
+    @Test
     fun revokeHealthPermission_callsHealthConnectManager() {
         val packageName = "package.name"
         val permission = "Permission 1"

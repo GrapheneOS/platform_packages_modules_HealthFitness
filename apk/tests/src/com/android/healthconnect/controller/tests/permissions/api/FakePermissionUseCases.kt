@@ -20,6 +20,7 @@ import android.health.connect.HealthApp
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IIsBodySensorSplitPermissionAppUseCase
 import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.tests.utils.di.FakeUseCase
@@ -40,6 +41,25 @@ class FakeGetHealthAppsUseCase :
     override fun reset() {
         super.reset()
         healthApps = emptyList()
+    }
+}
+
+class FakeIsBodySensorSplitPermissionAppUseCase :
+    FakeUseCase<String, Boolean>(dispatcher = Dispatchers.Unconfined),
+    IIsBodySensorSplitPermissionAppUseCase {
+    private var isBodySensorSplitPermissionApp: Boolean = false
+
+    fun updateIsBodySensorSplitPermissionApp(isBodySensorSplitPermissionApp: Boolean) {
+        this.isBodySensorSplitPermissionApp = isBodySensorSplitPermissionApp
+    }
+
+    override suspend fun successValue(input: String): Boolean {
+        return isBodySensorSplitPermissionApp
+    }
+
+    override fun reset() {
+        super.reset()
+        isBodySensorSplitPermissionApp = false
     }
 }
 
