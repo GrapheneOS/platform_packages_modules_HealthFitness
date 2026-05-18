@@ -47,6 +47,7 @@ import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
@@ -54,6 +55,8 @@ import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriori
 import java.time.Instant;
 import java.time.Period;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -132,31 +135,18 @@ public final class HealthConnectPermissionHelper {
         UserHandle checkedUser = UserHandle.of(handleIncomingUser(user.getIdentifier()));
         enforceValidPackage(packageName, checkedUser);
         enforceSupportPermissionsUsageIntent(packageName, checkedUser, permissionName);
+
         final long token = Binder.clearCallingIdentity();
         try {
-            mPackageManager.grantRuntimePermission(packageName, permissionName, checkedUser);
-            mPackageManager.updatePermissionFlags(
-                    permissionName,
-                    packageName,
-                    MASK_PERMISSION_FLAGS,
-                    PackageManager.FLAG_PERMISSION_USER_SET,
-                    checkedUser);
-
-            // If is split permission, automatically grant BODY_SENSORS or BACKGROUND.
-            if ((permissionName.equals(READ_HEART_RATE)
-                            || permissionName.equals(READ_HEALTH_DATA_IN_BACKGROUND))
-                    && isAppRequestingPermissionWithOutdatedTargetSdk(
-                            packageName,
-                            user,
-                            toLegacyPermission(permissionName),
-                            Build.VERSION_CODES.BAKLAVA)) {
-                grantRuntimePermissionAndUpdateFlags(
-                        packageName,
-                        user,
-                        toLegacyPermission(permissionName),
-                        PackageManager.FLAG_PERMISSION_USER_SET);
+            if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+                String targetPackageName = getTargetPackageName(packageName, permissionName);
+                grantInternal(targetPackageName, permissionName, checkedUser, user);
+                if (!targetPackageName.equals(packageName)) {
+                    mAppInfoHelper.getOrInsertAppInfoId(packageName);
+                }
+            } else {
+                grantInternal(packageName, permissionName, checkedUser, user);
             }
-            mAppInfoHelper.getOrInsertAppInfoId(packageName);
             addToPriorityListIfRequired(packageName, permissionName, user);
         } finally {
             Binder.restoreCallingIdentity(token);
@@ -219,53 +209,100 @@ public final class HealthConnectPermissionHelper {
         enforceValidHealthPermission(permissionName);
         UserHandle checkedUser = UserHandle.of(handleIncomingUser(user.getIdentifier()));
         enforceValidPackage(packageName, checkedUser);
+
         final long token = Binder.clearCallingIdentity();
         try {
-            // checkPermission doesn't have a variant that accepts user, get the packageManager for
-            // the user.
-            boolean isAlreadyDenied =
-                    mContext.createContextAsUser(checkedUser, /* flags */ 0)
-                                    .getPackageManager()
-                                    .checkPermission(permissionName, packageName)
-                            == PackageManager.PERMISSION_DENIED;
-            int permissionFlags =
-                    mPackageManager.getPermissionFlags(permissionName, packageName, checkedUser);
-            if (!isAlreadyDenied) {
-                revokeRuntimePermission(packageName, checkedUser, permissionName, reason);
-            }
-            if (isAlreadyDenied
-                    && (permissionFlags & PackageManager.FLAG_PERMISSION_USER_SET) != 0) {
-                permissionFlags = permissionFlags | PackageManager.FLAG_PERMISSION_USER_FIXED;
+            if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+                String targetPackageName = getTargetPackageName(packageName, permissionName);
+                revokeInternal(
+                        mContext, targetPackageName, permissionName, reason, checkedUser, user);
             } else {
-                permissionFlags = permissionFlags | PackageManager.FLAG_PERMISSION_USER_SET;
-            }
-            permissionFlags = permissionFlags & ~PackageManager.FLAG_PERMISSION_AUTO_REVOKED;
-            mPackageManager.updatePermissionFlags(
-                    permissionName,
-                    packageName,
-                    MASK_PERMISSION_FLAGS,
-                    permissionFlags,
-                    checkedUser);
-            // If is from split permission, automatically revoke BODY_SENSORS or BACKGROUND.
-            if ((permissionName.equals(READ_HEART_RATE)
-                            || permissionName.equals(READ_HEALTH_DATA_IN_BACKGROUND))
-                    && isAppRequestingPermissionWithOutdatedTargetSdk(
-                            packageName,
-                            user,
-                            toLegacyPermission(permissionName),
-                            Build.VERSION_CODES.BAKLAVA)) {
-                revokeRuntimePermissionAndUpdateFlags(
-                        packageName,
-                        user,
-                        toLegacyPermission(permissionName),
-                        permissionFlags,
-                        reason);
+                revokeInternal(mContext, packageName, permissionName, reason, checkedUser, user);
             }
 
             removeFromPriorityListIfRequired(packageName, permissionName, user);
 
         } finally {
             Binder.restoreCallingIdentity(token);
+        }
+    }
+
+    private void grantInternal(
+            String targetPackageName,
+            String permissionName,
+            UserHandle checkedUser,
+            UserHandle originalUser) {
+        mPackageManager.grantRuntimePermission(targetPackageName, permissionName, checkedUser);
+        mPackageManager.updatePermissionFlags(
+                permissionName,
+                targetPackageName,
+                MASK_PERMISSION_FLAGS,
+                PackageManager.FLAG_PERMISSION_USER_SET,
+                checkedUser);
+
+        // If is split permission, automatically grant BODY_SENSORS or BACKGROUND.
+        if ((permissionName.equals(READ_HEART_RATE)
+                        || permissionName.equals(READ_HEALTH_DATA_IN_BACKGROUND))
+                && isAppRequestingPermissionWithOutdatedTargetSdk(
+                        targetPackageName,
+                        originalUser,
+                        toLegacyPermission(permissionName),
+                        Build.VERSION_CODES.BAKLAVA)) {
+            grantRuntimePermissionAndUpdateFlags(
+                    targetPackageName,
+                    originalUser,
+                    toLegacyPermission(permissionName),
+                    PackageManager.FLAG_PERMISSION_USER_SET);
+        }
+        mAppInfoHelper.getOrInsertAppInfoId(targetPackageName);
+    }
+
+    private void revokeInternal(
+            Context context,
+            String targetPackageName,
+            String permissionName,
+            @Nullable String reason,
+            UserHandle checkedUser,
+            UserHandle originalUser) {
+        // checkPermission doesn't have a variant that accepts user, get the packageManager for
+        // the user.
+        Context userContext = context.createContextAsUser(checkedUser, /* flags */ 0);
+        boolean isAlreadyDenied =
+                userContext.getPackageManager().checkPermission(permissionName, targetPackageName)
+                        == PackageManager.PERMISSION_DENIED;
+        int permissionFlags =
+                mPackageManager.getPermissionFlags(permissionName, targetPackageName, checkedUser);
+        if (!isAlreadyDenied) {
+            revokeRuntimePermission(targetPackageName, checkedUser, permissionName, reason);
+        }
+
+        if (isAlreadyDenied && (permissionFlags & PackageManager.FLAG_PERMISSION_USER_SET) != 0) {
+            permissionFlags = permissionFlags | PackageManager.FLAG_PERMISSION_USER_FIXED;
+        } else {
+            permissionFlags = permissionFlags | PackageManager.FLAG_PERMISSION_USER_SET;
+        }
+        permissionFlags = permissionFlags & ~PackageManager.FLAG_PERMISSION_AUTO_REVOKED;
+        mPackageManager.updatePermissionFlags(
+                permissionName,
+                targetPackageName,
+                MASK_PERMISSION_FLAGS,
+                permissionFlags,
+                checkedUser);
+
+        // If is from split permission, automatically revoke BODY_SENSORS or BACKGROUND.
+        if ((permissionName.equals(READ_HEART_RATE)
+                        || permissionName.equals(READ_HEALTH_DATA_IN_BACKGROUND))
+                && isAppRequestingPermissionWithOutdatedTargetSdk(
+                        targetPackageName,
+                        originalUser,
+                        toLegacyPermission(permissionName),
+                        Build.VERSION_CODES.BAKLAVA)) {
+            revokeRuntimePermissionAndUpdateFlags(
+                    targetPackageName,
+                    originalUser,
+                    toLegacyPermission(permissionName),
+                    permissionFlags,
+                    reason);
         }
     }
 
@@ -455,10 +492,42 @@ public final class HealthConnectPermissionHelper {
                     PackageInfoUtils.getPackagesWithLegacyIntent(mContext, user);
             Map<String, AppInfoInternal> appInfoMap = mAppInfoHelper.getAppInfoMap();
 
+            Map<Integer, Map<String, Integer>> uidToPackageFlags = new ArrayMap<>();
+            if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+                for (PackageInfo info : compatiblePackages) {
+                    if (info.applicationInfo != null && info.requestedPermissions != null) {
+                        int uid = info.applicationInfo.uid;
+                        Map<String, Integer> flags =
+                                uidToPackageFlags.computeIfAbsent(uid, k -> new ArrayMap<>());
+                        for (int i = 0; i < info.requestedPermissions.length; i++) {
+                            String perm = info.requestedPermissions[i];
+                            int flag = info.requestedPermissionsFlags[i];
+                            flags.merge(perm, flag, (oldVal, newVal) -> oldVal | newVal);
+                        }
+                    }
+                }
+            }
+
             for (PackageInfo packageInfo : compatiblePackages) {
-                Set<String> validPermissions =
-                        PermissionUtils.getValidRequestedHealthPermissions(
-                                mContext, packageInfo, /* includeImplicit */ true);
+                Set<String> validPermissions;
+                Map<String, Integer> packageFlags = Collections.emptyMap();
+                if (AconfigFlagHelper.isSharedUidSupportEnabled()
+                        && packageInfo.applicationInfo != null) {
+                    // For Shared UID, we use the union of all valid health permissions in the UID group
+                    // to determine if an app has a valid permissions composition. This ensures partner
+                    // apps that inherit access via the shared UID remain visible in the UI for transparency,
+                    // even if their individual manifest declarations would otherwise be filtered out as invalid.
+                    validPermissions =
+                            PermissionUtils.getValidRequestedHealthPermissionsForUid(
+                                    mPackageManager, packageInfo.packageName, mContext);
+                    packageFlags =
+                            uidToPackageFlags.getOrDefault(
+                                    packageInfo.applicationInfo.uid, Collections.emptyMap());
+                } else {
+                    validPermissions =
+                            PermissionUtils.getValidRequestedHealthPermissions(
+                                    mContext, packageInfo, /* includeImplicit */ true);
+                }
 
                 // While simply requesting any system permissions suffices for apps to be
                 // displayed on Wear, all other devices checking health permissions
@@ -478,7 +547,8 @@ public final class HealthConnectPermissionHelper {
                                 medicalPermissions,
                                 additionalPermissions,
                                 hasContributedData(packageInfo, appInfoMap),
-                                packagesWithLegacyIntent.contains(packageInfo.packageName)));
+                                packagesWithLegacyIntent.contains(packageInfo.packageName),
+                                packageFlags));
             }
         } finally {
             Binder.restoreCallingIdentity(token);
@@ -605,6 +675,24 @@ public final class HealthConnectPermissionHelper {
      */
     public boolean hasNonUserSensitiveHealthPermission(
             String packageName, UserHandle user, Context context) {
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            // An app in a Shared UID group is considered a "system app" if any health permission
+            // granted to the group is non-user-sensitive.
+            List<String> aggregatedPermissions =
+                    PermissionUtils.getDeclaredHealthPermissionsForUid(
+                            mPackageManager, packageName, mContext);
+            for (String permission : aggregatedPermissions) {
+                int permissionFlag = getHealthPermissionFlags(packageName, user, permission);
+                boolean isGranted =
+                        mPackageManager.checkPermission(permission, packageName)
+                                == PERMISSION_GRANTED;
+                if (!isUserSensitive(isGranted, permissionFlag)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         PackageInfo app;
         try {
             app =
@@ -663,7 +751,8 @@ public final class HealthConnectPermissionHelper {
             Set<String> medicalPermissions,
             Set<String> additionalPermissions,
             boolean hasContributedData,
-            boolean hasLegacyPermission) {
+            boolean hasLegacyPermission,
+            Map<String, Integer> packageFlags) {
         int fitnessStatus = HealthPermissions.PERMISSION_STATUS_NONE;
         int medicalStatus = HealthPermissions.PERMISSION_STATUS_NONE;
         int additionalStatus = HealthPermissions.PERMISSION_STATUS_NONE;
@@ -675,8 +764,9 @@ public final class HealthConnectPermissionHelper {
             legacyStatus = HealthPermissions.PERMISSION_STATUS_DECLARED;
         }
 
-        if (packageInfo.requestedPermissions == null
-                || packageInfo.requestedPermissionsFlags == null) {
+        if (!AconfigFlagHelper.isSharedUidSupportEnabled()
+                && (packageInfo.requestedPermissions == null
+                        || packageInfo.requestedPermissionsFlags == null)) {
             return new HealthApp(
                     packageInfo.packageName,
                     isSystem,
@@ -689,14 +779,23 @@ public final class HealthConnectPermissionHelper {
                 getHealthPermissionsFlagsForFixedSet(
                         packageInfo.packageName, user, validRequestedHealthPermissions);
 
-        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-            String permission = packageInfo.requestedPermissions[i];
-            if (!validRequestedHealthPermissions.contains(permission)) {
-                continue;
+        Map<String, Integer> packageFlagsToUse = packageFlags;
+        if (!AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            packageFlagsToUse = new ArrayMap<>();
+            if (packageInfo.requestedPermissions != null) {
+                for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                    packageFlagsToUse.put(
+                            packageInfo.requestedPermissions[i],
+                            packageInfo.requestedPermissionsFlags[i]);
+                }
             }
+        }
 
-            int packageFlag = packageInfo.requestedPermissionsFlags[i];
+        for (String permission : validRequestedHealthPermissions) {
             int permissionFlag = validPermissionFlags.getOrDefault(permission, 0);
+            int packageFlag = packageFlagsToUse.getOrDefault(permission, 0);
+            // isPermissionGranted is used for both paths now. For Shared UID, packageFlagsToUse is
+            // pre-aggregated upfront across the UID group to avoid slow system checkPermission calls.
             boolean isGranted = isPermissionGranted(packageFlag, permissionFlag);
             isSystem = isSystem || !isUserSensitive(isGranted, permissionFlag);
 
@@ -737,6 +836,22 @@ public final class HealthConnectPermissionHelper {
             return false;
         }
 
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
+            if (uid != null) {
+                String[] packages =
+                        mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
+                // If any app in the group explicitly requests a health permission, the entire group
+                // is subject to transparency requirements.
+                for (String pkg : packages) {
+                    if (isPackageExplicitlyRequestingHealthPermission(pkg, userHandle)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
         // We only need to enforce the rationale intent if the app is explicitly
         // requesting at least one health permission. If the app isn't
         // requesting any health permissions, or is only requesting them as a
@@ -759,6 +874,35 @@ public final class HealthConnectPermissionHelper {
         // The rationale intent is not currently required on Wear devices.
         if (mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)) {
             return false;
+        }
+
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
+            if (uid != null) {
+                String[] packages =
+                        mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
+                for (String pkg : packages) {
+                    try {
+                        PackageInfo info =
+                                getPackageInfoUnchecked(
+                                        pkg,
+                                        userHandle,
+                                        PackageManager.PackageInfoFlags.of(GET_PERMISSIONS),
+                                        mContext);
+                        if (info.requestedPermissions != null
+                                && Arrays.asList(info.requestedPermissions)
+                                        .contains(permissionName)
+                                && !isRequestingSplitPermission(
+                                        pkg, userHandle, permissionName)) {
+                            // Explicitly requested by at least one package in the UID group.
+                            return true;
+                        }
+                    } catch (IllegalArgumentException e) {
+                        // Skip missing package
+                    }
+                }
+                return false;
+            }
         }
 
         // When flag is enabled, and is requesting split permission, do not enforce
@@ -784,70 +928,29 @@ public final class HealthConnectPermissionHelper {
         enforceValidHealthPermission(permissionName);
         enforceSupportPermissionsUsageIntent(packageName, checkedUser, permissionName);
 
-        mPackageManager.grantRuntimePermission(packageName, permissionName, checkedUser);
-        mPackageManager.updatePermissionFlags(
-                permissionName,
-                packageName,
-                MASK_PERMISSION_FLAGS,
-                PackageManager.FLAG_PERMISSION_USER_SET,
-                checkedUser);
-
-        // If is split permission, automatically grant BODY_SENSORS or BACKGROUND.
-        if ((permissionName.equals(READ_HEART_RATE)
-                        || permissionName.equals(READ_HEALTH_DATA_IN_BACKGROUND))
-                && isAppRequestingPermissionWithOutdatedTargetSdk(
-                        packageName,
-                        originalUser,
-                        toLegacyPermission(permissionName),
-                        Build.VERSION_CODES.BAKLAVA)) {
-            grantRuntimePermissionAndUpdateFlags(
-                    packageName,
-                    originalUser,
-                    toLegacyPermission(permissionName),
-                    PackageManager.FLAG_PERMISSION_USER_SET);
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            String targetPackageName = getTargetPackageName(packageName, permissionName);
+            grantInternal(targetPackageName, permissionName, checkedUser, originalUser);
+        } else {
+            grantInternal(packageName, permissionName, checkedUser, originalUser);
         }
     }
 
     private void revokeHealthPermissionInternal(
-            Context userContext,
+            Context context,
             String packageName,
             String permissionName,
             @Nullable String reason,
             UserHandle checkedUser,
             UserHandle originalUser) {
         enforceValidHealthPermission(permissionName);
-        // checkPermission doesn't have a variant that accepts user, get the packageManager for
-        // the user.
-        boolean isAlreadyDenied =
-                userContext.getPackageManager().checkPermission(permissionName, packageName)
-                        == PackageManager.PERMISSION_DENIED;
-        int permissionFlags =
-                mPackageManager.getPermissionFlags(permissionName, packageName, checkedUser);
-        if (!isAlreadyDenied) {
-            revokeRuntimePermission(packageName, checkedUser, permissionName, reason);
-        }
-        if (isAlreadyDenied && (permissionFlags & PackageManager.FLAG_PERMISSION_USER_SET) != 0) {
-            permissionFlags = permissionFlags | PackageManager.FLAG_PERMISSION_USER_FIXED;
+
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            String targetPackageName = getTargetPackageName(packageName, permissionName);
+            revokeInternal(
+                    context, targetPackageName, permissionName, reason, checkedUser, originalUser);
         } else {
-            permissionFlags = permissionFlags | PackageManager.FLAG_PERMISSION_USER_SET;
-        }
-        permissionFlags = permissionFlags & ~PackageManager.FLAG_PERMISSION_AUTO_REVOKED;
-        mPackageManager.updatePermissionFlags(
-                permissionName, packageName, MASK_PERMISSION_FLAGS, permissionFlags, checkedUser);
-        // If is from split permission, automatically revoke BODY_SENSORS or BACKGROUND.
-        if ((permissionName.equals(READ_HEART_RATE)
-                        || permissionName.equals(READ_HEALTH_DATA_IN_BACKGROUND))
-                && isAppRequestingPermissionWithOutdatedTargetSdk(
-                        packageName,
-                        originalUser,
-                        toLegacyPermission(permissionName),
-                        Build.VERSION_CODES.BAKLAVA)) {
-            revokeRuntimePermissionAndUpdateFlags(
-                    packageName,
-                    originalUser,
-                    toLegacyPermission(permissionName),
-                    permissionFlags,
-                    reason);
+            revokeInternal(context, packageName, permissionName, reason, checkedUser, originalUser);
         }
     }
 
@@ -1019,6 +1122,14 @@ public final class HealthConnectPermissionHelper {
                         + HealthConnectManager.CATEGORY_HEALTH_PERMISSIONS);
     }
 
+    private String getTargetPackageName(String packageName, String permissionName) {
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            return PermissionUtils.getPackageDeclaringPermission(
+                    mPackageManager, packageName, permissionName);
+        }
+        return packageName;
+    }
+
     private void addToPriorityListIfRequired(
             String packageName, String permissionName, UserHandle user) {
         if (mHealthConnectMappings.isWritePermission(permissionName)) {
@@ -1057,6 +1168,7 @@ public final class HealthConnectPermissionHelper {
             String packageName, UserHandle user, Set<String> validHealthPermissions) {
         Map<String, Integer> result = new ArrayMap<>();
 
+        // Permission flags are synchronized across all packages in a shared UID group.
         for (String permission : validHealthPermissions) {
             result.put(
                     permission, mPackageManager.getPermissionFlags(permission, packageName, user));
@@ -1161,13 +1273,33 @@ public final class HealthConnectPermissionHelper {
             return;
         }
 
-        if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(packageName, userHandle)) {
-            throw new SecurityException(
-                    "Package "
-                            + packageName
-                            + " for "
-                            + userHandle.toString()
-                            + " doesn't support health permissions usage intent.");
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
+            String[] packagesInUid =
+                    (uid == null)
+                            ? new String[] {packageName}
+                            : mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
+
+            for (String pkg : packagesInUid) {
+                if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(pkg, userHandle)) {
+                    throw new SecurityException(
+                            "Package "
+                                    + pkg
+                                    + " in shared UID group for "
+                                    + packageName
+                                    + " lacks a rationale intent.");
+                }
+            }
+        } else {
+            if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(
+                    packageName, userHandle)) {
+                throw new SecurityException(
+                        "Package "
+                                + packageName
+                                + " for "
+                                + userHandle.toString()
+                                + " doesn't support health permissions usage intent.");
+            }
         }
     }
 

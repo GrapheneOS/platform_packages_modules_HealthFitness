@@ -524,7 +524,7 @@ public class PermissionUtilsTest {
         when(HealthConnectManager.getHealthPermissions(mContext))
                 .thenReturn(Set.of(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS));
 
-        Set<String> result =
+        List<String> result =
                 PermissionUtils.getDeclaredHealthPermissionsForUid(
                         mPackageManager, testPackage, mContext);
 
@@ -557,12 +557,75 @@ public class PermissionUtilsTest {
         when(HealthConnectManager.getHealthPermissions(mContext))
                 .thenReturn(Set.of(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS));
 
-        Set<String> result =
+        List<String> result =
                 PermissionUtils.getGrantedHealthPermissionsForUid(
                         mPackageManager, testPackage, mContext);
 
         assertThat(result)
                 .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS);
+    }
+
+    @Test
+    public void getPackageDeclaringPermission_inputPackageDeclares_returnsInputPackage()
+            throws Exception {
+        String testPackage = "pkg1";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+        // Both pkg1 and pkg2 declare the permission
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, false);
+        setupPackage(mPackageManager, "pkg2", new String[] {HealthPermissions.READ_STEPS}, false);
+        String result =
+                PermissionUtils.getPackageDeclaringPermission(
+                        mPackageManager, testPackage, HealthPermissions.READ_STEPS);
+        // Verifies that the input package is preferred when multiple packages declare the
+        // permission
+        assertThat(result).isEqualTo("pkg1");
+    }
+
+    @Test
+    public void getPackageDeclaringPermission_inputPackageNotFound_searchesOtherPackages()
+            throws Exception {
+        String testPackage = "pkg1";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+        // pkg1 throws NameNotFoundException
+        when(mPackageManager.getPackageInfo(eq("pkg1"), any(PackageManager.PackageInfoFlags.class)))
+                .thenThrow(new PackageManager.NameNotFoundException());
+        // pkg2 declares the permission
+        setupPackage(mPackageManager, "pkg2", new String[] {HealthPermissions.READ_STEPS}, false);
+        String result =
+                PermissionUtils.getPackageDeclaringPermission(
+                        mPackageManager, testPackage, HealthPermissions.READ_STEPS);
+        // Verifies that it falls back to searching other packages if the input package is not found
+        assertThat(result).isEqualTo("pkg2");
+    }
+
+    @Test
+    public void getPackageDeclaringPermission_noPackageDeclares_returnsInputPackage()
+            throws Exception {
+        String testPackage = "pkg1";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+        // Neither pkg1 nor pkg2 declares the permission
+        setupPackage(mPackageManager, "pkg1", new String[] {}, false);
+        setupPackage(mPackageManager, "pkg2", new String[] {}, false);
+        String result =
+                PermissionUtils.getPackageDeclaringPermission(
+                        mPackageManager, testPackage, HealthPermissions.READ_STEPS);
+        // Verifies that it returns the original package name if no declarer is found
+        assertThat(result).isEqualTo("pkg1");
     }
 
     @Test
@@ -601,7 +664,8 @@ public class PermissionUtilsTest {
     @Test
     public void isFromSplitPermission_preM_reviewRequired_returnsTrue() {
         int flags = PackageManager.FLAG_PERMISSION_REVIEW_REQUIRED;
-        assertThat(PermissionUtils.isFromSplitPermission(flags, Build.VERSION_CODES.LOLLIPOP)).isTrue();
+        assertThat(PermissionUtils.isFromSplitPermission(flags, Build.VERSION_CODES.LOLLIPOP))
+                .isTrue();
     }
 
     @Test

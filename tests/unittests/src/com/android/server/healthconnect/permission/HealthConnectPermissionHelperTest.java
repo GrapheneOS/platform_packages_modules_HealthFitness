@@ -23,6 +23,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -37,6 +38,7 @@ import static org.mockito.Mockito.when;
 
 import android.Manifest.permission;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -84,6 +86,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -141,6 +144,9 @@ public class HealthConnectPermissionHelperTest {
                         eq(android.health.connect.HealthPermissions.HEALTH_PERMISSION_GROUP),
                         eq(0)))
                 .thenReturn(info);
+        when(mPackageInfoUtils.getPackageUid(anyString(), any(), any())).thenReturn(null);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), anyInt()))
+                .thenReturn(new String[0]);
         setUpHealthPermissions();
     }
 
@@ -3313,6 +3319,12 @@ public class HealthConnectPermissionHelperTest {
         when(mPackageManager.getPermissionFlags(
                         HealthPermissions.READ_SKIN_TEMPERATURE, TEST_PACKAGE_NAME, CURRENT_USER))
                 .thenReturn(PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED);
+        when(mPackageManager.checkPermission(
+                        eq(HealthPermissions.READ_HEART_RATE), eq(TEST_PACKAGE_NAME)))
+                .thenReturn(PackageManager.PERMISSION_DENIED);
+        when(mPackageManager.checkPermission(
+                        eq(HealthPermissions.READ_SKIN_TEMPERATURE), eq(TEST_PACKAGE_NAME)))
+                .thenReturn(PackageManager.PERMISSION_GRANTED);
 
         assertFalse(
                 mPermissionHelper.hasNonUserSensitiveHealthPermission(
@@ -3465,6 +3477,9 @@ public class HealthConnectPermissionHelperTest {
         when(mPackageManager.getPackageInfo(eq(HC_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
 
+        when(mPackageManager.getPackageUid(eq(TEST_PACKAGE_NAME), any())).thenReturn(1234);
+        when(mPackageManager.getPackagesForUid(1234)).thenReturn(new String[] {TEST_PACKAGE_NAME});
+
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
             HealthPermissionsMocker.setHealthPermissionsCache(
                     Arrays.stream(mockPackageInfo.permissions)
@@ -3481,6 +3496,7 @@ public class HealthConnectPermissionHelperTest {
         ApplicationInfo appInfo = new ApplicationInfo();
         appInfo.targetSdkVersion = targetSdkVersion;
         PackageInfo mockPackageInfo = new PackageInfo();
+        mockPackageInfo.packageName = TEST_PACKAGE_NAME;
         mockPackageInfo.requestedPermissions = requestedPermissions;
         mockPackageInfo.applicationInfo = appInfo;
         return mockPackageInfo;
@@ -3738,6 +3754,8 @@ public class HealthConnectPermissionHelperTest {
                 .thenReturn(List.of(app));
         when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
         when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+        when(mPackageManager.checkPermission(anyString(), eq("app")))
+                .thenReturn(PackageManager.PERMISSION_DENIED);
 
         List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
         assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
@@ -3804,6 +3822,8 @@ public class HealthConnectPermissionHelperTest {
                 .thenReturn(List.of(app));
         when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
         when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+        when(mPackageManager.checkPermission(anyString(), eq("app")))
+                .thenReturn(PackageManager.PERMISSION_DENIED);
 
         List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
         assertThat(result.get(0).healthPermissionStatus().medicalStatus())
@@ -3868,6 +3888,8 @@ public class HealthConnectPermissionHelperTest {
                         new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED, 0});
         app.packageName = "app";
         when(mPackageManager.getPackageInfo(eq("app"), any())).thenReturn(app);
+        when(mPackageManager.checkPermission(anyString(), eq("app")))
+                .thenReturn(PackageManager.PERMISSION_DENIED);
 
         when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
                 .thenReturn(List.of(app));
@@ -4291,5 +4313,261 @@ public class HealthConnectPermissionHelperTest {
                 .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
         assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
                 .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void grantHealthPermission_sharedUid_routesToDeclarer() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Setup rationale intents for both so compliance check passes
+        setupIntent(app1, true);
+        setupIntent(app2, true);
+
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(true);
+
+        mPermissionHelper.grantHealthPermission(app2, HealthPermissions.READ_STEPS, CURRENT_USER);
+
+        // Should grant to app1 (the declarer)
+        verify(mPackageManager)
+                .grantRuntimePermission(eq(app1), eq(HealthPermissions.READ_STEPS), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void grantHealthPermission_sharedUid_missingIntentOnEmptyPartner_fails()
+            throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS and has intent
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest and MISSING intent
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        setupIntent(app1, true);
+        setupIntent(app2, false); // Strict veto triggered here
+
+        try {
+            mPermissionHelper.grantHealthPermission(
+                    app2, HealthPermissions.READ_STEPS, CURRENT_USER);
+            fail("Should have thrown SecurityException due to missing intent on partner app");
+        } catch (SecurityException expected) {
+            // Success
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void grantHealthPermission_sharedUid_flagOff_standardBehavior() throws Exception {
+        String app2 = "app2";
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info2.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        setupIntent(app2, true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(true);
+
+        mPermissionHelper.grantHealthPermission(app2, HealthPermissions.READ_STEPS, CURRENT_USER);
+
+        // Should grant to app2 (the requester)
+        verify(mPackageManager)
+                .grantRuntimePermission(eq(app2), eq(HealthPermissions.READ_STEPS), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void revokeHealthPermission_sharedUid_routesToDeclarer() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        mPermissionHelper.revokeHealthPermission(
+                app2, HealthPermissions.READ_STEPS, "reason", CURRENT_USER);
+
+        // Should revoke from app1 (the declarer)
+        verify(mPackageManager)
+                .revokeRuntimePermission(eq(app1), eq(HealthPermissions.READ_STEPS), any(), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void enforceSupportPermissionsUsageIntent_sharedUid_missingPartnerIntent_throws()
+            throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
+
+        // app1 requests health
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {0};
+
+        // app2 does not request health but is in UID
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // app1 HAS intent, app2 MISSES intent
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mPermissionHelper.grantHealthPermission(
+                                app1, HealthPermissions.READ_STEPS, CURRENT_USER));
+    }
+
+    private void setupIntent(String pkgName, boolean hasIntent) {
+        if (hasIntent) {
+            when(mPackageManager.queryIntentActivities(
+                            argThat(
+                                    intent ->
+                                            intent != null
+                                                    && pkgName.equals(intent.getPackage())
+                                                    && Intent.ACTION_VIEW_PERMISSION_USAGE.equals(
+                                                            intent.getAction())),
+                            any(PackageManager.ResolveInfoFlags.class)))
+                    .thenReturn(List.of(new ResolveInfo()));
+        } else {
+            when(mPackageManager.queryIntentActivities(
+                            argThat(
+                                    intent ->
+                                            intent != null
+                                                    && pkgName.equals(intent.getPackage())
+                                                    && Intent.ACTION_VIEW_PERMISSION_USAGE.equals(
+                                                            intent.getAction())),
+                            any(PackageManager.ResolveInfoFlags.class)))
+                    .thenReturn(Collections.emptyList());
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getHealthApps_sharedUid_partnerAppInheritsStatus() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+
+        // Mock packages
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.applicationInfo = new ApplicationInfo();
+        info1.applicationInfo.uid = testUid;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.applicationInfo = new ApplicationInfo();
+        info2.applicationInfo.uid = testUid;
+        info2.requestedPermissions = null;
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of(info1, info2));
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+        when(mPackageManager.getPackageUid(anyString(), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mTracker.supportsPermissionUsageIntent(anyString(), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        // app1 has the grant
+        when(mPackageManager.checkPermission(HealthPermissions.READ_STEPS, app1))
+                .thenReturn(PackageManager.PERMISSION_GRANTED);
+        // app2 does NOT have it in manifest, but checkPermission at UID level should return GRANTED
+        when(mPackageManager.checkPermission(HealthPermissions.READ_STEPS, app2))
+                .thenReturn(PackageManager.PERMISSION_GRANTED);
+
+        HealthPermissionsMocker.setHealthPermissionsCache(
+                Set.of(HealthPermissions.READ_STEPS), Set.of());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+
+        assertThat(result).hasSize(2);
+        HealthApp healthApp1 =
+                result.stream().filter(a -> a.packageName().equals(app1)).findFirst().get();
+        HealthApp healthApp2 =
+                result.stream().filter(a -> a.packageName().equals(app2)).findFirst().get();
+
+        assertThat(healthApp1.healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
+        assertThat(healthApp2.healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
     }
 }

@@ -16,9 +16,6 @@
 
 package com.android.server.healthconnect.permission;
 
-import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY;
-import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_RATIONALE;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -29,6 +26,7 @@ import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -37,6 +35,7 @@ import android.health.connect.HealthPermissions;
 import android.healthconnect.testing.unittest.mocks.HealthPermissionsMocker;
 import android.os.Bundle;
 import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -114,6 +113,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_returnsAllApps() throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
                 Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT),
@@ -141,6 +141,39 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getPackagesCompatibleWithHealthConnect_returnsAllApps_sharedUid() throws Exception {
+        HealthPermissionsMocker.setHealthPermissionsCache(
+                Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT),
+                Set.of(HealthPermissions.WRITE_HEIGHT));
+
+        PackageInfo healthApp = new PackageInfo();
+        healthApp.applicationInfo = new ApplicationInfo();
+        healthApp.applicationInfo.uid = 1000;
+        healthApp.packageName = "health.app";
+        healthApp.requestedPermissions = new String[] {HealthPermissions.READ_HEIGHT};
+        healthApp.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        PackageInfo systemApp = new PackageInfo();
+        systemApp.applicationInfo = new ApplicationInfo();
+        systemApp.applicationInfo.uid = 1001;
+        systemApp.packageName = "system.app";
+        systemApp.requestedPermissions = new String[] {HealthPermissions.WRITE_HEIGHT};
+        systemApp.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        when(mPackageManager.getInstalledPackages(any())).thenReturn(List.of(healthApp, systemApp));
+
+        PackageInfoUtils packageInfoUtils = new PackageInfoUtils();
+        List<PackageInfo> result =
+                packageInfoUtils.getPackagesCompatibleWithHealthConnect(
+                        mContext, mUserHandle, /* includeImplicitPermissions= */ true);
+
+        assertThat(result).containsExactly(healthApp, systemApp);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_filtersImplicit_whenIncludeImplicitFalse()
             throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
@@ -171,6 +204,41 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getPackagesCompatible_filtersImplicit_sharedUid() throws Exception {
+        HealthPermissionsMocker.setHealthPermissionsCache(
+                Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT), Set.of());
+
+        PackageInfo explicitApp = new PackageInfo();
+        explicitApp.applicationInfo = new ApplicationInfo();
+        explicitApp.applicationInfo.uid = 1000;
+        explicitApp.packageName = "explicit.app";
+        explicitApp.requestedPermissions = new String[] {HealthPermissions.READ_HEIGHT};
+        explicitApp.requestedPermissionsFlags =
+                new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        PackageInfo implicitApp = new PackageInfo();
+        implicitApp.applicationInfo = new ApplicationInfo();
+        implicitApp.applicationInfo.uid = 1001;
+        implicitApp.packageName = "implicit.app";
+        implicitApp.requestedPermissions = new String[] {HealthPermissions.WRITE_HEIGHT};
+        implicitApp.requestedPermissionsFlags =
+                new int[] {PackageInfo.REQUESTED_PERMISSION_IMPLICIT};
+
+        when(mPackageManager.getInstalledPackages(any()))
+                .thenReturn(List.of(explicitApp, implicitApp));
+
+        PackageInfoUtils packageInfoUtils = new PackageInfoUtils();
+        List<PackageInfo> result =
+                packageInfoUtils.getPackagesCompatibleWithHealthConnect(
+                        mContext, mUserHandle, /* includeImplicitPermissions= */ false);
+
+        assertThat(result).containsExactly(explicitApp);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_includeImplicit_whenIncludeImplicitTrue()
             throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
@@ -183,6 +251,40 @@ public class PackageInfoUtilsTest {
                 new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
 
         PackageInfo implicitApp = new PackageInfo();
+        implicitApp.packageName = "implicit.app";
+        implicitApp.requestedPermissions = new String[] {HealthPermissions.WRITE_HEIGHT};
+        implicitApp.requestedPermissionsFlags =
+                new int[] {PackageInfo.REQUESTED_PERMISSION_IMPLICIT};
+
+        when(mPackageManager.getInstalledPackages(any()))
+                .thenReturn(List.of(explicitApp, implicitApp));
+
+        PackageInfoUtils packageInfoUtils = new PackageInfoUtils();
+        List<PackageInfo> result =
+                packageInfoUtils.getPackagesCompatibleWithHealthConnect(
+                        mContext, mUserHandle, /* includeImplicitPermissions= */ true);
+
+        assertThat(result).containsExactly(implicitApp, explicitApp);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getPackagesCompatible_includeImplicit_sharedUid() throws Exception {
+        HealthPermissionsMocker.setHealthPermissionsCache(
+                Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT), Set.of());
+
+        PackageInfo explicitApp = new PackageInfo();
+        explicitApp.applicationInfo = new ApplicationInfo();
+        explicitApp.applicationInfo.uid = 1000;
+        explicitApp.packageName = "explicit.app";
+        explicitApp.requestedPermissions = new String[] {HealthPermissions.READ_HEIGHT};
+        explicitApp.requestedPermissionsFlags =
+                new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        PackageInfo implicitApp = new PackageInfo();
+        implicitApp.applicationInfo = new ApplicationInfo();
+        implicitApp.applicationInfo.uid = 1001;
         implicitApp.packageName = "implicit.app";
         implicitApp.requestedPermissions = new String[] {HealthPermissions.WRITE_HEIGHT};
         implicitApp.requestedPermissionsFlags =
@@ -266,7 +368,12 @@ public class PackageInfoUtilsTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getPackagesWithLegacyIntent_noIntent_returnsEmptySet() {
         when(mPackageManager.queryIntentActivities(
-                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
                         anyInt()))
                 .thenReturn(Collections.emptyList());
 
@@ -280,10 +387,16 @@ public class PackageInfoUtilsTest {
         resolveInfo.activityInfo = new ActivityInfo();
         resolveInfo.activityInfo.packageName = TEST_PACKAGE_NAME;
         resolveInfo.activityInfo.metaData = new Bundle();
-        resolveInfo.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
+        resolveInfo.activityInfo.metaData.putInt(
+                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
@@ -301,7 +414,12 @@ public class PackageInfoUtilsTest {
         // no metaData key
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
@@ -317,7 +435,12 @@ public class PackageInfoUtilsTest {
         // no metaData
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
@@ -331,24 +454,92 @@ public class PackageInfoUtilsTest {
         resolveInfo1.activityInfo = new ActivityInfo();
         resolveInfo1.activityInfo.packageName = "other.package";
         resolveInfo1.activityInfo.metaData = new Bundle();
-        resolveInfo1.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
+        resolveInfo1.activityInfo.metaData.putInt(
+                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
 
         ResolveInfo resolveInfo2 = new ResolveInfo();
         resolveInfo2.activityInfo = new ActivityInfo();
         resolveInfo2.activityInfo.packageName = TEST_PACKAGE_NAME;
         resolveInfo2.activityInfo.metaData = new Bundle();
-        resolveInfo2.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
+        resolveInfo2.activityInfo.metaData.putInt(
+                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
 
         ResolveInfo resolveInfo3 = new ResolveInfo();
         resolveInfo3.activityInfo = new ActivityInfo();
         resolveInfo3.activityInfo.packageName = "no.metadata.package";
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo1, resolveInfo2, resolveInfo3));
 
         assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle))
                 .containsExactly("other.package", TEST_PACKAGE_NAME);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getGrantedHealthPermissions_flagOn_checksDeclarerGrantStatus() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        HealthPermissionsMocker.setHealthPermissionsCache(
+                Set.of(HealthPermissions.READ_STEPS), Set.of());
+
+        // app1 has the grant
+        when(mPackageManager.checkPermission(HealthPermissions.READ_STEPS, app1))
+                .thenReturn(PackageManager.PERMISSION_GRANTED);
+
+        // Checking grants for app2 (empty manifest)
+        List<String> result =
+                PackageInfoUtils.getGrantedHealthPermissions(mContext, app2, mUserHandle);
+
+        assertThat(result).containsExactly(HealthPermissions.READ_STEPS);
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getGrantedHealthPermissions_flagOff_standardBehavior() throws Exception {
+        String app2 = "app2";
+
+        // app2 has empty manifest
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        List<String> result =
+                PackageInfoUtils.getGrantedHealthPermissions(mContext, app2, mUserHandle);
+
+        assertThat(result).isEmpty();
     }
 }

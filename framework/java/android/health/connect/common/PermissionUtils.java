@@ -31,6 +31,9 @@ import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Build;
 import android.util.ArraySet;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +98,23 @@ public final class PermissionUtils {
 
         return filterValidRequestedHealthPermissions(
                 mappings, requestedHealthPermissions, normalPermissions, medicalPermissions);
+    }
+
+    /**
+     * Like {@link #getValidRequestedHealthPermissions} but aggregates across all packages in the
+     * same UID group.
+     */
+    public static Set<String> getValidRequestedHealthPermissionsForUid(
+            PackageManager packageManager, String packageName, Context context) {
+        List<String> rawPermissions =
+                getDeclaredHealthPermissionsForUid(packageManager, packageName, context);
+
+        HealthConnectMappings mappings = HealthConnectMappings.getInstance();
+        Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
+        Set<String> normalPermissions = HealthPermissions.getNormalHealthPermissions();
+
+        return filterValidRequestedHealthPermissions(
+                mappings, rawPermissions, normalPermissions, medicalPermissions);
     }
 
     /** Returns true if the given package explicitly requests health permissions in its manifest. */
@@ -223,7 +243,7 @@ public final class PermissionUtils {
     }
 
     /** Returns the union of all health permissions declared by any package in the same UID. */
-    public static Set<String> getDeclaredHealthPermissionsForUid(
+    public static List<String> getDeclaredHealthPermissionsForUid(
             PackageManager packageManager, String packageName, Context context) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
@@ -246,11 +266,11 @@ public final class PermissionUtils {
                 // Skip this package
             }
         }
-        return allDeclared;
+        return new ArrayList<>(allDeclared);
     }
 
     /** Returns the union of all granted health permissions for any package in the same UID. */
-    public static Set<String> getGrantedHealthPermissionsForUid(
+    public static List<String> getGrantedHealthPermissionsForUid(
             PackageManager packageManager, String packageName, Context context) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
@@ -279,8 +299,10 @@ public final class PermissionUtils {
                 // Skip this package
             }
         }
-        return allGranted;
+        return new ArrayList<>(allGranted);
     }
+
+
 
     /**
      * Returns a mapping from UID to the union of health permissions declared by all packages
@@ -317,19 +339,43 @@ public final class PermissionUtils {
      * Finds a package within the same UID as the provided package that explicitly declares the
      * given permission in its manifest.
      *
+     * <p>The provided {@code packageName} is checked first to maintain preference for the original
+     * caller if it is already a valid declarer.
+     *
      * @return The name of the declaring package, or the original packageName if no other declarer
      *     is found or an error occurs.
      */
     public static String getPackageDeclaringPermission(
             PackageManager packageManager, String packageName, String permission) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
+
+        // Prefer the input package if it already declares the permission
+        try {
+            PackageInfo info =
+                    packageManager.getPackageInfo(
+                            packageName,
+                            PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS));
+            if (info.requestedPermissions != null) {
+                for (String requestedPermission : info.requestedPermissions) {
+                    if (requestedPermission.equals(permission)) {
+                        return packageName;
+                    }
+                }
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            // Continue to search other packages in UID
+        }
+
         for (String pkg : packagesInUid) {
+            if (pkg.equals(packageName)) {
+                continue;
+            }
             try {
                 PackageInfo info =
                         packageManager.getPackageInfo(
                                 pkg,
                                 PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS));
-                if (info != null && info.requestedPermissions != null) {
+                if (info.requestedPermissions != null) {
                     for (String requestedPermission : info.requestedPermissions) {
                         if (requestedPermission.equals(permission)) {
                             return pkg;
@@ -364,7 +410,7 @@ public final class PermissionUtils {
      */
     public static Set<String> filterValidRequestedHealthPermissions(
             HealthConnectMappings healthConnectMappings,
-            Set<String> requestedHealthPermissions,
+            Collection<String> requestedHealthPermissions,
             Set<String> normalPermissions,
             Set<String> medicalPermissions) {
         ArraySet<String> validPermissions = new ArraySet<>();
