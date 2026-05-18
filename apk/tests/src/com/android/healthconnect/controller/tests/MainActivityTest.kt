@@ -112,6 +112,9 @@ class MainActivityTest {
         whenever(newHomeViewModel.homeFragmentState).then {
             MutableStateFlow(HomeViewModel.HomeFragmentState.WithData(emptyList()))
         }
+        whenever(newHomeViewModel.showMigrationDialog).then {
+            MutableStateFlow(HomeViewModel.MigrationDialog.NoMigrationDialog)
+        }
     }
 
     @Test

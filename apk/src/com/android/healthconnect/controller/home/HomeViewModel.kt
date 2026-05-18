@@ -86,21 +86,21 @@ constructor(
 
     var showSystemApps = false
 
+    val showMigrationDialog: StateFlow<MigrationDialog> = _showMigrationDialog
+
     val homeFragmentState: StateFlow<HomeFragmentState> =
         combine(
                 _connectedApps,
                 _banners,
                 _showSeeMoreHealthApps,
-                _showMigrationDialog,
                 _isLoading,
                 _appLoadingError,
             ) { flows ->
                 val apps = flows[0] as List<ConnectedAppMetadata>
                 val banners = flows[1] as List<BannerData>
                 val showSeeMoreHealthApps = flows[2] as Boolean
-                val showMigrationDialog = flows[3] as MigrationDialog
-                val loading = flows[4] as Boolean
-                val error = flows[5] as Boolean
+                val loading = flows[3] as Boolean
+                val error = flows[4] as Boolean
 
                 if (error) {
                     HomeFragmentState.Error
@@ -110,7 +110,6 @@ constructor(
                     HomeFragmentState.WithData(
                         connectedApps = apps,
                         showSeeMoreHealthApps = showSeeMoreHealthApps,
-                        migrationDialog = showMigrationDialog,
                         bannerState =
                             if (banners.isNotEmpty()) HomeBannerState.ShowBanners(banners)
                             else HomeBannerState.NoBanner,
@@ -440,6 +439,7 @@ constructor(
                 // Do nothing
             }
         }
+        _showMigrationDialog.value = MigrationDialog.NoMigrationDialog
     }
 
     sealed class HomeFragmentState {
@@ -450,7 +450,6 @@ constructor(
         data class WithData(
             val connectedApps: List<ConnectedAppMetadata>,
             val showSeeMoreHealthApps: Boolean = true,
-            val migrationDialog: MigrationDialog = MigrationDialog.NoMigrationDialog,
             val bannerState: HomeBannerState = HomeBannerState.NoBanner,
         ) : HomeFragmentState()
     }

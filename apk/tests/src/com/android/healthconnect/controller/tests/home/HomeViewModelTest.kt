@@ -22,6 +22,7 @@ import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.exportimport.api.ScheduledExportUiState
 import com.android.healthconnect.controller.home.HomeViewModel
 import com.android.healthconnect.controller.home.HomeViewModel.BannerData
@@ -66,12 +67,14 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
+@RunWith(AndroidJUnit4::class)
 class HomeViewModelTest {
 
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
@@ -486,6 +489,52 @@ class HomeViewModelTest {
             assertThat(state.second)
                 .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
         }
+
+    @Test
+    fun onDismissDialog_migrationCompleteDialog_resetsDialogState() = runTest {
+        setPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN, false)
+        loadMigrationRestoreStateUseCase.setMigrationState(
+            MigrationRestoreState(
+                migrationUiState = MigrationUiState.COMPLETE,
+                dataRestoreState = MigrationRestoreState.DataRestoreUiState.IDLE,
+                dataRestoreError = MigrationRestoreState.DataRestoreUiError.ERROR_NONE,
+            )
+        )
+        val (_, dialogState) = loadMigrationData()
+        assertThat(dialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.MigrationCompleteDialog::class.java)
+
+        viewModel.onDismissDialog(HomeViewModel.MigrationDialog.MigrationCompleteDialog)
+        advanceUntilIdle()
+
+        val finalDialogState = viewModel.showMigrationDialog.value
+        assertThat(finalDialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
+        assertPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN)
+    }
+
+    @Test
+    fun onDismissDialog_migrationNotCompleteDialog_resetsDialogState() = runTest {
+        setPreferenceSeen(context, Constants.MIGRATION_NOT_COMPLETE_DIALOG_SEEN, false)
+        loadMigrationRestoreStateUseCase.setMigrationState(
+            MigrationRestoreState(
+                migrationUiState = MigrationUiState.ALLOWED_ERROR,
+                dataRestoreState = MigrationRestoreState.DataRestoreUiState.IDLE,
+                dataRestoreError = MigrationRestoreState.DataRestoreUiError.ERROR_NONE,
+            )
+        )
+        val (_, dialogState) = loadMigrationData()
+        assertThat(dialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog::class.java)
+
+        viewModel.onDismissDialog(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog)
+        advanceUntilIdle()
+
+        val finalDialogState = viewModel.showMigrationDialog.value
+        assertThat(finalDialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
+        assertPreferenceSeen(context, Constants.MIGRATION_NOT_COMPLETE_DIALOG_SEEN)
+    }
 
     @Test
     fun onDismissBanner_migrationBanner_doesNotSetAnyPreference() = runTest {
@@ -1176,7 +1225,7 @@ class HomeViewModelTest {
         assertThat(homeFragmentState)
             .isInstanceOf(HomeViewModel.HomeFragmentState.WithData::class.java)
         val state = homeFragmentState as HomeViewModel.HomeFragmentState.WithData
-        return Pair(state.bannerState, state.migrationDialog)
+        return Pair(state.bannerState, viewModel.showMigrationDialog.value)
     }
 
     private fun mockNoBanners() {

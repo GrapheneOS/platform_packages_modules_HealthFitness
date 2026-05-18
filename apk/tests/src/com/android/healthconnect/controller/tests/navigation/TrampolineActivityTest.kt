@@ -232,6 +232,9 @@ class TrampolineActivityTest {
         whenever(newHomeViewModel.homeFragmentState).then {
             MutableStateFlow(NewHomeViewModel.HomeFragmentState.WithData(emptyList()))
         }
+        whenever(newHomeViewModel.showMigrationDialog).then {
+            MutableStateFlow(NewHomeViewModel.MigrationDialog.NoMigrationDialog)
+        }
     }
 
     @Test
