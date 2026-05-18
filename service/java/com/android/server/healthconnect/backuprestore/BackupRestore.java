@@ -513,6 +513,17 @@ public final class BackupRestore {
         scheduleStagingTimeoutJob();
         scheduleMergingTimeoutJob();
 
+        // Clear VERSION_DIFF error early if the version diff has been resolved (e.g., after an
+        // upgrade)
+        if (getDataRestoreError() == RESTORE_ERROR_VERSION_DIFF) {
+            mThreadScheduler.scheduleInternalTask(
+                    () -> {
+                        if (!hasVersionMismatch()) {
+                            setDataRestoreError(RESTORE_ERROR_NONE);
+                        }
+                    });
+        }
+
         // We schedule merging job to avoid strain on server on device boot.
         // If Migration is going on then the merge attempt will take care of that automatically
         // (and schedule the retry job if needed).
@@ -636,46 +647,29 @@ public final class BackupRestore {
             return;
         }
 
-        int currentDbVersion = mTransactionManager.getDatabaseVersion();
+        if (hasVersionMismatch()) {
+            Slog.i(TAG, "Module needs upgrade for merging");
+            setDataRestoreError(RESTORE_ERROR_VERSION_DIFF);
+            return;
+        }
+
+        // Reset the error in case it was due to version diff.
+        if (getDataRestoreError() == RESTORE_ERROR_VERSION_DIFF) {
+            setDataRestoreError(RESTORE_ERROR_NONE);
+        }
+
         HealthConnectContext dbContext =
                 HealthConnectContext.create(
                         mContext,
                         mCurrentForegroundUser,
                         STAGED_DATABASE_DIR,
                         mEnvironmentDataDirectory);
-        File stagedDbFile = dbContext.getDatabasePath(STAGED_DATABASE_NAME);
-        if (stagedDbFile.exists()) {
-            try (SQLiteDatabase stagedDb =
-                    SQLiteDatabase.openDatabase(
-                            stagedDbFile, new SQLiteDatabase.OpenParams.Builder().build())) {
-                int stagedDbVersion = stagedDb.getVersion();
-                Slog.i(
-                        TAG,
-                        "merging staged data, current version = "
-                                + currentDbVersion
-                                + ", staged version = "
-                                + stagedDbVersion);
-                if (currentDbVersion < stagedDbVersion) {
-                    Slog.i(TAG, "Module needs upgrade for merging to version " + stagedDbVersion);
-                    setDataRestoreError(RESTORE_ERROR_VERSION_DIFF);
-                    return;
-                }
-            }
-        } else {
-            Slog.i(TAG, "No database file found to merge.");
-        }
 
         Slog.i(TAG, "Starting the data merge.");
         setInternalRestoreState(INTERNAL_RESTORE_STATE_MERGING_IN_PROGRESS, false);
         mergeGrantTimes(dbContext);
         mergeDatabase(dbContext);
         setInternalRestoreState(INTERNAL_RESTORE_STATE_MERGING_DONE, false);
-
-        // Reset the error in case it was due to version diff.
-        // TODO(b/376085888): Should we always set it to NONE once merging is done?
-        if (getDataRestoreError() == RESTORE_ERROR_VERSION_DIFF) {
-            setDataRestoreError(RESTORE_ERROR_NONE);
-        }
     }
 
     private Map<String, File> getBackupFilesByFileNames(
@@ -1040,6 +1034,37 @@ public final class BackupRestore {
         } finally {
             mStatesLock.readLock().unlock();
         }
+    }
+
+    private boolean hasVersionMismatch() {
+        if (mCurrentForegroundUser == null) {
+            return false;
+        }
+        int currentDbVersion = mTransactionManager.getDatabaseVersion();
+        HealthConnectContext dbContext =
+                HealthConnectContext.create(
+                        mContext,
+                        mCurrentForegroundUser,
+                        STAGED_DATABASE_DIR,
+                        mEnvironmentDataDirectory);
+        File stagedDbFile = dbContext.getDatabasePath(STAGED_DATABASE_NAME);
+        if (stagedDbFile.exists()) {
+            try (SQLiteDatabase stagedDb =
+                    SQLiteDatabase.openDatabase(
+                            stagedDbFile, new SQLiteDatabase.OpenParams.Builder().build())) {
+                int stagedDbVersion = stagedDb.getVersion();
+                Slog.i(
+                        TAG,
+                        "Checking version mismatch, current version = "
+                                + currentDbVersion
+                                + ", staged version = "
+                                + stagedDbVersion);
+                return currentDbVersion < stagedDbVersion;
+            }
+        } else {
+            Slog.i(TAG, "No staged database file found.");
+        }
+        return false;
     }
 
     /** Inner class to separate out the scheduling layer to make it more testable. */
