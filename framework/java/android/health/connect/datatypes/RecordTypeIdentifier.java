@@ -18,7 +18,6 @@ package android.health.connect.datatypes;
 
 import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
@@ -371,7 +370,6 @@ public final class RecordTypeIdentifier {
      *
      * @see MindfulnessSessionRecord
      */
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final int RECORD_TYPE_MINDFULNESS_SESSION = 41;
 
     /**

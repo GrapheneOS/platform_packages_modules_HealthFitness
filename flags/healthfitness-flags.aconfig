@@ -36,14 +36,7 @@ flag {
     is_exported: true
 }
 
-flag {
-    name: "mindfulness"
-    namespace: "health_fitness_aconfig"
-    description: "Enables mindfulness session data type."
-    bug: "341704006"
-    is_fixed_read_only: true
-    is_exported: true
-}
+
 
 flag {
     name: "cycle_phases_flag"
@@ -427,6 +420,15 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Guards matchmaking APIs"
     bug: "424125125"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
+    name: "mindfulness"
+    namespace: "health_fitness_aconfig"
+    description: "Enables mindfulness session data type."
+    bug: "341704006"
     is_fixed_read_only: true
     is_exported: true
 }

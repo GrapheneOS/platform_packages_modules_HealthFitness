@@ -19,9 +19,6 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordUtils.isEqualNullableCharSequences;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
-
-import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -42,7 +39,6 @@ import java.util.Set;
  * <p>Each record needs a start time, end time and a mindfulness session type. In addition, each
  * record has an optional title and notes.
  */
-@FlaggedApi(FLAG_MINDFULNESS)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_MINDFULNESS_SESSION)
 public final class MindfulnessSessionRecord extends IntervalRecord {
 
