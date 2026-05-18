@@ -744,6 +744,114 @@ public class BackupRestoreE2ETest {
         readAndAssertRecordsExistUsingIds(insertedRecordsAfterRestore);
     }
 
+    @Test
+    @RequiresFlagsEnabled({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_UDI_DB})
+    public void testBackupThenRestore_deviceUdi_expectDataIsRestoredCorrectly() throws Exception {
+        assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
+
+        String testUdi = "test_udi_uuid_" + UUID.randomUUID();
+        Device deviceWithUdi =
+                new Device.Builder()
+                        .setManufacturer("Google")
+                        .setModel("Pixel 8")
+                        .setType(DEVICE_TYPE_PHONE)
+                        .setUdi(testUdi)
+                        .build();
+
+        Record recordWithUdi = createActiveCaloriesBurnedRecordWithDevice(deviceWithUdi, 1000);
+        List<Record> insertedRecords = insertRecords(List.of(recordWithUdi));
+        assertThat(insertedRecords).hasSize(1);
+        assertThat(insertedRecords.get(0).getMetadata().getDevice().getUdi()).isEqualTo(testUdi);
+
+        mBackupUtils.backupNowAndAssertSuccessForUser(
+                mBackupRestoreApkPackageName, UserHandle.myUserId());
+
+        deleteAllDataFromHealthConnect();
+        readAndAssertRecordsNotExistUsingIds(insertedRecords);
+
+        mBackupUtils.restoreAndAssertSuccessForUser(
+                LOCAL_TRANSPORT_TOKEN, mBackupRestoreApkPackageName, UserHandle.myUserId());
+
+        List<? extends Record> restoredRecords =
+                getEventually(
+                        () -> {
+                            List<? extends Record> records = readRecordsUsingIds(insertedRecords);
+                            assertThat(records).hasSize(1);
+                            return records;
+                        },
+                        ASSERT_TIMEOUT_MILLIS);
+
+        assertThat(restoredRecords.get(0).getMetadata().getDevice().getUdi()).isEqualTo(testUdi);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVICE_UDI,
+        Flags.FLAG_DEVICE_UDI_DB
+    })
+    public void testBackupThenRestore_ddpAdvertisementsWithUdi_expectDataIsRestoredCorrectly()
+            throws Exception {
+        assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
+
+        String deviceId = "test_adv_device_id_udi";
+        String manufacturer = "Fabphone";
+        String model = "X7";
+        String udi = "test_adv_udi_" + UUID.randomUUID();
+        Device device =
+                new Device.Builder()
+                        .setManufacturer(manufacturer)
+                        .setModel(model)
+                        .setType(DEVICE_TYPE_PHONE)
+                        .setUdi(udi)
+                        .build();
+
+        advertiseDevice(
+                deviceId,
+                device,
+                Set.of(new DeviceDataTypeAdvertisement.Builder(StepsRecord.class).build()));
+
+        Function<List<DeviceDataSource>, Void> verifier =
+                dataSources -> {
+                    List<Device> devices =
+                            dataSources.stream()
+                                    .map(DeviceDataSource::getDevice)
+                                    .collect(Collectors.toList());
+                    assertThat(devices).contains(device);
+                    Device matchedDevice =
+                            devices.stream()
+                                    .filter(d -> manufacturer.equals(d.getManufacturer()))
+                                    .findFirst()
+                                    .orElse(null);
+                    assertThat(matchedDevice).isNotNull();
+                    assertThat(matchedDevice.getUdi()).isEqualTo(udi);
+                    return null;
+                };
+        verifyGetDeviceDataSourcesWithPermission(MANAGE_HEALTH_DATA_PERMISSION, verifier::apply);
+
+        mBackupUtils.backupNowAndAssertSuccessForUser(
+                mBackupRestoreApkPackageName, UserHandle.myUserId());
+
+        deleteAllDataFromHealthConnect();
+
+        mBackupUtils.restoreAndAssertSuccessForUser(
+                LOCAL_TRANSPORT_TOKEN, mBackupRestoreApkPackageName, UserHandle.myUserId());
+
+        eventually(
+                () -> {
+                    advertiseDevice(
+                            deviceId,
+                            device,
+                            Set.of(
+                                    new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                            .build()));
+                    verifyGetDeviceDataSourcesWithPermission(
+                            MANAGE_HEALTH_DATA_PERMISSION, verifier::apply);
+                },
+                ASSERT_TIMEOUT_MILLIS);
+    }
+
     private ActiveCaloriesBurnedRecord createActiveCaloriesBurnedRecordWithDevice(
             Device device, long offsetMillis) {
         DataOrigin dataOrigin = DataFactory.getDataOrigin(mContext.getPackageName());
