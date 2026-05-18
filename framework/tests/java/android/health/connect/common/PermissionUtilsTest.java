@@ -44,6 +44,7 @@ import org.mockito.MockedStatic;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
@@ -350,7 +351,7 @@ public class PermissionUtilsTest {
     }
 
     @Test
-    public void uidHasHealthPermissionsUsageIntent_missingIntentOnNonDeclaringPartner_returnsTrue()
+    public void uidHasHealthPermissionsUsageIntent_missingIntentOnNonDeclaringPartner_returnsFalse()
             throws Exception {
         String testPackage = "com.test.app";
         int testUid = 12345;
@@ -372,7 +373,52 @@ public class PermissionUtilsTest {
                 PermissionUtils.uidHasHealthPermissionsUsageIntent(
                         mPackageManager, testPackage, mContext, 0);
 
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    public void uidHasHealthPermissionsUsageIntent_allPackagesHaveIntent_returnsTrue()
+            throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // All packages have the intent
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, true);
+        setupPackage(mPackageManager, "pkg2", new String[] {}, true);
+
+        boolean result =
+                PermissionUtils.uidHasHealthPermissionsUsageIntent(
+                        mPackageManager, testPackage, mContext, 0);
+
         assertThat(result).isTrue();
+    }
+
+    @Test
+    public void uidHasHealthPermissionsUsageIntent_anyPackageMissingIntent_returnsFalse()
+            throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2", "pkg3"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 and pkg2 have intent, but pkg3 (empty manifest) is missing it
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, true);
+        setupPackage(mPackageManager, "pkg2", new String[] {HealthPermissions.WRITE_STEPS}, true);
+        setupPackage(mPackageManager, "pkg3", new String[] {}, false);
+
+        boolean result =
+                PermissionUtils.uidHasHealthPermissionsUsageIntent(
+                        mPackageManager, testPackage, mContext, 0);
+
+        assertThat(result).isFalse();
     }
 
     @Test
@@ -484,6 +530,72 @@ public class PermissionUtilsTest {
 
         assertThat(result)
                 .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS);
+    }
+
+    @Test
+    public void getGrantedHealthPermissionsForUid_aggregatesAcrossUid() throws Exception {
+        String testPackage = "pkg1";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 has READ_STEPS GRANTED
+        PackageInfo info1 = createPackageInfo(new String[] {HealthPermissions.READ_STEPS});
+        info1.requestedPermissionsFlags[0] = PackageInfo.REQUESTED_PERMISSION_GRANTED;
+        when(mPackageManager.getPackageInfo(eq("pkg1"), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+
+        // pkg2 has WRITE_STEPS GRANTED
+        PackageInfo info2 = createPackageInfo(new String[] {HealthPermissions.WRITE_STEPS});
+        info2.requestedPermissionsFlags[0] = PackageInfo.REQUESTED_PERMISSION_GRANTED;
+        when(mPackageManager.getPackageInfo(eq("pkg2"), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS));
+
+        Set<String> result =
+                PermissionUtils.getGrantedHealthPermissionsForUid(
+                        mPackageManager, testPackage, mContext);
+
+        assertThat(result)
+                .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS);
+    }
+
+    @Test
+    public void getUidToPermissionsMap_aggregatesCorrectly() {
+        // App A (UID 1)
+        PackageInfo infoA = createPackageInfo(new String[] {HealthPermissions.READ_STEPS});
+        infoA.applicationInfo = new android.content.pm.ApplicationInfo();
+        infoA.applicationInfo.uid = 1;
+
+        // App B (UID 1)
+        PackageInfo infoB = createPackageInfo(new String[] {HealthPermissions.WRITE_STEPS});
+        infoB.applicationInfo = new android.content.pm.ApplicationInfo();
+        infoB.applicationInfo.uid = 1;
+
+        // App C (UID 2)
+        PackageInfo infoC = createPackageInfo(new String[] {HealthPermissions.READ_SLEEP});
+        infoC.applicationInfo = new android.content.pm.ApplicationInfo();
+        infoC.applicationInfo.uid = 2;
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(
+                        Set.of(
+                                HealthPermissions.READ_STEPS,
+                                HealthPermissions.WRITE_STEPS,
+                                HealthPermissions.READ_SLEEP));
+
+        Map<Integer, Set<String>> result =
+                PermissionUtils.getUidToPermissionsMap(List.of(infoA, infoB, infoC), mContext);
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(1))
+                .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS);
+        assertThat(result.get(2)).containsExactly(HealthPermissions.READ_SLEEP);
     }
 
     @Test

@@ -458,6 +458,48 @@ public class HealthPermissionsTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void testGetDataCategoriesWithWritePermissions_sharedUid_aggregatesAcrossGroup()
+            throws Exception {
+        mPackageInfo1.packageName = "pkg1";
+        // pkg1 has NO permissions in manifest
+        mPackageInfo1.requestedPermissions = null;
+
+        // Mock UID group: pkg1 and pkg2 share UID
+        int testUid = 12345;
+        Context spyContext = org.mockito.Mockito.spy(mContext);
+        PackageManager mockPm = org.mockito.Mockito.mock(PackageManager.class);
+        org.mockito.Mockito.when(spyContext.getPackageManager()).thenReturn(mockPm);
+        org.mockito.Mockito.when(
+                        mockPm.getPackageUid(
+                                org.mockito.ArgumentMatchers.eq("pkg1"),
+                                org.mockito.ArgumentMatchers.any(
+                                        PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        org.mockito.Mockito.when(mockPm.getPackagesForUid(testUid))
+                .thenReturn(new String[] {"pkg1", "pkg2"});
+
+        // pkg2 has WRITE_STEPS granted
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = "pkg2";
+        info2.requestedPermissions = new String[] {HealthPermissions.WRITE_STEPS};
+        info2.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+        org.mockito.Mockito.when(
+                        mockPm.getPackageInfo(
+                                org.mockito.ArgumentMatchers.eq("pkg2"),
+                                org.mockito.ArgumentMatchers.any(
+                                        PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        Set<Integer> actualResult =
+                HealthPermissions.getDataCategoriesWithWritePermissionsForPackage(
+                        mPackageInfo1, spyContext);
+
+        // Should include ACTIVITY because pkg2 (partner) has WRITE_STEPS
+        assertThat(actualResult).contains(HealthDataCategory.ACTIVITY);
+    }
+
+    @Test
     public void
             testPackageHasWriteHealthPermissionsForCategory_ifNoWritePermissions_returnsFalse() {
         mPackageInfo1.requestedPermissions =

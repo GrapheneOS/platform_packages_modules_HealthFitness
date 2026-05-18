@@ -30,6 +30,7 @@ import android.annotation.SystemApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PermissionInfo;
+import android.health.connect.common.PermissionUtils;
 import android.health.connect.datatypes.ExerciseRoute;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.ArraySet;
@@ -2090,22 +2091,37 @@ public final class HealthPermissions {
 
         Set<Integer> dataCategoriesWithPermissions = new HashSet<>();
 
-        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-            String currPerm = packageInfo.requestedPermissions[i];
-            if (!HealthConnectManager.isHealthPermission(context, currPerm)) {
-                continue;
+        if (packageInfo.requestedPermissions != null
+                && packageInfo.requestedPermissionsFlags != null) {
+            for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                String currPerm = packageInfo.requestedPermissions[i];
+                if (!HealthConnectManager.isHealthPermission(context, currPerm)) {
+                    continue;
+                }
+                if ((packageInfo.requestedPermissionsFlags[i]
+                                & PackageInfo.REQUESTED_PERMISSION_GRANTED)
+                        != 0) {
+                    int dataCategory =
+                            HealthConnectMappings.getInstance()
+                                    .getHealthDataCategoryForWritePermission(currPerm);
+                    if (dataCategory >= 0) {
+                        dataCategoriesWithPermissions.add(dataCategory);
+                    }
+                }
             }
-            if ((packageInfo.requestedPermissionsFlags[i]
-                            & PackageInfo.REQUESTED_PERMISSION_GRANTED)
-                    == 0) {
-                continue;
-            }
+        }
 
-            int dataCategory =
-                    HealthConnectMappings.getInstance()
-                            .getHealthDataCategoryForWritePermission(currPerm);
-            if (dataCategory >= 0) {
-                dataCategoriesWithPermissions.add(dataCategory);
+        if (AconfigFlagHelper.isSharedUidSupportEnabled() && packageInfo.packageName != null) {
+            Set<String> grantedPermissions =
+                    PermissionUtils.getGrantedHealthPermissionsForUid(
+                            context.getPackageManager(), packageInfo.packageName, context);
+            for (String currPerm : grantedPermissions) {
+                int dataCategory =
+                        HealthConnectMappings.getInstance()
+                                .getHealthDataCategoryForWritePermission(currPerm);
+                if (dataCategory >= 0) {
+                    dataCategoriesWithPermissions.add(dataCategory);
+                }
             }
         }
 

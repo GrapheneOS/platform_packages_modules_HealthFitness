@@ -20,7 +20,6 @@ import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 
-import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
@@ -202,8 +201,7 @@ public final class PermissionUtils {
             return false;
         }
         for (String pkg : packagesInUid) {
-            if (isPackageRequestingHealthPermissions(packageManager, pkg, context)
-                    && !hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
+            if (!hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
                 return false;
             }
         }
@@ -364,7 +362,7 @@ public final class PermissionUtils {
      * <p>READ_HEALTH_DATA_HISTORY is valid if at least one FITNESS READ permission is declared.
      * READ_HEALTH_DATA_IN_BACKGROUND is valid if at least one HEALTH READ permission is declared.
      */
-    private static Set<String> filterValidRequestedHealthPermissions(
+    public static Set<String> filterValidRequestedHealthPermissions(
             HealthConnectMappings healthConnectMappings,
             Set<String> requestedHealthPermissions,
             Set<String> normalPermissions,

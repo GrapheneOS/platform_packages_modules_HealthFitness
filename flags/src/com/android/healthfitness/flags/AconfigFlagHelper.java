@@ -158,6 +158,11 @@ public final class AconfigFlagHelper {
         return Flags.changeLogsPagination() && Flags.changeLogsRowOffsetDb();
     }
 
+    /** Returns a boolean indicating whether shared UID support is enabled. */
+    public static boolean isSharedUidSupportEnabled() {
+        return Flags.sharedUidSupport();
+    }
+
     /** Returns a boolean indicating whether distance and calories from step tracking is enabled. */
     public static boolean isDistanceAndCaloriesTrackingEnabled() {
         return Flags.distanceAndCaloriesTrackingEnabled();
