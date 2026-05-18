@@ -174,7 +174,7 @@ package android.health.connect {
 
   public final class HealthPermissions {
     field public static final String READ_ACTIVE_CALORIES_BURNED = "android.permission.health.READ_ACTIVE_CALORIES_BURNED";
-    field @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final String READ_ACTIVITY_INTENSITY = "android.permission.health.READ_ACTIVITY_INTENSITY";
+    field public static final String READ_ACTIVITY_INTENSITY = "android.permission.health.READ_ACTIVITY_INTENSITY";
     field public static final String READ_ALCOHOL_CONSUMPTION = "android.permission.health.READ_ALCOHOL_CONSUMPTION";
     field public static final String READ_BASAL_BODY_TEMPERATURE = "android.permission.health.READ_BASAL_BODY_TEMPERATURE";
     field public static final String READ_BASAL_METABOLIC_RATE = "android.permission.health.READ_BASAL_METABOLIC_RATE";
@@ -292,7 +292,7 @@ package android.health.connect {
     field @FlaggedApi("com.android.healthfitness.flags.cloud_backup_and_restore_intent_api") public static final String START_BACKUP_RESTORE_SETTINGS_PERMISSION = "android.permission.health.START_BACKUP_RESTORE_SETTINGS";
     field public static final String START_ONBOARDING = "android.permission.health.START_ONBOARDING";
     field public static final String WRITE_ACTIVE_CALORIES_BURNED = "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED";
-    field @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final String WRITE_ACTIVITY_INTENSITY = "android.permission.health.WRITE_ACTIVITY_INTENSITY";
+    field public static final String WRITE_ACTIVITY_INTENSITY = "android.permission.health.WRITE_ACTIVITY_INTENSITY";
     field public static final String WRITE_ALCOHOL_CONSUMPTION = "android.permission.health.WRITE_ALCOHOL_CONSUMPTION";
     field public static final String WRITE_BASAL_BODY_TEMPERATURE = "android.permission.health.WRITE_BASAL_BODY_TEMPERATURE";
     field public static final String WRITE_BASAL_METABOLIC_RATE = "android.permission.health.WRITE_BASAL_METABOLIC_RATE";
@@ -667,7 +667,7 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.ActiveCaloriesBurnedRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public final class ActivityIntensityRecord extends android.health.connect.datatypes.IntervalRecord {
+  public final class ActivityIntensityRecord extends android.health.connect.datatypes.IntervalRecord {
     method public int getActivityIntensityType();
     field public static final int ACTIVITY_INTENSITY_TYPE_MODERATE = 0; // 0x0
     field public static final int ACTIVITY_INTENSITY_TYPE_VIGOROUS = 1; // 0x1
@@ -677,7 +677,7 @@ package android.health.connect.datatypes {
     field @NonNull public static final android.health.connect.datatypes.AggregationType<java.time.Duration> VIGOROUS_DURATION_TOTAL;
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final class ActivityIntensityRecord.Builder {
+  public static final class ActivityIntensityRecord.Builder {
     ctor public ActivityIntensityRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant, int);
     method @NonNull public android.health.connect.datatypes.ActivityIntensityRecord build();
     method @NonNull public android.health.connect.datatypes.ActivityIntensityRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);

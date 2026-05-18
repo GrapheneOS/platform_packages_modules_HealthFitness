@@ -16,9 +16,6 @@
 
 package android.health.connect.internal.datatypes;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.ActivityIntensityRecord;
 import android.health.connect.datatypes.Identifier;
@@ -29,7 +26,6 @@ import android.os.Parcel;
  * @see ActivityIntensityRecord
  * @hide
  */
-@FlaggedApi(FLAG_ACTIVITY_INTENSITY)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ACTIVITY_INTENSITY)
 public final class ActivityIntensityRecordInternal
         extends IntervalRecordInternal<ActivityIntensityRecord> {

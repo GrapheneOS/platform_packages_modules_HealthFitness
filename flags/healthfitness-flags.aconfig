@@ -83,15 +83,6 @@ flag {
 }
 
 flag {
-    name: "activity_intensity"
-    namespace: "health_fitness_aconfig"
-    description: "Enables the activity intensity data type."
-    bug: "373585917"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
     name: "export_import_nice_to_have"
     namespace: "health_fitness_aconfig"
     description: "Enables export/import feature updates after fast follow stage."
@@ -397,6 +388,15 @@ flag {
 }
 
 # Cleaned up flags
+flag {
+    name: "activity_intensity"
+    namespace: "health_fitness_aconfig"
+    description: "Enables the activity intensity data type."
+    bug: "373585917"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
 flag {
     name: "alcohol_consumption"
     namespace: "health_fitness_aconfig"

@@ -16,7 +16,6 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
@@ -52,7 +51,6 @@ public class HealthPermissionCategory {
     public static final int ACTIVE_CALORIES_BURNED = 1;
 
     /** Permission category for {@link android.health.connect.datatypes.ActivityIntensityRecord}. */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final int ACTIVITY_INTENSITY = 42;
 
     /** Permission category for {@link DistanceRecord} */

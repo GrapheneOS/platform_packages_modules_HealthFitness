@@ -18,9 +18,6 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVITY_INTENSITY;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-
-import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -42,7 +39,6 @@ import java.util.Set;
  *
  * <p>Each record requires the start time, the end time and the activity intensity type.
  */
-@FlaggedApi(FLAG_ACTIVITY_INTENSITY)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ACTIVITY_INTENSITY)
 public final class ActivityIntensityRecord extends IntervalRecord {
 
