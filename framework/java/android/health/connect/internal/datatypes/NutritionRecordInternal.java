@@ -87,50 +87,50 @@ public final class NutritionRecordInternal extends IntervalRecordInternal<Nutrit
 
     public NutritionRecordInternal(Parcel parcel) {
         super(parcel);
-        mUnsaturatedFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mPotassium = (Double) parcel.readValue(Double.class.getClassLoader());
-        mThiamin = (Double) parcel.readValue(Double.class.getClassLoader());
+        mUnsaturatedFat = readBoxedDouble(parcel);
+        mPotassium = readBoxedDouble(parcel);
+        mThiamin = readBoxedDouble(parcel);
         mMealType = parcel.readInt();
-        mTransFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mManganese = (Double) parcel.readValue(Double.class.getClassLoader());
-        mEnergyFromFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mCaffeine = (Double) parcel.readValue(Double.class.getClassLoader());
-        mDietaryFiber = (Double) parcel.readValue(Double.class.getClassLoader());
-        mSelenium = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminB6 = (Double) parcel.readValue(Double.class.getClassLoader());
-        mProtein = (Double) parcel.readValue(Double.class.getClassLoader());
-        mChloride = (Double) parcel.readValue(Double.class.getClassLoader());
-        mCholesterol = (Double) parcel.readValue(Double.class.getClassLoader());
-        mCopper = (Double) parcel.readValue(Double.class.getClassLoader());
-        mIodine = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminB12 = (Double) parcel.readValue(Double.class.getClassLoader());
-        mZinc = (Double) parcel.readValue(Double.class.getClassLoader());
-        mRiboflavin = (Double) parcel.readValue(Double.class.getClassLoader());
-        mEnergy = (Double) parcel.readValue(Double.class.getClassLoader());
-        mMolybdenum = (Double) parcel.readValue(Double.class.getClassLoader());
-        mPhosphorus = (Double) parcel.readValue(Double.class.getClassLoader());
-        mChromium = (Double) parcel.readValue(Double.class.getClassLoader());
-        mTotalFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mCalcium = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminC = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminE = (Double) parcel.readValue(Double.class.getClassLoader());
-        mBiotin = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminD = (Double) parcel.readValue(Double.class.getClassLoader());
-        mNiacin = (Double) parcel.readValue(Double.class.getClassLoader());
-        mMagnesium = (Double) parcel.readValue(Double.class.getClassLoader());
-        mTotalCarbohydrate = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminK = (Double) parcel.readValue(Double.class.getClassLoader());
-        mPolyunsaturatedFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mSaturatedFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mSodium = (Double) parcel.readValue(Double.class.getClassLoader());
-        mFolate = (Double) parcel.readValue(Double.class.getClassLoader());
-        mMonounsaturatedFat = (Double) parcel.readValue(Double.class.getClassLoader());
-        mPantothenicAcid = (Double) parcel.readValue(Double.class.getClassLoader());
+        mTransFat = readBoxedDouble(parcel);
+        mManganese = readBoxedDouble(parcel);
+        mEnergyFromFat = readBoxedDouble(parcel);
+        mCaffeine = readBoxedDouble(parcel);
+        mDietaryFiber = readBoxedDouble(parcel);
+        mSelenium = readBoxedDouble(parcel);
+        mVitaminB6 = readBoxedDouble(parcel);
+        mProtein = readBoxedDouble(parcel);
+        mChloride = readBoxedDouble(parcel);
+        mCholesterol = readBoxedDouble(parcel);
+        mCopper = readBoxedDouble(parcel);
+        mIodine = readBoxedDouble(parcel);
+        mVitaminB12 = readBoxedDouble(parcel);
+        mZinc = readBoxedDouble(parcel);
+        mRiboflavin = readBoxedDouble(parcel);
+        mEnergy = readBoxedDouble(parcel);
+        mMolybdenum = readBoxedDouble(parcel);
+        mPhosphorus = readBoxedDouble(parcel);
+        mChromium = readBoxedDouble(parcel);
+        mTotalFat = readBoxedDouble(parcel);
+        mCalcium = readBoxedDouble(parcel);
+        mVitaminC = readBoxedDouble(parcel);
+        mVitaminE = readBoxedDouble(parcel);
+        mBiotin = readBoxedDouble(parcel);
+        mVitaminD = readBoxedDouble(parcel);
+        mNiacin = readBoxedDouble(parcel);
+        mMagnesium = readBoxedDouble(parcel);
+        mTotalCarbohydrate = readBoxedDouble(parcel);
+        mVitaminK = readBoxedDouble(parcel);
+        mPolyunsaturatedFat = readBoxedDouble(parcel);
+        mSaturatedFat = readBoxedDouble(parcel);
+        mSodium = readBoxedDouble(parcel);
+        mFolate = readBoxedDouble(parcel);
+        mMonounsaturatedFat = readBoxedDouble(parcel);
+        mPantothenicAcid = readBoxedDouble(parcel);
         mMealName = parcel.readString();
-        mIron = (Double) parcel.readValue(Double.class.getClassLoader());
-        mVitaminA = (Double) parcel.readValue(Double.class.getClassLoader());
-        mFolicAcid = (Double) parcel.readValue(Double.class.getClassLoader());
-        mSugar = (Double) parcel.readValue(Double.class.getClassLoader());
+        mIron = readBoxedDouble(parcel);
+        mVitaminA = readBoxedDouble(parcel);
+        mFolicAcid = readBoxedDouble(parcel);
+        mSugar = readBoxedDouble(parcel);
     }
 
     @Nullable
@@ -806,49 +806,63 @@ public final class NutritionRecordInternal extends IntervalRecordInternal<Nutrit
 
     @Override
     void populateIntervalRecordTo(@NonNull Parcel parcel) {
-        parcel.writeValue(mUnsaturatedFat);
-        parcel.writeValue(mPotassium);
-        parcel.writeValue(mThiamin);
+        writeBoxedDouble(parcel, mUnsaturatedFat);
+        writeBoxedDouble(parcel, mPotassium);
+        writeBoxedDouble(parcel, mThiamin);
         parcel.writeInt(mMealType);
-        parcel.writeValue(mTransFat);
-        parcel.writeValue(mManganese);
-        parcel.writeValue(mEnergyFromFat);
-        parcel.writeValue(mCaffeine);
-        parcel.writeValue(mDietaryFiber);
-        parcel.writeValue(mSelenium);
-        parcel.writeValue(mVitaminB6);
-        parcel.writeValue(mProtein);
-        parcel.writeValue(mChloride);
-        parcel.writeValue(mCholesterol);
-        parcel.writeValue(mCopper);
-        parcel.writeValue(mIodine);
-        parcel.writeValue(mVitaminB12);
-        parcel.writeValue(mZinc);
-        parcel.writeValue(mRiboflavin);
-        parcel.writeValue(mEnergy);
-        parcel.writeValue(mMolybdenum);
-        parcel.writeValue(mPhosphorus);
-        parcel.writeValue(mChromium);
-        parcel.writeValue(mTotalFat);
-        parcel.writeValue(mCalcium);
-        parcel.writeValue(mVitaminC);
-        parcel.writeValue(mVitaminE);
-        parcel.writeValue(mBiotin);
-        parcel.writeValue(mVitaminD);
-        parcel.writeValue(mNiacin);
-        parcel.writeValue(mMagnesium);
-        parcel.writeValue(mTotalCarbohydrate);
-        parcel.writeValue(mVitaminK);
-        parcel.writeValue(mPolyunsaturatedFat);
-        parcel.writeValue(mSaturatedFat);
-        parcel.writeValue(mSodium);
-        parcel.writeValue(mFolate);
-        parcel.writeValue(mMonounsaturatedFat);
-        parcel.writeValue(mPantothenicAcid);
+        writeBoxedDouble(parcel, mTransFat);
+        writeBoxedDouble(parcel, mManganese);
+        writeBoxedDouble(parcel, mEnergyFromFat);
+        writeBoxedDouble(parcel, mCaffeine);
+        writeBoxedDouble(parcel, mDietaryFiber);
+        writeBoxedDouble(parcel, mSelenium);
+        writeBoxedDouble(parcel, mVitaminB6);
+        writeBoxedDouble(parcel, mProtein);
+        writeBoxedDouble(parcel, mChloride);
+        writeBoxedDouble(parcel, mCholesterol);
+        writeBoxedDouble(parcel, mCopper);
+        writeBoxedDouble(parcel, mIodine);
+        writeBoxedDouble(parcel, mVitaminB12);
+        writeBoxedDouble(parcel, mZinc);
+        writeBoxedDouble(parcel, mRiboflavin);
+        writeBoxedDouble(parcel, mEnergy);
+        writeBoxedDouble(parcel, mMolybdenum);
+        writeBoxedDouble(parcel, mPhosphorus);
+        writeBoxedDouble(parcel, mChromium);
+        writeBoxedDouble(parcel, mTotalFat);
+        writeBoxedDouble(parcel, mCalcium);
+        writeBoxedDouble(parcel, mVitaminC);
+        writeBoxedDouble(parcel, mVitaminE);
+        writeBoxedDouble(parcel, mBiotin);
+        writeBoxedDouble(parcel, mVitaminD);
+        writeBoxedDouble(parcel, mNiacin);
+        writeBoxedDouble(parcel, mMagnesium);
+        writeBoxedDouble(parcel, mTotalCarbohydrate);
+        writeBoxedDouble(parcel, mVitaminK);
+        writeBoxedDouble(parcel, mPolyunsaturatedFat);
+        writeBoxedDouble(parcel, mSaturatedFat);
+        writeBoxedDouble(parcel, mSodium);
+        writeBoxedDouble(parcel, mFolate);
+        writeBoxedDouble(parcel, mMonounsaturatedFat);
+        writeBoxedDouble(parcel, mPantothenicAcid);
         parcel.writeString(mMealName);
-        parcel.writeValue(mIron);
-        parcel.writeValue(mVitaminA);
-        parcel.writeValue(mFolicAcid);
-        parcel.writeValue(mSugar);
+        writeBoxedDouble(parcel, mIron);
+        writeBoxedDouble(parcel, mVitaminA);
+        writeBoxedDouble(parcel, mFolicAcid);
+        writeBoxedDouble(parcel, mSugar);
+    }
+
+    @Nullable
+    private static Double readBoxedDouble(Parcel p) {
+        return p.readByte() == 0 ? null : p.readDouble();
+    }
+
+    private static void writeBoxedDouble(Parcel p, @Nullable Double v) {
+        if (v == null) {
+            p.writeByte((byte) 0);
+        } else {
+            p.writeByte((byte) 1);
+            p.writeDouble(v);
+        }
     }
 }
