@@ -121,7 +121,7 @@ class HealthDataEntryFormatterTest {
                     uuid = "test_id",
                     header = "07:06 • Health Connect test app",
                     headerA11y = "07:06 • Health Connect test app",
-                    title = "1,548 cal",
+                    title = "1,548 Cal",
                     titleA11y = "1,548 calories",
                     dataType = BasalMetabolicRateRecord::class,
                 )
