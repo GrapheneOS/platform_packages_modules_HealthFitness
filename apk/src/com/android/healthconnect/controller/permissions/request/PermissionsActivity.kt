@@ -47,6 +47,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
@@ -134,6 +135,22 @@ class PermissionsActivity :
                 requestPermissionsViewModel.isBodySensorSplitPermissionApp(getPackageNameExtra())
 
             if (!isSplitApp) {
+                // Selective Veto Policy: Terminate if the app is part of a non-compliant shared UID
+                // group.
+                if (
+                    AconfigFlagHelper.isSharedUidSupportEnabled() &&
+                        !healthPermissionReader.isUidGroupCompliant(getPackageNameExtra())
+                ) {
+                    Log.e(
+                        TAG,
+                        "App package " +
+                            getPackageNameExtra() +
+                            " is in a non-compliant shared UID group, finishing!",
+                    )
+                    finish()
+                    return@launch
+                }
+
                 // Check that app has declared rationale intent.
                 val rationaleIntentDeclared =
                     healthPermissionReader.isRationaleIntentDeclared(getPackageNameExtra())

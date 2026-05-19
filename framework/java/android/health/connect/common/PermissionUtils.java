@@ -210,8 +210,7 @@ public final class PermissionUtils {
     }
 
     /**
-     * Returns true if all packages in the UID group that declare health permissions support the
-     * health permissions usage intent.
+     * Returns true if all packages in the UID group support the health permissions usage intent.
      */
     public static boolean uidHasHealthPermissionsUsageIntent(
             PackageManager packageManager, String packageName, Context context, long flags) {
@@ -300,8 +299,6 @@ public final class PermissionUtils {
         }
         return new ArrayList<>(allGranted);
     }
-
-
 
     /**
      * Returns a mapping from UID to the union of health permissions declared by all packages

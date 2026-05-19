@@ -96,10 +96,12 @@ constructor(
         val inactiveApps =
             appsWithData.values
                 .filter { !appsWithHealthPermissions.contains(it.packageName) }
+                .filter { pkg -> isCompliant(pkg.packageName) }
                 .map { ConnectedAppMetadata(it, ConnectedAppStatus.INACTIVE) }
 
         val appsThatNeedUpdating =
             appsWithOldHealthPermissions
+                .filter { pkg -> isCompliant(pkg) }
                 .map { packageName ->
                     val metadata = appInfoReader.getAppMetadata(packageName)
                     ConnectedAppMetadata(
@@ -156,6 +158,11 @@ constructor(
             // Otherwise, it's an app that exists but has no access granted
             else -> ConnectedAppStatus.DENIED
         }
+    }
+
+    private fun isCompliant(packageName: String): Boolean {
+        return !AconfigFlagHelper.isSharedUidSupportEnabled() ||
+            healthPermissionReader.isRationaleIntentDeclared(packageName)
     }
 }
 

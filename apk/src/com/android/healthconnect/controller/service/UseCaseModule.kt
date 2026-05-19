@@ -97,9 +97,14 @@ class UseCaseModule {
     @Provides
     fun providesQueryRecentAccessLogsUseCase(
         healthConnectManager: HealthConnectManager,
+        healthPermissionReader: HealthPermissionReader,
         @IoDispatcher dispatcher: CoroutineDispatcher,
     ): IQueryRecentAccessLogsUseCase {
-        return QueryRecentAccessLogsUseCase(healthConnectManager, dispatcher)
+        return QueryRecentAccessLogsUseCase(
+            healthConnectManager,
+            healthPermissionReader,
+            dispatcher,
+        )
     }
 
     @Provides
