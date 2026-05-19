@@ -21,7 +21,6 @@ import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_LATENCY_STATS_
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.device.SyntheticPackageNameMatcher;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector.LatencyMetricsData;
 
 import java.util.List;
@@ -44,9 +43,6 @@ public final class LatencyMetricsLogger {
 
     /** Write Health Connect latency stats to statsd. */
     public void log() {
-        if (!Flags.latencyMetricsFlag()) {
-            return;
-        }
         List<LatencyMetricsData> exerciseSessionLatencyMetrics =
                 mLatencyMetricsCollector.readLastWeekExerciseSessions();
         List<LatencyMetricsData> sleepSessionLatencyMetrics =

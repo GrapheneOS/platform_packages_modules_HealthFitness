@@ -138,17 +138,6 @@ flag {
 }
 
 flag {
-    name: "export_import"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for adding new export/import feature."
-    bug: "318484000"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-
-
-flag {
     name: "cycle_phases_flag"
     namespace: "health_fitness_aconfig"
     description: "A new flag for cycle phases, enables menstrual cycle phases data type."
@@ -295,15 +284,6 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Allows apps to opt out from matchmaking"
     bug: "424125125"
-    is_fixed_read_only: true
-    is_exported: false
-}
-
-flag {
-    name: "latency_metrics_flag"
-    namespace: "health_fitness_aconfig"
-    description: "Flag to enable collection of latency metrics."
-    bug: "427160716"
     is_fixed_read_only: true
     is_exported: false
 }

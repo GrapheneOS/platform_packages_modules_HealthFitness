@@ -26,7 +26,6 @@ import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.fitness.recordhelpers.IntervalRecordHelper;
@@ -90,10 +89,6 @@ public final class DataGranularityStatsCollector {
 
     /** Returns {@link AllGranularityStats} for given session data type for past week. */
     AllGranularityStats getAllGranularityStatsForLastWeek() {
-        if (!Flags.latencyMetricsFlag()) {
-            return new AllGranularityStats(Collections.emptyList(), Collections.emptyList());
-        }
-
         // Clear state from any previous runs.
         mActiveStats.clear();
         mPassiveStats.clear();

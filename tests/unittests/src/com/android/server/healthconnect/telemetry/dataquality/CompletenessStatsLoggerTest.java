@@ -22,11 +22,6 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -35,13 +30,10 @@ import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.internal.datatypes.utils.DataTypeDescriptor;
 import android.health.connect.internal.datatypes.utils.DataTypeDescriptors;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
 import org.junit.After;
@@ -85,7 +77,6 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void logRecordingMethodStats_flagEnabled_logged() {
         List<CompletenessStatsCollector.RecordingMethodStat> stats = new ArrayList<>();
         for (DataTypeDescriptor descriptor : DataTypeDescriptors.getAllDataTypeDescriptors()) {
@@ -110,23 +101,6 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void logRecordingMethodStats_flagDisabled_noOp() {
-        List<CompletenessStatsCollector.RecordingMethodStat> stats = new ArrayList<>();
-        for (int recordingMethod : Metadata.VALID_TYPES) {
-            stats.add(
-                    new CompletenessStatsCollector.RecordingMethodStat(
-                            TEST_PACKAGE, RECORD_TYPE_STEPS, recordingMethod));
-        }
-
-        mCompletenessStatsLogger.logRecordingMethodStats(stats);
-
-        verify(mHealthFitnessStatsLog, never())
-                .write(eq(HEALTH_CONNECT_RECORDING_METHOD_STATS), anyString(), anyInt(), anyInt());
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void logDeviceInfoStats_flagEnabled_logged() {
         Set<CompletenessStatsCollector.DeviceInfoStat> stats = new HashSet<>();
         stats.add(
@@ -168,29 +142,6 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void logDeviceInfoStats_flagDisabled_noOp() {
-        Set<CompletenessStatsCollector.DeviceInfoStat> stats = new HashSet<>();
-        stats.add(
-                new CompletenessStatsCollector.DeviceInfoStat(
-                        TEST_PACKAGE, RECORD_TYPE_STEPS, true, true, true));
-
-        mCompletenessStatsLogger.logDeviceInfoStats(stats);
-
-        verify(mHealthFitnessStatsLog, never())
-                .write(
-                        eq(HEALTH_CONNECT_DEVICE_INFO_STATS),
-                        anyString(),
-                        anyInt(),
-                        anyBoolean(),
-                        anyBoolean(),
-                        anyBoolean());
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_LATENCY_METRICS_FLAG,
-    })
     public void logDeviceInfoStats_logsCanonicalSpn() {
         Set<CompletenessStatsCollector.DeviceInfoStat> stats = new HashSet<>();
         stats.add(
@@ -221,9 +172,6 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_LATENCY_METRICS_FLAG,
-    })
     public void logRecordingMethodStats_logsCanonicalSpn() {
         List<CompletenessStatsCollector.RecordingMethodStat> stats = new ArrayList<>();
         for (DataTypeDescriptor descriptor : DataTypeDescriptors.getAllDataTypeDescriptors()) {

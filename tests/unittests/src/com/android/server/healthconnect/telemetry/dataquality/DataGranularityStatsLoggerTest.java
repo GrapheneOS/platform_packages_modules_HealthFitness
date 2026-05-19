@@ -52,24 +52,15 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS_CADENCE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_TOTAL_CALORIES_BURNED;
 
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 import android.health.HealthFitnessStatsLog;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.annotation.NonNull;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.After;
 import org.junit.Before;
@@ -82,7 +73,6 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
@@ -114,9 +104,6 @@ public class DataGranularityStatsLoggerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_LATENCY_METRICS_FLAG,
-    })
     public void logGranularityStats_flagEnabled_logged() {
         when(mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek())
                 .thenReturn(
@@ -267,25 +254,6 @@ public class DataGranularityStatsLoggerTest {
                         HEALTH_CONNECT_DATA_GRANULARITY_STATS__GRANULARITY_DATA_TYPE__GRANULARITY_DATA_TYPE_DISTANCE,
                         /* granularity= */ 200L,
                         HEALTH_CONNECT_DATA_GRANULARITY_STATS__DATA_STATE__DATA_STATE_PASSIVE);
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void logGranularityStats_flagDisabled_noOp() {
-        when(mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek())
-                .thenReturn(
-                        new DataGranularityStatsCollector.AllGranularityStats(
-                                getGranularityStats(), Collections.emptyList()));
-
-        mDataGranularityStatsLogger.logGranularityStats();
-
-        verify(mHealthFitnessStatsLog, never())
-                .write(
-                        eq(HEALTH_CONNECT_DATA_GRANULARITY_STATS),
-                        anyString(),
-                        anyInt(),
-                        anyLong(),
-                        anyInt());
     }
 
     @NonNull

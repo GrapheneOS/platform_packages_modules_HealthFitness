@@ -17,7 +17,6 @@
 package com.android.server.healthconnect;
 
 import static com.android.healthfitness.flags.Flags.FLAG_ENABLE_HARDWARE_SUPPORT_CHECK;
-import static com.android.healthfitness.flags.Flags.FLAG_LATENCY_METRICS_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationJob.ONBOARDING_NOTIFICATION_JOB_NAMESPACE;
@@ -151,7 +150,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ONBOARDING, FLAG_LATENCY_METRICS_FLAG})
+    @EnableFlags(FLAG_ONBOARDING)
     public void testUserSwitch_jobsCancelled() {
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
         when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(false);
@@ -165,7 +164,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ONBOARDING, FLAG_LATENCY_METRICS_FLAG})
+    @EnableFlags(FLAG_ONBOARDING)
     public void testUserSwitch_userUnlocked() {
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
         when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(true);
@@ -186,15 +185,6 @@ public class HealthConnectManagerServiceTest {
 
         service.onUserSwitching(mMockTargetUser, mMockTargetUser);
         verify(mOnboardingNotificationJobScheduler, never()).cancelAll();
-    }
-
-    @Test
-    @DisableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void testUserSwitch_latencyFlagDisabled_notCancelJob() {
-        HealthConnectManagerService service = makeServiceWithTemporaryDir();
-
-        service.onUserSwitching(mMockTargetUser, mMockTargetUser);
-        verify(mDataQualityTelemetryJobScheduler, never()).cancelAll();
     }
 
     @Test

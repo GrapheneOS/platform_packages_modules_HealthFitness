@@ -28,7 +28,6 @@ import android.content.Context;
 import android.os.PersistableBundle;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.telemetry.TelemetryJobService;
 
@@ -76,9 +75,6 @@ public final class DataQualityTelemetryJobScheduler {
 
     /** Schedule the weekly job */
     public void schedule() {
-        if (!Flags.latencyMetricsFlag()) {
-            return;
-        }
         JobScheduler jobScheduler =
                 requireNonNull(mContext.getSystemService(JobScheduler.class))
                         .forNamespace(HC_DATA_QUALITY_TELEMETRY_JOBS_NAMESPACE);
@@ -99,11 +95,10 @@ public final class DataQualityTelemetryJobScheduler {
 
     /** Uploads critical weekly metrics. */
     public void execute() {
-        if (Flags.latencyMetricsFlag()) {
-            logLatencyMetrics();
-            logCompletenessStats();
-            logGranularityStats();
-        }
+        logLatencyMetrics();
+        logCompletenessStats();
+        logGranularityStats();
+
         if (isDeviceUdiEnabled()) {
             logUdiStats();
         }
