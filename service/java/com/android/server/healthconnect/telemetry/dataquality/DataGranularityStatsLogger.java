@@ -36,8 +36,6 @@ import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DATA_GRANULARI
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DATA_GRANULARITY_STATS__GRANULARITY_DATA_TYPE__GRANULARITY_DATA_TYPE_TOTAL_CALORIES_BURNED;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DATA_GRANULARITY_STATS__GRANULARITY_DATA_TYPE__GRANULARITY_DATA_TYPE_UNKNOWN;
 
-import static com.android.healthfitness.flags.Flags.latencyMetricsFlag;
-
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.device.SyntheticPackageNameMatcher;
@@ -60,9 +58,6 @@ public final class DataGranularityStatsLogger {
     }
 
     void logGranularityStats() {
-        if (!latencyMetricsFlag()) {
-            return;
-        }
         DataGranularityStatsCollector.AllGranularityStats allStats =
                 mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
 

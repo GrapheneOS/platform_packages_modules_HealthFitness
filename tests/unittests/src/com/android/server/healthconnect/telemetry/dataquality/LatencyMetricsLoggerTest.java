@@ -16,8 +16,6 @@
 
 package com.android.server.healthconnect.telemetry.dataquality;
 
-import static com.android.healthfitness.flags.Flags.FLAG_LATENCY_METRICS_FLAG;
-
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -28,13 +26,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.health.HealthFitnessStatsLog;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector.LatencyMetricsData;
 
 import org.junit.Before;
@@ -68,19 +63,6 @@ public class LatencyMetricsLoggerTest {
     }
 
     @Test
-    @DisableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void testLog_flagOff_doesNothing() {
-        mLatencyMetricsLogger.log();
-        verify(mStatsLog, never())
-                .write(
-                        eq(HealthFitnessStatsLog.HEALTH_CONNECT_LATENCY_STATS),
-                        eq(null),
-                        anyInt(),
-                        anyLong());
-    }
-
-    @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void testLog_flagOn_logsLatencyMetrics() {
         when(mLatencyMetricsCollector.readLastWeekExerciseSessions())
                 .thenReturn(
@@ -121,9 +103,6 @@ public class LatencyMetricsLoggerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_LATENCY_METRICS_FLAG,
-    })
     public void logsLatencyMetrics_logsCanonicalSpn() {
         when(mLatencyMetricsCollector.readLastWeekExerciseSessions())
                 .thenReturn(
@@ -158,7 +137,6 @@ public class LatencyMetricsLoggerTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void testLog_noLatencyMetrics_doesNothing() {
         when(mLatencyMetricsCollector.readLastWeekExerciseSessions()).thenReturn(List.of());
         when(mLatencyMetricsCollector.readLastWeekSleepSessions()).thenReturn(List.of());

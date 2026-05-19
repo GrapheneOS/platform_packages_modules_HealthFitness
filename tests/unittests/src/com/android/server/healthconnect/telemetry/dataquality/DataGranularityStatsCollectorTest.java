@@ -16,8 +16,6 @@
 
 package com.android.server.healthconnect.telemetry.dataquality;
 
-import static com.android.healthfitness.flags.Flags.FLAG_LATENCY_METRICS_FLAG;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
@@ -45,8 +43,6 @@ import android.health.connect.datatypes.units.Velocity;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -106,7 +102,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_noSessions_returnsEmptyList() {
         List<DataGranularityStatsCollector.GranularityStats> stats =
                 mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
@@ -115,7 +110,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_noSeriesData_returnsEmptyList() {
         Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
@@ -128,7 +122,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekExerciseSessionsGranularityStats_oneSeriesSample_returnsSessionDurationAsGranularity() {
         Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
@@ -152,7 +145,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekActiveDataSessionsGranularityStats_withSeriesData_calculatesGranularity() {
         Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
@@ -225,7 +217,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekExerciseSessionsGranularityStats_multipleSessions_calculatesGranularity() {
         Instant sessionOneStartTime = NOW.minus(3, ChronoUnit.DAYS);
@@ -277,25 +268,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @DisableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void flagDisabled_getLastWeekActiveDataSessionsGranularityStats_emptyListReturned() {
-        Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
-        Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
-        insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME_TWO);
-        insertSeriesData(
-                sessionStartTime,
-                sessionEndTime,
-                TEST_PACKAGE_NAME_TWO,
-                /* numberOfSamplesToInsert= */ 1);
-
-        List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
-
-        assertThat(stats).hasSize(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_seriesOutsideSessionIsIgnored() {
         Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
@@ -334,7 +306,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_seriesFromOtherPackagesIsIgnored() {
         Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
@@ -363,7 +334,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_activeIntervalData_calculatesGranularity() {
         Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
@@ -433,7 +403,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekExerciseSessionsGranularityStats_sessionOlderThanAWeek_isIgnored() {
         Instant sessionStartTime = NOW.minus(8, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
@@ -451,7 +420,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekExerciseSessionsGranularityStats_withSeriesAndIntervalData_calculatesGranularity() {
         Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
@@ -501,7 +469,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_intervalDataFromOtherPackage_isPassive() {
         Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
@@ -535,7 +502,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_intervalDataOutsideSession_isPassive() {
         Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
@@ -583,7 +549,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getAllGranularityStatsForLastWeek_multipleSessionsSamePackage_calculatesGranularity() {
         // Session 1
@@ -646,7 +611,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_returnsActiveAndPassiveStats() {
         Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
@@ -666,7 +630,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_passiveIntervalData_returnsPassiveStats() {
         Instant recordStartTime = NOW.minus(1, ChronoUnit.DAYS);
         insertStepsRecord(
@@ -687,7 +650,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getAllGranularityStatsForLastWeek_activeAndPassiveIntervalData_returnsCorrectStats() {
         // Active data
@@ -978,7 +940,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_passiveSeriesData_returnsPassiveStats() {
         Instant now = NOW;
         List<HeartRateRecord.HeartRateSample> heartRateSamples =
@@ -1013,7 +974,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_onePassiveSeriesDataPoint_granularityIsOneDay() {
         Instant now = NOW;
         List<HeartRateRecord.HeartRateSample> heartRateSamples =
@@ -1039,7 +999,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_passiveSeriesDataOlderThanWeek_isIgnored() {
         Instant now = NOW;
         List<HeartRateRecord.HeartRateSample> heartRateSamples =
@@ -1061,7 +1020,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_activeAndPassiveSeriesData_returnsCorrectStats() {
         // Active data
         Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
@@ -1110,7 +1068,6 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getAllGranularityStatsForLastWeek_passiveSeriesStressTest() {
         Instant startTime = NOW.minus(3, ChronoUnit.DAYS);
         int numberOfSamples = 2 * 24 * 60 * 60; // 2 days worth of samples at 1 per second

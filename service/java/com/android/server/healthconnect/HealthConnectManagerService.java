@@ -182,9 +182,7 @@ public class HealthConnectManagerService extends SystemService {
         mRateLimiter.clearCache();
         HealthConnectDailyJobs.cancelAllJobs(mContext);
         OnboardingNotificationJob.cancelAllJobs(mContext);
-        if (Flags.latencyMetricsFlag()) {
-            mHealthConnectInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
-        }
+        mHealthConnectInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
         mHealthConnectInjector.getDatabaseHelpers().clearAllCache();
         mHealthConnectInjector.getTransactionManager().shutDownCurrentUser();
         mHealthConnectInjector.getMigrationStateManager().shutDownCurrentUser(mContext);
