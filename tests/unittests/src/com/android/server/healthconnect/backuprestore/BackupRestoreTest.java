@@ -24,6 +24,7 @@ import static android.health.connect.HealthConnectDataState.RESTORE_STATE_IDLE;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_FAILED;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_RETRY;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_STARTED;
+import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
@@ -84,6 +85,7 @@ import android.util.ArrayMap;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
 import com.android.server.healthconnect.device.FakeSerialDeviceDataProviderManager;
@@ -141,6 +143,7 @@ public class BackupRestoreTest {
     @Mock private JobScheduler mJobScheduler;
     @Mock private AppInfoHelper mAppInfoHelper;
     @Mock private BackupRestore.BackupRestoreJobScheduler mBackupRestoreJobScheduler;
+    private HealthConnectThreadScheduler mThreadScheduler;
     @Spy private GrantTimeXmlHelper mGrantTimeXmlHelper = new GrantTimeXmlHelper();
     @Captor ArgumentCaptor<JobInfo> mJobInfoArgumentCaptor;
     private BackupRestore mBackupRestore;
@@ -163,6 +166,7 @@ public class BackupRestoreTest {
         when(mTransactionManager.read(any())).thenReturn(mCursor);
 
         HealthConnectInjector healthConnectInjector = createHealthConnectInjector();
+        mThreadScheduler = healthConnectInjector.getThreadScheduler();
 
         if (isDeviceDataProvidersEnabled()) {
             healthConnectInjector
@@ -942,6 +946,38 @@ public class BackupRestoreTest {
 
         boolean result = mBackupRestore.shouldAttemptMerging();
         assertThat(result).isFalse();
+    }
+
+    @Test
+    public void testScheduleAllJobs_whenVersionDiffResolved_clearsError() throws Exception {
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_ERROR_KEY, String.valueOf(RESTORE_ERROR_VERSION_DIFF));
+
+        when(mTransactionManager.getDatabaseVersion()).thenReturn(2);
+        createStagedDb(/* version= */ 2);
+
+        mBackupRestore.scheduleAllJobs();
+        waitForAllScheduledTasksToComplete(mThreadScheduler);
+
+        assertThat(mBackupRestore.getDataRestoreError()).isEqualTo(RESTORE_ERROR_NONE);
+    }
+
+    @Test
+    public void testScheduleAllJobs_whenVersionDiffNotResolved_keepsError() throws Exception {
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_ERROR_KEY, String.valueOf(RESTORE_ERROR_VERSION_DIFF));
+
+        when(mTransactionManager.getDatabaseVersion()).thenReturn(1);
+        createStagedDb(/* version= */ 2);
+
+        mBackupRestore.scheduleAllJobs();
+        waitForAllScheduledTasksToComplete(mThreadScheduler);
+
+        assertThat(mBackupRestore.getDataRestoreError()).isEqualTo(RESTORE_ERROR_VERSION_DIFF);
     }
 
     @Nullable
