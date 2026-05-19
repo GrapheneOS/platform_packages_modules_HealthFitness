@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_N
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NULL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorIntegerList;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorStringList;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
@@ -36,6 +37,7 @@ import android.health.connect.datatypes.MedicalResource;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.Pair;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.storage.DatabaseHelper;
@@ -175,11 +177,19 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
                     getCursorIntegerList(cursor, RECORD_TYPES_COLUMN_NAME, DELIMITER),
                     getCursorIntegerList(cursor, MEDICAL_RESOURCE_TYPES_COLUMN_NAME, DELIMITER),
                     getCursorString(cursor, PACKAGE_NAME_COLUMN_NAME),
-                    getCursorInt(cursor, ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME));
+                    getCursorLong(cursor, ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME),
+                    Flags.changeLogsRowOffsetDb() ? getCursorInt(cursor, OFFSET_COLUMN_NAME) : 0);
         }
     }
 
+    /** Returns next page token to read the whole Change Log row from start. */
     public String getNextPageToken(TokenRequest changeLogTokenRequest, long nextRowId) {
+        return getNextPageToken(changeLogTokenRequest, nextRowId, /* nextOffset= */ 0);
+    }
+
+    /** Returns next page token with a row offset. */
+    public String getNextPageToken(
+            TokenRequest changeLogTokenRequest, long nextRowId, int nextOffset) {
         ContentValues contentValues = new ContentValues();
         contentValues.put(
                 PACKAGES_TO_FILTER_COLUMN_NAME,
@@ -193,6 +203,9 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         contentValues.put(
                 MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
                 StorageUtils.flattenIntCollection(changeLogTokenRequest.getMedicalResourceTypes()));
+        if (AconfigFlagHelper.isChangeLogPaginationFixEnabled()) {
+            contentValues.put(OFFSET_COLUMN_NAME, nextOffset);
+        }
 
         return String.valueOf(
                 mTransactionManager.insertOrThrowOnConflict(
@@ -214,24 +227,32 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         private final List<@MedicalResource.MedicalResourceType Integer> mMedicalResourceTypes;
         private final String mRequestingPackageName;
         private final long mRowIdChangeLogs;
+        private final int mOffset;
 
         /**
          * @param requestingPackageName contributing package name
          * @param packageNamesToFilter package names to filter
          * @param recordTypes records to filter
          * @param rowIdChangeLogs row id of change log table after which the logs are to be fetched
+         * @param offset offset within the row of change log table
          */
         public TokenRequest(
                 List<String> packageNamesToFilter,
                 List<@RecordTypeIdentifier.RecordType Integer> recordTypes,
                 List<@MedicalResource.MedicalResourceType Integer> medicalResourceTypes,
                 String requestingPackageName,
-                long rowIdChangeLogs) {
+                long rowIdChangeLogs,
+                int offset) {
             mPackageNamesToFilter = packageNamesToFilter;
             mRecordTypes = recordTypes;
             mMedicalResourceTypes = medicalResourceTypes;
             mRequestingPackageName = requestingPackageName;
             mRowIdChangeLogs = rowIdChangeLogs;
+            mOffset = offset;
+        }
+
+        public int getOffset() {
+            return mOffset;
         }
 
         public long getRowIdChangeLogs() {

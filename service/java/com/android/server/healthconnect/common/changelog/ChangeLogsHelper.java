@@ -17,7 +17,6 @@
 package com.android.server.healthconnect.common.changelog;
 
 import static android.health.connect.Constants.DEFAULT_INT;
-import static android.health.connect.Constants.DEFAULT_LONG;
 import static android.health.connect.Constants.DEFAULT_PAGE_SIZE;
 
 import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.getChangeLogRetentionDuration;
@@ -210,27 +209,80 @@ public final class ChangeLogsHelper extends DatabaseHelper {
                                                 PRIMARY_COLUMN_NAME, /* isAscending= */ true));
 
         List<ChangeLogsResponse.ChangeLogRow> changeLogRows = new ArrayList<>();
-        long nextChangesToken = DEFAULT_LONG;
+        long nextChangeTokenRowId = changeLogTokenRequest.getRowIdChangeLogs();
+        int nextOffset = 0;
         boolean hasMoreRecords = false;
-        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
-            int count = 0;
-            while (cursor.moveToNext()) {
-                if (count >= pageSize) {
-                    hasMoreRecords = true;
-                    break;
+
+        if (!AconfigFlagHelper.isChangeLogPaginationFixEnabled()) {
+            try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+                int count = 0;
+                while (cursor.moveToNext()) {
+                    if (count >= pageSize) {
+                        hasMoreRecords = true;
+                        break;
+                    }
+                    var row = ChangeLogsResponse.ChangeLogRow.readFromCursor(cursor);
+                    changeLogRows.add(row);
+                    count += row.count();
+                    nextChangeTokenRowId = getCursorInt(cursor, PRIMARY_COLUMN_NAME);
                 }
-                var row = ChangeLogsResponse.ChangeLogRow.readFromCursor(cursor);
-                changeLogRows.add(row);
-                count += row.count();
-                nextChangesToken = getCursorInt(cursor, PRIMARY_COLUMN_NAME);
+            }
+        } else {
+            int tokenOffset = changeLogTokenRequest.getOffset();
+            try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+                int totalCount = 0;
+                boolean isFirstRowFromCursor = true;
+                while (cursor.moveToNext()) {
+                    var row = ChangeLogsResponse.ChangeLogRow.readFromCursor(cursor);
+                    long currentRowId = getCursorLong(cursor, PRIMARY_COLUMN_NAME);
+
+                    int startIndex = isFirstRowFromCursor ? tokenOffset : 0;
+                    isFirstRowFromCursor = false;
+
+                    int availableInRow = row.count() - startIndex;
+                    int remainingPageSize = pageSize - totalCount;
+
+                    if (availableInRow > remainingPageSize) {
+                        // Partially consume this row. We set nextChangeTokenRowId to
+                        // currentRowId - 1 so that the next request (which uses
+                        // ROW_ID > nextChangeTokenRowId) includes the current row,
+                        // allowing us to resume from nextOffset.
+                        changeLogRows.add(row.slice(startIndex, remainingPageSize));
+                        nextChangeTokenRowId = currentRowId - 1;
+                        nextOffset = startIndex + remainingPageSize;
+                        hasMoreRecords = true;
+                        break;
+                    } else {
+                        // Fully consume this row
+                        if (availableInRow > 0) {
+                            changeLogRows.add(row.slice(startIndex, availableInRow));
+                            totalCount += availableInRow;
+                        }
+                        nextChangeTokenRowId = currentRowId;
+                        nextOffset = 0;
+
+                        if (totalCount == pageSize) {
+                            // We might have more records in the next row
+                            if (cursor.moveToNext()) {
+                                hasMoreRecords = true;
+                            }
+                            break;
+                        }
+                    }
+                }
             }
         }
 
+        if (changeLogRows.isEmpty()) {
+            // No new change logs found, return the same token.
+            return new ChangeLogsResponse(
+                    changeLogRows, changeLogsRequest.getToken(), hasMoreRecords);
+        }
+
+        // nextOffset will be 0 if feature is disabled so no need to add flag check here.
         String nextToken =
-                nextChangesToken != DEFAULT_LONG
-                        ? changeLogsRequestHelper.getNextPageToken(
-                                changeLogTokenRequest, nextChangesToken)
-                        : changeLogsRequest.getToken();
+                changeLogsRequestHelper.getNextPageToken(
+                        changeLogTokenRequest, nextChangeTokenRowId, nextOffset);
 
         return new ChangeLogsResponse(changeLogRows, nextToken, hasMoreRecords);
     }
@@ -513,6 +565,8 @@ public final class ChangeLogsHelper extends DatabaseHelper {
 
             int count();
 
+            ChangeLogRow slice(int startIndex, int count);
+
             private static ChangeLogRow readFromCursor(Cursor cursor) {
                 var timeStamp = Instant.ofEpochMilli(getCursorLong(cursor, TIME_COLUMN_NAME));
                 @OperationType.OperationTypes
@@ -562,6 +616,16 @@ public final class ChangeLogsHelper extends DatabaseHelper {
             public int count() {
                 return recordIdList.size();
             }
+
+            @Override
+            public ChangeLogRecordRow slice(int startIndex, int count) {
+                return new ChangeLogRecordRow(
+                        timeStamp,
+                        operationType,
+                        recordType,
+                        recordIdList.subList(startIndex, startIndex + count),
+                        perRecordPermissionCategory);
+            }
         }
 
         private record ChangeLogMedicalResourceRow(
@@ -575,6 +639,14 @@ public final class ChangeLogsHelper extends DatabaseHelper {
                 return medicalResourceIdList.size();
             }
 
+            @Override
+            public ChangeLogMedicalResourceRow slice(int startIndex, int count) {
+                return new ChangeLogMedicalResourceRow(
+                        timeStamp,
+                        operationType,
+                        medicalResourceType,
+                        medicalResourceIdList.subList(startIndex, startIndex + count));
+            }
         }
     }
 

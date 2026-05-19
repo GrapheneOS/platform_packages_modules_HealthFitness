@@ -159,7 +159,7 @@ public class CloudBackupDatabaseHelper {
             @RecordTypeIdentifier.RecordType int dataRecordType,
             long dataTablePageToken,
             @Nullable String changeLogsPageToken) {
-        // For the first call of a full data backup, page token of the chane logs is passed as null
+        // For the first call of a full data backup, page token of the change logs is passed as null
         // so we generate one to be used for incremental backups. In subsequent calls of a full data
         // backup, we just need to preserve the previous page token instead of creating a new one.
         String changeLogsTablePageToken =
@@ -237,7 +237,8 @@ public class CloudBackupDatabaseHelper {
                         /* medicalResourceTypes= */ List.of(),
                         // Pass empty string to avoid package filters.
                         /* requestingPackageName= */ "",
-                        rowId);
+                        rowId,
+                        /* offset= */ 0);
         return mChangeLogsRequestHelper.getNextPageToken(tokenRequest, rowId);
     }
 

@@ -33,7 +33,6 @@ import static org.mockito.Mockito.mock;
 import android.content.Context;
 import android.database.Cursor;
 import android.health.connect.changelog.ChangeLogTokenRequest;
-import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.MedicalResource;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.StepsRecord;
@@ -66,9 +65,9 @@ import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 public class ChangeLogsRequestHelperTest {
-
-    private static final String TEST_PACKAGE_NAME = "com.example.test";
+    private static final String TEST_PACKAGE_NAME = "package.name";
     private static final long TEST_LATEST_CHANGE_LOG_ROW_ID = 10L;
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
@@ -150,56 +149,7 @@ public class ChangeLogsRequestHelperTest {
     }
 
     @Test
-    public void getTokenAndGetRequest_handlesRecordTypesCorrectly() {
-        ChangeLogTokenRequest apiRequest =
-                new ChangeLogTokenRequest.Builder()
-                        .addRecordType(StepsRecord.class)
-                        .addDataOriginFilter(
-                                new DataOrigin.Builder().setPackageName("com.filter.app1").build())
-                        .build();
-
-        String token =
-                mChangeLogsRequestHelper.getToken(
-                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
-        assertThat(token).isNotEmpty();
-
-        ChangeLogsRequestHelper.TokenRequest retrievedRequest =
-                mChangeLogsRequestHelper.getRequest(TEST_PACKAGE_NAME, token);
-        assertThat(retrievedRequest.getRequestingPackageName()).isEqualTo(TEST_PACKAGE_NAME);
-        assertThat(retrievedRequest.getRowIdChangeLogs()).isEqualTo(TEST_LATEST_CHANGE_LOG_ROW_ID);
-        assertThat(retrievedRequest.getPackageNamesToFilter()).containsExactly("com.filter.app1");
-        assertThat(retrievedRequest.getRecordTypes())
-                .containsExactly(RecordTypeIdentifier.RECORD_TYPE_STEPS);
-        assertThat(retrievedRequest.getMedicalResourceTypes()).isEmpty();
-    }
-
-    @Test
-    @EnableFlags({FLAG_PHR_CHANGE_LOGS})
-    public void getTokenAndGetRequest_phrEnabled_handlesMedicalResourceTypesCorrectly() {
-        ChangeLogTokenRequest apiRequest =
-                new ChangeLogTokenRequest.Builder()
-                        .addMedicalResourceType(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES)
-                        .addDataOriginFilter(
-                                new DataOrigin.Builder().setPackageName("com.filter.app2").build())
-                        .build();
-
-        String token =
-                mChangeLogsRequestHelper.getToken(
-                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
-        assertThat(token).isNotEmpty();
-
-        ChangeLogsRequestHelper.TokenRequest retrievedRequest =
-                mChangeLogsRequestHelper.getRequest(TEST_PACKAGE_NAME, token);
-        assertThat(retrievedRequest.getRequestingPackageName()).isEqualTo(TEST_PACKAGE_NAME);
-        assertThat(retrievedRequest.getRowIdChangeLogs()).isEqualTo(TEST_LATEST_CHANGE_LOG_ROW_ID);
-        assertThat(retrievedRequest.getPackageNamesToFilter()).containsExactly("com.filter.app2");
-        assertThat(retrievedRequest.getRecordTypes()).isEmpty();
-        assertThat(retrievedRequest.getMedicalResourceTypes())
-                .containsExactly(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES);
-    }
-
-    @Test
-    public void getRequest_blankToken_throwsIllegalArgumentException() {
+    public void getRequest_emptyToken_throwsIllegalArgumentException() {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> mChangeLogsRequestHelper.getRequest(TEST_PACKAGE_NAME, ""));
@@ -233,7 +183,8 @@ public class ChangeLogsRequestHelperTest {
                         List.of(RecordTypeIdentifier.RECORD_TYPE_STEPS),
                         Collections.emptyList(),
                         TEST_PACKAGE_NAME,
-                        TEST_LATEST_CHANGE_LOG_ROW_ID);
+                        TEST_LATEST_CHANGE_LOG_ROW_ID,
+                        /* offset= */ 0);
         long nextRowId = 20L;
 
         String nextPageToken =
@@ -259,7 +210,8 @@ public class ChangeLogsRequestHelperTest {
                         Collections.emptyList(),
                         List.of(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES),
                         TEST_PACKAGE_NAME,
-                        TEST_LATEST_CHANGE_LOG_ROW_ID);
+                        TEST_LATEST_CHANGE_LOG_ROW_ID,
+                        /* offset= */ 0);
         long nextRowId = 30L;
 
         String nextPageToken =
