@@ -75,6 +75,7 @@ android_test {
         "TestParameterInjector",
         "framework-healthfitness.impl",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-aconfig-flags-helper",
         "healthfitness-testing-shared",
         "healthfitness-testing-unittest",

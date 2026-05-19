@@ -25,6 +25,7 @@ android_library {
     ],
     static_libs: [
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-aconfig-flags-helper",
         "healthfitness-testing-shared",
         "healthfitness-testing-cts",

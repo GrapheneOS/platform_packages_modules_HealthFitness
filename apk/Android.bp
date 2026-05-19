@@ -212,6 +212,7 @@ android_library {
         "modules-utils-build",
         "com.google.android.material_material",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "HealthConnectPermissionsApis",
         "HealthConnectMigrationApis",
         "HealthConnectExportApis",

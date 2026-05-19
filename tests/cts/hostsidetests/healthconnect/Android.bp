@@ -42,6 +42,7 @@ java_test_host {
         "androidx.annotation_annotation",
         "flag-junit-host",
         "healthfitness-aconfig-flags-lib-host",
+        "healthfitness-mainline-beta-aconfig-flags-lib-host",
         "platformprotos",
     ],
     java_resource_dirs: ["host/res"],

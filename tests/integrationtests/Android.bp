@@ -110,6 +110,7 @@ android_test {
         "androidx.test.ext.truth",
         "healthconnect-documentprovider-utils",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-testing-cts",
         "healthfitness-testing-shared",
     ],

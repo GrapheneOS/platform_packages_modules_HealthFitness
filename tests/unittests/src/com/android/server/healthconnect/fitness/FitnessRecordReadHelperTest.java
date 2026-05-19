@@ -67,7 +67,7 @@ import android.util.Pair;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.beta.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
@@ -984,7 +984,7 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DYNAMIC_READS)
+    @EnableFlags(Flags.FLAG_DYNAMIC_READS_V2)
     public void readRecords_dynamicReadsEnabled_manySamples_adjustsPageSize() {
         int samplesPerRecord = MAX_SERIES_SAMPLES_PER_READ / 2 + 1;
         // Two records with this many samples will exceed MAX_SERIES_SAMPLES_PER_READ
@@ -1033,7 +1033,7 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DYNAMIC_READS)
+    @DisableFlags(Flags.FLAG_DYNAMIC_READS_V2)
     public void readRecords_dynamicReadsDisabled_manySamples_doesNotAdjustPageSize() {
         int samplesPerRecord = MAX_SERIES_SAMPLES_PER_READ / 2 + 1;
 
@@ -1074,8 +1074,8 @@ public class FitnessRecordReadHelperTest {
                         /* shouldRecordAccessLogs= */ false,
                         /* enforceSelfRead */ false);
 
-        // Should return both records if dynamicReads is disabled
-        if (!Flags.dynamicReads()) {
+        // Should return both records if dynamicReadsV2 is disabled
+        if (!Flags.dynamicReadsV2()) {
             assertThat(result.first).hasSize(2);
         }
     }

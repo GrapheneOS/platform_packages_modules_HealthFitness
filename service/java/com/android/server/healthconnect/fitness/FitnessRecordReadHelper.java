@@ -29,7 +29,7 @@ import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.util.Pair;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.beta.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -217,7 +217,7 @@ public class FitnessRecordReadHelper {
             Cursor cursor,
             int requestSize,
             PageTokenWrapper pageToken) {
-        if (!Flags.dynamicReads()) {
+        if (!Flags.dynamicReadsV2()) {
             return requestSize;
         }
 
