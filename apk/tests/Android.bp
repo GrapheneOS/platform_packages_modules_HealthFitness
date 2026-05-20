@@ -165,6 +165,7 @@ java_library {
         "hilt_android_testing",
         "mockito-target-minus-junit4",
         "mockito-kotlin2",
+        "flag-junit",
     ],
     libs: [
         "android.test.mock.stubs",
@@ -413,7 +414,6 @@ filegroup {
         ":navigation-tests-srcs",
         ":permission-tests-srcs",
         ":wear-ui-tests-srcs",
-        "src/**/safetycenter/*.kt",
     ],
     visibility: ["//visibility:private"],
 }
@@ -422,6 +422,12 @@ android_test {
     name: "HealthConnectControllerExtraTests",
     srcs: [":extra-tests-srcs"],
     defaults: ["health-connect-controller-tests-default"],
+    static_libs: [
+        "flag-junit",
+    ],
+    libs: [
+        "framework-permission-s.stubs.module_lib",
+    ],
     manifest_values: {
         applicationId: "com.android.healthconnect.controller.tests.extras",
     },

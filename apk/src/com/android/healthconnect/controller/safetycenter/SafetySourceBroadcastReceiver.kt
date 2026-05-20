@@ -30,6 +30,7 @@ import android.safetycenter.SafetyEvent
 import android.safetycenter.SafetyEvent.SAFETY_EVENT_TYPE_DEVICE_REBOOTED
 import android.safetycenter.SafetyEvent.SAFETY_EVENT_TYPE_REFRESH_REQUESTED
 import com.android.healthconnect.controller.safetycenter.HealthConnectSafetySource.Companion.HEALTH_CONNECT_SOURCE_ID
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -42,14 +43,32 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        tryEnableLegacySettingsEntryPoint(context)
+
         if (!safetyCenterManagerWrapper.isEnabled(context)) {
+            // Path 1: Safety Center is disabled
+            // We process legacy settings based on availability and return immediately
+            setLegacySettingsEntryPointEnabled(
+                context = context,
+                enabled = deviceUtils.isHealthConnectFullyAvailable(context),
+            )
             return
         }
-        // (b/320250695) HC doesn't support user profiles
-        if (deviceUtils.isProfile(context)) {
+
+        // Path 2: Safety Center is enabled
+        // Ensure legacy entry point is disabled, then process Safety Center updates
+        setLegacySettingsEntryPointEnabled(context = context, enabled = false)
+
+        val isHealthConnectAvailable =
+            if (Flags.deviceUtilsProfileFix()) {
+                deviceUtils.isHealthConnectFullyAvailable(context)
+            } else {
+                !deviceUtils.isProfile(context)
+            }
+
+        if (!isHealthConnectAvailable) {
             return
         }
+
         when (intent.action) {
             ACTION_BOOT_COMPLETED -> refreshAllSafetySources(context)
             ACTION_REFRESH_SAFETY_SOURCES -> {
@@ -75,27 +94,16 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
         }
     }
 
-    private fun tryEnableLegacySettingsEntryPoint(context: Context) {
-        val legacySettingsEntryPointComponent =
-            ComponentName(context.packageName, LEGACY_SETTINGS_ACTIVITY_ALIAS)
-
-        val componentState =
-            if (shouldEnableLegacySettingsEntryPoint(context)) {
+    private fun setLegacySettingsEntryPointEnabled(context: Context, enabled: Boolean) {
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context.packageName, LEGACY_SETTINGS_ACTIVITY_ALIAS),
+            if (enabled) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             } else {
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            }
-
-        context.packageManager.setComponentEnabledSetting(
-            legacySettingsEntryPointComponent,
-            componentState,
-            0,
+            },
+            PackageManager.DONT_KILL_APP,
         )
-    }
-
-    private fun shouldEnableLegacySettingsEntryPoint(context: Context): Boolean {
-        return !safetyCenterManagerWrapper.isEnabled(context) &&
-            deviceUtils.isHealthConnectFullyAvailable(context)
     }
 
     private fun refreshSafetySources(
