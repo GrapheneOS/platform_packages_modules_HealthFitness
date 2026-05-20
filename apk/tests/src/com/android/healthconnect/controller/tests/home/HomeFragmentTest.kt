@@ -127,6 +127,8 @@ class HomeFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setIntentHandlerAvailability(true)
         deviceInfoUtils.setPlayStoreAvailability(true)
         deviceInfoUtils.setSendFeedbackAvailability(true)
+        whenever(homeViewModel.showMigrationDialog)
+            .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.NoMigrationDialog))
     }
 
     @After
@@ -1165,7 +1167,6 @@ class HomeFragmentTest {
             MutableStateFlow<HomeViewModel.HomeFragmentState>(
                 HomeViewModel.HomeFragmentState.WithData(
                     connectedApps = listOf(),
-                    migrationDialog = HomeViewModel.MigrationDialog.MigrationCompleteDialog,
                     bannerState =
                         HomeViewModel.HomeBannerState.ShowBanners(
                             listOf(BannerData.OneAppOnboardingBanner)
@@ -1173,6 +1174,8 @@ class HomeFragmentTest {
                 )
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        whenever(homeViewModel.showMigrationDialog)
+            .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationCompleteDialog))
         launchFragmentWithNavigation().use {
             onView(withText("What's new"))
                 .inRoot(RootMatchers.isDialog())
@@ -1204,7 +1207,6 @@ class HomeFragmentTest {
             MutableStateFlow<HomeViewModel.HomeFragmentState>(
                 HomeViewModel.HomeFragmentState.WithData(
                     connectedApps = listOf(),
-                    migrationDialog = HomeViewModel.MigrationDialog.MigrationNotCompleteDialog,
                     bannerState =
                         HomeViewModel.HomeBannerState.ShowBanners(
                             listOf(BannerData.OneAppOnboardingBanner)
@@ -1212,6 +1214,8 @@ class HomeFragmentTest {
                 )
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        whenever(homeViewModel.showMigrationDialog)
+            .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog))
         launchFragmentWithNavigation().use {
             onView(withText("Health Connect integration didn't complete"))
                 .inRoot(RootMatchers.isDialog())

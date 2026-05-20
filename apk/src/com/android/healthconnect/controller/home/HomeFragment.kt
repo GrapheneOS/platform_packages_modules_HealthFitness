@@ -202,10 +202,15 @@ class HomeFragment : Hilt_HomeFragment() {
                             setLoading(false)
                             updateBanners(state.bannerState)
                             updateScreen(state)
-                            maybeShowDialog(state.migrationDialog)
                         }
                     }
                 }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                homeViewModel.showMigrationDialog.collect { dialog -> maybeShowDialog(dialog) }
             }
         }
     }
