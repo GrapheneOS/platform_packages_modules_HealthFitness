@@ -1041,14 +1041,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1 قدم}zero{# قدم}two{# قدم}few{# قدم}many{# قدم}other{# قدم}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <!-- no translation found for calories_long (741556754593567563) -->
-    <skip />
-    <!-- no translation found for calories (9097504804276171341) -->
-    <skip />
-    <!-- no translation found for kj (4661466299785739296) -->
-    <skip />
-    <!-- no translation found for kj_long (4329840539198737985) -->
-    <skip />
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{سعرة حرارية واحدة}zero{‫{formatted_count} سعرة حرارية}two{سعرتان حراريتان ({formatted_count})}few{‫{formatted_count} سعرات حرارية}many{‫{formatted_count} سعرة حرارية}other{‫{formatted_count} سعرة حرارية}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{سعرة حرارية واحدة}zero{‫{formatted_count} سعرة حرارية}two{سعرتان حراريتان ({formatted_count})}few{‫{formatted_count} سعرات حرارية}many{‫{formatted_count} سعرة حرارية}other{‫{formatted_count} سعرة حرارية}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{كيلو جول واحد}zero{‫{formatted_count} كيلو جول}two{‫{formatted_count} كيلو جول}few{‫{formatted_count} كيلو جول}many{‫{formatted_count} كيلو جول}other{‫{formatted_count} كيلو جول}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{كيلو جول واحد}zero{‫{formatted_count} كيلو جول}two{‫{formatted_count} كيلو جول}few{‫{formatted_count} كيلو جول}many{‫{formatted_count} كيلو جول}other{‫{formatted_count} كيلو جول}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}zero{%#}two{%#}few{%#}many{%#}other{%#}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 في المئة}zero{# في المئة}two{# في المئة}few{# في المئة}many{# في المئة}other{# في المئة}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"إلغاء"</string>
