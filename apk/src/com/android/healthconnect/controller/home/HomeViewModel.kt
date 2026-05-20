@@ -41,7 +41,6 @@ import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.KeyguardManagerUtil
 import com.android.healthfitness.flags.AconfigFlagHelper
-import com.android.healthfitness.flags.Flags.stepTrackingEnabled
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -327,9 +326,6 @@ constructor(
 
     private fun loadNativeStepsBanner() {
         viewModelScope.launch {
-            if (!stepTrackingEnabled()) {
-                return@launch
-            }
             if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
                 // If distance and calories tracking is enabled, we show that banner which also
                 // mentions steps and suppress the steps-only banner

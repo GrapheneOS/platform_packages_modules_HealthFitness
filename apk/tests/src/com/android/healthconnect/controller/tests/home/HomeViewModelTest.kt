@@ -22,6 +22,7 @@ import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.exportimport.api.ScheduledExportUiState
 import com.android.healthconnect.controller.home.HomeViewModel
 import com.android.healthconnect.controller.home.HomeViewModel.BannerData
@@ -66,11 +67,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
 class HomeViewModelTest {
 
@@ -633,7 +636,6 @@ class HomeViewModelTest {
 
     // region Native tracking banners
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun loadNativeStepsBanner_whenNativeStepsEnabledAndBannerNotSeen_addsNativeStepsBanner() =
         runTest {
@@ -645,15 +647,6 @@ class HomeViewModelTest {
         }
 
     @Test
-    @DisableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
-    fun loadNativeStepsBanner_whenNativeStepsDisabled_doesNotAddNativeStepsBanner() = runTest {
-        setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, false)
-        val state = loadBannerState()
-        assertThat(state).isInstanceOf(HomeBannerState.NoBanner::class.java)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     fun loadNativeStepsBanner_whenNativeStepsBannerSeen_doesNotAddNativeStepsBanner() = runTest {
         setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, true)
         val state = loadBannerState()
@@ -661,7 +654,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun onDismissBanner_nativeStepsBanner_setsSharedPreferenceSeen() = runTest {
         setPreferenceSeen(context, Constants.NATIVE_STEPS_BANNER_SEEN, false)
@@ -1027,7 +1019,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun loadBanners_canAddAllBanners() = runTest {
         // Lock screen banner
@@ -1081,7 +1072,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     fun loadInitialData_doesNotDuplicateBanners() = runTest {
         // Lock screen banner
