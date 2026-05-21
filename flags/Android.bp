@@ -61,8 +61,39 @@ java_aconfig_library {
 }
 
 java_aconfig_library {
+    name: "healthfitness-mainline-beta-aconfig-flags-lib-host",
+    aconfig_declarations: "healthfitness-mainline-beta-aconfig-flags",
+    min_sdk_version: "34",
+    defaults: ["framework-minus-apex-aconfig-java-defaults"],
+    host_supported: true,
+    visibility: [
+        "//packages/modules/HealthFitness/tests/cts/hostsidetests:__subpackages__",
+    ],
+}
+
+java_aconfig_library {
     name: "healthfitness-aconfig-flags-lib",
     aconfig_declarations: "healthfitness-aconfig-flags",
+    min_sdk_version: "34",
+    apex_available: [
+        "com.android.healthfitness",
+    ],
+    defaults: ["framework-minus-apex-aconfig-java-defaults"],
+    visibility: [
+        "//packages/modules/HealthFitness:__subpackages__",
+    ],
+}
+
+aconfig_declarations {
+    name: "healthfitness-mainline-beta-aconfig-flags",
+    package: "com.android.healthfitness.beta",
+    container: "com.android.healthfitness",
+    srcs: ["healthfitness-mainline-beta-flags.aconfig"],
+}
+
+java_aconfig_library {
+    name: "healthfitness-mainline-beta-aconfig-flags-lib",
+    aconfig_declarations: "healthfitness-mainline-beta-aconfig-flags",
     min_sdk_version: "34",
     apex_available: [
         "com.android.healthfitness",

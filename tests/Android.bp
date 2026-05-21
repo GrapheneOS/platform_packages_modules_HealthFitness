@@ -64,6 +64,7 @@ android_robolectric_test {
         "flag-junit",
         "framework-annotations-lib",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-testing-shared",
         "healthfitness-testing-unittest",
         // This is needed give us AppOpsManagerLocal
@@ -117,6 +118,7 @@ android_test {
         "service-healthfitness.impl",
         "framework-healthfitness.impl",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-aconfig-flags-helper",
         "healthfitness-testing-shared",
         "healthfitness-testing-unittest",

@@ -79,6 +79,7 @@ java_sdk_library {
     static_libs: [
         "healthfitness-statsd",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-aconfig-flags-helper",
         "modules-utils-build",
     ],

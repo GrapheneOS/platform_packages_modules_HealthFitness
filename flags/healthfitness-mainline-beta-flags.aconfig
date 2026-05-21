@@ -1,0 +1,9 @@
+package: "com.android.healthfitness.beta"
+container: "com.android.healthfitness"
+
+flag {
+    name: "dynamic_reads_v2"
+    namespace: "com_android_healthfitness"
+    description: "Enables dynamic reads for readRecords."
+    bug: "500275144"
+}

@@ -48,6 +48,7 @@ android_test {
         "testng",
         "flag-junit",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-testing-cts",
     ],
     target_sdk_version: "34",
