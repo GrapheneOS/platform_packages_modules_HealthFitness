@@ -33,7 +33,10 @@ import android.os.UserHandle;
 import android.util.ArraySet;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -65,6 +68,10 @@ public final class PackageInfoUtils {
     /**
      * Returns {@link PackageInfo} for all installed apps that are compatible with Health Connect.
      *
+     * <p>Note: This method checks for permission requests but does not verify if the app also
+     * declares the necessary usage intent in its manifest, which is required for full
+     * compatibility.
+     *
      * <p>Any app that explicitly requests health permissions is assumed to be compatible with
      * Health Connect.
      */
@@ -80,6 +87,10 @@ public final class PackageInfoUtils {
     /**
      * Returns {@link PackageInfo} for all installed apps that are compatible with Health Connect.
      *
+     * <p>Note: This method checks for permission requests but does not verify if the app also
+     * declares the necessary usage intent in its manifest, which is required for full
+     * compatibility.
+     *
      * <p>Any app that requests health permissions is assumed to be compatible with Health Connect.
      *
      * @param includeImplicitPermissions indicates if apps that only have implicit requests for
@@ -87,15 +98,47 @@ public final class PackageInfoUtils {
      */
     public List<PackageInfo> getPackagesCompatibleWithHealthConnect(
             Context context, UserHandle user, boolean includeImplicitPermissions) {
+        return getHealthAppPackages(context, user, includeImplicitPermissions);
+    }
+
+    /** Returns {@link PackageInfo} for all installed apps that request health permissions. */
+    public List<PackageInfo> getHealthAppPackages(
+            Context context, UserHandle user, boolean includeImplicitPermissions) {
+        PackageManager pm = getPackageManagerAsUser(context, user);
         List<PackageInfo> allInfos =
-                getPackageManagerAsUser(context, user)
-                        .getInstalledPackages(PackageManager.PackageInfoFlags.of(GET_PERMISSIONS));
+                pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(GET_PERMISSIONS));
         List<PackageInfo> healthAppsInfos = new ArrayList<>();
 
-        for (PackageInfo info : allInfos) {
-            if (PermissionUtils.isPackageRequestingHealthPermissions(
-                    context, info, includeImplicitPermissions)) {
-                healthAppsInfos.add(info);
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            Set<Integer> compatibleUids = new ArraySet<>();
+            for (PackageInfo info : allInfos) {
+                if (info.applicationInfo == null) {
+                    if (PermissionUtils.isPackageRequestingHealthPermissions(
+                            context, info, includeImplicitPermissions)) {
+                        healthAppsInfos.add(info);
+                    }
+                    continue;
+                }
+                int uid = info.applicationInfo.uid;
+                if (!compatibleUids.contains(uid)
+                        && PermissionUtils.isPackageRequestingHealthPermissions(
+                                context, info, includeImplicitPermissions)) {
+                    compatibleUids.add(uid);
+                }
+            }
+
+            for (PackageInfo info : allInfos) {
+                if (info.applicationInfo != null
+                        && compatibleUids.contains(info.applicationInfo.uid)) {
+                    healthAppsInfos.add(info);
+                }
+            }
+        } else {
+            for (PackageInfo info : allInfos) {
+                if (PermissionUtils.isPackageRequestingHealthPermissions(
+                        context, info, includeImplicitPermissions)) {
+                    healthAppsInfos.add(info);
+                }
             }
         }
         return healthAppsInfos;
@@ -222,18 +265,25 @@ public final class PackageInfoUtils {
         return uid;
     }
 
-    /**
-     * Returns the list of health permissions granted to a given package name. It does not check if
-     * the given package name is valid.
-     */
+    /** Returns the list of health permissions granted to a given package name. */
     public static List<String> getGrantedHealthPermissions(
             Context context, String packageName, UserHandle user) {
-        PackageInfo packageInfo =
-                getPackageInfoUnchecked(
-                        packageName,
-                        user,
-                        PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS),
-                        context);
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            return PermissionUtils.getGrantedHealthPermissionsForUid(
+                    getPackageManagerAsUser(context, user), packageName, context);
+        }
+
+        PackageInfo packageInfo;
+        try {
+            packageInfo =
+                    getPackageInfoUnchecked(
+                            packageName,
+                            user,
+                            PackageManager.PackageInfoFlags.of(GET_PERMISSIONS),
+                            context);
+        } catch (IllegalArgumentException e) {
+            return Collections.emptyList();
+        }
 
         return getGrantedHealthPermissions(context, packageInfo);
     }
@@ -241,6 +291,13 @@ public final class PackageInfoUtils {
     /** Returns the list of health permissions granted to the given {@link PackageInfo}. */
     public static List<String> getGrantedHealthPermissions(
             Context context, PackageInfo packageInfo) {
+        if (AconfigFlagHelper.isSharedUidSupportEnabled() && packageInfo.applicationInfo != null) {
+            return getGrantedHealthPermissions(
+                    context,
+                    packageInfo.packageName,
+                    UserHandle.getUserHandleForUid(packageInfo.applicationInfo.uid));
+        }
+
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
 
         if (packageInfo.requestedPermissions == null) {

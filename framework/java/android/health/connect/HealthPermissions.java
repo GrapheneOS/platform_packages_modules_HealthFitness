@@ -42,6 +42,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -2112,7 +2113,7 @@ public final class HealthPermissions {
         }
 
         if (AconfigFlagHelper.isSharedUidSupportEnabled() && packageInfo.packageName != null) {
-            Set<String> grantedPermissions =
+            List<String> grantedPermissions =
                     PermissionUtils.getGrantedHealthPermissionsForUid(
                             context.getPackageManager(), packageInfo.packageName, context);
             for (String currPerm : grantedPermissions) {
