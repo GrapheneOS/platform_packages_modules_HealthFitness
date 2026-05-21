@@ -17,6 +17,8 @@ package com.android.healthconnect.controller.tests.data.entries
 
 import android.health.connect.AggregateRecordsResponse
 import android.health.connect.AggregateResult
+import android.health.connect.ApplicationInfoResponse
+import android.health.connect.DeviceDataSourceInfo
 import android.health.connect.HealthConnectManager
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
@@ -388,6 +390,24 @@ class MockedAllEntriesFragmentTest {
         Mockito.doAnswer(prepareStepsAggregationAnswer())
             .`when`(manager)
             .aggregate<Long>(any(), any(), any())
+
+        Mockito.doAnswer { invocation ->
+                val receiver =
+                    invocation.arguments[1] as OutcomeReceiver<ApplicationInfoResponse, *>
+                receiver.onResult(ApplicationInfoResponse(emptyList()))
+                null
+            }
+            .`when`(manager)
+            .getContributorApplicationsInfo(any(), any())
+
+        Mockito.doAnswer { invocation ->
+                val receiver =
+                    invocation.arguments[1] as OutcomeReceiver<List<DeviceDataSourceInfo>, *>
+                receiver.onResult(emptyList())
+                null
+            }
+            .`when`(manager)
+            .getDeviceDataSourceInfos(any(), any())
     }
 
     private fun prepareRecordsAnswer(records: List<Record>): (InvocationOnMock) -> Nothing? {
