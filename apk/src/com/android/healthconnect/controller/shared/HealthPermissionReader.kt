@@ -255,7 +255,10 @@ constructor(
      * using health permissions as a result of a split-permission auto-migration of the legacy
      * body-sensor permission).
      */
-    public fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+    @Deprecated(
+        "The isBodySensorSplitPermissionApp method will be removed once the health_permission_reader_improvements flag is fully incorporated. Use IsBodySensorSplitPermissionAppUseCase instead."
+    )
+    fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
         // TODO(b/512467793): Convert to its own use case
         if (!SdkLevel.isAtLeastB()) return false
         return try {

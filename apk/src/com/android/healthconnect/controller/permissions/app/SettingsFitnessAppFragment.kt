@@ -248,13 +248,15 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
     }
 
     private fun setupFooter(appName: String) {
-        if (viewModel.isPackageSupported(packageName)) {
-            viewModel.atLeastOneFitnessPermissionGranted.observe(viewLifecycleOwner) {
-                isAtLeastOneGranted ->
-                updateFooter(isAtLeastOneGranted, appName)
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (viewModel.isPackageSupported(packageName)) {
+                viewModel.atLeastOneFitnessPermissionGranted.observe(viewLifecycleOwner) {
+                    isAtLeastOneGranted ->
+                    updateFooter(isAtLeastOneGranted, appName)
+                }
+            } else {
+                preferenceScreen.removePreferenceRecursively(FOOTER)
             }
-        } else {
-            preferenceScreen.removePreferenceRecursively(FOOTER)
         }
     }
 

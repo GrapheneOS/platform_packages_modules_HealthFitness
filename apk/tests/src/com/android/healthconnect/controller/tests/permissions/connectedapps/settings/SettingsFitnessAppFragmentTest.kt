@@ -68,6 +68,7 @@ import com.android.healthconnect.controller.permissions.request.PermissionGroupK
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.preference.HealthToggleExpandablePreference
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.clickOnRecyclerViewItemWithText
@@ -91,6 +92,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -108,6 +110,7 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsFitnessAppFragmentTest {
@@ -115,6 +118,7 @@ class SettingsFitnessAppFragmentTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val setFlagsRule = SetFlagsRule()
     @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
 
     @BindValue val viewModel: AppPermissionViewModel = mock()
     @BindValue val migrationViewModel: MigrationViewModel = mock()
@@ -124,7 +128,7 @@ class SettingsFitnessAppFragmentTest {
     private lateinit var navHostController: TestNavHostController
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         val context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
@@ -175,6 +179,7 @@ class SettingsFitnessAppFragmentTest {
         whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
             MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
         }
+        whenever(viewModel.isPackageSupported(any())).then { false }
     }
 
     @After
@@ -183,7 +188,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun fragment_starts() {
+    fun fragment_starts() = runTest {
         val writePermission = FitnessPermission(FitnessPermissionType.EXERCISE, WRITE)
         val readPermission = FitnessPermission(FitnessPermissionType.DISTANCE, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -208,7 +213,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun fragmentStarts_logPageImpression() {
+    fun fragmentStarts_logPageImpression() = runTest {
         val writePermission = FitnessPermission(FitnessPermissionType.EXERCISE, WRITE)
         val readPermission = FitnessPermission(FitnessPermissionType.DISTANCE, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -235,7 +240,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun doesNotShowWriteHeader_whenNoWritePermissions() {
+    fun doesNotShowWriteHeader_whenNoWritePermissions() = runTest {
         val readPermission = FitnessPermission(FitnessPermissionType.DISTANCE, READ)
         whenever(viewModel.fitnessPermissions).then { MutableLiveData(listOf(readPermission)) }
         whenever(viewModel.grantedFitnessPermissions).then {
@@ -257,7 +262,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun doesNotShowReadHeader_whenNoReadPermissions() {
+    fun doesNotShowReadHeader_whenNoReadPermissions() = runTest {
         val writePermission = FitnessPermission(FitnessPermissionType.EXERCISE, WRITE)
         whenever(viewModel.fitnessPermissions).then { MutableLiveData(listOf(writePermission)) }
         whenever(viewModel.grantedFitnessPermissions).then {
@@ -280,7 +285,7 @@ class SettingsFitnessAppFragmentTest {
 
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun toggleOnAllowAll_togglesAllPermissionsOn() {
+    fun toggleOnAllowAll_togglesAllPermissionsOn() = runTest {
         val readStepsPermission = FitnessPermission(STEPS, READ)
         val writeSleepPermission = FitnessPermission(FitnessPermissionType.SLEEP, WRITE)
         whenever(viewModel.fitnessPermissions).then {
@@ -323,7 +328,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun toggleOffAllowAll_togglesAllPermissionsOff() {
+    fun toggleOffAllowAll_togglesAllPermissionsOff() = runTest {
         val readStepsPermission = FitnessPermission(STEPS, READ)
         val writeSleepPermission = FitnessPermission(FitnessPermissionType.SLEEP, WRITE)
         whenever(viewModel.fitnessPermissions).then {
@@ -352,7 +357,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun unsupportedPackage_doesNotShowFooter() {
+    fun unsupportedPackage_doesNotShowFooter() = runTest {
         val readStepsPermission = FitnessPermission(STEPS, READ)
         val writeSleepPermission = FitnessPermission(FitnessPermissionType.SLEEP, WRITE)
 
@@ -387,7 +392,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun supportedPackage_whenNoHistoryRead_showsFooterWithGrantTime() {
+    fun supportedPackage_whenNoHistoryRead_showsFooterWithGrantTime() = runTest {
         val writePermission = FitnessPermission(FitnessPermissionType.EXERCISE, WRITE)
         val readPermission = FitnessPermission(FitnessPermissionType.DISTANCE, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -423,7 +428,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun supportedPackage_whenHistoryRead_showsFooterWithoutGrantTime() {
+    fun supportedPackage_whenHistoryRead_showsFooterWithoutGrantTime() = runTest {
         val writePermission = FitnessPermission(FitnessPermissionType.EXERCISE, WRITE)
         val readPermission = FitnessPermission(FitnessPermissionType.DISTANCE, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -459,7 +464,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_notValid_hidesAdditionalAccess() {
+    fun additionalAccessState_notValid_hidesAdditionalAccess() = runTest {
         whenever(additionalAccessViewModel.additionalAccessState).then {
             MutableLiveData(AdditionalAccessViewModel.State())
         }
@@ -471,7 +476,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_valid_showsAdditionalAccess() {
+    fun additionalAccessState_valid_showsAdditionalAccess() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 exerciseRoutePermissionUIState = PermissionUiState.ASK_EVERY_TIME,
@@ -490,7 +495,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_onlyOneAdditionalPermission_showsAdditionalAccess() {
+    fun additionalAccessState_onlyOneAdditionalPermission_showsAdditionalAccess() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 backgroundReadUIState =
@@ -513,7 +518,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_onClick_navigatesToAdditionalAccessFragment() {
+    fun additionalAccessState_onClick_navigatesToAdditionalAccessFragment() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 exerciseRoutePermissionUIState = PermissionUiState.ASK_EVERY_TIME,
@@ -539,7 +544,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun whenMigrationPending_showsMigrationPendingDialog() {
+    fun whenMigrationPending_showsMigrationPendingDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -591,7 +596,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun whenMigrationInProgress_showsMigrationInProgressDialog() {
+    fun whenMigrationInProgress_showsMigrationInProgressDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -641,7 +646,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun whenRestoreInProgress_showsRestoreInProgressDialog() {
+    fun whenRestoreInProgress_showsRestoreInProgressDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -694,7 +699,7 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun displaysGroupedPermissions() {
+    fun displaysGroupedPermissions() = runTest {
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -742,7 +747,7 @@ class SettingsFitnessAppFragmentTest {
 
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun togglePermissionInCategory_updatesViewModel() {
+    fun togglePermissionInCategory_updatesViewModel() = runTest {
         val stepsPermission = fromPermissionString(READ_STEPS)
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
@@ -795,7 +800,7 @@ class SettingsFitnessAppFragmentTest {
 
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun toggleCategorySwitch_updatesViewModel() {
+    fun toggleCategorySwitch_updatesViewModel() = runTest {
         val stepsPermission = fromPermissionString(READ_STEPS)
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
@@ -846,90 +851,99 @@ class SettingsFitnessAppFragmentTest {
     }
 
     @Test
-    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_partialPermissionsGranted() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(stepsPermission, distancePermission))
-        }
-
-        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
-            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
-        }
-
-        whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(stepsPermission))
-        }
-
-        launchFragment<SettingsFitnessAppFragment>(
-                Bundle().apply {
-                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
-                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
-                }
-            )
-            .use {
-                scrollToText("1 of 2 selected")
-                onView(withText("1 of 2 selected")).check(matches(isDisplayed()))
+    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_partialPermissionsGranted() =
+        runTest {
+            val stepsPermission = fromPermissionString(READ_STEPS)
+            val distancePermission = fromPermissionString(READ_DISTANCE)
+            whenever(viewModel.fitnessPermissions).then {
+                MutableLiveData(listOf(stepsPermission, distancePermission))
             }
-    }
+
+            whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+                MutableLiveData(
+                    setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString())
+                )
+            }
+
+            whenever(viewModel.grantedFitnessPermissions).then {
+                MutableLiveData(setOf(stepsPermission))
+            }
+
+            launchFragment<SettingsFitnessAppFragment>(
+                    Bundle().apply {
+                        putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                        putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    }
+                )
+                .use {
+                    scrollToText("1 of 2 selected")
+                    onView(withText("1 of 2 selected")).check(matches(isDisplayed()))
+                }
+        }
 
     @Test
-    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_allPermissionsGranted() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(stepsPermission, distancePermission))
-        }
-
-        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
-            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
-        }
-
-        whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(stepsPermission, distancePermission))
-        }
-
-        launchFragment<SettingsFitnessAppFragment>(
-                Bundle().apply {
-                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
-                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
-                }
-            )
-            .use {
-                scrollToText("2 of 2 selected")
-                onView(withText("2 of 2 selected")).check(matches(isDisplayed()))
+    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_allPermissionsGranted() =
+        runTest {
+            val stepsPermission = fromPermissionString(READ_STEPS)
+            val distancePermission = fromPermissionString(READ_DISTANCE)
+            whenever(viewModel.fitnessPermissions).then {
+                MutableLiveData(listOf(stepsPermission, distancePermission))
             }
-    }
+
+            whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+                MutableLiveData(
+                    setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString())
+                )
+            }
+
+            whenever(viewModel.grantedFitnessPermissions).then {
+                MutableLiveData(setOf(stepsPermission, distancePermission))
+            }
+
+            launchFragment<SettingsFitnessAppFragment>(
+                    Bundle().apply {
+                        putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                        putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    }
+                )
+                .use {
+                    scrollToText("2 of 2 selected")
+                    onView(withText("2 of 2 selected")).check(matches(isDisplayed()))
+                }
+        }
 
     @Test
-    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_zeroPermissionsGranted() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(stepsPermission, distancePermission))
-        }
-
-        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
-            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
-        }
-
-        whenever(viewModel.grantedFitnessPermissions).then { MutableLiveData<Set<String>>() }
-
-        launchFragment<SettingsFitnessAppFragment>(
-                Bundle().apply {
-                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
-                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
-                }
-            )
-            .use {
-                scrollToText("0 of 2 selected")
-                onView(withText("0 of 2 selected")).check(matches(isDisplayed()))
+    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_zeroPermissionsGranted() =
+        runTest {
+            val stepsPermission = fromPermissionString(READ_STEPS)
+            val distancePermission = fromPermissionString(READ_DISTANCE)
+            whenever(viewModel.fitnessPermissions).then {
+                MutableLiveData(listOf(stepsPermission, distancePermission))
             }
-    }
+
+            whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+                MutableLiveData(
+                    setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString())
+                )
+            }
+
+            whenever(viewModel.grantedFitnessPermissions).then { MutableLiveData<Set<String>>() }
+
+            launchFragment<SettingsFitnessAppFragment>(
+                    Bundle().apply {
+                        putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                        putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    }
+                )
+                .use {
+                    scrollToText("0 of 2 selected")
+                    onView(withText("0 of 2 selected")).check(matches(isDisplayed()))
+                }
+        }
 
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun toggleIndividualPermission_updatesParentSwitchState() {
+    fun toggleIndividualPermission_updatesParentSwitchState() = runTest {
         val stepsPermission = fromPermissionString(READ_STEPS)
         val distancePermission = fromPermissionString(READ_DISTANCE)
         val activityPermissions = listOf(stepsPermission, distancePermission)

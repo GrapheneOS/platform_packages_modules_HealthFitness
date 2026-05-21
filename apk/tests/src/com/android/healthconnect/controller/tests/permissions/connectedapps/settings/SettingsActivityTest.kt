@@ -44,6 +44,7 @@ import com.android.healthconnect.controller.permissions.data.PermissionsAccessTy
 import com.android.healthconnect.controller.permissions.shared.SettingsActivity
 import com.android.healthconnect.controller.service.HealthPermissionManagerModule
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
@@ -60,14 +61,18 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
+import org.mockito.kotlin.any
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @UninstallModules(DeviceInfoUtilsModule::class, HealthPermissionManagerModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -76,6 +81,7 @@ class SettingsActivityTest {
     private lateinit var context: Context
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
 
     @BindValue
     val viewModel: AppPermissionViewModel = Mockito.mock(AppPermissionViewModel::class.java)
@@ -84,7 +90,7 @@ class SettingsActivityTest {
     @BindValue val permissionManager: HealthPermissionManager = FakeHealthPermissionManager()
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
@@ -130,10 +136,11 @@ class SettingsActivityTest {
             MutableLiveData(setOf(writePermission))
         }
         whenever(viewModel.lastReadPermissionDisconnected).then { MutableLiveData(false) }
+        whenever(viewModel.isPackageSupported(any())).then { false }
     }
 
     @Test
-    fun settingsActivityFinishes_whenHardwareUnsupported() {
+    fun settingsActivityFinishes_whenHardwareUnsupported() = runTest {
         val intent = Intent(context, SettingsActivity::class.java)
 
         (deviceUtils as FakeDeviceUtils).setAreHealthPermissionsAvailable(false)
@@ -145,7 +152,7 @@ class SettingsActivityTest {
     }
 
     @Test
-    fun settingsActivityStarts_whenHealthConnectUnavailable() {
+    fun settingsActivityStarts_whenHealthConnectUnavailable() = runTest {
         val intent = Intent(context, SettingsActivity::class.java)
 
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
@@ -158,24 +165,25 @@ class SettingsActivityTest {
     }
 
     @Test
-    fun settingsActivityFinishes_whenNoPackageName_ifNoRationaleIntent_andNoPermissions() {
-        val intent = Intent(context, SettingsActivity::class.java)
-        val bundle = Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
-        intent.putExtras(bundle)
+    fun settingsActivityFinishes_whenNoPackageName_ifNoRationaleIntent_andNoPermissions() =
+        runTest {
+            val intent = Intent(context, SettingsActivity::class.java)
+            val bundle = Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
+            intent.putExtras(bundle)
 
-        whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { false }
-        whenever(viewModel.shouldNavigateToAppPermissionsFragment(TEST_APP_PACKAGE_NAME)).then {
-            false
-        }
+            whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { false }
+            whenever(viewModel.shouldNavigateToAppPermissionsFragment(TEST_APP_PACKAGE_NAME)).then {
+                false
+            }
 
-        launchActivityForResult<SettingsActivity>(intent).use { scenario ->
-            scenario.result
-            assertThat(scenario.state).isEqualTo(Lifecycle.State.DESTROYED)
+            launchActivityForResult<SettingsActivity>(intent).use { scenario ->
+                scenario.result
+                assertThat(scenario.state).isEqualTo(Lifecycle.State.DESTROYED)
+            }
         }
-    }
 
     @Test
-    fun settingsActivity_navigatesToAppPermissionsFragment_ifRationaleIntentDeclared() {
+    fun settingsActivity_navigatesToAppPermissionsFragment_ifRationaleIntentDeclared() = runTest {
         val intent = Intent(context, SettingsActivity::class.java)
         val bundle = Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
         intent.putExtras(bundle)
@@ -191,49 +199,52 @@ class SettingsActivityTest {
     }
 
     @Test
-    fun settingsActivity_navigatesToAppPermissionsFragment_ifNoRationaleIntentDeclared_andGrantedPermission() {
-        val intent = Intent(context, SettingsActivity::class.java)
-        val bundle = Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
-        intent.putExtras(bundle)
+    fun settingsActivity_navigatesToAppPermissionsFragment_ifNoRationaleIntentDeclared_andGrantedPermission() =
+        runTest {
+            val intent = Intent(context, SettingsActivity::class.java)
+            val bundle = Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
+            intent.putExtras(bundle)
 
-        whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { false }
-        whenever(viewModel.shouldNavigateToAppPermissionsFragment(TEST_APP_PACKAGE_NAME)).then {
-            true
-        }
+            whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { false }
+            whenever(viewModel.shouldNavigateToAppPermissionsFragment(TEST_APP_PACKAGE_NAME)).then {
+                true
+            }
 
-        launch<SettingsActivity>(intent).use { scenario ->
-            onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
+            launch<SettingsActivity>(intent).use { scenario ->
+                onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
+            }
         }
-    }
 
     @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     @Test
-    fun settingsActivity_navigatesToManagePermissionsFragment_ifNoPackageName_healthConnectBrand() {
-        val intent = Intent(context, SettingsActivity::class.java)
+    fun settingsActivity_navigatesToManagePermissionsFragment_ifNoPackageName_healthConnectBrand() =
+        runTest {
+            val intent = Intent(context, SettingsActivity::class.java)
 
-        launch<SettingsActivity>(intent).use { scenario ->
-            onView(
-                    withText(
-                        "Apps with this permission can read and write your" +
-                            " health and fitness data."
+            launch<SettingsActivity>(intent).use { scenario ->
+                onView(
+                        withText(
+                            "Apps with this permission can read and write your" +
+                                " health and fitness data."
+                        )
                     )
-                )
-                .check(matches(isDisplayed()))
+                    .check(matches(isDisplayed()))
+            }
         }
-    }
 
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
     @Test
-    fun settingsActivity_navigatesToManagePermissionsFragment_ifNoPackageName_healthFitnessBrand() {
-        val intent = Intent(context, SettingsActivity::class.java)
+    fun settingsActivity_navigatesToManagePermissionsFragment_ifNoPackageName_healthFitnessBrand() =
+        runTest {
+            val intent = Intent(context, SettingsActivity::class.java)
 
-        launch<SettingsActivity>(intent).use { _ ->
-            onView(
-                    withText(
-                        "Apps with this permission can read and write your health, fitness and wellness data. This includes data tracked from your devices and data stored in Health Connect"
+            launch<SettingsActivity>(intent).use { _ ->
+                onView(
+                        withText(
+                            "Apps with this permission can read and write your health, fitness and wellness data. This includes data tracked from your devices and data stored in Health Connect"
+                        )
                     )
-                )
-                .check(matches(isDisplayed()))
+                    .check(matches(isDisplayed()))
+            }
         }
-    }
 }

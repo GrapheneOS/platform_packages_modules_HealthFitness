@@ -35,6 +35,7 @@ import com.android.healthconnect.controller.permissions.api.GetHealthPermissions
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IIsBodySensorSplitPermissionAppUseCase
 import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
@@ -56,6 +57,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -79,6 +81,7 @@ constructor(
     private val getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
     private val loadDeclaredHealthPermissionUseCase: ILoadDeclaredHealthPermissionUseCase,
+    private val isBodySensorSplitPermissionAppUseCase: IIsBodySensorSplitPermissionAppUseCase,
     private val deviceUtils: DeviceUtils,
 ) : ViewModel() {
 
@@ -526,6 +529,27 @@ constructor(
         val permissionGrants = requestedPermissions.toMutableMap()
         permissionGrants.putAll(grants)
         return permissionGrants
+    }
+
+    /**
+     * Returns true if an app got its permissions as a result from the legacy body sensor migration.
+     */
+    suspend fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+        return if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            when (val result = isBodySensorSplitPermissionAppUseCase(packageName)) {
+                is UseCaseResults.Success -> result.data
+                is UseCaseResults.Failed -> {
+                    Log.e(
+                        TAG,
+                        "Failed to confirm body sensor split permission status. Defaulting to false.",
+                        result.exception,
+                    )
+                    return false
+                }
+            }
+        } else {
+            healthPermissionReader.isBodySensorSplitPermissionApp(packageName)
+        }
     }
 
     private fun <T> areAllPermissionsGranted(

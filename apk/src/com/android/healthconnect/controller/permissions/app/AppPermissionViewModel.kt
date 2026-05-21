@@ -29,6 +29,7 @@ import com.android.healthconnect.controller.permissions.api.GrantHealthPermissio
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.IGetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IIsBodySensorSplitPermissionAppUseCase
 import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeAllHealthPermissionsUseCase
@@ -50,6 +51,7 @@ import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -76,6 +78,7 @@ constructor(
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
     private val loadGrantedHealthPermissionsUseCase: IGetGrantedHealthPermissionsUseCase,
     private val loadExerciseRoutePermissionUseCase: ILoadExerciseRoutePermissionUseCase,
+    private val isBodySensorSplitPermissionAppUseCase: IIsBodySensorSplitPermissionAppUseCase,
     private val healthPermissionReader: HealthPermissionReader,
     private val deviceUtils: DeviceUtils,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -272,119 +275,114 @@ constructor(
         _grantedAdditionalPermissions.postValue(emptySet())
 
         viewModelScope.launch { _appInfo.postValue(appInfoReader.getAppMetadata(packageName)) }
-        if (isPackageSupported(packageName)) {
-            loadAllPermissions(packageName)
-        } else {
-            // we only load granted permissions for not supported apps to allow users to revoke
-            // these permissions.
-            loadGrantedPermissionsForPackage(packageName)
-        }
-    }
 
-    private fun loadAllPermissions(packageName: String) {
         viewModelScope.launch {
-            healthPermissionsList = loadAppPermissionsStatusUseCase.invoke(packageName)
-            // On devices that support permissions only, like Wear devices, there are only a subset
-            // of permissions supported.
-            if (deviceUtils.isWearPermissionsMode(context)) {
-                val allowedPermissionsToRequest: Set<String> =
-                    healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
-                        it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
-                    }
-
-                healthPermissionsList = healthPermissionsList.filter {
-                    val healthPermissionStr: String = it.healthPermission.toString()
-                    allowedPermissionsToRequest.contains(healthPermissionStr)
-                }
+            if (isPackageSupported(packageName)) {
+                loadAllPermissions(packageName)
+            } else {
+                // we only load granted permissions for not supported apps to allow users to revoke
+                // these permissions.
+                loadGrantedPermissionsForPackage(packageName)
             }
-
-            _fitnessPermissions.postValue(
-                healthPermissionsList
-                    .map { it.healthPermission }
-                    .filterIsInstance<FitnessPermission>()
-            )
-            _grantedFitnessPermissions.postValue(
-                healthPermissionsList
-                    .filter { it.isGranted }
-                    .map { it.healthPermission }
-                    .filterIsInstance<FitnessPermission>()
-                    .toSet()
-            )
-            _medicalPermissions.postValue(
-                healthPermissionsList
-                    .map { it.healthPermission }
-                    .filterIsInstance<MedicalPermission>()
-            )
-            _grantedMedicalPermissions.postValue(
-                healthPermissionsList
-                    .filter { it.isGranted }
-                    .map { it.healthPermission }
-                    .filterIsInstance<MedicalPermission>()
-                    .toSet()
-            )
-            // invalid additional permissions filtered in the useCase
-            _additionalPermissions.postValue(
-                healthPermissionsList
-                    .map { it.healthPermission }
-                    .filterIsInstance<AdditionalPermission>()
-            )
-            _grantedAdditionalPermissions.postValue(
-                healthPermissionsList
-                    .filter { it.isGranted }
-                    .map { it.healthPermission }
-                    .filterIsInstance<AdditionalPermission>()
-                    .toSet()
-            )
         }
     }
 
-    private fun loadGrantedPermissionsForPackage(packageName: String) {
+    private suspend fun loadAllPermissions(packageName: String) {
+        healthPermissionsList = loadAppPermissionsStatusUseCase.invoke(packageName)
+        // On devices that support permissions only, like Wear devices, there are only a subset
+        // of permissions supported.
+        if (deviceUtils.isWearPermissionsMode(context)) {
+            val allowedPermissionsToRequest: Set<String> =
+                healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
+                    it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
+                }
+
+            healthPermissionsList = healthPermissionsList.filter {
+                val healthPermissionStr: String = it.healthPermission.toString()
+                allowedPermissionsToRequest.contains(healthPermissionStr)
+            }
+        }
+
+        _fitnessPermissions.postValue(
+            healthPermissionsList.map { it.healthPermission }.filterIsInstance<FitnessPermission>()
+        )
+        _grantedFitnessPermissions.postValue(
+            healthPermissionsList
+                .filter { it.isGranted }
+                .map { it.healthPermission }
+                .filterIsInstance<FitnessPermission>()
+                .toSet()
+        )
+        _medicalPermissions.postValue(
+            healthPermissionsList.map { it.healthPermission }.filterIsInstance<MedicalPermission>()
+        )
+        _grantedMedicalPermissions.postValue(
+            healthPermissionsList
+                .filter { it.isGranted }
+                .map { it.healthPermission }
+                .filterIsInstance<MedicalPermission>()
+                .toSet()
+        )
+        // invalid additional permissions filtered in the useCase
+        _additionalPermissions.postValue(
+            healthPermissionsList
+                .map { it.healthPermission }
+                .filterIsInstance<AdditionalPermission>()
+        )
+        _grantedAdditionalPermissions.postValue(
+            healthPermissionsList
+                .filter { it.isGranted }
+                .map { it.healthPermission }
+                .filterIsInstance<AdditionalPermission>()
+                .toSet()
+        )
+    }
+
+    private suspend fun loadGrantedPermissionsForPackage(packageName: String) {
         // Only reload the status the first time this method is called
         if (!shouldLoadGrantedPermissions) return
 
-        viewModelScope.launch {
-            var grantedPermissions =
-                loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
-            if (deviceUtils.isWearPermissionsMode(context)) {
-                val allowedPermissionsToRequest: Set<String> =
-                    healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
-                        it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
-                    }
-                grantedPermissions = grantedPermissions.filter {
-                    val healthPermissionStr: String = it.healthPermission.toString()
-                    allowedPermissionsToRequest.contains(healthPermissionStr)
+        var grantedPermissions =
+            loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
+        if (deviceUtils.isWearPermissionsMode(context)) {
+            val allowedPermissionsToRequest: Set<String> =
+                healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
+                    it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
                 }
+            grantedPermissions = grantedPermissions.filter {
+                val healthPermissionStr: String = it.healthPermission.toString()
+                allowedPermissionsToRequest.contains(healthPermissionStr)
             }
-
-            healthPermissionsList = grantedPermissions
-
-            // Only show app permissions that are granted
-            _fitnessPermissions.postValue(
-                grantedPermissions.map { it.healthPermission }.filterIsInstance<FitnessPermission>()
-            )
-            _grantedFitnessPermissions.postValue(
-                grantedPermissions
-                    .map { it.healthPermission }
-                    .filterIsInstance<FitnessPermission>()
-                    .toSet()
-            )
-            _medicalPermissions.postValue(
-                grantedPermissions.map { it.healthPermission }.filterIsInstance<MedicalPermission>()
-            )
-            _grantedMedicalPermissions.postValue(
-                grantedPermissions
-                    .map { it.healthPermission }
-                    .filterIsInstance<MedicalPermission>()
-                    .toSet()
-            )
-
-            _grantedAdditionalPermissions.postValue(
-                grantedPermissions
-                    .map { it.healthPermission }
-                    .filterIsInstance<AdditionalPermission>()
-                    .toSet()
-            )
         }
+
+        healthPermissionsList = grantedPermissions
+
+        // Only show app permissions that are granted
+        _fitnessPermissions.postValue(
+            grantedPermissions.map { it.healthPermission }.filterIsInstance<FitnessPermission>()
+        )
+        _grantedFitnessPermissions.postValue(
+            grantedPermissions
+                .map { it.healthPermission }
+                .filterIsInstance<FitnessPermission>()
+                .toSet()
+        )
+        _medicalPermissions.postValue(
+            grantedPermissions.map { it.healthPermission }.filterIsInstance<MedicalPermission>()
+        )
+        _grantedMedicalPermissions.postValue(
+            grantedPermissions
+                .map { it.healthPermission }
+                .filterIsInstance<MedicalPermission>()
+                .toSet()
+        )
+
+        _grantedAdditionalPermissions.postValue(
+            grantedPermissions
+                .map { it.healthPermission }
+                .filterIsInstance<AdditionalPermission>()
+                .toSet()
+        )
         shouldLoadGrantedPermissions = false
     }
 
@@ -978,7 +976,7 @@ constructor(
         viewModelScope.launch { deleteAppDataUseCase.invoke(DeleteAppData(packageName, appName)) }
     }
 
-    fun shouldNavigateToAppPermissionsFragment(packageName: String): Boolean {
+    suspend fun shouldNavigateToAppPermissionsFragment(packageName: String): Boolean {
         return isPackageSupported(packageName) || hasGrantedPermissions(packageName)
     }
 
@@ -1016,16 +1014,34 @@ constructor(
 
     // TODO(b/495307791): Move definition to backend
     /** Returns True if the packageName meets the required conditions to use health permissions. */
-    fun isPackageSupported(packageName: String): Boolean {
+    suspend fun isPackageSupported(packageName: String): Boolean {
         if (deviceUtils.isWearPermissionsMode(context)) {
             return true
         }
 
-        if (healthPermissionReader.isBodySensorSplitPermissionApp(packageName)) {
+        if (isBodySensorSplitPermissionApp(packageName)) {
             return true
         }
 
         return healthPermissionReader.isRationaleIntentDeclared(packageName)
+    }
+
+    private suspend fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+        return if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            when (val result = isBodySensorSplitPermissionAppUseCase(packageName)) {
+                is UseCaseResults.Success -> result.data
+                is UseCaseResults.Failed -> {
+                    Log.e(
+                        TAG,
+                        "Failed to confirm body sensor split permission status. Defaulting to false.",
+                        result.exception,
+                    )
+                    return false
+                }
+            }
+        } else {
+            healthPermissionReader.isBodySensorSplitPermissionApp(packageName)
+        }
     }
 
     fun hideExerciseRoutePermissionDialog() {

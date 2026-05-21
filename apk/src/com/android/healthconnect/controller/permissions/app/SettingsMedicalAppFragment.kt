@@ -216,13 +216,15 @@ class SettingsMedicalAppFragment : Hilt_SettingsMedicalAppFragment() {
     }
 
     private fun setupFooter(appName: String) {
-        if (viewModel.isPackageSupported(packageName)) {
-            viewModel.atLeastOneMedicalPermissionGranted.observe(viewLifecycleOwner) {
-                isAtLeastOneGranted ->
-                updateFooter(isAtLeastOneGranted, appName)
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (viewModel.isPackageSupported(packageName)) {
+                viewModel.atLeastOneMedicalPermissionGranted.observe(viewLifecycleOwner) {
+                    isAtLeastOneGranted ->
+                    updateFooter(isAtLeastOneGranted, appName)
+                }
+            } else {
+                preferenceScreen.removePreferenceRecursively(FOOTER)
             }
-        } else {
-            preferenceScreen.removePreferenceRecursively(FOOTER)
         }
     }
 

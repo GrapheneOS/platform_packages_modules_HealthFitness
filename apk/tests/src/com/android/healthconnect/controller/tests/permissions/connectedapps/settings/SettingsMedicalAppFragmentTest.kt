@@ -160,6 +160,7 @@ class SettingsMedicalAppFragmentTest {
         whenever(viewModel.updateMedicalPermissions(any(), any(), any())).thenReturn(true)
         whenever(viewModel.grantAllMedical(any())).thenReturn(true)
         whenever(viewModel.revokeAllMedicalAndMaybeAdditional(any())).thenReturn(true)
+        whenever(viewModel.isPackageSupported(any())).then { false }
     }
 
     @After
