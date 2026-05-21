@@ -60,6 +60,7 @@ import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
@@ -129,7 +130,6 @@ public final class BackupRestore {
     @VisibleForTesting static final long DATA_MERGING_DELAY_MILLIS = 5 * DateUtils.MINUTE_IN_MILLIS;
 
     @VisibleForTesting static final String DATA_DOWNLOAD_TIMEOUT_KEY = "data_download_timeout_key";
-
     @VisibleForTesting static final String DATA_STAGING_TIMEOUT_KEY = "data_staging_timeout_key";
     @VisibleForTesting static final String DATA_MERGING_TIMEOUT_KEY = "data_merging_timeout_key";
     @VisibleForTesting static final String DATA_MERGING_KEY = "data_merging_key";
@@ -256,7 +256,9 @@ public final class BackupRestore {
         mStatesLock.writeLock().lock();
         try {
             Slog.d(TAG, "Prepping for staging.");
-            setDataDownloadState(DATA_DOWNLOAD_COMPLETE, false /* force */);
+            if (!Flags.deprecateDataDownloadFlow()) {
+                setDataDownloadState(DATA_DOWNLOAD_COMPLETE, false /* force */);
+            }
             @InternalRestoreState int curDataRestoreState = getInternalRestoreState();
             if (curDataRestoreState >= INTERNAL_RESTORE_STATE_STAGING_IN_PROGRESS) {
                 if (curDataRestoreState >= INTERNAL_RESTORE_STATE_STAGING_DONE) {
@@ -420,8 +422,11 @@ public final class BackupRestore {
 
     /** Updates the download state of the remote data. */
     public void updateDataDownloadState(@DataDownloadState int downloadState) {
+        if (Flags.deprecateDataDownloadFlow()) {
+            Slog.w(TAG, "updateDataDownloadState called when download flow is deprecated.");
+            return;
+        }
         setDataDownloadState(downloadState, false /* force */);
-
         if (downloadState == DATA_DOWNLOAD_COMPLETE) {
             setInternalRestoreState(INTERNAL_RESTORE_STATE_WAITING_FOR_STAGING, false /* force */);
         } else if (downloadState == DATA_DOWNLOAD_FAILED) {
@@ -441,7 +446,9 @@ public final class BackupRestore {
             dbContext.deleteDatabase(STAGED_DATABASE_NAME);
             FilesUtil.deleteDir(dbContext.getDataDir());
         }
-        setDataDownloadState(DATA_DOWNLOAD_STATE_UNKNOWN, true /* force */);
+        if (!Flags.deprecateDataDownloadFlow()) {
+            setDataDownloadState(DATA_DOWNLOAD_STATE_UNKNOWN, true /* force */);
+        }
         setInternalRestoreState(INTERNAL_RESTORE_STATE_UNKNOWN, true /* force */);
         setDataRestoreError(RESTORE_ERROR_NONE);
     }
@@ -449,12 +456,20 @@ public final class BackupRestore {
     /** Shares the {@link HealthConnectDataState} in the provided callback. */
     public @HealthConnectDataState.DataRestoreState int getDataRestoreState() {
         @InternalRestoreState int currentRestoreState = getInternalRestoreState();
-        @DataDownloadState int currentDownloadState = getDataDownloadState();
 
-        // Return IDLE if neither the download or restore has started yet.
-        if (currentRestoreState == INTERNAL_RESTORE_STATE_UNKNOWN
-                && currentDownloadState == DATA_DOWNLOAD_STATE_UNKNOWN) {
-            return RESTORE_STATE_IDLE;
+        if (Flags.deprecateDataDownloadFlow()) {
+            // Return IDLE if restore has not started yet.
+            if (currentRestoreState == INTERNAL_RESTORE_STATE_UNKNOWN) {
+                return RESTORE_STATE_IDLE;
+            }
+        } else {
+            @DataDownloadState int currentDownloadState = getDataDownloadState();
+
+            // Return IDLE if neither the download or restore has started yet.
+            if (currentRestoreState == INTERNAL_RESTORE_STATE_UNKNOWN
+                    && currentDownloadState == DATA_DOWNLOAD_STATE_UNKNOWN) {
+                return RESTORE_STATE_IDLE;
+            }
         }
 
         // Return IDLE if restore is complete.
@@ -509,7 +524,9 @@ public final class BackupRestore {
 
     /** Schedules any pending jobs. */
     public void scheduleAllJobs() {
-        scheduleDownloadStateTimeoutJob();
+        if (!Flags.deprecateDataDownloadFlow()) {
+            scheduleDownloadStateTimeoutJob();
+        }
         scheduleStagingTimeoutJob();
         scheduleMergingTimeoutJob();
 
@@ -541,7 +558,10 @@ public final class BackupRestore {
     /** Cancel all the jobs and sets the cancelled time. */
     public void cancelAllJobs() {
         mJobScheduler.cancelAllJobs(mContext);
-        setJobCancelledTimeIfExists(DATA_DOWNLOAD_TIMEOUT_KEY, DATA_DOWNLOAD_TIMEOUT_CANCELLED_KEY);
+        if (!Flags.deprecateDataDownloadFlow()) {
+            setJobCancelledTimeIfExists(
+                    DATA_DOWNLOAD_TIMEOUT_KEY, DATA_DOWNLOAD_TIMEOUT_CANCELLED_KEY);
+        }
         setJobCancelledTimeIfExists(DATA_STAGING_TIMEOUT_KEY, DATA_STAGING_TIMEOUT_CANCELLED_KEY);
         setJobCancelledTimeIfExists(DATA_MERGING_TIMEOUT_KEY, DATA_MERGING_TIMEOUT_CANCELLED_KEY);
         setJobCancelledTimeIfExists(DATA_MERGING_KEY, DATA_MERGING_CANCELLED_KEY);
@@ -610,7 +630,11 @@ public final class BackupRestore {
     boolean handleJob(PersistableBundle extras) {
         String jobName = extras.getString(EXTRA_JOB_NAME_KEY);
         switch (jobName) {
-            case DATA_DOWNLOAD_TIMEOUT_KEY -> executeDownloadStateTimeoutJob();
+            case DATA_DOWNLOAD_TIMEOUT_KEY -> {
+                if (!Flags.deprecateDataDownloadFlow()) {
+                    executeDownloadStateTimeoutJob();
+                }
+            }
             case DATA_STAGING_TIMEOUT_KEY -> executeStagingTimeoutJob();
             case DATA_MERGING_TIMEOUT_KEY -> executeMergingTimeoutJob();
             case DATA_MERGING_KEY -> executeMergingJob();

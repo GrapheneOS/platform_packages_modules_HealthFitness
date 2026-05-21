@@ -79,12 +79,14 @@ import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.ParcelFileDescriptor;
 import android.os.PersistableBundle;
 import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.ArrayMap;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
@@ -287,17 +289,16 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testSetDataDownloadState_downloadStarted_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_STARTED;
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(testDownloadStateSet));
 
         mBackupRestore.updateDataDownloadState(testDownloadStateSet);
-
         verify(mBackupRestoreJobScheduler)
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
-
         assertThat(mFakePreferenceHelper.getPreference(DATA_DOWNLOAD_STATE_KEY))
                 .isEqualTo(String.valueOf(testDownloadStateSet));
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
@@ -306,6 +307,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testSetDataDownloadState_downloadRetry_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_RETRY;
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -374,6 +376,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testScheduleAllPendingJobs_downloadStarted_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_STARTED;
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -389,6 +392,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testScheduleAllPendingJobs_downloadRetry_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_RETRY;
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -404,6 +408,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testDownloadTimeoutJob_downloadLatencyNotElapsed_usesDefaultLatency() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_STARTED));
@@ -420,6 +425,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testDownloadTimeoutJob_downloadLatencyElapsed_usesMinimumLatency() {
         Instant now = Instant.now();
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -441,6 +447,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testScheduleAllJobs_doesNotResetTimeoutStartTime() {
         long oldStartTime = Instant.now().minusSeconds(100).toEpochMilli();
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -722,6 +729,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testOnStartJob_forDownloadStartedJob_executesDownloadJob() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_STARTED));
@@ -742,6 +750,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testOnStartJob_forDownloadRetryJob_executesDownloadJob() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_RETRY));

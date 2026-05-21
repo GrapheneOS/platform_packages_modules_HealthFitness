@@ -407,3 +407,11 @@ flag {
     description: "Improves the caching of AppInfoReader."
     bug: "508192054"
 }
+
+flag {
+    name: "deprecate_data_download_flow"
+    namespace: "health_fitness_aconfig"
+    description: "Flag for deprecating the data download flow in BackupRestore."
+    bug: "512467686"
+    is_exported: true
+}
