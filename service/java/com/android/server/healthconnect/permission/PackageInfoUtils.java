@@ -350,19 +350,29 @@ public final class PackageInfoUtils {
      * Returns a Collection of packages that have legacy permissions declared, meaning each package
      * has an intent with the legacy androidx rationale and a health_permissions metadata key.
      */
-    public static Set<String> getPackagesWithLegacyIntent(Context context, UserHandle user) {
+    public static Set<PackageInfo> getPackagesWithLegacyIntent(Context context, UserHandle user) {
         Intent legacyIntent = new Intent(OLD_PERMISSIONS_RATIONALE);
+        PackageManager packageManager = getPackageManagerAsUser(context, user);
         List<ResolveInfo> resolveInfos =
-                getPackageManagerAsUser(context, user)
-                        .queryIntentActivities(legacyIntent, PackageManager.GET_META_DATA);
-        Set<String> packages = new ArraySet<>();
+                packageManager.queryIntentActivities(legacyIntent, PackageManager.GET_META_DATA);
+        Set<PackageInfo> packages = new ArraySet<>();
+
         for (ResolveInfo resolveInfo : resolveInfos) {
             if (resolveInfo != null
                     && resolveInfo.activityInfo != null
+                    && resolveInfo.activityInfo.packageName != null
                     && resolveInfo.activityInfo.metaData != null
                     && resolveInfo.activityInfo.metaData.containsKey(
                             OLD_PERMISSIONS_METADATA_KEY)) {
-                packages.add(resolveInfo.activityInfo.packageName);
+                try {
+                    PackageInfo packageInfo =
+                            packageManager.getPackageInfo(
+                                    resolveInfo.activityInfo.packageName,
+                                    PackageManager.PackageInfoFlags.of(GET_PERMISSIONS));
+                    packages.add(packageInfo);
+                } catch (PackageManager.NameNotFoundException e) {
+                    Slog.e(TAG, "Package not found: " + resolveInfo.activityInfo.packageName, e);
+                }
             }
         }
         return packages;

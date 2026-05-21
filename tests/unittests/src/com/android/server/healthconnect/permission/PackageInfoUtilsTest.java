@@ -16,6 +16,9 @@
 
 package com.android.server.healthconnect.permission;
 
+import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY;
+import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_RATIONALE;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -368,12 +371,7 @@ public class PackageInfoUtilsTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getPackagesWithLegacyIntent_noIntent_returnsEmptySet() {
         when(mPackageManager.queryIntentActivities(
-                        argThat(
-                                intent ->
-                                        intent.getAction()
-                                                .equals(
-                                                        HealthConnectPermissionHelper
-                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         anyInt()))
                 .thenReturn(Collections.emptyList());
 
@@ -382,25 +380,25 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void getPackagesWithLegacyIntent_withIntentAndMetadata_returnsPackage() {
+    public void getPackagesWithLegacyIntent_withIntentAndMetadata_returnsPackage()
+            throws PackageManager.NameNotFoundException {
         ResolveInfo resolveInfo = new ResolveInfo();
         resolveInfo.activityInfo = new ActivityInfo();
         resolveInfo.activityInfo.packageName = TEST_PACKAGE_NAME;
         resolveInfo.activityInfo.metaData = new Bundle();
-        resolveInfo.activityInfo.metaData.putInt(
-                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
+        resolveInfo.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(
-                                intent ->
-                                        intent.getAction()
-                                                .equals(
-                                                        HealthConnectPermissionHelper
-                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
-        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle))
+        mockPackageInfo(TEST_PACKAGE_NAME);
+
+        assertThat(
+                        PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle).stream()
+                                .map(packageInfo -> packageInfo.packageName)
+                                .toList())
                 .containsExactly(TEST_PACKAGE_NAME);
     }
 
@@ -414,12 +412,7 @@ public class PackageInfoUtilsTest {
         // no metaData key
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(
-                                intent ->
-                                        intent.getAction()
-                                                .equals(
-                                                        HealthConnectPermissionHelper
-                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
@@ -435,12 +428,7 @@ public class PackageInfoUtilsTest {
         // no metaData
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(
-                                intent ->
-                                        intent.getAction()
-                                                .equals(
-                                                        HealthConnectPermissionHelper
-                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo));
 
@@ -449,36 +437,37 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void hasLegacyPermission_multipleResults_returnsTrueIfAnyMatch() {
+    public void hasLegacyPermission_multipleResults_returnsTrueIfAnyMatch()
+            throws PackageManager.NameNotFoundException {
         ResolveInfo resolveInfo1 = new ResolveInfo();
         resolveInfo1.activityInfo = new ActivityInfo();
         resolveInfo1.activityInfo.packageName = "other.package";
         resolveInfo1.activityInfo.metaData = new Bundle();
-        resolveInfo1.activityInfo.metaData.putInt(
-                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
+        resolveInfo1.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
 
         ResolveInfo resolveInfo2 = new ResolveInfo();
         resolveInfo2.activityInfo = new ActivityInfo();
         resolveInfo2.activityInfo.packageName = TEST_PACKAGE_NAME;
         resolveInfo2.activityInfo.metaData = new Bundle();
-        resolveInfo2.activityInfo.metaData.putInt(
-                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
+        resolveInfo2.activityInfo.metaData.putInt(OLD_PERMISSIONS_METADATA_KEY, 1);
 
         ResolveInfo resolveInfo3 = new ResolveInfo();
         resolveInfo3.activityInfo = new ActivityInfo();
         resolveInfo3.activityInfo.packageName = "no.metadata.package";
 
         when(mPackageManager.queryIntentActivities(
-                        argThat(
-                                intent ->
-                                        intent.getAction()
-                                                .equals(
-                                                        HealthConnectPermissionHelper
-                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        argThat(intent -> intent.getAction().equals(OLD_PERMISSIONS_RATIONALE)),
                         eq(PackageManager.GET_META_DATA)))
                 .thenReturn(List.of(resolveInfo1, resolveInfo2, resolveInfo3));
 
-        assertThat(PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle))
+        mockPackageInfo("other.package");
+        mockPackageInfo(TEST_PACKAGE_NAME);
+        mockPackageInfo("no.metadata.package");
+
+        assertThat(
+                        PackageInfoUtils.getPackagesWithLegacyIntent(mContext, mUserHandle).stream()
+                                .map(packageInfo -> packageInfo.packageName)
+                                .toList())
                 .containsExactly("other.package", TEST_PACKAGE_NAME);
     }
 
@@ -541,5 +530,11 @@ public class PackageInfoUtilsTest {
                 PackageInfoUtils.getGrantedHealthPermissions(mContext, app2, mUserHandle);
 
         assertThat(result).isEmpty();
+    }
+
+    private void mockPackageInfo(String packageName) throws PackageManager.NameNotFoundException {
+        PackageInfo testPackageInfo = new PackageInfo();
+        testPackageInfo.packageName = packageName;
+        when(mPackageManager.getPackageInfo(eq(packageName), any())).thenReturn(testPackageInfo);
     }
 }
