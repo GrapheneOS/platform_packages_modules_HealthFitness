@@ -75,7 +75,6 @@ import org.mockito.kotlin.whenever
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
-@RunWith(AndroidJUnit4::class)
 class HomeViewModelTest {
 
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
