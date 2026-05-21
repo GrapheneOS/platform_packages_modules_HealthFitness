@@ -19,6 +19,8 @@ package android.healthconnect.tests.permissions;
 import static android.Manifest.permission.BODY_SENSORS;
 import static android.Manifest.permission.BODY_SENSORS_BACKGROUND;
 import static android.Manifest.permission.GRANT_RUNTIME_PERMISSIONS;
+import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_DENIED;
+import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
@@ -45,6 +47,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.health.connect.FetchDataOriginsPriorityOrderResponse;
+import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
@@ -101,6 +104,14 @@ public class HealthConnectWithManagePermissionsTest {
             "android.healthconnect.test.app4";
     private static final String REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE =
             "android.healthconnect.test.app5";
+
+    private static final String OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME =
+            "android.healthconnect.test.app6";
+    private static final String NO_PERMISSIONS_TEST_APP_PACKAGE_NAME =
+            "android.healthconnect.test.app7";
+    private static final String MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME =
+            "android.healthconnect.test.app8";
+    private static final String WEAR_TEST_APP_PACKAGE_NAME = "android.healthconnect.test.app9";
     private static final String READ_PERM = HealthPermissions.READ_ACTIVE_CALORIES_BURNED;
     private static final String WRITE_PERM = HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED;
     private static final String WRITE_PERM_2 = HealthPermissions.WRITE_EXERCISE;
@@ -1060,6 +1071,235 @@ public class HealthConnectWithManagePermissionsTest {
     }
 
     @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGetHealthApps_returnsDistinctAppsWithHealthPermissions() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> packageNames = apps.stream().map(HealthApp::packageName).toList();
+
+        assertThat(packageNames)
+                .containsAtLeast(
+                        DEFAULT_APP_PACKAGE,
+                        REQUESTING_READ_HEART_RATE_APP_PACKAGE,
+                        OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME,
+                        MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+        assertThat(packageNames).doesNotContain(NO_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+        assertThat(packageNames).isEqualTo(packageNames.stream().distinct().toList());
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void testGetHealthApps_withBodySensors_postBaklava_isIncludedAndFitness()
+            throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> fitnessApps =
+                apps.stream()
+                        .filter(
+                                app ->
+                                        app.healthPermissionStatus().fitnessStatus()
+                                                != HealthPermissions.PERMISSION_STATUS_NONE)
+                        .map(HealthApp::packageName)
+                        .toList();
+
+        assertThat(fitnessApps).contains(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    public void testGetHealthApps_withBodySensors_preBaklava_isExcluded() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+
+        List<String> appNames = apps.stream().map(HealthApp::packageName).toList();
+
+        assertThat(appNames).doesNotContain(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGetHealthApps_fitnessPermissions_doesNotReturnMedical() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> fitnessApps =
+                apps.stream()
+                        .filter(
+                                app ->
+                                        app.healthPermissionStatus().fitnessStatus()
+                                                != HealthPermissions.PERMISSION_STATUS_NONE)
+                        .map(HealthApp::packageName)
+                        .toList();
+
+        assertThat(fitnessApps)
+                .containsAtLeast(DEFAULT_APP_PACKAGE, REQUESTING_READ_HEART_RATE_APP_PACKAGE);
+        assertThat(fitnessApps).doesNotContain(MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+        assertThat(fitnessApps).doesNotContain(OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGetHealthApps_oldHealthPermissions_returnsOldSupportedApps() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> oldApps =
+                apps.stream()
+                        .filter(
+                                app ->
+                                        app.healthPermissionStatus().legacyStatus()
+                                                != HealthPermissions.PERMISSION_STATUS_NONE)
+                        .map(HealthApp::packageName)
+                        .toList();
+
+        assertThat(oldApps).contains(OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+        assertThat(oldApps).doesNotContain(DEFAULT_APP_PACKAGE);
+        assertThat(oldApps).doesNotContain(REQUESTING_READ_HEART_RATE_APP_PACKAGE);
+        assertThat(oldApps).doesNotContain(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+        assertThat(oldApps).doesNotContain(MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGetHealthApps_medicalPermissions_doesNotReturnFitnessApps() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> medicalApps =
+                apps.stream()
+                        .filter(
+                                app ->
+                                        app.healthPermissionStatus().medicalStatus()
+                                                != HealthPermissions.PERMISSION_STATUS_NONE)
+                        .map(HealthApp::packageName)
+                        .toList();
+
+        assertThat(medicalApps).contains(MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+        assertThat(medicalApps).doesNotContain(DEFAULT_APP_PACKAGE);
+        assertThat(medicalApps).doesNotContain(REQUESTING_READ_HEART_RATE_APP_PACKAGE);
+        assertThat(medicalApps).doesNotContain(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+        assertThat(medicalApps).doesNotContain(OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void testGetHealthApps_withSystemApp_isIncludedAndMarkedAsSystem() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+
+        clearFlag(
+                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE,
+                READ_HEART_RATE,
+                FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED);
+        clearFlag(
+                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE,
+                READ_HEART_RATE,
+                FLAG_PERMISSION_USER_SENSITIVE_WHEN_DENIED);
+
+        clearFlag(
+                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+                FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED);
+        clearFlag(
+                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE,
+                READ_HEALTH_DATA_IN_BACKGROUND,
+                FLAG_PERMISSION_USER_SENSITIVE_WHEN_DENIED);
+
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+
+        List<String> systemApps =
+                apps.stream().filter(HealthApp::isSystem).map(HealthApp::packageName).toList();
+
+        assertThat(systemApps).contains(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void testGetHealthApps_returnsAppsRequestingHealthPermissions_wearDevices()
+            throws Exception {
+        assumeTrue(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> packageNames = apps.stream().map(HealthApp::packageName).toList();
+
+        assertThat(packageNames)
+                .containsAtLeast(
+                        DEFAULT_APP_PACKAGE,
+                        NO_USAGE_INTENT_APP_PACKAGE,
+                        REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE,
+                        REQUESTING_READ_HEART_RATE_APP_PACKAGE,
+                        WEAR_TEST_APP_PACKAGE_NAME);
+        // An app is not considered a wear app with health permissions if not requesting a system
+        // health permission, regardless of declaring an intent filter
+        assertThat(packageNames).doesNotContain(MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGetHealthApps_handHeldDevices_doesNotReturnUnsupportedApps() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> packageNames = apps.stream().map(HealthApp::packageName).toList();
+
+        assertThat(packageNames).doesNotContain(NO_USAGE_INTENT_APP_PACKAGE);
+        assertThat(packageNames).doesNotContain(NO_PERMISSIONS_TEST_APP_PACKAGE_NAME);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    public void testGetHealthApps_preBaklava_doesNotReturnSplitPermissionApp() throws Exception {
+        assumeFalse(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> packageNames = apps.stream().map(HealthApp::packageName).toList();
+
+        assertThat(packageNames).doesNotContain(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void testGetHealthApps_fromBaklava_returnsSplitPermissionApp() throws Exception {
+        assumeTrue(FeatureUtil.isWatch());
+        List<HealthApp> apps =
+                runWithShellPermissionIdentity(
+                        () -> mHealthConnectManager.getHealthApps(),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        List<String> packageNames = apps.stream().map(HealthApp::packageName).toList();
+
+        assertThat(packageNames).contains(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE);
+    }
+
+    @Test
     public void testGetHealthPermissionsFlags_invalidPermission_throwsException() {
         assertThrows(
                 IllegalArgumentException.class,
@@ -1460,6 +1700,15 @@ public class HealthConnectWithManagePermissionsTest {
                         mContext.getPackageManager()
                                 .updatePermissionFlags(
                                         permName, packageName, mask, flags, mContext.getUser()),
+                Manifest.permission.GRANT_RUNTIME_PERMISSIONS);
+    }
+
+    private void clearFlag(String packageName, String permName, int flag) {
+        runWithShellPermissionIdentity(
+                () ->
+                        mContext.getPackageManager()
+                                .updatePermissionFlags(
+                                        permName, packageName, flag, 0, mContext.getUser()),
                 Manifest.permission.GRANT_RUNTIME_PERMISSIONS);
     }
 

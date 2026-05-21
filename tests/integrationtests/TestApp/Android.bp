@@ -129,3 +129,88 @@ android_test_helper_app {
     min_sdk_version: "34",
     target_sdk_version: "34",
 }
+
+android_test_helper_app {
+    name: "RequestOldHealthPermissionsTestApp",
+    defaults: ["cts_defaults"],
+
+    libs: [
+        "android.test.base.stubs.system",
+        "android.test.runner.stubs.system",
+    ],
+
+    srcs: [":healthfitness-permissions-testapp-srcs"],
+    resource_dirs: ["res"],
+
+    test_suites: [
+        "device-tests",
+        "general-tests",
+    ],
+    manifest: "AndroidManifest_withOldHealthPermissions.xml",
+    sdk_version: "system_current",
+    min_sdk_version: "34",
+    target_sdk_version: "34",
+}
+
+android_test_helper_app {
+    name: "RequestNoHealthPermissionsTestApp",
+    defaults: ["cts_defaults"],
+
+    libs: [
+        "android.test.base.stubs.system",
+        "android.test.runner.stubs.system",
+    ],
+
+    srcs: [":healthfitness-permissions-testapp-srcs"],
+
+    test_suites: [
+        "device-tests",
+        "general-tests",
+    ],
+    manifest: "AndroidManifest_noPermissions.xml",
+    sdk_version: "system_current",
+    min_sdk_version: "34",
+    target_sdk_version: "34",
+}
+
+android_test_helper_app {
+    name: "RequestMedicalPermissionsTestApp",
+    defaults: ["cts_defaults"],
+
+    libs: [
+        "android.test.base.stubs.system",
+        "android.test.runner.stubs.system",
+    ],
+
+    srcs: [":healthfitness-permissions-testapp-srcs"],
+
+    test_suites: [
+        "device-tests",
+        "general-tests",
+    ],
+    manifest: "AndroidManifest_withMedicalPermissions.xml",
+    sdk_version: "system_current",
+    min_sdk_version: "34",
+    target_sdk_version: "34",
+}
+
+android_test_helper_app {
+    name: "RequestWearTestApp",
+    defaults: ["cts_defaults"],
+
+    libs: [
+        "android.test.base.stubs.system",
+        "android.test.runner.stubs.system",
+    ],
+
+    srcs: [":healthfitness-permissions-testapp-srcs"],
+
+    test_suites: [
+        "device-tests",
+        "general-tests",
+    ],
+    manifest: "AndroidManifest_wearTestApp.xml",
+    sdk_version: "system_current",
+    min_sdk_version: "34",
+    target_sdk_version: "34",
+}

@@ -88,6 +88,10 @@ android_test {
         ":HCSharedUserPermsTestApp",
         ":RequestReadHeartRateTestApp",
         ":RequestBodySensorsTestApp",
+        ":RequestOldHealthPermissionsTestApp",
+        ":RequestNoHealthPermissionsTestApp",
+        ":RequestMedicalPermissionsTestApp",
+        ":RequestWearTestApp",
     ],
 }
 
