@@ -1041,14 +1041,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}few{#′}many{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <!-- no translation found for calories_long (741556754593567563) -->
-    <skip />
-    <!-- no translation found for calories (9097504804276171341) -->
-    <skip />
-    <!-- no translation found for kj (4661466299785739296) -->
-    <skip />
-    <!-- no translation found for kj_long (4329840539198737985) -->
-    <skip />
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kaloria}few{{formatted_count} kalorie}many{{formatted_count} kalorii}other{{formatted_count} kalorii}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}few{{formatted_count} cale}many{{formatted_count} cali}other{{formatted_count} cala}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}few{{formatted_count} kJ}many{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilodżul}few{{formatted_count} kilodżule}many{{formatted_count} kilodżuli}other{{formatted_count} kilodżula}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}few{#%}many{#%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 procent}few{# procent}many{# procent}other{# procent}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Anuluj"</string>
