@@ -32,7 +32,6 @@ import android.os.Build;
 import android.util.ArraySet;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -58,7 +57,7 @@ public final class PermissionUtils {
     public static Set<String> getRequestedHealthPermissions(
             Context context, PackageInfo packageInfo, boolean includeImplicit) {
         if (packageInfo.requestedPermissions == null
-                || packageInfo.requestedPermissionsFlags == null) {
+                || (!includeImplicit && packageInfo.requestedPermissionsFlags == null)) {
             return new ArraySet<>();
         }
 

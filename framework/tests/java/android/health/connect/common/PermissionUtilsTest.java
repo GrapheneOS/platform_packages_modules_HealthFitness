@@ -711,6 +711,21 @@ public class PermissionUtilsTest {
         }
     }
 
+    @Test
+    public void getRequestedHealthPermissions_flagsNullIncludeImplicit_returnsPermissions() {
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        packageInfo.requestedPermissionsFlags = null;
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS));
+
+        Set<String> result =
+                PermissionUtils.getRequestedHealthPermissions(mContext, packageInfo, true);
+
+        assertThat(result).containsExactly(HealthPermissions.READ_STEPS);
+    }
+
     private PackageInfo createPackageInfo(String[] requestedPermissions) {
         PackageInfo packageInfo = new PackageInfo();
         packageInfo.requestedPermissions = requestedPermissions;

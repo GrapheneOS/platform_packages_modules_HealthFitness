@@ -600,6 +600,20 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     }
 
     @Override
+    public boolean isBodySensorSplitPermissionApp(String packageName, UserHandle user) {
+        checkParamsNonNull(packageName, user);
+
+        if (!AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            throw new UnsupportedOperationException(
+                    "isBodySensorSplitPermissionApp is not enabled");
+        }
+
+        throwIllegalStateExceptionIfDataSyncInProgress();
+
+        return mPermissionHelper.isBodySensorSplitPermissionApp(packageName, user);
+    }
+
+    @Override
     public Map<String, Integer> getHealthPermissionsFlags(
             String packageName, UserHandle user, List<String> permissions) {
         checkParamsNonNull(packageName, user);

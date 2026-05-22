@@ -881,6 +881,24 @@ public class HealthConnectManager {
     }
 
     /**
+     * Returns whether the app is considered a "split-permission" app (i.e. an app that is only
+     * using health permissions as a result of a split-permission auto-migration of the legacy
+     * body-sensor permission).
+     *
+     * @hide
+     */
+    @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
+    @UserHandleAware
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public boolean isBodySensorSplitPermissionApp(@NonNull String packageName) {
+        try {
+            return mService.isBodySensorSplitPermissionApp(packageName, mContext.getUser());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
      * Returns the date from which an app have access to the historical health data. Returns null if
      * the package doesn't have historical access date.
      *
@@ -1944,9 +1962,7 @@ public class HealthConnectManager {
         }
     }
 
-    /**
-     * Allows setting lower rate limits in tests.
-     */
+    /** Allows setting lower rate limits in tests. */
     @TestApi
     public void setLowerRateLimitsForTesting(boolean enabled) throws NullPointerException {
         try {
@@ -2716,9 +2732,7 @@ public class HealthConnectManager {
     })
     public @interface DataDownloadState {}
 
-    /**
-     * Returns {@code true} if the given permission protects access to health connect data.
-     */
+    /** Returns {@code true} if the given permission protects access to health connect data. */
     @SystemApi
     public static boolean isHealthPermission(
             @NonNull Context context, @NonNull final String permission) {

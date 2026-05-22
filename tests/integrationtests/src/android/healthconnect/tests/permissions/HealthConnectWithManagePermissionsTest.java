@@ -1005,6 +1005,61 @@ public class HealthConnectWithManagePermissionsTest {
     }
 
     @Test
+    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testIsBodySensorSplitPermissionApp_preBaklava_isFalse() throws Exception {
+        boolean result =
+                runWithShellPermissionIdentity(
+                        () ->
+                                mHealthConnectManager.isBodySensorSplitPermissionApp(
+                                        REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testIsBodySensorSplitPermissionApp_postBaklava_bodySensor_isTrue()
+            throws Exception {
+        boolean result =
+                runWithShellPermissionIdentity(
+                        () ->
+                                mHealthConnectManager.isBodySensorSplitPermissionApp(
+                                        REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testIsBodySensorSplitPermissionApp_postBaklava_readHrApp_isFalse()
+            throws Exception {
+        boolean result =
+                runWithShellPermissionIdentity(
+                        () ->
+                                mHealthConnectManager.isBodySensorSplitPermissionApp(
+                                        REQUESTING_READ_HEART_RATE_APP_PACKAGE),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testIsBodySensorSplitPermissionApp_postBaklava_standardApp_isFalse()
+            throws Exception {
+        boolean result =
+                runWithShellPermissionIdentity(
+                        () ->
+                                mHealthConnectManager.isBodySensorSplitPermissionApp(
+                                        DEFAULT_APP_PACKAGE),
+                        HealthPermissions.MANAGE_HEALTH_PERMISSIONS);
+        assertThat(result).isFalse();
+    }
+
+    @Test
     public void testGetHealthPermissionsFlags_invalidPermission_throwsException() {
         assertThrows(
                 IllegalArgumentException.class,
