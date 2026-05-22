@@ -38,7 +38,7 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.Pair;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.beta.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.storage.DatabaseHelper;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -143,7 +143,7 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         contentValues.put(TIME_COLUMN_NAME, Instant.now().toEpochMilli());
         // New token requested via getChangeLogToken will always start from the first UUID in the
         // first Change Log row.
-        if (Flags.changeLogsRowOffsetDb()) {
+        if (Flags.changeLogsRowOffsetDbV2()) {
             contentValues.put(OFFSET_COLUMN_NAME, 0);
         }
         contentValues.put(
@@ -178,7 +178,7 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
                     getCursorIntegerList(cursor, MEDICAL_RESOURCE_TYPES_COLUMN_NAME, DELIMITER),
                     getCursorString(cursor, PACKAGE_NAME_COLUMN_NAME),
                     getCursorLong(cursor, ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME),
-                    Flags.changeLogsRowOffsetDb() ? getCursorInt(cursor, OFFSET_COLUMN_NAME) : 0);
+                    Flags.changeLogsRowOffsetDbV2() ? getCursorInt(cursor, OFFSET_COLUMN_NAME) : 0);
         }
     }
 

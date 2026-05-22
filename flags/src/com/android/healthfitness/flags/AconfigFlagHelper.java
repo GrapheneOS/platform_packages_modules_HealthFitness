@@ -155,8 +155,8 @@ public final class AconfigFlagHelper {
 
     /** Returns a boolean indicating whether change logs pagination fix is enabled. */
     public static boolean isChangeLogPaginationFixEnabled() {
-        return Flags.changeLogsPagination()
-                && Flags.changeLogsRowOffsetDb()
+        return com.android.healthfitness.beta.Flags.changeLogsPaginationV2()
+                && com.android.healthfitness.beta.Flags.changeLogsRowOffsetDbV2()
                 && Flags.developmentDatabaseRw();
     }
 

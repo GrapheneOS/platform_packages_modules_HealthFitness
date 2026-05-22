@@ -16,7 +16,7 @@
 
 package com.android.server.healthconnect.common.changelog;
 
-import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB;
+import static com.android.healthfitness.beta.Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.OFFSET_COLUMN_NAME;
@@ -93,7 +93,7 @@ public class ChangeLogsRequestHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB})
+    @EnableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2})
     public void getToken_changeLogOffsetEnabled_insertsOffset() {
         ChangeLogTokenRequest apiRequest =
                 new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();
@@ -114,7 +114,7 @@ public class ChangeLogsRequestHelperTest {
     }
 
     @Test
-    @DisableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB})
+    @DisableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2})
     public void getToken_changeLogOffsetDisabled_doesNotInsertOffset() {
         ChangeLogTokenRequest apiRequest =
                 new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();

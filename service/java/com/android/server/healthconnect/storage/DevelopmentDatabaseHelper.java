@@ -116,7 +116,7 @@ public final class DevelopmentDatabaseHelper {
     }
 
     private static void applyChangeLogsRequestColumnUpgrade(SQLiteDatabase db) {
-        if (!Flags.changeLogsRowOffsetDb()) {
+        if (!com.android.healthfitness.beta.Flags.changeLogsRowOffsetDbV2()) {
             return;
         }
         if (checkColumnExists(

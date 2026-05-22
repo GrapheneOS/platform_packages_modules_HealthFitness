@@ -116,6 +116,7 @@ java_library {
     ],
     static_libs: [
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
     ],
     apex_available: [
         "com.android.healthfitness",
