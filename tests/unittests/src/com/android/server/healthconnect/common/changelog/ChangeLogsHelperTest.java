@@ -34,10 +34,10 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.createVacc
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildBloodPressureRecord;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 
+import static com.android.healthfitness.beta.Flags.FLAG_CHANGE_LOGS_PAGINATION_V2;
+import static com.android.healthfitness.beta.Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2;
 import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING;
 import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_PAGINATION;
-import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
@@ -700,8 +700,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void getChangeLogs_paginationFixEnabled_slicesRow() {
@@ -745,8 +745,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void getChangeLogs_paginationFixEnabled_acrossMultipleRows() {
@@ -795,7 +795,7 @@ public class ChangeLogsHelperTest {
     }
 
     @Test
-    @DisableFlags({FLAG_CHANGE_LOGS_PAGINATION})
+    @DisableFlags({FLAG_CHANGE_LOGS_PAGINATION_V2})
     public void getChangeLogs_paginationFixDisabled_legacyBehavior() {
         List<RecordInternal<?>> records = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
@@ -930,7 +930,7 @@ public class ChangeLogsHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_CHANGE_LOGS_PAGINATION, FLAG_CHANGE_LOGS_ROW_OFFSET_DB})
+    @EnableFlags({FLAG_CHANGE_LOGS_PAGINATION_V2, FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2})
     public void getChangeLogs_paginationFixEnabled_rowFullyConsumed_exactlyPageSize() {
         // Row 1: 10 records
         List<RecordInternal<?>> records1 = new ArrayList<>();
@@ -990,7 +990,7 @@ public class ChangeLogsHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_CHANGE_LOGS_PAGINATION, FLAG_CHANGE_LOGS_ROW_OFFSET_DB})
+    @EnableFlags({FLAG_CHANGE_LOGS_PAGINATION_V2, FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2})
     public void getChangeLogs_paginationFixEnabled_rowFullyConsumed_lastRow() {
         // Row 1: 10 records
         List<RecordInternal<?>> records = new ArrayList<>();
@@ -1030,8 +1030,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void getChangeLogs_paginationFixEnabled_partialRowConsumption_exactlyAtEnd() {
@@ -1088,8 +1088,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void getChangeLogs_deletion_paginationFixEnabled_slicesRow() {
@@ -1150,8 +1150,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_PHR_CHANGE_LOGS,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
@@ -1199,8 +1199,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_PHR_CHANGE_LOGS,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
@@ -1245,8 +1245,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_PHR_CHANGE_LOGS,
         FLAG_DEVELOPMENT_DATABASE_RW
     })
@@ -1302,8 +1302,8 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({
-        FLAG_CHANGE_LOGS_PAGINATION,
-        FLAG_CHANGE_LOGS_ROW_OFFSET_DB,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
         FLAG_PHR_CHANGE_LOGS,
         FLAG_DEVELOPMENT_DATABASE_RW
     })

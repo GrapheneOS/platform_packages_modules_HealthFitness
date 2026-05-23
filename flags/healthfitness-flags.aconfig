@@ -395,22 +395,6 @@ flag {
 }
 
 flag {
-    name: "change_logs_row_offset_db"
-    namespace: "health_fitness_aconfig"
-    description: "Enables DB changes to support row offset in change logs request table."
-    bug: "504873869"
-    is_exported: false
-}
-
-flag {
-    name: "change_logs_pagination"
-    namespace: "health_fitness_aconfig"
-    description: "Enables proper pagination support for change logs (with dynamic reads as well)."
-    bug: "504873869"
-    is_exported: false
-}
-
-flag {
     name: "shared_uid_support"
     namespace: "health_fitness_aconfig"
     description: "Enables support for shared UID in Health Connect"
