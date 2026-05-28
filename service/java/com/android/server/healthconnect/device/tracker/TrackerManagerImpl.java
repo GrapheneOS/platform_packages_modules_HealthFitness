@@ -43,6 +43,7 @@ import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriori
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 import java.util.stream.Collectors;
 
@@ -85,6 +86,7 @@ public class TrackerManagerImpl implements TrackerManager {
     private Optional<PackageManager.OnPermissionsChangedListener> mPermissionListenerOptional =
             Optional.empty();
     @Nullable private ScheduledFuture<?> mPermissionChangeTaskFuture = null;
+    private volatile Set<Integer> mActiveRecordTypes = Set.of();
 
     private NativeStepsNotificationSender mNativeStepsNotificationSender;
 
@@ -176,16 +178,20 @@ public class TrackerManagerImpl implements TrackerManager {
     }
 
     @Override
-    public boolean isStepTrackingActive() {
-        return mSubscribed;
+    public boolean isTrackingActive(int recordType) {
+        return mSubscribed && mActiveRecordTypes.contains(recordType);
     }
 
     @Override
-    public boolean isStepTrackingExplicitlyDisabled() {
-        String stepTrackingPreferenceEnabled =
-                mPreferenceHelper.getPreference(STEP_TRACKING_PREFERENCE_KEY);
-        return stepTrackingPreferenceEnabled != null
-                && !Boolean.parseBoolean(stepTrackingPreferenceEnabled);
+    public boolean isTrackingExplicitlyDisabled(int recordType) {
+        Optional<TrackingTypeConfig> configOpt =
+                TRACKING_CONFIGS.stream().filter(c -> c.recordType() == recordType).findFirst();
+        if (configOpt.isEmpty()) {
+            return false;
+        }
+        String preferenceEnabled =
+                mPreferenceHelper.getPreference(configOpt.get().getPreferenceKey());
+        return preferenceEnabled != null && !Boolean.parseBoolean(preferenceEnabled);
     }
 
     /** Updates the Sensor Manager subscription in case app permissions have changed. */
@@ -205,6 +211,7 @@ public class TrackerManagerImpl implements TrackerManager {
         }
 
         List<Integer> activeRecordTypes = getActiveRecordTypes();
+        mActiveRecordTypes = Set.copyOf(activeRecordTypes);
         mListener.setActiveRecordTypes(activeRecordTypes);
 
         if (activeRecordTypes.isEmpty()) {

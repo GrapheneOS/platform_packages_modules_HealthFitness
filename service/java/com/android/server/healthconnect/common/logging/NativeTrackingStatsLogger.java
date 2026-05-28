@@ -45,6 +45,10 @@ public class NativeTrackingStatsLogger {
                 (int) SystemClock.elapsedRealtime() / 1000,
                 mCollector.getLastErrorCode(),
                 mCollector.getStepsReadersCount(),
-                mCollector.getStepsWritersCount());
+                mCollector.getStepsWritersCount(),
+                mCollector.getDistanceReadersCount(),
+                mCollector.getDistanceWritersCount(),
+                mCollector.getCaloriesReadersCount(),
+                mCollector.getCaloriesWritersCount());
     }
 }

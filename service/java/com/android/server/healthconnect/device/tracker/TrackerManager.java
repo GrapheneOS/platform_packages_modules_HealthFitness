@@ -122,9 +122,9 @@ public interface TrackerManager {
      */
     void clearTracker();
 
-    /** Is the tracker currently running and subscribed to steps. */
-    boolean isStepTrackingActive();
+    /** Is the tracker currently running and subscribed to the given record type. */
+    boolean isTrackingActive(int recordType);
 
-    /** Has the user explicitly turned off step tracking. */
-    boolean isStepTrackingExplicitlyDisabled();
+    /** Has the user explicitly turned off tracking for the given record type. */
+    boolean isTrackingExplicitlyDisabled(int recordType);
 }

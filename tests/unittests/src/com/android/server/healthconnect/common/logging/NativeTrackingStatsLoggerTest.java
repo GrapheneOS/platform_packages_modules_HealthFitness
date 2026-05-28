@@ -47,6 +47,10 @@ public class NativeTrackingStatsLoggerTest {
         when(mNativeTrackingStatsCollector.getLastErrorCode()).thenReturn(4);
         when(mNativeTrackingStatsCollector.getStepsReadersCount()).thenReturn(5);
         when(mNativeTrackingStatsCollector.getStepsWritersCount()).thenReturn(6);
+        when(mNativeTrackingStatsCollector.getDistanceReadersCount()).thenReturn(7);
+        when(mNativeTrackingStatsCollector.getDistanceWritersCount()).thenReturn(8);
+        when(mNativeTrackingStatsCollector.getCaloriesReadersCount()).thenReturn(9);
+        when(mNativeTrackingStatsCollector.getCaloriesWritersCount()).thenReturn(10);
 
         NativeTrackingStatsLogger logger =
                 new NativeTrackingStatsLogger(
@@ -62,6 +66,10 @@ public class NativeTrackingStatsLoggerTest {
                         anyInt(),
                         eq(4),
                         eq(5),
-                        eq(6));
+                        eq(6),
+                        eq(7),
+                        eq(8),
+                        eq(9),
+                        eq(10));
     }
 }
