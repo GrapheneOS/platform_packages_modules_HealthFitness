@@ -32,6 +32,10 @@
         <option name="test-file-name" value="HCSharedUserPermsTestApp.apk"/>
         <option name="test-file-name" value="RequestReadHeartRateTestApp.apk"/>
         <option name="test-file-name" value="RequestBodySensorsTestApp.apk"/>
+        <option name="test-file-name" value="RequestOldHealthPermissionsTestApp.apk"/>
+        <option name="test-file-name" value="RequestNoHealthPermissionsTestApp.apk"/>
+        <option name="test-file-name" value="RequestMedicalPermissionsTestApp.apk"/>
+        <option name="test-file-name" value="RequestWearTestApp.apk"/>
     </target_preparer>
     <test class="com.android.tradefed.testtype.AndroidJUnitTest">
         <option name="package" value="android.healthconnect.tests"/>

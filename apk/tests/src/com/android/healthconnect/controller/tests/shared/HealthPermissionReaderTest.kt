@@ -13,6 +13,7 @@ import android.health.connect.HealthPermissions.WRITE_PLANNED_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_SKIN_TEMPERATURE
 import android.os.Build
 import android.os.Process
+import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.RequiresFlagsDisabled
 import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
@@ -205,6 +206,8 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_returnsSupportedApps() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         runWithShellPermissionIdentity(
@@ -218,6 +221,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_replaceBodySensors_returnsSplitPermissionApps() =
         runTest {
             assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -236,6 +241,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_returnWithIsSystemApp() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         clearFlag(
@@ -272,6 +279,8 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_returnsDistinctApps() = runTest {
         runWithShellPermissionIdentity(
             {
@@ -284,6 +293,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_doesNotReturnUnsupportedOrSplitPermissionApps() =
         runTest {
             assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -299,6 +310,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_doesNotReturnUnsupportedApps() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         runWithShellPermissionIdentity(
@@ -312,6 +325,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_returnAppsRequestingHealthPermissions_wearDevices() = runTest {
         assumeTrue(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
 
@@ -339,6 +354,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_preBaklava_notSplitPermissionApp() = runTest {
         runWithShellPermissionIdentity(
             {
@@ -355,6 +372,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_postBaklava_readHrApp_notSplitPermissionApp() = runTest {
         runWithShellPermissionIdentity(
             {
@@ -369,6 +388,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_postBaklava_bodySensorAndBackgroundApp_returnsSplitPermissionApp() =
         runTest {
             runWithShellPermissionIdentity(
@@ -386,6 +407,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_postBaklava_returnsNotSplitPermissionApp() = runTest {
         runWithShellPermissionIdentity(
             {
@@ -398,6 +421,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_postBaklava_bodySensorAndHealthApp_notSplitPermissionApp() =
         runTest {
             runWithShellPermissionIdentity(
@@ -415,6 +440,8 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_returnsSplitPermissionApp() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         runWithShellPermissionIdentity(
@@ -441,66 +468,88 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_returnsSupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithFitnessPermissions())
             .containsAtLeast(TEST_APP_PACKAGE_NAME, TEST_APP_PACKAGE_NAME_2)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_returnsDistinctApps() = runTest {
         val apps = permissionReader.getAppsWithFitnessPermissions()
         assertThat(apps).isEqualTo(apps.distinct())
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_doesNotReturnUnsupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithFitnessPermissions())
             .doesNotContain(UNSUPPORTED_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_doesNotReturnMedicalPermissionApps() = runTest {
         assertThat(permissionReader.getAppsWithFitnessPermissions())
             .doesNotContain(MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithMedicalPermissions_returnsSupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithMedicalPermissions())
             .containsAtLeast(TEST_APP_PACKAGE_NAME, MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithMedicalPermissions_returnsDistinctApps() = runTest {
         val apps = permissionReader.getAppsWithMedicalPermissions()
         assertThat(apps).isEqualTo(apps.distinct())
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithMedicalPermissions_doesNotReturnUnsupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithMedicalPermissions())
             .doesNotContain(UNSUPPORTED_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_returnsOldSupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithOldHealthPermissions())
             .contains(OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_returnsDistinctApps() = runTest {
         val apps = permissionReader.getAppsWithOldHealthPermissions()
         assertThat(apps).isEqualTo(apps.distinct())
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_doesNotReturnAppsWithNewPermissions() = runTest {
         assertThat(permissionReader.getAppsWithOldHealthPermissions())
             .containsNoneOf(TEST_APP_PACKAGE_NAME, TEST_APP_PACKAGE_NAME_2)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_doesNotReturnUnsupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithOldHealthPermissions())
             .doesNotContain(UNSUPPORTED_TEST_APP_PACKAGE_NAME)
