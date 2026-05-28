@@ -15,7 +15,9 @@
  */
 package com.android.server.healthconnect.device.notification;
 
+import static com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.DISTANCE_CALORIES_NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX;
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX;
+import static com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NotificationType;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -50,11 +52,13 @@ public class NativeStepsNotificationStateManagerTest {
     @Mock private PreferenceHelper mPreferenceHelper;
     @Mock private UserHandle mUserHandle;
 
-    private com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager
-            mNativeStepsNotificationStateManager;
+    private NativeStepsNotificationStateManager mNativeStepsNotificationStateManager;
 
     private static final int USER_ID_INT = (int) (Math.random() * 100);
-    private static final String PREF_KEY = NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + USER_ID_INT;
+    private static final String STEPS_PREF_KEY =
+            NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + USER_ID_INT;
+    private static final String DIST_CAL_PREF_KEY =
+            DISTANCE_CALORIES_NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + USER_ID_INT;
 
     @Before
     public void setUp() {
@@ -70,7 +74,7 @@ public class NativeStepsNotificationStateManagerTest {
     }
 
     @Test
-    public void setupForUser_preferenceKeyUpdated() {
+    public void setupForUser_preferenceKeyUpdated_steps() {
         int newUserId = USER_ID_INT + 1;
         when(mUserHandle.getIdentifier()).thenReturn(newUserId);
         mNativeStepsNotificationStateManager.setupForUser(mUserHandle);
@@ -78,89 +82,123 @@ public class NativeStepsNotificationStateManagerTest {
         String expectedPrefKey = NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + newUserId;
 
         clearInvocations(mPreferenceHelper);
-        mNativeStepsNotificationStateManager.getWasSeen();
+        mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS);
         verify(mPreferenceHelper).getPreference(eq(expectedPrefKey));
+    }
+
+    @Test
+    public void setupForUser_preferenceKeyUpdated_distanceCalories() {
+        int newUserId = USER_ID_INT + 1;
+        when(mUserHandle.getIdentifier()).thenReturn(newUserId);
+        mNativeStepsNotificationStateManager.setupForUser(mUserHandle);
+
+        String expectedPrefKey =
+                DISTANCE_CALORIES_NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + newUserId;
 
         clearInvocations(mPreferenceHelper);
-        mNativeStepsNotificationStateManager.preferenceKeyExists();
-        verify(mPreferenceHelper).getPreference(eq(expectedPrefKey));
-
-        clearInvocations(mPreferenceHelper);
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(false);
-        verify(mPreferenceHelper).getPreference(eq(expectedPrefKey));
-
-        clearInvocations(mPreferenceHelper);
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(true);
+        mNativeStepsNotificationStateManager.isEnabled(NotificationType.DISTANCE_CALORIES);
         verify(mPreferenceHelper).getPreference(eq(expectedPrefKey));
     }
 
     @Test
-    public void getWasSeen_returnsValueFromPreference() {
-        setNotificationWasSeenInPreference(false);
-        verifyNotificationWasSeen(false);
+    public void isEnabled_returnsValueFromPreference_steps() {
+        setNotificationWasSeenInPreference(STEPS_PREF_KEY, false);
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS)).isTrue();
 
-        setNotificationWasSeenInPreference(true);
-        verifyNotificationWasSeen(true);
+        setNotificationWasSeenInPreference(STEPS_PREF_KEY, true);
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
     }
 
     @Test
-    public void getWasSeen_referenceUnset_returnsFalse() {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY))).thenReturn(null);
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(false);
+    public void isEnabled_returnsValueFromPreference_distanceCalories() {
+        setNotificationWasSeenInPreference(DIST_CAL_PREF_KEY, false);
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isTrue();
+
+        setNotificationWasSeenInPreference(DIST_CAL_PREF_KEY, true);
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isFalse();
     }
 
     @Test
-    public void getWasSeen_referenceUnset_returnsPreferenceKeyDoesNotExist() {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY))).thenReturn(null);
-        assertThat(mNativeStepsNotificationStateManager.preferenceKeyExists()).isEqualTo(false);
+    public void isEnabled_referenceUnset_returnsTrue_steps() {
+        when(mPreferenceHelper.getPreference(eq(STEPS_PREF_KEY))).thenReturn(null);
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS)).isTrue();
     }
 
     @Test
-    public void getWasSeen_referenceSet_returnsPreferenceKeyExists() {
-        setNotificationWasSeenInPreference(false);
-        assertThat(mNativeStepsNotificationStateManager.preferenceKeyExists()).isEqualTo(true);
+    public void isEnabled_referenceUnset_returnsTrue_distanceCalories() {
+        when(mPreferenceHelper.getPreference(eq(DIST_CAL_PREF_KEY))).thenReturn(null);
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isTrue();
     }
 
     @Test
-    public void getWasSeen_failedToRead_returnsTrue() {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY)))
+    public void isEnabled_failedToRead_returnsFalse_steps() {
+        when(mPreferenceHelper.getPreference(eq(STEPS_PREF_KEY)))
                 .thenThrow(new RuntimeException("test exception"));
 
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(true);
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
     }
 
     @Test
-    public void updateNotificationWasSeen_keyDoesNotExist_preferenceUpdated() {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY))).thenReturn(null);
+    public void isEnabled_failedToRead_returnsFalse_distanceCalories() {
+        when(mPreferenceHelper.getPreference(eq(DIST_CAL_PREF_KEY)))
+                .thenThrow(new RuntimeException("test exception"));
 
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(true);
-
-        verify(mPreferenceHelper).insertOrReplacePreference(eq(PREF_KEY), eq(String.valueOf(true)));
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isFalse();
     }
 
     @Test
-    public void updateNotificationWasSeenState_keyExists_same_preferenceNotUpdated() {
-        setNotificationWasSeenInPreference(false);
+    public void disable_keyDoesNotExist_preferenceUpdated_steps() {
+        when(mPreferenceHelper.getPreference(eq(STEPS_PREF_KEY))).thenReturn(null);
 
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(false);
+        mNativeStepsNotificationStateManager.disable(NotificationType.STEPS);
 
-        verify(mPreferenceHelper, never()).insertOrReplacePreference(eq(PREF_KEY), any());
+        verify(mPreferenceHelper)
+                .insertOrReplacePreference(eq(STEPS_PREF_KEY), eq(String.valueOf(true)));
     }
 
     @Test
-    public void updateNotificationWasSeenState_keyExists_same_preferenceUpdated() {
-        setNotificationWasSeenInPreference(false);
+    public void disable_keyDoesNotExist_preferenceUpdated_distanceCalories() {
+        when(mPreferenceHelper.getPreference(eq(DIST_CAL_PREF_KEY))).thenReturn(null);
 
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(true);
+        mNativeStepsNotificationStateManager.disable(NotificationType.DISTANCE_CALORIES);
 
-        verify(mPreferenceHelper).insertOrReplacePreference(eq(PREF_KEY), eq(String.valueOf(true)));
+        verify(mPreferenceHelper)
+                .insertOrReplacePreference(eq(DIST_CAL_PREF_KEY), eq(String.valueOf(true)));
     }
 
-    private void setNotificationWasSeenInPreference(boolean wasSeen) {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY))).thenReturn(String.valueOf(wasSeen));
+    @Test
+    public void disable_keyExists_same_preferenceNotUpdated_steps() {
+        setNotificationWasSeenInPreference(STEPS_PREF_KEY, true);
+
+        mNativeStepsNotificationStateManager.disable(NotificationType.STEPS);
+
+        verify(mPreferenceHelper, never()).insertOrReplacePreference(eq(STEPS_PREF_KEY), any());
     }
 
-    private void verifyNotificationWasSeen(boolean expectedState) {
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(expectedState);
+    @Test
+    public void disable_keyExists_same_preferenceNotUpdated_distanceCalories() {
+        setNotificationWasSeenInPreference(DIST_CAL_PREF_KEY, true);
+
+        mNativeStepsNotificationStateManager.disable(NotificationType.DISTANCE_CALORIES);
+
+        verify(mPreferenceHelper, never()).insertOrReplacePreference(eq(DIST_CAL_PREF_KEY), any());
+    }
+
+    private void setNotificationWasSeenInPreference(String key, boolean wasSeen) {
+        when(mPreferenceHelper.getPreference(eq(key))).thenReturn(String.valueOf(wasSeen));
     }
 }

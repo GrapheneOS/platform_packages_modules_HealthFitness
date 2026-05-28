@@ -22,7 +22,6 @@ import static com.android.server.healthconnect.device.notification.NativeStepsNo
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.NOTIFICATION_TITLE;
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.STEPS_NOTIFICATION_CONTENT;
 import static com.android.server.healthconnect.device.notification.NativeStepsNotificationSender.STEPS_NOTIFICATION_TITLE;
-import static com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -44,7 +43,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.android.healthfitness.flags.Flags;
-import com.android.server.healthconnect.common.preferences.PreferenceHelper;
 import com.android.server.healthconnect.migration.notification.HealthConnectResourcesContext;
 import com.android.server.healthconnect.notifications.HealthConnectNotificationSender;
 
@@ -66,7 +64,7 @@ public class NativeStepsNotificationSenderTest {
 
     @Mock private HealthConnectNotificationSender mNotificationSender;
     @Mock private HealthConnectResourcesContext mResourcesContext;
-    @Mock private PreferenceHelper mPreferenceHelper;
+    @Mock private NativeStepsNotificationStateManager mNotificationStateManager;
     @Mock private UserHandle mUserHandle;
     private Context mContext;
     private com.android.server.healthconnect.device.notification.NativeStepsNotificationSender
@@ -74,7 +72,6 @@ public class NativeStepsNotificationSenderTest {
     @Captor ArgumentCaptor<Notification> mNotificationCaptor;
 
     private static final int USER_ID_INT = (int) (Math.random() * 100);
-    private static final String PREF_KEY = NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + USER_ID_INT;
 
     @Before
     public void setUp() throws Exception {
@@ -86,15 +83,13 @@ public class NativeStepsNotificationSenderTest {
         mContext = InstrumentationRegistry.getInstrumentation().getContext();
         mNativeStepsNotificationSender =
                 new NativeStepsNotificationSender(
-                        mContext,
-                        mResourcesContext,
-                        new NativeStepsNotificationStateManager(mPreferenceHelper, mUserHandle));
+                        mContext, mResourcesContext, mNotificationStateManager);
         mNativeStepsNotificationSender.setNotificationSenderForTesting(mNotificationSender);
     }
 
     @After
     public void tearDown() {
-        clearInvocations(mPreferenceHelper, mNotificationSender);
+        clearInvocations(mNotificationStateManager, mNotificationSender);
     }
 
     @Test
@@ -125,21 +120,35 @@ public class NativeStepsNotificationSenderTest {
     }
 
     @Test
-    public void sendNotification_notificationStateUpdated() {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY))).thenReturn(String.valueOf(false));
-
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void sendNotification_distanceAndCaloriesEnabled_disablesBothNotifications() {
         mNativeStepsNotificationSender.sendNotification(mUserHandle);
 
-        verify(mPreferenceHelper).insertOrReplacePreference(eq(PREF_KEY), eq(String.valueOf(true)));
+        // Verifies that both notification types are disabled when the flag is enabled
+        verify(mNotificationStateManager)
+                .disable(NativeStepsNotificationStateManager.NotificationType.DISTANCE_CALORIES);
+        verify(mNotificationStateManager)
+                .disable(NativeStepsNotificationStateManager.NotificationType.STEPS);
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void sendNotification_distanceAndCaloriesDisabled_disablesStepsNotification() {
+        mNativeStepsNotificationSender.sendNotification(mUserHandle);
+
+        // Verifies that only the steps notification type is disabled when the flag is disabled
+        verify(mNotificationStateManager)
+                .disable(NativeStepsNotificationStateManager.NotificationType.STEPS);
+        verify(mNotificationStateManager, never())
+                .disable(NativeStepsNotificationStateManager.NotificationType.DISTANCE_CALORIES);
     }
 
     @Test
     public void sendNotification_channelBlocked_noOp() {
-        when(mPreferenceHelper.getPreference(eq(PREF_KEY))).thenReturn(String.valueOf(false));
         when(mNotificationSender.sendNotificationAsUser(any(), eq(mUserHandle))).thenReturn(false);
 
         mNativeStepsNotificationSender.sendNotification(mUserHandle);
 
-        verify(mPreferenceHelper, never()).insertOrReplacePreference(any(), any());
+        verify(mNotificationStateManager, never()).disable(any());
     }
 }

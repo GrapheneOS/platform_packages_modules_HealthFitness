@@ -93,7 +93,15 @@ public final class NativeStepsNotificationSender {
     public void sendNotification(UserHandle userHandle) {
         Notification notification = createNotification();
         if (mHealthConnectNotificationSender.sendNotificationAsUser(notification, userHandle)) {
-            mNotificationStateManager.disable();
+            if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
+                mNotificationStateManager.disable(
+                        NativeStepsNotificationStateManager.NotificationType.DISTANCE_CALORIES);
+                mNotificationStateManager.disable(
+                        NativeStepsNotificationStateManager.NotificationType.STEPS);
+            } else {
+                mNotificationStateManager.disable(
+                        NativeStepsNotificationStateManager.NotificationType.STEPS);
+            }
         }
     }
 
