@@ -167,6 +167,12 @@ public final class AppInfoHelper extends DatabaseHelper {
         mIdPackageNameMap = null;
     }
 
+    /** Clears and repopulates the cache. */
+    public synchronized void refreshCache() {
+        clearCache();
+        populateAppInfoMap(Optional.empty());
+    }
+
     /** Setup AppInfoHelper for the given user. */
     public synchronized void setupForUser(HealthConnectContext userContext) {
         mUserContext = userContext;

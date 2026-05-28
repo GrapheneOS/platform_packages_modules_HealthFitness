@@ -46,6 +46,7 @@ import com.android.server.healthconnect.device.DeviceDataProviderDebugUtil;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
 import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
+import com.android.server.healthconnect.device.NativeStepsMigration;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationSender;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
@@ -506,6 +507,11 @@ public abstract class HealthConnectInjector {
      * Injector.
      */
     public abstract DeviceDataProviderManager getDeviceDataProviderManager();
+
+    /**
+     * Getter for {@link NativeStepsMigration} instance initialised by the Health Connect Injector.
+     */
+    public abstract NativeStepsMigration getNativeStepsMigration();
 
     /**
      * Getter for {@link SyntheticPackageNameCreator} instance initialised by the Health Connect

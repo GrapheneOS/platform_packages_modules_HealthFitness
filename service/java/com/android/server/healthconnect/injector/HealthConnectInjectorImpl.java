@@ -56,6 +56,7 @@ import com.android.server.healthconnect.device.DeviceDataProviderDebugUtil;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
 import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
+import com.android.server.healthconnect.device.NativeStepsMigration;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationSender;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
@@ -209,6 +210,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     private final SyntheticPackageNameResolver mSyntheticPackageNameResolver;
     private final DeviceDataSourcesHelper mDeviceDataSourcesHelper;
     private final DeviceDataProviderManager mDeviceDataProviderManager;
+    private final NativeStepsMigration mNativeStepsMigration;
     private final SyntheticPackageNameCreator mSyntheticPackageNameCreator;
     private final DeviceDataProviderMetadataHelper mDeviceDataProviderMetadataHelper;
     private final HealthConnectResourcesContext mResourcesContext;
@@ -534,6 +536,17 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mHealthDataCategoryPriorityHelper,
                                 mInternalHealthConnectMappings)
                         : builder.mDeviceDataProviderManager;
+
+        mNativeStepsMigration =
+                builder.mNativeStepsMigration == null
+                        ? new NativeStepsMigration(
+                                mTransactionManager,
+                                mPreferenceHelper,
+                                mDeviceDataProviderMetadataHelper,
+                                mDeviceDataProviderManager,
+                                mAppInfoHelper,
+                                mHealthDataCategoryPriorityHelper)
+                        : builder.mNativeStepsMigration;
 
         mDatabaseMerger =
                 builder.mDatabaseMerger == null
@@ -1142,6 +1155,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     }
 
     @Override
+    public NativeStepsMigration getNativeStepsMigration() {
+        return mNativeStepsMigration;
+    }
+
+    @Override
     public SyntheticPackageNameCreator getSyntheticPackageNameCreator() {
         return mSyntheticPackageNameCreator;
     }
@@ -1252,6 +1270,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         @Nullable private SyntheticPackageNameResolver mSyntheticPackageNameResolver;
         @Nullable private DeviceDataSourcesHelper mDeviceDataSourcesHelper;
         @Nullable private DeviceDataProviderManager mDeviceDataProviderManager;
+        @Nullable private NativeStepsMigration mNativeStepsMigration;
         @Nullable private SyntheticPackageNameCreator mSyntheticPackageNameCreator;
         @Nullable private DeviceDataProviderMetadataHelper mDeviceDataProviderMetadataHelper;
         @Nullable private DeviceDataProviderDebugUtil mDeviceDataProviderDebugUtil;
@@ -1722,6 +1741,12 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         public Builder setDeviceDataProviderManager(
                 DeviceDataProviderManager deviceDataProviderManager) {
             mDeviceDataProviderManager = deviceDataProviderManager;
+            return this;
+        }
+
+        /** Set fake or custom {@link NativeStepsMigration}. */
+        public Builder setNativeStepsMigration(NativeStepsMigration nativeStepsMigration) {
+            mNativeStepsMigration = nativeStepsMigration;
             return this;
         }
 

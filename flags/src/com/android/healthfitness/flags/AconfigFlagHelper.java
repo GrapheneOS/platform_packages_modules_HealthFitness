@@ -174,4 +174,12 @@ public final class AconfigFlagHelper {
     public static boolean isAppInfoReaderImprovementsEnabled() {
         return Flags.appInfoReaderImprovements();
     }
+
+    /**
+     * Returns a boolean indicating whether native steps records migration to SPN system is enabled.
+     */
+    public static boolean isNativeStepsRecordsMigrationEnabled() {
+        return isDeviceDataProvidersEnabled()
+                && com.android.healthfitness.beta.Flags.nativeStepsRecordsMigration();
+    }
 }
