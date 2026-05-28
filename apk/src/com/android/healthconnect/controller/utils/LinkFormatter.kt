@@ -37,6 +37,14 @@ fun convertTextViewIntoLink(
     end: Int,
     onClickListener: View.OnClickListener?
 ) {
+    if (string == null) {
+        textView.text = ""
+        return
+    }
+    if (start < 0 || end < start || end > string.length) {
+        textView.text = string
+        return
+    }
     val clickableSpan: ClickableSpan =
         object : ClickableSpan() {
             override fun onClick(view: View) {
