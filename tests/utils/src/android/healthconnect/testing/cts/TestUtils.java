@@ -17,6 +17,8 @@
 package android.healthconnect.testing.cts;
 
 import static android.Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA;
+import static android.health.connect.HealthConnectDataState.RESTORE_STATE_IDLE;
+import static android.health.connect.HealthConnectDataState.RESTORE_STATE_PENDING;
 import static android.health.connect.HealthDataCategory.ACTIVITY;
 import static android.health.connect.HealthDataCategory.BODY_MEASUREMENTS;
 import static android.health.connect.HealthDataCategory.CYCLE_TRACKING;
@@ -52,6 +54,7 @@ import static android.healthconnect.testing.shared.DataFactory.DEFAULT_LONG;
 import static android.healthconnect.testing.shared.DataFactory.buildDevice;
 import static android.healthconnect.testing.shared.DataFactory.getDataOrigin;
 
+import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -184,6 +187,8 @@ import java.util.stream.IntStream;
 public final class TestUtils {
 
     private static final String TAG = "HCTestUtils";
+
+    private static final int TIMEOUT_MILLIS = 20000;
 
     private static final Map<Integer, String> DEVICE_TYPE_TO_DISPLAY_NAME =
             Map.ofEntries(
@@ -779,6 +784,29 @@ public final class TestUtils {
                         getHealthConnectManager()::getHealthConnectDataState,
                         MANAGE_HEALTH_DATA_PERMISSION)
                 .getDataRestoreState();
+    }
+
+    /** Forces the restore merge job to run and blocks until complete. */
+    public static void triggerMergeAndWaitForCompletion() throws Exception {
+        // 1. Wait for the restore to be pending (staging started/done)
+        eventually(
+                () ->
+                        assertThat(getHealthConnectDataRestoreState())
+                                .isEqualTo(RESTORE_STATE_PENDING),
+                TIMEOUT_MILLIS);
+
+        // 2. Wait for the job to be scheduled in the JobScheduler, then force run it.
+        eventually(
+                () -> {
+                    assertThat(JobUtils.isJobScheduled("BACKUP_RESTORE_JOBS_NAMESPACE")).isTrue();
+                    JobUtils.runJobIfScheduled("BACKUP_RESTORE_JOBS_NAMESPACE");
+                },
+                TIMEOUT_MILLIS);
+
+        // 3. Wait for the restore state to go back to IDLE (meaning merge is done)
+        eventually(
+                () -> assertThat(getHealthConnectDataRestoreState()).isEqualTo(RESTORE_STATE_IDLE),
+                TIMEOUT_MILLIS);
     }
 
     public static List<AppInfo> getApplicationInfo() throws InterruptedException {

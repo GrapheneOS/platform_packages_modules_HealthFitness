@@ -97,6 +97,7 @@ import android.health.connect.datatypes.units.Power;
 import android.health.connect.datatypes.units.Volume;
 import android.health.connect.restore.StageRemoteDataException;
 import android.healthconnect.testing.cts.HealthConnectReceiver;
+import android.healthconnect.testing.cts.JobUtils;
 import android.healthconnect.testing.cts.TestOutcomeReceiver;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
@@ -930,7 +931,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    public void testGetHealthConnectDataState_afterStagingAndMerge_returnsStateIdle()
+    public void testGetHealthConnectDataState_afterStaging_returnsRestorePendingState()
             throws Exception {
         File dataDir = mContext.getDataDir();
         File testRestoreFile1 = createAndGetNonEmptyFile(dataDir, "testRestoreFile1");
@@ -966,8 +967,14 @@ public class HealthConnectManagerTest {
                                     HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION);
 
                     assertThat(healthConnectDataState.getDataRestoreState())
-                            .isEqualTo(RESTORE_STATE_IDLE);
+                            .isEqualTo(RESTORE_STATE_PENDING);
                 });
+
+        // Assert that the merge job has been scheduled.
+        eventually(
+                () ->
+                        assertThat(JobUtils.isJobScheduled("BACKUP_RESTORE_JOBS_NAMESPACE"))
+                                .isTrue());
     }
 
     @Test
