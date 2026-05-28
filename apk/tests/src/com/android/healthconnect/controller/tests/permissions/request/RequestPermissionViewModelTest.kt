@@ -110,7 +110,6 @@ import org.mockito.kotlin.whenever
 @OptIn(ExperimentalCoroutinesApi::class)
 @UninstallModules(
     HealthPermissionManagerModule::class,
-    DispatcherModule::class,
     DeviceInfoUtilsModule::class,
 )
 @HiltAndroidTest
@@ -126,9 +125,6 @@ class RequestPermissionViewModelTest {
     private val revokeHealthPermissionsUseCase =
         fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     private val testDispatcher = UnconfinedTestDispatcher()
-    @BindValue @IoDispatcher val ioDispatcher: CoroutineDispatcher = testDispatcher
-    @BindValue @DefaultDispatcher val defaultDispatcher: CoroutineDispatcher = testDispatcher
-    @BindValue @MainDispatcher val mainDispatcher: CoroutineDispatcher = testDispatcher
 
     @BindValue val permissionManager: HealthPermissionManager = FakeHealthPermissionManager()
 

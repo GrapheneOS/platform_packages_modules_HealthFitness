@@ -89,9 +89,9 @@ class MockedFitnessAppFragmentTest {
 
     @Before
     fun setup() = runTest {
+        Dispatchers.setMain(testDispatcher)
         appInfoReader = createFakeAppInfoReader()
         hiltRule.inject()
-        Dispatchers.setMain(testDispatcher)
 
         whenever(healthPermissionReader.getValidHealthPermissions(TEST_APP_PACKAGE_NAME))
             .thenReturn(
