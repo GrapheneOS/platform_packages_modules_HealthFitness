@@ -621,6 +621,7 @@ public class ChangeLogsHelperTest {
 
     @Test
     @EnableFlags({FLAG_PHR_CHANGE_LOGS})
+    @DisableFlags({FLAG_CHANGE_LOGS_PAGINATION_V2})
     public void getChangeLogs_medicalResources_withPageSize_returnsChangeLogs() {
         var token =
                 mChangeLogsRequestHelper.getToken(
@@ -696,6 +697,110 @@ public class ChangeLogsHelperTest {
         assertThat(thirdChangeLogsResponse.hasMorePages()).isFalse();
         assertThat(thirdChangeLogsResponse.getNextPageToken())
                 .isNotEqualTo(secondChangeLogsResponse.getNextPageToken());
+    }
+
+    @Test
+    @EnableFlags({
+        FLAG_PHR_CHANGE_LOGS,
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
+        FLAG_DEVELOPMENT_DATABASE_RW
+    })
+    public void
+            getChangeLogs_medicalResources_withPageSize_paginationFixEnabled_returnsChangeLogs() {
+        var token =
+                mChangeLogsRequestHelper.getToken(
+                        /* latestChangeLogRowId= */ 0,
+                        PACKAGE_NAME,
+                        new ChangeLogTokenRequest.Builder()
+                                .addMedicalResourceType(MEDICAL_RESOURCE_TYPE_VACCINES)
+                                .addMedicalResourceType(
+                                        MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES)
+                                .build());
+        var insertedResources =
+                mPhrTestUtils.upsertResources(
+                        List.of(
+                                createVaccineMedicalResource(mDataSource.getId()),
+                                createDifferentVaccineMedicalResource(mDataSource.getId()),
+                                createAllergyMedicalResource(mDataSource.getId())),
+                        PACKAGE_NAME);
+        mPhrTestUtils.deleteResource(insertedResources.get(0));
+
+        // First page (vaccines upsertion - only first vaccine is returned because pageSize = 1)
+        var firstTokenRequest = mChangeLogsRequestHelper.getRequest(PACKAGE_NAME, token);
+        var firstChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        firstTokenRequest,
+                        new ChangeLogsRequest.Builder(token).setPageSize(1).build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(firstChangeLogsResponse.getUpsertedMedicalResourceIds())
+                .containsExactly(insertedResources.get(0).getId());
+        assertThat(firstChangeLogsResponse.getDeletedMedicalResources()).isEmpty();
+        assertThat(firstChangeLogsResponse.hasMorePages()).isTrue();
+        assertThat(firstChangeLogsResponse.getNextPageToken()).isNotEqualTo(token);
+
+        // Second page (vaccines upsertion - second vaccine is returned because pageSize = 1)
+        var secondTokenRequest =
+                mChangeLogsRequestHelper.getRequest(
+                        PACKAGE_NAME, firstChangeLogsResponse.getNextPageToken());
+        var secondChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        secondTokenRequest,
+                        new ChangeLogsRequest.Builder(firstChangeLogsResponse.getNextPageToken())
+                                .setPageSize(1)
+                                .build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(secondChangeLogsResponse.getUpsertedMedicalResourceIds())
+                .containsExactly(insertedResources.get(1).getId());
+        assertThat(secondChangeLogsResponse.getDeletedMedicalResources()).isEmpty();
+        assertThat(secondChangeLogsResponse.hasMorePages()).isTrue();
+        assertThat(secondChangeLogsResponse.getNextPageToken())
+                .isNotEqualTo(firstChangeLogsResponse.getNextPageToken());
+
+        // Third page (allergies upsertion)
+        var thirdTokenRequest =
+                mChangeLogsRequestHelper.getRequest(
+                        PACKAGE_NAME, secondChangeLogsResponse.getNextPageToken());
+        var thirdChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        thirdTokenRequest,
+                        new ChangeLogsRequest.Builder(secondChangeLogsResponse.getNextPageToken())
+                                .setPageSize(1)
+                                .build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(thirdChangeLogsResponse.getUpsertedMedicalResourceIds())
+                .containsExactly(insertedResources.get(2).getId());
+        assertThat(thirdChangeLogsResponse.getDeletedMedicalResources()).isEmpty();
+        assertThat(thirdChangeLogsResponse.hasMorePages()).isTrue();
+        assertThat(thirdChangeLogsResponse.getNextPageToken())
+                .isNotEqualTo(secondChangeLogsResponse.getNextPageToken());
+
+        // Fourth page (deletion)
+        var fourthTokenRequest =
+                mChangeLogsRequestHelper.getRequest(
+                        PACKAGE_NAME, thirdChangeLogsResponse.getNextPageToken());
+        var fourthChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        fourthTokenRequest,
+                        new ChangeLogsRequest.Builder(thirdChangeLogsResponse.getNextPageToken())
+                                .setPageSize(1)
+                                .build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(fourthChangeLogsResponse.getUpsertedMedicalResourceIds()).isEmpty();
+        assertThat(fourthChangeLogsResponse.getDeletedMedicalResources())
+                .comparingElementsUsing(DELETED_MEDICAL_RESOURCE_CORRESPONDENCE)
+                .containsExactly(insertedResources.get(0));
+        assertThat(fourthChangeLogsResponse.hasMorePages()).isFalse();
+        assertThat(fourthChangeLogsResponse.getNextPageToken())
+                .isNotEqualTo(thirdChangeLogsResponse.getNextPageToken());
     }
 
     @Test
