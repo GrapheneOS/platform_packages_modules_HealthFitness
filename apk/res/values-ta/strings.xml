@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"இந்தத் தரவை ஒத்திசைக்கக்கூடிய சாதனங்கள்"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ஆன் செய்ய, சாதன விருப்பத்தேர்வுகளுக்குச் செல்லவும்"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> அனுமதிகள் அனைத்தையும் வழங்கும்"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"உங்கள் தரவை <xliff:g id="APP_NAME">%1$s</xliff:g> எப்படிப் பயன்படுத்துகிறது என்பதை அதன் "<a href="%2$s">"தனியுரிமைக் கொள்கையில்"</a>" தெரிந்துகொள்ளுங்கள்."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"உங்கள் ஆரோக்கியம் மற்றும் உடற்பயிற்சி தொடர்பான தரவை Health Connect மூலம் பல்வேறு தரவு ஆதாரங்களுக்கிடையே பகிரலாம். இது உங்கள் தரவைப் பாதுகாப்பாக வைத்திருக்கும் அதேவேளையில், புள்ளிவிவரங்களையும் அனுபவங்களையும் பெற உதவுகிறது."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect பற்றிய கூடுதல் தகவல்கள்"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"விரிவாக்கும்"</string>

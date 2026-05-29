@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ឧបករណ៍ដែលអាចធ្វើ​សម​កាល​កម្មទិន្នន័យនេះ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"បន្តទៅចំណូលចិត្តឧបករណ៍ ដើម្បីបើក"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ផ្ដល់ការអនុញ្ញាតទាំងអស់ឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"ស្វែងយល់អំពីរបៀប<xliff:g id="APP_NAME">%1$s</xliff:g>ប្រើប្រាស់ទិន្នន័យរបស់អ្នកនៅក្នុង"<a href="%2$s">"គោលការណ៍​ឯកជនភាព"</a>"របស់កម្មវិធី។"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect អាចឱ្យអ្នកចែករំលែកទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នករវាងប្រភពទិន្នន័យជាច្រើន។ ការធ្វើបែបនេះជួយឱ្យអ្នកទទួលបានព័ត៌មានស៊ីជម្រៅ និងបទពិសោធប្រើប្រាស់ ព្រមទាំងរក្សាទិន្នន័យរបស់អ្នកឱ្យមានសុវត្ថិភាព។"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ព័ត៌មានបន្ថែម​អំពី Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ពង្រីក"</string>

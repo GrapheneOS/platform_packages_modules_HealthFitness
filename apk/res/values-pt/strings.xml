@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Dispositivos que podem sincronizar esses dados"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Acesse as preferências do dispositivo para ativar"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Autorizar todas as permissões do <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Acesse a "<a href="%2$s">"Política de Privacidade"</a>" do app <xliff:g id="APP_NAME">%1$s</xliff:g> para saber como ele usa seus dados."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Com a Conexão Saúde, você compartilha seus dados de saúde e condicionamento físico com várias fontes de dados. Isso te dá acesso a insights e experiências sem deixar de lado a segurança das informações."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Mais informações sobre o app Conexão Saúde"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"abrir"</string>

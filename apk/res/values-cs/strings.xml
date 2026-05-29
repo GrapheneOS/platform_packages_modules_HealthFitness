@@ -169,8 +169,8 @@
     <string name="exercise_route_uppercase_label" msgid="6678863538041931754">"Tréninková trasa"</string>
     <string name="exercise_route_lowercase_label" msgid="1691912731748211252">"tréninková trasa"</string>
     <string name="exercise_route_write_content_description" msgid="257809942953352611">"Zapsat tréninkovou trasu"</string>
-    <string name="exercise_route_read_content_description" msgid="8394028537674463440">"Čtení průběhu cvičení"</string>
-    <string name="exercise_routes_read_content_description" msgid="9001690141308870706">"Čtení tras aktivit"</string>
+    <string name="exercise_route_read_content_description" msgid="8394028537674463440">"Čtení tréninkové trasy"</string>
+    <string name="exercise_routes_read_content_description" msgid="9001690141308870706">"Čtení tréninkových tras"</string>
     <string name="planned_exercise_uppercase_label" msgid="3315909901236811375">"Tréninkové plány"</string>
     <string name="planned_exercise_lowercase_label" msgid="7642993032791009809">"tréninkové plány"</string>
     <string name="planned_exercise_read_content_description" msgid="3240286968325192534">"Čtení tréninkových plánů"</string>
@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Zařízení, která tato data můžou synchronizovat"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pokračujte do předvoleb zařízení a povolte požadovaná oprávnění"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Povolit aplikaci <xliff:g id="APP_NAME">%1$s</xliff:g> všechna oprávnění"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Informace o tom, jak aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> používá vaše data, najdete v jejích "<a href="%2$s">"zásadách ochrany soukromí"</a>"."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Pomocí Health Connect můžete sdílet údaje o svém zdraví a kondici mezi různými zdroji dat. Můžete tak získat různé statistiky a funkce, a přitom mít svá data v bezpečí."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Další informace o platformě Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"rozbalit"</string>
@@ -1127,14 +1128,14 @@
     <string name="request_route_allow_all" msgid="314830698958736916">"Povolit všechny trasy"</string>
     <string name="request_route_dont_allow" msgid="1186236234664957228">"Nepovolovat"</string>
     <string name="route_permissions_always_allow" msgid="1383816362804293137">"Vždy povolit"</string>
-    <string name="route_permissions_label" msgid="6293377940884373190">"Přístup k trasám cvičení"</string>
+    <string name="route_permissions_label" msgid="6293377940884373190">"Přístup k tréninkovým trasám"</string>
     <string name="route_permissions_summary" msgid="704859311037374130">"Povolte aplikaci <xliff:g id="APP_NAME">%1$s</xliff:g> přístup k trasám"</string>
     <string name="route_permissions_ask" msgid="3927020960754781917">"Pokaždé se zeptat"</string>
     <string name="route_permissions_deny" msgid="4955644777239169593">"Nepovolovat"</string>
     <string name="exercise_permission_dialog_enable_title" msgid="4310997044811843391">"Povolit oba typy dat?"</string>
     <string name="exercise_permission_dialog_disable_title" msgid="1011777519918396883">"Zakázat oba typy dat?"</string>
-    <string name="exercise_permission_dialog_enabled_summary" msgid="3404390796688813585">"Aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> potřebuje přístup ke čtení pro cvičení, aby mohla aktivovat trasy cvičení"</string>
-    <string name="exercise_permission_dialog_disable_summary" msgid="397599718182778347">"Aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> vyžaduje přístup ke cvičení, aby mohla aktivovat trasy cvičení"</string>
+    <string name="exercise_permission_dialog_enabled_summary" msgid="3404390796688813585">"Aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> potřebuje přístup ke čtení pro cvičení, aby mohla aktivovat tréninkové trasy"</string>
+    <string name="exercise_permission_dialog_disable_summary" msgid="397599718182778347">"Aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> vyžaduje přístup ke cvičení, aby mohla aktivovat tréninkové trasy"</string>
     <string name="exercise_permission_dialog_positive_button" msgid="4545939654888655556">"Ano"</string>
     <string name="exercise_permission_dialog_negative_button" msgid="7433304732406274998">"Ne"</string>
     <string name="back_button" msgid="780519527385993407">"Zpět"</string>

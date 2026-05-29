@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"हा डेटा सिंक करू शकणारी डिव्हाइस"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"सुरू करण्यासाठी डिव्हाइस प्राधान्यांवर पुढे सुरू ठेवा"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"सर्व <xliff:g id="APP_NAME">%1$s</xliff:g> परवानग्यांना अनुमती द्या"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> तुमचा डेटा कसा वापरते ते त्यांच्या "<a href="%2$s">"गोपनीयता धोरण"</a>" यामध्ये जाणून घ्या."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect तुम्हाला एकाहून अधिक डेटा स्रोतांदरम्यान तुमचा आरोग्य आणि फिटनेस डेटा शेअर करू देते. हे तुमचा डेटा सुरक्षित ठेवून तुम्हाला इनसाइट आणि अनुभव अनलॉक करण्यास मदत करते."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect बद्दल आणखी बरेच काही"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"विस्तार करा"</string>

@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Bu maʼlumotlar sinxronlanadigan qurilmalar"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Yoqish uchun qurilma sozlamalarini oching"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Barcha <xliff:g id="APP_NAME">%1$s</xliff:g> ruxsatlarini berish"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> ilovasi maʼlumotlaringizdan qanday foydalanishi bilan "<a href="%2$s">"maxfiylik siyosatida"</a>" tanishing."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect salomatlik va fitnes axborotlaringizni bir nechta maʼlumot manbasiga ulashish imkonini beradi. Bu maʼlumotlaringizni xavfsiz saqlagan holda statistika va tajribalarni ochishga yordam beradi."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect haqida batafsil"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"yoyish"</string>
