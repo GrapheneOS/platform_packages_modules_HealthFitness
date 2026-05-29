@@ -87,7 +87,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.argThat
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@UninstallModules(HealthManagerModule::class, DispatcherModule::class)
+@UninstallModules(HealthManagerModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class MockedAppEntriesFragmentTest {
@@ -401,17 +401,5 @@ class MockedAppEntriesFragmentTest {
             .build()
     }
 
-    @Module
-    @InstallIn(SingletonComponent::class)
-    object TestCoroutineModule {
-        @DefaultDispatcher
-        @Provides
-        fun providesDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Main
 
-        @IoDispatcher @Provides fun providesIoDispatcher(): CoroutineDispatcher = Dispatchers.Main
-
-        @MainDispatcher
-        @Provides
-        fun providesMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
-    }
 }
