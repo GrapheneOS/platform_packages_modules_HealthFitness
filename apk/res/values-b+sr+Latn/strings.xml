@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Uređaji koji mogu da sinhronizuju ove podatke"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pređite na podešavanja uređaja da biste omogućili"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Dozvoli sve dozvole za aplikaciju <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Da biste saznali kako aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> koristi vaše podatke, pogledajte njenu "<a href="%2$s">"politiku privatnosti"</a>"."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Povezivanje zdravlja vam omogućava da delite podatke o zdravlju i fitnesu između više izvora podataka. To vam pomaže da otkrijete uvide i doživljaje, a da podaci pritom ostanu bezbedni."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Više o Povezivanju zdravlja"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"proširi"</string>

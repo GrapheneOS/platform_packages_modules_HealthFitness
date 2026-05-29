@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Naprave, ki lahko sinhronizirajo te podatke"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Če želite omogočiti, nadaljujte na nastavitve naprave"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Odobritev vseh dovoljenj za aplikacijo <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"V "<a href="%2$s">"pravilniku o zasebnosti"</a>" preberite, kako <xliff:g id="APP_NAME">%1$s</xliff:g> uporablja vaše podatke."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect vam omogoča deljenje podatkov o zdravju in telesni pripravljenosti med več podatkovnimi viri. S tem imate dostop do vpogledov in izkušenj ter hkrati poskrbite za varnost podatkov."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Več o storitvi Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"razširitev"</string>

@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Устройства, которые могут синхронизировать эти данные"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Чтобы включить, перейдите к настройкам устройства."</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Предоставить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" все разрешения"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Чтобы узнать о том, как приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" использует ваши данные, ознакомьтесь с его "<a href="%2$s">"политикой конфиденциальности"</a>"."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Платформа \"Здоровье и спорт\" позволяет обмениваться информацией о здоровье и физической активности с разными источниками. Вы получаете полезную статистику и новые возможности, а ваши данные остаются в безопасности."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"О платформе \"Здоровье и спорт\""</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"развернуть"</string>

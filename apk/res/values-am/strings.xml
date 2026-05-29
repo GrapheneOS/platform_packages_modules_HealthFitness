@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ይህን ውሂብ ማሥመር የሚችሉ መሣሪያዎች"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ለማንቃት ወደ የመሣሪያ ምርጫዎች ይቀጥሉ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ሁሉንም <xliff:g id="APP_NAME">%1$s</xliff:g> ፈቃዶች ይፍቀዱ"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"እንዴት <xliff:g id="APP_NAME">%1$s</xliff:g> ውሂብዎን በእነሱ "<a href="%2$s">"የግላዊነት መመሪያ"</a>" ውስጥ እንደሚጠቀም ይወቁ።"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"የጤና አገናኝ የጤና እና የአካል ብቃት ውሂብዎን በበርካታ የውሂብ ምንጮች መካከል እንዲያጋሩ ያስችልዎታል። ይህ የውሂብዎ ደኅንነት ተጠብቆ ሳለ ግንዛቤዎችን እና ተሞክሮዎችን ለመክፈት ያግዝዎታል።"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ስለ የጤና አገናኝ ተጨማሪ"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ዘርጋ"</string>

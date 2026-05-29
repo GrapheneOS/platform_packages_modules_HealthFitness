@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ဤဒေတာကို စင့်ခ်လုပ်နိုင်သော စက်များ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ဖွင့်ရန်အတွက် စက်ပစ္စည်းသတ်မှတ်ချက်များသို့ သွားပါ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> ခွင့်ပြုချက်အားလုံးကို ခွင့်ပြုရန်"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> က သင့်ဒေတာ အသုံးပြုပုံကို ၎င်း၏ "<a href="%2$s">"ကိုယ်ရေးအချက်အလက်လုံခြုံမှုဆိုင်ရာ မူဝါဒ"</a>" တွင် လေ့လာနိုင်သည်။"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect က သင့်ကျန်းမာရေးနှင့် ကြံ့ခိုင်ရေးဒေတာကို အက်ပ်များအကြား မျှဝေနိုင်စေသည်။ ယင်းသည် သင့်ဒေတာကို လုံခြုံအောင် ထိန်းသိမ်းပေးရင်း သိကောင်းစရာများနှင့် အတွေ့အကြုံသစ်များ ရရှိစေရန် ကူညီပေးသည်။"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect အကြောင်း ပိုလေ့လာရန်"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ချဲ့ရန်"</string>

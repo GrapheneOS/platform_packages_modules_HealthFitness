@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Tæki sem geta samstillt þessi gögn"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Haltu áfram í kjörstillingar tækisins til að kveikja"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Leyfa allar heimildir fyrir <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Kynntu þér hvernig <xliff:g id="APP_NAME">%1$s</xliff:g> notar gögnin þín í "<a href="%2$s">"persónuverndarstefnu"</a>" forritsins."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Með Heilsutengingu geturðu deilt heilsu- og hreystigögnunum þínum á milli margra gagnauppspretta. Þannig öðlastu aukna innsýn og bætir upplifun þína en heldur gögnunum þínum áfram öruggum."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Nánar um Heilsutengingu"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"stækka"</string>

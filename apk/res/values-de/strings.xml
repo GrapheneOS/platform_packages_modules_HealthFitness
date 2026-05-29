@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Geräte, die diese Daten synchronisieren können"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Rufe zur Aktivierung die Geräteeinstellungen auf"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Alle Berechtigungen für <xliff:g id="APP_NAME">%1$s</xliff:g> zulassen"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Informationen dazu, wie <xliff:g id="APP_NAME">%1$s</xliff:g> deine Daten verwendet, findest du in der "<a href="%2$s">"Datenschutzerklärung für die App"</a>"."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Mit Health Connect kannst du deine Gesundheits- und Fitnessdaten zwischen mehreren Apps synchronisieren. So hast du Einblick in deine Statistiken und kannst neue Funktionen nutzen, während deine Daten geschützt werden."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Mehr zu Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"maximieren"</string>

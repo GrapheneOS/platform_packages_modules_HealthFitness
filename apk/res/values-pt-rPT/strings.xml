@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Dispositivos que podem sincronizar estes dados"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Continue para as preferências do dispositivo para ativar"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Permita todas as autorizações da app <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Saiba como a app <xliff:g id="APP_NAME">%1$s</xliff:g> usa os seus dados na respetiva "<a href="%2$s">"Política de Privacidade"</a>"."</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"A Saúde Connect permite-lhe partilhar os seus dados de saúde e fitness entre várias origens de dados. Isto ajuda a desbloquear estatísticas e experiências, mantendo os seus dados seguros."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Mais sobre a Saúde Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"expandir"</string>
@@ -1092,7 +1093,7 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{A Saúde Connect vai apagar todos os dados com mais de # mês(meses). As alterações podem demorar um dia a aparecerem nas suas apps associadas.}other{A Saúde Connect vai apagar todos os dados com mais de # meses. As alterações podem demorar um dia a aparecerem nas suas apps associadas.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"Dados a serem apagados destas categorias"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Concluir"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{A Eliminação automática está ativada. Os dados com mais de # mês vão ser eliminados}other{A Eliminação automática está ativada. Os dados com mais de # meses vão ser eliminados}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Eliminação auto. ativa. Dados com mais de # meses serão apagados.}other{Eliminação auto. ativa. Dados com mais de # meses serão apagados.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"A Eliminação automática está desativada"</string>
     <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"Mais <xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Defina a prioridade das apps"</string>

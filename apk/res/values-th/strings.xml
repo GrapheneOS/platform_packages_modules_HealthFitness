@@ -411,7 +411,8 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"อุปกรณ์ที่ซิงค์ข้อมูลนี้ได้"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ไปที่ค่ากำหนดของอุปกรณ์เพื่อเปิดใช้"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"อนุญาตสิทธิ์ของ <xliff:g id="APP_NAME">%1$s</xliff:g> ทั้งหมด"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"ดูวิธีที่ <xliff:g id="APP_NAME">%1$s</xliff:g> ใช้ข้อมูลของคุณใน"<a href="%2$s">"นโยบายความเป็นส่วนตัว"</a></string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect ให้คุณแชร์ข้อมูลสุขภาพและการออกกำลังกายระหว่างแหล่งข้อมูลต่างๆ ได้ ซึ่งจะช่วยให้คุณปลดล็อกข้อมูลเชิงลึกและประสบการณ์การใช้งานต่างๆ พร้อมกับรักษาข้อมูลให้ปลอดภัย"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ข้อมูลเพิ่มเติมเกี่ยวกับ Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ขยาย"</string>
