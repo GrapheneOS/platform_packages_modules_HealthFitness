@@ -54,6 +54,7 @@ import com.android.healthconnect.controller.exportimport.ExportDestinationFragme
 import com.android.healthconnect.controller.exportimport.ImportSourceLocationFragment
 import com.android.healthconnect.controller.exportimport.api.HealthDataExportManager
 import com.android.healthconnect.controller.service.HealthDataExportManagerModule
+import com.android.healthconnect.controller.tests.utils.assertCurrentDestination
 import com.android.healthconnect.controller.tests.utils.checkBoxOf
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthDataExportManager
@@ -740,8 +741,7 @@ class ImportSourceLocationFragmentTest {
                 onView(withText("Go to the Play Store")).perform(click())
                 onIdle()
 
-                assertThat(navHostController.currentDestination?.id)
-                    .isEqualTo(R.id.play_store_activity)
+                navHostController.assertCurrentDestination(R.id.play_store_activity)
             }
     }
 
@@ -1070,8 +1070,7 @@ class ImportSourceLocationFragmentTest {
                 onView(withText("Go to the Play Store")).perform(click())
                 onIdle()
 
-                assertThat(navHostController.currentDestination?.id)
-                    .isEqualTo(R.id.play_store_activity)
+                navHostController.assertCurrentDestination(R.id.play_store_activity)
             }
     }
 

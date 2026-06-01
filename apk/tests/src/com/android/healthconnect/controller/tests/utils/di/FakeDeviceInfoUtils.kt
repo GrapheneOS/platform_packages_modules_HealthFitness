@@ -26,7 +26,7 @@ import com.android.healthconnect.controller.utils.DeviceInfoUtils
 class FakeDeviceInfoUtils : DeviceInfoUtils {
     private var sendFeedbackAvailable = false
 
-    private var playStoreAvailable = false
+    @Volatile private var playStoreAvailable = false
 
     private var isIntentHandlerAvailable = false
 
