@@ -4783,4 +4783,127 @@ public class HealthConnectPermissionHelperTest {
         assertThat(healthApp2.healthPermissionStatus().fitnessStatus())
                 .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
     }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getPermissionFlags_sharedUid_routesToDeclarer() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS (declarer)
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest (non-declarer)
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Mock permission flags for app1 (declarer)
+        int expectedFlags = PackageManager.FLAG_PERMISSION_USER_SET;
+        when(mPackageManager.getPermissionFlags(HealthPermissions.READ_STEPS, app1, CURRENT_USER))
+                .thenReturn(expectedFlags);
+
+        // Query flags for app2 (non-declarer)
+        int resultFlags =
+                mPermissionHelper.getHealthPermissionFlags(
+                        app2, CURRENT_USER, HealthPermissions.READ_STEPS);
+
+        assertThat(resultFlags).isEqualTo(expectedFlags);
+        verify(mPackageManager)
+                .getPermissionFlags(HealthPermissions.READ_STEPS, app1, CURRENT_USER);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getHealthPermissionsFlags_sharedUid_routesToDeclarer() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS (declarer)
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest (non-declarer)
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Mock permission flags for app1 (declarer)
+        int expectedFlags = PackageManager.FLAG_PERMISSION_USER_SET;
+        when(mPackageManager.getPermissionFlags(HealthPermissions.READ_STEPS, app1, CURRENT_USER))
+                .thenReturn(expectedFlags);
+
+        // Query flags for app2 (non-declarer)
+        java.util.Map<String, Integer> resultFlags =
+                mPermissionHelper.getHealthPermissionsFlags(
+                        app2, CURRENT_USER, List.of(HealthPermissions.READ_STEPS));
+
+        assertThat(resultFlags).containsExactly(HealthPermissions.READ_STEPS, expectedFlags);
+        verify(mPackageManager)
+                .getPermissionFlags(HealthPermissions.READ_STEPS, app1, CURRENT_USER);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void setHealthPermissionsUserFixedFlagValue_sharedUid_routesToDeclarer()
+            throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS (declarer)
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest (non-declarer)
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Set flag on app2 (non-declarer)
+        mPermissionHelper.setHealthPermissionsUserFixedFlagValue(
+                app2, CURRENT_USER, List.of(HealthPermissions.READ_STEPS), true);
+
+        // Verify it was updated on app1 (declarer)
+        verify(mPackageManager)
+                .updatePermissionFlags(
+                        HealthPermissions.READ_STEPS,
+                        app1,
+                        PackageManager.FLAG_PERMISSION_USER_FIXED,
+                        PackageManager.FLAG_PERMISSION_USER_FIXED,
+                        CURRENT_USER);
+    }
 }

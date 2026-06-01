@@ -409,8 +409,9 @@ public final class HealthConnectPermissionHelper {
         final long token = Binder.clearCallingIdentity();
         int flag;
         try {
-            enforceValidHealthPermissions(packageName, user, List.of(permission));
-            flag = mPackageManager.getPermissionFlags(permission, packageName, user);
+            String targetPackageName = getTargetPackageName(packageName, permission);
+            enforceValidHealthPermissions(targetPackageName, user, List.of(permission));
+            flag = mPackageManager.getPermissionFlags(permission, targetPackageName, user);
         } finally {
             Binder.restoreCallingIdentity(token);
         }
@@ -1226,13 +1227,14 @@ public final class HealthConnectPermissionHelper {
 
     private Map<String, Integer> getHealthPermissionsFlagsUnchecked(
             String packageName, UserHandle user, Collection<String> permissions) {
-        enforceValidHealthPermissions(packageName, user, permissions);
-
         Map<String, Integer> result = new ArrayMap<>();
 
         for (String permission : permissions) {
+            String targetPackageName = getTargetPackageName(packageName, permission);
+            enforceValidHealthPermissions(targetPackageName, user, List.of(permission));
             result.put(
-                    permission, mPackageManager.getPermissionFlags(permission, packageName, user));
+                    permission,
+                    mPackageManager.getPermissionFlags(permission, targetPackageName, user));
         }
 
         return result;
@@ -1244,8 +1246,10 @@ public final class HealthConnectPermissionHelper {
 
         // Permission flags are synchronized across all packages in a shared UID group.
         for (String permission : validHealthPermissions) {
+            String targetPackageName = getTargetPackageName(packageName, permission);
             result.put(
-                    permission, mPackageManager.getPermissionFlags(permission, packageName, user));
+                    permission,
+                    mPackageManager.getPermissionFlags(permission, targetPackageName, user));
         }
 
         return result;
@@ -1253,14 +1257,14 @@ public final class HealthConnectPermissionHelper {
 
     private void setHealthPermissionsUserFixedFlagValueUnchecked(
             String packageName, UserHandle user, List<String> permissions, boolean value) {
-        enforceValidHealthPermissions(packageName, user, permissions);
-
         int flagMask = PackageManager.FLAG_PERMISSION_USER_FIXED;
         int flagValues = value ? PackageManager.FLAG_PERMISSION_USER_FIXED : 0;
 
         for (String permission : permissions) {
+            String targetPackageName = getTargetPackageName(packageName, permission);
+            enforceValidHealthPermissions(targetPackageName, user, List.of(permission));
             mPackageManager.updatePermissionFlags(
-                    permission, packageName, flagMask, flagValues, user);
+                    permission, targetPackageName, flagMask, flagValues, user);
         }
     }
 
