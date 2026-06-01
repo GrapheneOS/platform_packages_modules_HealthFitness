@@ -98,6 +98,7 @@ java_library {
     ],
     kotlincflags: ["-Xjvm-default=all"],
     apex_available: ["com.android.healthfitness"],
+    plugins: ["dagger2-compiler"],
 }
 
 java_library {

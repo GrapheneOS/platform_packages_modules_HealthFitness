@@ -48,7 +48,6 @@ import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomShe
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthfitness.flags.Flags
-import com.android.modules.utils.build.SdkLevel
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -130,13 +129,19 @@ class PermissionsActivity :
         }
 
         // Some actions don't apply to apps that get health permissions via split-permission.
-        if (!healthPermissionReader.isBodySensorSplitPermissionApp(getPackageNameExtra())) {
-            // Check that app has declared rationale intent.
-            val rationaleIntentDeclared =
-                healthPermissionReader.isRationaleIntentDeclared(getPackageNameExtra())
-            if (!rationaleIntentDeclared) {
-                Log.e(TAG, "App should support rationale intent, finishing!")
-                finish()
+        lifecycleScope.launch {
+            val isSplitApp =
+                requestPermissionsViewModel.isBodySensorSplitPermissionApp(getPackageNameExtra())
+
+            if (!isSplitApp) {
+                // Check that app has declared rationale intent.
+                val rationaleIntentDeclared =
+                    healthPermissionReader.isRationaleIntentDeclared(getPackageNameExtra())
+                if (!rationaleIntentDeclared) {
+                    Log.e(TAG, "App should support rationale intent, finishing!")
+                    finish()
+                    return@launch
+                }
             }
         }
 

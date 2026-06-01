@@ -46,6 +46,7 @@ import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPerm
 import com.android.healthconnect.controller.permissions.api.GetHealthPermissionsFlagsUseCase
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
+import com.android.healthconnect.controller.permissions.api.IIsBodySensorSplitPermissionAppUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
@@ -136,6 +137,7 @@ class RequestPermissionViewModelTest {
     @Inject lateinit var getGrantHealthPermissionUseCase: GetGrantedHealthPermissionsUseCase
     @Inject lateinit var getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase
     @Inject lateinit var loadDeclaredHealthPermissionUseCase: ILoadDeclaredHealthPermissionUseCase
+    @Inject lateinit var bodySensorSplitPermissionAppUseCase: IIsBodySensorSplitPermissionAppUseCase
     @BindValue var loadAccessDateUseCase: LoadAccessDateUseCase = mock()
     @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
@@ -162,6 +164,7 @@ class RequestPermissionViewModelTest {
                 getHealthPermissionsFlagsUseCase,
                 loadAccessDateUseCase,
                 loadDeclaredHealthPermissionUseCase,
+                bodySensorSplitPermissionAppUseCase,
                 deviceUtils,
             )
         whenever(loadAccessDateUseCase.invoke(eq(TEST_APP_PACKAGE_NAME))).thenReturn(NOW)

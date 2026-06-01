@@ -23,6 +23,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
 import com.android.healthconnect.controller.R
@@ -51,6 +52,7 @@ import com.android.healthconnect.controller.utils.showLoadingDialog
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Fragment to show granted/revoked health permissions for and apps that declare both
@@ -230,10 +232,12 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
     }
 
     private fun setupFooter(appName: String) {
-        if (viewModel.isPackageSupported(packageName)) {
-            updateFooter(appName)
-        } else {
-            preferenceScreen.removePreferenceRecursively(FOOTER)
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (viewModel.isPackageSupported(packageName)) {
+                updateFooter(appName)
+            } else {
+                preferenceScreen.removePreferenceRecursively(FOOTER)
+            }
         }
     }
 

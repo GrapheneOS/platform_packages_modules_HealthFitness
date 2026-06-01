@@ -48,6 +48,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.tests.permissions.additionalaccess.api.FakeLoadExerciseRoutePermissionUseCase
 import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeIsBodySensorSplitPermissionAppUseCase
 import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
@@ -110,6 +111,8 @@ class AppPermissionViewModelTest {
         fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
     private val loadExerciseRoutePermissionUseCase =
         fakeUseCaseRule.watch(FakeLoadExerciseRoutePermissionUseCase())
+    private val isBodySensorSplitPermissionAppUseCase =
+        fakeUseCaseRule.watch(FakeIsBodySensorSplitPermissionAppUseCase())
     private val deviceUtils: DeviceUtils = mock()
 
     private lateinit var loadAppPermissionsStatusUseCase: LoadAppPermissionsStatusUseCase
@@ -168,6 +171,7 @@ class AppPermissionViewModelTest {
                 loadAccessDateUseCase,
                 getGrantedHealthPermissionsUseCase,
                 loadExerciseRoutePermissionUseCase,
+                isBodySensorSplitPermissionAppUseCase,
                 healthPermissionReader,
                 deviceUtils,
                 Dispatchers.Main,
@@ -3409,9 +3413,10 @@ class AppPermissionViewModelTest {
         }
 
     @Test
-    fun isPackageSupported_callsCorrectMethod() {
+    fun isPackageSupported_callsCorrectMethod() = runTest {
         whenever(healthPermissionReader.isBodySensorSplitPermissionApp(TEST_APP_PACKAGE_NAME))
             .thenReturn(false)
+        isBodySensorSplitPermissionAppUseCase.updateIsBodySensorSplitPermissionApp(false)
 
         appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)
 
@@ -3419,7 +3424,7 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    fun isPackageSupported_whenHardwareOnlySupportsPermissions_returnsTrue() {
+    fun isPackageSupported_whenHardwareOnlySupportsPermissions_returnsTrue() = runTest {
         whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
 
         assertThat(appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).isTrue()
@@ -3427,9 +3432,10 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    fun isPackageSupported_whenBodySensorSplitPermissionApp_returnsTrue() {
+    fun isPackageSupported_whenBodySensorSplitPermissionApp_returnsTrue() = runTest {
         whenever(healthPermissionReader.isBodySensorSplitPermissionApp(TEST_APP_PACKAGE_NAME))
             .thenReturn(true)
+        isBodySensorSplitPermissionAppUseCase.updateIsBodySensorSplitPermissionApp(true)
 
         assertThat(appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).isTrue()
 

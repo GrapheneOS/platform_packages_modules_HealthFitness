@@ -75,6 +75,7 @@ import com.android.healthconnect.controller.permissions.request.PermissionsActiv
 import com.android.healthconnect.controller.permissions.request.RequestPermissionViewModel
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -91,6 +92,7 @@ import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -111,11 +113,13 @@ import org.mockito.kotlin.whenever
  * before displaying anything.
  */
 @UninstallModules(DeviceInfoUtilsModule::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class MockedPermissionsActivityTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
 
     @BindValue
     val viewModel: RequestPermissionViewModel = mock(RequestPermissionViewModel::class.java)
@@ -129,7 +133,6 @@ class MockedPermissionsActivityTest {
     private lateinit var context: Context
     private lateinit var appMetadata: AppMetadata
 
-    // TODO why is runTest necessary here?
     @Before
     fun setup() = runTest {
         hiltRule.inject()
@@ -182,6 +185,8 @@ class MockedPermissionsActivityTest {
         }
 
         whenever(healthPermissionReader.isRationaleIntentDeclared(anyString())).thenReturn(true)
+        whenever(viewModel.isBodySensorSplitPermissionApp(anyString())).thenReturn(false)
+
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
     }
 
@@ -191,7 +196,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenHealthConnectNotAvailable_sendsResultCanceled() {
+    fun whenHealthConnectNotAvailable_sendsResultCanceled() = runTest {
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(getPermissionScreenIntent(arrayOf(READ_STEPS)))
@@ -199,7 +204,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenNoPackageNameInIntent_sendsResultCanceled() {
+    fun whenNoPackageNameInIntent_sendsResultCanceled() = runTest {
         val intent =
             Intent.makeMainActivity(ComponentName(context, PermissionsActivity::class.java))
                 .putExtra(EXTRA_REQUEST_PERMISSIONS_NAMES, arrayOf<String>())
@@ -211,7 +216,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenNoRationaleIntentDeclared_sendsResultCanceled() {
+    fun whenNoRationaleIntentDeclared_sendsResultCanceled() = runTest {
         whenever(healthPermissionReader.isRationaleIntentDeclared(anyString())).thenReturn(false)
         whenever(viewModel.permissionsActivityState).then {
             MutableLiveData(PermissionsActivityState.ShowMedical(isWriteOnly = true))
@@ -221,7 +226,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun showMedicalPermissionRequest_withOnlyWritePermission() {
+    fun showMedicalPermissionRequest_withOnlyWritePermission() = runTest {
         whenever(viewModel.permissionsActivityState).then {
             MutableLiveData(PermissionsActivityState.ShowMedical(isWriteOnly = true))
         }
@@ -299,7 +304,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun showMedicalPermissionRequest_correctLogging() {
+    fun showMedicalPermissionRequest_correctLogging() = runTest {
         whenever(viewModel.permissionsActivityState).then {
             MutableLiveData(PermissionsActivityState.ShowMedical(isWriteOnly = true))
         }
@@ -331,7 +336,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun showMedicalPermissionRequest_withReadAndWritePermissions() {
+    fun showMedicalPermissionRequest_withReadAndWritePermissions() = runTest {
         whenever(viewModel.permissionsActivityState).then {
             MutableLiveData(PermissionsActivityState.ShowMedical(isWriteOnly = false))
         }
@@ -388,7 +393,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun showAdditionalPermissionRequest() {
+    fun showAdditionalPermissionRequest() = runTest {
         whenever(viewModel.permissionsActivityState).then {
             MutableLiveData(PermissionsActivityState.ShowAdditional(false))
         }
@@ -427,7 +432,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenNoPermissions_sendsOkResult() {
+    fun whenNoPermissions_sendsOkResult() = runTest {
         whenever(viewModel.permissionsActivityState).then {
             MutableLiveData(PermissionsActivityState.NoPermissions)
         }
@@ -528,7 +533,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenMigrationInProgress_showsMigrationInProgressDialog() {
+    fun whenMigrationInProgress_showsMigrationInProgressDialog() = runTest {
         val migrationStateLiveData = MutableLiveData<MigrationViewModel.MigrationFragmentState>()
         val migrationInProgressState =
             WithData(
@@ -596,7 +601,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenRestoreInProgress_showsRestoreInProgressDialog() {
+    fun whenRestoreInProgress_showsRestoreInProgressDialog() = runTest {
         val migrationStateLiveData = MutableLiveData<MigrationViewModel.MigrationFragmentState>()
         val restoreInProgressState =
             WithData(
@@ -663,7 +668,7 @@ class MockedPermissionsActivityTest {
     }
 
     @Test
-    fun whenMigrationPending_showsMigrationPendingDialog() {
+    fun whenMigrationPending_showsMigrationPendingDialog() = runTest {
         val migrationStateLiveData = MutableLiveData<MigrationViewModel.MigrationFragmentState>()
         val migrationPendingState =
             WithData(

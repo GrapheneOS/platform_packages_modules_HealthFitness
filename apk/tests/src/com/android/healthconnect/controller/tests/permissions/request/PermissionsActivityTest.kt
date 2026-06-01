@@ -29,7 +29,6 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_NAMES
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_RESULTS
-import android.content.pm.PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED
 import android.content.pm.PackageManager.FLAG_PERMISSION_USER_FIXED
 import android.content.pm.PackageManager.FLAG_PERMISSION_USER_SET
 import android.content.pm.PackageManager.PERMISSION_DENIED
@@ -152,6 +151,7 @@ class PermissionsActivityTest {
             TEST_APP_PACKAGE_NAME,
             listOf(),
         )
+        permissionManager.setIsBodySensorSplitPermissionApp(false)
     }
 
     @After
@@ -562,13 +562,7 @@ class PermissionsActivityTest {
         val permissions = arrayOf(READ_HEART_RATE)
         val startActivityIntent =
             getPermissionScreenIntent(permissions, BODY_SENSORS_TEST_APP_PACKAGE_NAME)
-        (permissionManager as FakeHealthPermissionManager).setHealthPermissionFlags(
-            BODY_SENSORS_TEST_APP_PACKAGE_NAME,
-            mapOf(
-                READ_HEART_RATE to FLAG_PERMISSION_REVOKE_WHEN_REQUESTED,
-                READ_HEALTH_DATA_IN_BACKGROUND to FLAG_PERMISSION_REVOKE_WHEN_REQUESTED,
-            ),
-        )
+        (permissionManager as FakeHealthPermissionManager).setIsBodySensorSplitPermissionApp(true)
 
         val scenario = launchActivityForResult<PermissionsActivity>(startActivityIntent)
         registerBottomSheetIdlingResource(scenario)
@@ -604,13 +598,7 @@ class PermissionsActivityTest {
         val permissions = arrayOf(READ_HEART_RATE, READ_HEALTH_DATA_IN_BACKGROUND)
         val startActivityIntent =
             getPermissionScreenIntent(permissions, BODY_SENSORS_TEST_APP_PACKAGE_NAME)
-        (permissionManager as FakeHealthPermissionManager).setHealthPermissionFlags(
-            BODY_SENSORS_TEST_APP_PACKAGE_NAME,
-            mapOf(
-                READ_HEART_RATE to FLAG_PERMISSION_REVOKE_WHEN_REQUESTED,
-                READ_HEALTH_DATA_IN_BACKGROUND to FLAG_PERMISSION_REVOKE_WHEN_REQUESTED,
-            ),
-        )
+        (permissionManager as FakeHealthPermissionManager).setIsBodySensorSplitPermissionApp(true)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
             registerBottomSheetIdlingResource(scenario)

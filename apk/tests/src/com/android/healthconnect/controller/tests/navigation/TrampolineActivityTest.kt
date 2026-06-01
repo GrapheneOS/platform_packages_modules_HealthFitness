@@ -63,6 +63,7 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewM
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthconnect.controller.shared.app.ConnectedAppMetadata
 import com.android.healthconnect.controller.shared.app.ConnectedAppStatus
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_2
@@ -76,7 +77,9 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -86,6 +89,7 @@ import org.mockito.Mockito.anyString
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @UninstallModules(DeviceInfoUtilsModule::class)
 @RunWith(AndroidJUnit4::class)
@@ -93,6 +97,7 @@ class TrampolineActivityTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val setFlagsRule = SetFlagsRule()
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
     private val context = InstrumentationRegistry.getInstrumentation().context
 
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
@@ -110,7 +115,7 @@ class TrampolineActivityTest {
     @BindValue val newHomeViewModel: NewHomeViewModel = mock()
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         hiltRule.inject()
 
         // Required for aconfig flag reading for tests run on pre V devices
@@ -238,7 +243,7 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun startingActivity_healthConnectNotAvailable_finishesActivity() {
+    fun startingActivity_healthConnectNotAvailable_finishesActivity() = runTest {
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent()).use { scenario ->
@@ -248,7 +253,7 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun startingActivity_noAction_finishesActivity() {
+    fun startingActivity_noAction_finishesActivity() = runTest {
         launchActivityForResult<TrampolineActivity>(createStartIntent("no_action")).use { scenario
             ->
             onIdle()
@@ -257,7 +262,7 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun syncMoreAppsAction_showsConnectAppsOnboarding() {
+    fun syncMoreAppsAction_showsConnectAppsOnboarding() = runTest {
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_SYNC_MORE_APPS)).use {
             onIdle()
             checkTextIsDisplayed("Connect your first app")
@@ -266,7 +271,7 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun homeSettingsIntent_launchesMainActivity() {
+    fun homeSettingsIntent_launchesMainActivity() = runTest {
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_HEALTH_HOME_SETTINGS))
@@ -278,7 +283,7 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun manageHealthDataIntent_launchesDataManagementActivity() {
+    fun manageHealthDataIntent_launchesDataManagementActivity() = runTest {
         // setup data management screen.
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_MANAGE_HEALTH_DATA))
             .use {

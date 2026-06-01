@@ -51,6 +51,7 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Fi
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchFragment
@@ -67,6 +68,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Before
@@ -74,17 +77,20 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
+import org.mockito.kotlin.any
 import org.mockito.kotlin.atLeast
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsCombinedPermissionsFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
 
     @BindValue val viewModel: AppPermissionViewModel = mock()
     @BindValue val migrationViewModel: MigrationViewModel = mock()
@@ -94,7 +100,7 @@ class SettingsCombinedPermissionsFragmentTest {
     private lateinit var navHostController: TestNavHostController
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         val context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
@@ -142,6 +148,7 @@ class SettingsCombinedPermissionsFragmentTest {
             )
         }
         whenever(viewModel.lastReadPermissionDisconnected).then { MutableLiveData(false) }
+        whenever(viewModel.isPackageSupported(any())).then { false }
     }
 
     @After
@@ -150,7 +157,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun fragment_starts() {
+    fun fragment_starts() = runTest {
         val writePermission =
             FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.WRITE)
         val readPermission =
@@ -212,7 +219,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun fragmentStarts_logPageImpression() {
+    fun fragmentStarts_logPageImpression() = runTest {
         val writePermission =
             FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.WRITE)
         val readPermission =
@@ -249,7 +256,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_notValid_hidesAdditionalAccess() {
+    fun additionalAccessState_notValid_hidesAdditionalAccess() = runTest {
         whenever(additionalAccessViewModel.additionalAccessState).then {
             MutableLiveData(AdditionalAccessViewModel.State())
         }
@@ -261,7 +268,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_valid_showsAdditionalAccess() {
+    fun additionalAccessState_valid_showsAdditionalAccess() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 exerciseRoutePermissionUIState = PermissionUiState.ASK_EVERY_TIME,
@@ -280,7 +287,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_onlyOneAdditionalPermission_showsAdditionalAccess() {
+    fun additionalAccessState_onlyOneAdditionalPermission_showsAdditionalAccess() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 backgroundReadUIState =
@@ -303,7 +310,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun additionalAccessState_onClick_navigatesToAdditionalAccessFragment() {
+    fun additionalAccessState_onClick_navigatesToAdditionalAccessFragment() = runTest {
         val validState =
             AdditionalAccessViewModel.State(
                 exerciseRoutePermissionUIState = PermissionUiState.ASK_EVERY_TIME,
@@ -329,7 +336,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun whenMigrationPending_showsMigrationPendingDialog() {
+    fun whenMigrationPending_showsMigrationPendingDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -383,7 +390,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun whenMigrationInProgress_showsMigrationInProgressDialog() {
+    fun whenMigrationInProgress_showsMigrationInProgressDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -435,7 +442,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun whenRestoreInProgress_showsRestoreInProgressDialog() {
+    fun whenRestoreInProgress_showsRestoreInProgressDialog() = runTest {
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 MigrationViewModel.MigrationFragmentState.WithData(
@@ -490,7 +497,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun noHealthPermissionsGranted_removeAccessButtonDisabled() {
+    fun noHealthPermissionsGranted_removeAccessButtonDisabled() = runTest {
         whenever(viewModel.atLeastOneHealthPermissionGranted).then { MediatorLiveData(false) }
 
         launchFragment<SettingsCombinedPermissionsFragment>(
@@ -504,7 +511,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun removeAccessButton_withAdditionalPermissions_showsConfirmationDialog() {
+    fun removeAccessButton_withAdditionalPermissions_showsConfirmationDialog() = runTest {
         whenever(additionalAccessViewModel.additionalAccessState).then {
             MutableLiveData(
                 AdditionalAccessViewModel.State(
@@ -564,7 +571,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun removeAccessButton_withBackgroundPermission_showsConfirmationDialog() {
+    fun removeAccessButton_withBackgroundPermission_showsConfirmationDialog() = runTest {
         whenever(additionalAccessViewModel.additionalAccessState).then {
             MutableLiveData(
                 AdditionalAccessViewModel.State(
@@ -624,7 +631,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun removeAccessButton_withHistoricReadPermission_showsConfirmationDialog() {
+    fun removeAccessButton_withHistoricReadPermission_showsConfirmationDialog() = runTest {
         whenever(additionalAccessViewModel.additionalAccessState).then {
             MutableLiveData(
                 AdditionalAccessViewModel.State(
@@ -684,7 +691,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun removeAccessButton_noAdditionalPermissions_showsConfirmationDialog() {
+    fun removeAccessButton_noAdditionalPermissions_showsConfirmationDialog() = runTest {
         whenever(viewModel.revokeAllShouldIncludeBackground()).thenReturn(false)
         whenever(viewModel.revokeAllShouldIncludePastData()).thenReturn(false)
         whenever(viewModel.medicalPermissions).then {
@@ -726,7 +733,7 @@ class SettingsCombinedPermissionsFragmentTest {
     }
 
     @Test
-    fun removeAccessButton_confirmationDialogNoCheckbox_remainsAfterRotation() {
+    fun removeAccessButton_confirmationDialogNoCheckbox_remainsAfterRotation() = runTest {
         whenever(viewModel.revokeAllShouldIncludeBackground()).thenReturn(false)
         whenever(viewModel.revokeAllShouldIncludePastData()).thenReturn(false)
         whenever(viewModel.medicalPermissions).then {
