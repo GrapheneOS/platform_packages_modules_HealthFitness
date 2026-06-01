@@ -183,23 +183,18 @@ class MockedAllEntriesFragmentTest {
 
             assertCheckboxChecked(recyclerViewId, "10 steps", 1)
 
+            // Unregister old idling resource before recreating to avoid leaks
+            loadingGoneIdlingResource?.let {
+                IdlingRegistry.getInstance().unregister(it)
+                loadingGoneIdlingResource = null
+            }
+
             scenario.recreate()
             advanceUntilIdle()
+
             // Re-register new idling resource to wait until loading is finished
-            var recreatedIdlingResource: ViewGoneIdlingResource? = null
-            try {
-                scenario.onActivity { activity ->
-                    val parentFragment =
-                        activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
-                    val fragment =
-                        parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
-                    val loadingView = fragment!!.requireView().findViewById<View>(R.id.loading)
-                    recreatedIdlingResource = ViewGoneIdlingResource(loadingView)
-                    IdlingRegistry.getInstance().register(recreatedIdlingResource)
-                }
-            } finally {
-                recreatedIdlingResource?.let { IdlingRegistry.getInstance().unregister(it) }
-            }
+            scenario.onActivity { activity -> registerIdlingResource(activity) }
+
             onView(withText("Select all")).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
