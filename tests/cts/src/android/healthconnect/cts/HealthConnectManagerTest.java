@@ -858,6 +858,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testUpdateDataDownloadState_withoutPermission_throwsSecurityException() {
         assertThrows(
                 SecurityException.class,
@@ -886,6 +887,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetHealthConnectDataState_duringDownload_returnsRestorePendingState()
             throws Exception {
         HealthConnectDataState healthConnectDataState =
@@ -901,6 +903,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetHealthConnectDataState_whenDownloadDone_returnsRestorePendingState()
             throws Exception {
         HealthConnectDataState healthConnectDataState =
@@ -916,6 +919,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetHealthConnectDataState_whenDownloadFailed_returnsIdleState()
             throws Exception {
         HealthConnectDataState healthConnectDataState =
@@ -1019,6 +1023,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetDataRestoreError_onDownloadFailed_returnsErrorFetching() throws Exception {
         HealthConnectDataState healthConnectDataState =
                 callAndGetResponseWithShellPermissionIdentity(

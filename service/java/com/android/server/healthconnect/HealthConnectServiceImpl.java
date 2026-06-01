@@ -1936,6 +1936,9 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
      */
     @Override
     public void updateDataDownloadState(@DataDownloadState int downloadState) {
+        if (Flags.deprecateDataDownloadFlow()) {
+            return;
+        }
         mContext.enforceCallingPermission(
                 Manifest.permission.STAGE_HEALTH_CONNECT_REMOTE_DATA, null);
         enforceIsForegroundUser(getCallingUserHandle());

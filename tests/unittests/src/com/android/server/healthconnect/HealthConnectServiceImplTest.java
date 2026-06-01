@@ -807,6 +807,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testUpdateDataDownloadState_settingValidState_setsState() {
         mHealthConnectService.updateDataDownloadState(DATA_DOWNLOAD_STARTED);
         verify(mPreferenceHelper, times(1))

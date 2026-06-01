@@ -330,36 +330,61 @@ public class HealthConnectManager {
      * Unknown download state considered to be the default download state.
      *
      * <p>See also {@link #updateDataDownloadState}
+     *
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_STATE_UNKNOWN = 0;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_STATE_UNKNOWN = 0;
 
     /**
      * Indicates that the download has started.
      *
      * <p>See also {@link #updateDataDownloadState}
+     *
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_STARTED = 1;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_STARTED = 1;
 
     /**
      * Indicates that the download is being retried.
      *
      * <p>See also {@link #updateDataDownloadState}
+     *
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_RETRY = 2;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_RETRY = 2;
 
     /**
      * Indicates that the download has failed.
      *
      * <p>See also {@link #updateDataDownloadState}
+     *
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_FAILED = 3;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_FAILED = 3;
 
     /**
      * Indicates that the download has completed.
      *
      * <p>See also {@link HealthConnectManager#updateDataDownloadState}
+     *
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_COMPLETE = 4;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_COMPLETE = 4;
 
     /**
      * Activity action: Launch activity exported by client application that handles onboarding to
@@ -1999,11 +2024,20 @@ public class HealthConnectManager {
      *
      * @param downloadState The download state which needs to be purely from {@link
      *     DataDownloadState}
+     * @deprecated This feature is deprecated and has no effect. Staging remote data for restore can
+     *     still be done using {@link #stageHealthConnectRemoteData(StageRemoteDataRequest,
+     *     Executor, OutcomeReceiver)} without calling this API.
      */
     @SystemApi
     @UserHandleAware
     @RequiresPermission(Manifest.permission.STAGE_HEALTH_CONNECT_REMOTE_DATA)
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
     public void updateDataDownloadState(@DataDownloadState int downloadState) {
+        if (Flags.deprecateDataDownloadFlow()) {
+            // No-op: This feature is deprecated and has no effect.
+            return;
+        }
         try {
             mService.updateDataDownloadState(downloadState);
         } catch (RemoteException e) {
