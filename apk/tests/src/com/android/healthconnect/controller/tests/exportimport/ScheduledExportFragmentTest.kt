@@ -249,6 +249,12 @@ class ScheduledExportFragmentTest {
 
     @Test
     fun turnsOffControl_offIsDisplayed() = runTest {
+        val scheduledExportStatus =
+            ScheduledExportStatus.Builder()
+                .setPeriodInDays(ExportFrequency.EXPORT_FREQUENCY_DAILY.periodInDays)
+                .build()
+        fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
+
         launchFragment<ScheduledExportFragment>(Bundle()).use {
             onView(withText("Use scheduled export")).check(matches(isDisplayed()))
             onView(withText("Use scheduled export")).perform(click())
@@ -261,6 +267,12 @@ class ScheduledExportFragmentTest {
 
     @Test
     fun turnsOffControl_exportFrequencySectionDoesNotExist() = runTest {
+        val scheduledExportStatus =
+            ScheduledExportStatus.Builder()
+                .setPeriodInDays(ExportFrequency.EXPORT_FREQUENCY_DAILY.periodInDays)
+                .build()
+        fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
+
         launchFragment<ScheduledExportFragment>(Bundle()).use {
             onView(withText("Use scheduled export")).check(matches(isDisplayed()))
             onView(withText("Use scheduled export")).perform(click())
