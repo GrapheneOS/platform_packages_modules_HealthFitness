@@ -1422,7 +1422,18 @@ public final class HealthConnectPermissionHelper {
                         PackageManager.PackageInfoFlags.of(GET_PERMISSIONS),
                         mContext);
 
-        Set<String> requestedPermissions = new ArraySet<>(packageInfo.requestedPermissions);
+        Set<String> requestedPermissions;
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            requestedPermissions =
+                    new ArraySet<>(
+                            PermissionUtils.getDeclaredHealthPermissionsForUid(
+                                    mPackageManager, packageName, mContext));
+        } else {
+            requestedPermissions =
+                    packageInfo.requestedPermissions != null
+                            ? new ArraySet<>(packageInfo.requestedPermissions)
+                            : new ArraySet<>();
+        }
 
         for (String permission : permissions) {
             if (!requestedPermissions.contains(permission)) {

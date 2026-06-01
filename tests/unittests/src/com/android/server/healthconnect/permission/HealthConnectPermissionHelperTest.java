@@ -4906,4 +4906,56 @@ public class HealthConnectPermissionHelperTest {
                         PackageManager.FLAG_PERMISSION_USER_FIXED,
                         CURRENT_USER);
     }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void getHealthPermissionFlags_sharedUid_nonDeclarerDirectCall_doesNotThrow()
+            throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS (declarer)
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        // app2 has empty manifest (non-declarer)
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+
+        // Mock package manager getPackageInfo to simulate targetPackageName fallback to app2:
+        // 1st call (during getPackageDeclaringPermission in getTargetPackageName) throws
+        // NameNotFoundException for app1
+        // 2nd call (during getDeclaredHealthPermissionsForUid in enforceValidHealthPermissions)
+        // returns info1 successfully
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenThrow(new PackageManager.NameNotFoundException())
+                .thenReturn(info1);
+
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Mock permission flags for app2 (as target package)
+        int expectedFlags = PackageManager.FLAG_PERMISSION_USER_SET;
+        when(mPackageManager.getPermissionFlags(HealthPermissions.READ_STEPS, app2, CURRENT_USER))
+                .thenReturn(expectedFlags);
+
+        // Query flags for app2. This will fallback to app2 as target package, calling
+        // enforceValidHealthPermissions("app2") directly.
+        // With the fix, this should NOT throw IllegalArgumentException because
+        // enforceValidHealthPermissions is Shared UID aware.
+        int resultFlags =
+                mPermissionHelper.getHealthPermissionFlags(
+                        app2, CURRENT_USER, HealthPermissions.READ_STEPS);
+
+        assertThat(resultFlags).isEqualTo(expectedFlags);
+        verify(mPackageManager)
+                .getPermissionFlags(HealthPermissions.READ_STEPS, app2, CURRENT_USER);
+    }
 }
