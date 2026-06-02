@@ -62,6 +62,7 @@ import com.android.healthconnect.controller.exportimport.api.HealthDataExportMan
 import com.android.healthconnect.controller.service.HealthDataExportManagerModule
 import com.android.healthconnect.controller.tests.utils.TestTimeSource
 import com.android.healthconnect.controller.tests.utils.UseCaseIdlingResourceRule
+import com.android.healthconnect.controller.tests.utils.assertCurrentDestination
 import com.android.healthconnect.controller.tests.utils.checkBoxOf
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthDataExportManager
@@ -195,8 +196,7 @@ class ExportDestinationFragmentTest {
                 onView(withId(R.id.secondary_button)).check(matches(isDisplayed()))
                 onView(withId(R.id.secondary_button)).perform(click())
 
-                assertThat(navHostController.currentDestination?.id)
-                    .isEqualTo(R.id.exportFrequencyFragment)
+                navHostController.assertCurrentDestination(R.id.exportFrequencyFragment)
                 verify(healthConnectLogger)
                     .logInteraction(ExportDestinationElement.EXPORT_DESTINATION_BACK_BUTTON)
             }
@@ -794,8 +794,7 @@ class ExportDestinationFragmentTest {
                 onView(withText("Go to the Play Store")).check(matches(isDisplayed()))
                 onView(withText("Go to the Play Store")).perform(click())
 
-                assertThat(navHostController.currentDestination?.id)
-                    .isEqualTo(R.id.play_store_activity)
+                navHostController.assertCurrentDestination(R.id.play_store_activity)
             }
     }
 
@@ -1120,8 +1119,7 @@ class ExportDestinationFragmentTest {
                 onView(withText("Go to the Play Store")).check(matches(isDisplayed()))
                 onView(withText("Go to the Play Store")).perform(click())
 
-                assertThat(navHostController.currentDestination?.id)
-                    .isEqualTo(R.id.play_store_activity)
+                navHostController.assertCurrentDestination(R.id.play_store_activity)
             }
     }
 
