@@ -160,13 +160,8 @@ class FitnessAppFragment : Hilt_FitnessAppFragment() {
 
         appPermissionViewModel.loadPermissionsForPackage(packageName)
 
-        appPermissionViewModel.fitnessPermissions.observe(viewLifecycleOwner) { permissions ->
-            updatePermissions(permissions)
-        }
-        appPermissionViewModel.grantedFitnessPermissions.observe(viewLifecycleOwner) { granted ->
-            permissionMap.forEach { (healthPermission, switchPreference) ->
-                switchPreference.isChecked = healthPermission in granted
-            }
+        appPermissionViewModel.fitnessPermissionsUiState.observe(viewLifecycleOwner) { state ->
+            updatePermissions(state.permissions, state.granted)
         }
         appPermissionViewModel.lastReadPermissionDisconnected.observe(viewLifecycleOwner) { lastRead
             ->
@@ -362,13 +357,20 @@ class FitnessAppFragment : Hilt_FitnessAppFragment() {
             .show(childFragmentManager, DisconnectHealthPermissionsDialogFragment.TAG)
     }
 
-    private fun updatePermissions(permissions: List<FitnessPermission>) {
+    private fun updatePermissions(
+        permissions: List<FitnessPermission>,
+        granted: Set<FitnessPermission>,
+    ) {
         readPermissionCategory.removeAll()
         writePermissionCategory.removeAll()
         permissionMap.clear()
 
         customStylePreferences.clear()
         updateGroupedPermissionsUi(permissions)
+
+        permissionMap.forEach { (healthPermission, switchPreference) ->
+            switchPreference.isChecked = healthPermission in granted
+        }
 
         readPermissionCategory.apply { isVisible = (preferenceCount != 0) }
         writePermissionCategory.apply { isVisible = (preferenceCount != 0) }

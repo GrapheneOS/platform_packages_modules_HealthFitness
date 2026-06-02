@@ -96,6 +96,26 @@ constructor(
     val grantedFitnessPermissions: LiveData<Set<FitnessPermission>>
         get() = _grantedFitnessPermissions
 
+    data class FitnessPermissionsUiState(
+        val permissions: List<FitnessPermission>,
+        val granted: Set<FitnessPermission>,
+    )
+
+    val fitnessPermissionsUiState: LiveData<FitnessPermissionsUiState> =
+        MediatorLiveData<FitnessPermissionsUiState>().apply {
+            value = FitnessPermissionsUiState(emptyList(), emptySet())
+            addSource(_fitnessPermissions) { permissions ->
+                value =
+                    FitnessPermissionsUiState(
+                        permissions,
+                        _grantedFitnessPermissions.value.orEmpty(),
+                    )
+            }
+            addSource(_grantedFitnessPermissions) { granted ->
+                value = FitnessPermissionsUiState(_fitnessPermissions.value.orEmpty(), granted)
+            }
+        }
+
     val allFitnessPermissionsGranted =
         MediatorLiveData(false).apply {
             addSource(_fitnessPermissions) {

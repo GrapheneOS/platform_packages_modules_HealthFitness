@@ -174,6 +174,14 @@ class FitnessAppFragmentTest {
         whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
             MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
         }
+        whenever(viewModel.fitnessPermissionsUiState).thenAnswer {
+            MutableLiveData(
+                AppPermissionViewModel.FitnessPermissionsUiState(
+                    viewModel.fitnessPermissions.value.orEmpty(),
+                    viewModel.grantedFitnessPermissions.value.orEmpty(),
+                )
+            )
+        }
 
         Intents.init()
     }
