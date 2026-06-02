@@ -195,9 +195,14 @@ public class GrantTimeIntegrationTest {
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
         revokePermissionWithDelay(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
-        Instant grantTime2 = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
 
-        eventually(() -> assertThat(grantTime.isBefore(grantTime2)).isTrue());
+        eventually(
+                () -> {
+                    Instant grantTime2 =
+                            getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+                    assertThat(grantTime2).isNotNull();
+                    assertThat(grantTime.isBefore(grantTime2)).isTrue();
+                });
     }
 
     @Test(expected = NullPointerException.class)
@@ -320,9 +325,14 @@ public class GrantTimeIntegrationTest {
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
         revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
-        Instant grantTime2 = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
 
-        eventually(() -> assertThat(grantTime.isBefore(grantTime2)).isTrue());
+        eventually(
+                () -> {
+                    Instant grantTime2 =
+                            getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+                    assertThat(grantTime2).isNotNull();
+                    assertThat(grantTime.isBefore(grantTime2)).isTrue();
+                });
     }
 
     void assertStartAccessDateIsAdequate(Instant firstGrantTime) {
