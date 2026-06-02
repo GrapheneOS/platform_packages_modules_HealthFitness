@@ -186,7 +186,7 @@ class MockedPermissionsActivityTest {
 
         whenever(healthPermissionReader.isRationaleIntentDeclared(anyString())).thenReturn(true)
         whenever(viewModel.isBodySensorSplitPermissionApp(anyString())).thenReturn(false)
-
+        whenever(healthPermissionReader.isUidGroupCompliant(anyString())).thenReturn(true)
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
     }
 

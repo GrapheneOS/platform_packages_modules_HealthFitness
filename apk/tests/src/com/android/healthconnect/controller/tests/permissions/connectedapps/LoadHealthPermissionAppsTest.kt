@@ -94,6 +94,8 @@ class LoadHealthPermissionAppsTest {
         hiltRule.inject()
         Dispatchers.setMain(testDispatcher)
         context = InstrumentationRegistry.getInstrumentation().context
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.isGroupRequestingHealthPermissions(any())).thenReturn(true)
         loadHealthPermissionApps =
             LoadHealthPermissionApps(
                 healthPermissionReader,

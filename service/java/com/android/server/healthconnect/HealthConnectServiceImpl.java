@@ -182,6 +182,7 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
+import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.health.connect.exportimport.ExportImportDocumentProvider;
 import android.health.connect.exportimport.IImportStatusCallback;
 import android.health.connect.exportimport.IQueryDocumentProvidersCallback;
@@ -4533,6 +4534,11 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         }
     }
 
+    private boolean isPackageVisible(String packageName) {
+        return SyntheticPackageNameMatcher.matches(packageName)
+                || mPermissionHelper.isUidGroupCompliant(packageName, mCurrentForegroundUser);
+    }
+
     private Map<Integer, List<DataOrigin>> getPopulatedRecordTypeInfoResponses() {
         Map<Integer, Class<? extends Record>> recordIdToExternalRecordClassMap =
                 mHealthConnectMappings.getRecordIdToExternalRecordClassMap();
@@ -4547,6 +4553,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                             if (recordTypeToContributingPackagesMap.containsKey(recordType)) {
                                 List<DataOrigin> packages =
                                         recordTypeToContributingPackagesMap.get(recordType).stream()
+                                                .filter(this::isPackageVisible)
                                                 .map(
                                                         (packageName) ->
                                                                 new DataOrigin.Builder()

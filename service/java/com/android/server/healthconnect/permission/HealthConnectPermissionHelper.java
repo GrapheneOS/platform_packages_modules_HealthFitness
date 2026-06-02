@@ -126,6 +126,61 @@ public final class HealthConnectPermissionHelper {
     }
 
     /**
+     * Returns true if the UID group associated with {@code packageName} is fully compliant (i.e.,
+     * every package in the group has a rationale intent).
+     */
+    public boolean isUidGroupCompliant(String packageName, UserHandle user) {
+        return isUidGroupCompliant(packageName, user, Collections.emptySet());
+    }
+
+    boolean isUidGroupCompliant(
+            String packageName, UserHandle user, Collection<PackageInfo> packagesWithLegacyIntent) {
+        if (!AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            return true;
+        }
+        try {
+            Integer uid = mPackageInfoUtils.getPackageUid(packageName, user, mContext);
+            if (uid == null) {
+                if (shouldEnforcePermissionUsageIntentForPackage(packageName, user)) {
+                    if (isLegacyPackage(packageName, packagesWithLegacyIntent)) {
+                        return true;
+                    }
+                    return mPermissionIntentAppsTracker.supportsPermissionUsageIntent(
+                            packageName, user);
+                }
+                return true;
+            }
+            String[] packagesInUid =
+                    mPackageInfoUtils.getPackagesForUidNonNull(mContext, user, uid);
+            for (String pkg : packagesInUid) {
+                // Only enforce if the package is subject to the intent requirement
+                // (e.g. any app in its UID group explicitly requests health permissions)
+                if (shouldEnforcePermissionUsageIntent(pkg, user)) {
+                    if (isLegacyPackage(pkg, packagesWithLegacyIntent)) {
+                        continue;
+                    }
+                    if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(pkg, user)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            Slog.e(TAG, "Error checking UID compliance for " + packageName, e);
+            return false;
+        }
+    }
+
+    boolean isLegacyPackage(String packageName, Collection<PackageInfo> packagesWithLegacyIntent) {
+        for (PackageInfo info : packagesWithLegacyIntent) {
+            if (info.packageName.equals(packageName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * See {@link HealthConnectManager#grantHealthPermission}.
      *
      * <p>NOTE: Once permission grant is successful, the package name will also be appended to the
@@ -584,6 +639,21 @@ public final class HealthConnectPermissionHelper {
             }
         }
 
+        // Selective Veto Policy: Hide the entire shared UID group early if it is not fully
+        // compliant.
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            compatiblePackages =
+                    compatiblePackages.stream()
+                            .filter(
+                                    packageInfo ->
+                                            packageInfo.applicationInfo == null
+                                                    || isUidGroupCompliant(
+                                                            packageInfo.packageName,
+                                                            user,
+                                                            packagesWithLegacyIntent))
+                            .toList();
+        }
+
         return compatiblePackages;
     }
 
@@ -901,8 +971,12 @@ public final class HealthConnectPermissionHelper {
                 && !appInfo.getRecordTypesUsed().isEmpty();
     }
 
-    /** Returns true if we should enforce permission usage intent for this package. */
-    public boolean shouldEnforcePermissionUsageIntent(String packageName, UserHandle userHandle) {
+    /**
+     * Returns true if we should enforce permission usage intent for this package specifically,
+     * without looking at other packages in its shared UID group.
+     */
+    private boolean shouldEnforcePermissionUsageIntentForPackage(
+            String packageName, UserHandle userHandle) {
         // When body sensors split permission is not enabled, enforce permission usage intent.
         if (!SdkLevel.isAtLeastB()) {
             return true;
@@ -913,22 +987,6 @@ public final class HealthConnectPermissionHelper {
             return false;
         }
 
-        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
-            Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
-            if (uid != null) {
-                String[] packages =
-                        mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
-                // If any app in the group explicitly requests a health permission, the entire group
-                // is subject to transparency requirements.
-                for (String pkg : packages) {
-                    if (isPackageExplicitlyRequestingHealthPermission(pkg, userHandle)) {
-                        return true;
-                    }
-                }
-                return false;
-            }
-        }
-
         // We only need to enforce the rationale intent if the app is explicitly
         // requesting at least one health permission. If the app isn't
         // requesting any health permissions, or is only requesting them as a
@@ -937,11 +995,32 @@ public final class HealthConnectPermissionHelper {
         return isPackageExplicitlyRequestingHealthPermission(packageName, userHandle);
     }
 
+    /** Returns true if we should enforce permission usage intent for this package. */
+    public boolean shouldEnforcePermissionUsageIntent(String packageName, UserHandle userHandle) {
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
+            if (uid != null) {
+                String[] packages =
+                        mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
+                // If any app in the group explicitly requests a health permission, the entire group
+                // is subject to transparency requirements.
+                for (String pkg : packages) {
+                    if (shouldEnforcePermissionUsageIntentForPackage(pkg, userHandle)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        return shouldEnforcePermissionUsageIntentForPackage(packageName, userHandle);
+    }
+
     /**
-     * Returns true if we should enforce permission usage intent for the given package to be granted
-     * the given permission.
+     * Returns true if we should enforce permission usage intent for this package specifically, for
+     * the given permission, without looking at other packages in its shared UID group.
      */
-    private boolean shouldEnforcePermissionUsageIntent(
+    private boolean shouldEnforcePermissionUsageIntentForPackage(
             String packageName, UserHandle userHandle, String permissionName) {
         // When body sensors split permission is not enabled, enforce permission usage intent.
         if (!SdkLevel.isAtLeastB()) {
@@ -953,6 +1032,17 @@ public final class HealthConnectPermissionHelper {
             return false;
         }
 
+        // When flag is enabled, and is requesting split permission, do not enforce
+        // permission usage intent on Phone.
+        return !isRequestingSplitPermission(packageName, userHandle, permissionName);
+    }
+
+    /**
+     * Returns true if we should enforce permission usage intent for the given package to be granted
+     * the given permission.
+     */
+    private boolean shouldEnforcePermissionUsageIntent(
+            String packageName, UserHandle userHandle, String permissionName) {
         if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
             Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
             if (uid != null) {
@@ -968,7 +1058,8 @@ public final class HealthConnectPermissionHelper {
                                         mContext);
                         if (info.requestedPermissions != null
                                 && Arrays.asList(info.requestedPermissions).contains(permissionName)
-                                && !isRequestingSplitPermission(pkg, userHandle, permissionName)) {
+                                && shouldEnforcePermissionUsageIntentForPackage(
+                                        pkg, userHandle, permissionName)) {
                             // Explicitly requested by at least one package in the UID group.
                             return true;
                         }
@@ -980,9 +1071,8 @@ public final class HealthConnectPermissionHelper {
             }
         }
 
-        // When flag is enabled, and is requesting split permission, do not enforce
-        // permission usage intent on Phone.
-        return !isRequestingSplitPermission(packageName, userHandle, permissionName);
+        return shouldEnforcePermissionUsageIntentForPackage(
+                packageName, userHandle, permissionName);
     }
 
     /**
@@ -1359,13 +1449,18 @@ public final class HealthConnectPermissionHelper {
                             : mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
 
             for (String pkg : packagesInUid) {
-                if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(pkg, userHandle)) {
-                    throw new SecurityException(
-                            "Package "
-                                    + pkg
-                                    + " in shared UID group for "
-                                    + packageName
-                                    + " lacks a rationale intent.");
+                // Only enforce if the package is subject to the intent requirement
+                // (e.g. any app in its UID group explicitly requests the permission)
+                if (shouldEnforcePermissionUsageIntent(pkg, userHandle, permission)) {
+                    if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(
+                            pkg, userHandle)) {
+                        throw new SecurityException(
+                                "Package "
+                                        + pkg
+                                        + " in shared UID group for "
+                                        + packageName
+                                        + " lacks a rationale intent.");
+                    }
                 }
             }
         } else {

@@ -4827,6 +4827,46 @@ public class HealthConnectPermissionHelperTest {
 
     @Test
     @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void isUidGroupCompliant_allAppsCompliant_returnsTrue() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+
+        PackageInfo info1 = getMockPackageInfo(34, new String[] {HealthPermissions.READ_STEPS});
+        info1.packageName = app1;
+        PackageInfo info2 = getMockPackageInfo(34, new String[] {HealthPermissions.WRITE_STEPS});
+        info2.packageName = app2;
+
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
+        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app1), any(), any()))
+                .thenReturn(info1);
+        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app2), any(), any()))
+                .thenReturn(info2);
+
+        // Mock package manager so that getPackageInfo returns the correct mocked PackageInfo
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Mock shared UID calls on package manager
+        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // Both apps explicitly request a permission, and both support the intent
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(true);
+
+        assertTrue(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void getHealthPermissionsFlags_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -4864,6 +4904,31 @@ public class HealthConnectPermissionHelperTest {
         assertThat(resultFlags).containsExactly(HealthPermissions.READ_STEPS, expectedFlags);
         verify(mPackageManager)
                 .getPermissionFlags(HealthPermissions.READ_STEPS, app1, CURRENT_USER);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void isUidGroupCompliant_oneAppLacksIntent_returnsFalse() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+
+        PackageInfo info1 = getMockPackageInfo(34, new String[] {HealthPermissions.READ_STEPS});
+        PackageInfo info2 = getMockPackageInfo(34, new String[] {HealthPermissions.WRITE_STEPS});
+
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
+        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app1), any(), any()))
+                .thenReturn(info1);
+        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app2), any(), any()))
+                .thenReturn(info2);
+
+        // app2 lacks the required usage intent
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
+
+        assertFalse(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
     }
 
     @Test
@@ -4914,6 +4979,7 @@ public class HealthConnectPermissionHelperTest {
         String app1 = "app1";
         String app2 = "app2";
         int testUid = 12345;
+
         when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
                 .thenReturn(testUid);
         when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
@@ -4957,5 +5023,75 @@ public class HealthConnectPermissionHelperTest {
         assertThat(resultFlags).isEqualTo(expectedFlags);
         verify(mPackageManager)
                 .getPermissionFlags(HealthPermissions.READ_STEPS, app2, CURRENT_USER);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void isUidGroupCompliant_nonRequesterAppLacksIntent_returnsFalse() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+
+        PackageInfo info1 = getMockPackageInfo(34, new String[] {HealthPermissions.READ_STEPS});
+        info1.packageName = app1;
+        PackageInfo info2 = getMockPackageInfo(34, new String[] {}); // No health permissions
+        info2.packageName = app2;
+
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackageUid(eq(app2), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
+        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app1), any(), any()))
+                .thenReturn(info1);
+        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app2), any(), any()))
+                .thenReturn(info2);
+
+        // Mock package manager so that getPackageInfo returns the correct mocked PackageInfo
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // Mock shared UID calls on package manager
+        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // Under the Strictest Transparency Policy, even if app2 does not request health
+        // permissions explicitly, its missing intent will veto the group because it inherits
+        // access via the shared UID.
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
+
+        assertFalse(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void isUidGroupCompliant_legacyAppLacksModernIntent_returnsTrue() throws Exception {
+        String app1 = "app1";
+        int testUid = 12345;
+
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = null;
+
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1});
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1});
+
+        List<PackageInfo> legacyPackages = List.of(info1);
+
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(false);
+
+        assertTrue(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER, legacyPackages));
     }
 }
