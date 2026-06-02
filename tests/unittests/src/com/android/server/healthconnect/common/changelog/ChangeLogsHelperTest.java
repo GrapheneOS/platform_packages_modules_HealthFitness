@@ -24,6 +24,7 @@ import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.DATA_SOURCE_ID;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.createAllergyMedicalResource;
@@ -66,10 +67,12 @@ import android.health.connect.changelog.ChangeLogsRequest;
 import android.health.connect.changelog.ChangeLogsResponse.DeletedLog;
 import android.health.connect.changelog.ChangeLogsResponse.DeletedMedicalResource;
 import android.health.connect.datatypes.BloodPressureRecord;
+import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.MedicalDataSource;
 import android.health.connect.datatypes.MedicalResource;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.internal.datatypes.HeartRateRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.PhrTestUtils;
@@ -104,8 +107,10 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
@@ -1394,7 +1399,7 @@ public class ChangeLogsHelperTest {
                         new ChangeLogsRequest.Builder(deletionToken).setPageSize(pageSize).build(),
                         mChangeLogsRequestHelper);
 
-        assertThat(deletionResponse.getDeletedMedicalResources()).hasSize(pageSize);
+        assertThat(deletionResponse.getDeletedMedicalResources()).hasSize(5);
         assertThat(deletionResponse.hasMorePages()).isTrue();
 
         var nextTokenRequest =
@@ -1514,6 +1519,63 @@ public class ChangeLogsHelperTest {
                                         .get(OPERATION_TYPE_COLUMN_NAME)
                                         .equals(operationType),
                 "has matching medical resource ids and operation type");
+    }
+
+    @Test
+    @EnableFlags({
+        FLAG_CHANGE_LOGS_PAGINATION_V2,
+        FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2,
+        FLAG_DEVELOPMENT_DATABASE_RW
+    })
+    public void getChangeLogs_limitBySamples_returnsPartialPage() {
+        int originalMaxSamples = ChangeLogsHelper.sMaxChangelogSamples;
+        ChangeLogsHelper.sMaxChangelogSamples = 10;
+        try {
+            int samplesPerRecord = 6;
+
+            Set<HeartRateRecordInternal.HeartRateSample> samples1 = new HashSet<>();
+            Set<HeartRateRecordInternal.HeartRateSample> samples2 = new HashSet<>();
+            for (int i = 0; i < samplesPerRecord; i++) {
+                samples1.add(new HeartRateRecordInternal.HeartRateSample(70, 1000L + i));
+                samples2.add(new HeartRateRecordInternal.HeartRateSample(80, 3000L + i));
+            }
+
+            HeartRateRecordInternal record1 = new HeartRateRecordInternal(samples1);
+            record1.setStartTime(1000L);
+            record1.setEndTime(2000L);
+            record1.setPackageName(PACKAGE_NAME);
+
+            HeartRateRecordInternal record2 = new HeartRateRecordInternal(samples2);
+            record2.setStartTime(3000L);
+            record2.setEndTime(4000L);
+            record2.setPackageName(PACKAGE_NAME);
+
+            mFitnessTestUtils.insertRecords(PACKAGE_NAME, record1, record2);
+
+            var token =
+                    mChangeLogsRequestHelper.getToken(
+                            /* latestChangeLogRowId= */ 0,
+                            PACKAGE_NAME,
+                            new ChangeLogTokenRequest.Builder()
+                                    .addRecordType(HeartRateRecord.class)
+                                    .build());
+
+            var tokenRequest = mChangeLogsRequestHelper.getRequest(PACKAGE_NAME, token);
+            var response =
+                    mChangeLogsHelper.getChangeLogs(
+                            mAppInfoHelper,
+                            tokenRequest,
+                            new ChangeLogsRequest.Builder(token).setPageSize(10).build(),
+                            mChangeLogsRequestHelper);
+
+            // Should only return 1 record (containing 6 samples) because the second record
+            // (6 more samples) would exceed sMaxChangelogSamples (10)
+            assertThat(response.getRecordTypeToUpsertedUuids().get(RECORD_TYPE_HEART_RATE))
+                    .hasSize(1);
+            assertThat(response.hasMorePages()).isTrue();
+        } finally {
+            ChangeLogsHelper.sMaxChangelogSamples = originalMaxSamples;
+        }
     }
 
     private static final Correspondence<DeletedLog, String> DELETED_LOG_CORRESPONDENCE =
