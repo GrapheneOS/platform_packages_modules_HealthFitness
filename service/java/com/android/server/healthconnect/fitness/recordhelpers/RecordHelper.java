@@ -85,6 +85,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -657,6 +658,51 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
     public Map<Integer, Integer> getSampleCounts(
             TransactionManager transactionManager, List<Integer> rowIds) {
         return Collections.emptyMap();
+    }
+
+    /**
+     * Returns a map of UUID to number of samples for the given UUIDs. Subclasses should override
+     * {@link #getSampleCounts(TransactionManager, List)} to support this.
+     */
+    public final Map<UUID, Integer> getSampleCountsByUuid(
+            TransactionManager transactionManager, List<UUID> uuids) {
+        if (uuids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        // Resolve UUIDs to row IDs
+        Map<Integer, UUID> rowIdToUuid = new HashMap<>();
+        ReadTableRequest request =
+                new ReadTableRequest(getMainTableName())
+                        .setColumnNames(List.of(PRIMARY_COLUMN_NAME, UUID_COLUMN_NAME))
+                        .setWhereClause(
+                                new WhereClauses(AND)
+                                        .addWhereInClauseWithoutQuotes(
+                                                UUID_COLUMN_NAME,
+                                                uuids.stream()
+                                                        .map(StorageUtils::getHexString)
+                                                        .toList()));
+        try (Cursor cursor = transactionManager.read(request)) {
+            while (cursor.moveToNext()) {
+                rowIdToUuid.put(
+                        cursor.getInt(cursor.getColumnIndexOrThrow(PRIMARY_COLUMN_NAME)),
+                        StorageUtils.getCursorUUID(cursor, UUID_COLUMN_NAME));
+            }
+        }
+
+        // Get sample counts by row IDs
+        Map<Integer, Integer> rowIdToSampleCount =
+                getSampleCounts(transactionManager, new ArrayList<>(rowIdToUuid.keySet()));
+
+        // Map back to UUIDs
+        Map<UUID, Integer> uuidToSampleCount = new HashMap<>();
+        for (Map.Entry<Integer, Integer> entry : rowIdToSampleCount.entrySet()) {
+            UUID uuid = rowIdToUuid.get(entry.getKey());
+            if (uuid != null) {
+                uuidToSampleCount.put(uuid, entry.getValue());
+            }
+        }
+        return uuidToSampleCount;
     }
 
     private T getRecord(

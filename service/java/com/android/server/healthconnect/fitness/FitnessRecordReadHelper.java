@@ -30,6 +30,7 @@ import android.health.connect.internal.datatypes.RecordInternal;
 import android.util.Pair;
 
 import com.android.healthfitness.beta.Flags;
+import com.android.server.healthconnect.common.SampleLimiter;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -242,23 +243,17 @@ public class FitnessRecordReadHelper {
             return requestSize;
         }
 
-        int adjustedPageSize = 0;
-        int currentTotalSamples = 0;
-
-        // Determine how many records fit within the sample limit.
-        for (Integer rowId : rowIds) {
-            int samples = sampleCounts.getOrDefault(rowId, 0);
-            if (adjustedPageSize > 0
-                    && currentTotalSamples + samples > MAX_SERIES_SAMPLES_PER_READ) {
-                break;
-            }
-            currentTotalSamples += samples;
-            adjustedPageSize++;
-        }
+        SampleLimiter.LimitResult limitResult =
+                SampleLimiter.calculateLimit(
+                        rowIds,
+                        rowId -> sampleCounts.getOrDefault(rowId, 0),
+                        MAX_SERIES_SAMPLES_PER_READ,
+                        /* currentTotalWeight= */ 0,
+                        /* currentTotalCount= */ 0);
 
         // Restore cursor position.
         cursor.moveToPosition(initialPosition);
-        return adjustedPageSize;
+        return limitResult.consumedCount;
     }
 
     /**

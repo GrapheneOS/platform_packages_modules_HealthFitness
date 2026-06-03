@@ -160,6 +160,12 @@ public final class AconfigFlagHelper {
                 && Flags.developmentDatabaseRw();
     }
 
+    /** Returns a boolean indicating whether change log row offset DB is enabled. */
+    public static boolean isChangeLogRowOffsetEnabled() {
+        return com.android.healthfitness.beta.Flags.changeLogsRowOffsetDbV2()
+                && Flags.developmentDatabaseRw();
+    }
+
     /** Returns a boolean indicating whether shared UID support is enabled. */
     public static boolean isSharedUidSupportEnabled() {
         return Flags.sharedUidSupport();
