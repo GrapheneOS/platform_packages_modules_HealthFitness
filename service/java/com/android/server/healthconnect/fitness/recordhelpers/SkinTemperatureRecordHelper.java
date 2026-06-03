@@ -30,6 +30,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorUUID;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -54,9 +55,8 @@ import java.util.UUID;
 
 /**
  * Helper class for SkinTemperatureRecord.
- *
- * @hide
  */
+@Hide
 public final class SkinTemperatureRecordHelper
         extends SeriesRecordHelper<
                 SkinTemperatureRecordInternal,

@@ -16,13 +16,14 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.IntermenstrualBleedingRecord;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.os.Parcel;
 
-/** @hide */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_INTERMENSTRUAL_BLEEDING)
 public final class IntermenstrualBleedingRecordInternal
         extends InstantRecordInternal<IntermenstrualBleedingRecord> {

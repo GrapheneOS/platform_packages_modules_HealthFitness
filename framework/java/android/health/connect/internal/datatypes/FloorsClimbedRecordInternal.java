@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.FloorsClimbedRecord;
 import android.health.connect.datatypes.Identifier;
@@ -23,8 +24,8 @@ import android.os.Parcel;
 
 /**
  * @see FloorsClimbedRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_FLOORS_CLIMBED)
 public final class FloorsClimbedRecordInternal extends IntervalRecordInternal<FloorsClimbedRecord> {
     private double mFloors;

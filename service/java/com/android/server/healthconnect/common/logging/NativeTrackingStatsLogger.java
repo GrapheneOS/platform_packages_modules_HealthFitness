@@ -16,14 +16,14 @@
 
 package com.android.server.healthconnect.common.logging;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.os.SystemClock;
 
 /**
  * Class to log Health Connect native tracking metrics.
- *
- * @hide
  */
+@Hide
 public class NativeTrackingStatsLogger {
     private final HealthFitnessStatsLog mStatsLog;
     private final NativeTrackingStatsCollector mCollector;

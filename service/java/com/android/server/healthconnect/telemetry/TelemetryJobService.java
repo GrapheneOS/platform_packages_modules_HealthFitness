@@ -19,6 +19,7 @@ import static android.health.connect.Constants.DEFAULT_INT;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.app.job.JobParameters;
 import android.app.job.JobService;
@@ -31,9 +32,8 @@ import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemet
 
 /**
  * JobService for Health Connect telemetry around data quality.
- *
- * @hide
  */
+@Hide
 public final class TelemetryJobService extends JobService {
     private static final String TAG = "DataQualityTelemetryJobService";
     @Nullable private static volatile UserHandle sUserHandle;

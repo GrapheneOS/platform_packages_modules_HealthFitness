@@ -20,6 +20,7 @@ import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_PERMISSION_STA
 
 import static java.util.function.Predicate.not;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 
 import java.util.List;
@@ -27,9 +28,8 @@ import java.util.Map;
 
 /**
  * Logs Health Connect usage stats.
- *
- * @hide
  */
+@Hide
 final class UsageStatsLogger {
 
     private final HealthFitnessStatsLog mStatsLog;

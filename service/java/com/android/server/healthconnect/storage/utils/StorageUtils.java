@@ -30,6 +30,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelpe
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -60,9 +61,8 @@ import java.util.stream.Stream;
 
 /**
  * An util class for HC storage
- *
- * @hide
  */
+@Hide
 public final class StorageUtils {
     public static final String TEXT_NOT_NULL = "TEXT NOT NULL";
     public static final String TEXT_NOT_NULL_UNIQUE = "TEXT NOT NULL UNIQUE";

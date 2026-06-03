@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static java.util.concurrent.TimeUnit.MINUTES;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.hardware.Sensor;
@@ -55,9 +56,8 @@ import java.util.concurrent.ScheduledFuture;
 
 /**
  * Listener that receives SensorManager pedometer events.
- *
- * @hide
  */
+@Hide
 class StepSensorEventListener implements SensorEventListener {
 
     private static final String TAG = "HealthConnectStepSensorEventListener";

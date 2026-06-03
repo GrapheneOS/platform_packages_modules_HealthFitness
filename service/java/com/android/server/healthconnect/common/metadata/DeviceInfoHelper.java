@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -55,9 +56,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * A class to help with the DB transaction for storing Device Info. {@link DeviceInfoHelper} acts as
  * a layer b/w the device_info_table stored in the DB and helps perform insert and read operations
  * on the table
- *
- * @hide
  */
+@Hide
 public class DeviceInfoHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "device_info_table";
     public static final String MANUFACTURER_COLUMN_NAME = "manufacturer";

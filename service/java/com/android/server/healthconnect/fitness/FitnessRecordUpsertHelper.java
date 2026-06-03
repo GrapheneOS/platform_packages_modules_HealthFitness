@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.Constants;
@@ -60,9 +61,8 @@ import java.util.stream.Collectors;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public class FitnessRecordUpsertHelper {
     private static final String TAG = "HealthConnectUTR";
 

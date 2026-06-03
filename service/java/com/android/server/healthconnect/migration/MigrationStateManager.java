@@ -39,6 +39,7 @@ import static com.android.server.healthconnect.migration.MigrationConstants.PREM
 import static com.android.server.healthconnect.migration.MigrationUtils.filterIntent;
 import static com.android.server.healthconnect.migration.MigrationUtils.filterPermissions;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
@@ -73,9 +74,8 @@ import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
  * A database operations helper for migration states management.
- *
- * @hide
  */
+@Hide
 public final class MigrationStateManager {
 
     private static final String TAG = "MigrationStateManager";

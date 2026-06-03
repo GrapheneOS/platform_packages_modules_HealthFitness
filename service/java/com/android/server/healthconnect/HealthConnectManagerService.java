@@ -18,6 +18,7 @@ package com.android.server.healthconnect;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.health.connect.common.DeviceUtils;
@@ -44,9 +45,8 @@ import com.android.server.healthconnect.telemetry.TelemetryJobService;
 
 /**
  * HealthConnect system service scaffold.
- *
- * @hide
  */
+@Hide
 public class HealthConnectManagerService extends SystemService {
     private static final String TAG = "HealthConnectManagerService";
     private final boolean mSkipServiceInitialization;

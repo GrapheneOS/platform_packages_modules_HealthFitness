@@ -19,6 +19,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordUtils.isEqualNullableCharSequences;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -169,7 +170,7 @@ public final class MindfulnessSessionRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getMindfulnessSessionType(), getTitle(), getNotes());
     }
 
-    /** @hide */
+    @Hide
     @IntDef({
         MINDFULNESS_SESSION_TYPE_UNKNOWN,
         MINDFULNESS_SESSION_TYPE_MEDITATION,
@@ -255,8 +256,8 @@ public final class MindfulnessSessionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link MindfulnessSessionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public MindfulnessSessionRecord buildWithoutValidation() {
             return new MindfulnessSessionRecord(
@@ -287,7 +288,7 @@ public final class MindfulnessSessionRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public MindfulnessSessionRecordInternal toRecordInternal() {
         MindfulnessSessionRecordInternal recordInternal =

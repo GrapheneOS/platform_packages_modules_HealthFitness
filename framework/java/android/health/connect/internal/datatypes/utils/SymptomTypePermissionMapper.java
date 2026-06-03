@@ -17,6 +17,7 @@ package android.health.connect.internal.datatypes.utils;
 
 import static android.health.connect.datatypes.SymptomRecord.SymptomType;
 
+import android.annotation.Hide;
 import android.health.connect.HealthPermissionCategory;
 import android.health.connect.HealthPermissions;
 import android.health.connect.datatypes.SymptomRecord;
@@ -29,9 +30,8 @@ import java.util.Set;
 
 /**
  * A helper class to map symptom types to their corresponding permissions and categories.
- *
- * @hide
  */
+@Hide
 public final class SymptomTypePermissionMapper {
     private record SymptomMapping(
             int symptomType,

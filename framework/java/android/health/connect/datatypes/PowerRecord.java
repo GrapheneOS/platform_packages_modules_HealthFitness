@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_POWER;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -107,8 +108,8 @@ public final class PowerRecord extends IntervalRecord {
          * @param power Power generated, in {@link Power} unit.
          * @param time The point in time when the measurement was taken.
          * @param skipValidation Boolean flag to skip validation of record values.
-         * @hide
          */
+        @Hide
         public PowerRecordSample(
                 @NonNull Power power, @NonNull Instant time, boolean skipValidation) {
             Objects.requireNonNull(time);
@@ -233,8 +234,8 @@ public final class PowerRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link PowerRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public PowerRecord buildWithoutValidation() {
             return new PowerRecord(
@@ -310,7 +311,7 @@ public final class PowerRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getSamples());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public PowerRecordInternal toRecordInternal() {
         Set<PowerRecordInternal.PowerRecordSample> samples = new HashSet<>(getSamples().size());

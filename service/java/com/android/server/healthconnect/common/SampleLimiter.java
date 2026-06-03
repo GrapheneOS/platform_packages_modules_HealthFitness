@@ -16,15 +16,16 @@
 
 package com.android.server.healthconnect.common;
 
+import android.annotation.Hide;
+
 import java.util.List;
 import java.util.function.Function;
 
 /**
  * A utility class to calculate how many items from a list can be consumed within a given weight
  * limit.
- *
- * @hide
  */
+@Hide
 public final class SampleLimiter {
 
     /**

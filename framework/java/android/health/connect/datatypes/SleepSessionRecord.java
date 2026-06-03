@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.RecordUtils.isEqualNullableCharSe
 import static android.health.connect.datatypes.validation.ValidationUtils.sortAndValidateTimeIntervalHolders;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -182,7 +183,7 @@ public final class SleepSessionRecord extends IntervalRecord {
             return mStageType;
         }
 
-        /** @hide */
+        @Hide
         @Override
         public TimeInterval getInterval() {
             return mInterval;
@@ -203,7 +204,7 @@ public final class SleepSessionRecord extends IntervalRecord {
             return Objects.hash(getStartTime(), getEndTime(), mStageType);
         }
 
-        /** @hide */
+        @Hide
         public SleepStageInternal toInternalStage() {
             return new SleepStageInternal()
                     .setStartTime(getStartTime().toEpochMilli())
@@ -244,9 +245,8 @@ public final class SleepSessionRecord extends IntervalRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         STAGE_TYPE_UNKNOWN,
@@ -260,7 +260,7 @@ public final class SleepSessionRecord extends IntervalRecord {
 
         private StageType() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             STAGE_TYPE_UNKNOWN,
             STAGE_TYPE_AWAKE,
@@ -276,9 +276,8 @@ public final class SleepSessionRecord extends IntervalRecord {
 
         /**
          * Sleep stage types which are excluded from sleep session duration.
-         *
-         * @hide
          */
+        @Hide
         public static final List<Integer> DURATION_EXCLUDE_TYPES =
                 List.of(STAGE_TYPE_AWAKE, STAGE_TYPE_AWAKE_OUT_OF_BED, STAGE_TYPE_AWAKE_IN_BED);
     }
@@ -380,8 +379,8 @@ public final class SleepSessionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link SleepSessionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public SleepSessionRecord buildWithoutValidation() {
             return new SleepSessionRecord(
@@ -412,7 +411,7 @@ public final class SleepSessionRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public SleepSessionRecordInternal toRecordInternal() {
         SleepSessionRecordInternal recordInternal =

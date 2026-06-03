@@ -19,6 +19,7 @@ package com.android.server.healthconnect.permission;
 import static com.android.server.healthconnect.permission.FirstGrantTimeDatastore.DATA_TYPE_CURRENT;
 import static com.android.server.healthconnect.permission.FirstGrantTimeDatastore.DATA_TYPE_STAGED;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.WorkerThread;
 import android.content.Context;
@@ -46,9 +47,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * Manager class of the health permissions first grant time.
- *
- * @hide
  */
+@Hide
 public final class FirstGrantTimeManager {
     private static final String TAG = "HealthFirstGrantTimeMan";
     private static final int CURRENT_VERSION = 1;

@@ -16,12 +16,13 @@
 
 package android.health.connect.ratelimiter;
 
+import android.annotation.Hide;
+
 /**
  * Object to store the last update time and remaining quota for quota buckets as used in {@link
  * RateLimiter}.
- *
- * @hide
  */
+@Hide
 public final class Quota {
     private long mLastUpdatedTimeMillis;
     private float mRemainingQuota;

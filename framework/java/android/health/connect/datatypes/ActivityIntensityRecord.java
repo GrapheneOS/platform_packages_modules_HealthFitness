@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVITY_INTENSITY;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -171,7 +172,7 @@ public final class ActivityIntensityRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getActivityIntensityType());
     }
 
-    /** @hide */
+    @Hide
     @IntDef({ACTIVITY_INTENSITY_TYPE_MODERATE, ACTIVITY_INTENSITY_TYPE_VIGOROUS})
     @Retention(RetentionPolicy.SOURCE)
     public @interface ActivityIntensityType {}
@@ -233,8 +234,8 @@ public final class ActivityIntensityRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link ActivityIntensityRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ActivityIntensityRecord buildWithoutValidation() {
             return new ActivityIntensityRecord(
@@ -261,7 +262,7 @@ public final class ActivityIntensityRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public ActivityIntensityRecordInternal toRecordInternal() {
         ActivityIntensityRecordInternal recordInternal =

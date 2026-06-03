@@ -27,6 +27,7 @@ import static android.health.connect.migration.HealthConnectMigrationUiState.MIG
 import static android.health.connect.migration.HealthConnectMigrationUiState.MIGRATION_UI_STATE_IN_PROGRESS;
 import static android.health.connect.migration.HealthConnectMigrationUiState.MIGRATION_UI_STATE_MODULE_UPGRADE_REQUIRED;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.health.connect.HealthConnectDataState;
 import android.health.connect.migration.HealthConnectMigrationUiState;
@@ -37,9 +38,8 @@ import com.android.server.healthconnect.migration.notification.MigrationNotifica
 /**
  * Sends the appropriate notification based on the migration state, and returns the UI state to the
  * caller.
- *
- * @hide
  */
+@Hide
 public class MigrationUiStateManager {
 
     private final Context mContext;

@@ -16,6 +16,7 @@
 
 package android.health.connect.changelog;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.os.Parcel;
@@ -33,9 +34,8 @@ public final class ChangeLogTokenResponse implements Parcelable {
 
     /**
      * Response for {@link HealthConnectManager#getChangeLogToken}
-     *
-     * @hide
      */
+    @Hide
     public ChangeLogTokenResponse(@NonNull String token) {
         Objects.requireNonNull(token);
 

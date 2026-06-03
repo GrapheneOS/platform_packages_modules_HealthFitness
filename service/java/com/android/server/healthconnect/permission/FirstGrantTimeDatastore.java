@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.os.UserHandle;
@@ -26,9 +27,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Class for managing health permissions first grant time datastore.
- *
- * @hide
  */
+@Hide
 public interface FirstGrantTimeDatastore {
 
     @Retention(RetentionPolicy.SOURCE)
@@ -45,22 +45,20 @@ public interface FirstGrantTimeDatastore {
      * Read {@link UserGrantTimeState for given user}.
      *
      * @return the grant time state or null if no valid storage can be found.
-     * @hide
      */
+    @Hide
     @Nullable
     UserGrantTimeState readForUser(UserHandle user, @DataType int dataType);
 
     /**
      * Write {@link UserGrantTimeState for given user}.
-     *
-     * @hide
      */
+    @Hide
     void writeForUser(UserGrantTimeState grantTimesState, UserHandle user, @DataType int dataType);
 
     /**
      * Returns the name of the files used by the store for the given user.
-     *
-     * @hide
      */
+    @Hide
     File getFile(UserHandle user, @DataType int dataType);
 }

@@ -18,10 +18,11 @@ package android.health.connect.internal.datatypes.utils;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Bundle;
 
-/** @hide */
+@Hide
 public final class BundleUtils {
 
     private BundleUtils() {}

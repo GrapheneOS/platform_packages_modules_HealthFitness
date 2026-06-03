@@ -20,6 +20,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 
@@ -404,7 +405,7 @@ public final class RecordTypeIdentifier {
 
     private RecordTypeIdentifier() {}
 
-    /** @hide */
+    @Hide
     @Target(ElementType.TYPE_USE)
     @IntDef({
         RECORD_TYPE_UNKNOWN,

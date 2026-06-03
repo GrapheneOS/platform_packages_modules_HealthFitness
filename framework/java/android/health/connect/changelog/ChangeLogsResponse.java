@@ -16,6 +16,7 @@
 
 package android.health.connect.changelog;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -55,9 +56,8 @@ public final class ChangeLogsResponse implements Parcelable {
 
     /**
      * Response for {@link HealthConnectManager#getChangeLogs}.
-     *
-     * @hide
      */
+    @Hide
     public ChangeLogsResponse(
             @NonNull List<RecordInternal<?>> upsertedRecordInternals,
             @NonNull List<DeletedLog> deletedLogs,

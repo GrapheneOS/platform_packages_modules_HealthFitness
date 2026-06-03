@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.Identifier;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see DistanceRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_DISTANCE)
 public final class DistanceRecordInternal extends IntervalRecordInternal<DistanceRecord> {
     private double mDistance;

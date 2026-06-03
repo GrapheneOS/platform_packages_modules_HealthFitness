@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.phr;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.ReadMedicalResourcesResponse;
 import android.health.connect.datatypes.MedicalResource;
@@ -26,9 +27,8 @@ import java.util.Objects;
 
 /**
  * Internal representation of {@link ReadMedicalResourcesResponse}.
- *
- * @hide
  */
+@Hide
 public final class ReadMedicalResourcesInternalResponse {
     @Nullable String mPageToken;
     List<MedicalResource> mMedicalResources;

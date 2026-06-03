@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness.aggregation;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.AggregateRecordsResponse;
 import android.health.connect.AggregateResult;
@@ -49,9 +50,8 @@ import java.util.Set;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public final class FitnessRecordAggregateHelper {
     private final TransactionManager mTransactionManager;
     private final AppInfoHelper mAppInfoHelper;

@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.COUNT_
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getPackageName;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.Slog;
@@ -49,9 +50,8 @@ import java.util.stream.Collectors;
 
 /**
  * A class to collect Health Connect device UDI stats.
- *
- * @hide
  */
+@Hide
 public final class UdiStatsCollector {
     private static final String TAG = "UdiStatsCollector";
     private static final HealthConnectMappings HEALTH_CONNECT_MAPPINGS =

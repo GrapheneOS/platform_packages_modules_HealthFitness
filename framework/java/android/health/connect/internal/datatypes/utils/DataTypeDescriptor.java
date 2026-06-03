@@ -18,6 +18,7 @@ package android.health.connect.internal.datatypes.utils;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_UNKNOWN;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissionCategory;
@@ -30,7 +31,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public class DataTypeDescriptor {
     @RecordTypeIdentifier.RecordType private final int mRecordTypeIdentifier;
     @HealthDataCategory.Type private final int mDataCategory;

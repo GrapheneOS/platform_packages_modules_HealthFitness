@@ -34,6 +34,7 @@ import static android.health.connect.datatypes.Device.DEVICE_TYPE_WATCH;
 
 import static java.util.Map.entry;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
@@ -46,9 +47,8 @@ import java.util.regex.Pattern;
  * A utility class for validating and matching Synthetic Package Names (SPNs). See {@link
  * com.android.server.healthconnect.common.metadata.SyntheticPackageNameCreator} for a detailed
  * explanation of the pattern.
- *
- * @hide
  */
+@Hide
 public class SyntheticPackageNameMatcher {
     // The standard Android reverse-DNS prefix used for all SPNs.
     private static final String PACKAGE_PREFIX = "com.android.healthconnect";

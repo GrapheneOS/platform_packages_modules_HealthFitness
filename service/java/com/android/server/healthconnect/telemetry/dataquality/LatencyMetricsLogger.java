@@ -18,6 +18,7 @@ package com.android.server.healthconnect.telemetry.dataquality;
 
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_LATENCY_STATS__SESSION_DATA_TYPE__SESSION_DATA_TYPE_EXERCISE;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.device.SyntheticPackageNameMatcher;
 
@@ -27,9 +28,8 @@ import java.util.List;
 
 /**
  * Logs Health Connect latency stats.
- *
- * @hide
  */
+@Hide
 public final class LatencyMetricsLogger {
 
     private final HealthFitnessStatsLog mStatsLog;

@@ -18,6 +18,7 @@ package com.android.server.healthconnect.device;
 
 import static android.health.connect.datatypes.Device.DEVICE_TYPE_PHONE;
 
+import android.annotation.Hide;
 import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -31,9 +32,8 @@ import java.util.function.Supplier;
 
 /**
  * Utility methods related to {@link com.android.server.healthconnect.device.DeviceDataSource}.
- *
- * @hide
  */
+@Hide
 public class DeviceDataSourceHelper {
     private static final String TAG = "DeviceDataSourceHelper";
     @VisibleForTesting static final int DISPLAY_NAME_MAX_LENGTH = 128;

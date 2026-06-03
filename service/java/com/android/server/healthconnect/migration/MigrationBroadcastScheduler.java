@@ -23,6 +23,7 @@ import static com.android.server.healthconnect.migration.MigrationConstants.COUN
 import static com.android.server.healthconnect.migration.MigrationConstants.EXTRA_USER_ID;
 import static com.android.server.healthconnect.migration.MigrationConstants.INTERVAL_DEFAULT;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -41,9 +42,8 @@ import java.util.UUID;
 
 /**
  * This class schedules the {@link MigrationBroadcastJobService} service.
- *
- * @hide
  */
+@Hide
 public final class MigrationBroadcastScheduler {
 
     private static final String TAG = "MigrationBroadcastScheduler";

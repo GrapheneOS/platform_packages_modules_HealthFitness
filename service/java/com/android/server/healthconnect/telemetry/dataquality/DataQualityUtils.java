@@ -18,6 +18,7 @@ package com.android.server.healthconnect.telemetry.dataquality;
 
 import static android.health.connect.Constants.MAXIMUM_PAGE_SIZE;
 
+import android.annotation.Hide;
 import android.content.pm.PackageManager;
 import android.util.Slog;
 
@@ -34,9 +35,8 @@ import java.util.Optional;
 
 /**
  * Util class for various classes collecting Data QUality Metrics.
- *
- * @hide
  */
+@Hide
 final class DataQualityUtils {
     private static final String TAG = "DataQualityUtils";
 

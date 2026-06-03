@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.MenstruationPeriodRecord;
@@ -23,8 +24,8 @@ import android.os.Parcel;
 
 /**
  * @see MenstruationPeriodRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_MENSTRUATION_PERIOD)
 public final class MenstruationPeriodRecordInternal
         extends IntervalRecordInternal<MenstruationPeriodRecord> {

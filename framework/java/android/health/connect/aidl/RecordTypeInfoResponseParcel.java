@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.RecordTypeInfoResponse;
 import android.health.connect.datatypes.DataOrigin;
@@ -33,7 +34,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** @hide */
+@Hide
 public class RecordTypeInfoResponseParcel
         implements Parcelable, PackageNameMasker<RecordTypeInfoResponseParcel> {
     @NonNull

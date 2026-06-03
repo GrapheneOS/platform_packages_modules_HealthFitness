@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.injector;
 
+import android.annotation.Hide;
 import android.app.AppOpsManager;
 import android.content.Context;
 import android.health.HealthFitnessStatsLog;
@@ -127,9 +128,8 @@ import java.util.Objects;
 /**
  * Injector implementation of HealthConnectInjector containing dependencies to be used in production
  * version of the module.
- *
- * @hide
  */
+@Hide
 public class HealthConnectInjectorImpl extends HealthConnectInjector {
 
     private final Builder mBuilder;

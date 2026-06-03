@@ -25,6 +25,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthDataCategory;
@@ -48,7 +49,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** @hide */
+@Hide
 public final class HealthConnectMappings {
     public static final String WRITE = ".WRITE_";
     private final ArrayMap<Integer, DataTypeDescriptor> mRecordIdToDescriptorMap;
@@ -144,24 +145,24 @@ public final class HealthConnectMappings {
 
     /**
      * @return true if {@code permissionName} is a fitness write-permission
-     * @hide
      */
+    @Hide
     public boolean isWritePermission(@NonNull String permissionName) {
         return mWritePermissionToDataCategoryMap.containsKey(permissionName);
     }
 
     /**
      * @return true if {@code permissionName} is a fitness read-permission
-     * @hide
      */
+    @Hide
     public boolean isReadPermission(@NonNull String permissionName) {
         return mReadPermissionToPermissionCategoryMap.containsKey(permissionName);
     }
 
     /**
      * @return A list of all fitness permissions (read and write).
-     * @hide
      */
+    @Hide
     public Set<String> getAllFitnessPermissions() {
         return Stream.concat(
                         mReadPermissionToPermissionCategoryMap.keySet().stream(),
@@ -171,20 +172,20 @@ public final class HealthConnectMappings {
 
     /**
      * @return true if {@code permissionName} is a fitness-permission
-     * @hide
      */
+    @Hide
     public boolean isFitnessPermission(@NonNull String permissionName) {
         return isReadPermission(permissionName) || isWritePermission(permissionName);
     }
 
-    /** @hide */
+    @Hide
     public String getHealthReadPermission(@HealthPermissionCategory.Type int permissionCategory) {
         return Objects.requireNonNull(
                 mPermissionCategoryToReadPermissionMap.get(permissionCategory),
                 "Read permissions not found for permission category:" + permissionCategory);
     }
 
-    /** @hide */
+    @Hide
     public String getHealthWritePermission(@HealthPermissionCategory.Type int permissionCategory) {
         return Objects.requireNonNull(
                 mPermissionCategoryToWritePermissionMap.get(permissionCategory),
@@ -194,8 +195,8 @@ public final class HealthConnectMappings {
     /**
      * @return {@link HealthDataCategory} for a WRITE {@code permissionName}. -1 if permission
      *     category for {@code permissionName} is not found (or if {@code permissionName} is READ)
-     * @hide
      */
+    @Hide
     @HealthDataCategory.Type
     public int getHealthDataCategoryForWritePermission(@Nullable String permissionName) {
         return mWritePermissionToDataCategoryMap.getOrDefault(permissionName, DEFAULT_INT);
@@ -204,8 +205,8 @@ public final class HealthConnectMappings {
     /**
      * @return {@link HealthDataCategory} for a READ {@code permissionName}. -1 if permission
      *     category for {@code permissionName} is not found (or if {@code permissionName} is READ)
-     * @hide
      */
+    @Hide
     @HealthPermissionCategory.Type
     public int getHealthPermissionCategoryForReadPermission(@Nullable String permissionName) {
         return mReadPermissionToPermissionCategoryMap.getOrDefault(permissionName, DEFAULT_INT);
@@ -216,8 +217,8 @@ public final class HealthConnectMappings {
      *     write permission.
      *     <p>Note: This method contains a special case for {@code READ_EXERCISE_ROUTES} which is
      *     mapped to {@code WRITE_EXERCISE_ROUTE}.
-     * @hide
      */
+    @Hide
     @Nullable
     public String getWritePermissionForReadPermission(String readPermission) {
         if (READ_EXERCISE_ROUTES.equals(readPermission)) {
@@ -233,8 +234,8 @@ public final class HealthConnectMappings {
 
     /**
      * @return an array of write permission for given data category.
-     * @hide
      */
+    @Hide
     public String[] getWriteHealthPermissionsFor(@HealthDataCategory.Type int dataCategory) {
         return mDataCategoryToWritePermissionsMap.getOrDefault(dataCategory, new String[] {});
     }
@@ -285,9 +286,8 @@ public final class HealthConnectMappings {
 
     /**
      * Returns {@link RecordTypeSensitivity} for the input {@link RecordTypeIdentifier.RecordType}.
-     *
-     * @hide
      */
+    @Hide
     @RecordTypeSensitivity.Sensitivity
     public int getSensitivityForRecordType(@RecordTypeIdentifier.RecordType int recordType) {
         return Objects.requireNonNull(

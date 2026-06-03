@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGE
 import static com.android.server.healthconnect.storage.utils.StorageUtils.PRIMARY;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NOT_NULL;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -72,9 +73,8 @@ import java.util.stream.Collectors;
 
 /**
  * Helper class to get priority of the apps for each {@link HealthDataCategory}
- *
- * @hide
  */
+@Hide
 public class HealthDataCategoryPriorityHelper extends DatabaseHelper {
     public static final String PRIORITY_TABLE_NAME = "health_data_category_priority_table";
     public static final String HEALTH_DATA_CATEGORY_COLUMN_NAME = "health_data_category";

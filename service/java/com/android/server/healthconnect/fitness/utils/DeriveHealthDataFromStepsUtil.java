@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.fitness.utils;
 
+import android.annotation.Hide;
+
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.time.Duration;
@@ -23,9 +25,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Utility class to derive distance and active calories from step count.
- *
- * @hide
  */
+@Hide
 public final class DeriveHealthDataFromStepsUtil {
 
     public static final double DEFAULT_WEIGHT_KG = 73.0;

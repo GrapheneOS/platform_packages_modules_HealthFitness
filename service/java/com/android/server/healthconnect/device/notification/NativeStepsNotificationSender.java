@@ -21,6 +21,7 @@ import static android.health.connect.Constants.CHANNEL_GROUP_NAME_RESOURCE;
 import static android.health.connect.Constants.CHANNEL_NAME_RESOURCE;
 import static android.health.connect.Constants.NOTIFICATION_CHANNEL_ID;
 
+import android.annotation.Hide;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -42,9 +43,8 @@ import java.util.Optional;
 
 /**
  * Native steps specific implementation of the HealthConnectNotificationSender.
- *
- * @hide
  */
+@Hide
 public final class NativeStepsNotificationSender {
     static final String NOTIFICATION_TITLE = "native_steps_notification_title";
     static final String NOTIFICATION_CONTENT = "native_steps_notification_content";

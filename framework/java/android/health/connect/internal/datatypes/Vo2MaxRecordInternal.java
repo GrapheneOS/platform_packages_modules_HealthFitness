@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see Vo2MaxRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_VO2_MAX)
 public final class Vo2MaxRecordInternal extends InstantRecordInternal<Vo2MaxRecord> {
     private int mMeasurementMethod;

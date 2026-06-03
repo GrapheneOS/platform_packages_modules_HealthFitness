@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelpe
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.PRIMARY_COLUMN_NAME;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -50,9 +51,8 @@ import java.util.Objects;
 
 /**
  * Class to collect native tracking metrics.
- *
- * @hide
  */
+@Hide
 public class NativeTrackingStatsCollector {
     private final PackageInfoUtils mPackageInfoUtils;
     private final Context mContext;

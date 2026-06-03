@@ -18,6 +18,7 @@ package android.health.connect;
 import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.internal.PackageNameMasker;
@@ -37,9 +38,8 @@ import java.util.function.Function;
 /**
  * Represents a response containing the matching data sources (applications and devices) for a given
  * set of record types.
- *
- * @hide
  */
+@Hide
 public final class GetMatchingDataSourcesResponse
         implements Parcelable, PackageNameMasker<GetMatchingDataSourcesResponse> {
     private final Map<String, Set<String>> mMatchingApps;
@@ -166,7 +166,7 @@ public final class GetMatchingDataSourcesResponse
         return sb.toString();
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     @Override
     public GetMatchingDataSourcesResponse toMasked(

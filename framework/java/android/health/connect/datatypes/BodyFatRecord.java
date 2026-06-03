@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Percentage;
@@ -127,8 +128,8 @@ public final class BodyFatRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BodyFatRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BodyFatRecord buildWithoutValidation() {
             return new BodyFatRecord(mMetadata, mTime, mZoneOffset, mPercentage, true);
@@ -143,7 +144,7 @@ public final class BodyFatRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public BodyFatRecordInternal toRecordInternal() {
         BodyFatRecordInternal recordInternal =

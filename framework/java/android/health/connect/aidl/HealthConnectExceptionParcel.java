@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectException;
 import android.os.Parcel;
@@ -24,7 +25,7 @@ import android.os.Parcelable;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-/** @hide */
+@Hide
 public final class HealthConnectExceptionParcel implements Parcelable {
 
     @NonNull

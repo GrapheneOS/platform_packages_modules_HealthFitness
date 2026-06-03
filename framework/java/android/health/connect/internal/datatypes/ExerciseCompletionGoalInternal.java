@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.ExerciseCompletionGoal;
 import android.health.connect.datatypes.units.Energy;
@@ -26,9 +27,8 @@ import java.time.Duration;
 
 /**
  * Internal ExerciseBlock. Part of {@link PlannedExerciseSessionRecordInternal}.
- *
- * @hide
  */
+@Hide
 public abstract class ExerciseCompletionGoalInternal {
 
     /** Convert to {@link ExerciseCompletionGoal}. */

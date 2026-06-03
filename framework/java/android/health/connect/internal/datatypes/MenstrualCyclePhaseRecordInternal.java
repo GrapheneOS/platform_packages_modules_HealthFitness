@@ -22,6 +22,7 @@ import static android.health.connect.datatypes.MenstrualCyclePhaseRecord.PHASE_U
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.MenstrualCyclePhaseRecord;
@@ -30,8 +31,8 @@ import android.os.Parcel;
 
 /**
  * @see MenstrualCyclePhaseRecord
- * @hide
  */
+@Hide
 @FlaggedApi(FLAG_CYCLE_PHASES_FLAG)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_MENSTRUAL_CYCLE_PHASE)
 public final class MenstrualCyclePhaseRecordInternal

@@ -19,6 +19,7 @@ package com.android.server.healthconnect.phr;
 import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.health.connect.MedicalResourceId;
 import android.health.connect.UpsertMedicalResourceRequest;
 import android.health.connect.datatypes.FhirResource.FhirResourceType;
@@ -27,9 +28,8 @@ import android.health.connect.datatypes.MedicalResource.MedicalResourceType;
 
 /**
  * Internal representation of {@link UpsertMedicalResourceRequest}.
- *
- * @hide
  */
+@Hide
 public final class UpsertMedicalResourceInternalRequest {
     private String mDataSourceId = "";
     private String mData = "";

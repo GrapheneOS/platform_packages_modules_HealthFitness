@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
@@ -40,9 +41,8 @@ import java.util.stream.Collectors;
 
 /**
  * Provides functionality for native tracking of data types within Health Connect.
- *
- * @hide
  */
+@Hide
 public interface TrackerManager {
 
     record TrackingTypeConfig(

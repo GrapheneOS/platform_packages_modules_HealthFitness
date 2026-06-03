@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.UpdateDataOriginPriorityOrderRequest;
@@ -28,7 +29,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** @hide */
+@Hide
 public final class UpdatePriorityRequestParcel
         implements Parcelable, PackageNameUnmasker<UpdatePriorityRequestParcel> {
     public static final Creator<UpdatePriorityRequestParcel> CREATOR =

@@ -30,6 +30,7 @@ import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_REF
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_RESOURCE;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_STRING;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.FhirVersion;
 import android.util.ArrayMap;
@@ -51,9 +52,8 @@ import java.util.Set;
 /**
  * Contains the parsed Fhir resource spec, which can be used to validate FHIR resources against the
  * spec.
- *
- * @hide
  */
+@Hide
 public class FhirSpecProvider {
     // The data type of primitive type extensions.
     public static final R4FhirType FHIR_TYPE_PRIMITIVE_EXTENSION = R4_FHIR_TYPE_ELEMENT;
@@ -149,8 +149,8 @@ public class FhirSpecProvider {
      *
      * @throws IllegalArgumentException if the file cannot be read or if the provided {@code
      *     fhirVersion} is not supported.
-     * @hide
      */
+    @Hide
     public FhirSpecProvider(FhirVersion fhirVersion) {
         this(loadFhirResourceSpec(fhirVersion));
     }

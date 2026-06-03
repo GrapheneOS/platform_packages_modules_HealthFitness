@@ -17,6 +17,7 @@
 package com.android.server.healthconnect.device;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.os.Build;
@@ -30,7 +31,7 @@ import java.io.PrintWriter;
 import java.util.Locale;
 import java.util.Map;
 
-/** @hide */
+@Hide
 @FlaggedApi(Flags.FLAG_DDP_DEBUG_UTIL)
 public class DeviceDataProviderDebugUtil {
     private final DeviceInfoHelper mDeviceInfoHelper;
@@ -44,9 +45,8 @@ public class DeviceDataProviderDebugUtil {
 
     /**
      * Dumps DDP related database information in bug reports or for debugging.
-     *
-     * @hide
      */
+    @Hide
     public void dump(PrintWriter pw) {
         if (!Flags.ddpDebugUtil() || "user".equals(Build.TYPE)) {
             return;

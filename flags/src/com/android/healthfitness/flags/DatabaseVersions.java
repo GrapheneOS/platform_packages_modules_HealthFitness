@@ -16,11 +16,12 @@
 
 package com.android.healthfitness.flags;
 
+import android.annotation.Hide;
+
 /**
  * Class containing all DB versions of HC database.
- *
- * @hide
  */
+@Hide
 public final class DatabaseVersions {
     public static final int DB_VERSION_UUID_BLOB = 9;
     public static final int DB_VERSION_GENERATED_LOCAL_TIME = 10;

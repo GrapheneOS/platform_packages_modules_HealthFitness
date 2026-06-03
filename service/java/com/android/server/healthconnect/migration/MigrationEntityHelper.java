@@ -21,6 +21,7 @@ import static com.android.server.healthconnect.storage.request.UpsertTableReques
 import static com.android.server.healthconnect.storage.utils.StorageUtils.PRIMARY;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NOT_NULL_UNIQUE;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.util.Pair;
 
@@ -36,9 +37,8 @@ import java.util.List;
 /**
  * A class to help with the DB transaction for storing migration entity identifiers, user for
  * deduplication logic during the migration process.
- *
- * @hide
  */
+@Hide
 public final class MigrationEntityHelper extends DatabaseHelper {
 
     public MigrationEntityHelper(DatabaseHelpers databaseHelpers) {

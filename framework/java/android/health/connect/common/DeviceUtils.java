@@ -16,13 +16,13 @@
 
 package android.health.connect.common;
 
+import android.annotation.Hide;
 import android.content.Context;
 
 /**
  * Utility methods for device information.
- *
- * @hide
  */
+@Hide
 public interface DeviceUtils {
     /** Returns true if HealthConnect is fully available (permissions and data APIs) */
     boolean isHealthConnectFullyAvailable(Context context);

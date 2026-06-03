@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.HeartRateRecord;
@@ -36,8 +37,8 @@ import java.util.TreeSet;
 
 /**
  * @see HeartRateRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_HEART_RATE)
 public class HeartRateRecordInternal
         extends SeriesRecordInternal<HeartRateRecord, HeartRateRecordInternal.HeartRateSample> {

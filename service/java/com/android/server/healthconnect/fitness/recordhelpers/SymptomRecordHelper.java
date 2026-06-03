@@ -21,6 +21,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -48,9 +49,8 @@ import java.util.stream.Collectors;
 
 /**
  * A helper class for SymptomsRecord.
- *
- * @hide
  */
+@Hide
 public final class SymptomRecordHelper extends IntervalRecordHelper<SymptomRecordInternal> {
 
     @VisibleForTesting public static final String TABLE_NAME = "symptom_record_table";

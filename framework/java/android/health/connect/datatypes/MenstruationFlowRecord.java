@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -77,15 +78,14 @@ public final class MenstruationFlowRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(FLOW_UNKNOWN, FLOW_LIGHT, FLOW_MEDIUM, FLOW_HEAVY);
 
         MenstruationFlowType() {}
 
-        /** @hide */
+        @Hide
         @IntDef({FLOW_UNKNOWN, FLOW_LIGHT, FLOW_MEDIUM, FLOW_HEAVY})
         @Retention(RetentionPolicy.SOURCE)
         public @interface MenstruationFlowTypes {}
@@ -153,8 +153,8 @@ public final class MenstruationFlowRecord extends InstantRecord {
 
         /**
          * @return Object of {@link MenstruationFlowRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public MenstruationFlowRecord buildWithoutValidation() {
             return new MenstruationFlowRecord(mMetadata, mTime, mZoneOffset, mFlow, true);
@@ -169,7 +169,7 @@ public final class MenstruationFlowRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public MenstruationFlowRecordInternal toRecordInternal() {
         MenstruationFlowRecordInternal recordInternal =

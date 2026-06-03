@@ -16,15 +16,15 @@
 
 package com.android.server.healthconnect.storage;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
 
 /**
  * Stores user settings for the cloud backup and restore.
- *
- * @hide
  */
+@Hide
 public final class CloudBackupSettingsStorage {
     public static final String BACKUP_SETTINGS_LABEL_PREFERENCE_KEY = "backup_settings_label_key";
     public static final String TURN_ON_BACKUPS_INVITATION_TEXT_PREFERENCE_KEY =

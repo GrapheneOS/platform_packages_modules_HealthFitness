@@ -18,15 +18,15 @@ package com.android.server.healthconnect.device;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.health.connect.datatypes.Device;
 
 /**
  * Represents a source of data originating from a device.
- *
- * @hide
  */
+@Hide
 public final class DeviceDataSource {
 
     private final String mManufacturer;

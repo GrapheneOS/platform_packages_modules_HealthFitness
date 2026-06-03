@@ -20,13 +20,14 @@ import static android.health.connect.Constants.DEFAULT_LONG;
 
 import static java.lang.Integer.min;
 
+import android.annotation.Hide;
+
 import java.util.Objects;
 
 /**
  * A wrapper object contains information encoded in the {@code long} page token.
- *
- * @hide
  */
+@Hide
 public final class PageTokenWrapper {
     /**
      * This constant represents an empty token returned by the last read request, meaning no more

@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -33,9 +34,8 @@ import java.util.List;
 
 /**
  * Helper class for Vo2MaxRecord.
- *
- * @hide
  */
+@Hide
 public final class Vo2MaxRecordHelper extends InstantRecordHelper<Vo2MaxRecordInternal> {
 
     @VisibleForTesting

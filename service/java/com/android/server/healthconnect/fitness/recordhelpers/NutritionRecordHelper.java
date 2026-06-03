@@ -64,6 +64,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_N
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.AggregateResult;
@@ -86,9 +87,8 @@ import java.util.function.BiConsumer;
 
 /**
  * Helper class for NutritionRecord.
- *
- * @hide
  */
+@Hide
 public final class NutritionRecordHelper extends IntervalRecordHelper<NutritionRecordInternal> {
     @VisibleForTesting static final String NUTRITION_RECORD_TABLE_NAME = "nutrition_record_table";
     @VisibleForTesting static final String UNSATURATED_FAT_COLUMN_NAME = "unsaturated_fat";

@@ -19,6 +19,7 @@ package com.android.server.healthconnect.exportimport;
 import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_ERROR_UNSPECIFIED;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentProviderClient;
 import android.content.Context;
@@ -41,9 +42,8 @@ import java.time.Instant;
  * Stores the settings for the scheduled export service, including settings that are exposed to the
  * UI via ScheduledExportStatus and values used exclusively by the system server for logic and
  * logging.
- *
- * @hide
  */
+@Hide
 public final class ExportImportSettingsStorage {
     // Scheduled Export Settings
     public static final String EXPORT_URI_PREFERENCE_KEY = "export_uri_key";

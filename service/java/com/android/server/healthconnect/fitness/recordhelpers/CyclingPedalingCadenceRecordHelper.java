@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorUUID;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.AggregateResult;
@@ -50,9 +51,8 @@ import java.util.UUID;
 
 /**
  * Helper class for CyclingPedalingCadenceRecord.
- *
- * @hide
  */
+@Hide
 public class CyclingPedalingCadenceRecordHelper
         extends SeriesRecordHelper<
                 CyclingPedalingCadenceRecordInternal,

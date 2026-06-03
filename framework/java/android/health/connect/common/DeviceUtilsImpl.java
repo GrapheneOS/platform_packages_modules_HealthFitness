@@ -16,6 +16,7 @@
 
 package android.health.connect.common;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.UserManager;
@@ -24,9 +25,8 @@ import com.android.modules.utils.build.SdkLevel;
 
 /**
  * Implementation of {@link DeviceUtils}.
- *
- * @hide
  */
+@Hide
 public class DeviceUtilsImpl implements DeviceUtils {
 
     @Override

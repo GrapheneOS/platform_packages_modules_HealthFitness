@@ -32,6 +32,7 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 
 import static java.lang.Integer.min;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.MedicalResourceId;
@@ -75,9 +76,8 @@ import java.util.stream.Collectors;
 
 /**
  * A helper class to fetch and store the change logs.
- *
- * @hide
  */
+@Hide
 public final class ChangeLogsHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "change_logs_table";
     @VisibleForTesting public static final String RECORD_TYPE_COLUMN_NAME = "record_type";

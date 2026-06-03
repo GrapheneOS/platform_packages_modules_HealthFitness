@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.valida
 import static com.android.healthfitness.flags.Flags.FLAG_TEMPORAL_FIELD_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -87,8 +88,8 @@ public final class SymptomRecord extends IntervalRecord {
      * @param endZoneOffset The end zone offset of the record.
      * @param metadata The metadata of the record.
      * @param skipValidation Whether to skip validation of the record.
-     * @hide
      */
+    @Hide
     private SymptomRecord(
             @SymptomType int symptomType,
             @Nullable String notes,
@@ -164,7 +165,7 @@ public final class SymptomRecord extends IntervalRecord {
         return null;
     }
 
-    /** @hide */
+    @Hide
     @Override
     @NonNull
     public SymptomRecordInternal toRecordInternal() {
@@ -199,7 +200,7 @@ public final class SymptomRecord extends IntervalRecord {
                 super.hashCode(), mSymptomType, mNotes, mSeverity, mCount, mTemporalType);
     }
 
-    /** @hide */
+    @Hide
     @IntDef({
         SYMPTOM_TYPE_ABDOMINAL_PAIN,
         SYMPTOM_TYPE_ACNE,
@@ -448,9 +449,8 @@ public final class SymptomRecord extends IntervalRecord {
     /**
      * Valid set of values for {@link SymptomType}. Update this set when adding a new type or
      * deprecating an existing type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_SYMPTOM_TYPES =
             Set.of(
                     SYMPTOM_TYPE_ABDOMINAL_PAIN,
@@ -513,7 +513,7 @@ public final class SymptomRecord extends IntervalRecord {
                     SYMPTOM_TYPE_WATER_RETENTION,
                     SYMPTOM_TYPE_WHEEZING);
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({SEVERITY_UNSPECIFIED, SEVERITY_MILD, SEVERITY_MODERATE, SEVERITY_SEVERE})
     public @interface SymptomSeverity {}
@@ -531,9 +531,9 @@ public final class SymptomRecord extends IntervalRecord {
     public static final int SEVERITY_SEVERE = 3;
 
     /**
-     * @hide
      * @deprecated use {@link Record.RecordTemporalType} instead
      */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         RECORD_TEMPORAL_TYPE_INSTANT,
@@ -735,8 +735,8 @@ public final class SymptomRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link SymptomRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public SymptomRecord buildWithoutValidation() {
             return build(true);

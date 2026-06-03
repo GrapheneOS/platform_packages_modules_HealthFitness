@@ -19,6 +19,7 @@ package android.health.connect.internal.datatypes;
 import static android.health.connect.Constants.DEFAULT_FLOAT;
 import static android.health.connect.Constants.DEFAULT_INT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.ExerciseSegment;
@@ -35,9 +36,8 @@ import java.util.Objects;
 
 /**
  * Internal ExerciseSegment. Part of {@link ExerciseSessionRecordInternal}
- *
- * @hide
  */
+@Hide
 public class ExerciseSegmentInternal {
 
     private long mStartTime;

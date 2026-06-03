@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.ActivityIntensityRecord;
 import android.health.connect.datatypes.Identifier;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see ActivityIntensityRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ACTIVITY_INTENSITY)
 public final class ActivityIntensityRecordInternal
         extends IntervalRecordInternal<ActivityIntensityRecord> {

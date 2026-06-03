@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import java.util.function.Function;
@@ -34,8 +35,8 @@ import java.util.function.Function;
  *
  * @param <T> The type of the object itself, allowing for either in-place mutation or the return of
  *     a new instance of the same type with the masked package name.
- * @hide
  */
+@Hide
 public interface PackageNameMasker<T> {
 
     /**

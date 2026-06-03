@@ -18,6 +18,7 @@ package android.health.connect.internal.datatypes;
 import static android.health.connect.Constants.DEFAULT_DOUBLE;
 import static android.health.connect.datatypes.AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_INSTANT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AlcoholConsumptionRecord;
@@ -28,9 +29,9 @@ import android.health.connect.datatypes.units.Volume;
 import android.os.Parcel;
 
 /**
- * @hide
  * @see android.health.connect.datatypes.AlcoholConsumptionRecord
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION)
 public class AlcoholConsumptionRecordInternal
         extends IntervalRecordInternal<AlcoholConsumptionRecord> {

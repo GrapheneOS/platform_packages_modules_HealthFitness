@@ -22,6 +22,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.FhirVersion;
@@ -128,9 +129,8 @@ public final class CreateMedicalDataSourceRequest implements Parcelable {
 
     /**
      * Returns the size of the parcel when the class was created from Parcel.
-     *
-     * @hide
      */
+    @Hide
     public long getDataSize() {
         return mDataSize;
     }

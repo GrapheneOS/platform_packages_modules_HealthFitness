@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.MenstruationFlowRecord;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see MenstruationFlowRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_MENSTRUATION_FLOW)
 public final class MenstruationFlowRecordInternal
         extends InstantRecordInternal<MenstruationFlowRecord> {

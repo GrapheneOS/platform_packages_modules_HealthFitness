@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.storage.utils;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
@@ -25,7 +26,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** @hide */
+@Hide
 public final class WhereClauses {
     public enum LogicalOperator {
         AND(" AND "),

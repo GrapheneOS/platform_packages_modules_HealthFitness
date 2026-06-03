@@ -20,6 +20,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_A
 import static java.util.Objects.hash;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.HealthConnectManager;
@@ -85,13 +86,13 @@ public final class DeviceDataAdvertisement implements Parcelable {
         return mDeviceDataTypeAdvertisements;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         dest.writeParcelable(new DeviceParcel(mDevice), flags);
@@ -115,9 +116,8 @@ public final class DeviceDataAdvertisement implements Parcelable {
 
     /**
      * Creates a new copy of the advertisement with the unmasker applied to {@link #mDeviceId}
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public DeviceDataAdvertisement toUnmasked(@NonNull Function<String, String> deviceIdUnmasker) {
         return new DeviceDataAdvertisement(

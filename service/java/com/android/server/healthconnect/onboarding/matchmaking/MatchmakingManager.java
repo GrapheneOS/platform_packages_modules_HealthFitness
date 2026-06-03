@@ -17,6 +17,7 @@ package com.android.server.healthconnect.onboarding.matchmaking;
 
 import static android.content.pm.PackageManager.PERMISSION_DENIED;
 
+import android.annotation.Hide;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.health.connect.DeviceDataProviderInfo;
@@ -46,9 +47,8 @@ import java.util.stream.Collectors;
 
 /**
  * Manages the logic for determining and displaying matching data sources for a calling app.
- *
- * @hide
  */
+@Hide
 public final class MatchmakingManager {
     private static final String TAG = MatchmakingManager.class.getSimpleName();
 

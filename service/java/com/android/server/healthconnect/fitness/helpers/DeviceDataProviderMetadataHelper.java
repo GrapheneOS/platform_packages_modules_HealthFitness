@@ -23,6 +23,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_N
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.ContentValues;
@@ -48,9 +49,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A class to help with the DB transaction for storing device data provider metadata.
- *
- * @hide
  */
+@Hide
 public class DeviceDataProviderMetadataHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "device_data_provider_metadata_table";
     public static final String SOURCE_PACKAGE_COLUMN_NAME = "source_package_name";

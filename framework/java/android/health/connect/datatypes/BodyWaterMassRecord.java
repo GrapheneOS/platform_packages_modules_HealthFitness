@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.requireInRange;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Mass;
@@ -121,8 +122,8 @@ public final class BodyWaterMassRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BodyWaterMassRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BodyWaterMassRecord buildWithoutValidation() {
             return new BodyWaterMassRecord(mMetadata, mTime, mZoneOffset, mBodyWaterMass, true);
@@ -135,7 +136,7 @@ public final class BodyWaterMassRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public BodyWaterMassRecordInternal toRecordInternal() {
         BodyWaterMassRecordInternal recordInternal =

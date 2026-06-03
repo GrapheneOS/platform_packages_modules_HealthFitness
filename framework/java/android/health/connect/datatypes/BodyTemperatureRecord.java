@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.BodyTemperatureMeasurementLocation.BodyTemperatureMeasurementLocations;
@@ -156,8 +157,8 @@ public final class BodyTemperatureRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BodyTemperatureRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BodyTemperatureRecord buildWithoutValidation() {
             return new BodyTemperatureRecord(
@@ -174,7 +175,7 @@ public final class BodyTemperatureRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public BodyTemperatureRecordInternal toRecordInternal() {
         BodyTemperatureRecordInternal recordInternal =

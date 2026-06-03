@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.ExerciseLap;
@@ -31,9 +32,8 @@ import java.util.Objects;
 
 /**
  * Internal ExerciseLap. Part of {@link ExerciseSessionRecordInternal}
- *
- * @hide
  */
+@Hide
 public class ExerciseLapInternal {
 
     private long mStartTime;

@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.internal.datatypes.PlannedExerciseSessionRecordInternal;
@@ -367,9 +368,8 @@ public final class PlannedExerciseSessionRecord extends IntervalRecord {
 
         /**
          * Set exercise session ID of the workout that completed this planned session.
-         *
-         * @hide
          */
+        @Hide
         @NonNull
         public Builder setCompletedExerciseSessionId(@Nullable String id) {
             this.mCompletedExerciseSessionId = id;
@@ -378,8 +378,8 @@ public final class PlannedExerciseSessionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link PlannedExerciseSessionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public PlannedExerciseSessionRecord buildWithoutValidation() {
             return new PlannedExerciseSessionRecord(
@@ -419,7 +419,7 @@ public final class PlannedExerciseSessionRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public PlannedExerciseSessionRecordInternal toRecordInternal() {
         PlannedExerciseSessionRecordInternal recordInternal =

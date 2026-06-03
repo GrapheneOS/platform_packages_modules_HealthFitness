@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.storage.request;
 
+import android.annotation.Hide;
 import android.database.SQLException;
 import android.util.Pair;
 import android.util.Slog;
@@ -29,9 +30,8 @@ import java.util.Objects;
 
 /**
  * Creates a alter table request and alter statements for it.
- *
- * @hide
  */
+@Hide
 public final class AlterTableRequest {
     public static final String TAG = "HealthConnectAlter";
     private static final String NOT_NULL = "NOT NULL";

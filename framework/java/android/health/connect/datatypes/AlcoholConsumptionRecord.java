@@ -24,6 +24,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_TEMPORAL_FIELD_API;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -108,9 +109,9 @@ public class AlcoholConsumptionRecord extends IntervalRecord {
     public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_HIGHBALL = 18;
 
     /**
-     * @hide
      * @deprecated use {@link Record.RecordTemporalType} instead
      */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         RECORD_TEMPORAL_TYPE_INSTANT,
@@ -295,7 +296,7 @@ public class AlcoholConsumptionRecord extends IntervalRecord {
                 mNotes);
     }
 
-    /** @hide */
+    @Hide
     @IntDef({
         ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_OTHER,
         ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_BEER,
@@ -474,8 +475,8 @@ public class AlcoholConsumptionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link AlcoholConsumptionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public AlcoholConsumptionRecord buildWithoutValidation() {
             return new AlcoholConsumptionRecord(
@@ -512,7 +513,7 @@ public class AlcoholConsumptionRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public AlcoholConsumptionRecordInternal toRecordInternal() {
         AlcoholConsumptionRecordInternal recordInternal =

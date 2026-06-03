@@ -19,6 +19,7 @@ package android.health.connect;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Record;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
@@ -37,7 +38,7 @@ import java.util.stream.Collectors;
 public final class DeviceDataSourceCapabilities {
     private final Set<Class<? extends Record>> mRecordTypes;
 
-    /** @hide */
+    @Hide
     public DeviceDataSourceCapabilities(
             @NonNull android.health.connect.aidl.DeviceDataSourceCapabilities aidlCapabilities) {
         Objects.requireNonNull(aidlCapabilities);

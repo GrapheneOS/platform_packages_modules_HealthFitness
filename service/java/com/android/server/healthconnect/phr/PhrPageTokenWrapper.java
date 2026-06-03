@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.MedicalResource.validateMedicalRe
 import static java.util.Objects.hash;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.ReadMedicalResourcesInitialRequest;
 import android.health.connect.aidl.ReadMedicalResourcesRequestParcel;
@@ -36,9 +37,8 @@ import java.util.Set;
 
 /**
  * Wrapper class for generating a PHR pageToken.
- *
- * @hide
  */
+@Hide
 public class PhrPageTokenWrapper {
     public static final PhrPageTokenWrapper EMPTY_PAGE_TOKEN = new PhrPageTokenWrapper();
     private static final String DELIMITER = ",";

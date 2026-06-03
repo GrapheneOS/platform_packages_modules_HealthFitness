@@ -29,6 +29,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.internal.datatypes.ExerciseSegmentInternal;
@@ -47,9 +48,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link android.health.connect.datatypes.ExerciseSegment}.
- *
- * @hide
  */
+@Hide
 public class ExerciseSegmentRecordHelper {
     public static final String EXERCISE_SEGMENT_RECORD_TABLE_NAME = "exercise_segments_table";
     private static final String EXERCISE_SEGMENT_START_TIME = "segment_start_time";

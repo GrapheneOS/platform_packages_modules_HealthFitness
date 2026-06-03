@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.storage;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -41,9 +42,8 @@ import java.io.File;
  * stored. This is also used to initialize {@link HealthConnectDatabase} to ensure database is
  * created in the same directory. Use cases that require creating an additional database (e.g. D2D,
  * export/import) can pass in a sub-directory to create the database in that directory.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectContext extends ContextWrapper {
 
     private static final String TAG = "HealthConnectDatabaseContext";

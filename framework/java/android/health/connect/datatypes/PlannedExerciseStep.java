@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.ExerciseSegmentType.ExerciseSegmentTypes;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -211,7 +212,7 @@ public final class PlannedExerciseStep {
         }
     }
 
-    /** @hide */
+    @Hide
     public PlannedExerciseStepInternal toInternalObject() {
         PlannedExerciseStepInternal result =
                 new PlannedExerciseStepInternal(
@@ -246,7 +247,7 @@ public final class PlannedExerciseStep {
     /** Lower intensity, active exercise. */
     public static final int EXERCISE_CATEGORY_RECOVERY = 5;
 
-    /** @hide */
+    @Hide
     @IntDef({
         EXERCISE_CATEGORY_UNKNOWN,
         EXERCISE_CATEGORY_WARMUP,
@@ -269,9 +270,8 @@ public final class PlannedExerciseStep {
 
     /**
      * Returns whether given exercise category is known by current module version.
-     *
-     * @hide
      */
+    @Hide
     public static boolean isValidExerciseCategory(int exerciseCategory) {
         return VALID_EXERCISE_CATEGORIES.contains(exerciseCategory);
     }

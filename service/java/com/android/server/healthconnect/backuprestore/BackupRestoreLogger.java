@@ -34,6 +34,7 @@ import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DATA_RESTORE_I
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DATA_RESTORE_INVOKED__STATUS__DATA_RESTORE_STATUS_STARTED;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_RESTORE_ELIGIBILITY_CHECKED;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.HealthFitnessStatsLog;
 
@@ -42,15 +43,14 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Class to log metrics for Backup and Restore
- *
- * @hide
  */
+@Hide
 public class BackupRestoreLogger {
+
     /**
      * Status enums used in logging.
-     *
-     * @hide
      */
+    @Hide
     public static final class BackupRestoreEnums {
         // enums for DataBackupType
         public static final int DATA_BACKUP_TYPE_UNSPECIFIED =

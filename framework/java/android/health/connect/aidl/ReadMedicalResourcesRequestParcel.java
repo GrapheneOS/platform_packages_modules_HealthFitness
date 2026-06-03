@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.requir
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -42,9 +43,8 @@ import java.util.Set;
  * A Parcel to carry read request to {@link HealthConnectManager#readMedicalResources}.
  *
  * <p>If {@code pageToken} in the request parcel is {@code null}, it means it's the initial request.
- *
- * @hide
  */
+@Hide
 public class ReadMedicalResourcesRequestParcel implements Parcelable {
     private final boolean mIsPageRequest;
     @MedicalResource.MedicalResourceType private int mMedicalResourceType;

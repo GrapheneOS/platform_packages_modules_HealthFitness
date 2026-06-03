@@ -18,6 +18,7 @@ package android.health.connect;
 
 import static android.health.connect.Constants.MAXIMUM_PAGE_SIZE;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
@@ -63,9 +64,8 @@ public final class ReadRecordsRequestUsingIds<T extends Record> extends ReadReco
 
     /**
      * Returns an object of ReadRecordsRequestParcel to carry read request
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ReadRecordsRequestParcel toReadRecordsRequestParcel() {
         return new ReadRecordsRequestParcel(this);

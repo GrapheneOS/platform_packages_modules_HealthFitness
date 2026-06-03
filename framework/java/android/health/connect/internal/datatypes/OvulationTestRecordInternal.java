@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.OvulationTestRecord;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see OvulationTestRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_OVULATION_TEST)
 public final class OvulationTestRecordInternal extends InstantRecordInternal<OvulationTestRecord> {
     private int mResult;

@@ -16,13 +16,14 @@
 
 package com.android.server.healthconnect.utils;
 
+import android.annotation.Hide;
+
 import java.time.Instant;
 
 /**
  * Interface for a time source.
- *
- * @hide
  */
+@Hide
 public interface TimeSource {
     /** Returns an {@link Instant} representation of the current timestamp. */
     Instant getInstantNow();

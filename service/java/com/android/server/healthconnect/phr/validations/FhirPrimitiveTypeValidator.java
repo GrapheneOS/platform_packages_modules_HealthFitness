@@ -32,6 +32,7 @@ import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_URI
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_URL;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_UUID;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.util.Xml;
 
@@ -57,9 +58,8 @@ import java.util.stream.Stream;
 
 /**
  * Performs validation on FHIR primitive values.
- *
- * @hide
  */
+@Hide
 public class FhirPrimitiveTypeValidator {
     private static final Map<R4FhirType, Integer> sR4PrimitiveIntegerTypeToMinValueMap =
             new HashMap<>();

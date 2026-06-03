@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -139,8 +140,8 @@ public final class SpeedRecord extends IntervalRecord {
          * @param speed Speed in {@link Velocity} unit.
          * @param time The point in time when the measurement was taken.
          * @param skipValidation Boolean flag to skip validation of record values.
-         * @hide
          */
+        @Hide
         public SpeedRecordSample(
                 @NonNull Velocity speed, @NonNull Instant time, boolean skipValidation) {
             Objects.requireNonNull(time);
@@ -267,8 +268,8 @@ public final class SpeedRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link SpeedRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public SpeedRecord buildWithoutValidation() {
             return new SpeedRecord(
@@ -317,7 +318,7 @@ public final class SpeedRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getSamples());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public SpeedRecordInternal toRecordInternal() {
         Set<SpeedRecordInternal.SpeedRecordSample> samples = new HashSet<>(getSamples().size());

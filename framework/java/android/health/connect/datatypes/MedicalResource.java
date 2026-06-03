@@ -25,6 +25,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.health.connect.MedicalResourceId;
@@ -106,13 +107,12 @@ public final class MedicalResource implements Parcelable {
      * Medical resource type labelling data as related to a medical device. This could be either
      * metadata describing the device that made an observation or an actual embedded medical device
      * like for instance a pacemaker.
-     *
-     * @hide
      */
+    @Hide
     // TODO: b/417657261 - change this to @FlaggedApi(FLAG_DEVICE_RESOURCE)
     public static final int MEDICAL_RESOURCE_TYPE_DEVICES = 13;
 
-    /** @hide */
+    @Hide
     @Target(ElementType.TYPE_USE)
     @IntDef({
         MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
@@ -138,7 +138,7 @@ public final class MedicalResource implements Parcelable {
     @NonNull private final FhirVersion mFhirVersion;
     @NonNull private final FhirResource mFhirResource;
 
-    /** @hide */
+    @Hide
     private long mLastModifiedTimestamp;
 
     /**
@@ -146,9 +146,8 @@ public final class MedicalResource implements Parcelable {
      * lastModifiedTimestamp} as a parameter as well. The {@code lastModifiedTimestamp} is currently
      * only used internally to ensure D2D merge process, copies over the exact timestamp of when the
      * {@link MedicalResource} was modified.
-     *
-     * @hide
      */
+    @Hide
     public MedicalResource(
             @MedicalResourceType int type,
             @NonNull String dataSourceId,
@@ -252,9 +251,8 @@ public final class MedicalResource implements Parcelable {
 
     /**
      * Returns the last modified timestamp for this {@link MedicalResource}.
-     *
-     * @hide
      */
+    @Hide
     public long getLastModifiedTimestamp() {
         return mLastModifiedTimestamp;
     }
@@ -276,9 +274,8 @@ public final class MedicalResource implements Parcelable {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_TYPES =
             Stream.<Stream<Integer>>of(
                             Stream.of(
@@ -305,9 +302,8 @@ public final class MedicalResource implements Parcelable {
      * MedicalResource#VALID_TYPES} set.
      *
      * <p>Throws {@link IllegalArgumentException} if not.
-     *
-     * @hide
      */
+    @Hide
     public static void validateMedicalResourceType(@MedicalResourceType int medicalResourceType) {
         validateIntDefValue(
                 medicalResourceType, VALID_TYPES, MedicalResourceType.class.getSimpleName());

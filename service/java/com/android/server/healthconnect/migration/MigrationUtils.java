@@ -17,6 +17,7 @@
 package com.android.server.healthconnect.migration;
 
 import android.Manifest;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
@@ -35,7 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** @hide */
+@Hide
 public class MigrationUtils {
     private static final String TAG = "HealthConnectMigrationUtils";
 

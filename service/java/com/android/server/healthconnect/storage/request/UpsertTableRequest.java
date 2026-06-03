@@ -18,6 +18,7 @@ package com.android.server.healthconnect.storage.request;
 
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.OR;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.content.ContentValues;
@@ -37,7 +38,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/** @hide */
+@Hide
 public class UpsertTableRequest {
     public static final int INVALID_ROW_ID = -1;
 

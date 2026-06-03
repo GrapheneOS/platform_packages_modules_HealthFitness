@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.DataOrigin;
@@ -40,9 +41,9 @@ public class RecordTypeInfoResponse {
     private final List<DataOrigin> mContributingPackages;
 
     /**
-     * @hide
      * @deprecated use {@link #RecordTypeInfoResponse(Set, int, List)} instead
      */
+    @Hide
     @Deprecated
     public RecordTypeInfoResponse(
             @NonNull @HealthPermissionCategory.Type int permissionCategory,
@@ -51,7 +52,7 @@ public class RecordTypeInfoResponse {
         this(Set.of(permissionCategory), dataCategory, contributingPackages);
     }
 
-    /** @hide */
+    @Hide
     public RecordTypeInfoResponse(
             @NonNull Set<Integer> permissionCategories,
             @NonNull @HealthDataCategory.Type int dataCategory,

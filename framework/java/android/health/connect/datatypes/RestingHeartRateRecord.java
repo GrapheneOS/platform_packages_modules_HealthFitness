@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_RESTING_HEART_RATE;
 
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -164,8 +165,8 @@ public final class RestingHeartRateRecord extends InstantRecord {
 
         /**
          * @return Object of {@link RestingHeartRateRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public RestingHeartRateRecord buildWithoutValidation() {
             return new RestingHeartRateRecord(mMetadata, mTime, mZoneOffset, mBeatsPerMinute, true);
@@ -181,7 +182,7 @@ public final class RestingHeartRateRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public RestingHeartRateRecordInternal toRecordInternal() {
         RestingHeartRateRecordInternal recordInternal =

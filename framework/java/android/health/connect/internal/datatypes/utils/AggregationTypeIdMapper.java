@@ -105,6 +105,7 @@ import static android.health.connect.datatypes.WeightRecord.WEIGHT_MAX;
 import static android.health.connect.datatypes.WeightRecord.WEIGHT_MIN;
 import static android.health.connect.datatypes.WheelchairPushesRecord.WHEEL_CHAIR_PUSHES_COUNT_TOTAL;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AggregationType;
@@ -131,9 +132,8 @@ import java.util.Objects;
 /**
  * Creates and maintains a map of {@link AggregationType.AggregationTypeIdentifier} to {@link
  * AggregationType} and its {@link ParcelDataReader}.
- *
- * @hide
  */
+@Hide
 public final class AggregationTypeIdMapper {
     @Nullable private static volatile AggregationTypeIdMapper sAggregationTypeIdMapper;
 

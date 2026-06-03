@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.HydrationRecord;
 import android.health.connect.datatypes.Identifier;
@@ -23,9 +24,9 @@ import android.health.connect.datatypes.units.Volume;
 import android.os.Parcel;
 
 /**
- * @hide
  * @see HydrationRecord
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_HYDRATION)
 public final class HydrationRecordInternal extends IntervalRecordInternal<HydrationRecord> {
     private double mVolume;

@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -35,9 +36,8 @@ import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriori
 /**
  * Tracks packages changes (install, update, uninstall, changed) and calls permission classes to
  * sync with package states.
- *
- * @hide
  */
+@Hide
 public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
     private static final String TAG = "HealthPackageChangesMonitor";
     static final IntentFilter sPackageFilter = buildPackageChangeFilter();
@@ -68,9 +68,8 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
 
     /**
      * Register broadcast receiver to track package changes.
-     *
-     * @hide
      */
+    @Hide
     public void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
                 this, sPackageFilter, null, BackgroundThread.getHandler());

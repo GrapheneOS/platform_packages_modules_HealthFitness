@@ -30,6 +30,7 @@ import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VISITS;
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VITAL_SIGNS;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthPermissions;
 import android.health.connect.datatypes.MedicalResource.MedicalResourceType;
@@ -40,7 +41,7 @@ import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.Map;
 
-/** @hide */
+@Hide
 public final class MedicalResourceTypePermissionMapper {
 
     private static final Map<Integer, String> sMedicalResourceTypeToReadPermissionMap =

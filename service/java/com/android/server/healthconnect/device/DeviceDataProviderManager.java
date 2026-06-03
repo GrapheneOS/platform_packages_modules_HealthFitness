@@ -23,6 +23,7 @@ import static com.android.server.healthconnect.HealthConnectShellCommand.SHELL_P
 import static java.util.Objects.requireNonNull;
 
 import android.Manifest;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
@@ -80,9 +81,8 @@ import java.util.stream.Collectors;
 /**
  * Manages device data providers, handling advertisements and updating device, app, and DDP info in
  * the database.
- *
- * @hide
  */
+@Hide
 public class DeviceDataProviderManager {
 
     private static final String TAG = "DeviceDataProviderManager";

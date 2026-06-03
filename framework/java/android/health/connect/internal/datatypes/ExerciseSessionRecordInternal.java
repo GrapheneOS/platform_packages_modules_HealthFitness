@@ -18,6 +18,7 @@ package android.health.connect.internal.datatypes;
 
 import static android.health.connect.Constants.DEFAULT_FLOAT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.ExerciseSessionRecord;
@@ -36,8 +37,8 @@ import java.util.UUID;
 
 /**
  * @see ExerciseSessionRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION)
 public final class ExerciseSessionRecordInternal
         extends IntervalRecordInternal<ExerciseSessionRecord> {

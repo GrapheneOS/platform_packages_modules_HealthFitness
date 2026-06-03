@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -41,9 +42,8 @@ import java.util.Set;
  *
  * <p>This class stores a mapping for all UserHandles on the device, since this can be called for
  * the non-foreground users.
- *
- * @hide
  */
+@Hide
 public class HealthPermissionIntentAppsTracker {
     private static final String TAG = "HealthPermIntentTracker";
 

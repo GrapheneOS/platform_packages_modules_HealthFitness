@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.health.connect.device.SyntheticPackageNameMatcher;
@@ -89,8 +90,8 @@ public class HealthConnectException extends RuntimeException {
      *
      * @param errorCode One of the constants documented in {@link HealthConnectException}.
      * @param message The detailed error message.
-     * @hide
      */
+    @Hide
     public HealthConnectException(@ErrorCode int errorCode, @Nullable String message) {
         super(SyntheticPackageNameMatcher.replaceAllCanonicalIn(message));
         mErrorCode = errorCode;
@@ -102,8 +103,8 @@ public class HealthConnectException extends RuntimeException {
      * @param errorCode One of the constants documented in {@link HealthConnectException}.
      * @param message The detailed error message.
      * @param cause The Throwable that caused the exception to happen.
-     * @hide
      */
+    @Hide
     public HealthConnectException(
             @ErrorCode int errorCode, @Nullable String message, @Nullable Throwable cause) {
         super(SyntheticPackageNameMatcher.replaceAllCanonicalIn(message), redactCause(cause));
@@ -114,8 +115,8 @@ public class HealthConnectException extends RuntimeException {
      * Initializes an {@link HealthConnectException} with a result code.
      *
      * @param errorCode One of the constants documented in {@link HealthConnectException}.
-     * @hide
      */
+    @Hide
     public HealthConnectException(@ErrorCode int errorCode) {
         this(errorCode, null);
     }
@@ -126,9 +127,8 @@ public class HealthConnectException extends RuntimeException {
 
     /**
      * Error codes from {@link HealthConnectManager} methods.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             value = {
                 ERROR_UNKNOWN,

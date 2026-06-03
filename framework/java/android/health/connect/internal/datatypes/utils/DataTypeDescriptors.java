@@ -267,6 +267,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 
 import static com.android.internal.annotations.VisibleForTesting.Visibility.PACKAGE;
 
+import android.annotation.Hide;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissionCategory;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
@@ -371,7 +372,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-/** @hide */
+@Hide
 @VisibleForTesting(visibility = PACKAGE)
 public class DataTypeDescriptors {
 

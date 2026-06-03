@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.graphics.Bitmap;
@@ -37,9 +38,8 @@ public final class AppInfo {
 
     /**
      * Builder for {@link AppInfo}
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private final String mPackageName;
         @Nullable private String mName;
@@ -97,7 +97,7 @@ public final class AppInfo {
         return BitmapFactory.decodeByteArray(mIconBytes, 0, mIconBytes.length);
     }
 
-    /** @hide */
+    @Hide
     @Nullable
     public byte[] getIconBytes() {
         return mIconBytes;
@@ -109,7 +109,7 @@ public final class AppInfo {
         return mName;
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public AppInfo toMasked(@NonNull Function<String, String> packageMasker) {
         return new AppInfo(packageMasker.apply(mPackageName), mName, mIconBytes);

@@ -18,6 +18,7 @@ package com.android.server.healthconnect.migration.notification;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
@@ -37,9 +38,8 @@ import java.util.Optional;
 
 /**
  * Utility context that fetches (string) resources from the Health Connect APK.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectResourcesContext extends ContextWrapper {
     private static final String TAG = "HealthConnectResContext";
 

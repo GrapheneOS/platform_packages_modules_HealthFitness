@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_N
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -31,9 +32,8 @@ import java.util.List;
 
 /**
  * Helper class for BloodGlucoseRecord.
- *
- * @hide
  */
+@Hide
 public final class BloodGlucoseRecordHelper
         extends InstantRecordHelper<BloodGlucoseRecordInternal> {
     private static final String BLOOD_GLUCOSE_RECORD_TABLE_NAME = "blood_glucose_record_table";

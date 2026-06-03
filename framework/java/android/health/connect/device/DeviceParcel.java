@@ -16,6 +16,7 @@
 package android.health.connect.device;
 
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Device;
 import android.os.Parcel;
@@ -23,25 +24,24 @@ import android.os.Parcelable;
 
 /**
  * A {@link Parcelable} that reads and writes a {@link Device}.
- *
- * @hide
  */
+@Hide
 public final class DeviceParcel implements Parcelable {
 
     @NonNull private final Device mDevice;
 
-    /** @hide */
+    @Hide
     public DeviceParcel(@NonNull Device device) {
         mDevice = device;
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public Device getDevice() {
         return mDevice;
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public static final Creator<DeviceParcel> CREATOR =
             new Creator<DeviceParcel>() {
@@ -56,13 +56,13 @@ public final class DeviceParcel implements Parcelable {
                 }
             };
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         dest.writeString(mDevice.getManufacturer());

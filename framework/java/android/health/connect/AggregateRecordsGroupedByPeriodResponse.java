@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AggregationType;
@@ -43,8 +44,8 @@ public final class AggregateRecordsGroupedByPeriodResponse<T> {
      * @param startTime Start time of the window for the underlying aggregation
      * @param endTime End time of the window for the underlying aggregation
      * @param result Map representing the result of this window for various aggregations requested
-     * @hide
      */
+    @Hide
     @SuppressWarnings("unchecked")
     public AggregateRecordsGroupedByPeriodResponse(
             @NonNull LocalDateTime startTime,
@@ -74,7 +75,7 @@ public final class AggregateRecordsGroupedByPeriodResponse<T> {
         return mStartTime;
     }
 
-    /** @hide */
+    @Hide
     public AggregateRecordsGroupedByPeriodResponse<T> setStartTime(LocalDateTime startTime) {
         mStartTime = startTime;
         return this;
@@ -88,7 +89,7 @@ public final class AggregateRecordsGroupedByPeriodResponse<T> {
         return mEndTime;
     }
 
-    /** @hide */
+    @Hide
     public AggregateRecordsGroupedByPeriodResponse<T> setEndTime(LocalDateTime endTime) {
         mEndTime = endTime;
         return this;

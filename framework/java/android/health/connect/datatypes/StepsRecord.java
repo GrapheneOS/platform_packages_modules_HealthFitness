@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -100,8 +101,8 @@ public final class StepsRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link StepsRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public StepsRecord buildWithoutValidation() {
             return new StepsRecord(
@@ -195,7 +196,7 @@ public final class StepsRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getCount());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public StepsRecordInternal toRecordInternal() {
         StepsRecordInternal recordInternal =

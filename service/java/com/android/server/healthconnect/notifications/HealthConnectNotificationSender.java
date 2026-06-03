@@ -18,6 +18,7 @@ package com.android.server.healthconnect.notifications;
 
 import static android.app.NotificationManager.IMPORTANCE_NONE;
 
+import android.annotation.Hide;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationChannelGroup;
@@ -35,9 +36,8 @@ import java.util.Objects;
 
 /**
  * Abstraction for the Health Connect NotificationSender
- *
- * @hide
  */
+@Hide
 public final class HealthConnectNotificationSender {
 
     private static final String TAG = "HCNotificationSender";
@@ -269,6 +269,6 @@ public final class HealthConnectNotificationSender {
         return false;
     }
 
-    /** @hide */
+    @Hide
     public @interface HealthConnectNotificationType {}
 }

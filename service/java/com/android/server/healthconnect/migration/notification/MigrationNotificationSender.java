@@ -21,6 +21,7 @@ import static android.health.connect.Constants.CHANNEL_GROUP_NAME_RESOURCE;
 import static android.health.connect.Constants.CHANNEL_NAME_RESOURCE;
 import static android.health.connect.Constants.NOTIFICATION_CHANNEL_ID;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.app.Notification;
@@ -37,9 +38,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * HealthConnectNotificationSender implementation
- *
- * @hide
  */
+@Hide
 // TODO(b/352602201): Refactor to use new HealthConnectNotificationSender
 public final class MigrationNotificationSender {
 
@@ -167,7 +167,7 @@ public final class MigrationNotificationSender {
 
     public static final int NOTIFICATION_TYPE_MIGRATION_PAUSED = 5;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         NOTIFICATION_TYPE_MIGRATION_MODULE_UPDATE_NEEDED,

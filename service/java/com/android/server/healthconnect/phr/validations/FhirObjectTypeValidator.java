@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.FhirResource.FhirResourceType;
 
 import static com.android.server.healthconnect.phr.validations.FhirSpecProvider.FHIR_TYPE_PRIMITIVE_EXTENSION;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.FhirVersion;
 
 import com.android.server.healthconnect.proto.FhirComplexTypeConfig;
@@ -41,9 +42,8 @@ import java.util.Map;
 /**
  * Performs validation on a FHIR JSON Object, either for a resource type, or FHIR complex type by
  * validating against the FhirComplexTypeConfig of that type.
- *
- * @hide
  */
+@Hide
 public class FhirObjectTypeValidator {
 
     // FHIR resources don't have a max allowed nesting level. They are however only expected to be

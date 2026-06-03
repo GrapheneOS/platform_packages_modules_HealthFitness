@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.device.tracker;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -48,9 +49,8 @@ import java.util.stream.Collectors;
 
 /**
  * Tracker that subscribes to SensorManager pedometer.
- *
- * @hide
  */
+@Hide
 public class TrackerManagerImpl implements TrackerManager {
 
     private static final String TAG = "HealthConnectTrackerManagerImpl";
@@ -63,9 +63,8 @@ public class TrackerManagerImpl implements TrackerManager {
      *
      * <p>This constant is from the prefix {@code HealthConnectManager#TRACKING_PREFERENCE_PREFIX}
      * and suffix from the {@code RecordTypeIdentifier} for {@code StepsRecord.class}
-     *
-     * @hide
      */
+    @Hide
     private static final String STEP_TRACKING_PREFERENCE_KEY = "TRACKING_PREF_1";
 
     static final String HAS_DEVICE_PACKAGE_BEEN_APPENDED_TO_PRIORITY_LIST_KEY =

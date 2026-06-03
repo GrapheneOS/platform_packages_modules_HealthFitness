@@ -27,6 +27,7 @@ import static com.android.server.healthconnect.onboarding.OnboardingNotification
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -56,9 +57,8 @@ import java.util.Objects;
 
 /**
  * Health Connect wrapper around JobService.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectDailyService extends JobService {
     public static final String EXTRA_USER_ID = "user_id";
     public static final String EXTRA_JOB_NAME_KEY = "job_name";

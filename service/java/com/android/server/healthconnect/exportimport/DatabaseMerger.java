@@ -35,6 +35,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -83,9 +84,8 @@ import java.util.stream.Stream;
 /**
  * Merges a secondary database's contents with the HC database. This will be used in D2D migration
  * and Export/Import.
- *
- * @hide
  */
+@Hide
 public final class DatabaseMerger {
 
     private static final String TAG = "HealthConnectDatabaseMerger";

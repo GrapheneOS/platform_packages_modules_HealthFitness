@@ -18,6 +18,7 @@ package com.android.server.healthconnect.device;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 
+import android.annotation.Hide;
 import android.health.connect.internal.datatypes.RecordInternal;
 
 import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
@@ -28,9 +29,8 @@ import java.util.Set;
 
 /**
  * Manages insertions of device level data.
- *
- * @hide
  */
+@Hide
 public class DeviceRecordHelper {
     public static final String DEVICE_DATA_PROVIDER_PACKAGE = "android";
     private final FitnessRecordUpsertHelper mUpsertHelper;

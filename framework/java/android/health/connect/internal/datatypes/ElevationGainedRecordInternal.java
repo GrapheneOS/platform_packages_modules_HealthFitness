@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.ElevationGainedRecord;
 import android.health.connect.datatypes.Identifier;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see ElevationGainedRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ELEVATION_GAINED)
 public final class ElevationGainedRecordInternal
         extends IntervalRecordInternal<ElevationGainedRecord> {

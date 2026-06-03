@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness.recordhelpers;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.IntermenstrualBleedingRecord;
@@ -28,9 +29,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link IntermenstrualBleedingRecord}.
- *
- * @hide
  */
+@Hide
 public final class IntermenstrualBleedingRecordHelper
         extends InstantRecordHelper<IntermenstrualBleedingRecordInternal> {
     private static final String INTERMENSTRUAL_BLEEDING_RECORD_TABLE_NAME =

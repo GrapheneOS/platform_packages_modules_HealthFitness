@@ -20,6 +20,7 @@ import static android.health.connect.HealthConnectException.ERROR_INTERNAL;
 
 import static com.android.internal.util.Preconditions.checkArgument;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -44,9 +45,8 @@ import java.util.List;
  * A class to handle all the DB transaction request from the clients. {@link TransactionManager}
  * acts as a layer b/w the DB and the data type helper classes and helps perform actual operations
  * on the DB.
- *
- * @hide
  */
+@Hide
 public final class TransactionManager {
     private static final String TAG = "HealthConnectTransactionMan";
 

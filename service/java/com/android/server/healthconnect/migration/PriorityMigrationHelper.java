@@ -21,6 +21,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.DELIMI
 import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGER_UNIQUE;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NOT_NULL;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -45,9 +46,8 @@ import java.util.Map;
 /**
  * Helper class to get migrate priority of the apps for each {@link HealthDataCategory} from
  * migration aware apk to module.
- *
- * @hide
  */
+@Hide
 public final class PriorityMigrationHelper extends DatabaseHelper {
 
     @VisibleForTesting

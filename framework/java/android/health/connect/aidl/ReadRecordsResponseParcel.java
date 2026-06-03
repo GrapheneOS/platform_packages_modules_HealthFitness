@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.internal.PackageNameMasker;
@@ -26,9 +27,8 @@ import java.util.function.Function;
 
 /**
  * A parcel to carry response to {@link HealthConnectManager#readRecords}
- *
- * @hide
  */
+@Hide
 public class ReadRecordsResponseParcel
         implements Parcelable, PackageNameMasker<ReadRecordsResponseParcel> {
     /** RecordsParcel read from {@link HealthConnectManager#readRecords} */

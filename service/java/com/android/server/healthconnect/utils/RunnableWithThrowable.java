@@ -16,12 +16,14 @@
 
 package com.android.server.healthconnect.utils;
 
+import android.annotation.Hide;
+
 /**
  * Runnable interface where run method throws Throwable or its subclasses.
  *
  * @param <E> Throwable or its subclass.
- * @hide
  */
+@Hide
 public interface RunnableWithThrowable<E extends Throwable> {
     /** Task to be executed that throws throwable of type E. */
     void run() throws E;

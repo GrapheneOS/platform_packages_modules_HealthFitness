@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness.aggregation;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 
@@ -24,9 +25,8 @@ import java.util.Objects;
 
 /**
  * Class which represents timestamp of the data to aggregate.
- *
- * @hide
  */
+@Hide
 class AggregationTimestamp implements Comparable<AggregationTimestamp> {
 
     @IntDef({GROUP_BORDER, INTERVAL_START, INTERVAL_END})

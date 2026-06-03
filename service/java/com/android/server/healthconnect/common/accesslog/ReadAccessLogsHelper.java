@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -59,9 +60,8 @@ import java.util.Objects;
 
 /**
  * Table to maintain detailed read access logs.
- *
- * @hide
  */
+@Hide
 public class ReadAccessLogsHelper extends DatabaseHelper {
 
     public static final String TABLE_NAME = "read_access_logs_table";

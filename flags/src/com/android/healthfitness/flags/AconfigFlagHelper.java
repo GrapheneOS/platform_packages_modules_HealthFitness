@@ -22,6 +22,8 @@ import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MENSTR
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
 import static com.android.internal.annotations.VisibleForTesting.Visibility.PRIVATE;
 
+import android.annotation.Hide;
+
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.SortedMap;
@@ -31,9 +33,8 @@ import java.util.function.BooleanSupplier;
 /**
  * A helper class to act as the source of truth for whether a feature is enabled or not by taking
  * into account both feature flag and DB flag. See go/hc-aconfig-and-db.
- *
- * @hide
  */
+@Hide
 public final class AconfigFlagHelper {
 
     private static final DatabaseVersionSupplier sDatabaseVersionSupplier =

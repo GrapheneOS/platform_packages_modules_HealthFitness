@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.common.jobs;
 
+import android.annotation.Hide;
 import android.util.Slog;
 
 import com.android.healthfitness.flags.Flags;
@@ -37,9 +38,8 @@ import java.util.List;
 
 /**
  * A service that is run periodically to handle deletion of stale entries in HC DB.
- *
- * @hide
  */
+@Hide
 public class DailyCleanupJob {
 
     private static final String TAG = "HealthConnectAutoDelete";

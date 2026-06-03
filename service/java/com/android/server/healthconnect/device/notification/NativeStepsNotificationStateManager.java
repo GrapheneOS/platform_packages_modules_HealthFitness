@@ -15,6 +15,7 @@
  */
 package com.android.server.healthconnect.device.notification;
 
+import android.annotation.Hide;
 import android.health.connect.Constants;
 import android.os.UserHandle;
 import android.util.Slog;
@@ -29,9 +30,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 /**
  * Maintains the state of the native steps notification, and decide whether it should be sent to the
  * user again.
- *
- * @hide
  */
+@Hide
 public final class NativeStepsNotificationStateManager {
     private static final String TAG = NativeStepsNotificationStateManager.class.getSimpleName();
 

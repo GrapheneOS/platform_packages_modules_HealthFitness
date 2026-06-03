@@ -17,6 +17,7 @@
 package android.health.connect.internal.datatypes;
 
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.Constants;
@@ -33,8 +34,8 @@ import java.util.Objects;
 
 /**
  * @see ExerciseRoute
- * @hide
  */
+@Hide
 public class ExerciseRouteInternal {
     private final List<LocationInternal> mRouteExerciseRouteLocations;
 
@@ -113,10 +114,11 @@ public class ExerciseRouteInternal {
     public int hashCode() {
         return Objects.hash(mRouteExerciseRouteLocations);
     }
+
     /**
      * @see ExerciseRoute.Location
-     * @hide
      */
+    @Hide
     public static final class LocationInternal {
         private long mTime = Constants.DEFAULT_LONG;
         private double mLatitude = Constants.DEFAULT_DOUBLE;

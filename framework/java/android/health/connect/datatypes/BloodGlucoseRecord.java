@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -135,9 +136,8 @@ public final class BloodGlucoseRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         RELATION_TO_MEAL_UNKNOWN,
@@ -148,7 +148,7 @@ public final class BloodGlucoseRecord extends InstantRecord {
 
         private RelationToMealType() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             RELATION_TO_MEAL_UNKNOWN,
             RELATION_TO_MEAL_GENERAL,
@@ -186,9 +186,8 @@ public final class BloodGlucoseRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         SPECIMEN_SOURCE_UNKNOWN,
@@ -201,7 +200,7 @@ public final class BloodGlucoseRecord extends InstantRecord {
 
         private SpecimenSource() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             SPECIMEN_SOURCE_UNKNOWN,
             SPECIMEN_SOURCE_INTERSTITIAL_FLUID,
@@ -301,8 +300,8 @@ public final class BloodGlucoseRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BloodGlucoseRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BloodGlucoseRecord buildWithoutValidation() {
             return new BloodGlucoseRecord(
@@ -333,7 +332,7 @@ public final class BloodGlucoseRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public BloodGlucoseRecordInternal toRecordInternal() {
         BloodGlucoseRecordInternal recordInternal =

@@ -23,6 +23,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -62,9 +63,8 @@ public final class HealthPermissions {
      * <p>The status determines how a permission is recognized by the system, specifically tracking
      * whether the permission is present in the application's manifest ("declared") and whether the
      * user or system has authorized it ("granted").
-     *
-     * @hide
      */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         PERMISSION_STATUS_NONE,
@@ -76,23 +76,20 @@ public final class HealthPermissions {
 
     /**
      * The permission is neither declared nor granted.
-     *
-     * @hide
      */
+    @Hide
     public static final int PERMISSION_STATUS_NONE = 0;
 
     /**
      * The permission is in the manifest but not yet granted.
-     *
-     * @hide
      */
+    @Hide
     public static final int PERMISSION_STATUS_DECLARED = 1;
 
     /**
      * The permission is in the manifest and granted.
-     *
-     * @hide
      */
+    @Hide
     public static final int PERMISSION_STATUS_GRANTED_AND_DECLARED = 2;
 
     /**
@@ -100,16 +97,14 @@ public final class HealthPermissions {
      *
      * <p>This status is possible for apps sharing the same UID as apps granting a permission but
      * not declaring the permission themselves.
-     *
-     * @hide
      */
+    @Hide
     public static final int PERMISSION_STATUS_GRANTED_NOT_DECLARED = 3;
 
     /**
      * Returns a string representation of the given {@code status}.
-     *
-     * @hide
      */
+    @Hide
     public static String permissionStatusToString(@PermissionStatus int status) {
         switch (status) {
             case PERMISSION_STATUS_DECLARED:
@@ -248,9 +243,8 @@ public final class HealthPermissions {
      * particular route with third party app after one-time user consent.
      *
      * <p>Protection level: signature.
-     *
-     * @hide
      */
+    @Hide
     public static final String READ_EXERCISE_ROUTE =
             "android.permission.health.READ_EXERCISE_ROUTE";
 
@@ -1850,9 +1844,8 @@ public final class HealthPermissions {
      * Allows an application to read the user's data about medical devices.
      *
      * <p>Protection level: dangerous.
-     *
-     * @hide
      */
+    @Hide
     // TODO: b/417657261 - change this to @FlaggedApi(FLAG_DEVICE_RESOURCE)
     public static final String READ_MEDICAL_DATA_DEVICES =
             "android.permission.health.READ_MEDICAL_DATA_DEVICES";
@@ -1977,9 +1970,8 @@ public final class HealthPermissions {
 
     /**
      * Returns all medical permissions (read and write).
-     *
-     * @hide
      */
+    @Hide
     public static Set<String> getAllMedicalPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
             if (sAllMedicalPermissions == null) {
@@ -2014,9 +2006,8 @@ public final class HealthPermissions {
 
     /**
      * Returns all fitness permissions (read and write).
-     *
-     * @hide
      */
+    @Hide
     public static Set<String> getAllFitnessPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
             if (sAllFitnessPermissions == null) {
@@ -2036,9 +2027,8 @@ public final class HealthPermissions {
 
     /**
      * Returns all additional permissions.
-     *
-     * @hide
      */
+    @Hide
     public static Set<String> getAllAdditionalPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
             if (sAllAdditionalPermissions == null) {
@@ -2061,9 +2051,8 @@ public final class HealthPermissions {
     /**
      * Returns a collection of all permissions that belong to {@link HEALTH_PERMISSION_GROUP} but
      * should not be exposed to the user when managing an app's permissions.
-     *
-     * @hide
      */
+    @Hide
     public static Set<String> getNormalHealthPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
             if (sNormalHealthPermissions == null) {
@@ -2083,9 +2072,8 @@ public final class HealthPermissions {
 
     /**
      * Returns a set of dataCategories for which this package has WRITE permissions
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public static Set<Integer> getDataCategoriesWithWritePermissionsForPackage(
             @NonNull PackageInfo packageInfo, @NonNull Context context) {
@@ -2131,9 +2119,8 @@ public final class HealthPermissions {
 
     /**
      * Returns true if this package has at least one granted WRITE permission for this category.
-     *
-     * @hide
      */
+    @Hide
     public static boolean getPackageHasWriteHealthPermissionsForCategory(
             @NonNull PackageInfo packageInfo,
             @HealthDataCategory.Type int dataCategory,
@@ -2142,13 +2129,13 @@ public final class HealthPermissions {
                 .contains(dataCategory);
     }
 
-    /** @hide */
+    @Hide
     public static boolean isValidHealthPermission(PermissionInfo permissionInfo) {
         return HEALTH_PERMISSION_GROUP.equals(permissionInfo.group)
                 && isPermissionEnabled(permissionInfo.name);
     }
 
-    /** @hide */
+    @Hide
     // TODO(b/377285620): flag the permissions in the Manifest when fully supported.
     public static boolean isPermissionEnabled(@NonNull String permission) {
         return switch (permission) {

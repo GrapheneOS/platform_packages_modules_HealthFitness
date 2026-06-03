@@ -41,6 +41,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorUUID;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -99,9 +100,8 @@ import java.util.UUID;
 
 /**
  * Helper class for PlannedExerciseSessionRecord.
- *
- * @hide
  */
+@Hide
 public final class PlannedExerciseSessionRecordHelper
         extends IntervalRecordHelper<PlannedExerciseSessionRecordInternal> {
     // Tables.

@@ -21,6 +21,7 @@ import static com.android.server.healthconnect.telemetry.TelemetryJobService.EXT
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -35,9 +36,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * A job scheduled to run weekly.
- *
- * @hide
  */
+@Hide
 public final class DataQualityTelemetryJobScheduler {
     @VisibleForTesting
     public static final String HC_DATA_QUALITY_TELEMETRY_JOBS_NAMESPACE =

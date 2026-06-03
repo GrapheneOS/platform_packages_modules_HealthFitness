@@ -17,6 +17,7 @@
 package android.health.connect.exportimport;
 
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -27,49 +28,43 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Status for a data import.
- *
- * @hide
  */
+@Hide
 public final class ImportStatus implements Parcelable {
 
     /**
      * No error during the last data import.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_IMPORT_ERROR_NONE = 0;
 
     /**
      * Unknown error during the last data import.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_IMPORT_ERROR_UNKNOWN = 1;
 
     /**
      * Indicates that the last import failed because the user picked a file that was not exported by
      * Health Connect.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_IMPORT_ERROR_WRONG_FILE = 2;
 
     /**
      * Indicates that the last import failed because the version of the on device schema does not
      * match the version of the imported database.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_IMPORT_ERROR_VERSION_MISMATCH = 3;
 
     /**
      * Indicates that an import was started and has not yet completed.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_IMPORT_STARTED = 4;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         DATA_IMPORT_ERROR_NONE,

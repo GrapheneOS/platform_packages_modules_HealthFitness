@@ -26,6 +26,7 @@ import static com.android.healthfitness.flags.Flags.extendExportImportTelemetry;
 import static com.android.server.healthconnect.exportimport.ExportImportLogger.NO_VALUE_RECORDED;
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_EXPORT_UNSUCCESSFUL_GENERIC_ERROR;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.health.connect.exportimport.ScheduledExportStatus.DataExportError;
@@ -53,9 +54,8 @@ import java.util.List;
 /**
  * Class that manages export related tasks. In this context, export means to make an encrypted copy
  * of Health Connect data that the user can store in some online storage solution.
- *
- * @hide
  */
+@Hide
 public class ExportManager {
 
     @VisibleForTesting static final String LOCAL_EXPORT_DIR_NAME = "export_import";

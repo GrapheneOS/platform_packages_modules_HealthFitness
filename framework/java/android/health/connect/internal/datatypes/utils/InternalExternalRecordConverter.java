@@ -18,6 +18,7 @@ package android.health.connect.internal.datatypes.utils;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.INTDEF_VALIDATION_ERROR_PREFIX;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Record;
@@ -33,9 +34,8 @@ import java.util.Objects;
 
 /**
  * A helper class used to convert internal and external data types.
- *
- * @hide
  */
+@Hide
 public final class InternalExternalRecordConverter {
     @Nullable
     private static volatile InternalExternalRecordConverter sInternalExternalRecordConverter;

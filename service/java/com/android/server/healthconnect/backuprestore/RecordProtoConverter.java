@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.units.Temperature.fromCelsius;
 
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.SuppressLint;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.units.Energy;
@@ -159,9 +160,8 @@ import java.util.UUID;
 
 /**
  * A helper class used to create {@link RecordInternal} objects using its proto.
- *
- * @hide
  */
+@Hide
 public final class RecordProtoConverter {
 
     public static final int PROTO_VERSION = 4;

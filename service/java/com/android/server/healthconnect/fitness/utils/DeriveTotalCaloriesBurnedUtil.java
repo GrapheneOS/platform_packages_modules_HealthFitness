@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.IntervalRec
 import static com.android.server.healthconnect.fitness.recordhelpers.IntervalRecordHelper.START_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.util.Pair;
 
@@ -42,9 +43,8 @@ import java.util.Objects;
  * Helper class for deriving TotalCaloriesBurned aggregate from {@link
  * android.health.connect.datatypes.BasalMetabolicRateRecord} and {@link
  * android.health.connect.datatypes.ActiveCaloriesBurnedRecord}
- *
- * @hide
  */
+@Hide
 public final class DeriveTotalCaloriesBurnedUtil {
     private final long mStartTime;
     private final long mEndTime;

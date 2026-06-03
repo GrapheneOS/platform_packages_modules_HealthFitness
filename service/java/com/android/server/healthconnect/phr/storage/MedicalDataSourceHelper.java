@@ -46,6 +46,7 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -86,9 +87,8 @@ import java.util.stream.Collectors;
 
 /**
  * Helper class for MedicalDataSource.
- *
- * @hide
  */
+@Hide
 public class MedicalDataSourceHelper {
     // The number of {@link MedicalDataSource}s that an app is allowed to create
     @VisibleForTesting static final int MAX_ALLOWED_MEDICAL_DATA_SOURCES = 20;

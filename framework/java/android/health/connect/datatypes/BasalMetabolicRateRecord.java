@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BASAL_METABOLIC_RATE;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -133,8 +134,8 @@ public final class BasalMetabolicRateRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BasalMetabolicRateRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BasalMetabolicRateRecord buildWithoutValidation() {
             return new BasalMetabolicRateRecord(
@@ -163,7 +164,7 @@ public final class BasalMetabolicRateRecord extends InstantRecord {
                     RECORD_TYPE_BASAL_METABOLIC_RATE,
                     Energy.class);
 
-    /** @hide */
+    @Hide
     @Override
     public BasalMetabolicRateRecordInternal toRecordInternal() {
         BasalMetabolicRateRecordInternal recordInternal =
