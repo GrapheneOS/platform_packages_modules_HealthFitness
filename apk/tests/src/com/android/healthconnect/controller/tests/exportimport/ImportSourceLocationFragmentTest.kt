@@ -56,6 +56,7 @@ import com.android.healthconnect.controller.exportimport.api.HealthDataExportMan
 import com.android.healthconnect.controller.service.HealthDataExportManagerModule
 import com.android.healthconnect.controller.tests.utils.assertCurrentDestination
 import com.android.healthconnect.controller.tests.utils.checkBoxOf
+import com.android.healthconnect.controller.tests.utils.clickOnRecyclerViewItemWithText
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthDataExportManager
 import com.android.healthconnect.controller.tests.utils.launchFragment
@@ -269,7 +270,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isChecked()))
         }
@@ -297,10 +298,10 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
-            onIdle()
-            onView(withText(TEST_DOCUMENT_PROVIDER_2_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_2_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
+            onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isChecked()))
+
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_2_TITLE)
             onIdle()
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isNotChecked()))
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_2_TITLE)).check(matches(isChecked()))
@@ -329,7 +330,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withId(R.id.primary_button_full)).check(matches(isEnabled()))
         }
@@ -357,7 +358,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
             onView(withId(R.id.primary_button_full)).perform(click())
@@ -406,7 +407,7 @@ class ImportSourceLocationFragmentTest {
                     )
 
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-                onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+                clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
                 onIdle()
                 onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
                 onView(withId(R.id.primary_button_full)).perform(click())
@@ -447,7 +448,7 @@ class ImportSourceLocationFragmentTest {
                     )
 
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-                onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+                clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
                 onIdle()
                 onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
                 onView(withId(R.id.primary_button_full)).perform(click())
@@ -482,7 +483,7 @@ class ImportSourceLocationFragmentTest {
                     )
 
                 onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-                onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+                clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
                 onIdle()
                 onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
                 onView(withId(R.id.primary_button_full)).perform(click())
@@ -553,7 +554,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
 
             onView(withText("Choose an account")).inRoot(isDialog()).check(matches(isDisplayed()))
@@ -597,7 +598,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -648,7 +649,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -855,7 +856,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
 
             onView(withText("Choose an account")).inRoot(isDialog()).check(matches(isDisplayed()))
@@ -892,7 +893,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -936,7 +937,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use {
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -1104,7 +1105,7 @@ class ImportSourceLocationFragmentTest {
         launchFragment<ExportDestinationFragment>(Bundle()).use {
             // Selects the second account for provider 1.
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -1122,13 +1123,12 @@ class ImportSourceLocationFragmentTest {
                     )
                 )
                 .check(matches(isDisplayed()))
-            // Selects the provider 2.
             onView(withText(TEST_DOCUMENT_PROVIDER_2_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_2_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_2_TITLE)
             onView(checkBoxOf(TEST_DOCUMENT_PROVIDER_2_TITLE)).check(matches(isChecked()))
             // Switches back to provider 1.
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
 
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
@@ -1166,7 +1166,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use { scenario ->
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
@@ -1221,7 +1221,7 @@ class ImportSourceLocationFragmentTest {
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
         launchFragment<ImportSourceLocationFragment>(Bundle()).use { scenario ->
             onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            clickOnRecyclerViewItemWithText(TEST_DOCUMENT_PROVIDER_1_TITLE)
             onIdle()
             onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
                 .inRoot(isDialog())
