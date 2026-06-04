@@ -19,6 +19,7 @@ package com.android.server.healthconnect.storage;
 import static com.android.server.healthconnect.storage.DatabaseUpgradeHelper.executeSqlStatements;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.checkColumnExists;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
@@ -37,9 +38,8 @@ import com.android.server.healthconnect.storage.request.AlterTableRequest;
  * <p>Note this functionality should not be used for database upgrades or downgrades that effect
  * users or for rolling out flags. This should only be used for managing changes while a feature is
  * in development, and only developers will be affected.
- *
- * @hide
  */
+@Hide
 public final class DevelopmentDatabaseHelper {
     private static final String TAG = "HealthConnectDevDb";
 

@@ -18,6 +18,7 @@ package com.android.server.healthconnect.common.logging;
 
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 
+import android.annotation.Hide;
 import android.content.pm.PackageInfo;
 import android.health.connect.HealthPermissions;
 
@@ -40,9 +41,8 @@ import java.util.Set;
 
 /**
  * Collects Health Connect usage stats.
- *
- * @hide
  */
+@Hide
 public final class UsageStatsCollector {
 
     @VisibleForTesting static final String EXPORT_PERIOD_PREFERENCE_KEY = "export_period_key";

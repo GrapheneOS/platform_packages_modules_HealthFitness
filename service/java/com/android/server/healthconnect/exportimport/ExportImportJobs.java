@@ -18,6 +18,7 @@ package com.android.server.healthconnect.exportimport;
 
 import static com.android.healthfitness.flags.Flags.extendExportImportTelemetry;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -34,9 +35,8 @@ import java.util.Objects;
 
 /**
  * Defines jobs related to Health Connect export and imports.
- *
- * @hide
  */
+@Hide
 public class ExportImportJobs {
     private static final String TAG = "HealthConnectExportJobs";
     private static final int MIN_JOB_ID = ExportImportJobs.class.hashCode();

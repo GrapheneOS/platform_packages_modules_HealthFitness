@@ -29,6 +29,7 @@ import static com.android.server.healthconnect.exportimport.ExportImportNotifica
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_IMPORT_UNSUCCESSFUL_VERSION_MISMATCH;
 import static com.android.server.healthconnect.exportimport.ExportManager.LOCAL_EXPORT_DATABASE_FILE_NAME;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -54,9 +55,8 @@ import java.util.zip.ZipException;
 
 /**
  * Manages import related tasks.
- *
- * @hide
  */
+@Hide
 public class ImportManager {
 
     @VisibleForTesting static final String IMPORT_DATABASE_DIR_NAME = "export_import";

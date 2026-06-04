@@ -18,6 +18,7 @@ package com.android.server.healthconnect.phr.storage;
 
 import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGER_NOT_NULL;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.util.Pair;
 
@@ -31,9 +32,8 @@ import java.util.List;
  * Helper class for medical_resource_indices table. This is a child table of medical_resource_table
  * and will store extracted information from the FHIR JSONs (e.g. display name) and the category
  * each MedicalResource belongs to. For more context: http://shortn/_E5yENKUACX
- *
- * @hide
  */
+@Hide
 public class MedicalResourceIndicesHelper {
     private static final String MEDICAL_RESOURCE_INDICES_TABLE_NAME =
             "medical_resource_indices_table";

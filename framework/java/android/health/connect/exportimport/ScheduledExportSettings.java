@@ -18,6 +18,7 @@ package android.health.connect.exportimport;
 
 import static android.health.connect.Constants.DEFAULT_INT;
 
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -29,9 +30,8 @@ import java.util.Objects;
 
 /**
  * Settings for configuring the scheduled export service.
- *
- * @hide
  */
+@Hide
 public final class ScheduledExportSettings implements Parcelable {
     @NonNull
     public static final Creator<ScheduledExportSettings> CREATOR =

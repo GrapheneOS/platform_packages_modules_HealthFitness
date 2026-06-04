@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -100,8 +101,8 @@ public final class ActiveCaloriesBurnedRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link ActiveCaloriesBurnedRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ActiveCaloriesBurnedRecord buildWithoutValidation() {
             return new ActiveCaloriesBurnedRecord(
@@ -207,7 +208,7 @@ public final class ActiveCaloriesBurnedRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getEnergy());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public ActiveCaloriesBurnedRecordInternal toRecordInternal() {
         ActiveCaloriesBurnedRecordInternal recordInternal =

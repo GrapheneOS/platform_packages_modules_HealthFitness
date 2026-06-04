@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.Record;
@@ -43,7 +44,7 @@ public class HealthDataCategory {
 
     private HealthDataCategory() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         UNKNOWN,
         ACTIVITY,

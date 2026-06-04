@@ -18,6 +18,7 @@ package com.android.server.healthconnect.fitness.recordhelpers;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGER;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -29,9 +30,8 @@ import java.util.List;
 
 /**
  * Helper class for OvulationTestRecord.
- *
- * @hide
  */
+@Hide
 public final class OvulationTestRecordHelper
         extends InstantRecordHelper<OvulationTestRecordInternal> {
     private static final String OVULATION_TEST_RECORD_TABLE_NAME = "ovulation_test_record_table";

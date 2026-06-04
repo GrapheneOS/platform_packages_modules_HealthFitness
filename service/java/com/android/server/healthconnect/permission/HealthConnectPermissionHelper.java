@@ -27,6 +27,7 @@ import static android.health.connect.common.PermissionUtils.getRequestedHealthPe
 
 import static com.android.server.healthconnect.permission.PackageInfoUtils.getPackageInfoUnchecked;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.app.ActivityManager;
 import android.content.Context;
@@ -68,9 +69,8 @@ import java.util.stream.Stream;
 
 /**
  * A handler for HealthConnect permission-related logic.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectPermissionHelper {
     private static final Period GRANT_TIME_TO_START_ACCESS_DATE_PERIOD = Period.ofDays(30);
     private static final String TAG = "HealthConnectPermissionHelper";
@@ -518,8 +518,8 @@ public final class HealthConnectPermissionHelper {
      *
      * @param user the user for which to return the health apps
      * @return a list of {@link HealthApp} objects representing compatible applications
-     * @hide
      */
+    @Hide
     public List<HealthApp> getHealthApps(UserHandle user) {
         enforceManageHealthPermissions(/* message= */ "getHealthApps");
         return getHealthAppsWithoutPermissionCheck(user);
@@ -1608,9 +1608,8 @@ public final class HealthConnectPermissionHelper {
     /**
      * Returns the new, appropriate status based on the {@code previousState} and whether the
      * permission {@code isGranted}.
-     *
-     * @hide
      */
+    @Hide
     @HealthPermissions.PermissionStatus
     private static int updateStatus(
             @HealthPermissions.PermissionStatus int previousState, boolean isGranted) {

@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.migration.MigrationConstants.HC_P
 import static com.android.server.healthconnect.migration.MigrationUtils.filterIntent;
 import static com.android.server.healthconnect.migration.MigrationUtils.filterPermissions;
 
+import android.annotation.Hide;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -47,9 +48,8 @@ import java.util.Objects;
  *       android.health.connect.HealthConnectManager#ACTION_HEALTH_CONNECT_MIGRATION_READY} to
  *       migration aware apps to prompt them to start/continue HC data migration.
  * </ul>
- *
- * @hide
  */
+@Hide
 public class MigrationBroadcast {
 
     private static final String TAG = "HealthConnectMigrationBroadcast";

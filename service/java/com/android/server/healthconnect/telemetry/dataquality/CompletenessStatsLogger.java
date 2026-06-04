@@ -19,6 +19,7 @@ package com.android.server.healthconnect.telemetry.dataquality;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DEVICE_INFO_STATS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_RECORDING_METHOD_STATS;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -31,9 +32,8 @@ import java.util.Set;
 
 /**
  * Logs Health Connect data completeness stats. Including recording method and device info.
- *
- * @hide
  */
+@Hide
 public final class CompletenessStatsLogger {
     private static final InternalHealthConnectMappings HEALTH_CONNECT_MAPPINGS =
             InternalHealthConnectMappings.getInstance();

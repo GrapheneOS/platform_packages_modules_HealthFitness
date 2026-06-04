@@ -18,6 +18,7 @@ package com.android.server.healthconnect.permission;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -34,9 +35,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Listener for permission changes happening across all apps for all users on device.
- *
- * @hide
  */
+@Hide
 public class HealthConnectPermissionsChangedListener
         implements PackageManager.OnPermissionsChangedListener {
 

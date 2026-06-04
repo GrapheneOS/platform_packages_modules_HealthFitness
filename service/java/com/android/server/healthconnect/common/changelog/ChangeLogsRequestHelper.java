@@ -30,6 +30,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorStringList;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.changelog.ChangeLogTokenRequest;
@@ -59,9 +60,8 @@ import java.util.List;
  *
  * <p>This class returns the row_id of the change_log_request_table as a token, that can later be
  * used to recreate the request.
- *
- * @hide
  */
+@Hide
 public final class ChangeLogsRequestHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "change_log_request_table";
     private static final Duration DEFAULT_CHANGE_LOG_RETENTION = Duration.ofDays(32);

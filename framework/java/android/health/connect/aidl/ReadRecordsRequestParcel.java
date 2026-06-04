@@ -19,6 +19,7 @@ package android.health.connect.aidl;
 import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.Constants.DEFAULT_LONG;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.ReadRecordsRequestUsingFilters;
@@ -38,9 +39,8 @@ import java.util.stream.Collectors;
 
 /**
  * A Parcel to carry read request to {@see HealthConnectManager#readRecords}
- *
- * @hide
  */
+@Hide
 public class ReadRecordsRequestParcel
         implements Parcelable, PackageNameUnmasker<ReadRecordsRequestParcel> {
     public static final Creator<ReadRecordsRequestParcel> CREATOR =
@@ -229,9 +229,8 @@ public class ReadRecordsRequestParcel
      * <p>This function is exclusively intended for reading device records where data must be
      * attributed to a synthetic package rather than the calling applications. It must not be used
      * outside of the internal device record reading workflow.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ReadRecordsRequestParcel toDdpRequestParcel(@NonNull String syntheticPackageName) {
         if (mPackageFilters.isEmpty()) {

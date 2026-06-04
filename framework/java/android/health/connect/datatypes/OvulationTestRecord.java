@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -95,15 +96,14 @@ public final class OvulationTestRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(RESULT_INCONCLUSIVE, RESULT_POSITIVE, RESULT_HIGH, RESULT_NEGATIVE);
 
         OvulationTestResult() {}
 
-        /** @hide */
+        @Hide
         @IntDef({RESULT_INCONCLUSIVE, RESULT_POSITIVE, RESULT_HIGH, RESULT_NEGATIVE})
         @Retention(RetentionPolicy.SOURCE)
         public @interface OvulationTestResults {}
@@ -171,8 +171,8 @@ public final class OvulationTestRecord extends InstantRecord {
 
         /**
          * @return Object of {@link OvulationTestRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public OvulationTestRecord buildWithoutValidation() {
             return new OvulationTestRecord(mMetadata, mTime, mZoneOffset, mResult, true);
@@ -187,7 +187,7 @@ public final class OvulationTestRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public OvulationTestRecordInternal toRecordInternal() {
         OvulationTestRecordInternal recordInternal =

@@ -28,6 +28,7 @@ import static com.android.server.healthconnect.onboarding.OnboardingNotification
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -46,9 +47,8 @@ import java.time.Duration;
 
 /**
  * Defines jobs related to Health Connect onboarding.
- *
- * @hide
  */
+@Hide
 public final class OnboardingNotificationJob {
     public static final String ONBOARDING_NOTIFICATION_JOB_NAME = "onboarding_notification_job";
     public static final String ONBOARDING_NOTIFICATION_JOB_NAMESPACE =

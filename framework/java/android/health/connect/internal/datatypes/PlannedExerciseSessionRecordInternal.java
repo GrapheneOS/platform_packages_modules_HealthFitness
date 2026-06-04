@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.ExerciseSessionType;
@@ -30,10 +31,9 @@ import java.util.UUID;
 
 /**
  * Represents a planned workout that should be completed by the user.
- *
- * @hide
  * @see PlannedExerciseSessionRecord
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_PLANNED_EXERCISE_SESSION)
 public final class PlannedExerciseSessionRecordInternal
         extends IntervalRecordInternal<PlannedExerciseSessionRecord> {

@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.CervicalMucusRecord;
 import android.health.connect.datatypes.CervicalMucusRecord.CervicalMucusAppearance;
@@ -25,8 +26,8 @@ import android.os.Parcel;
 
 /**
  * @see CervicalMucusRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_CERVICAL_MUCUS)
 public final class CervicalMucusRecordInternal extends InstantRecordInternal<CervicalMucusRecord> {
     private int mSensation;

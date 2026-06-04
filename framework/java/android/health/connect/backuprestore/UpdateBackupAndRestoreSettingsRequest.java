@@ -17,6 +17,7 @@
 package android.health.connect.backuprestore;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -30,9 +31,8 @@ import java.util.Objects;
 
 /**
  * A request to change the backup and restore User settings in Health Connect.
- *
- * @hide
  */
+@Hide
 @FlaggedApi(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
 public final class UpdateBackupAndRestoreSettingsRequest implements Parcelable {
 
@@ -68,8 +68,8 @@ public final class UpdateBackupAndRestoreSettingsRequest implements Parcelable {
      * Enum for the enablement states for Cloud backups.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupAndRestoreSettings
-     * @hide
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(

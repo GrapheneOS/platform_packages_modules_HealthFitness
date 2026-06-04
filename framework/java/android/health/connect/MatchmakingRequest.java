@@ -22,6 +22,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.DataOrigin;
@@ -137,7 +138,7 @@ public final class MatchmakingRequest implements Parcelable {
         return mRecordTypes;
     }
 
-    /** @hide */
+    @Hide
     @Nullable
     public String getCallingPackageName() {
         return mCallingPackageName;
@@ -221,7 +222,7 @@ public final class MatchmakingRequest implements Parcelable {
                 .collect(Collectors.joining(", ", "[", "]"));
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public MatchmakingRequest toUnmasked(@NonNull Function<String, String> packageUnmasker) {
         return new MatchmakingRequest(
@@ -287,8 +288,8 @@ public final class MatchmakingRequest implements Parcelable {
          *
          * @param callingPackageName The package name to set.
          * @return This builder.
-         * @hide
          */
+        @Hide
         @NonNull
         public Builder setCallingPackageName(@NonNull String callingPackageName) {
             mCallingPackageName = requireNonNull(callingPackageName);

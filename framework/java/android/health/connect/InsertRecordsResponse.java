@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Record;
 
@@ -28,7 +29,7 @@ import java.util.List;
 public class InsertRecordsResponse {
     final List<Record> mRecords;
 
-    /** @hide */
+    @Hide
     public InsertRecordsResponse(@NonNull List<Record> records) {
         mRecords = records;
     }

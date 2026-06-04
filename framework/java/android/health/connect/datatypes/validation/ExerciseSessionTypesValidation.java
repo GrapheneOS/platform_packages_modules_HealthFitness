@@ -111,6 +111,7 @@ import static android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESS
 import static android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_YOGA;
 import static android.health.connect.datatypes.ExerciseSessionType.isKnownSessionType;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.ExerciseRoute;
 import android.health.connect.datatypes.ExerciseSegment;
 import android.util.ArrayMap;
@@ -126,9 +127,8 @@ import java.util.Set;
  * Class to validate compatibility between {@link
  * android.health.connect.datatypes.ExerciseSessionRecord} type and child {@link
  * android.health.connect.datatypes.ExerciseSegment} types.
- *
- * @hide
  */
+@Hide
 public final class ExerciseSessionTypesValidation {
     private static final String TAG = "ExerciseSessionsValidations";
 
@@ -275,9 +275,8 @@ public final class ExerciseSessionTypesValidation {
     /**
      * Validates that session type is compatible with segments types. Skips checks if the session or
      * segment type is not known with the current module version.
-     *
-     * @hide
      */
+    @Hide
     public static void validateSessionAndSegmentsTypes(
             int sessionType, List<ExerciseSegment> segments) {
         if (!isKnownSessionType(sessionType)) {
@@ -312,9 +311,8 @@ public final class ExerciseSessionTypesValidation {
     /**
      * Validates that all {@link ExerciseRoute} locations timestamps are within session start and
      * end time interval.
-     *
-     * @hide
      */
+    @Hide
     public static void validateExerciseRouteTimestamps(
             Instant sessionStartTime, Instant sessionEndTime, ExerciseRoute route) {
         if (route == null) {

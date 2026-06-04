@@ -19,6 +19,7 @@ package android.health.connect.aidl;
 import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.Constants.DEFAULT_LONG;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.AggregateRecordsRequest;
@@ -39,7 +40,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** @hide */
+@Hide
 public class AggregateDataRequestParcel
         implements Parcelable, PackageNameUnmasker<AggregateDataRequestParcel> {
     public static final Creator<AggregateDataRequestParcel> CREATOR =

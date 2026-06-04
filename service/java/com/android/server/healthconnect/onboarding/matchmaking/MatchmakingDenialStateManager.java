@@ -15,6 +15,7 @@
  */
 package com.android.server.healthconnect.onboarding.matchmaking;
 
+import android.annotation.Hide;
 import android.health.connect.HealthDataCategory;
 import android.util.Slog;
 
@@ -30,9 +31,8 @@ import java.util.Base64;
 
 /**
  * Manages the state of matchmaking denials for apps.
- *
- * @hide
  */
+@Hide
 public final class MatchmakingDenialStateManager {
     private static final String TAG = MatchmakingDenialStateManager.class.getSimpleName();
 

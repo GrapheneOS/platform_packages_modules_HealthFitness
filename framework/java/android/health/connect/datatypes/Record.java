@@ -21,6 +21,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.valida
 import static com.android.healthfitness.flags.Flags.FLAG_TEMPORAL_FIELD_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -56,7 +57,7 @@ public abstract class Record {
     @FlaggedApi(FLAG_TEMPORAL_FIELD_API)
     public static final int RECORD_TEMPORAL_TYPE_LOCAL_DATE = 2;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         RECORD_TEMPORAL_TYPE_INSTANT,
@@ -121,6 +122,6 @@ public abstract class Record {
         return Objects.hash(getMetadata(), getRecordType());
     }
 
-    /** @hide */
+    @Hide
     public abstract RecordInternal<?> toRecordInternal();
 }

@@ -155,6 +155,7 @@ import static com.android.server.healthconnect.fitness.mappings.RecordTypeIdForU
 import static com.android.server.healthconnect.fitness.mappings.RecordTypeIdForUuid.RECORD_TYPE_ID_FOR_UUID_WEIGHT;
 import static com.android.server.healthconnect.fitness.mappings.RecordTypeIdForUuid.RECORD_TYPE_ID_FOR_UUID_WHEELCHAIR_PUSHES;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.HealthFitnessStatsLog;
 
@@ -211,7 +212,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-/** @hide */
+@Hide
 @VisibleForTesting(visibility = PACKAGE)
 public class InternalDataTypeDescriptors {
 

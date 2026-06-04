@@ -38,6 +38,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getDed
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.OR;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -94,9 +95,8 @@ import java.util.UUID;
 
 /**
  * Parent class for all the helper classes for all the records
- *
- * @hide
  */
+@Hide
 public abstract class RecordHelper<T extends RecordInternal<?>> {
     public static final String PRIMARY_COLUMN_NAME = "row_id";
     public static final String UUID_COLUMN_NAME = "uuid";

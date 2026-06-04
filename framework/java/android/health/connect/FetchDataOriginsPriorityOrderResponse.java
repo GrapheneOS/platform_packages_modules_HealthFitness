@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.DataOrigin;
@@ -30,8 +31,8 @@ public final class FetchDataOriginsPriorityOrderResponse {
 
     /**
      * @param dataOriginsPriorityOrder dataOrigins in priority order
-     * @hide
      */
+    @Hide
     public FetchDataOriginsPriorityOrderResponse(
             @NonNull List<DataOrigin> dataOriginsPriorityOrder) {
         Objects.requireNonNull(dataOriginsPriorityOrder);

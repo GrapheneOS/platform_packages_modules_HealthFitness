@@ -19,6 +19,7 @@ package com.android.server.healthconnect.fitness.recordhelpers;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL_NOT_NULL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.BodyWaterMassRecord;
@@ -31,9 +32,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link BodyWaterMassRecord}.
- *
- * @hide
  */
+@Hide
 public final class BodyWaterMassRecordHelper
         extends InstantRecordHelper<BodyWaterMassRecordInternal> {
     private static final String BODY_WATER_MASS_RECORD_TABLE_NAME = "body_water_mass_record_table";

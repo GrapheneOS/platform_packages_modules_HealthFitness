@@ -22,6 +22,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.sortAn
 
 import android.annotation.FlaggedApi;
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.validation.ExerciseSessionTypesValidation;
@@ -392,8 +393,8 @@ public final class ExerciseSessionRecord extends IntervalRecord {
          * requested via UI intent.
          *
          * @param hasRoute flag whether the session has recorded {@link ExerciseRoute}
-         * @hide
          */
+        @Hide
         @NonNull
         public Builder setHasRoute(boolean hasRoute) {
             mHasRoute = hasRoute;
@@ -442,8 +443,8 @@ public final class ExerciseSessionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link ExerciseSessionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ExerciseSessionRecord buildWithoutValidation() {
             return new ExerciseSessionRecord(
@@ -486,7 +487,7 @@ public final class ExerciseSessionRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public ExerciseSessionRecordInternal toRecordInternal() {
         ExerciseSessionRecordInternal recordInternal =

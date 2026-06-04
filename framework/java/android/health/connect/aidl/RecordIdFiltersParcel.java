@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.RecordIdFilter;
 import android.health.connect.datatypes.Record;
@@ -27,7 +28,7 @@ import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 
-/** @hide */
+@Hide
 public final class RecordIdFiltersParcel implements Parcelable {
     private static final String TAG = RecordIdFiltersParcel.class.getSimpleName();
 

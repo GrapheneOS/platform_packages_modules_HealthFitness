@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.common.logging;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.device.SyntheticPackageNameMatcher;
 
@@ -26,9 +27,8 @@ import java.util.Set;
 
 /**
  * Class to log Health Connect Ecosystem metrics every 24hrs.
- *
- * @hide
  */
+@Hide
 class EcosystemStatsLogger {
 
     private final HealthFitnessStatsLog mStatsLog;

@@ -20,6 +20,7 @@ import static android.health.connect.Constants.DEFAULT_FLOAT;
 import static android.health.connect.Constants.DEFAULT_INT;
 
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -179,7 +180,7 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
         return mInterval.getEndTime();
     }
 
-    /** @hide */
+    @Hide
     @Override
     public TimeInterval getInterval() {
         return mInterval;
@@ -209,7 +210,7 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
                 mInterval);
     }
 
-    /** @hide */
+    @Hide
     public ExerciseSegmentInternal toSegmentInternal() {
         ExerciseSegmentInternal segment =
                 new ExerciseSegmentInternal()
@@ -369,8 +370,8 @@ public final class ExerciseSegment implements TimeInterval.TimeIntervalHolder {
 
         /**
          * @return Object of {@link ExerciseSegment} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ExerciseSegment buildWithoutValidation() {
             return new ExerciseSegment(

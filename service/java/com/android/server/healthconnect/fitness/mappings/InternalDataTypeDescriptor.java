@@ -22,6 +22,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static com.android.internal.util.Preconditions.checkArgument;
 import static com.android.server.healthconnect.fitness.mappings.RecordTypeIdForUuid.RECORD_TYPE_ID_FOR_UUID_UNKNOWN;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 
@@ -29,7 +30,7 @@ import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 
 import java.util.Objects;
 
-/** @hide */
+@Hide
 final class InternalDataTypeDescriptor {
     @RecordTypeIdentifier.RecordType private final int mRecordTypeIdentifier;
     private final RecordHelper<?> mRecordHelper;

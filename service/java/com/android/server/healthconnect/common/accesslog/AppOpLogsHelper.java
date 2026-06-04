@@ -28,6 +28,7 @@ import static android.app.AppOpsManager.OP_FLAG_SELF;
 import static android.app.AppOpsManager.OP_FLAG_TRUSTED_PROXIED;
 import static android.app.AppOpsManager.OP_FLAG_TRUSTED_PROXY;
 
+import android.annotation.Hide;
 import android.app.AppOpsManager;
 import android.app.AppOpsManager.AttributedOpEntry;
 import android.app.AppOpsManager.HistoricalOp;
@@ -55,9 +56,8 @@ import java.util.stream.Collectors;
 
 /**
  * A helper class to fetch and store the access logs from AppOps.
- *
- * @hide
  */
+@Hide
 public final class AppOpLogsHelper {
     private static final String TAG = "AppOpLogsHelper";
     private static final int AGGREGATE_DATA_FILTER_BEGIN_DAYS_1 = 1;

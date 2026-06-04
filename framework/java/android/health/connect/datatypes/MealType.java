@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 
 import java.lang.annotation.Retention;
@@ -41,9 +42,8 @@ public final class MealType {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_TYPES =
             Set.of(
                     MEAL_TYPE_UNKNOWN,
@@ -54,7 +54,7 @@ public final class MealType {
 
     private MealType() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         MEAL_TYPE_UNKNOWN,
         MEAL_TYPE_BREAKFAST,

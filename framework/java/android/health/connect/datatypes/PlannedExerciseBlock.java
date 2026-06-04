@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.internal.datatypes.PlannedExerciseBlockInternal;
@@ -139,7 +140,7 @@ public final class PlannedExerciseBlock {
         }
     }
 
-    /** @hide */
+    @Hide
     public PlannedExerciseBlockInternal toInternalObject() {
         PlannedExerciseBlockInternal result = new PlannedExerciseBlockInternal(getRepetitions());
         if (mDescription != null) {

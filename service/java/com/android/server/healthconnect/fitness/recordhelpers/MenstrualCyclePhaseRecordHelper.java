@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGE
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.MenstrualCyclePhaseRecord;
@@ -37,9 +38,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link MenstrualCyclePhaseRecord}
- *
- * @hide
  */
+@Hide
 public final class MenstrualCyclePhaseRecordHelper
         extends IntervalRecordHelper<MenstrualCyclePhaseRecordInternal> {
     @VisibleForTesting public static final String TABLE_NAME = "menstrual_cycle_phase_record_table";

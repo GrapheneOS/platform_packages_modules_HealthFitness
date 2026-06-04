@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -160,8 +161,8 @@ public final class HeartRateRecord extends IntervalRecord {
          * @param beatsPerMinute Heart beats per minute.
          * @param time The point in time when the measurement was taken.
          * @param skipValidation Boolean flag to skip validation of record values.
-         * @hide
          */
+        @Hide
         public HeartRateSample(long beatsPerMinute, @NonNull Instant time, boolean skipValidation) {
             Objects.requireNonNull(time);
             if (!skipValidation) {
@@ -304,8 +305,8 @@ public final class HeartRateRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link HeartRateRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public HeartRateRecord buildWithoutValidation() {
             return new HeartRateRecord(
@@ -334,7 +335,7 @@ public final class HeartRateRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public HeartRateRecordInternal toRecordInternal() {
         Set<HeartRateRecordInternal.HeartRateSample> samples = new HashSet<>(getSamples().size());

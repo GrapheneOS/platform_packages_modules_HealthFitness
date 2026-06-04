@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -106,8 +107,8 @@ public final class DistanceRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link DistanceRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public DistanceRecord buildWithoutValidation() {
             return new DistanceRecord(
@@ -212,7 +213,7 @@ public final class DistanceRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getDistance());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public DistanceRecordInternal toRecordInternal() {
         DistanceRecordInternal recordInternal =

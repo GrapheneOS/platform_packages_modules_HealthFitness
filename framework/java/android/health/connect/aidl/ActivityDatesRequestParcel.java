@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Record;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
@@ -30,9 +31,8 @@ import java.util.stream.Collectors;
 
 /**
  * A parcel for activity dates request containing list of record classes to query for.
- *
- * @hide
  */
+@Hide
 public final class ActivityDatesRequestParcel implements Parcelable {
     @android.annotation.NonNull
     public static final Creator<ActivityDatesRequestParcel> CREATOR =

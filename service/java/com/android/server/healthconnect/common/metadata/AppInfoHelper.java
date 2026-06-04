@@ -34,6 +34,7 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
 import android.content.ContentValues;
@@ -91,9 +92,8 @@ import java.util.stream.Collectors;
  * A class to help with the DB transaction for storing Application Info. {@link AppInfoHelper} acts
  * as a layer b/w the application_info_table stored in the DB and helps perform insert and read
  * operations on the table
- *
- * @hide
  */
+@Hide
 public final class AppInfoHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "application_info_table";
     public static final String APPLICATION_COLUMN_NAME = "app_name";

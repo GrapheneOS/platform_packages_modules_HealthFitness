@@ -18,15 +18,15 @@ package com.android.server.healthconnect.phr.validations;
 
 import static android.health.connect.datatypes.FhirResource.FhirResourceType;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.FhirVersion;
 
 import org.json.JSONObject;
 
 /**
  * Performs validation on a FHIR JSON Object, based on the FHIR version R4.
- *
- * @hide
  */
+@Hide
 public class FhirResourceValidator {
 
     private final FhirObjectTypeValidator mFhirObjectTypeValidator;

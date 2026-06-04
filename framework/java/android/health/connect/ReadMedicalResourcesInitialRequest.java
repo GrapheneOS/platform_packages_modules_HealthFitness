@@ -29,6 +29,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.health.connect.aidl.ReadMedicalResourcesRequestParcel;
@@ -129,9 +130,8 @@ public final class ReadMedicalResourcesInitialRequest extends ReadMedicalResourc
 
     /**
      * Returns an instance of {@link ReadMedicalResourcesRequestParcel} to carry the request.
-     *
-     * @hide
      */
+    @Hide
     public ReadMedicalResourcesRequestParcel toParcel() {
         return new ReadMedicalResourcesRequestParcel(this);
     }

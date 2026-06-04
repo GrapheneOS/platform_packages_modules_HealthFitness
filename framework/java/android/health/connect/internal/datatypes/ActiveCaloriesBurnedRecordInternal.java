@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.Identifier;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see ActiveCaloriesBurnedRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED)
 public final class ActiveCaloriesBurnedRecordInternal
         extends IntervalRecordInternal<ActiveCaloriesBurnedRecord> {

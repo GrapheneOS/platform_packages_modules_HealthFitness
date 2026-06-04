@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 
 import java.lang.annotation.Retention;
@@ -35,9 +36,8 @@ import java.lang.annotation.RetentionPolicy;
  * prevents applications from inferring health conditions based solely on the availability of
  * specific hardware (e.g., inferring diabetes from the presence of a Blood Glucose monitor) without
  * holding the necessary permissions.
- *
- * @hide
  */
+@Hide
 @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
 public final class RecordTypeSensitivity {
 
@@ -81,7 +81,7 @@ public final class RecordTypeSensitivity {
 
     private RecordTypeSensitivity() {}
 
-    /** @hide */
+    @Hide
     @IntDef({SENSITIVE, INSENSITIVE})
     @Retention(RetentionPolicy.SOURCE)
     public @interface Sensitivity {}

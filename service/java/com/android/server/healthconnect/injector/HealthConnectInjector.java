@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.injector;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
@@ -108,9 +109,8 @@ import java.io.File;
 
 /**
  * Interface for Health Connect Dependency Injector.
- *
- * @hide
  */
+@Hide
 public abstract class HealthConnectInjector {
 
     @Nullable private static HealthConnectInjector sHealthConnectInjector;

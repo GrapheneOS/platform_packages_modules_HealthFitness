@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.storage;
 
+import android.annotation.Hide;
+
 import com.android.server.healthconnect.storage.request.DeleteTableRequest;
 
 import java.util.ArrayList;
@@ -23,9 +25,8 @@ import java.util.List;
 
 /**
  * Parent class for the database helper classes containing common methods
- *
- * @hide
  */
+@Hide
 public abstract class DatabaseHelper {
 
     protected DatabaseHelper(DatabaseHelpers databaseHelpers) {

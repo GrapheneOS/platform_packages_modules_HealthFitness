@@ -20,6 +20,7 @@ import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_UDI_STATS_REPO
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.device.SyntheticPackageNameMatcher;
 
@@ -27,9 +28,8 @@ import java.util.List;
 
 /**
  * Logs Health Connect device UDI usage info.
- *
- * @hide
  */
+@Hide
 public final class UdiStatsLogger {
 
     private final HealthFitnessStatsLog mHealthFitnessStatsLog;

@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.datatypes.Record;
@@ -34,7 +35,7 @@ public abstract class ReadRecordsRequest<T extends Record> {
     /** Record class for record type identifier of the ReadRecordsRequest */
     private final Class<T> mRecordType;
 
-    /** @hide */
+    @Hide
     protected ReadRecordsRequest(@NonNull Class<T> recordType) {
         Objects.requireNonNull(recordType);
         mRecordType = recordType;
@@ -46,7 +47,7 @@ public abstract class ReadRecordsRequest<T extends Record> {
         return mRecordType;
     }
 
-    /** @hide */
+    @Hide
     @SuppressWarnings("HiddenAbstractMethod")
     abstract ReadRecordsRequestParcel toReadRecordsRequestParcel();
 }

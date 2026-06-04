@@ -16,13 +16,14 @@
 
 package com.android.server.healthconnect.utils;
 
+import android.annotation.Hide;
+
 import java.time.Instant;
 
 /**
  * Class for implementing a {@link TimeSource}.
- *
- * @hide
  */
+@Hide
 public class TimeSourceImpl implements TimeSource {
     @Override
     public Instant getInstantNow() {

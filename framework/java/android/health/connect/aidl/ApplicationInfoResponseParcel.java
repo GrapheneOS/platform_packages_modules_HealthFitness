@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.datatypes.AppInfo;
@@ -30,9 +31,8 @@ import java.util.function.Function;
 
 /**
  * A parcel to carry response to {@link HealthConnectManager#getContributorApplicationsInfo}
- *
- * @hide
  */
+@Hide
 public class ApplicationInfoResponseParcel
         implements Parcelable, PackageNameMasker<ApplicationInfoResponseParcel> {
 

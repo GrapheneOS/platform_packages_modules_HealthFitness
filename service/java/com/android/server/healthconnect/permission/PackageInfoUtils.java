@@ -21,6 +21,7 @@ import static android.content.pm.PackageManager.GET_PERMISSIONS;
 import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY;
 import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_RATIONALE;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
@@ -42,9 +43,8 @@ import java.util.Set;
 
 /**
  * Utility class with PackageInfo-related methods for {@link FirstGrantTimeManager}
- *
- * @hide
  */
+@Hide
 public final class PackageInfoUtils {
     private static final String TAG = "HCPackageInfoUtils";
 

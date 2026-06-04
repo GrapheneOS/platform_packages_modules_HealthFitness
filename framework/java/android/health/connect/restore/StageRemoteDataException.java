@@ -16,6 +16,7 @@
 
 package android.health.connect.restore;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.HealthConnectException;
@@ -48,7 +49,7 @@ public final class StageRemoteDataException extends RuntimeException implements 
         }
     }
 
-    /** @hide */
+    @Hide
     public StageRemoteDataException(
             @NonNull Map<String, HealthConnectException> exceptionsByFileNames) {
         super("StageRemoteDataException");

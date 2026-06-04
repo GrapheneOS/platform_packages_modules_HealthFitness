@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes.utils;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.FhirResource;
 import android.health.connect.datatypes.FhirResource.FhirResourceType;
@@ -26,7 +27,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** @hide */
+@Hide
 public final class FhirResourceTypeStringToIntMapper {
     private static final Map<String, Integer> sFhirResourceTypeStringToIntMap = new HashMap<>();
 

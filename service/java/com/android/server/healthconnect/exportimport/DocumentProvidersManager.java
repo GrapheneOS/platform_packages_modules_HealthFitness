@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.exportimport;
 
+import android.annotation.Hide;
 import android.content.ContentProviderClient;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -34,9 +35,8 @@ import java.util.List;
 
 /**
  * Manages querying the document providers available to use for export/import.
- *
- * @hide
  */
+@Hide
 public final class DocumentProvidersManager {
     private static final String REQUIRED_MIME_TYPE = "application/zip";
 

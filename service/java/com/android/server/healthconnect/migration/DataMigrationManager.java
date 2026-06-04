@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.migration;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
@@ -51,9 +52,8 @@ import java.util.stream.Stream;
 
 /**
  * Controls the data migration flow. Accepts and applies collections of {@link MigrationEntity}.
- *
- * @hide
  */
+@Hide
 public final class DataMigrationManager {
 
     private static final Object sLock = new Object();

@@ -27,6 +27,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -49,9 +50,8 @@ import java.util.List;
  *
  * <p>This class returns the row_id of the backup_token_table as a token, that can later be used to
  * recreate the backup token.
- *
- * @hide
  */
+@Hide
 public class BackupChangeTokenHelper {
     private static final String TABLE_NAME = "backup_change_token_table";
     private static final String RECORD_TYPE_COLUMN_NAME = "record_type";

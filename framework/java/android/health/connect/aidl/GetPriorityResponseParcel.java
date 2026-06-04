@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.FetchDataOriginsPriorityOrderResponse;
 import android.health.connect.datatypes.DataOrigin;
@@ -27,7 +28,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** @hide */
+@Hide
 public final class GetPriorityResponseParcel
         implements Parcelable, PackageNameMasker<GetPriorityResponseParcel> {
     public static final Creator<GetPriorityResponseParcel> CREATOR =

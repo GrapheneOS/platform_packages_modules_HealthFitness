@@ -20,6 +20,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
@@ -364,7 +365,7 @@ public class HealthPermissionCategory {
 
     private HealthPermissionCategory() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         UNKNOWN,
         ACTIVE_CALORIES_BURNED,

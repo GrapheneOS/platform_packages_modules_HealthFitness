@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.common.preferences;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.Constants;
 import android.util.Slog;
@@ -24,9 +25,8 @@ import java.time.Instant;
 
 /**
  * Manages entries in {@link PreferenceHelper} which do not belong to a specific class.
- *
- * @hide
  */
+@Hide
 public class PreferencesManager {
     private static final String TAG = "HCPreferencesManager";
 

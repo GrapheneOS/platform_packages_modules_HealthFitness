@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.SELECT
 import static com.android.server.healthconnect.storage.utils.StorageUtils.SELECT_ALL;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.StringDef;
 import android.health.connect.Constants;
@@ -43,15 +44,14 @@ import java.util.Objects;
 
 /**
  * A request for {@link TransactionManager} to read the DB
- *
- * @hide
  */
+@Hide
 public class ReadTableRequest {
     private static final String TAG = "HealthConnectRead";
     public static final String UNION_ALL = " UNION ALL ";
     public static final String UNION = " UNION ";
 
-    /** @hide */
+    @Hide
     @StringDef(
             value = {
                 UNION, UNION_ALL,

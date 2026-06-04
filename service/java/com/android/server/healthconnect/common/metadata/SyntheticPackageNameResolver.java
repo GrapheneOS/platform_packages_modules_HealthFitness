@@ -15,6 +15,7 @@
  */
 package com.android.server.healthconnect.common.metadata;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -40,9 +41,8 @@ import java.util.Optional;
  *
  * <p>See go/ddp-internals-package-names for the full design and {@link SyntheticPackageNameCreator}
  * for further details.
- *
- * @hide
  */
+@Hide
 public class SyntheticPackageNameResolver {
     private final AppInfoHelper mAppInfoHelper;
     @Nullable private final DeviceDataProviderManager mDeviceDataProviderManager;

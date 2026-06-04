@@ -19,6 +19,7 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -336,9 +337,8 @@ public final class Device {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_TYPES =
             Set.of(
                     DEVICE_TYPE_UNKNOWN,
@@ -358,7 +358,7 @@ public final class Device {
                     DEVICE_TYPE_PORTABLE_COMPUTER,
                     DEVICE_TYPE_METER);
 
-    /** @hide */
+    @Hide
     @IntDef({
         DEVICE_TYPE_UNKNOWN,
         DEVICE_TYPE_WATCH,

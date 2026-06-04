@@ -20,6 +20,7 @@ import static android.health.HealthFitnessStatsLog.EXERCISE_ROUTE_API_CALLED;
 import static android.health.HealthFitnessStatsLog.EXERCISE_ROUTE_API_CALLED__OPERATION__OPERATION_READ;
 import static android.health.HealthFitnessStatsLog.EXERCISE_ROUTE_API_CALLED__OPERATION__OPERATION_UPSERT;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.HealthFitnessStatsLog;
 
@@ -29,16 +30,14 @@ import java.util.Objects;
 
 /**
  * Class to log metrics for ExerciseRoutes
- *
- * @hide
  */
+@Hide
 public class ExerciseRoutesLogger {
 
     /**
      * Operations to supported by ExerciseRoutes logging
-     *
-     * @hide
      */
+    @Hide
     public static final class Operations {
         public static final int UPSERT = EXERCISE_ROUTE_API_CALLED__OPERATION__OPERATION_UPSERT;
         public static final int READ = EXERCISE_ROUTE_API_CALLED__OPERATION__OPERATION_READ;

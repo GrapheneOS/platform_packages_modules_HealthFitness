@@ -73,6 +73,7 @@ import static java.util.stream.Collectors.toSet;
 import static java.util.stream.Stream.concat;
 
 import android.Manifest;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.PermissionManuallyEnforced;
@@ -306,9 +307,8 @@ import java.util.stream.Collectors;
 
 /**
  * IHealthConnectService's implementation
- *
- * @hide
  */
+@Hide
 final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     private static final String TAG = "HealthConnectService";
     // TODO(b/452607006): Replace this with a formal definition of sensitive data types.
@@ -1159,9 +1159,9 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     }
 
     /**
-     * @hide
      * @see HealthConnectManager#getChangeLogs
      */
+    @Hide
     @Override
     public void getChangeLogs(
             AttributionSource attributionSource,

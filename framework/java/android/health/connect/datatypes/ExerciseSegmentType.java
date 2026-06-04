@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 
 import java.lang.annotation.Retention;
@@ -232,7 +233,7 @@ public final class ExerciseSegmentType {
 
     private ExerciseSegmentType() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         EXERCISE_SEGMENT_TYPE_UNKNOWN,
         EXERCISE_SEGMENT_TYPE_BARBELL_SHOULDER_PRESS,
@@ -308,9 +309,8 @@ public final class ExerciseSegmentType {
 
     /**
      * Exercise segments types which are excluded from exercise session duration.
-     *
-     * @hide
      */
+    @Hide
     public static final List<Integer> DURATION_EXCLUDE_TYPES =
             List.of(
                     ExerciseSegmentType.EXERCISE_SEGMENT_TYPE_PAUSE,
@@ -391,9 +391,8 @@ public final class ExerciseSegmentType {
     /**
      * Returns whether given segment type is known by current module version, throws exception if
      * the type is negative.
-     *
-     * @hide
      */
+    @Hide
     public static boolean isKnownSegmentType(int segmentType) {
         if (segmentType < 0) {
             throw new IllegalArgumentException("Exercise segment type must be non negative.");

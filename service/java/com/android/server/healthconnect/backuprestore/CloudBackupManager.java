@@ -19,6 +19,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 
 import static com.android.server.healthconnect.backuprestore.RecordProtoConverter.PROTO_VERSION;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.database.sqlite.SQLiteException;
@@ -41,9 +42,8 @@ import java.time.Clock;
 
 /**
  * Manages Cloud Backup operations.
- *
- * @hide
  */
+@Hide
 public final class CloudBackupManager {
 
     private static final String TAG = "CloudBackupManager";

@@ -22,6 +22,7 @@ import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BAN
 import static com.android.server.healthconnect.notifications.NotificationStatsLogger.ACTION_NOTIFICATION_CLICKED;
 import static com.android.server.healthconnect.notifications.NotificationStatsLogger.ACTION_NOTIFICATION_DISMISSED;
 
+import android.annotation.Hide;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -36,9 +37,8 @@ import com.android.server.healthconnect.notifications.NotificationStatsLogger;
 
 /**
  * Receiver class for onboarding notification clicked or dismissed events.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectOnboardingReceiver extends BroadcastReceiver {
     /**
      * Broadcast Action: Health Connect notification is dismissed.
@@ -99,9 +99,8 @@ public final class HealthConnectOnboardingReceiver extends BroadcastReceiver {
 
     /**
      * Register broadcast receiver to track onboarding notification interactions.
-     *
-     * @hide
      */
+    @Hide
     public void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
                 this,

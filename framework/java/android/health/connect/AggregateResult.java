@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.DataOrigin;
@@ -33,8 +34,8 @@ import java.util.stream.Collectors;
  * A class to represent the results of {@link HealthConnectManager} aggregate APIs
  *
  * @param <T> The type of the aggregated result (e.g., Long, Duration)
- * @hide
  */
+@Hide
 public final class AggregateResult<T> implements PackageNameMasker<AggregateResult<T>> {
 
     private final T mResult;

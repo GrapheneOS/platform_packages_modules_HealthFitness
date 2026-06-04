@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
@@ -34,8 +35,8 @@ public final class LocalTimeRangeFilter implements TimeRangeFilter {
      *     Instant.Epoch with min zoneOffset is set as default value.
      * @param localEndTime represents local end time of this filter. If the value is null,
      *     Instant.now() + 1 day with max zoneOffset is set as default value.
-     * @hide
      */
+    @Hide
     private LocalTimeRangeFilter(
             @Nullable LocalDateTime localStartTime, @Nullable LocalDateTime localEndTime) {
         if (localStartTime == null && localEndTime == null) {

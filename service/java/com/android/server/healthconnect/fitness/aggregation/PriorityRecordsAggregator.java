@@ -30,6 +30,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 import static android.health.connect.datatypes.AggregationType.AggregationTypeIdentifier.STEPS_RECORD_COUNT_TOTAL;
 import static android.health.connect.datatypes.AggregationType.AggregationTypeIdentifier.WHEEL_CHAIR_PUSHES_RECORD_COUNT_TOTAL;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.Constants;
 import android.health.connect.datatypes.AggregationType;
@@ -48,9 +49,8 @@ import java.util.TreeSet;
 
 /**
  * Aggregates records with priorities.
- *
- * @hide
  */
+@Hide
 class PriorityRecordsAggregator {
     static final String TAG = "HealthPriorityRecordsAggregator";
 

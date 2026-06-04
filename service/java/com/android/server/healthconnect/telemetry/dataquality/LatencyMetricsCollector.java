@@ -19,6 +19,7 @@ package com.android.server.healthconnect.telemetry.dataquality;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getReadLastWeekSessionsRequest;
 
+import android.annotation.Hide;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 
@@ -36,9 +37,8 @@ import java.util.List;
 
 /**
  * A class to collect latency metrics.
- *
- * @hide
  */
+@Hide
 public final class LatencyMetricsCollector {
 
     private final TransactionManager mTransactionManager;

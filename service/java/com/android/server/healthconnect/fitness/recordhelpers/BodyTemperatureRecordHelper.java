@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -31,9 +32,8 @@ import java.util.List;
 
 /**
  * Helper class for BodyTemperatureRecord.
- *
- * @hide
  */
+@Hide
 public final class BodyTemperatureRecordHelper
         extends InstantRecordHelper<BodyTemperatureRecordInternal> {
     private static final String BODY_TEMPERATURE_RECORD_TABLE_NAME =

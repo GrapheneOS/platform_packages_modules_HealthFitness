@@ -17,13 +17,14 @@
 package com.android.server.healthconnect.utils;
 
 
+import android.annotation.Hide;
+
 import java.io.File;
 
 /**
  * Class to help with the filesystem related methods.
- *
- * @hide
  */
+@Hide
 public final class FilesUtil {
 
     /**

@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.Constants;
 import android.os.UserHandle;
@@ -27,9 +28,8 @@ import java.io.File;
 
 /**
  * XML implementation of {@link FirstGrantTimeDatastore}.
- *
- * @hide
  */
+@Hide
 public class FirstGrantTimeDatastoreXmlPersistence implements FirstGrantTimeDatastore {
     private static final String TAG = "HealthConnectFirstGrantTimeDatastore";
     private static final String GRANT_TIME_FILE_NAME = "health-permissions-first-grant-times.xml";
@@ -47,9 +47,8 @@ public class FirstGrantTimeDatastoreXmlPersistence implements FirstGrantTimeData
 
     /**
      * Read {@link UserGrantTimeState for given user}.
-     *
-     * @hide
      */
+    @Hide
     @Nullable
     @Override
     public UserGrantTimeState readForUser(UserHandle user, @DataType int dataType) {
@@ -62,9 +61,8 @@ public class FirstGrantTimeDatastoreXmlPersistence implements FirstGrantTimeData
 
     /**
      * Write {@link UserGrantTimeState for given user}.
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void writeForUser(
             UserGrantTimeState grantTimesState, UserHandle user, @DataType int dataType) {

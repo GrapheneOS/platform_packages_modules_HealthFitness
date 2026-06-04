@@ -18,6 +18,7 @@ package com.android.server.healthconnect;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.RequiresNoPermission;
 import android.content.AttributionSource;
@@ -55,9 +56,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Shell command implementation for HealthConnect to enable testing of multiple device data
  * providers in CTS. See {@link MultiProviderTest}.
- *
- * @hide
  */
+@Hide
 public class HealthConnectShellCommand extends BasicShellCommandHandler {
     private static final String TAG = "HealthConnectShellCommand";
     public static final String SHELL_PACKAGE_NAME = "com.android.shell";

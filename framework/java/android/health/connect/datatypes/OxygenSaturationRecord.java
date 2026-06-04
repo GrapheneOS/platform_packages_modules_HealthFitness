@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Percentage;
@@ -128,8 +129,8 @@ public final class OxygenSaturationRecord extends InstantRecord {
 
         /**
          * @return Object of {@link OxygenSaturationRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public OxygenSaturationRecord buildWithoutValidation() {
             return new OxygenSaturationRecord(mMetadata, mTime, mZoneOffset, mPercentage, true);
@@ -144,7 +145,7 @@ public final class OxygenSaturationRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public OxygenSaturationRecordInternal toRecordInternal() {
         OxygenSaturationRecordInternal recordInternal =

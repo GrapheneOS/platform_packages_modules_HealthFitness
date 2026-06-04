@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.MedicalResourceId;
 import android.health.connect.changelog.ChangeLogsResponse.DeletedMedicalResource;
@@ -29,9 +30,8 @@ import java.util.List;
 
 /**
  * A {@link Parcelable} that reads and writes {@link DeletedMedicalResource}s.
- *
- * @hide
  */
+@Hide
 public final class DeletedMedicalResourcesParcel implements Parcelable {
 
     @NonNull

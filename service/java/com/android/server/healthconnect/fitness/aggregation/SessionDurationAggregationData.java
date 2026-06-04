@@ -19,6 +19,7 @@ package com.android.server.healthconnect.fitness.aggregation;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.Constants;
@@ -40,9 +41,8 @@ import java.util.UUID;
  * <p>Calculates the duration of the overlap between the underlying session record and the requested
  * window and subtracts the so called excluded intervals if any (e.g. AWAKE stages for sleep, PAUSE
  * and REST segments for exercise).
- *
- * @hide
  */
+@Hide
 class SessionDurationAggregationData extends AggregationRecordData {
     private static final String TAG = "HealthSessionPriorityAggregation";
     private static final long MILLIS_IN_SECOND = 1000L;

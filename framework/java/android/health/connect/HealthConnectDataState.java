@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
@@ -64,7 +65,7 @@ public final class HealthConnectDataState implements Parcelable {
      */
     @SystemApi public static final int RESTORE_STATE_IN_PROGRESS = 2;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({RESTORE_STATE_IDLE, RESTORE_STATE_PENDING, RESTORE_STATE_IN_PROGRESS})
     public @interface DataRestoreState {}
@@ -103,7 +104,7 @@ public final class HealthConnectDataState implements Parcelable {
      */
     @SystemApi public static final int RESTORE_ERROR_VERSION_DIFF = 3;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         RESTORE_ERROR_NONE,
@@ -206,7 +207,7 @@ public final class HealthConnectDataState implements Parcelable {
      */
     @SystemApi public static final int MIGRATION_STATE_COMPLETE = 5;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         MIGRATION_STATE_IDLE,
@@ -254,7 +255,7 @@ public final class HealthConnectDataState implements Parcelable {
         return mDataMigrationState;
     }
 
-    /** @hide */
+    @Hide
     public HealthConnectDataState(
             @DataRestoreState int dataRestoreState,
             @DataRestoreError int dataRestoreError,

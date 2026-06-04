@@ -123,6 +123,7 @@ import static com.android.server.healthconnect.common.logging.HealthConnectServi
 import static com.android.server.healthconnect.common.logging.HealthConnectServiceLogger.ApiMethods.READ_MEDICAL_RESOURCES_BY_REQUESTS;
 import static com.android.server.healthconnect.common.logging.HealthConnectServiceLogger.ApiMethods.UPSERT_MEDICAL_RESOURCES;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.datatypes.MedicalResource;
@@ -148,9 +149,8 @@ import java.util.Set;
 
 /**
  * Class to log metrics from HealthConnectService
- *
- * @hide
  */
+@Hide
 public final class HealthConnectServiceLogger {
 
     private final HealthFitnessStatsLog mStatsLog;
@@ -173,9 +173,8 @@ public final class HealthConnectServiceLogger {
 
     /**
      * HealthConnectService ApiMethods supported by logging.
-     *
-     * @hide
      */
+    @Hide
     public static final class ApiMethods {
 
         public static final int API_METHOD_UNKNOWN =
@@ -289,9 +288,8 @@ public final class HealthConnectServiceLogger {
 
     /**
      * Rate limiting ranges differentiated by Foreground/Background.
-     *
-     * @hide
      */
+    @Hide
     public static final class RateLimitingRanges {
 
         public static final int NOT_USED = HEALTH_CONNECT_API_CALLED__RATE_LIMIT__NOT_USED;
@@ -420,9 +418,8 @@ public final class HealthConnectServiceLogger {
 
     /**
      * Builder for HealthConnectServiceLogger
-     *
-     * @hide
      */
+    @Hide
     public static class Builder {
 
         private final long mStartTime;

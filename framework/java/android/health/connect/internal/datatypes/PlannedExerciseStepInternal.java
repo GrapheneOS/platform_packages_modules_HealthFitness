@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.ExerciseSegmentType;
 import android.health.connect.datatypes.PlannedExerciseStep;
@@ -27,9 +28,8 @@ import java.util.List;
 
 /**
  * Internal ExerciseStep. Part of a {@link PlannedExerciseBlockInternal}.
- *
- * @hide
  */
+@Hide
 public final class PlannedExerciseStepInternal {
     @ExerciseSegmentType.ExerciseSegmentTypes private int mExerciseType;
     @PlannedExerciseStep.ExerciseCategory private int mExerciseCategory;

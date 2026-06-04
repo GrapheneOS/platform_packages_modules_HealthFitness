@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.AggregationType.AggregationTypeIdentifier.WHEEL_CHAIR_PUSHES_RECORD_COUNT_TOTAL;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_WHEELCHAIR_PUSHES;
 
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -181,8 +182,8 @@ public final class WheelchairPushesRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link WheelchairPushesRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public WheelchairPushesRecord buildWithoutValidation() {
             return new WheelchairPushesRecord(
@@ -211,7 +212,7 @@ public final class WheelchairPushesRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public WheelchairPushesRecordInternal toRecordInternal() {
         WheelchairPushesRecordInternal recordInternal =

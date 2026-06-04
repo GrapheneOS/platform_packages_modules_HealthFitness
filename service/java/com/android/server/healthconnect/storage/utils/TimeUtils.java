@@ -16,14 +16,15 @@
 
 package com.android.server.healthconnect.storage.utils;
 
+import android.annotation.Hide;
+
 import java.time.Duration;
 import java.time.Instant;
 
 /**
  * Time util class for HC.
- *
- * @hide
  */
+@Hide
 public class TimeUtils {
     /** Returns duration between start and end time */
     public static long getDurationInMillis(Instant start, Instant end) {

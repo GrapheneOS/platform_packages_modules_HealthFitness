@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness.aggregation;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 
@@ -29,9 +30,8 @@ import java.util.Objects;
 
 /**
  * Collection of parameters of {@link AggregateRecordRequest}.
- *
- * @hide
  */
+@Hide
 public final class AggregateParams {
     private final String mTableName;
 
@@ -142,7 +142,7 @@ public final class AggregateParams {
         public static final int VALUE_TYPE_LONG = 0;
         public static final int VALUE_TYPE_DOUBLE = 1;
 
-        /** @hide */
+        @Hide
         @IntDef({
             VALUE_TYPE_LONG,
             VALUE_TYPE_DOUBLE,

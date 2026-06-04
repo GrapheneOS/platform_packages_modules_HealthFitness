@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelpe
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.RecordIdFilter;
@@ -58,9 +59,8 @@ import java.util.UUID;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public final class FitnessRecordDeleteHelper {
     private static final String TAG = "HealthConnectFitnessDelete";
 

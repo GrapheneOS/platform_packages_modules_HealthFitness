@@ -18,6 +18,7 @@ package com.android.server.healthconnect.backuprestore;
 
 import static com.android.server.healthconnect.backuprestore.RecordProtoConverter.PROTO_VERSION;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.backuprestore.BackupMetadata;
 import android.health.connect.backuprestore.RestoreChange;
@@ -49,9 +50,8 @@ import java.util.stream.Collectors;
 
 /**
  * Manages Cloud Restore operations.
- *
- * @hide
  */
+@Hide
 public class CloudRestoreManager {
 
     private static final String TAG = "CloudRestoreManager";

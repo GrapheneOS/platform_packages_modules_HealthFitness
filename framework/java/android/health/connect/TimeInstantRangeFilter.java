@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
@@ -38,8 +39,8 @@ public final class TimeInstantRangeFilter implements TimeRangeFilter {
      *     set as default value.
      * @param endTime represents end time of this filter If the value is null, Instant.now() + 1 day
      *     is set as default value.
-     * @hide
      */
+    @Hide
     private TimeInstantRangeFilter(@Nullable Instant startTime, @Nullable Instant endTime) {
         if (startTime == null && endTime == null) {
             throw new IllegalArgumentException("Both start time and end time cannot be null.");

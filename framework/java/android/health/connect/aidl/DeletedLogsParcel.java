@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.changelog.ChangeLogsResponse.DeletedLog;
 import android.health.connect.internal.ParcelUtils;
@@ -27,9 +28,8 @@ import java.util.List;
 
 /**
  * A {@link Parcelable} that reads and writes {@link DeletedLog}s.
- *
- * @hide
  */
+@Hide
 public final class DeletedLogsParcel implements Parcelable {
 
     @NonNull

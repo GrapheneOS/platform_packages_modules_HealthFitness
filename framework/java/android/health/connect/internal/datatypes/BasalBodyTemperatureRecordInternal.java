@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.BasalBodyTemperatureRecord;
 import android.health.connect.datatypes.BodyTemperatureMeasurementLocation;
@@ -25,8 +26,8 @@ import android.os.Parcel;
 
 /**
  * @see BasalBodyTemperatureRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_BASAL_BODY_TEMPERATURE)
 public final class BasalBodyTemperatureRecordInternal
         extends InstantRecordInternal<BasalBodyTemperatureRecord> {

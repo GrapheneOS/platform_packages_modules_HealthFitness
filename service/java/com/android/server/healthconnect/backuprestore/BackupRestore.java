@@ -35,6 +35,7 @@ import static com.android.server.healthconnect.backuprestore.BackupRestore.Backu
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -96,9 +97,8 @@ import java.util.stream.Stream;
 
 /**
  * Class that takes up the responsibility to perform backup / restore related tasks.
- *
- * @hide
  */
+@Hide
 public final class BackupRestore {
     // Key for storing the current data download state
     @VisibleForTesting

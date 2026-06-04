@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Record;
 
@@ -34,8 +35,8 @@ public class ReadRecordsResponse<T extends Record> {
      * @param records List of records of type T
      * @param nextPageToken the token value of the read result which can be used as input token for
      *     next read request.
-     * @hide
      */
+    @Hide
     public ReadRecordsResponse(@NonNull List<T> records, long nextPageToken) {
         mRecords = records;
         mNextPageToken = nextPageToken;

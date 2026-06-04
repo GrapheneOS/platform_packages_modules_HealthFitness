@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AppInfo;
@@ -22,9 +23,9 @@ import android.health.connect.datatypes.AppInfo;
 import java.util.Set;
 
 /**
- * @hide
  * @see AppInfo
  */
+@Hide
 public final class AppInfoInternal {
     private long mId;
     private final String mPackageName;

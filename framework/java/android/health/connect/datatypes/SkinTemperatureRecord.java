@@ -23,6 +23,7 @@ import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toList;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -203,7 +204,7 @@ public final class SkinTemperatureRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getBaseline(), getDeltas());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public SkinTemperatureRecordInternal toRecordInternal() {
         Set<SkinTemperatureRecordInternal.SkinTemperatureDeltaSample> deltaSamples =
@@ -250,8 +251,8 @@ public final class SkinTemperatureRecord extends IntervalRecord {
          * @param delta Temperature difference.
          * @param time The point in time when the measurement was taken.
          * @param skipValidation Boolean flag to skip validation of record values.
-         * @hide
          */
+        @Hide
         public Delta(
                 @NonNull TemperatureDelta delta, @NonNull Instant time, boolean skipValidation) {
             requireNonNull(delta);
@@ -299,9 +300,8 @@ public final class SkinTemperatureRecord extends IntervalRecord {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_MEASUREMENT_LOCATIONS =
             Set.of(
                     MEASUREMENT_LOCATION_UNKNOWN,
@@ -309,7 +309,7 @@ public final class SkinTemperatureRecord extends IntervalRecord {
                     MEASUREMENT_LOCATION_TOE,
                     MEASUREMENT_LOCATION_WRIST);
 
-    /** @hide */
+    @Hide
     @IntDef({
         MEASUREMENT_LOCATION_UNKNOWN,
         MEASUREMENT_LOCATION_FINGER,
@@ -411,8 +411,8 @@ public final class SkinTemperatureRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link SkinTemperatureRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public SkinTemperatureRecord buildWithoutValidation() {
             return new SkinTemperatureRecord(

@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEIGHT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -158,8 +159,8 @@ public final class HeightRecord extends InstantRecord {
 
         /**
          * @return Object of {@link HeightRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public HeightRecord buildWithoutValidation() {
             return new HeightRecord(mMetadata, mTime, mZoneOffset, mHeight, true);
@@ -174,7 +175,7 @@ public final class HeightRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public HeightRecordInternal toRecordInternal() {
         HeightRecordInternal recordInternal =

@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect;
 
+import android.annotation.Hide;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.util.Slog;
@@ -37,9 +38,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A scheduler class to schedule task on the most relevant thread-pool.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectThreadScheduler {
     private static final int NUM_EXECUTOR_THREADS_INTERNAL_BACKGROUND = 1;
     private static final long KEEP_ALIVE_TIME_INTERNAL_BACKGROUND = 60L;

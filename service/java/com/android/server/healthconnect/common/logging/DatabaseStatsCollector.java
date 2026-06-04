@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.common.logging;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
@@ -32,9 +33,8 @@ import java.util.Collection;
 
 /**
  * Helper class to collect Health Connect database stats for logging.
- *
- * @hide
  */
+@Hide
 public class DatabaseStatsCollector {
 
     private static final long NO_DATA = -1;

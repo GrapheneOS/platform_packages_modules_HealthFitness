@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Identifier;
@@ -29,8 +30,8 @@ import java.util.Objects;
 
 /**
  * @see SleepSessionRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_SLEEP_SESSION)
 public final class SleepSessionRecordInternal extends IntervalRecordInternal<SleepSessionRecord> {
     @Nullable private List<SleepStageInternal> mStages;

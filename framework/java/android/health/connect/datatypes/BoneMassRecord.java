@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Mass;
@@ -122,8 +123,8 @@ public final class BoneMassRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BoneMassRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BoneMassRecord buildWithoutValidation() {
             return new BoneMassRecord(mMetadata, mTime, mZoneOffset, mMass, true);
@@ -138,7 +139,7 @@ public final class BoneMassRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public BoneMassRecordInternal toRecordInternal() {
         BoneMassRecordInternal recordInternal =

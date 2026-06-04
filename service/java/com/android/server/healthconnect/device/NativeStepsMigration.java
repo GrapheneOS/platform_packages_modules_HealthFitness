@@ -20,6 +20,7 @@ import static android.health.connect.HealthDataCategory.ACTIVITY;
 
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.internal.datatypes.AppInfoInternal;
@@ -83,9 +84,8 @@ import java.util.stream.Stream;
  * partial migrations. If a critical failure occurs (e.g., the current device has not yet been
  * "advertised" or initialized in the system), an {@link IllegalStateException} is thrown to prevent
  * data corruption.
- *
- * @hide
  */
+@Hide
 public class NativeStepsMigration {
     private static final String TAG = NativeStepsMigration.class.getSimpleName();
     static final String MIGRATION_STATE_PREFERENCE_KEY = "native_steps_migration_was_done";

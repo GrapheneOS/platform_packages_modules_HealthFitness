@@ -24,6 +24,7 @@ import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabl
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.content.AttributionSource;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -46,9 +47,8 @@ import java.util.Set;
 
 /**
  * Helper class to force caller of data apis to hold api required permissions.
- *
- * @hide
  */
+@Hide
 public class DataPermissionEnforcer {
     private final PermissionManager mPermissionManager;
     private final Context mContext;

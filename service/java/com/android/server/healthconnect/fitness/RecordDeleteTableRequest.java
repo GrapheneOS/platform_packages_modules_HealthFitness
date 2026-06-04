@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 
 import com.android.server.healthconnect.storage.request.DeleteTableRequest;
@@ -25,9 +26,8 @@ import java.util.Objects;
 /**
  * A combination of a standard {@link DeleteTableRequest} and extra information needed when deleting
  * from record tables.
- *
- * @hide
  */
+@Hide
 public class RecordDeleteTableRequest {
 
     private final DeleteTableRequest mDeleteTableRequest;

@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -58,9 +59,8 @@ public final class Metadata {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_TYPES =
             Set.of(
                     RECORDING_METHOD_UNKNOWN,
@@ -152,9 +152,8 @@ public final class Metadata {
 
     /**
      * Sets record identifier
-     *
-     * @hide
      */
+    @Hide
     public void setId(@NonNull String id) {
         Objects.requireNonNull(id);
 
@@ -222,9 +221,8 @@ public final class Metadata {
 
     /**
      * List of possible Recording method for the {@link Record}.
-     *
-     * @hide
      */
+    @Hide
     @IntDef({
         RECORDING_METHOD_UNKNOWN,
         RECORDING_METHOD_ACTIVELY_RECORDED,

@@ -21,6 +21,7 @@ import static android.health.connect.Constants.DEFAULT_LONG;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.DataOrigin;
@@ -45,8 +46,8 @@ import java.util.function.Function;
  * Base class for all health connect datatype records.
  *
  * @param <T> The record type.
- * @hide
  */
+@Hide
 public abstract class RecordInternal<T extends Record>
         implements PackageNameMasker<RecordInternal<T>>, PackageNameUnmasker<RecordInternal<T>> {
     private final int mRecordIdentifier;

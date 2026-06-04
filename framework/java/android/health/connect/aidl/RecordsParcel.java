@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -34,9 +35,8 @@ import java.util.function.Function;
 /**
  * A wrapper to carry a list of entries of type {@link RecordInternal} from and to {@link
  * HealthConnectManager}
- *
- * @hide
  */
+@Hide
 public class RecordsParcel implements Parcelable, PackageNameMasker<RecordsParcel> {
     @NonNull
     public static final Creator<RecordsParcel> CREATOR =

@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.common.logging;
 
+import android.annotation.Hide;
+
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper.ReadAccessLog;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper.ReadAccessLogsResponse;
@@ -31,9 +33,8 @@ import java.util.Set;
 
 /**
  * Class to process ReadAccessLogs and ChangeLogs to collect Ecosystem Metrics.
- *
- * @hide
  */
+@Hide
 public class EcosystemStatsCollector {
 
     private static final int COLLECTION_WINDOW_DAYS = 30;

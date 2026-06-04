@@ -19,6 +19,7 @@ package com.android.server.healthconnect.fitness.aggregation;
 import static com.android.server.healthconnect.fitness.aggregation.AggregateParams.PriorityAggregationExtraParams.VALUE_TYPE_DOUBLE;
 import static com.android.server.healthconnect.fitness.aggregation.AggregateParams.PriorityAggregationExtraParams.VALUE_TYPE_LONG;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 
 import com.android.internal.annotations.VisibleForTesting;
@@ -29,9 +30,8 @@ import java.util.Map;
 
 /**
  * Represents priority aggregation data for one column.
- *
- * @hide
  */
+@Hide
 class ValueColumnAggregationData extends AggregationRecordData {
     private final double mValue;
 

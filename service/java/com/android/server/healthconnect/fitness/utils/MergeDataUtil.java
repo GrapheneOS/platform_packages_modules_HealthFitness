@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.IntervalRec
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.APP_INFO_ID_COLUMN_NAME;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.util.Pair;
@@ -45,9 +46,8 @@ import java.util.TreeSet;
 /**
  * A helper class to merge records from multiple apps with overlapping time interval based on app
  * priority for the record type.
- *
- * @hide
  */
+@Hide
 public final class MergeDataUtil {
     /** Class to hold cursor entry for the Tree buffer window */
     private record RecordData(

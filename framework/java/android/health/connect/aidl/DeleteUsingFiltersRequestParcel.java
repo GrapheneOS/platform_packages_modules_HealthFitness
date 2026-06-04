@@ -18,6 +18,7 @@ package android.health.connect.aidl;
 
 import static android.health.connect.Constants.DEFAULT_LONG;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.DeleteUsingFiltersRequest;
 import android.health.connect.TimeRangeFilterHelper;
@@ -36,8 +37,8 @@ import java.util.stream.Collectors;
 
 /**
  * @see DeleteUsingFiltersRequest
- * @hide
  */
+@Hide
 public class DeleteUsingFiltersRequestParcel
         implements Parcelable, PackageNameUnmasker<DeleteUsingFiltersRequestParcel> {
     public static final Creator<DeleteUsingFiltersRequestParcel> CREATOR =

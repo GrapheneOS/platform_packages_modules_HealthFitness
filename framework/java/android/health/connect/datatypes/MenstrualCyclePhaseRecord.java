@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.valida
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
@@ -50,11 +51,11 @@ import java.util.Set;
 @FlaggedApi(FLAG_CYCLE_PHASES_FLAG)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_MENSTRUAL_CYCLE_PHASE)
 public final class MenstrualCyclePhaseRecord extends IntervalRecord {
+
     /**
      * Represents an unknown menstrual cycle phase. Not available to developers.
-     *
-     * @hide
      */
+    @Hide
     public static final int PHASE_UNKNOWN = 0;
 
     /**
@@ -87,7 +88,7 @@ public final class MenstrualCyclePhaseRecord extends IntervalRecord {
      */
     private final int mDayOfCycle;
 
-    /** @hide */
+    @Hide
     @IntDef({PHASE_UNKNOWN, PHASE_FOLLICULAR, PHASE_LUTEAL})
     @Retention(RetentionPolicy.SOURCE)
     public @interface CyclePhase {}
@@ -207,8 +208,8 @@ public final class MenstrualCyclePhaseRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link MenstrualCyclePhaseRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public MenstrualCyclePhaseRecord buildWithoutValidation() {
             return new MenstrualCyclePhaseRecord(
@@ -282,7 +283,7 @@ public final class MenstrualCyclePhaseRecord extends IntervalRecord {
         mDayOfCycle = dayOfCycle;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public RecordInternal<?> toRecordInternal() {
         MenstrualCyclePhaseRecordInternal recordInternal =

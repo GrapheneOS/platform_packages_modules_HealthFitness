@@ -19,6 +19,7 @@ package android.health.connect;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.DataOrigin;
@@ -140,7 +141,7 @@ public final class DeviceDataSourceInfo implements Parcelable {
                 }
             };
 
-    /** @hide */
+    @Hide
     @NonNull
     public DeviceDataSourceInfo toMasked(@NonNull Function<String, String> packageMasker) {
         DataOrigin maskedOrigin =

@@ -19,6 +19,7 @@ package com.android.server.healthconnect.fitness.recordhelpers;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL_NOT_NULL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord;
@@ -31,9 +32,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link HeartRateVariabilityRmssdRecord}.
- *
- * @hide
  */
+@Hide
 public final class HeartRateVariabilityRmssdHelper
         extends InstantRecordHelper<HeartRateVariabilityRmssdRecordInternal> {
     public static final String HEART_RATE_VARIABILITY_RMSSD_RECORD_TABLE_NAME =

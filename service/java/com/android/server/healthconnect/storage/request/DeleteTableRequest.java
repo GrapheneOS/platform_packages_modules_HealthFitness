@@ -20,6 +20,7 @@ import static android.health.connect.Constants.DEFAULT_LONG;
 
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.Constants;
 import android.util.Slog;
@@ -39,9 +40,8 @@ import java.util.Objects;
  * <p>There is no need to have delete-requests for child tables they should be following cascaded
  * deletes. If not please rethink the table structure and if possible remove the parent-child
  * relationship.
- *
- * @hide
  */
+@Hide
 public class DeleteTableRequest {
 
     private static final String TAG = "HealthConnectDelete";

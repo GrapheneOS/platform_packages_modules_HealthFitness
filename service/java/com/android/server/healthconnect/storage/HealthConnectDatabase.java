@@ -19,6 +19,7 @@ package com.android.server.healthconnect.storage;
 import static com.android.healthfitness.flags.AconfigFlagHelper.getDbVersion;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.checkTableExists;
 
+import android.annotation.Hide;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Slog;
@@ -33,9 +34,8 @@ import java.io.File;
 /**
  * Class to maintain the health connect DB. Actual operations are performed by {@link
  * TransactionManager}
- *
- * @hide
  */
+@Hide
 public final class HealthConnectDatabase extends SQLiteOpenHelper {
     private static final String TAG = "HealthConnectDatabase";
 

@@ -16,6 +16,7 @@
 
 package android.health.connect.exportimport;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -29,9 +30,8 @@ import java.time.Instant;
 /**
  * Status for a scheduled export. Parcelable used to communicate the status of a scheduled export
  * between the system server and the UI components via HealthConnectService.
- *
- * @hide
  */
+@Hide
 public final class ScheduledExportStatus implements Parcelable {
     @NonNull
     public static final Creator<ScheduledExportStatus> CREATOR =
@@ -49,56 +49,49 @@ public final class ScheduledExportStatus implements Parcelable {
 
     /**
      * No error or success state available yet.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_ERROR_UNSPECIFIED = -1;
 
     /**
      * No error during the last data export.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_ERROR_NONE = 0;
 
     /**
      * Unknown error during the last data export.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_ERROR_UNKNOWN = 1;
 
     /**
      * Indicates that the last export failed because we lost access to the export file location.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_LOST_FILE_ACCESS = 2;
 
     /**
      * Indicates that an export was started and is ongoing.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_STARTED = 3;
 
     /**
      * Indicates that the last export failed while trying to clear the log tables. Probably because
      * the file was corrupted during the copy, and it was not a valid HealthConnectDatabase anymore.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_ERROR_CLEARING_LOG_TABLES = 4;
 
     /**
      * Indicates that the last export failed while trying to clear the PHR tables. Probably because
      * the file was corrupted during the copy, and it was not a valid HealthConnectDatabase anymore.
-     *
-     * @hide
      */
+    @Hide
     public static final int DATA_EXPORT_ERROR_CLEARING_PHR_TABLES = 5;
 
-    /** @hide */
+    @Hide
     // TODO(b/356393172) rename to Status & include DATA_EXPORT_STARTED during Statuses cleanup.
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({

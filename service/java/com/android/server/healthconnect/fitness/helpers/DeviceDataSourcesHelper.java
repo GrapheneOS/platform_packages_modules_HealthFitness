@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getIntegerAndConvertToBoolean;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -61,9 +62,8 @@ import java.util.stream.Collectors;
 
 /**
  * A class to help with the DB transaction for storing device data source metadata and state.
- *
- * @hide
  */
+@Hide
 public class DeviceDataSourcesHelper extends DatabaseHelper {
     private static final String TAG = "DeviceDataSourcesHelper";
 

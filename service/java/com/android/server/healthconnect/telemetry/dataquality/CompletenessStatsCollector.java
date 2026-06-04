@@ -27,6 +27,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getPackageName;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.Metadata;
@@ -54,9 +55,8 @@ import java.util.Set;
 /**
  * A class to collect Health Connect data completeness stats. Including recording method and device
  * info.
- *
- * @hide
  */
+@Hide
 public final class CompletenessStatsCollector {
     private static final String TAG = "CompletenessStatsCollector";
     private static final HealthConnectMappings HEALTH_CONNECT_MAPPINGS =

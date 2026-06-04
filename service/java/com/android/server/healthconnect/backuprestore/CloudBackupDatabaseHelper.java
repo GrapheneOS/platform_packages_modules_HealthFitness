@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.exportimport.DatabaseMerger.RECOR
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.PRIMARY_COLUMN_NAME;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.OR;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.PageTokenWrapper;
@@ -60,9 +61,8 @@ import java.util.stream.Stream;
 
 /**
  * Performs various operations on the Health Connect database for cloud backup.
- *
- * @hide
  */
+@Hide
 public class CloudBackupDatabaseHelper {
     private final AppInfoHelper mAppInfoHelper;
     private final TransactionManager mTransactionManager;

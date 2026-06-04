@@ -39,6 +39,7 @@ import static java.util.stream.Collectors.toSet;
 import android.Manifest;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
@@ -474,9 +475,8 @@ public class HealthConnectManager {
      *
      * <p>Health Connect will show a list of fitness apps which are compatible but not connected (no
      * read or write permissions granted).
-     *
-     * @hide
      */
+    @Hide
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
     public static final String ACTION_SYNC_MORE_APPS =
             "android.health.connect.action.SYNC_MORE_APPS";
@@ -487,8 +487,8 @@ public class HealthConnectManager {
      * <p>Input: caller must provide a {@code String[]} extra {@link #EXTRA_RECORD_TYPES}.
      *
      * @see #createMatchmakingIntent(MatchmakingRequest)
-     * @hide
      */
+    @Hide
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
     public static final String ACTION_MATCHMAKING = "android.health.connect.action.MATCHMAKING";
 
@@ -601,8 +601,8 @@ public class HealthConnectManager {
      * #ACTION_MATCHMAKING}.
      *
      * @see #createMatchmakingIntent(MatchmakingRequest)
-     * @hide
      */
+    @Hide
     public static final String EXTRA_RECORD_TYPES = "android.health.connect.extra.RECORD_TYPES";
 
     /**
@@ -610,8 +610,8 @@ public class HealthConnectManager {
      * #ACTION_MATCHMAKING}.
      *
      * @see #createMatchmakingIntent(MatchmakingRequest)
-     * @hide
      */
+    @Hide
     public static final String EXTRA_INCLUDED_DATA_SOURCES =
             "android.health.connect.extra.INCLUDED_DATA_SOURCES";
 
@@ -620,8 +620,8 @@ public class HealthConnectManager {
      * #ACTION_MATCHMAKING}.
      *
      * @see #createMatchmakingIntent(MatchmakingRequest)
-     * @hide
      */
+    @Hide
     public static final String EXTRA_EXCLUDED_DATA_SOURCES =
             "android.health.connect.extra.EXCLUDED_DATA_SOURCES";
 
@@ -663,8 +663,8 @@ public class HealthConnectManager {
      * persisted state.
      *
      * @see #getDataTypePrefKey
-     * @hide
      */
+    @Hide
     private static final String TRACKING_PREFERENCE_PREFIX = "TRACKING_PREF_";
 
     @Nullable private static volatile Set<String> sHealthPermissions;
@@ -674,7 +674,7 @@ public class HealthConnectManager {
     private final IHealthConnectService mService;
     private final InternalExternalRecordConverter mInternalExternalRecordConverter;
 
-    /** @hide */
+    @Hide
     HealthConnectManager(@NonNull Context context, @NonNull IHealthConnectService service) {
         mContext = context;
         mService = service;
@@ -696,8 +696,8 @@ public class HealthConnectManager {
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
      * @throws NullPointerException if any of the arguments is {@code null}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -719,9 +719,8 @@ public class HealthConnectManager {
      * permission is invalid, a {@link java.lang.IllegalArgumentException} is thrown.
      *
      * <p><b>Note:</b> This API sets {@code PackageManager.FLAG_PERMISSION_USER_SET}.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void grantHealthPermission(@NonNull String packageName, @NonNull String permissionName) {
@@ -749,8 +748,8 @@ public class HealthConnectManager {
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
      * @throws NullPointerException if any of the arguments is {@code null}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -777,9 +776,8 @@ public class HealthConnectManager {
      * <p><b>Note:</b> This API sets {@code PackageManager.FLAG_PERMISSION_USER_SET} or {@code
      * PackageManager.FLAG_PERMISSION_USER_FIXED} based on the number of revocations of a particular
      * permission for a package.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void revokeHealthPermission(
@@ -796,9 +794,8 @@ public class HealthConnectManager {
      * Revokes all health permissions that were previously granted by {@link
      * #grantHealthPermission(String, String)} If the package is invalid, a {@link
      * java.lang.IllegalArgumentException} is thrown.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void revokeAllHealthPermissions(@NonNull String packageName, @Nullable String reason) {
@@ -812,9 +809,8 @@ public class HealthConnectManager {
     /**
      * Returns a list of health permissions that were previously granted by {@link
      * #grantHealthPermission(String, String)}.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public List<String> getGrantedHealthPermissions(@NonNull String packageName) {
@@ -842,8 +838,8 @@ public class HealthConnectManager {
      * @throws NullPointerException if any of the arguments is {@code null}.
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public Map<String, Integer> getHealthPermissionsFlags(
@@ -864,8 +860,8 @@ public class HealthConnectManager {
      * @throws NullPointerException if any of the arguments is {@code null}.
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void setHealthPermissionsUserFixedFlagValue(
@@ -891,8 +887,8 @@ public class HealthConnectManager {
      * @throws NullPointerException if any of the arguments is {@code null}.
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -909,9 +905,8 @@ public class HealthConnectManager {
      * Returns whether the app is considered a "split-permission" app (i.e. an app that is only
      * using health permissions as a result of a split-permission auto-migration of the legacy
      * body-sensor permission).
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -926,9 +921,8 @@ public class HealthConnectManager {
     /**
      * Returns the date from which an app have access to the historical health data. Returns null if
      * the package doesn't have historical access date.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     @Nullable
@@ -1946,8 +1940,8 @@ public class HealthConnectManager {
      * the FD before that.
      *
      * @param pfdsByFileName The map of file names and their {@link ParcelFileDescriptor}s.
-     * @hide
      */
+    @Hide
     public void getAllDataForBackup(@NonNull Map<String, ParcelFileDescriptor> pfdsByFileName) {
         Objects.requireNonNull(pfdsByFileName);
 
@@ -1961,9 +1955,8 @@ public class HealthConnectManager {
 
     /**
      * Returns the names of all HealthConnect Backup files
-     *
-     * @hide
      */
+    @Hide
     public Set<String> getAllBackupFileNames(boolean forDeviceToDevice) {
         try {
             return mService.getAllBackupFileNames(forDeviceToDevice).getFileNames();
@@ -2055,8 +2048,8 @@ public class HealthConnectManager {
      *
      * @param request The request object containing the settings to be updated.
      * @throws SecurityException If the caller does not have the required permissions.
-     * @hide
      */
+    @Hide
     // TODO: b/430529896 remove suppression when the linter is fixed
     @SuppressWarnings("MissingPermission")
     @UserHandleAware
@@ -2082,8 +2075,8 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the current {@link
      *     HealthConnectMigrationUiState} or the {@link HealthConnectException}.
-     * @hide
      */
+    @Hide
     @UserHandleAware
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getHealthConnectMigrationUiState(
@@ -2166,8 +2159,8 @@ public class HealthConnectManager {
      *
      * @param request The request object containing the new status of a backup.
      * @throws SecurityException If the caller does not have the required permissions.
-     * @hide
      */
+    @Hide
     // TODO: b/430529896 remove suppression when the linter is fixed
     @SuppressWarnings("MissingPermission")
     @UserHandleAware
@@ -2385,8 +2378,8 @@ public class HealthConnectManager {
      *
      * @param settings Settings to use for the scheduled export. Use null to clear the settings.
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void configureScheduledExport(@Nullable ScheduledExportSettings settings) {
@@ -2401,8 +2394,8 @@ public class HealthConnectManager {
      * Queries the status of a scheduled export.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getScheduledExportStatus(
@@ -2435,8 +2428,8 @@ public class HealthConnectManager {
      * Queries the status of a data import.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getImportStatus(
@@ -2469,8 +2462,8 @@ public class HealthConnectManager {
      * Imports the given compressed database file.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void runImport(
@@ -2492,8 +2485,8 @@ public class HealthConnectManager {
      * Triggers an immediate export of health connect data.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void runImmediateExport(
@@ -2519,8 +2512,8 @@ public class HealthConnectManager {
      * @return Period between scheduled exports in days, 0 is returned if period between scheduled
      *     exports is not set.
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     @IntRange(from = 0, to = 30)
@@ -2536,8 +2529,8 @@ public class HealthConnectManager {
      * Queries the document providers available to be used for export/import.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void queryDocumentProviders(
@@ -2755,7 +2748,7 @@ public class HealthConnectManager {
         }
     }
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         DATA_DOWNLOAD_STATE_UNKNOWN,
@@ -2834,9 +2827,8 @@ public class HealthConnectManager {
      *
      * <p><b>Note:</b> If we, for some reason, fail to retrieve these, we return an empty set rather
      * than crashing the device. This means the health permissions infra will be inactive.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public static Set<String> getSystemHealthPermissions(@NonNull Context context) {
@@ -2861,9 +2853,8 @@ public class HealthConnectManager {
 
     /**
      * Allow tests to reset the cached Set of Health Connect permissions.
-     *
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     public static void resetHealthPermissionsCache() {
         // This method should only be used for testing. Having a global static cache of Health
@@ -3597,8 +3588,8 @@ public class HealthConnectManager {
      *
      * @param request The request object containing the new status of a restore.
      * @throws SecurityException If the caller does not have the required permissions.
-     * @hide
      */
+    @Hide
     // TODO: b/430529896 remove suppression when the linter is fixed
     @SuppressWarnings("MissingPermission")
     @UserHandleAware
@@ -3844,8 +3835,8 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the current {@link
      *     HealthConnectOnboardingState} or the {@link HealthConnectException}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     @UserHandleAware
     public void getHealthConnectOnboardingState(
@@ -4066,8 +4057,8 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the map of matching data sources to their
      *     matching permissions or the {@link HealthConnectException}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getMatchingDataSources(
             @NonNull MatchmakingRequest request,
@@ -4123,8 +4114,8 @@ public class HealthConnectManager {
      *     sources (apps and devices) that were denied.
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void recordMatchmakingDenial(
             @NonNull String callingPackageName,
@@ -4153,8 +4144,8 @@ public class HealthConnectManager {
      * <p>This allows the controller app to enable or disable native tracking.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void setTrackingEnabled(
             @NonNull Class<? extends Record> dataType,
@@ -4177,8 +4168,8 @@ public class HealthConnectManager {
      * Returns whether system/native tracking for the corresponding data type is enabled.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public Map<Class<? extends Record>, Boolean> isTrackingEnabled(
             @NonNull List<Class<? extends Record>> dataTypes) {

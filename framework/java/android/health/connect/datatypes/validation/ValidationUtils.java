@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes.validation;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.TimeInterval;
 
@@ -26,9 +27,8 @@ import java.util.Set;
 
 /**
  * An util class for HC datatype validation
- *
- * @hide
  */
+@Hide
 public final class ValidationUtils {
     public static final String INTDEF_VALIDATION_ERROR_PREFIX = "Unknown Intdef value";
 

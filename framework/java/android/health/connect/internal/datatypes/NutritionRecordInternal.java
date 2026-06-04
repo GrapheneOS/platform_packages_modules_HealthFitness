@@ -17,6 +17,7 @@ package android.health.connect.internal.datatypes;
 
 import static android.health.connect.datatypes.MealType.MEAL_TYPE_UNKNOWN;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Identifier;
@@ -28,9 +29,9 @@ import android.health.connect.datatypes.units.Mass;
 import android.os.Parcel;
 
 /**
- * @hide
  * @see NutritionRecord
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_NUTRITION)
 public final class NutritionRecordInternal extends IntervalRecordInternal<NutritionRecord> {
     @Nullable private Double mUnsaturatedFat;

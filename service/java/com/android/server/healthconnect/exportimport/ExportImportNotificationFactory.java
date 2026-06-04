@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.exportimport.ExportImportNotifica
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_IMPORT_UNSUCCESSFUL_NOT_ENOUGH_SPACE;
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_IMPORT_UNSUCCESSFUL_VERSION_MISMATCH;
 
+import android.annotation.Hide;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -48,9 +49,8 @@ import java.util.Optional;
 /**
  * Export-Import specific implementation of the HealthConnectNotificationFactory for import status
  * notifications. s
- *
- * @hide
  */
+@Hide
 public class ExportImportNotificationFactory implements HealthConnectNotificationFactory {
 
     private static final String TAG = "ExportImportNotificationFactory";

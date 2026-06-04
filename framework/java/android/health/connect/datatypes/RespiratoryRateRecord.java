@@ -16,6 +16,7 @@
 package android.health.connect.datatypes;
 
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.validation.ValidationUtils;
@@ -124,8 +125,8 @@ public final class RespiratoryRateRecord extends InstantRecord {
 
         /**
          * @return Object of {@link RespiratoryRateRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public RespiratoryRateRecord buildWithoutValidation() {
             return new RespiratoryRateRecord(mMetadata, mTime, mZoneOffset, mRate, true);
@@ -140,7 +141,7 @@ public final class RespiratoryRateRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public RespiratoryRateRecordInternal toRecordInternal() {
         RespiratoryRateRecordInternal recordInternal =

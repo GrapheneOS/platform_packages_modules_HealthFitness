@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -29,8 +30,8 @@ import java.util.Objects;
  * @param isSystem whether the app is a system app
  * @param isHealthDataContributor whether the app is contributing health data
  * @param healthPermissionStatus the health permission status of the app
- * @hide
  */
+@Hide
 public record HealthApp(
         String packageName,
         boolean isSystem,
@@ -76,9 +77,8 @@ public record HealthApp(
 
     /**
      * A data class summarizing health permission statuses for an app.
-     *
-     * @hide
      */
+    @Hide
     public record HealthPermissionStatus(
             @HealthPermissions.PermissionStatus int fitnessStatus,
             @HealthPermissions.PermissionStatus int medicalStatus,

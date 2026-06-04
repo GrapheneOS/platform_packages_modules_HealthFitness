@@ -22,6 +22,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.AggregateResult;
@@ -42,9 +43,8 @@ import java.util.Set;
 
 /**
  * Helper class for WeightRecord.
- *
- * @hide
  */
+@Hide
 public final class WeightRecordHelper extends InstantRecordHelper<WeightRecordInternal> {
     public static final String WEIGHT_RECORD_TABLE_NAME = "weight_record_table";
     public static final String WEIGHT_COLUMN_NAME = "weight";

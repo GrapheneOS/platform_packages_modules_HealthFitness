@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.util.ArrayMap;
 
@@ -26,9 +27,8 @@ import java.util.Map;
 
 /**
  * State of user health permissions first grant times. Used by {@link FirstGrantTimeDatastore}.
- *
- * @hide
  */
+@Hide
 public class UserGrantTimeState {
     /** Special value for {@link #mVersion} to indicate that no version was read. */
     public static final int NO_VERSION = -1;

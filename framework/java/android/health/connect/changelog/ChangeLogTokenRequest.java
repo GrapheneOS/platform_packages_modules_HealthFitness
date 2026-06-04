@@ -18,6 +18,7 @@ package android.health.connect.changelog;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.datatypes.DataOrigin;
@@ -106,13 +107,13 @@ public final class ChangeLogTokenRequest implements Parcelable {
         return mRecordTypeIds.stream().map(map::get).collect(Collectors.toSet());
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public Set<String> getPackageNamesToFilter() {
         return mPackageNames;
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public Set<@RecordTypeIdentifier.RecordType Integer> getRecordTypeIds() {
         return mRecordTypeIds;
@@ -154,7 +155,7 @@ public final class ChangeLogTokenRequest implements Parcelable {
         return Objects.hash(mPackageNames, mRecordTypeIds, mMedicalResourceTypes);
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public ChangeLogTokenRequest toUnmasked(@NonNull Function<String, String> packageUnmasker) {
         return new ChangeLogTokenRequest(

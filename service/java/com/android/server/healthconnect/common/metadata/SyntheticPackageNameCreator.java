@@ -20,6 +20,7 @@ import static android.health.connect.device.SyntheticPackageNameMatcher.DEVICE_T
 import static android.health.connect.device.SyntheticPackageNameMatcher.UUID_HEX_LENGTH;
 import static android.health.connect.device.SyntheticPackageNameMatcher.matchesCanonical;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Device.DeviceType;
@@ -119,9 +120,8 @@ import java.util.UUID;
  * distinct physical device. If two different physical devices are registered with the identical
  * {@code deviceType} and {@code deviceId}, they will receive the same Canonical SPN, and their data
  * will be merged into a single source within Health Connect.
- *
- * @hide
  */
+@Hide
 public class SyntheticPackageNameCreator {
 
     @VisibleForTesting

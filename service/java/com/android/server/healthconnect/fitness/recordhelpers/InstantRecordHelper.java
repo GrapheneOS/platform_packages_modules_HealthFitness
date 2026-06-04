@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGE
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -44,9 +45,8 @@ import java.util.List;
 
 /**
  * Parent class for all helper classes for the Instant type records
- *
- * @hide
  */
+@Hide
 public abstract class InstantRecordHelper<T extends InstantRecordInternal<?>>
         extends RecordHelper<T> {
     public static final String TIME_COLUMN_NAME = "time";

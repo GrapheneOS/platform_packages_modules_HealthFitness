@@ -24,6 +24,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -130,15 +131,14 @@ public final class FhirResource implements Parcelable {
 
     /**
      * FHIR resource type for a <a href="https://www.hl7.org/fhir/device.html">FHIR Device</a>.
-     *
-     * @hide
      */
+    @Hide
     // TODO: b/417657261 - change this to @FlaggedApi(FLAG_DEVICE_RESOURCE)
     public static final int FHIR_RESOURCE_TYPE_DEVICE = 15;
 
     // LINT.ThenChange(/service/proto/phr/fhir_spec_utils.py:fhir_resource_type_mapping)
 
-    /** @hide */
+    @Hide
     @IntDef({
         FHIR_RESOURCE_TYPE_IMMUNIZATION,
         FHIR_RESOURCE_TYPE_ALLERGY_INTOLERANCE,
@@ -273,9 +273,8 @@ public final class FhirResource implements Parcelable {
      * set.
      *
      * <p>Throws {@link IllegalArgumentException} if not.
-     *
-     * @hide
      */
+    @Hide
     public static void validateFhirResourceType(@FhirResourceType int fhirResourceType) {
         if (!Flags.deviceResource() && fhirResourceType == FHIR_RESOURCE_TYPE_DEVICE) {
             throw new IllegalArgumentException("Unsupported FHIR Resource type Device");

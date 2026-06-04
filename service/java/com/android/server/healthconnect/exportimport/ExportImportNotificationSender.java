@@ -21,6 +21,7 @@ import static android.health.connect.Constants.CHANNEL_GROUP_NAME_RESOURCE;
 import static android.health.connect.Constants.CHANNEL_NAME_RESOURCE;
 import static android.health.connect.Constants.NOTIFICATION_CHANNEL_ID;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.content.Context;
 
@@ -32,9 +33,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Export-import specific implementation of the HealthConnectNotificationSender.
- *
- * @hide
  */
+@Hide
 @HealthConnectNotificationSender.HealthConnectNotificationType
 public class ExportImportNotificationSender {
 
@@ -67,7 +67,7 @@ public class ExportImportNotificationSender {
     public static final int NOTIFICATION_TYPE_EXPORT_UNSUCCESSFUL_GENERIC_ERROR = 6;
     public static final int NOTIFICATION_TYPE_EXPORT_UNSUCCESSFUL_NOT_ENOUGH_SPACE = 7;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         NOTIFICATION_TYPE_IMPORT_IN_PROGRESS,

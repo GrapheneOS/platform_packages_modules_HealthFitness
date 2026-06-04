@@ -19,6 +19,7 @@ package com.android.server.healthconnect.migration.notification;
 import static com.android.server.healthconnect.migration.notification.MigrationNotificationSender.NOTIFICATION_TYPE_MIGRATION_MODULE_UPDATE_NEEDED;
 import static com.android.server.healthconnect.migration.notification.MigrationNotificationSender.NOTIFICATION_TYPE_MIGRATION_PAUSED;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.app.Notification;
 import android.app.PendingIntent;
@@ -32,9 +33,8 @@ import androidx.annotation.VisibleForTesting;
 
 /**
  * A factory for creating Health Connect Migration notifications.
- *
- * @hide
  */
+@Hide
 // TODO(b/352602201): Refactor to use new HealthConnectNotificationFactory
 public class MigrationNotificationFactory {
     private final Context mContext;

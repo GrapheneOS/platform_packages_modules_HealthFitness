@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import java.time.Instant;
@@ -23,9 +24,8 @@ import java.time.ZoneOffset;
 
 /**
  * Utils class with record helper functions.
- *
- * @hide
  */
+@Hide
 public class RecordUtils {
 
     /** Returns true if two char sequences are equal. Accepts null char sequences. */

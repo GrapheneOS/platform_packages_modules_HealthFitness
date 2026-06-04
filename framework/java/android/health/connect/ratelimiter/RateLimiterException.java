@@ -16,10 +16,11 @@
 
 package android.health.connect.ratelimiter;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectException;
 
-/** @hide */
+@Hide
 public class RateLimiterException extends HealthConnectException {
     @RateLimiter.QuotaBucket.Type private final int mQuotaBucket;
     private final float mQuotaLimit;
@@ -28,8 +29,8 @@ public class RateLimiterException extends HealthConnectException {
      * @param message The detailed error message.
      * @param quotaBucket The rate limit bucket in which quota is exceeded.
      * @param quotaLimit Api call limit for the bucket.
-     * @hide
      */
+    @Hide
     public RateLimiterException(
             @Nullable String message,
             @RateLimiter.QuotaBucket.Type int quotaBucket,

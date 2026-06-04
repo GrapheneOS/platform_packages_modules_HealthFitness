@@ -19,6 +19,7 @@ package com.android.server.healthconnect.common.jobs;
 import static com.android.server.healthconnect.HealthConnectDailyService.EXTRA_JOB_NAME_KEY;
 import static com.android.server.healthconnect.HealthConnectDailyService.EXTRA_USER_ID;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -46,9 +47,8 @@ import java.util.concurrent.TimeUnit;
  *   <li>Daily maintenance tasks like auto-delete and deleting stale changelogs.
  *   <li>Daily logging like storage stats or ecosystem metrics.
  * </ul>
- *
- * @hide
  */
+@Hide
 public class HealthConnectDailyJobs {
     public static final String HC_DAILY_JOB = "hc_daily_job";
     private static final int MIN_JOB_ID = HealthConnectDailyJobs.class.hashCode();

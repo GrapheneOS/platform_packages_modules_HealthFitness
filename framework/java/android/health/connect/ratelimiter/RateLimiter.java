@@ -16,6 +16,7 @@
 
 package android.health.connect.ratelimiter;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.connect.HealthConnectException;
 import android.os.SystemClock;
@@ -36,9 +37,8 @@ import java.util.stream.Collectors;
 /**
  * Basic rate limiter that assigns a fixed request rate quota. If no quota has previously been noted
  * (e.g. first request scenario), the full quota for each window will be immediately granted.
- *
- * @hide
  */
+@Hide
 public final class RateLimiter {
     // The maximum number of bytes a client can insert in one go.
     public static final String CHUNK_SIZE_LIMIT_IN_BYTES = "chunk_size_limit_in_bytes";
@@ -540,7 +540,7 @@ public final class RateLimiter {
 
         private QuotaBucket() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             QUOTA_BUCKET_UNDEFINED,
             QUOTA_BUCKET_READS_PER_15M_FOREGROUND,
@@ -566,7 +566,7 @@ public final class RateLimiter {
 
         private QuotaCategory() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             QUOTA_CATEGORY_UNDEFINED,
             QUOTA_CATEGORY_UNMETERED,

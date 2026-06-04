@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.BodyWaterMassRecord;
 import android.health.connect.datatypes.Identifier;
@@ -23,7 +24,7 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.units.Mass;
 import android.os.Parcel;
 
-/** @hide */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_BODY_WATER_MASS)
 public final class BodyWaterMassRecordInternal extends InstantRecordInternal<BodyWaterMassRecord> {
     private double mBodyWaterMass = 0.0;

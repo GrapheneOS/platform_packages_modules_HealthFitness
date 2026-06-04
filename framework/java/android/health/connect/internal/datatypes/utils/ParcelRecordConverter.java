@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes.utils;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -28,9 +29,8 @@ import java.util.Objects;
 
 /**
  * A helper class used to create {@link RecordInternal} objects using its bundle.
- *
- * @hide
  */
+@Hide
 public final class ParcelRecordConverter {
     @Nullable private static volatile ParcelRecordConverter sParcelRecordConverter = null;
 

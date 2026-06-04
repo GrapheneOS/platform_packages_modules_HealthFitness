@@ -16,11 +16,12 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
+
 /**
  * Internal constants for health-connect.
- *
- * @hide
  */
+@Hide
 public final class Constants {
     public static final String MANAGE_HEALTH_PERMISSIONS_NAME =
             "android.permission.MANAGE_HEALTH_PERMISSIONS";

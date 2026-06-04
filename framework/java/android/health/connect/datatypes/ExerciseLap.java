@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Length;
@@ -77,13 +78,13 @@ public final class ExerciseLap implements TimeInterval.TimeIntervalHolder {
         return mInterval.getEndTime();
     }
 
-    /** @hide */
+    @Hide
     @Override
     public TimeInterval getInterval() {
         return mInterval;
     }
 
-    /** @hide */
+    @Hide
     public int getType() {
         return 0;
     }
@@ -101,7 +102,7 @@ public final class ExerciseLap implements TimeInterval.TimeIntervalHolder {
         return Objects.hash(mInterval, getLength());
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public ExerciseLapInternal toExerciseLapInternal() {
         ExerciseLapInternal internalLap =
@@ -139,8 +140,8 @@ public final class ExerciseLap implements TimeInterval.TimeIntervalHolder {
 
         /**
          * @return Object of {@link ExerciseLap} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ExerciseLap buildWithoutValidation() {
             return new ExerciseLap(mInterval, mLength, true);

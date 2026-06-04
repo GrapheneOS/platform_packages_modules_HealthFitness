@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.LeanBodyMassRecord;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see LeanBodyMassRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_LEAN_BODY_MASS)
 public final class LeanBodyMassRecordInternal extends InstantRecordInternal<LeanBodyMassRecord> {
     private double mMass;

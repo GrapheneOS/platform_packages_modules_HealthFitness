@@ -20,6 +20,7 @@ import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
@@ -41,9 +42,8 @@ import java.util.Set;
 
 /**
  * Utility class for health permissions.
- *
- * @hide
  */
+@Hide
 public final class PermissionUtils {
     private PermissionUtils() {}
 
@@ -140,9 +140,8 @@ public final class PermissionUtils {
 
     /**
      * Returns true if the given package info requests any of the provided permissions.
-     *
-     * @hide
      */
+    @Hide
     public static boolean hasRequestedFromPermissions(
             PackageInfo info, Set<String> permissions, boolean includeImplicit) {
         if (info.requestedPermissions == null || info.requestedPermissionsFlags == null) {
@@ -388,9 +387,8 @@ public final class PermissionUtils {
     /**
      * Returns true if the given permission flag indicates that the permission is being requested by
      * an app targeting a version of Android that requires split permissions.
-     *
-     * @hide
      */
+    @Hide
     public static boolean isFromSplitPermission(int flags, int targetSdkVersion) {
         return (targetSdkVersion >= Build.VERSION_CODES.M)
                 ? (flags & PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED) != 0

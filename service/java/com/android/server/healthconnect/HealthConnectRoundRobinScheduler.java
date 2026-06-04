@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.util.Slog;
 
@@ -28,9 +29,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 /**
  * A scheduler class to run the tasks in a Round Robin fashion based on client package names.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectRoundRobinScheduler {
     private static final String TAG = "HealthConnectScheduler";
     private final ConcurrentSkipListMap<Integer, Queue<Runnable>> mTasks =

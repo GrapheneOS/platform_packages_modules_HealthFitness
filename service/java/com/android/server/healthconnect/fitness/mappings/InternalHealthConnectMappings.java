@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.AggregationType.SUM;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AggregationType;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -39,7 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public class InternalHealthConnectMappings {
 
     private final HealthConnectMappings mExternalMappings;

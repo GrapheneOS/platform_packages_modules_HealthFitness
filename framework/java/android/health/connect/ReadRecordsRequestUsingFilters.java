@@ -24,6 +24,7 @@ import static android.health.connect.Constants.MINIMUM_PAGE_SIZE;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -115,9 +116,8 @@ public final class ReadRecordsRequestUsingFilters<T extends Record> extends Read
 
     /**
      * Returns an object of ReadRecordsRequestParcel to carry read request
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ReadRecordsRequestParcel toReadRecordsRequestParcel() {
         return new ReadRecordsRequestParcel(this);

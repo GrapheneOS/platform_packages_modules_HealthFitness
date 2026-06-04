@@ -19,6 +19,7 @@ package android.health.connect.backuprestore;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -34,9 +35,8 @@ import java.util.Objects;
 /**
  * A request to update the restore status in Health Connect. Backup statuses are used to communicate
  * the status to the end user.
- *
- * @hide
  */
+@Hide
 @FlaggedApi(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
 public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable {
 
@@ -45,8 +45,8 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * case if the status has never been provided.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_UNKNOWN = 0;
 
@@ -54,8 +54,8 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * Indicates that a new restore started.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_STARTED = 1;
 
@@ -63,8 +63,8 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * Indicates that a restore was successful.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_SUCCESS = 2;
 
@@ -73,8 +73,8 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * errors.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_ERROR_UNKNOWN = 3;
 
@@ -83,8 +83,8 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * being available for the mandatory encryption.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_ERROR_NO_LOCK_SCREEN = 4;
 
@@ -92,8 +92,8 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * Indicates that the system service that executes restores is not installed.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_ERROR_MISSING_COMPONENT = 5;
 
@@ -101,12 +101,12 @@ public final class UpdateHealthConnectRestoreStatusRequest implements Parcelable
      * Indicates that a restore failed due to a lack of connectivity.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectRestoreStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int RESTORE_STATUS_ERROR_NO_CONNECTIVITY = 6;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     @IntDef(

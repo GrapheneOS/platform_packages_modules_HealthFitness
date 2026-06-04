@@ -15,13 +15,14 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.SymptomRecord;
 import android.os.Parcel;
 
-/** @hide */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_SYMPTOM)
 public class SymptomRecordInternal extends IntervalRecordInternal<SymptomRecord> {
     @SymptomRecord.SymptomType private int mSymptomType = SymptomRecord.SYMPTOM_TYPE_UNKNOWN;
@@ -107,8 +108,8 @@ public class SymptomRecordInternal extends IntervalRecordInternal<SymptomRecord>
 
     /**
      * @return an external {@link SymptomRecord}
-     * @hide
      */
+    @Hide
     @Override
     public SymptomRecord toExternalRecord() {
         SymptomRecord.Builder builder =

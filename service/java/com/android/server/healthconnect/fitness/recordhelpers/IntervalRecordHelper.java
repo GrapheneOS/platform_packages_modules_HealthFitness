@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGE
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -45,8 +46,8 @@ import java.util.List;
  * Parent class for all the Interval type records
  *
  * @param <T> internal record for which this class is responsible.
- * @hide
  */
+@Hide
 public abstract class IntervalRecordHelper<T extends IntervalRecordInternal<?>>
         extends RecordHelper<T> {
     public static final String START_TIME_COLUMN_NAME = "start_time";

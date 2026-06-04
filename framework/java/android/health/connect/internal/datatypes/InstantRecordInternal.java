@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.InstantRecord;
 import android.os.Parcel;
@@ -28,8 +29,8 @@ import java.time.ZoneOffset;
  * Base class for all health connect datatype records that require a time and a zone offseet.
  *
  * @param <T> instant record
- * @hide
  */
+@Hide
 public abstract class InstantRecordInternal<T extends InstantRecord> extends RecordInternal<T> {
     private long mTime;
     private int mZoneOffset;

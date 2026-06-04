@@ -25,6 +25,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.datatypes.ActivityIntensityRecord;
 import android.health.connect.datatypes.AggregationType;
@@ -39,9 +40,8 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>Calculates the duration of the overlap between the underlying {@link ActivityIntensityRecord}
  * and the requested window, and applies the multiplier depending on intensity type of the record.
- *
- * @hide
  */
+@Hide
 final class ActivityIntensityAggregationData extends AggregationRecordData {
 
     private static final long MILLIS_IN_A_MINUTE = TimeUnit.MINUTES.toMillis(1);

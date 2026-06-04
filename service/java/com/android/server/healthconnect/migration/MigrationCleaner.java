@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.migration;
 
+import android.annotation.Hide;
 import android.health.connect.HealthConnectDataState;
 import android.util.Slog;
 
@@ -23,9 +24,8 @@ import com.android.server.healthconnect.storage.TransactionManager;
 
 /**
  * Deletes temporary data after migration is complete.
- *
- * @hide
  */
+@Hide
 public final class MigrationCleaner {
 
     private static final String LOG_TAG = "MigrationCleaner";

@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see WeightRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_WEIGHT)
 public final class WeightRecordInternal extends InstantRecordInternal<WeightRecord> {
     private double mWeight;

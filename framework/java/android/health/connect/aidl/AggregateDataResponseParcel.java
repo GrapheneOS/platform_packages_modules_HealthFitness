@@ -20,6 +20,7 @@ import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.Constants.DEFAULT_LONG;
 import static android.health.connect.TimeRangeFilterHelper.getInstantFromLocalTime;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.AggregateRecordsGroupedByDurationResponse;
@@ -50,7 +51,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
-/** @hide */
+@Hide
 public class AggregateDataResponseParcel
         implements Parcelable, PackageNameMasker<AggregateDataResponseParcel> {
     public static final Creator<AggregateDataResponseParcel> CREATOR =

@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 
 import java.lang.annotation.Retention;
@@ -50,9 +51,8 @@ public final class BodyTemperatureMeasurementLocation {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> VALID_TYPES =
             Set.of(
                     MEASUREMENT_LOCATION_UNKNOWN,
@@ -69,7 +69,7 @@ public final class BodyTemperatureMeasurementLocation {
 
     private BodyTemperatureMeasurementLocation() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         MEASUREMENT_LOCATION_UNKNOWN,
         MEASUREMENT_LOCATION_ARMPIT,

@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.BloodGlucoseRecord;
 import android.health.connect.datatypes.Identifier;
@@ -25,8 +26,8 @@ import android.os.Parcel;
 
 /**
  * @see BloodGlucoseRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_BLOOD_GLUCOSE)
 public final class BloodGlucoseRecordInternal extends InstantRecordInternal<BloodGlucoseRecord> {
     private int mSpecimenSource;

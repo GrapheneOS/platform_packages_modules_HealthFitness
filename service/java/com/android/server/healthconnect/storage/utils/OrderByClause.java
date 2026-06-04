@@ -16,12 +16,13 @@
 
 package com.android.server.healthconnect.storage.utils;
 
+import android.annotation.Hide;
 import android.util.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** @hide */
+@Hide
 public final class OrderByClause {
     private final List<Pair<String, Boolean>> mOrderList = new ArrayList<>();
 

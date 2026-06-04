@@ -21,6 +21,7 @@ import static android.health.connect.Constants.DEFAULT_LONG;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.MAX_SERIES_SAMPLES_PER_READ;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.PageTokenWrapper;
@@ -54,9 +55,8 @@ import java.util.stream.Collectors;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public class FitnessRecordReadHelper {
     public static final String TYPE_NOT_PRESENT_PACKAGE_NAME = "package_name";
 

@@ -16,6 +16,8 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -23,9 +25,8 @@ import java.lang.annotation.Target;
 
 /**
  * Annotation class to be used for {@link RecordTypeIdentifier}
- *
- * @hide
  */
+@Hide
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE})
 public @interface Identifier {

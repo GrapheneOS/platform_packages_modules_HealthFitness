@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.internal.datatypes.ExerciseLapInternal;
@@ -40,9 +41,8 @@ import java.util.List;
 
 /**
  * Exercise laps helper
- *
- * @hide
  */
+@Hide
 public class ExerciseLapRecordHelper {
 
     static final String EXERCISE_LAPS_RECORD_TABLE_NAME = "exercise_laps_table";

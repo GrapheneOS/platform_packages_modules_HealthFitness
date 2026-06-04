@@ -22,6 +22,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getPackageName;
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getReadLastWeekSessionsRequest;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.Slog;
@@ -48,9 +49,8 @@ import java.util.stream.Collectors;
 
 /**
  * Logs Health Connect granularity for various datatypes.
- *
- * @hide
  */
+@Hide
 public final class DataGranularityStatsCollector {
 
     private static final String TAG = "DataGranularityStatsCollector";

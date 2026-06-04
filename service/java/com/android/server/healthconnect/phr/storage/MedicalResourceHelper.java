@@ -48,6 +48,7 @@ import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -100,9 +101,8 @@ import java.util.UUID;
 
 /**
  * Helper class for MedicalResource table.
- *
- * @hide
  */
+@Hide
 public final class MedicalResourceHelper {
     private static final String TAG = "MedicalResourceHelper";
     @VisibleForTesting static final String MEDICAL_RESOURCE_TABLE_NAME = "medical_resource_table";

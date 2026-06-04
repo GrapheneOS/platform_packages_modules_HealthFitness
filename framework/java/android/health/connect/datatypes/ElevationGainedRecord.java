@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ELEVATION_GAINED;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -98,8 +99,8 @@ public final class ElevationGainedRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link ElevationGainedRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ElevationGainedRecord buildWithoutValidation() {
             return new ElevationGainedRecord(
@@ -206,7 +207,7 @@ public final class ElevationGainedRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getElevation());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public ElevationGainedRecordInternal toRecordInternal() {
         ElevationGainedRecordInternal recordInternal =

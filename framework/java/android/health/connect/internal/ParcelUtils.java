@@ -16,6 +16,7 @@
 
 package android.health.connect.internal;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Build;
 import android.os.IBinder;
@@ -29,7 +30,7 @@ import com.android.internal.annotations.VisibleForTesting;
 import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;
 
-/** @hide */
+@Hide
 public final class ParcelUtils {
     private static final String TAG = "HealthConnectParcelUtils";
 
