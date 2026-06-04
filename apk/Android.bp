@@ -344,6 +344,9 @@ android_app {
         "framework-healthfitness.impl",
         "framework-annotations-lib",
     ],
+    optional_uses_libs: [
+        "wear-sdk",
+    ],
     apex_available: ["com.android.healthfitness"],
     flags_packages: [
         "healthfitness-aconfig-flags",
