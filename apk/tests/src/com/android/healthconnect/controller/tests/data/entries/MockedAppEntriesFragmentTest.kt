@@ -96,6 +96,7 @@ class MockedAppEntriesFragmentTest {
     @BindValue val manager: HealthConnectManager = Mockito.mock(HealthConnectManager::class.java)
     private val NOW: Instant =
         LocalDate.now(ZoneId.systemDefault())
+            .minusDays(1)
             .atStartOfDay()
             .atZone(ZoneId.systemDefault())
             .toInstant()
