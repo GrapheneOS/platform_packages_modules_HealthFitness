@@ -325,6 +325,7 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use {
+            Espresso.onIdle()
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.REQUEST_WRITE_MEDICAL_PERMISSION_PAGE)
             verify(healthConnectLogger).logPageImpression()
