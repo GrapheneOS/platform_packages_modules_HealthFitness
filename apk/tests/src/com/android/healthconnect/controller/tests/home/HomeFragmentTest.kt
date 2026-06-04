@@ -936,11 +936,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
+            checkTextIsDisplayed("New activity metrics tracked")
             checkTextIsDisplayed(
-                "Activity data tracked on your phone will appear in Health\u00A0Connect"
-            )
-            checkTextIsDisplayed(
-                "Steps, distance, and calories tracked by this device are now stored in Health\u00A0Connect for connected apps to access"
+                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health\u00A0Connect and choose which apps can view it."
             )
             checkTextIsDisplayed("Review")
             checkTextIsDisplayed("Dismiss")
@@ -968,7 +966,7 @@ class HomeFragmentTest {
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
             checkTextIsDisplayed(
-                "Steps, distance, and calories tracked by this device are now stored in Health\u00A0Connect for connected apps to access"
+                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health\u00A0Connect and choose which apps can view it."
             )
             onView(withText("Review")).perform(click())
             onIdle()
@@ -994,7 +992,7 @@ class HomeFragmentTest {
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
             checkTextIsDisplayed(
-                "Steps, distance, and calories tracked by this device are now stored in Health\u00A0Connect for connected apps to access"
+                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health\u00A0Connect and choose which apps can view it."
             )
             onView(withText("Dismiss")).perform(click())
             onIdle()

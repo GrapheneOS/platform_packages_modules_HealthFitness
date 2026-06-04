@@ -216,8 +216,8 @@ class BannerFactory(
                     onAction(BannerAction.Dismiss(bannerData))
                 }
 
-                banner.title = context.getString(R.string.native_distance_calories_banner_title)
-                banner.summary = context.getString(R.string.native_distance_calories_banner_summary)
+                banner.title = context.getString(R.string.native_activity_metrics_title)
+                banner.summary = context.getString(R.string.native_activity_metrics_body)
                 banner.icon =
                     AttributeResolver.getNullableDrawable(context, R.attr.healthConnectIcon)
                 banner.key = NATIVE_DISTANCE_CALORIES_BANNER_KEY

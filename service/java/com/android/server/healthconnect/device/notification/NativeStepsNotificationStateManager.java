@@ -32,9 +32,11 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * user again.
  */
 @Hide
+// TODO(b/506959863): Rename this file to NativeDataNotificationStateManager
 public final class NativeStepsNotificationStateManager {
     private static final String TAG = NativeStepsNotificationStateManager.class.getSimpleName();
 
+    // This key is also used for the generic native data notification
     static final String NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX =
             "native_steps_notification_was_seen_";
 

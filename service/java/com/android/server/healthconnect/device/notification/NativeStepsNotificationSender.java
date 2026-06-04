@@ -30,24 +30,26 @@ import android.graphics.drawable.Icon;
 import android.health.connect.HealthConnectManager;
 import android.os.Binder;
 import android.os.UserHandle;
-import android.util.Slog;
 
 import androidx.annotation.VisibleForTesting;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.migration.notification.HealthConnectResourcesContext;
 import com.android.server.healthconnect.notifications.HealthConnectNotificationSender;
 import com.android.server.healthconnect.notifications.NotificationUtils;
 
 import java.util.Optional;
 
-/**
- * Native steps specific implementation of the HealthConnectNotificationSender.
- */
+/** Native steps specific implementation of the HealthConnectNotificationSender. */
 @Hide
+// TODO(b/506959863): Rename this file to NativeDataNotificationSender
 public final class NativeStepsNotificationSender {
-    static final String NOTIFICATION_TITLE = "native_steps_notification_title";
-    static final String NOTIFICATION_CONTENT = "native_steps_notification_content";
+
+    // TODO(b/506959863): Delete steps strings once native distance and calories flag is cleaned up
+    static final String STEPS_NOTIFICATION_TITLE = "native_steps_notification_title";
+    static final String STEPS_NOTIFICATION_CONTENT = "native_steps_notification_content";
+    static final String NOTIFICATION_TITLE = "native_activity_metrics_title";
+    static final String NOTIFICATION_CONTENT = "native_activity_metrics_body";
 
     // Unique random ID for step notifications, which makes sure we only have one step
     // notification at a time.
@@ -96,10 +98,19 @@ public final class NativeStepsNotificationSender {
     }
 
     private Notification createNotification() {
+        String title =
+                AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()
+                        ? NOTIFICATION_TITLE
+                        : STEPS_NOTIFICATION_TITLE;
+        String content =
+                AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()
+                        ? NOTIFICATION_CONTENT
+                        : STEPS_NOTIFICATION_CONTENT;
+
         return mNotificationUtils
                 .createNotificationTitleAndBodyText(
-                        mResContext.getStringByNameOrThrow(NOTIFICATION_TITLE),
-                        mResContext.getStringByNameOrThrow(NOTIFICATION_CONTENT),
+                        mResContext.getStringByNameOrThrow(title),
+                        mResContext.getStringByNameOrThrow(content),
                         getAppIcon().orElse(null))
                 .setContentIntent(getNativeStepsInfoPendingIntent())
                 .setAutoCancel(true)
