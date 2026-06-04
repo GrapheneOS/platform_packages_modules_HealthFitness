@@ -141,7 +141,7 @@ public class MenstrualCyclePhaseRecordHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
+    @EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void populateSpecificRecordValue_returnsRecordInternal() {
         assumeTrue(
                 "Skipping tests because cycle phases is disabled",
@@ -162,7 +162,7 @@ public class MenstrualCyclePhaseRecordHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
+    @EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void populateSpecificRecordValue_optionalValueNotSet_containsDefaultValue() {
         assumeTrue(
                 "Skipping tests because cycle phases is disabled",

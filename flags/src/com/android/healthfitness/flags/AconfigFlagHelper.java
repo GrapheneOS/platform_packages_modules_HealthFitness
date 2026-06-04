@@ -18,7 +18,6 @@ package com.android.healthfitness.flags;
 
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
-import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MENSTRUAL_CYCLE_PHASE;
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
 import static com.android.internal.annotations.VisibleForTesting.Visibility.PRIVATE;
 
@@ -105,7 +104,6 @@ public final class AconfigFlagHelper {
     public static SortedMap<Integer, BooleanSupplier> getDbVersionToDbFlagMap() {
         TreeMap<Integer, BooleanSupplier> map = new TreeMap<>();
 
-        map.put(DB_VERSION_MENSTRUAL_CYCLE_PHASE, Flags::cyclePhasesDb);
         map.put(DB_VERSION_DEVICE_DATA_PROVIDERS, Flags::deviceDataProvidersDb);
         map.put(DB_VERSION_DEVICE_UDI, Flags::deviceUdiDb);
 
@@ -129,7 +127,7 @@ public final class AconfigFlagHelper {
 
     /** Returns a boolean indicating whether Cycle Phases data type is enabled. */
     public static boolean isCyclePhasesEnabled() {
-        return Flags.cyclePhasesFlag() && isDbFlagEnabled(DB_VERSION_MENSTRUAL_CYCLE_PHASE);
+        return Flags.cyclePhasesFlag();
     }
 
     /** Returns a boolean indicating whether Device UDI feature is enabled. */

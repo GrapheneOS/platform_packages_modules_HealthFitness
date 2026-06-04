@@ -49,7 +49,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
+@EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
 public class MenstrualCyclePhaseRecordTest {
     @Rule public final SetFlagsRule mSetFlagRule = new SetFlagsRule();
 
