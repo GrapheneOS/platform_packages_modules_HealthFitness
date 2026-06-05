@@ -51,6 +51,7 @@ import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
 import android.health.connect.common.DeviceUtils;
+import android.health.connect.datatypes.AppInfo;
 import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
@@ -75,6 +76,7 @@ import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
+import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
 
 import org.junit.After;
 import org.junit.Before;
@@ -121,6 +123,7 @@ public class HealthConnectPermissionHelperTest {
     @Mock private AppInfoHelper mAppInfoHelper;
     @Mock private PackageInfoUtils mPackageInfoUtils;
     @Mock private DeviceUtils mDeviceUtils;
+    @Mock private MedicalDataSourceHelper mMedicalDataSourceHelper;
 
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
@@ -134,7 +137,10 @@ public class HealthConnectPermissionHelperTest {
                         mAppInfoHelper,
                         mHealthConnectMappings,
                         mPackageInfoUtils,
-                        mDeviceUtils);
+                        mDeviceUtils,
+                        mMedicalDataSourceHelper);
+        when(mMedicalDataSourceHelper.getAllContributorAppInfoIds())
+                .thenReturn(Collections.emptySet());
         when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
         when(mContext.getApplicationContext()).thenReturn(mContext);
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
@@ -147,6 +153,23 @@ public class HealthConnectPermissionHelperTest {
         when(mPackageInfoUtils.getPackageUid(anyString(), any(), any())).thenReturn(null);
         when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), anyInt()))
                 .thenReturn(new String[0]);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+        when(mAppInfoHelper.getPackagesWithRecordTypesOrInIds(any()))
+                .thenAnswer(
+                        invocation -> {
+                            Set<Long> appInfoIds = invocation.getArgument(0);
+                            return mAppInfoHelper.getAppInfoMap().values().stream()
+                                    .filter(
+                                            appInfo ->
+                                                    (appInfo.getRecordTypesUsed() != null
+                                                                    && !appInfo.getRecordTypesUsed()
+                                                                            .isEmpty())
+                                                            || (appInfoIds != null
+                                                                    && appInfoIds.contains(
+                                                                            appInfo.getId())))
+                                    .map(AppInfoInternal::getPackageName)
+                                    .collect(Collectors.toSet());
+                        });
         setUpHealthPermissions();
     }
 
@@ -5094,4 +5117,161 @@ public class HealthConnectPermissionHelperTest {
 
         assertTrue(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER, legacyPackages));
     }
+
+    @Test
+    public void getHealthApps_isContributorAndNoPermissions_returnsHealthApp()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+
+        PackageInfo app =
+                getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {}, new int[] {});
+        app.packageName = "contributor_app_no_perms";
+        when(mPackageManager.getPackageInfo(eq("contributor_app_no_perms"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of());
+
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo =
+                new AppInfoInternal(123L, "contributor_app_no_perms", "app", Set.of(), 1L);
+        appInfoMap.put("contributor_app_no_perms", appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        AppInfo publicAppInfo =
+                new AppInfo.Builder("contributor_app_no_perms").setName("app").build();
+        when(mAppInfoHelper.getApplicationInfosWithRecordTypesOrInIdsList(any()))
+                .thenReturn(List.of(publicAppInfo));
+        when(mMedicalDataSourceHelper.getAllContributorAppInfoIds()).thenReturn(Set.of(123L));
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+
+        assertThat(result).hasSize(1);
+        HealthApp healthApp = result.get(0);
+        assertThat(healthApp.packageName()).isEqualTo("contributor_app_no_perms");
+        assertThat(healthApp.isHealthDataContributor()).isTrue();
+        assertThat(healthApp.healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(healthApp.healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(healthApp.healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(healthApp.healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+    }
+
+    @Test
+    public void getHealthApps_isCompatibleAndContributor_isNotAddedTwice()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS},
+                        new int[] {
+                            PackageManager.PERMISSION_GRANTED, PackageManager.PERMISSION_GRANTED
+                        });
+        app.packageName = "compatible_and_contributor_app";
+        when(mPackageManager.getPackageInfo(eq("compatible_and_contributor_app"), any()))
+                .thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("compatible_and_contributor_app"), any()))
+                .thenReturn(true);
+
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo =
+                new AppInfoInternal(123L, "compatible_and_contributor_app", "app", Set.of(1), 1L);
+        appInfoMap.put("compatible_and_contributor_app", appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        AppInfo publicAppInfo =
+                new AppInfo.Builder("compatible_and_contributor_app").setName("app").build();
+        when(mAppInfoHelper.getApplicationInfosWithRecordTypesOrInIdsList(any()))
+                .thenReturn(List.of(publicAppInfo));
+        when(mMedicalDataSourceHelper.getAllContributorAppInfoIds()).thenReturn(Set.of(123L));
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+
+        assertThat(result).hasSize(1);
+        HealthApp healthApp = result.get(0);
+        assertThat(healthApp.packageName()).isEqualTo("compatible_and_contributor_app");
+        assertThat(healthApp.isHealthDataContributor()).isTrue();
+    }
+
+    @Test
+    public void getHealthApps_uninstalledContributorAndNoPermissions_returnsHealthApp()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+
+        String uninstalledApp = "uninstalled_contributor_app";
+        // Simulate package not found on package manager (uninstalled)
+        when(mPackageManager.getPackageInfo(
+                        eq(uninstalledApp), any(PackageManager.PackageInfoFlags.class)))
+                .thenThrow(new PackageManager.NameNotFoundException());
+        when(mPackageManager.getPackageInfo(eq(uninstalledApp), anyInt()))
+                .thenThrow(new PackageManager.NameNotFoundException());
+
+        // Simulate getPackageUid returns null
+        when(mPackageInfoUtils.getPackageUid(eq(uninstalledApp), any(), any())).thenReturn(null);
+
+        // Compatible packages list does not include it
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of());
+
+        // It has data
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo = new AppInfoInternal(123L, uninstalledApp, "app", Set.of(), 1L);
+        appInfoMap.put(uninstalledApp, appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        AppInfo publicAppInfo = new AppInfo.Builder(uninstalledApp).setName("app").build();
+        when(mAppInfoHelper.getApplicationInfosWithRecordTypesOrInIdsList(any()))
+                .thenReturn(List.of(publicAppInfo));
+        when(mMedicalDataSourceHelper.getAllContributorAppInfoIds()).thenReturn(Set.of(123L));
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+
+        assertThat(result).hasSize(1);
+        HealthApp healthApp = result.get(0);
+        assertThat(healthApp.packageName()).isEqualTo(uninstalledApp);
+        assertThat(healthApp.isHealthDataContributor()).isTrue();
+        assertThat(healthApp.healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(healthApp.healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(healthApp.healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(healthApp.healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+    }
+
+    @Test
+    public void getHealthApps_deviceContributor_isFilteredOut()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+
+        String deviceName = "com.android.healthconnect.phone.d926dbcda6b98307b9f0dad66e739530d";
+
+        // Compatible packages list does not include it
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of());
+
+        // It has data
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo = new AppInfoInternal(124L, deviceName, "device", Set.of(), 1L);
+        appInfoMap.put(deviceName, appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        AppInfo publicAppInfo = new AppInfo.Builder(deviceName).setName("device").build();
+        when(mAppInfoHelper.getApplicationInfosWithRecordTypesOrInIdsList(any()))
+                .thenReturn(List.of(publicAppInfo));
+        when(mMedicalDataSourceHelper.getAllContributorAppInfoIds()).thenReturn(Set.of(124L));
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+
+        assertThat(result).isEmpty();
+    }
 }
+

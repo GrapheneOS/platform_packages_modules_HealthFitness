@@ -54,3 +54,10 @@ fun HealthApp.isGrantingAnyPermissionForCategoryOf(type: HealthPermissionType): 
     return status == PERMISSION_STATUS_GRANTED_AND_DECLARED ||
         status == PERMISSION_STATUS_GRANTED_NOT_DECLARED
 }
+
+fun HealthApp.declaresAnyPermission(): Boolean {
+    return healthPermissionStatus().fitnessStatus() != PERMISSION_STATUS_NONE ||
+        healthPermissionStatus().medicalStatus() != PERMISSION_STATUS_NONE ||
+        healthPermissionStatus().legacyStatus() != PERMISSION_STATUS_NONE ||
+        healthPermissionStatus().additionalStatus() != PERMISSION_STATUS_NONE
+}
