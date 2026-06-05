@@ -29,6 +29,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.permissions.connectedapps.LoadHealthPermissionApps
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
+import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.app.AppPermissionsType.COMBINED_PERMISSIONS
 import com.android.healthconnect.controller.shared.app.AppPermissionsType.FITNESS_PERMISSIONS_ONLY
 import com.android.healthconnect.controller.shared.app.AppPermissionsType.MEDICAL_PERMISSIONS_ONLY
@@ -64,6 +65,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.whenever
 
 @ExperimentalCoroutinesApi
@@ -207,6 +209,34 @@ class LoadHealthPermissionAppsTest {
                     ),
                 )
             )
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun appsWithData_uninstalled_noRationale_stillCategorisedAsInactive() = runTest {
+        val uninstalledApp = "uninstalled.app.package"
+        val uninstalledAppMetadata =
+            ConnectedAppMetadata(
+                AppMetadata(packageName = uninstalledApp, appName = "Uninstalled App", icon = null),
+                status = ConnectedAppStatus.INACTIVE,
+            )
+        whenever(appInfoReader.getAppMetadata(eq(uninstalledApp)))
+            .thenReturn(uninstalledAppMetadata.appMetadata)
+        whenever(appInfoReader.isAppInstalled(eq(uninstalledApp))).thenReturn(false)
+
+        whenever(healthPermissionReader.getAppsWithHealthPermissions()).thenReturn(emptyMap())
+        getContributorAppInfoUseCase.setAppInfo(
+            mapOf(uninstalledApp to uninstalledAppMetadata.appMetadata)
+        )
+        whenever(healthPermissionReader.isRationaleIntentDeclared(eq(uninstalledApp)))
+            .thenReturn(false)
+        whenever(healthPermissionReader.getAppPermissionsType(any()))
+            .thenReturn(FITNESS_PERMISSIONS_ONLY)
+
+        val connectedAppsList = loadHealthPermissionApps.invoke(Unit)
+        assertThat(connectedAppsList is UseCaseResults.Success).isTrue()
+        assertThat((connectedAppsList as UseCaseResults.Success).data)
+            .containsExactly(uninstalledAppMetadata)
     }
 
     @Test
