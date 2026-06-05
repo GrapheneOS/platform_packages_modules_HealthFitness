@@ -952,7 +952,7 @@ class HomeFragmentTest {
     }
 
     @Test
-    fun nativeDistanceCaloriesBanner_whenClickOnReview_navigatesToNewDevices() {
+    fun nativeDistanceCaloriesBanner_whenClickOnReview_navigatesToCurrentDevice() {
         val stateFlow =
             MutableStateFlow<HomeViewModel.HomeFragmentState>(
                 HomeViewModel.HomeFragmentState.WithData(
@@ -970,7 +970,11 @@ class HomeFragmentTest {
             )
             onView(withText("Review")).perform(click())
             onIdle()
-            assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.newDevicesFragment)
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.currentDeviceManagementFragment)
+            val args = navHostController.currentBackStackEntry?.arguments
+            assertThat(args).isNotNull()
+            assertThat(args?.getString(Intent.EXTRA_PACKAGE_NAME)).isNull()
             verify(homeViewModel).onDismissBanner(eq(BannerData.NativeDistanceCaloriesBanner))
             verify(healthConnectLogger)
                 .logInteraction(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER_REVIEW_BUTTON)

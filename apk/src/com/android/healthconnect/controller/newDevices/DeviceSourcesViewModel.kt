@@ -131,7 +131,7 @@ constructor(
         }
     }
 
-    fun loadSelectedDeviceSourceInfo(devicePackageName: String) {
+    fun loadSelectedDeviceSourceInfo(devicePackageName: String?) {
         viewModelScope.launch {
             _isLoading.value = true
             _hasError.value = false
@@ -144,7 +144,13 @@ constructor(
                 }
                 is UseCaseResults.Success -> {
                     val selectedDeviceSourceInfo =
-                        result.data.find { it.deviceDataOrigin.packageName == devicePackageName }
+                        if (devicePackageName == null) {
+                            result.data.find { it.isCurrentDevice }
+                        } else {
+                            result.data.find {
+                                it.deviceDataOrigin.packageName == devicePackageName
+                            }
+                        }
 
                     if (selectedDeviceSourceInfo != null) {
                         _hasError.value = false

@@ -19,6 +19,7 @@ package com.android.healthconnect.controller.home
 import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
+import android.os.Bundle
 import android.provider.Settings
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.home.HomeViewModel.BannerData
@@ -39,7 +40,11 @@ sealed class BannerAction {
 
     data class Dismiss(val banner: BannerData) : BannerAction()
 
-    data class NavigateAndDismiss(val destinationId: Int, val banner: BannerData) : BannerAction()
+    data class NavigateAndDismiss(
+        val destinationId: Int,
+        val banner: BannerData,
+        val args: Bundle? = null,
+    ) : BannerAction()
 
     data class StartActivityAndDismiss(val intent: Intent, val banner: BannerData) : BannerAction()
 }
@@ -203,7 +208,7 @@ class BannerFactory(
                 ) {
                     onAction(
                         BannerAction.NavigateAndDismiss(
-                            R.id.action_newHomeFragment_to_newDevicesFragment,
+                            R.id.action_newHomeFragment_to_currentDeviceManagementFragment,
                             bannerData,
                         )
                     )
