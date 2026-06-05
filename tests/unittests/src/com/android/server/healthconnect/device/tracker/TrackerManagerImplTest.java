@@ -69,6 +69,7 @@ import com.android.server.healthconnect.device.FakeSerialDeviceDataProviderManag
 import com.android.server.healthconnect.device.FakeSerialDeviceDataSourceHelper;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationSender;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager;
+import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NotificationType;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
@@ -220,8 +221,10 @@ public class TrackerManagerImplTest {
     @Test
     public void stepTrackingEnabled_initialize_initializeNotificationPreferenceOnDisable() {
         mTrackerManager.initializeOrRefresh();
-        assertThat(mNativeStepsNotificationStateManager.preferenceKeyExists()).isEqualTo(true);
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(true);
+        String stepsKey =
+                mNativeStepsNotificationStateManager.getPreferenceKey(NotificationType.STEPS);
+        assertThat(mHealthConnectInjector.getPreferenceHelper().getPreference(stepsKey))
+                .isEqualTo("true");
     }
 
     @Test
@@ -309,7 +312,8 @@ public class TrackerManagerImplTest {
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .removeKey(
-                        mNativeStepsNotificationStateManager.getWasSeenNotificationPreferenceKey());
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS));
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
@@ -322,7 +326,8 @@ public class TrackerManagerImplTest {
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference(
-                        mNativeStepsNotificationStateManager.getWasSeenNotificationPreferenceKey(),
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
                         String.valueOf(false));
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
@@ -335,7 +340,8 @@ public class TrackerManagerImplTest {
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference(
-                        mNativeStepsNotificationStateManager.getWasSeenNotificationPreferenceKey(),
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
                         String.valueOf(true));
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
@@ -464,7 +470,7 @@ public class TrackerManagerImplTest {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(true);
+        mNativeStepsNotificationStateManager.disable(NotificationType.STEPS);
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
@@ -538,7 +544,8 @@ public class TrackerManagerImplTest {
     public void noApps_doesNotSendNotification_disablesFutureNotifications() {
         mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(true);
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
     }
 
     @Test
@@ -853,6 +860,115 @@ public class TrackerManagerImplTest {
         when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
         Set<Integer> recordTypes = TrackerManager.getNativeTrackingRecordTypes(mContext);
         assertThat(recordTypes).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void notification_flagEnabled_legacyStepsSeen_hasDistancePermission_sendsNotification() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
+                        String.valueOf(true));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES),
+                        String.valueOf(false));
+
+        grantAppPermission(TEST_PACKAGE_NAME, HealthPermissions.READ_DISTANCE);
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender).sendNotification(any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void flagEnabled_stepsSeen_noDistCal_noNotification() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
+                        String.valueOf(true));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES),
+                        String.valueOf(false));
+
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender, never()).sendNotification(any());
+
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isFalse();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void notification_flagEnabled_legacyStepsNotSeen_hasStepsPermission_sendsNotification() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
+                        String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES),
+                        String.valueOf(false));
+
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender).sendNotification(any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void notification_flagEnabled_newUser_noPermissions_noNotification_disablesBoth() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .removeKey(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .removeKey(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES));
+
+        revokeStepsPermissionForAllApps();
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender, never()).sendNotification(any());
+
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isFalse();
+    }
+
+    private void grantAppPermission(String packageName, String permission) {
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.packageName = packageName;
+
+        when(mPackageManager.getPackagesHoldingPermissions(
+                        eq(new String[] {permission}), argThat(flag -> (flag.getValue() == 0))))
+                .thenReturn(List.of(packageInfo));
     }
 
     private void grantAppStepsPermission(String packageName) {

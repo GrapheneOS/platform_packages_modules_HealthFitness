@@ -28,17 +28,28 @@ import java.util.Objects;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
- * Maintains the state of the native steps notification, and decide whether it should be sent to the
- * user again.
+ * Maintains the state of the native steps/metrics notifications, and decides whether they should be
+ * sent to the user again.
+ *
+ * @hide
  */
 @Hide
 // TODO(b/506959863): Rename this file to NativeDataNotificationStateManager
 public final class NativeStepsNotificationStateManager {
     private static final String TAG = NativeStepsNotificationStateManager.class.getSimpleName();
 
-    // This key is also used for the generic native data notification
+    public enum NotificationType {
+        STEPS,
+        DISTANCE_CALORIES
+    }
+
+    @VisibleForTesting
     static final String NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX =
             "native_steps_notification_was_seen_";
+
+    @VisibleForTesting
+    static final String DISTANCE_CALORIES_NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX =
+            "native_distance_calories_notification_was_seen_";
 
     private final PreferenceHelper mPreferenceHelper;
     private final ReentrantReadWriteLock mStatesLock = new ReentrantReadWriteLock(true);
@@ -50,23 +61,31 @@ public final class NativeStepsNotificationStateManager {
         mUserHandle = userHandle;
     }
 
-    /** Set the notification to seen */
-    public void disable() {
-        updateNotificationWasSeen(true);
+    /** Set the notification type to seen */
+    public void disable(NotificationType type) {
+        updateNotificationWasSeen(getPrefix(type), true);
     }
 
-    /** Return if notification can still be displayed */
-    public boolean isEnabled() {
-        return !getWasSeen();
+    /** Return if notification type can still be displayed */
+    public boolean isEnabled(NotificationType type) {
+        return !getWasSeen(getPrefix(type));
     }
 
-    /** Return current was seen state */
-    @VisibleForTesting
-    public boolean getWasSeen() {
+    private String getPrefix(NotificationType type) {
+        switch (type) {
+            case STEPS:
+                return NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX;
+            case DISTANCE_CALORIES:
+                return DISTANCE_CALORIES_NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX;
+            default:
+                throw new IllegalArgumentException("Unknown notification type: " + type);
+        }
+    }
+
+    private boolean getWasSeen(String prefix) {
         mStatesLock.readLock().lock();
         try {
-            String wasSeenString =
-                    mPreferenceHelper.getPreference(getWasSeenNotificationPreferenceKey());
+            String wasSeenString = mPreferenceHelper.getPreference(getPreferenceKey(prefix));
             if (Objects.isNull(wasSeenString)) {
                 return false;
             }
@@ -79,10 +98,8 @@ public final class NativeStepsNotificationStateManager {
         }
     }
 
-    /** Update the was seen state */
-    @VisibleForTesting
-    public void updateNotificationWasSeen(boolean newState) {
-        if (preferenceKeyExists() && newState == getWasSeen()) {
+    private void updateNotificationWasSeen(String prefix, boolean newState) {
+        if (preferenceKeyExists(prefix) && newState == getWasSeen(prefix)) {
             if (Constants.DEBUG) {
                 Slog.d(TAG, "The new state is the same as the current state: " + newState);
             }
@@ -92,19 +109,16 @@ public final class NativeStepsNotificationStateManager {
         mStatesLock.writeLock().lock();
         try {
             mPreferenceHelper.insertOrReplacePreference(
-                    getWasSeenNotificationPreferenceKey(), String.valueOf(newState));
+                    getPreferenceKey(prefix), String.valueOf(newState));
         } finally {
             mStatesLock.writeLock().unlock();
         }
     }
 
-    /** Return if the preference for the notification exists */
-    @VisibleForTesting
-    public boolean preferenceKeyExists() {
+    private boolean preferenceKeyExists(String prefix) {
         mStatesLock.readLock().lock();
         try {
-            String wasSeenString =
-                    mPreferenceHelper.getPreference(getWasSeenNotificationPreferenceKey());
+            String wasSeenString = mPreferenceHelper.getPreference(getPreferenceKey(prefix));
             return Objects.nonNull(wasSeenString);
         } catch (Exception e) {
             Slog.e(TAG, "Failed to read native steps notification preference.");
@@ -126,7 +140,11 @@ public final class NativeStepsNotificationStateManager {
     }
 
     @VisibleForTesting
-    public String getWasSeenNotificationPreferenceKey() {
-        return NOTIFICATION_STATE_PREFERENCE_KEY_PREFIX + mUserHandle.getIdentifier();
+    public String getPreferenceKey(NotificationType type) {
+        return getPreferenceKey(getPrefix(type));
+    }
+
+    private String getPreferenceKey(String prefix) {
+        return prefix + mUserHandle.getIdentifier();
     }
 }

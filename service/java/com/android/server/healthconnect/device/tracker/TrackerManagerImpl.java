@@ -26,6 +26,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.common.DeviceUtils;
+import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
@@ -39,6 +40,7 @@ import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationSender;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager;
+import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NotificationType;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 
 import java.util.List;
@@ -219,7 +221,7 @@ public class TrackerManagerImpl implements TrackerManager {
 
             // This notification only needs to be shown for users who have apps that were granted
             // READ_STEPS permission before this feature existed
-            mNativeStepsNotificationStateManager.disable();
+            disableNotification();
 
             return;
         }
@@ -261,8 +263,16 @@ public class TrackerManagerImpl implements TrackerManager {
                     HAS_DEVICE_PACKAGE_BEEN_APPENDED_TO_PRIORITY_LIST_KEY, Boolean.toString(true));
         }
 
-        if (mUserHandle != null && mNativeStepsNotificationStateManager.isEnabled()) {
-            mNativeStepsNotificationSender.sendNotification(mUserHandle);
+        NotificationType type =
+                AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()
+                        ? NotificationType.DISTANCE_CALORIES
+                        : NotificationType.STEPS;
+        if (mUserHandle != null && mNativeStepsNotificationStateManager.isEnabled(type)) {
+            if (hasActiveLegacyPermissionsForNotification(mActiveRecordTypes)) {
+                mNativeStepsNotificationSender.sendNotification(mUserHandle);
+            } else {
+                disableNotification();
+            }
         }
 
         subscribeToSensorManager();
@@ -452,6 +462,33 @@ public class TrackerManagerImpl implements TrackerManager {
         mPermissionListenerOptional = Optional.empty();
         if (mPermissionChangeTaskFuture != null && !mPermissionChangeTaskFuture.isDone()) {
             mPermissionChangeTaskFuture.cancel(false);
+        }
+    }
+
+    private boolean hasActiveLegacyPermissionsForNotification(Set<Integer> activeRecordTypes) {
+        if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
+            boolean hasDistOrCal =
+                    activeRecordTypes.contains(RecordTypeIdentifier.RECORD_TYPE_DISTANCE)
+                            || activeRecordTypes.contains(
+                                    RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED);
+
+            if (mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS)) {
+                return hasDistOrCal
+                        || activeRecordTypes.contains(RecordTypeIdentifier.RECORD_TYPE_STEPS);
+            } else {
+                return hasDistOrCal;
+            }
+        } else {
+            return activeRecordTypes.contains(RecordTypeIdentifier.RECORD_TYPE_STEPS);
+        }
+    }
+
+    private void disableNotification() {
+        if (AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()) {
+            mNativeStepsNotificationStateManager.disable(NotificationType.DISTANCE_CALORIES);
+            mNativeStepsNotificationStateManager.disable(NotificationType.STEPS);
+        } else {
+            mNativeStepsNotificationStateManager.disable(NotificationType.STEPS);
         }
     }
 }
