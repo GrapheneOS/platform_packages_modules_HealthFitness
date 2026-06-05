@@ -113,6 +113,14 @@ public final class AppInfoHelper extends DatabaseHelper {
 
     private static final int COMPRESS_FACTOR = 100;
 
+    private static final List<String> BASE_APP_INFO_COLUMNS =
+            List.of(
+                    RecordHelper.PRIMARY_COLUMN_NAME,
+                    PACKAGE_COLUMN_NAME,
+                    APPLICATION_COLUMN_NAME,
+                    RECORD_TYPES_USED_COLUMN_NAME);
+
+
     // Largest icon size on UI 72x72dp, so using 288x288 for xxxhdpi.
     private static final int MAX_APP_ICON_SIZE_PX = 288;
     // Resize icons larger than this threshold to a lower size.
@@ -557,7 +565,13 @@ public final class AppInfoHelper extends DatabaseHelper {
     }
 
     private Cursor readAppInfo(Optional<SQLiteDatabase> db) {
-        ReadTableRequest request = new ReadTableRequest(TABLE_NAME);
+        List<String> columnNames = new ArrayList<>(5);
+        columnNames.addAll(BASE_APP_INFO_COLUMNS);
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            columnNames.add(DEVICE_INFO_ID_COLUMN_NAME);
+        }
+
+        ReadTableRequest request = new ReadTableRequest(TABLE_NAME).setColumnNames(columnNames);
         return db.map(sqLiteDatabase -> mTransactionManager.read(sqLiteDatabase, request))
                 .orElseGet(() -> mTransactionManager.read(request));
     }
