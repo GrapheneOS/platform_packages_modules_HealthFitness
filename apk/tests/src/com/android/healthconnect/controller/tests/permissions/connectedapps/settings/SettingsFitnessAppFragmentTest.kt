@@ -25,7 +25,6 @@ import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -68,6 +67,7 @@ import com.android.healthconnect.controller.permissions.request.PermissionGroupK
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.preference.HealthToggleExpandablePreference
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -95,7 +95,6 @@ import java.util.TimeZone
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -639,9 +638,7 @@ class SettingsFitnessAppFragmentTest {
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-                // Needed to makes sure activity has finished
-                scenario.result
-                assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
     }
 
@@ -692,9 +689,7 @@ class SettingsFitnessAppFragmentTest {
                 verify(healthConnectLogger)
                     .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-                // Needed to makes sure activity has finished
-                scenario.result
-                assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
     }
 
