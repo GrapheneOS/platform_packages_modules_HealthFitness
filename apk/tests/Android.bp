@@ -43,9 +43,24 @@ filegroup {
 }
 
 filegroup {
+    name: "fake-use-cases-tests-srcs",
+    srcs: [
+        "src/com/android/healthconnect/controller/tests/devices/api/FakeDevicesUseCases.kt",
+        "src/com/android/healthconnect/controller/tests/data/alldata/api/FakeAllDataUseCaseComponents.kt",
+        "src/com/android/healthconnect/controller/tests/data/entries/api/FakeEntriesUseCases.kt",
+        "src/com/android/healthconnect/controller/tests/exportimport/api/FakeExportImportUseCases.kt",
+        "src/com/android/healthconnect/controller/tests/permissions/api/FakePermissionUseCases.kt",
+    ],
+    visibility: [
+        "//vendor:__subpackages__",
+    ],
+}
+
+filegroup {
     name: "wear-ui-tests-srcs",
     srcs: [
         "src/com/android/healthconnect/controller/tests/permissions/connectedapps/wear/**/*.kt",
+        "src/com/android/healthconnect/controller/tests/permissions/request/wear/**/*.kt",
     ],
     path: "src",
     visibility: ["//visibility:private"],
@@ -53,7 +68,10 @@ filegroup {
 
 java_defaults {
     name: "health-connect-controller-tests-default",
-    srcs: [":healthconnect-test-srcs"],
+    srcs: [
+        ":healthconnect-test-srcs",
+        ":fake-use-cases-tests-srcs",
+    ],
     kotlin_lang_version: "1.9",
     defaults: ["modules-utils-testable-device-config-defaults"],
     sdk_version: "module_current",
@@ -64,6 +82,7 @@ java_defaults {
     static_libs: [
         "androidx.test.core",
         "androidx.test.rules",
+        "healthfitness-testing-unittest",
         "HealthConnectPermissionsApis",
         "HealthConnectLibrary",
         "SettingsLibSettingsTheme",
@@ -94,6 +113,7 @@ java_defaults {
         "android.permission.flags-aconfig-java-export",
         "collector-device-lib",
         "aconfig_settingstheme_exported_flags_java_lib",
+        "modules-utils-build",
     ],
     libs: [
         "kotlin-annotations",
@@ -120,6 +140,7 @@ java_defaults {
     ],
     test_config_template: "AndroidTestTemplate.xml",
     visibility: ["//visibility:private"],
+    plugins: ["dagger2-compiler"],
 }
 
 java_library {
@@ -138,6 +159,7 @@ java_library {
         "androidx.test.ext.junit",
         "androidx.test.ext.truth",
         "androidx.test.rules",
+        "healthfitness-testing-unittest",
         "HealthConnectLibrary",
         "hilt_android_testing",
         "mockito-target-minus-junit4",
@@ -262,6 +284,7 @@ filegroup {
         "src/com/android/healthconnect/controller/tests/recentaccess/**/*.java",
         "src/com/android/healthconnect/controller/tests/recentaccess/**/*.kt",
         "src/com/android/healthconnect/controller/tests/devices/**/*.kt",
+        "src/com/android/healthconnect/controller/tests/newDevices/**/*.kt",
     ],
     visibility: ["//visibility:private"],
 }
@@ -344,6 +367,8 @@ android_test {
 filegroup {
     name: "permission-tests-srcs",
     srcs: [
+        "src/com/android/healthconnect/controller/tests/matchmaking/**/*.java",
+        "src/com/android/healthconnect/controller/tests/matchmaking/**/*.kt",
         "src/com/android/healthconnect/controller/tests/permissions/**/*.java",
         "src/com/android/healthconnect/controller/tests/permissions/**/*.kt",
         "src/com/android/healthconnect/controller/tests/shared/**/*.java",
@@ -365,6 +390,7 @@ android_test {
     manifest_values: {
         applicationId: "com.android.healthconnect.controller.tests.permissions",
     },
+    compile_multilib: "both",
     instrumentation_target_package: "com.android.healthconnect.controller.tests.permissions",
 }
 
@@ -441,7 +467,7 @@ filegroup {
         // SharedPreferences.
         "src/com/android/healthconnect/controller/tests/data/DataManagementActivityTest.kt",
         // This needs more investigation
-        "src/com/android/healthconnect/controller/tests/data/access/LoadAccessUseCaseTest.kt",
+        "src/com/android/healthconnect/controller/tests/data/access/api/LoadAccessUseCaseTest.kt",
         // This test is not finding something in the view. Needs more investigation.
         "src/com/android/healthconnect/controller/tests/data/entries/MockedAllEntriesFragmentTest.kt",
         // This test asserts that an intent is fired. But the code just exits the activity, so
@@ -475,9 +501,6 @@ filegroup {
         "src/com/android/healthconnect/controller/tests/permissions/request/MedicalPermissionsFragmentTest.kt",
         "src/com/android/healthconnect/controller/tests/permissions/request/PermissionsActivityTest.kt",
         "src/com/android/healthconnect/controller/tests/permissions/request/RequestPermissionViewModelTest.kt",
-        // At the moment robolectrci doesn't transition activity to state DESTROYED after finish()
-        // in some circumstances
-        "src/com/android/healthconnect/controller/tests/permissions/request/PermissionsBottomSheetDialogFragmentTest.kt",
         // Needs more investigation. Just faking the appInfoReader causes the on device test to
         // fail, and isn't enough to get the robo test working.
         "src/com/android/healthconnect/controller/tests/recentaccess/RecentAccessViewModelTest.kt",
@@ -541,6 +564,7 @@ android_robolectric_test {
         "androidx.test.core",
         "androidx.test.ext.junit",
         "framework-healthfitness.impl",
+        "healthfitness-testing-unittest",
         "HealthConnectPermissionsApis",
         "HealthConnectOnboardingApis",
         "HealthConnectMigrationApis",
@@ -562,6 +586,9 @@ android_robolectric_test {
         "androidx.compose.ui_ui-test-junit4",
         "androidx.compose.ui_ui-test-manifest",
     ],
+    libs: [
+        "Robolectric_all-target",
+    ],
     java_resource_dirs: ["config"],
     instrumentation_for: "RoboTestApp",
 }
@@ -574,8 +601,10 @@ android_robolectric_test {
     sdk_version: "module_current",
     srcs: [
         "src/com/android/healthconnect/controller/tests/utils/TestComposeActivity.kt",
+        "src/com/android/healthconnect/controller/tests/recentaccess/api/**/*.kt",
         ":wear-ui-tests-srcs",
         ":healthconnect-test-srcs",
+        ":fake-use-cases-tests-srcs",
     ],
     // Enable robolectric changes we need for tests, that were contributed back and aren't default
     // yet.
@@ -603,6 +632,7 @@ android_robolectric_test {
         "androidx.test.core",
         "androidx.test.ext.junit",
         "framework-healthfitness.impl",
+        "healthfitness-testing-unittest",
         "HealthConnectPermissionsApis",
         "HealthConnectOnboardingApis",
         "HealthConnectMigrationApis",
@@ -628,6 +658,9 @@ android_robolectric_test {
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui-test-junit4",
         "androidx.compose.ui_ui-test-manifest",
+    ],
+    libs: [
+        "Robolectric_all-target",
     ],
     java_resource_dirs: ["config"],
     instrumentation_for: "RoboTestApp",

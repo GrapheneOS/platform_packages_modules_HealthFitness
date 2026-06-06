@@ -16,14 +16,14 @@
 
 package com.android.server.healthconnect.common;
 
+import android.annotation.Hide;
 import android.os.Binder;
 import android.os.UserHandle;
 
 /**
  * Contains state associated with the current request.
- *
- * @hide
  */
+@Hide
 public class RequestContext {
     private final int mUid;
     private final int mPid;

@@ -1,4 +1,5 @@
-// Signature format: 2.0
+// Signature format: 6.0
+// - style=java
 package android.health.connect {
 
   public final class AggregateRecordsGroupedByDurationResponse<T> {
@@ -45,10 +46,10 @@ package android.health.connect {
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.CreateMedicalDataSourceRequest> CREATOR;
   }
 
-  public static final class CreateMedicalDataSourceRequest.Builder {
-    ctor public CreateMedicalDataSourceRequest.Builder(@NonNull android.net.Uri, @NonNull String, @NonNull android.health.connect.datatypes.FhirVersion);
-    ctor public CreateMedicalDataSourceRequest.Builder(@NonNull android.health.connect.CreateMedicalDataSourceRequest.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class CreateMedicalDataSourceRequest.Builder {
     ctor public CreateMedicalDataSourceRequest.Builder(@NonNull android.health.connect.CreateMedicalDataSourceRequest);
+    ctor public CreateMedicalDataSourceRequest.Builder(@NonNull android.health.connect.CreateMedicalDataSourceRequest.Builder);
+    ctor public CreateMedicalDataSourceRequest.Builder(@NonNull android.net.Uri, @NonNull String, @NonNull android.health.connect.datatypes.FhirVersion);
     method @NonNull public android.health.connect.CreateMedicalDataSourceRequest build();
     method @NonNull public android.health.connect.CreateMedicalDataSourceRequest.Builder setDisplayName(@NonNull String);
     method @NonNull public android.health.connect.CreateMedicalDataSourceRequest.Builder setFhirBaseUri(@NonNull android.net.Uri);
@@ -57,16 +58,16 @@ package android.health.connect {
 
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class DeleteMedicalResourcesRequest implements android.os.Parcelable {
     method public int describeContents();
-    method @NonNull public java.util.Set<java.lang.String> getDataSourceIds();
-    method @NonNull public java.util.Set<java.lang.Integer> getMedicalResourceTypes();
+    method @NonNull public java.util.Set<String> getDataSourceIds();
+    method @NonNull public java.util.Set<Integer> getMedicalResourceTypes();
     method public void writeToParcel(@NonNull android.os.Parcel, int);
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.DeleteMedicalResourcesRequest> CREATOR;
   }
 
-  public static final class DeleteMedicalResourcesRequest.Builder {
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class DeleteMedicalResourcesRequest.Builder {
     ctor public DeleteMedicalResourcesRequest.Builder();
-    ctor public DeleteMedicalResourcesRequest.Builder(@NonNull android.health.connect.DeleteMedicalResourcesRequest.Builder);
     ctor public DeleteMedicalResourcesRequest.Builder(@NonNull android.health.connect.DeleteMedicalResourcesRequest);
+    ctor public DeleteMedicalResourcesRequest.Builder(@NonNull android.health.connect.DeleteMedicalResourcesRequest.Builder);
     method @NonNull public android.health.connect.DeleteMedicalResourcesRequest.Builder addDataSourceId(@NonNull String);
     method @NonNull public android.health.connect.DeleteMedicalResourcesRequest.Builder addMedicalResourceType(int);
     method @NonNull public android.health.connect.DeleteMedicalResourcesRequest build();
@@ -74,23 +75,57 @@ package android.health.connect {
     method @NonNull public android.health.connect.DeleteMedicalResourcesRequest.Builder clearMedicalResourceTypes();
   }
 
+  @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public final class DeviceDataSource implements android.os.Parcelable {
+    ctor public DeviceDataSource(@NonNull android.health.connect.datatypes.DataOrigin, @NonNull android.health.connect.datatypes.Device, @NonNull java.util.Set<android.health.connect.DeviceDataTypeSource>);
+    method public int describeContents();
+    method @NonNull public android.health.connect.datatypes.Device getDevice();
+    method @NonNull public android.health.connect.datatypes.DataOrigin getDeviceDataOrigin();
+    method @NonNull public java.util.Set<android.health.connect.DeviceDataTypeSource> getDeviceDataTypeSources();
+    method public void writeToParcel(@NonNull android.os.Parcel, int);
+    field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.DeviceDataSource> CREATOR;
+  }
+
+  @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public final class DeviceDataSourceCapabilities {
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public java.util.Set<Class<? extends android.health.connect.datatypes.Record>> getRecordTypes();
+  }
+
+  @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public final class DeviceDataTypeSource implements android.os.Parcelable {
+    method public int describeContents();
+    method @NonNull public Class<? extends android.health.connect.datatypes.Record> getDataType();
+    method public int getSymptomType();
+    method public boolean isAvailable();
+    method public boolean isUserEnabled();
+    method @NonNull public static android.health.connect.DeviceDataTypeSource ofDataType(@NonNull Class<? extends android.health.connect.datatypes.Record>, boolean, boolean);
+    method @NonNull public static android.health.connect.DeviceDataTypeSource ofSymptomType(int, boolean, boolean);
+    method public void writeToParcel(@NonNull android.os.Parcel, int);
+    field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.DeviceDataTypeSource> CREATOR;
+  }
+
+  @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public final class GetDeviceDataSourcesResponse implements android.os.Parcelable {
+    ctor public GetDeviceDataSourcesResponse(@NonNull java.util.List<android.health.connect.DeviceDataSource>);
+    method public int describeContents();
+    method @NonNull public java.util.List<android.health.connect.DeviceDataSource> getDeviceDataSources();
+    method public void writeToParcel(@NonNull android.os.Parcel, int);
+    field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.GetDeviceDataSourcesResponse> CREATOR;
+  }
+
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class GetMedicalDataSourcesRequest implements android.os.Parcelable {
     method public int describeContents();
-    method @NonNull public java.util.Set<java.lang.String> getPackageNames();
+    method @NonNull public java.util.Set<String> getPackageNames();
     method public void writeToParcel(@NonNull android.os.Parcel, int);
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.GetMedicalDataSourcesRequest> CREATOR;
   }
 
-  public static final class GetMedicalDataSourcesRequest.Builder {
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class GetMedicalDataSourcesRequest.Builder {
     ctor public GetMedicalDataSourcesRequest.Builder();
-    ctor public GetMedicalDataSourcesRequest.Builder(@NonNull android.health.connect.GetMedicalDataSourcesRequest.Builder);
     ctor public GetMedicalDataSourcesRequest.Builder(@NonNull android.health.connect.GetMedicalDataSourcesRequest);
+    ctor public GetMedicalDataSourcesRequest.Builder(@NonNull android.health.connect.GetMedicalDataSourcesRequest.Builder);
     method @NonNull public android.health.connect.GetMedicalDataSourcesRequest.Builder addPackageName(@NonNull String);
     method @NonNull public android.health.connect.GetMedicalDataSourcesRequest build();
     method @NonNull public android.health.connect.GetMedicalDataSourcesRequest.Builder clearPackageNames();
   }
 
-  public class HealthConnectException extends java.lang.RuntimeException {
+  public class HealthConnectException extends RuntimeException {
     method public int getErrorCode();
     field public static final int ERROR_DATA_SYNC_IN_PROGRESS = 8; // 0x8
     field public static final int ERROR_INTERNAL = 2; // 0x2
@@ -103,31 +138,35 @@ package android.health.connect {
     field public static final int ERROR_UNSUPPORTED_OPERATION = 9; // 0x9
   }
 
-  @RestrictedForEnvironment(environments=android.annotation.RestrictedForEnvironment.ENVIRONMENT_SDK_RUNTIME, from=android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) public class HealthConnectManager {
-    method public <T> void aggregate(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.AggregateRecordsResponse<T>,android.health.connect.HealthConnectException>);
-    method public <T> void aggregateGroupByDuration(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.time.Duration, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.AggregateRecordsGroupedByDurationResponse<T>>,android.health.connect.HealthConnectException>);
-    method public <T> void aggregateGroupByPeriod(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.time.Period, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.AggregateRecordsGroupedByPeriodResponse<T>>,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.matchmaking") public void canConnectMatchingApps(@NonNull java.util.Set<java.lang.Class<? extends android.health.connect.datatypes.Record>>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Boolean,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.matchmaking") @NonNull public android.content.Intent createConnectMatchingAppsIntent(@NonNull java.util.Set<java.lang.Class<? extends android.health.connect.datatypes.Record>>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA) public void createMedicalDataSource(@NonNull android.health.connect.CreateMedicalDataSourceRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.datatypes.MedicalDataSource,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalDataSourceWithData(@NonNull String, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Void,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalResources(@NonNull android.health.connect.DeleteMedicalResourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Void,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalResources(@NonNull java.util.List<android.health.connect.MedicalResourceId>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Void,android.health.connect.HealthConnectException>);
-    method public void deleteRecords(@NonNull java.util.List<android.health.connect.RecordIdFilter>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Void,android.health.connect.HealthConnectException>);
-    method public void deleteRecords(@NonNull Class<? extends android.health.connect.datatypes.Record>, @NonNull android.health.connect.TimeRangeFilter, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Void,android.health.connect.HealthConnectException>);
-    method public void getChangeLogToken(@NonNull android.health.connect.changelog.ChangeLogTokenRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.changelog.ChangeLogTokenResponse,android.health.connect.HealthConnectException>);
-    method public void getChangeLogs(@NonNull android.health.connect.changelog.ChangeLogsRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.changelog.ChangeLogsResponse,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void getMedicalDataSources(@NonNull java.util.List<java.lang.String>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalDataSource>,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void getMedicalDataSources(@NonNull android.health.connect.GetMedicalDataSourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalDataSource>,android.health.connect.HealthConnectException>);
-    method public void insertRecords(@NonNull java.util.List<android.health.connect.datatypes.Record>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.InsertRecordsResponse,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void readMedicalResources(@NonNull java.util.List<android.health.connect.MedicalResourceId>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalResource>,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void readMedicalResources(@NonNull android.health.connect.ReadMedicalResourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.ReadMedicalResourcesResponse,android.health.connect.HealthConnectException>);
-    method public <T extends android.health.connect.datatypes.Record> void readRecords(@NonNull android.health.connect.ReadRecordsRequest<T>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.ReadRecordsResponse<T>,android.health.connect.HealthConnectException>);
-    method public void updateRecords(@NonNull java.util.List<android.health.connect.datatypes.Record>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.lang.Void,android.health.connect.HealthConnectException>);
-    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA) public void upsertMedicalResources(@NonNull java.util.List<android.health.connect.UpsertMedicalResourceRequest>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalResource>,android.health.connect.HealthConnectException>);
+  public class HealthConnectManager {
+    method public <T> void aggregate(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.AggregateRecordsResponse<T>, android.health.connect.HealthConnectException>);
+    method public <T> void aggregateGroupByDuration(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.time.Duration, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.AggregateRecordsGroupedByDurationResponse<T>>, android.health.connect.HealthConnectException>);
+    method public <T> void aggregateGroupByPeriod(@NonNull android.health.connect.AggregateRecordsRequest<T>, @NonNull java.time.Period, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.AggregateRecordsGroupedByPeriodResponse<T>>, android.health.connect.HealthConnectException>);
+    method @NonNull public android.content.Intent createMatchmakingIntent(@NonNull android.health.connect.MatchmakingRequest);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA) public void createMedicalDataSource(@NonNull android.health.connect.CreateMedicalDataSourceRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.datatypes.MedicalDataSource, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalDataSourceWithData(@NonNull String, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalResources(@NonNull android.health.connect.DeleteMedicalResourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(anyOf={android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA, "android.permission.MANAGE_HEALTH_DATA"}) public void deleteMedicalResources(@NonNull java.util.List<android.health.connect.MedicalResourceId>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
+    method public void deleteRecords(@NonNull Class<? extends android.health.connect.datatypes.Record>, @NonNull android.health.connect.TimeRangeFilter, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
+    method public void deleteRecords(@NonNull java.util.List<android.health.connect.RecordIdFilter>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
+    method public void getChangeLogToken(@NonNull android.health.connect.changelog.ChangeLogTokenRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.changelog.ChangeLogTokenResponse, android.health.connect.HealthConnectException>);
+    method public void getChangeLogs(@NonNull android.health.connect.changelog.ChangeLogsRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.changelog.ChangeLogsResponse, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public void getCurrentDeviceDataSource(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.DeviceDataSource, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public void getDeviceDataSourceCapabilities(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.DeviceDataSourceCapabilities, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") public void getDeviceDataSources(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.GetDeviceDataSourcesResponse, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void getMedicalDataSources(@NonNull android.health.connect.GetMedicalDataSourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalDataSource>, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void getMedicalDataSources(@NonNull java.util.List<String>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalDataSource>, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public static java.util.Set<Class<? extends android.health.connect.datatypes.Record>> getPermissionSensitiveDeviceDataSourceCapabilities();
+    method public void insertRecords(@NonNull java.util.List<android.health.connect.datatypes.Record>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.InsertRecordsResponse, android.health.connect.HealthConnectException>);
+    method public void isMatchmakingPossible(@NonNull android.health.connect.MatchmakingRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.MatchmakingResponse, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void readMedicalResources(@NonNull android.health.connect.ReadMedicalResourcesRequest, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.ReadMedicalResourcesResponse, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public void readMedicalResources(@NonNull java.util.List<android.health.connect.MedicalResourceId>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalResource>, android.health.connect.HealthConnectException>);
+    method public <T extends android.health.connect.datatypes.Record> void readRecords(@NonNull android.health.connect.ReadRecordsRequest<T>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.health.connect.ReadRecordsResponse<T>, android.health.connect.HealthConnectException>);
+    method public void updateRecords(@NonNull java.util.List<android.health.connect.datatypes.Record>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>);
+    method @FlaggedApi("com.android.healthfitness.flags.personal_health_record") @RequiresPermission(android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA) public void upsertMedicalResources(@NonNull java.util.List<android.health.connect.UpsertMedicalResourceRequest>, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.List<android.health.connect.datatypes.MedicalResource>, android.health.connect.HealthConnectException>);
     field public static final String ACTION_MANAGE_HEALTH_PERMISSIONS = "android.health.connect.action.MANAGE_HEALTH_PERMISSIONS";
     field public static final String ACTION_REQUEST_EXERCISE_ROUTE = "android.health.connect.action.REQUEST_EXERCISE_ROUTE";
-    field @FlaggedApi("com.android.healthfitness.flags.launch_onboarding_activity") public static final String ACTION_SHOW_ONBOARDING = "android.health.connect.action.SHOW_ONBOARDING";
+    field public static final String ACTION_SHOW_ONBOARDING = "android.health.connect.action.SHOW_ONBOARDING";
     field public static final String CATEGORY_HEALTH_PERMISSIONS = "android.intent.category.HEALTH_PERMISSIONS";
     field public static final String EXTRA_EXERCISE_ROUTE = "android.health.connect.extra.EXERCISE_ROUTE";
     field public static final String EXTRA_SESSION_ID = "android.health.connect.extra.SESSION_ID";
@@ -135,7 +174,8 @@ package android.health.connect {
 
   public final class HealthPermissions {
     field public static final String READ_ACTIVE_CALORIES_BURNED = "android.permission.health.READ_ACTIVE_CALORIES_BURNED";
-    field @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final String READ_ACTIVITY_INTENSITY = "android.permission.health.READ_ACTIVITY_INTENSITY";
+    field public static final String READ_ACTIVITY_INTENSITY = "android.permission.health.READ_ACTIVITY_INTENSITY";
+    field public static final String READ_ALCOHOL_CONSUMPTION = "android.permission.health.READ_ALCOHOL_CONSUMPTION";
     field public static final String READ_BASAL_BODY_TEMPERATURE = "android.permission.health.READ_BASAL_BODY_TEMPERATURE";
     field public static final String READ_BASAL_METABOLIC_RATE = "android.permission.health.READ_BASAL_METABOLIC_RATE";
     field public static final String READ_BLOOD_GLUCOSE = "android.permission.health.READ_BLOOD_GLUCOSE";
@@ -170,8 +210,9 @@ package android.health.connect {
     field @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final String READ_MEDICAL_DATA_VACCINES = "android.permission.health.READ_MEDICAL_DATA_VACCINES";
     field @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final String READ_MEDICAL_DATA_VISITS = "android.permission.health.READ_MEDICAL_DATA_VISITS";
     field @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final String READ_MEDICAL_DATA_VITAL_SIGNS = "android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS";
+    field @FlaggedApi("com.android.healthfitness.flags.cycle_phases_flag") public static final String READ_MENSTRUAL_CYCLE_PHASE = "android.permission.health.READ_MENSTRUAL_CYCLE_PHASE";
     field public static final String READ_MENSTRUATION = "android.permission.health.READ_MENSTRUATION";
-    field @FlaggedApi("com.android.healthfitness.flags.mindfulness") public static final String READ_MINDFULNESS = "android.permission.health.READ_MINDFULNESS";
+    field public static final String READ_MINDFULNESS = "android.permission.health.READ_MINDFULNESS";
     field @FlaggedApi("com.android.healthfitness.flags.smoking") public static final String READ_NICOTINE_INTAKE = "android.permission.health.READ_NICOTINE_INTAKE";
     field public static final String READ_NUTRITION = "android.permission.health.READ_NUTRITION";
     field public static final String READ_OVULATION_TEST = "android.permission.health.READ_OVULATION_TEST";
@@ -185,14 +226,74 @@ package android.health.connect {
     field public static final String READ_SLEEP = "android.permission.health.READ_SLEEP";
     field public static final String READ_SPEED = "android.permission.health.READ_SPEED";
     field public static final String READ_STEPS = "android.permission.health.READ_STEPS";
+    field public static final String READ_SYMPTOM_ABDOMINAL_PAIN = "android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN";
+    field public static final String READ_SYMPTOM_ACNE = "android.permission.health.READ_SYMPTOM_ACNE";
+    field public static final String READ_SYMPTOM_BACK_PAIN = "android.permission.health.READ_SYMPTOM_BACK_PAIN";
+    field public static final String READ_SYMPTOM_BLOATING = "android.permission.health.READ_SYMPTOM_BLOATING";
+    field public static final String READ_SYMPTOM_BRAIN_FOG = "android.permission.health.READ_SYMPTOM_BRAIN_FOG";
+    field public static final String READ_SYMPTOM_BREAST_TENDERNESS = "android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS";
+    field public static final String READ_SYMPTOM_BRITTLE_NAILS = "android.permission.health.READ_SYMPTOM_BRITTLE_NAILS";
+    field public static final String READ_SYMPTOM_BURNING_MOUTH = "android.permission.health.READ_SYMPTOM_BURNING_MOUTH";
+    field public static final String READ_SYMPTOM_CHEST_PAIN = "android.permission.health.READ_SYMPTOM_CHEST_PAIN";
+    field public static final String READ_SYMPTOM_CHEST_TIGHTNESS = "android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS";
+    field public static final String READ_SYMPTOM_CHILLS = "android.permission.health.READ_SYMPTOM_CHILLS";
+    field public static final String READ_SYMPTOM_CONSTIPATION = "android.permission.health.READ_SYMPTOM_CONSTIPATION";
+    field public static final String READ_SYMPTOM_COUGH = "android.permission.health.READ_SYMPTOM_COUGH";
+    field public static final String READ_SYMPTOM_CRAMPS = "android.permission.health.READ_SYMPTOM_CRAMPS";
+    field public static final String READ_SYMPTOM_CRAVINGS = "android.permission.health.READ_SYMPTOM_CRAVINGS";
+    field public static final String READ_SYMPTOM_DEHYDRATION = "android.permission.health.READ_SYMPTOM_DEHYDRATION";
+    field public static final String READ_SYMPTOM_DIARRHEA = "android.permission.health.READ_SYMPTOM_DIARRHEA";
+    field public static final String READ_SYMPTOM_DIFFICULTY_SWALLOWING = "android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING";
+    field public static final String READ_SYMPTOM_DIZZINESS = "android.permission.health.READ_SYMPTOM_DIZZINESS";
+    field public static final String READ_SYMPTOM_DRY_SKIN = "android.permission.health.READ_SYMPTOM_DRY_SKIN";
+    field public static final String READ_SYMPTOM_EARACHES = "android.permission.health.READ_SYMPTOM_EARACHES";
+    field public static final String READ_SYMPTOM_FATIGUE = "android.permission.health.READ_SYMPTOM_FATIGUE";
+    field public static final String READ_SYMPTOM_FEVER = "android.permission.health.READ_SYMPTOM_FEVER";
+    field public static final String READ_SYMPTOM_GENERALIZED_BODY_ACHE = "android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE";
+    field public static final String READ_SYMPTOM_HAIR_LOSS = "android.permission.health.READ_SYMPTOM_HAIR_LOSS";
+    field public static final String READ_SYMPTOM_HEADACHE = "android.permission.health.READ_SYMPTOM_HEADACHE";
+    field public static final String READ_SYMPTOM_HEARTBURN = "android.permission.health.READ_SYMPTOM_HEARTBURN";
+    field public static final String READ_SYMPTOM_HEART_PALPITATIONS = "android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS";
+    field public static final String READ_SYMPTOM_HOT_FLASHES = "android.permission.health.READ_SYMPTOM_HOT_FLASHES";
+    field public static final String READ_SYMPTOM_INSOMNIA = "android.permission.health.READ_SYMPTOM_INSOMNIA";
+    field public static final String READ_SYMPTOM_JOINT_PAIN = "android.permission.health.READ_SYMPTOM_JOINT_PAIN";
+    field public static final String READ_SYMPTOM_JOINT_STIFFNESS = "android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS";
+    field public static final String READ_SYMPTOM_LOSS_OF_APPETITE = "android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE";
+    field public static final String READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS = "android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
+    field public static final String READ_SYMPTOM_LOWER_BACK_PAIN = "android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN";
+    field public static final String READ_SYMPTOM_MEMORY_LAPSE = "android.permission.health.READ_SYMPTOM_MEMORY_LAPSE";
+    field public static final String READ_SYMPTOM_MOOD_CHANGE = "android.permission.health.READ_SYMPTOM_MOOD_CHANGE";
+    field public static final String READ_SYMPTOM_MUSCLE_PAIN = "android.permission.health.READ_SYMPTOM_MUSCLE_PAIN";
+    field public static final String READ_SYMPTOM_NAUSEA = "android.permission.health.READ_SYMPTOM_NAUSEA";
+    field public static final String READ_SYMPTOM_NIGHT_SWEATS = "android.permission.health.READ_SYMPTOM_NIGHT_SWEATS";
+    field public static final String READ_SYMPTOM_PELVIC_PAIN = "android.permission.health.READ_SYMPTOM_PELVIC_PAIN";
+    field public static final String READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = "android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
+    field public static final String READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = "android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
+    field public static final String READ_SYMPTOM_RUNNY_NOSE = "android.permission.health.READ_SYMPTOM_RUNNY_NOSE";
+    field public static final String READ_SYMPTOM_SHORTNESS_OF_BREATH = "android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH";
+    field public static final String READ_SYMPTOM_SKIPPED_HEARTBEAT = "android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT";
+    field public static final String READ_SYMPTOM_SLEEPINESS = "android.permission.health.READ_SYMPTOM_SLEEPINESS";
+    field public static final String READ_SYMPTOM_SLEEP_CHANGES = "android.permission.health.READ_SYMPTOM_SLEEP_CHANGES";
+    field public static final String READ_SYMPTOM_SNEEZING = "android.permission.health.READ_SYMPTOM_SNEEZING";
+    field public static final String READ_SYMPTOM_SNORE = "android.permission.health.READ_SYMPTOM_SNORE";
+    field public static final String READ_SYMPTOM_SORE_THROAT = "android.permission.health.READ_SYMPTOM_SORE_THROAT";
+    field public static final String READ_SYMPTOM_STOMACH_ACHE = "android.permission.health.READ_SYMPTOM_STOMACH_ACHE";
+    field public static final String READ_SYMPTOM_STUFFY_NOSE = "android.permission.health.READ_SYMPTOM_STUFFY_NOSE";
+    field public static final String READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = "android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
+    field public static final String READ_SYMPTOM_VAGINAL_DRYNESS = "android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS";
+    field public static final String READ_SYMPTOM_VAGINAL_ITCHINESS = "android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS";
+    field public static final String READ_SYMPTOM_VOMITING = "android.permission.health.READ_SYMPTOM_VOMITING";
+    field public static final String READ_SYMPTOM_WATER_RETENTION = "android.permission.health.READ_SYMPTOM_WATER_RETENTION";
+    field public static final String READ_SYMPTOM_WHEEZING = "android.permission.health.READ_SYMPTOM_WHEEZING";
     field public static final String READ_TOTAL_CALORIES_BURNED = "android.permission.health.READ_TOTAL_CALORIES_BURNED";
     field public static final String READ_VO2_MAX = "android.permission.health.READ_VO2_MAX";
     field public static final String READ_WEIGHT = "android.permission.health.READ_WEIGHT";
     field public static final String READ_WHEELCHAIR_PUSHES = "android.permission.health.READ_WHEELCHAIR_PUSHES";
     field @FlaggedApi("com.android.healthfitness.flags.cloud_backup_and_restore_intent_api") public static final String START_BACKUP_RESTORE_SETTINGS_PERMISSION = "android.permission.health.START_BACKUP_RESTORE_SETTINGS";
-    field @FlaggedApi("com.android.healthfitness.flags.launch_onboarding_activity") public static final String START_ONBOARDING = "android.permission.health.START_ONBOARDING";
+    field public static final String START_ONBOARDING = "android.permission.health.START_ONBOARDING";
     field public static final String WRITE_ACTIVE_CALORIES_BURNED = "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED";
-    field @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public static final String WRITE_ACTIVITY_INTENSITY = "android.permission.health.WRITE_ACTIVITY_INTENSITY";
+    field public static final String WRITE_ACTIVITY_INTENSITY = "android.permission.health.WRITE_ACTIVITY_INTENSITY";
+    field public static final String WRITE_ALCOHOL_CONSUMPTION = "android.permission.health.WRITE_ALCOHOL_CONSUMPTION";
     field public static final String WRITE_BASAL_BODY_TEMPERATURE = "android.permission.health.WRITE_BASAL_BODY_TEMPERATURE";
     field public static final String WRITE_BASAL_METABOLIC_RATE = "android.permission.health.WRITE_BASAL_METABOLIC_RATE";
     field public static final String WRITE_BLOOD_GLUCOSE = "android.permission.health.WRITE_BLOOD_GLUCOSE";
@@ -202,6 +303,7 @@ package android.health.connect {
     field public static final String WRITE_BODY_WATER_MASS = "android.permission.health.WRITE_BODY_WATER_MASS";
     field public static final String WRITE_BONE_MASS = "android.permission.health.WRITE_BONE_MASS";
     field public static final String WRITE_CERVICAL_MUCUS = "android.permission.health.WRITE_CERVICAL_MUCUS";
+    field @FlaggedApi("com.android.healthfitness.flags.device_udi") public static final String WRITE_DEVICE_UDI = "android.permission.health.WRITE_DEVICE_UDI";
     field public static final String WRITE_DISTANCE = "android.permission.health.WRITE_DISTANCE";
     field public static final String WRITE_ELEVATION_GAINED = "android.permission.health.WRITE_ELEVATION_GAINED";
     field public static final String WRITE_EXERCISE = "android.permission.health.WRITE_EXERCISE";
@@ -214,8 +316,9 @@ package android.health.connect {
     field public static final String WRITE_INTERMENSTRUAL_BLEEDING = "android.permission.health.WRITE_INTERMENSTRUAL_BLEEDING";
     field public static final String WRITE_LEAN_BODY_MASS = "android.permission.health.WRITE_LEAN_BODY_MASS";
     field @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final String WRITE_MEDICAL_DATA = "android.permission.health.WRITE_MEDICAL_DATA";
+    field @FlaggedApi("com.android.healthfitness.flags.cycle_phases_flag") public static final String WRITE_MENSTRUAL_CYCLE_PHASE = "android.permission.health.WRITE_MENSTRUAL_CYCLE_PHASE";
     field public static final String WRITE_MENSTRUATION = "android.permission.health.WRITE_MENSTRUATION";
-    field @FlaggedApi("com.android.healthfitness.flags.mindfulness") public static final String WRITE_MINDFULNESS = "android.permission.health.WRITE_MINDFULNESS";
+    field public static final String WRITE_MINDFULNESS = "android.permission.health.WRITE_MINDFULNESS";
     field @FlaggedApi("com.android.healthfitness.flags.smoking") public static final String WRITE_NICOTINE_INTAKE = "android.permission.health.WRITE_NICOTINE_INTAKE";
     field public static final String WRITE_NUTRITION = "android.permission.health.WRITE_NUTRITION";
     field public static final String WRITE_OVULATION_TEST = "android.permission.health.WRITE_OVULATION_TEST";
@@ -229,6 +332,65 @@ package android.health.connect {
     field public static final String WRITE_SLEEP = "android.permission.health.WRITE_SLEEP";
     field public static final String WRITE_SPEED = "android.permission.health.WRITE_SPEED";
     field public static final String WRITE_STEPS = "android.permission.health.WRITE_STEPS";
+    field public static final String WRITE_SYMPTOM_ABDOMINAL_PAIN = "android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN";
+    field public static final String WRITE_SYMPTOM_ACNE = "android.permission.health.WRITE_SYMPTOM_ACNE";
+    field public static final String WRITE_SYMPTOM_BACK_PAIN = "android.permission.health.WRITE_SYMPTOM_BACK_PAIN";
+    field public static final String WRITE_SYMPTOM_BLOATING = "android.permission.health.WRITE_SYMPTOM_BLOATING";
+    field public static final String WRITE_SYMPTOM_BRAIN_FOG = "android.permission.health.WRITE_SYMPTOM_BRAIN_FOG";
+    field public static final String WRITE_SYMPTOM_BREAST_TENDERNESS = "android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS";
+    field public static final String WRITE_SYMPTOM_BRITTLE_NAILS = "android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS";
+    field public static final String WRITE_SYMPTOM_BURNING_MOUTH = "android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH";
+    field public static final String WRITE_SYMPTOM_CHEST_PAIN = "android.permission.health.WRITE_SYMPTOM_CHEST_PAIN";
+    field public static final String WRITE_SYMPTOM_CHEST_TIGHTNESS = "android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS";
+    field public static final String WRITE_SYMPTOM_CHILLS = "android.permission.health.WRITE_SYMPTOM_CHILLS";
+    field public static final String WRITE_SYMPTOM_CONSTIPATION = "android.permission.health.WRITE_SYMPTOM_CONSTIPATION";
+    field public static final String WRITE_SYMPTOM_COUGH = "android.permission.health.WRITE_SYMPTOM_COUGH";
+    field public static final String WRITE_SYMPTOM_CRAMPS = "android.permission.health.WRITE_SYMPTOM_CRAMPS";
+    field public static final String WRITE_SYMPTOM_CRAVINGS = "android.permission.health.WRITE_SYMPTOM_CRAVINGS";
+    field public static final String WRITE_SYMPTOM_DEHYDRATION = "android.permission.health.WRITE_SYMPTOM_DEHYDRATION";
+    field public static final String WRITE_SYMPTOM_DIARRHEA = "android.permission.health.WRITE_SYMPTOM_DIARRHEA";
+    field public static final String WRITE_SYMPTOM_DIFFICULTY_SWALLOWING = "android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING";
+    field public static final String WRITE_SYMPTOM_DIZZINESS = "android.permission.health.WRITE_SYMPTOM_DIZZINESS";
+    field public static final String WRITE_SYMPTOM_DRY_SKIN = "android.permission.health.WRITE_SYMPTOM_DRY_SKIN";
+    field public static final String WRITE_SYMPTOM_EARACHES = "android.permission.health.WRITE_SYMPTOM_EARACHES";
+    field public static final String WRITE_SYMPTOM_FATIGUE = "android.permission.health.WRITE_SYMPTOM_FATIGUE";
+    field public static final String WRITE_SYMPTOM_FEVER = "android.permission.health.WRITE_SYMPTOM_FEVER";
+    field public static final String WRITE_SYMPTOM_GENERALIZED_BODY_ACHE = "android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE";
+    field public static final String WRITE_SYMPTOM_HAIR_LOSS = "android.permission.health.WRITE_SYMPTOM_HAIR_LOSS";
+    field public static final String WRITE_SYMPTOM_HEADACHE = "android.permission.health.WRITE_SYMPTOM_HEADACHE";
+    field public static final String WRITE_SYMPTOM_HEARTBURN = "android.permission.health.WRITE_SYMPTOM_HEARTBURN";
+    field public static final String WRITE_SYMPTOM_HEART_PALPITATIONS = "android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS";
+    field public static final String WRITE_SYMPTOM_HOT_FLASHES = "android.permission.health.WRITE_SYMPTOM_HOT_FLASHES";
+    field public static final String WRITE_SYMPTOM_INSOMNIA = "android.permission.health.WRITE_SYMPTOM_INSOMNIA";
+    field public static final String WRITE_SYMPTOM_JOINT_PAIN = "android.permission.health.WRITE_SYMPTOM_JOINT_PAIN";
+    field public static final String WRITE_SYMPTOM_JOINT_STIFFNESS = "android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS";
+    field public static final String WRITE_SYMPTOM_LOSS_OF_APPETITE = "android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE";
+    field public static final String WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS = "android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
+    field public static final String WRITE_SYMPTOM_LOWER_BACK_PAIN = "android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN";
+    field public static final String WRITE_SYMPTOM_MEMORY_LAPSE = "android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE";
+    field public static final String WRITE_SYMPTOM_MOOD_CHANGE = "android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE";
+    field public static final String WRITE_SYMPTOM_MUSCLE_PAIN = "android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN";
+    field public static final String WRITE_SYMPTOM_NAUSEA = "android.permission.health.WRITE_SYMPTOM_NAUSEA";
+    field public static final String WRITE_SYMPTOM_NIGHT_SWEATS = "android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS";
+    field public static final String WRITE_SYMPTOM_PELVIC_PAIN = "android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN";
+    field public static final String WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = "android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
+    field public static final String WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = "android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
+    field public static final String WRITE_SYMPTOM_RUNNY_NOSE = "android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE";
+    field public static final String WRITE_SYMPTOM_SHORTNESS_OF_BREATH = "android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH";
+    field public static final String WRITE_SYMPTOM_SKIPPED_HEARTBEAT = "android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT";
+    field public static final String WRITE_SYMPTOM_SLEEPINESS = "android.permission.health.WRITE_SYMPTOM_SLEEPINESS";
+    field public static final String WRITE_SYMPTOM_SLEEP_CHANGES = "android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES";
+    field public static final String WRITE_SYMPTOM_SNEEZING = "android.permission.health.WRITE_SYMPTOM_SNEEZING";
+    field public static final String WRITE_SYMPTOM_SNORE = "android.permission.health.WRITE_SYMPTOM_SNORE";
+    field public static final String WRITE_SYMPTOM_SORE_THROAT = "android.permission.health.WRITE_SYMPTOM_SORE_THROAT";
+    field public static final String WRITE_SYMPTOM_STOMACH_ACHE = "android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE";
+    field public static final String WRITE_SYMPTOM_STUFFY_NOSE = "android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE";
+    field public static final String WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = "android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
+    field public static final String WRITE_SYMPTOM_VAGINAL_DRYNESS = "android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS";
+    field public static final String WRITE_SYMPTOM_VAGINAL_ITCHINESS = "android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS";
+    field public static final String WRITE_SYMPTOM_VOMITING = "android.permission.health.WRITE_SYMPTOM_VOMITING";
+    field public static final String WRITE_SYMPTOM_WATER_RETENTION = "android.permission.health.WRITE_SYMPTOM_WATER_RETENTION";
+    field public static final String WRITE_SYMPTOM_WHEEZING = "android.permission.health.WRITE_SYMPTOM_WHEEZING";
     field public static final String WRITE_TOTAL_CALORIES_BURNED = "android.permission.health.WRITE_TOTAL_CALORIES_BURNED";
     field public static final String WRITE_VO2_MAX = "android.permission.health.WRITE_VO2_MAX";
     field public static final String WRITE_WEIGHT = "android.permission.health.WRITE_WEIGHT";
@@ -252,6 +414,37 @@ package android.health.connect {
     method @NonNull public android.health.connect.LocalTimeRangeFilter.Builder setStartTime(@Nullable java.time.LocalDateTime);
   }
 
+  public final class MatchmakingRequest implements android.os.Parcelable {
+    method public int describeContents();
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public java.util.Set<android.health.connect.datatypes.DataOrigin> getExcludedDataSources();
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public java.util.Set<android.health.connect.datatypes.DataOrigin> getIncludedDataSources();
+    method @NonNull public java.util.Set<Class<? extends android.health.connect.datatypes.Record>> getRecordTypes();
+    method public void writeToParcel(@NonNull android.os.Parcel, int);
+    field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.MatchmakingRequest> CREATOR;
+  }
+
+  public static final class MatchmakingRequest.Builder {
+    ctor public MatchmakingRequest.Builder();
+    method @NonNull public android.health.connect.MatchmakingRequest.Builder addRecordType(@NonNull Class<? extends android.health.connect.datatypes.Record>);
+    method @NonNull public android.health.connect.MatchmakingRequest.Builder addRecordTypes(@NonNull java.util.Set<Class<? extends android.health.connect.datatypes.Record>>);
+    method @NonNull public android.health.connect.MatchmakingRequest build();
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public android.health.connect.MatchmakingRequest.Builder setExcludedDataSources(@NonNull java.util.Set<android.health.connect.datatypes.DataOrigin>);
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public android.health.connect.MatchmakingRequest.Builder setIncludedDataSources(@NonNull java.util.Set<android.health.connect.datatypes.DataOrigin>);
+  }
+
+  public final class MatchmakingResponse implements android.os.Parcelable {
+    method public int describeContents();
+    method public boolean isMatchmakingPossible();
+    method public void writeToParcel(@NonNull android.os.Parcel, int);
+    field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.MatchmakingResponse> CREATOR;
+  }
+
+  public static final class MatchmakingResponse.Builder {
+    ctor public MatchmakingResponse.Builder(boolean);
+    method @NonNull public android.health.connect.MatchmakingResponse build();
+    method @NonNull public android.health.connect.MatchmakingResponse.Builder setMatchmakingPossible(boolean);
+  }
+
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class MedicalResourceId implements android.os.Parcelable {
     ctor public MedicalResourceId(@NonNull String, int, @NonNull String);
     method public int describeContents();
@@ -264,37 +457,37 @@ package android.health.connect {
   }
 
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class ReadMedicalResourcesInitialRequest extends android.health.connect.ReadMedicalResourcesRequest {
-    method @NonNull public java.util.Set<java.lang.String> getDataSourceIds();
+    method @NonNull public java.util.Set<String> getDataSourceIds();
     method public int getMedicalResourceType();
   }
 
-  public static final class ReadMedicalResourcesInitialRequest.Builder {
-    ctor public ReadMedicalResourcesInitialRequest.Builder(int);
-    ctor public ReadMedicalResourcesInitialRequest.Builder(@NonNull android.health.connect.ReadMedicalResourcesInitialRequest.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class ReadMedicalResourcesInitialRequest.Builder {
     ctor public ReadMedicalResourcesInitialRequest.Builder(@NonNull android.health.connect.ReadMedicalResourcesInitialRequest);
+    ctor public ReadMedicalResourcesInitialRequest.Builder(@NonNull android.health.connect.ReadMedicalResourcesInitialRequest.Builder);
+    ctor public ReadMedicalResourcesInitialRequest.Builder(int);
     method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder addDataSourceId(@NonNull String);
-    method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder addDataSourceIds(@NonNull java.util.Set<java.lang.String>);
+    method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder addDataSourceIds(@NonNull java.util.Set<String>);
     method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest build();
     method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder clearDataSourceIds();
     method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder setMedicalResourceType(int);
-    method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder setPageSize(@IntRange(from=android.health.connect.Constants.MINIMUM_PAGE_SIZE, to=android.health.connect.Constants.MAXIMUM_PAGE_SIZE) int);
+    method @NonNull public android.health.connect.ReadMedicalResourcesInitialRequest.Builder setPageSize(@IntRange(from=0x1, to=0x1388) int);
   }
 
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class ReadMedicalResourcesPageRequest extends android.health.connect.ReadMedicalResourcesRequest {
     method @NonNull public String getPageToken();
   }
 
-  public static final class ReadMedicalResourcesPageRequest.Builder {
-    ctor public ReadMedicalResourcesPageRequest.Builder(@NonNull String);
-    ctor public ReadMedicalResourcesPageRequest.Builder(@NonNull android.health.connect.ReadMedicalResourcesPageRequest.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class ReadMedicalResourcesPageRequest.Builder {
     ctor public ReadMedicalResourcesPageRequest.Builder(@NonNull android.health.connect.ReadMedicalResourcesPageRequest);
+    ctor public ReadMedicalResourcesPageRequest.Builder(@NonNull android.health.connect.ReadMedicalResourcesPageRequest.Builder);
+    ctor public ReadMedicalResourcesPageRequest.Builder(@NonNull String);
     method @NonNull public android.health.connect.ReadMedicalResourcesPageRequest build();
-    method @NonNull public android.health.connect.ReadMedicalResourcesPageRequest.Builder setPageSize(@IntRange(from=android.health.connect.Constants.MINIMUM_PAGE_SIZE, to=android.health.connect.Constants.MAXIMUM_PAGE_SIZE) int);
+    method @NonNull public android.health.connect.ReadMedicalResourcesPageRequest.Builder setPageSize(@IntRange(from=0x1, to=0x1388) int);
     method @NonNull public android.health.connect.ReadMedicalResourcesPageRequest.Builder setPageToken(@NonNull String);
   }
 
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public abstract class ReadMedicalResourcesRequest {
-    method @IntRange(from=android.health.connect.Constants.MINIMUM_PAGE_SIZE, to=android.health.connect.Constants.MAXIMUM_PAGE_SIZE) public int getPageSize();
+    method @IntRange(from=0x1, to=0x1388) public int getPageSize();
   }
 
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class ReadMedicalResourcesResponse implements android.os.Parcelable {
@@ -378,10 +571,10 @@ package android.health.connect {
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.UpsertMedicalResourceRequest> CREATOR;
   }
 
-  public static final class UpsertMedicalResourceRequest.Builder {
-    ctor public UpsertMedicalResourceRequest.Builder(@NonNull String, @NonNull android.health.connect.datatypes.FhirVersion, @NonNull String);
-    ctor public UpsertMedicalResourceRequest.Builder(@NonNull android.health.connect.UpsertMedicalResourceRequest.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class UpsertMedicalResourceRequest.Builder {
     ctor public UpsertMedicalResourceRequest.Builder(@NonNull android.health.connect.UpsertMedicalResourceRequest);
+    ctor public UpsertMedicalResourceRequest.Builder(@NonNull android.health.connect.UpsertMedicalResourceRequest.Builder);
+    ctor public UpsertMedicalResourceRequest.Builder(@NonNull String, @NonNull android.health.connect.datatypes.FhirVersion, @NonNull String);
     method @NonNull public android.health.connect.UpsertMedicalResourceRequest build();
     method @NonNull public android.health.connect.UpsertMedicalResourceRequest.Builder setData(@NonNull String);
     method @NonNull public android.health.connect.UpsertMedicalResourceRequest.Builder setDataSourceId(@NonNull String);
@@ -395,8 +588,8 @@ package android.health.connect.changelog {
   public final class ChangeLogTokenRequest implements android.os.Parcelable {
     method public int describeContents();
     method @NonNull public java.util.Set<android.health.connect.datatypes.DataOrigin> getDataOriginFilters();
-    method @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") @NonNull public java.util.Set<java.lang.Integer> getMedicalResourceTypes();
-    method @NonNull public java.util.Set<java.lang.Class<? extends android.health.connect.datatypes.Record>> getRecordTypes();
+    method @NonNull public java.util.Set<Integer> getMedicalResourceTypes();
+    method @NonNull public java.util.Set<Class<? extends android.health.connect.datatypes.Record>> getRecordTypes();
     method public void writeToParcel(@NonNull android.os.Parcel, int);
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.changelog.ChangeLogTokenRequest> CREATOR;
   }
@@ -404,7 +597,7 @@ package android.health.connect.changelog {
   public static final class ChangeLogTokenRequest.Builder {
     ctor public ChangeLogTokenRequest.Builder();
     method @NonNull public android.health.connect.changelog.ChangeLogTokenRequest.Builder addDataOriginFilter(@NonNull android.health.connect.datatypes.DataOrigin);
-    method @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") @NonNull public android.health.connect.changelog.ChangeLogTokenRequest.Builder addMedicalResourceType(int);
+    method @NonNull public android.health.connect.changelog.ChangeLogTokenRequest.Builder addMedicalResourceType(int);
     method @NonNull public android.health.connect.changelog.ChangeLogTokenRequest.Builder addRecordType(@NonNull Class<? extends android.health.connect.datatypes.Record>);
     method @NonNull public android.health.connect.changelog.ChangeLogTokenRequest build();
   }
@@ -433,9 +626,9 @@ package android.health.connect.changelog {
   public final class ChangeLogsResponse implements android.os.Parcelable {
     method public int describeContents();
     method @NonNull public java.util.List<android.health.connect.changelog.ChangeLogsResponse.DeletedLog> getDeletedLogs();
-    method @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") @NonNull public java.util.List<android.health.connect.changelog.ChangeLogsResponse.DeletedMedicalResource> getDeletedMedicalResources();
+    method @NonNull public java.util.List<android.health.connect.changelog.ChangeLogsResponse.DeletedMedicalResource> getDeletedMedicalResources();
     method @NonNull public String getNextChangesToken();
-    method @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") @NonNull public java.util.List<android.health.connect.datatypes.MedicalResource> getUpsertedMedicalResources();
+    method @NonNull public java.util.List<android.health.connect.datatypes.MedicalResource> getUpsertedMedicalResources();
     method @NonNull public java.util.List<android.health.connect.datatypes.Record> getUpsertedRecords();
     method public boolean hasMorePages();
     method public void writeToParcel(@NonNull android.os.Parcel, int);
@@ -443,13 +636,13 @@ package android.health.connect.changelog {
   }
 
   public static final class ChangeLogsResponse.DeletedLog {
-    ctor @Deprecated @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") public ChangeLogsResponse.DeletedLog(@NonNull String, long);
-    ctor @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") public ChangeLogsResponse.DeletedLog(@NonNull String, @NonNull java.time.Instant);
+    ctor public ChangeLogsResponse.DeletedLog(@NonNull String, @NonNull java.time.Instant);
+    ctor @Deprecated public ChangeLogsResponse.DeletedLog(@NonNull String, long);
     method @NonNull public String getDeletedRecordId();
     method @NonNull public java.time.Instant getDeletedTime();
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.phr_change_logs") public static final class ChangeLogsResponse.DeletedMedicalResource {
+  public static final class ChangeLogsResponse.DeletedMedicalResource {
     ctor public ChangeLogsResponse.DeletedMedicalResource(@NonNull android.health.connect.MedicalResourceId, @NonNull java.time.Instant);
     method @NonNull public String getDataSourceId();
     method @NonNull public android.health.connect.MedicalResourceId getDeletedMedicalResourceId();
@@ -474,12 +667,12 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.ActiveCaloriesBurnedRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.activity_intensity") public final class ActivityIntensityRecord extends android.health.connect.datatypes.IntervalRecord {
+  public final class ActivityIntensityRecord extends android.health.connect.datatypes.IntervalRecord {
     method public int getActivityIntensityType();
     field public static final int ACTIVITY_INTENSITY_TYPE_MODERATE = 0; // 0x0
     field public static final int ACTIVITY_INTENSITY_TYPE_VIGOROUS = 1; // 0x1
     field @NonNull public static final android.health.connect.datatypes.AggregationType<java.time.Duration> DURATION_TOTAL;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> INTENSITY_MINUTES_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> INTENSITY_MINUTES_TOTAL;
     field @NonNull public static final android.health.connect.datatypes.AggregationType<java.time.Duration> MODERATE_DURATION_TOTAL;
     field @NonNull public static final android.health.connect.datatypes.AggregationType<java.time.Duration> VIGOROUS_DURATION_TOTAL;
   }
@@ -492,6 +685,52 @@ package android.health.connect.datatypes {
   }
 
   public final class AggregationType<T> {
+  }
+
+  public class AlcoholConsumptionRecord extends android.health.connect.datatypes.IntervalRecord {
+    method @Nullable public android.health.connect.datatypes.units.Percentage getAlcoholByVolume();
+    method public int getBeverageType();
+    method @Nullable public java.time.LocalDate getDate();
+    method @Nullable public CharSequence getNotes();
+    method @Nullable public android.health.connect.datatypes.units.Volume getServingVolume();
+    method public int getTemporalType();
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_ABSINTHE = 14; // 0xe
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_BEER = 1; // 0x1
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_BRANDY = 15; // 0xf
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_CHUHAI = 17; // 0x11
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_CIDER = 9; // 0x9
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_COCKTAIL = 16; // 0x10
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_GIN = 4; // 0x4
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_HIGHBALL = 18; // 0x12
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_LAGER = 8; // 0x8
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_MEAD = 13; // 0xd
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_OTHER = 0; // 0x0
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_RUM = 6; // 0x6
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_SAKE = 10; // 0xa
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_SHOCHU = 11; // 0xb
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_SOJU = 12; // 0xc
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_TEQUILA = 7; // 0x7
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_VODKA = 3; // 0x3
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_WHISKEY = 5; // 0x5
+    field public static final int ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_WINE = 2; // 0x2
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_INSTANT = 0; // 0x0
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_INTERVAL = 1; // 0x1
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_LOCAL_DATE = 2; // 0x2
+  }
+
+  public static final class AlcoholConsumptionRecord.Builder {
+    ctor public AlcoholConsumptionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, int);
+    ctor public AlcoholConsumptionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant, int);
+    ctor public AlcoholConsumptionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.LocalDate, int);
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord build();
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder clearEndZoneOffset();
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder clearStartZoneOffset();
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder setAlcoholByVolume(@Nullable android.health.connect.datatypes.units.Percentage);
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder setBeverageType(int);
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder setNotes(@Nullable CharSequence);
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder setServingVolume(@Nullable android.health.connect.datatypes.units.Volume);
+    method @NonNull public android.health.connect.datatypes.AlcoholConsumptionRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
   public final class AppInfo {
@@ -682,9 +921,9 @@ package android.health.connect.datatypes {
 
   public final class CyclingPedalingCadenceRecord extends android.health.connect.datatypes.IntervalRecord {
     method @NonNull public java.util.List<android.health.connect.datatypes.CyclingPedalingCadenceRecord.CyclingPedalingCadenceRecordSample> getSamples();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> RPM_AVG;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> RPM_MAX;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> RPM_MIN;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> RPM_AVG;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> RPM_MAX;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> RPM_MIN;
   }
 
   public static final class CyclingPedalingCadenceRecord.Builder {
@@ -713,20 +952,22 @@ package android.health.connect.datatypes {
   }
 
   public final class Device {
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @Nullable public String getDisplayName();
     method @Nullable public String getManufacturer();
     method @Nullable public String getModel();
     method public int getType();
+    method @FlaggedApi("com.android.healthfitness.flags.device_udi") @Nullable public String getUdi();
     field public static final int DEVICE_TYPE_CHEST_STRAP = 7; // 0x7
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE = 9; // 0x9
+    field public static final int DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE = 9; // 0x9
     field public static final int DEVICE_TYPE_FITNESS_BAND = 6; // 0x6
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_FITNESS_EQUIPMENT = 13; // 0xd
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_FITNESS_MACHINE = 12; // 0xc
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_GLASSES = 10; // 0xa
+    field public static final int DEVICE_TYPE_FITNESS_EQUIPMENT = 13; // 0xd
+    field public static final int DEVICE_TYPE_FITNESS_MACHINE = 12; // 0xc
+    field public static final int DEVICE_TYPE_GLASSES = 10; // 0xa
     field public static final int DEVICE_TYPE_HEAD_MOUNTED = 5; // 0x5
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_HEARABLE = 11; // 0xb
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_METER = 15; // 0xf
+    field public static final int DEVICE_TYPE_HEARABLE = 11; // 0xb
+    field public static final int DEVICE_TYPE_METER = 15; // 0xf
     field public static final int DEVICE_TYPE_PHONE = 2; // 0x2
-    field @FlaggedApi("com.android.healthfitness.flags.new_device_types") public static final int DEVICE_TYPE_PORTABLE_COMPUTER = 14; // 0xe
+    field public static final int DEVICE_TYPE_PORTABLE_COMPUTER = 14; // 0xe
     field public static final int DEVICE_TYPE_RING = 4; // 0x4
     field public static final int DEVICE_TYPE_SCALE = 3; // 0x3
     field public static final int DEVICE_TYPE_SMART_DISPLAY = 8; // 0x8
@@ -737,9 +978,11 @@ package android.health.connect.datatypes {
   public static final class Device.Builder {
     ctor public Device.Builder();
     method @NonNull public android.health.connect.datatypes.Device build();
+    method @FlaggedApi("com.android.healthfitness.flags.device_data_providers_api") @NonNull public android.health.connect.datatypes.Device.Builder setDisplayName(@Nullable String);
     method @NonNull public android.health.connect.datatypes.Device.Builder setManufacturer(@Nullable String);
     method @NonNull public android.health.connect.datatypes.Device.Builder setModel(@Nullable String);
     method @NonNull public android.health.connect.datatypes.Device.Builder setType(int);
+    method @FlaggedApi("com.android.healthfitness.flags.device_udi") @NonNull public android.health.connect.datatypes.Device.Builder setUdi(@Nullable String);
   }
 
   public final class DistanceRecord extends android.health.connect.datatypes.IntervalRecord {
@@ -813,7 +1056,7 @@ package android.health.connect.datatypes {
     field @NonNull public static final android.health.connect.datatypes.ExerciseCompletionGoal.UnknownGoal INSTANCE;
   }
 
-  public static final class ExerciseCompletionGoal.UnspecifiedGoal extends android.health.connect.datatypes.ExerciseCompletionGoal {
+  @FlaggedApi("com.android.healthconnect.flags.training_plans") public static final class ExerciseCompletionGoal.UnspecifiedGoal extends android.health.connect.datatypes.ExerciseCompletionGoal {
     field @NonNull public static final android.health.connect.datatypes.ExerciseCompletionGoal.UnspecifiedGoal INSTANCE;
   }
 
@@ -865,7 +1108,7 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.units.Velocity getMinSpeed();
   }
 
-  public static final class ExercisePerformanceGoal.UnknownGoal extends android.health.connect.datatypes.ExercisePerformanceGoal {
+  @FlaggedApi("com.android.healthconnect.flags.training_plans") public static final class ExercisePerformanceGoal.UnknownGoal extends android.health.connect.datatypes.ExercisePerformanceGoal {
     field @NonNull public static final android.health.connect.datatypes.ExercisePerformanceGoal.UnknownGoal INSTANCE;
   }
 
@@ -904,26 +1147,26 @@ package android.health.connect.datatypes {
 
   public final class ExerciseSegment {
     method @NonNull public java.time.Instant getEndTime();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) public float getRateOfPerceivedExertion();
+    method @FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) public float getRateOfPerceivedExertion();
     method @IntRange(from=0) public int getRepetitionsCount();
     method public int getSegmentType();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @IntRange(from=0) public int getSetIndex();
+    method @IntRange(from=0) public int getSetIndex();
     method @NonNull public java.time.Instant getStartTime();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @Nullable public android.health.connect.datatypes.units.Mass getWeight();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") public boolean hasRateOfPerceivedExertion();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") public boolean hasSetIndex();
+    method @Nullable public android.health.connect.datatypes.units.Mass getWeight();
+    method public boolean hasRateOfPerceivedExertion();
+    method public boolean hasSetIndex();
   }
 
   public static final class ExerciseSegment.Builder {
     ctor public ExerciseSegment.Builder(@NonNull java.time.Instant, @NonNull java.time.Instant, int);
     method @NonNull public android.health.connect.datatypes.ExerciseSegment build();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder clearRateOfPerceivedExertion();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder clearSetIndex();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder clearWeight();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setRateOfPerceivedExertion(@FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) float);
+    method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder clearRateOfPerceivedExertion();
+    method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder clearSetIndex();
+    method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder clearWeight();
+    method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setRateOfPerceivedExertion(@FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) float);
     method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setRepetitionsCount(@IntRange(from=0) int);
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setSetIndex(@IntRange(from=0) int);
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setWeight(@NonNull android.health.connect.datatypes.units.Mass);
+    method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setSetIndex(@IntRange(from=0) int);
+    method @NonNull public android.health.connect.datatypes.ExerciseSegment.Builder setWeight(@NonNull android.health.connect.datatypes.units.Mass);
   }
 
   public final class ExerciseSegmentType {
@@ -1002,26 +1245,26 @@ package android.health.connect.datatypes {
     method @NonNull public java.util.List<android.health.connect.datatypes.ExerciseLap> getLaps();
     method @Nullable public CharSequence getNotes();
     method @FlaggedApi("com.android.healthconnect.flags.training_plans") @Nullable public String getPlannedExerciseSessionId();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) public float getRateOfPerceivedExertion();
+    method @FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) public float getRateOfPerceivedExertion();
     method @Nullable public android.health.connect.datatypes.ExerciseRoute getRoute();
     method @NonNull public java.util.List<android.health.connect.datatypes.ExerciseSegment> getSegments();
     method @Nullable public CharSequence getTitle();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") public boolean hasRateOfPerceivedExertion();
+    method public boolean hasRateOfPerceivedExertion();
     method @NonNull public boolean hasRoute();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> EXERCISE_DURATION_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> EXERCISE_DURATION_TOTAL;
   }
 
   public static final class ExerciseSessionRecord.Builder {
     ctor public ExerciseSessionRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant, int);
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord build();
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder clearEndZoneOffset();
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder clearRateOfPerceivedExertion();
+    method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder clearRateOfPerceivedExertion();
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder clearStartZoneOffset();
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setLaps(@NonNull java.util.List<android.health.connect.datatypes.ExerciseLap>);
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setNotes(@Nullable CharSequence);
     method @FlaggedApi("com.android.healthconnect.flags.training_plans") @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setPlannedExerciseSessionId(@Nullable String);
-    method @FlaggedApi("com.android.healthfitness.flags.exercise_segment_improvements") @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setRateOfPerceivedExertion(@FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) float);
+    method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setRateOfPerceivedExertion(@FloatRange(from=0, to=10, fromInclusive=true, toInclusive=true) float);
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setRoute(@Nullable android.health.connect.datatypes.ExerciseRoute);
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setSegments(@NonNull java.util.List<android.health.connect.datatypes.ExerciseSegment>);
     method @NonNull public android.health.connect.datatypes.ExerciseSessionRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
@@ -1046,7 +1289,7 @@ package android.health.connect.datatypes {
     field public static final int EXERCISE_SESSION_TYPE_FOOTBALL_AUSTRALIAN = 14; // 0xe
     field public static final int EXERCISE_SESSION_TYPE_FRISBEE_DISC = 15; // 0xf
     field public static final int EXERCISE_SESSION_TYPE_GOLF = 16; // 0x10
-    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.deprecate_exercise_session_type_breathing") public static final int EXERCISE_SESSION_TYPE_GUIDED_BREATHING = 17; // 0x11
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.deprecate_exercise_session_type_guided_breathing") public static final int EXERCISE_SESSION_TYPE_GUIDED_BREATHING = 17; // 0x11
     field public static final int EXERCISE_SESSION_TYPE_GYMNASTICS = 18; // 0x12
     field public static final int EXERCISE_SESSION_TYPE_HANDBALL = 19; // 0x13
     field public static final int EXERCISE_SESSION_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING = 20; // 0x14
@@ -1116,10 +1359,10 @@ package android.health.connect.datatypes {
     field public static final int FHIR_RESOURCE_TYPE_PROCEDURE = 5; // 0x5
   }
 
-  public static final class FhirResource.Builder {
-    ctor public FhirResource.Builder(int, @NonNull String, @NonNull String);
-    ctor public FhirResource.Builder(@NonNull android.health.connect.datatypes.FhirResource.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class FhirResource.Builder {
     ctor public FhirResource.Builder(@NonNull android.health.connect.datatypes.FhirResource);
+    ctor public FhirResource.Builder(@NonNull android.health.connect.datatypes.FhirResource.Builder);
+    ctor public FhirResource.Builder(int, @NonNull String, @NonNull String);
     method @NonNull public android.health.connect.datatypes.FhirResource build();
     method @NonNull public android.health.connect.datatypes.FhirResource.Builder setData(@NonNull String);
     method @NonNull public android.health.connect.datatypes.FhirResource.Builder setId(@NonNull String);
@@ -1139,7 +1382,7 @@ package android.health.connect.datatypes {
 
   public final class FloorsClimbedRecord extends android.health.connect.datatypes.IntervalRecord {
     method @FloatRange(from=0.0f, to=1000000.0f) public double getFloors();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> FLOORS_CLIMBED_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> FLOORS_CLIMBED_TOTAL;
   }
 
   public static final class FloorsClimbedRecord.Builder {
@@ -1153,10 +1396,10 @@ package android.health.connect.datatypes {
 
   public final class HeartRateRecord extends android.health.connect.datatypes.IntervalRecord {
     method @NonNull public java.util.List<android.health.connect.datatypes.HeartRateRecord.HeartRateSample> getSamples();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> BPM_AVG;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> BPM_MAX;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> BPM_MIN;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> HEART_MEASUREMENTS_COUNT;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> BPM_AVG;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> BPM_MAX;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> BPM_MIN;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> HEART_MEASUREMENTS_COUNT;
   }
 
   public static final class HeartRateRecord.Builder {
@@ -1266,10 +1509,10 @@ package android.health.connect.datatypes {
     field @NonNull public static final android.os.Parcelable.Creator<android.health.connect.datatypes.MedicalDataSource> CREATOR;
   }
 
-  public static final class MedicalDataSource.Builder {
-    ctor public MedicalDataSource.Builder(@NonNull String, @NonNull String, @NonNull android.net.Uri, @NonNull String, @NonNull android.health.connect.datatypes.FhirVersion);
-    ctor public MedicalDataSource.Builder(@NonNull android.health.connect.datatypes.MedicalDataSource.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class MedicalDataSource.Builder {
     ctor public MedicalDataSource.Builder(@NonNull android.health.connect.datatypes.MedicalDataSource);
+    ctor public MedicalDataSource.Builder(@NonNull android.health.connect.datatypes.MedicalDataSource.Builder);
+    ctor public MedicalDataSource.Builder(@NonNull String, @NonNull String, @NonNull android.net.Uri, @NonNull String, @NonNull android.health.connect.datatypes.FhirVersion);
     method @NonNull public android.health.connect.datatypes.MedicalDataSource build();
     method @NonNull public android.health.connect.datatypes.MedicalDataSource.Builder setDisplayName(@NonNull String);
     method @NonNull public android.health.connect.datatypes.MedicalDataSource.Builder setFhirBaseUri(@NonNull android.net.Uri);
@@ -1302,15 +1545,33 @@ package android.health.connect.datatypes {
     field public static final int MEDICAL_RESOURCE_TYPE_VITAL_SIGNS = 5; // 0x5
   }
 
-  public static final class MedicalResource.Builder {
-    ctor public MedicalResource.Builder(int, @NonNull String, @NonNull android.health.connect.datatypes.FhirVersion, @NonNull android.health.connect.datatypes.FhirResource);
-    ctor public MedicalResource.Builder(@NonNull android.health.connect.datatypes.MedicalResource.Builder);
+  @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public static final class MedicalResource.Builder {
     ctor public MedicalResource.Builder(@NonNull android.health.connect.datatypes.MedicalResource);
+    ctor public MedicalResource.Builder(@NonNull android.health.connect.datatypes.MedicalResource.Builder);
+    ctor public MedicalResource.Builder(int, @NonNull String, @NonNull android.health.connect.datatypes.FhirVersion, @NonNull android.health.connect.datatypes.FhirResource);
     method @NonNull public android.health.connect.datatypes.MedicalResource build();
     method @NonNull public android.health.connect.datatypes.MedicalResource.Builder setDataSourceId(@NonNull String);
     method @NonNull public android.health.connect.datatypes.MedicalResource.Builder setFhirResource(@NonNull android.health.connect.datatypes.FhirResource);
     method @NonNull public android.health.connect.datatypes.MedicalResource.Builder setFhirVersion(@NonNull android.health.connect.datatypes.FhirVersion);
     method @NonNull public android.health.connect.datatypes.MedicalResource.Builder setType(int);
+  }
+
+  @FlaggedApi("com.android.healthfitness.flags.cycle_phases_flag") public final class MenstrualCyclePhaseRecord extends android.health.connect.datatypes.IntervalRecord {
+    method @NonNull public java.time.LocalDate getDate();
+    method public int getDayOfCycle();
+    method public int getPhase();
+    method public boolean isDayOfCycleSet();
+    field public static final int PHASE_FOLLICULAR = 1; // 0x1
+    field public static final int PHASE_LUTEAL = 2; // 0x2
+  }
+
+  @FlaggedApi("com.android.healthfitness.flags.cycle_phases_flag") public static final class MenstrualCyclePhaseRecord.Builder {
+    ctor public MenstrualCyclePhaseRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.LocalDate, int);
+    method @NonNull public android.health.connect.datatypes.MenstrualCyclePhaseRecord build();
+    method @NonNull public android.health.connect.datatypes.MenstrualCyclePhaseRecord.Builder clearDayOfCycle();
+    method @NonNull public android.health.connect.datatypes.MenstrualCyclePhaseRecord.Builder clearStartZoneOffset();
+    method @NonNull public android.health.connect.datatypes.MenstrualCyclePhaseRecord.Builder setDayOfCycle(@IntRange(from=1, to=180) int);
+    method @NonNull public android.health.connect.datatypes.MenstrualCyclePhaseRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
   public final class MenstruationFlowRecord extends android.health.connect.datatypes.InstantRecord {
@@ -1369,11 +1630,11 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.Metadata.Builder setRecordingMethod(int);
   }
 
-  @FlaggedApi("com.android.healthfitness.flags.mindfulness") public final class MindfulnessSessionRecord extends android.health.connect.datatypes.IntervalRecord {
+  public final class MindfulnessSessionRecord extends android.health.connect.datatypes.IntervalRecord {
     method public int getMindfulnessSessionType();
     method @Nullable public CharSequence getNotes();
     method @Nullable public CharSequence getTitle();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> MINDFULNESS_DURATION_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> MINDFULNESS_DURATION_TOTAL;
     field public static final int MINDFULNESS_SESSION_TYPE_BREATHING = 3; // 0x3
     field public static final int MINDFULNESS_SESSION_TYPE_MEDITATION = 1; // 0x1
     field public static final int MINDFULNESS_SESSION_TYPE_MOVEMENT = 5; // 0x5
@@ -1400,7 +1661,7 @@ package android.health.connect.datatypes {
     field public static final int NICOTINE_INTAKE_TYPE_VAPE = 0; // 0x0
   }
 
-  public static final class NicotineIntakeRecord.Builder {
+  @FlaggedApi("com.android.healthfitness.flags.smoking") public static final class NicotineIntakeRecord.Builder {
     ctor public NicotineIntakeRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant, int, int);
     method @NonNull public android.health.connect.datatypes.NicotineIntakeRecord build();
     method @NonNull public android.health.connect.datatypes.NicotineIntakeRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);
@@ -1675,6 +1936,9 @@ package android.health.connect.datatypes {
 
   public abstract class Record {
     method @NonNull public android.health.connect.datatypes.Metadata getMetadata();
+    field @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_INSTANT = 0; // 0x0
+    field @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_INTERVAL = 1; // 0x1
+    field @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_LOCAL_DATE = 2; // 0x2
   }
 
   public final class RespiratoryRateRecord extends android.health.connect.datatypes.InstantRecord {
@@ -1690,9 +1954,9 @@ package android.health.connect.datatypes {
 
   public final class RestingHeartRateRecord extends android.health.connect.datatypes.InstantRecord {
     method public long getBeatsPerMinute();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> BPM_AVG;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> BPM_MAX;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> BPM_MIN;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> BPM_AVG;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> BPM_MAX;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> BPM_MIN;
   }
 
   public static final class RestingHeartRateRecord.Builder {
@@ -1732,7 +1996,7 @@ package android.health.connect.datatypes {
     field @NonNull public static final android.health.connect.datatypes.AggregationType<android.health.connect.datatypes.units.TemperatureDelta> SKIN_TEMPERATURE_DELTA_MIN;
   }
 
-  public static final class SkinTemperatureRecord.Builder {
+  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public static final class SkinTemperatureRecord.Builder {
     ctor public SkinTemperatureRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant);
     method @NonNull public android.health.connect.datatypes.SkinTemperatureRecord build();
     method @NonNull public android.health.connect.datatypes.SkinTemperatureRecord.Builder clearEndZoneOffset();
@@ -1744,7 +2008,7 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.SkinTemperatureRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
-  public static final class SkinTemperatureRecord.Delta {
+  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public static final class SkinTemperatureRecord.Delta {
     ctor public SkinTemperatureRecord.Delta(@NonNull android.health.connect.datatypes.units.TemperatureDelta, @NonNull java.time.Instant);
     method @NonNull public android.health.connect.datatypes.units.TemperatureDelta getDelta();
     method @NonNull public java.time.Instant getTime();
@@ -1754,7 +2018,7 @@ package android.health.connect.datatypes {
     method @Nullable public CharSequence getNotes();
     method @NonNull public java.util.List<android.health.connect.datatypes.SleepSessionRecord.Stage> getStages();
     method @Nullable public CharSequence getTitle();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> SLEEP_DURATION_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> SLEEP_DURATION_TOTAL;
   }
 
   public static final class SleepSessionRecord.Builder {
@@ -1811,9 +2075,9 @@ package android.health.connect.datatypes {
 
   public final class StepsCadenceRecord extends android.health.connect.datatypes.IntervalRecord {
     method @NonNull public java.util.List<android.health.connect.datatypes.StepsCadenceRecord.StepsCadenceRecordSample> getSamples();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> STEPS_CADENCE_RATE_AVG;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> STEPS_CADENCE_RATE_MAX;
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Double> STEPS_CADENCE_RATE_MIN;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> STEPS_CADENCE_RATE_AVG;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> STEPS_CADENCE_RATE_MAX;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Double> STEPS_CADENCE_RATE_MIN;
   }
 
   public static final class StepsCadenceRecord.Builder {
@@ -1833,7 +2097,7 @@ package android.health.connect.datatypes {
 
   public final class StepsRecord extends android.health.connect.datatypes.IntervalRecord {
     method public long getCount();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> STEPS_COUNT_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> STEPS_COUNT_TOTAL;
   }
 
   public static final class StepsRecord.Builder {
@@ -1843,6 +2107,94 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.StepsRecord.Builder clearStartZoneOffset();
     method @NonNull public android.health.connect.datatypes.StepsRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);
     method @NonNull public android.health.connect.datatypes.StepsRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
+  }
+
+  public final class SymptomRecord extends android.health.connect.datatypes.IntervalRecord {
+    method public int getCount();
+    method @Nullable public java.time.LocalDate getDate();
+    method @Nullable public String getNotes();
+    method public int getSeverity();
+    method public int getSymptomType();
+    method public int getTemporalType();
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_INSTANT = 0; // 0x0
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_INTERVAL = 1; // 0x1
+    field @Deprecated @FlaggedApi("com.android.healthfitness.flags.temporal_field_api") public static final int RECORD_TEMPORAL_TYPE_LOCAL_DATE = 2; // 0x2
+    field public static final int SEVERITY_MILD = 1; // 0x1
+    field public static final int SEVERITY_MODERATE = 2; // 0x2
+    field public static final int SEVERITY_SEVERE = 3; // 0x3
+    field public static final int SEVERITY_UNSPECIFIED = 0; // 0x0
+    field public static final int SYMPTOM_TYPE_ABDOMINAL_PAIN = 1; // 0x1
+    field public static final int SYMPTOM_TYPE_ACNE = 2; // 0x2
+    field public static final int SYMPTOM_TYPE_BACK_PAIN = 3; // 0x3
+    field public static final int SYMPTOM_TYPE_BLOATING = 4; // 0x4
+    field public static final int SYMPTOM_TYPE_BRAIN_FOG = 5; // 0x5
+    field public static final int SYMPTOM_TYPE_BREAST_TENDERNESS = 6; // 0x6
+    field public static final int SYMPTOM_TYPE_BRITTLE_NAILS = 7; // 0x7
+    field public static final int SYMPTOM_TYPE_BURNING_MOUTH = 8; // 0x8
+    field public static final int SYMPTOM_TYPE_CHEST_PAIN = 9; // 0x9
+    field public static final int SYMPTOM_TYPE_CHEST_TIGHTNESS = 10; // 0xa
+    field public static final int SYMPTOM_TYPE_CHILLS = 11; // 0xb
+    field public static final int SYMPTOM_TYPE_CONSTIPATION = 12; // 0xc
+    field public static final int SYMPTOM_TYPE_COUGH = 13; // 0xd
+    field public static final int SYMPTOM_TYPE_CRAMPS = 14; // 0xe
+    field public static final int SYMPTOM_TYPE_CRAVINGS = 15; // 0xf
+    field public static final int SYMPTOM_TYPE_DEHYDRATION = 16; // 0x10
+    field public static final int SYMPTOM_TYPE_DIARRHEA = 17; // 0x11
+    field public static final int SYMPTOM_TYPE_DIFFICULTY_SWALLOWING = 18; // 0x12
+    field public static final int SYMPTOM_TYPE_DIZZINESS = 19; // 0x13
+    field public static final int SYMPTOM_TYPE_DRY_SKIN = 20; // 0x14
+    field public static final int SYMPTOM_TYPE_EARACHES = 21; // 0x15
+    field public static final int SYMPTOM_TYPE_FATIGUE = 22; // 0x16
+    field public static final int SYMPTOM_TYPE_FEVER = 23; // 0x17
+    field public static final int SYMPTOM_TYPE_GENERALIZED_BODY_ACHE = 24; // 0x18
+    field public static final int SYMPTOM_TYPE_HAIR_LOSS = 25; // 0x19
+    field public static final int SYMPTOM_TYPE_HEADACHE = 26; // 0x1a
+    field public static final int SYMPTOM_TYPE_HEARTBURN = 27; // 0x1b
+    field public static final int SYMPTOM_TYPE_HEART_PALPITATIONS = 28; // 0x1c
+    field public static final int SYMPTOM_TYPE_HOT_FLASHES = 29; // 0x1d
+    field public static final int SYMPTOM_TYPE_INSOMNIA = 30; // 0x1e
+    field public static final int SYMPTOM_TYPE_JOINT_PAIN = 31; // 0x1f
+    field public static final int SYMPTOM_TYPE_JOINT_STIFFNESS = 32; // 0x20
+    field public static final int SYMPTOM_TYPE_LOSS_OF_APPETITE = 33; // 0x21
+    field public static final int SYMPTOM_TYPE_LOSS_OF_CONSCIOUSNESS = 34; // 0x22
+    field public static final int SYMPTOM_TYPE_LOWER_BACK_PAIN = 35; // 0x23
+    field public static final int SYMPTOM_TYPE_MEMORY_LAPSE = 36; // 0x24
+    field public static final int SYMPTOM_TYPE_MOOD_CHANGE = 37; // 0x25
+    field public static final int SYMPTOM_TYPE_MUSCLE_PAIN = 38; // 0x26
+    field public static final int SYMPTOM_TYPE_NAUSEA = 39; // 0x27
+    field public static final int SYMPTOM_TYPE_NIGHT_SWEATS = 40; // 0x28
+    field public static final int SYMPTOM_TYPE_PELVIC_PAIN = 41; // 0x29
+    field public static final int SYMPTOM_TYPE_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = 42; // 0x2a
+    field public static final int SYMPTOM_TYPE_REDUCED_CAPACITY_FOR_EXERCISE = 43; // 0x2b
+    field public static final int SYMPTOM_TYPE_RUNNY_NOSE = 44; // 0x2c
+    field public static final int SYMPTOM_TYPE_SHORTNESS_OF_BREATH = 45; // 0x2d
+    field public static final int SYMPTOM_TYPE_SKIPPED_HEARTBEAT = 46; // 0x2e
+    field public static final int SYMPTOM_TYPE_SLEEPINESS = 47; // 0x2f
+    field public static final int SYMPTOM_TYPE_SLEEP_CHANGES = 48; // 0x30
+    field public static final int SYMPTOM_TYPE_SNEEZING = 49; // 0x31
+    field public static final int SYMPTOM_TYPE_SNORE = 50; // 0x32
+    field public static final int SYMPTOM_TYPE_SORE_THROAT = 51; // 0x33
+    field public static final int SYMPTOM_TYPE_STOMACH_ACHE = 52; // 0x34
+    field public static final int SYMPTOM_TYPE_STUFFY_NOSE = 53; // 0x35
+    field public static final int SYMPTOM_TYPE_UNEXPLAINED_WEIGHT_CHANGES = 54; // 0x36
+    field public static final int SYMPTOM_TYPE_UNKNOWN = 0; // 0x0
+    field public static final int SYMPTOM_TYPE_VAGINAL_DRYNESS = 55; // 0x37
+    field public static final int SYMPTOM_TYPE_VAGINAL_ITCHINESS = 56; // 0x38
+    field public static final int SYMPTOM_TYPE_VOMITING = 57; // 0x39
+    field public static final int SYMPTOM_TYPE_WATER_RETENTION = 58; // 0x3a
+    field public static final int SYMPTOM_TYPE_WHEEZING = 59; // 0x3b
+  }
+
+  public static final class SymptomRecord.Builder {
+    ctor public SymptomRecord.Builder(int, @NonNull java.time.Instant, @NonNull android.health.connect.datatypes.Metadata);
+    ctor public SymptomRecord.Builder(int, @NonNull java.time.Instant, @NonNull java.time.Instant, @NonNull android.health.connect.datatypes.Metadata);
+    ctor public SymptomRecord.Builder(int, @NonNull java.time.LocalDate, @NonNull android.health.connect.datatypes.Metadata);
+    method @NonNull public android.health.connect.datatypes.SymptomRecord build();
+    method @NonNull public android.health.connect.datatypes.SymptomRecord.Builder setCount(int);
+    method @NonNull public android.health.connect.datatypes.SymptomRecord.Builder setEndZoneOffset(@NonNull java.time.ZoneOffset);
+    method @NonNull public android.health.connect.datatypes.SymptomRecord.Builder setNotes(@Nullable String);
+    method @NonNull public android.health.connect.datatypes.SymptomRecord.Builder setSeverity(int);
+    method @NonNull public android.health.connect.datatypes.SymptomRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
   public final class TotalCaloriesBurnedRecord extends android.health.connect.datatypes.IntervalRecord {
@@ -1896,7 +2248,7 @@ package android.health.connect.datatypes {
 
   public final class WheelchairPushesRecord extends android.health.connect.datatypes.IntervalRecord {
     method public long getCount();
-    field @NonNull public static final android.health.connect.datatypes.AggregationType<java.lang.Long> WHEEL_CHAIR_PUSHES_COUNT_TOTAL;
+    field @NonNull public static final android.health.connect.datatypes.AggregationType<Long> WHEEL_CHAIR_PUSHES_COUNT_TOTAL;
   }
 
   public static final class WheelchairPushesRecord.Builder {
@@ -1912,67 +2264,67 @@ package android.health.connect.datatypes {
 
 package android.health.connect.datatypes.units {
 
-  public final class BloodGlucose implements java.lang.Comparable<android.health.connect.datatypes.units.BloodGlucose> {
+  public final class BloodGlucose implements Comparable<android.health.connect.datatypes.units.BloodGlucose> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.BloodGlucose);
     method @NonNull public static android.health.connect.datatypes.units.BloodGlucose fromMillimolesPerLiter(double);
     method public double getInMillimolesPerLiter();
   }
 
-  public final class Energy implements java.lang.Comparable<android.health.connect.datatypes.units.Energy> {
+  public final class Energy implements Comparable<android.health.connect.datatypes.units.Energy> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Energy);
     method @NonNull public static android.health.connect.datatypes.units.Energy fromCalories(double);
     method public double getInCalories();
   }
 
-  public final class Length implements java.lang.Comparable<android.health.connect.datatypes.units.Length> {
+  public final class Length implements Comparable<android.health.connect.datatypes.units.Length> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Length);
     method @NonNull public static android.health.connect.datatypes.units.Length fromMeters(double);
     method public double getInMeters();
   }
 
-  public final class Mass implements java.lang.Comparable<android.health.connect.datatypes.units.Mass> {
+  public final class Mass implements Comparable<android.health.connect.datatypes.units.Mass> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Mass);
     method @NonNull public static android.health.connect.datatypes.units.Mass fromGrams(double);
     method public double getInGrams();
   }
 
-  public final class Percentage implements java.lang.Comparable<android.health.connect.datatypes.units.Percentage> {
+  public final class Percentage implements Comparable<android.health.connect.datatypes.units.Percentage> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Percentage);
     method @NonNull public static android.health.connect.datatypes.units.Percentage fromValue(double);
     method public double getValue();
   }
 
-  public final class Power implements java.lang.Comparable<android.health.connect.datatypes.units.Power> {
+  public final class Power implements Comparable<android.health.connect.datatypes.units.Power> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Power);
     method @NonNull public static android.health.connect.datatypes.units.Power fromWatts(double);
     method public double getInWatts();
   }
 
-  public final class Pressure implements java.lang.Comparable<android.health.connect.datatypes.units.Pressure> {
+  public final class Pressure implements Comparable<android.health.connect.datatypes.units.Pressure> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Pressure);
     method @NonNull public static android.health.connect.datatypes.units.Pressure fromMillimetersOfMercury(double);
     method public double getInMillimetersOfMercury();
   }
 
-  public final class Temperature implements java.lang.Comparable<android.health.connect.datatypes.units.Temperature> {
+  public final class Temperature implements Comparable<android.health.connect.datatypes.units.Temperature> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Temperature);
     method @NonNull public static android.health.connect.datatypes.units.Temperature fromCelsius(double);
     method public double getInCelsius();
   }
 
-  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public final class TemperatureDelta implements java.lang.Comparable<android.health.connect.datatypes.units.TemperatureDelta> {
+  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public final class TemperatureDelta implements Comparable<android.health.connect.datatypes.units.TemperatureDelta> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.TemperatureDelta);
     method @NonNull public static android.health.connect.datatypes.units.TemperatureDelta fromCelsius(double);
     method public double getInCelsius();
   }
 
-  public final class Velocity implements java.lang.Comparable<android.health.connect.datatypes.units.Velocity> {
+  public final class Velocity implements Comparable<android.health.connect.datatypes.units.Velocity> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Velocity);
     method @NonNull public static android.health.connect.datatypes.units.Velocity fromMetersPerSecond(double);
     method public double getInMetersPerSecond();
   }
 
-  public final class Volume implements java.lang.Comparable<android.health.connect.datatypes.units.Volume> {
+  public final class Volume implements Comparable<android.health.connect.datatypes.units.Volume> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.Volume);
     method @NonNull public static android.health.connect.datatypes.units.Volume fromLiters(double);
     method public double getInLiters();

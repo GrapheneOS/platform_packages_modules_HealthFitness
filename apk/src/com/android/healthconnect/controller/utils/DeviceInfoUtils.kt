@@ -3,17 +3,16 @@ package com.android.healthconnect.controller.utils
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.health.connect.common.DeviceUtils
+import android.health.connect.common.DeviceUtilsImpl
 import android.net.Uri
 import android.os.Build
-import android.os.UserManager
 import android.text.TextUtils
 import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.shared.HelpAndFeedbackFragment.Companion.FEEDBACK_INTENT_RESULT_CODE
 import com.android.healthconnect.controller.permissions.shared.HelpAndFeedbackFragment.Companion.USER_INITIATED_FEEDBACK_BUCKET_ID
-import com.android.healthfitness.flags.Flags
 import com.android.settingslib.HelpUtils
 import dagger.Module
 import dagger.Provides
@@ -23,8 +22,6 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 
 interface DeviceInfoUtils {
-
-    fun isHealthConnectAvailable(context: Context): Boolean
 
     fun isSendFeedbackAvailable(context: Context): Boolean
 
@@ -36,11 +33,15 @@ interface DeviceInfoUtils {
 
     fun openHCBackupAndRestoreLink(activity: FragmentActivity)
 
+    fun openHCManageDataLink(activity: FragmentActivity)
+
+    fun openHCLearnMoreLink(activity: FragmentActivity)
+
+    fun openHCIntegrationLink(activity: FragmentActivity)
+
     fun openSendFeedbackActivity(activity: FragmentActivity)
 
     fun isIntentHandlerAvailable(context: Context, intent: Intent): Boolean
-
-    fun isOnWatch(context: Context): Boolean
 }
 
 class DeviceInfoUtilsImpl @Inject constructor() : DeviceInfoUtils {
@@ -75,6 +76,18 @@ class DeviceInfoUtilsImpl @Inject constructor() : DeviceInfoUtils {
 
     override fun openHCBackupAndRestoreLink(activity: FragmentActivity) {
         openHealthConnectHelpCenterLink(activity, R.string.hc_backup_and_restore_link)
+    }
+
+    override fun openHCLearnMoreLink(activity: FragmentActivity) {
+        openHealthConnectHelpCenterLink(activity, R.string.hc_learn_more_link)
+    }
+
+    override fun openHCIntegrationLink(activity: FragmentActivity) {
+        openHealthConnectHelpCenterLink(activity, R.string.hc_integration_link)
+    }
+
+    override fun openHCManageDataLink(activity: FragmentActivity) {
+        openHealthConnectHelpCenterLink(activity, R.string.hc_manage_your_data_link)
     }
 
     override fun openHealthFitnessPermissionsLearnMoreLink(activity: FragmentActivity) {
@@ -118,34 +131,14 @@ class DeviceInfoUtilsImpl @Inject constructor() : DeviceInfoUtils {
         }
         return false
     }
-
-    override fun isHealthConnectAvailable(context: Context): Boolean {
-        return isHardwareSupported(context) && !isProfile(context)
-    }
-
-    override fun isOnWatch(context: Context): Boolean {
-        val pm: PackageManager = context.packageManager
-        return pm.hasSystemFeature(PackageManager.FEATURE_WATCH)
-    }
-
-    private fun isHardwareSupported(context: Context): Boolean {
-        val pm: PackageManager = context.packageManager
-        val disabledOnWatch = isOnWatch(context) && !Flags.replaceBodySensorPermissionEnabled()
-        return (!pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED) &&
-            !disabledOnWatch &&
-            !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) &&
-            !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE))
-    }
-
-    private fun isProfile(context: Context): Boolean {
-        return (context.getSystemService(Context.USER_SERVICE) as UserManager).isProfile
-    }
 }
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface DeviceInfoUtilsEntryPoint {
     fun deviceInfoUtils(): DeviceInfoUtils
+
+    fun deviceUtils(): DeviceUtils
 }
 
 @Module
@@ -154,5 +147,10 @@ class DeviceInfoUtilsModule {
     @Provides
     fun providesDeviceInfoUtils(): DeviceInfoUtils {
         return DeviceInfoUtilsImpl()
+    }
+
+    @Provides
+    fun providesDeviceUtils(): DeviceUtils {
+        return DeviceUtilsImpl()
     }
 }

@@ -17,9 +17,12 @@
 package android.healthconnect.tests.permissions;
 
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.grantHealthPermissions;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.revokeHealthPermissions;
 
-import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 import static com.android.compatibility.common.util.SystemUtil.eventually;
+import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
+import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -29,8 +32,12 @@ import android.Manifest;
 import android.content.Context;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
-import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
+import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
+import android.platform.test.annotations.RequiresFlagsEnabled;
+import android.platform.test.flag.junit.CheckFlagsRule;
+import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
 import androidx.test.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -42,6 +49,7 @@ import org.junit.runner.RunWith;
 
 import java.time.Instant;
 import java.time.Period;
+import java.util.List;
 
 /**
  * Integration tests for {@link HealthConnectManager#getHealthDataHistoricalAccessStartDate}
@@ -62,9 +70,12 @@ public class GrantTimeIntegrationTest {
     private HealthConnectManager mHealthConnectManager;
 
     @Rule
+    public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
+
+    @Rule
     public AssumptionCheckerRule mSupportedHardwareRule =
             new AssumptionCheckerRule(
-                    TestUtils::areHealthPermissionsSupported,
+                    DeviceSupportUtils::areHealthPermissionsAvailable,
                     "Tests should run on supported hardware only.");
 
     @Before
@@ -80,6 +91,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test(expected = NullPointerException.class)
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_nullPackage_throwsNullPointerException()
             throws Exception {
         getHealthDataHistoricalAccessStartDate(null);
@@ -87,18 +99,21 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_packageNotInstalled_returnsNull() throws Exception {
         getHealthDataHistoricalAccessStartDate("android.invalid.package");
         fail("Expected IllegalArgumentException due to package is not installed.");
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_noPermissionsGranted_returnsNull() throws Exception {
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
         assertThat(grantTime).isNull();
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permissionGranted_returnsAdequateTime() throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
@@ -106,6 +121,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permGrantedViaPackageManager_returnsAdequateTime()
             throws Exception {
         runWithShellPermissionIdentity(
@@ -119,6 +135,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permissionGrantedToSharedUser_returnsAdequateTime()
             throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
@@ -127,6 +144,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permissionGrantedForSharedUser_returnsAdequateTime()
             throws Exception {
         grantHealthPermission(SHARED_USER_APP, DEFAULT_PERM);
@@ -136,6 +154,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_twoPermissionsGranted_returnsTheSameTime()
             throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
@@ -146,6 +165,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_notAllPermissionsRevoked_returnsTheSameTime()
             throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
@@ -159,6 +179,7 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permissionGrantedAndRevoked_resetGrantTime()
             throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
@@ -168,14 +189,150 @@ public class GrantTimeIntegrationTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permissionWasRegranted_timeChanged() throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
         revokePermissionWithDelay(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
-        Instant grantTime2 = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
 
-        eventually(() -> assertThat(grantTime.isBefore(grantTime2)).isTrue());
+        eventually(
+                () -> {
+                    Instant grantTime2 =
+                            getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+                    assertThat(grantTime2).isNotNull();
+                    assertThat(grantTime.isBefore(grantTime2)).isTrue();
+                });
+    }
+
+    @Test(expected = NullPointerException.class)
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_nullPackage_throwsNullPointerException()
+            throws Exception {
+        grantHealthPermissions(null, List.of(DEFAULT_PERM));
+        fail("Expected NullPointerException due to package name is null.");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_packageNotInstalled_throwsIllegalArgumentException()
+            throws Exception {
+        grantHealthPermissions("android.invalid.package", List.of(DEFAULT_PERM));
+        fail("Expected IllegalArgumentException due to uninstalled package.");
+    }
+
+    @Test(expected = NullPointerException.class)
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testRevokeHealthPermissions_nullPackage_throwsNullPointerException()
+            throws Exception {
+        revokeHealthPermissions(null, List.of(DEFAULT_PERM), "");
+        fail("Expected NullPointerException due to package name is null.");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testRevokeHealthPermissions_packageNotInstalled_throwsIllegalArgumentException()
+            throws Exception {
+        revokeHealthPermissions("android.invalid.package", List.of(DEFAULT_PERM), "");
+        fail("Expected IllegalArgumentException due to uninstalled package.");
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_permissionGranted_returnsAdequateTime()
+            throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertStartAccessDateIsAdequate(grantTime);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_multiplePermissionsGranted_returnsAdequateTime()
+            throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertStartAccessDateIsAdequate(grantTime);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_permissionsGrantedToSharedUser_returnsAdequateTime()
+            throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertStartAccessDateIsAdequate(grantTime);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_permissionsGrantedForSharedUser_returnsAdequateTime()
+            throws Exception {
+        grantHealthPermissions(SHARED_USER_APP, List.of(DEFAULT_PERM));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(SHARED_USER_APP);
+        assertThat(grantTime).isNotNull();
+        assertThat(grantTime.compareTo(Instant.now())).isLessThan(0);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_twoPermissionsGranted_returnsTheSameTime()
+            throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM_2));
+        Instant grantTime2 = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertThat(grantTime).isEqualTo(grantTime2);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_notAllPermissionsRevoked_returnsTheSameTime()
+            throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+
+        Instant grantTime2 = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertThat(grantTime2).isEqualTo(grantTime);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_allPermissionsRevoked_resetGrantTime() throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2));
+        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2));
+
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertThat(grantTime).isNull();
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_permissionGrantedAndRevoked_resetGrantTime()
+            throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        assertThat(grantTime).isNull();
+    }
+
+    @Test
+    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void testGrantHealthPermissions_permissionWasRegranted_timeChanged() throws Exception {
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+
+        eventually(
+                () -> {
+                    Instant grantTime2 =
+                            getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
+                    assertThat(grantTime2).isNotNull();
+                    assertThat(grantTime.isBefore(grantTime2)).isTrue();
+                });
     }
 
     void assertStartAccessDateIsAdequate(Instant firstGrantTime) {
@@ -228,6 +385,13 @@ public class GrantTimeIntegrationTest {
             final Throwable cause = e.getCause();
             throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
         }
+        // Wait some time for callbacks to propagate.
+        Thread.sleep(50);
+    }
+
+    private void revokePermissionsWithDelay(String packageName, List<String> permNames)
+            throws Exception {
+        revokeHealthPermissions(packageName, permNames, "");
         // Wait some time for callbacks to propagate.
         Thread.sleep(50);
     }

@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AggregationType;
@@ -25,19 +26,24 @@ import android.util.ArrayMap;
 
 import java.time.ZoneOffset;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 
-/** A class representing response for {@link HealthConnectManager#aggregate} */
+/**
+ * A class representing response for {@link HealthConnectManager#aggregate}
+ *
+ * @param <T> The type of the aggregated result (e.g., Long, Duration)
+ */
 public final class AggregateRecordsResponse<T> {
     private final Map<AggregationType<T>, AggregateResult<T>> mAggregateResults;
 
     /**
      * We only support querying and fetching same type of aggregations, so we can cast blindly
-     *
-     * @hide
      */
+    @Hide
     @SuppressWarnings("unchecked")
     public AggregateRecordsResponse(@NonNull Map<Integer, AggregateResult<?>> aggregateResults) {
         Objects.requireNonNull(aggregateResults);
@@ -52,7 +58,7 @@ public final class AggregateRecordsResponse<T> {
                                 (AggregateResult<T>) value));
     }
 
-    /** @hide */
+    @Hide
     @Nullable
     public static <U> ZoneOffset getZoneOffsetInternal(
             @NonNull AggregationType<U> aggregationType,
@@ -68,7 +74,7 @@ public final class AggregateRecordsResponse<T> {
         return result.getZoneOffset();
     }
 
-    /** @hide */
+    @Hide
     public static <U> Set<DataOrigin> getDataOriginsInternal(
             @NonNull AggregationType<U> aggregationType,
             Map<AggregationType<U>, AggregateResult<U>> mAggregateResults) {
@@ -83,7 +89,7 @@ public final class AggregateRecordsResponse<T> {
         return result.getDataOrigins();
     }
 
-    /** @hide */
+    @Hide
     @Nullable
     public static <U> U getInternal(
             @NonNull AggregationType<U> aggregationType,
@@ -101,8 +107,8 @@ public final class AggregateRecordsResponse<T> {
 
     /**
      * @return a map of {@link AggregationType} -> {@link AggregateResult}
-     * @hide
      */
+    @Hide
     @NonNull
     public Map<Integer, AggregateResult<?>> getAggregateResults() {
         Map<Integer, AggregateResult<?>> aggregateResultMap = new ArrayMap<>();
@@ -134,9 +140,8 @@ public final class AggregateRecordsResponse<T> {
 
     /**
      * Returns {@link ZoneOffset} of the first {@link AggregationType}.
-     *
-     * @hide
      */
+    @Hide
     @Nullable
     public ZoneOffset getFirstZoneOffset() {
         AggregationType<T> firstAggregationType = getFirstAggregationType();
@@ -155,5 +160,20 @@ public final class AggregateRecordsResponse<T> {
     @NonNull
     public Set<DataOrigin> getDataOrigins(@NonNull AggregationType<T> aggregationType) {
         return getDataOriginsInternal(aggregationType, mAggregateResults);
+    }
+
+    @Hide
+    @NonNull
+    public AggregateRecordsResponse<T> toMasked(@NonNull Function<String, String> packageMasker) {
+        Map<Integer, AggregateResult<?>> maskedResults = new HashMap<>();
+        for (Map.Entry<AggregationType<T>, AggregateResult<T>> entry :
+                mAggregateResults.entrySet()) {
+            Integer newKey = AggregationTypeIdMapper.getInstance().getIdFor(entry.getKey());
+            AggregateResult<?> newValue =
+                    entry.getValue() == null ? null : entry.getValue().toMasked(packageMasker);
+            maskedResults.put(newKey, newValue);
+        }
+
+        return new AggregateRecordsResponse<>(maskedResults);
     }
 }

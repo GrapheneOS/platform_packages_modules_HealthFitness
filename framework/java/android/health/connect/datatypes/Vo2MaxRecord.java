@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -96,9 +97,8 @@ public final class Vo2MaxRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         MEASUREMENT_METHOD_OTHER,
@@ -110,7 +110,7 @@ public final class Vo2MaxRecord extends InstantRecord {
 
         Vo2MaxMeasurementMethod() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             MEASUREMENT_METHOD_OTHER,
             MEASUREMENT_METHOD_METABOLIC_CART,
@@ -195,8 +195,8 @@ public final class Vo2MaxRecord extends InstantRecord {
 
         /**
          * @return Object of {@link Vo2MaxRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public Vo2MaxRecord buildWithoutValidation() {
             return new Vo2MaxRecord(
@@ -223,7 +223,7 @@ public final class Vo2MaxRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public Vo2MaxRecordInternal toRecordInternal() {
         Vo2MaxRecordInternal recordInternal =

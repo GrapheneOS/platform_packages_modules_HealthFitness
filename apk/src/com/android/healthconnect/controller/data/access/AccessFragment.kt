@@ -16,9 +16,9 @@
 package com.android.healthconnect.controller.data.access
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
+import android.health.connect.DeviceDataSourceInfo
 import android.os.Bundle
 import android.view.View
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -30,6 +30,7 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.fromPermissionTypeName
+import com.android.healthconnect.controller.permissions.data.isSymptom
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionViewModel
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
@@ -40,8 +41,12 @@ import com.android.healthconnect.controller.shared.preference.NoDataPreference
 import com.android.healthconnect.controller.utils.logging.DataAccessElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setTitle
+import com.android.healthconnect.controller.utils.shouldNavigateToCurrentDeviceManagement
+import com.android.healthfitness.flags.AconfigFlagHelper
+import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -65,6 +70,7 @@ class AccessFragment : Hilt_AccessFragment() {
     private val deletionViewModel: DeletionViewModel by activityViewModels()
 
     private lateinit var permissionType: HealthPermissionType
+    private var isSymptomsEntries: Boolean = false
 
     private val mCanReadSection: PreferenceGroup by pref(CAN_READ_SECTION)
 
@@ -77,38 +83,58 @@ class AccessFragment : Hilt_AccessFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
         setPreferencesFromResource(R.xml.access_screen, rootKey)
-        if (requireArguments().containsKey(PERMISSION_TYPE_NAME_KEY)) {
-            val permissionTypeName =
-                arguments?.getString(PERMISSION_TYPE_NAME_KEY)
-                    ?: throw IllegalArgumentException("PERMISSION_TYPE_NAME_KEY can't be null!")
-            permissionType = fromPermissionTypeName(permissionTypeName)
+
+        val permissionTypeName =
+            arguments?.getString(PERMISSION_TYPE_NAME_KEY)
+                ?: throw IllegalArgumentException("PERMISSION_TYPE_NAME_KEY must be set")
+        permissionType = fromPermissionTypeName(permissionTypeName)
+        isSymptomsEntries = permissionType.isSymptom()
+
+        val titleRes: Int
+        val lowerCaseTitleRes: Int
+        if (isSymptomsEntries) {
+            titleRes = R.string.all_symptoms_uppercase_label
+            lowerCaseTitleRes = R.string.symptoms_lowercase_label
+        } else {
+            titleRes = permissionType.upperCaseLabel()
+            lowerCaseTitleRes = permissionType.lowerCaseLabel()
         }
-
-        mCanReadSection.isVisible = false
-        mCanWriteSection.isVisible = false
-        mInactiveSection.isVisible = false
-        mCanReadSection.title =
-            getString(R.string.can_read, getString(permissionType.lowerCaseLabel()))
-        mCanWriteSection.title =
-            getString(R.string.can_write, getString(permissionType.lowerCaseLabel()))
-
         if (permissionType is FitnessPermissionType) {
             setPageName(PageName.TAB_ACCESS_PAGE)
         } else if (permissionType is MedicalPermissionType) {
             setPageName(PageName.TAB_MEDICAL_ACCESS_PAGE)
         }
+
+        setTitle(titleRes)
+        mCanReadSection.isVisible = false
+        mCanWriteSection.isVisible = false
+        mInactiveSection.isVisible = false
+        mCanReadSection.title = getString(R.string.can_read, getString(lowerCaseTitleRes))
+        mCanWriteSection.title = getString(R.string.can_write, getString(lowerCaseTitleRes))
+
+        if (AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            // Manually trigger data loading here to bypass ViewPager2's lifecycle behavior.
+            // By default, Fragments in a ViewPager2 don't reach the RESUMED state until
+            // transition animations finish. Calling this here ensures the ViewModel starts
+            // fetching data immediately upon tab selection, reducing perceived latency.
+            // The view model does not switch to a loading state if there is an existing collection
+            // of apps. Therefore, calling the method twice does not result in visual clutter.
+            viewModel.loadAppMetaDataMap(permissionType, isSymptomsEntries)
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        setTitle(permissionType.upperCaseLabel())
-        viewModel.loadAppMetaDataMap(permissionType)
+        val titleRes =
+            if (isSymptomsEntries) R.string.all_symptoms_uppercase_label
+            else permissionType.upperCaseLabel()
+        setTitle(titleRes)
+        viewModel.loadAppMetaDataMap(permissionType, isSymptomsEntries)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.loadAppMetaDataMap(permissionType)
         viewModel.appMetadataMap.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is AccessViewModel.AccessScreenState.Loading -> {
@@ -126,7 +152,7 @@ class AccessFragment : Hilt_AccessFragment() {
 
         deletionViewModel.inactiveAppsReloadNeeded.observe(viewLifecycleOwner) { isReloadNeeded ->
             if (isReloadNeeded) {
-                viewModel.loadAppMetaDataMap(permissionType)
+                viewModel.loadAppMetaDataMap(permissionType, isSymptomsEntries)
                 deletionViewModel.resetInactiveAppsReloadNeeded()
             }
         }
@@ -159,15 +185,15 @@ class AccessFragment : Hilt_AccessFragment() {
             }
         }
         if (appMetadataMap.containsKey(AppAccessState.Inactive)) {
+            val lowerCaseTitleRes =
+                if (isSymptomsEntries) R.string.symptoms_lowercase_label
+                else permissionType.lowerCaseLabel()
             if (appMetadataMap[AppAccessState.Inactive]!!.isEmpty()) {
                 mInactiveSection.isVisible = false
             } else {
                 mInactiveSection.isVisible = true
                 mInactiveSection.summary =
-                    getString(
-                        R.string.inactive_apps_message,
-                        getString(permissionType.lowerCaseLabel()),
-                    )
+                    getString(R.string.inactive_apps_message, getString(lowerCaseTitleRes))
                 appMetadataMap[AppAccessState.Inactive]?.forEach { appAccessMetadata ->
                     val appMetadata = appAccessMetadata.appMetadata
                     mInactiveSection.addPreference(
@@ -176,16 +202,23 @@ class AccessFragment : Hilt_AccessFragment() {
                             it.icon = appMetadata.icon
                             it.logName = DataAccessElement.DATA_ACCESS_INACTIVE_APP_BUTTON
                             it.setOnDeleteButtonClickListener {
-                                deletionViewModel.setDeletionType(
-                                    DeletionType.DeleteInactiveAppData(
-                                        healthPermissionType = permissionType,
-                                        packageName = appMetadata.packageName,
-                                        appName = appMetadata.appName,
-                                    )
-                                )
+                                val deletionType =
+                                    if (isSymptomsEntries) {
+                                        DeletionType.DeleteAllSymptomsDataFromInactiveApp(
+                                            packageName = appMetadata.packageName,
+                                            appName = appMetadata.appName,
+                                        )
+                                    } else {
+                                        DeletionType.DeleteInactiveAppData(
+                                            healthPermissionType = permissionType,
+                                            packageName = appMetadata.packageName,
+                                            appName = appMetadata.appName,
+                                        )
+                                    }
+                                deletionViewModel.setDeletionType(deletionType)
                                 parentFragmentManager.setFragmentResult(
                                     START_DELETION_ENTRIES_AND_ACCESS_KEY,
-                                    bundleOf(),
+                                    Bundle(),
                                 )
                             }
                         }
@@ -202,10 +235,32 @@ class AccessFragment : Hilt_AccessFragment() {
         return HealthAppPreference(requireContext(), appAccessMetadata.appMetadata).also {
             it.logName = DataAccessElement.DATA_ACCESS_APP_BUTTON
             it.setOnPreferenceClickListener {
-                navigateToAppInfoScreen(appAccessMetadata)
+                if (deviceDataProvidersApi() && appAccessMetadata.deviceDataSourceInfo != null) {
+                    navigateToDeviceScreen(appAccessMetadata.deviceDataSourceInfo)
+                } else {
+                    navigateToAppInfoScreen(appAccessMetadata)
+                }
                 true
             }
         }
+    }
+
+    private fun navigateToDeviceScreen(deviceSourceInfo: DeviceDataSourceInfo) {
+        val actionId =
+            if (deviceSourceInfo.shouldNavigateToCurrentDeviceManagement())
+                R.id.action_entriesAndAccess_to_currentDeviceManagementFragment
+            else {
+                R.id.action_entriesAndAccess_to_deviceDataProviderFragment
+            }
+
+        findNavController()
+            .navigateSafe(
+                R.id.entriesAndAccessFragment,
+                actionId,
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, deviceSourceInfo.deviceDataOrigin.packageName)
+                },
+            )
     }
 
     private fun navigateToAppInfoScreen(appAccessMetadata: AppAccessMetadata) {
@@ -220,12 +275,13 @@ class AccessFragment : Hilt_AccessFragment() {
                     R.id.action_entriesAndAccessFragment_to_combinedPermissions
             }
         findNavController()
-            .navigate(
+            .navigateSafe(
+                R.id.entriesAndAccessFragment,
                 navigationId,
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to appAccessMetadata.appMetadata.packageName,
-                    EXTRA_APP_NAME to appAccessMetadata.appMetadata.appName,
-                ),
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, appAccessMetadata.appMetadata.packageName)
+                    putString(EXTRA_APP_NAME, appAccessMetadata.appMetadata.appName)
+                },
             )
     }
 }

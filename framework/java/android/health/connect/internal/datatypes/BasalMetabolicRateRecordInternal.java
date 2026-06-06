@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.BasalMetabolicRateRecord;
 import android.health.connect.datatypes.Identifier;
@@ -25,8 +26,8 @@ import android.os.Parcel;
 
 /**
  * @see BasalMetabolicRateRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_BASAL_METABOLIC_RATE)
 public final class BasalMetabolicRateRecordInternal
         extends InstantRecordInternal<BasalMetabolicRateRecord> {

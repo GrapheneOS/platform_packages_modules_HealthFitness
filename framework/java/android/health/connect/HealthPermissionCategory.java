@@ -16,12 +16,11 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
+import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
@@ -35,14 +34,14 @@ import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.SpeedRecord;
 import android.health.connect.datatypes.StepsRecord;
 
+import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 
 /**
  * Represents the permission category of a {@link Record}. A record can only belong to one and only
  * one {@link HealthPermissionCategory}
- *
- * @hide
  */
 @SystemApi
 public class HealthPermissionCategory {
@@ -53,7 +52,6 @@ public class HealthPermissionCategory {
     public static final int ACTIVE_CALORIES_BURNED = 1;
 
     /** Permission category for {@link android.health.connect.datatypes.ActivityIntensityRecord}. */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final int ACTIVITY_INTENSITY = 42;
 
     /** Permission category for {@link DistanceRecord} */
@@ -115,6 +113,10 @@ public class HealthPermissionCategory {
     /** Permission category for {CervicalMucusRecord} */
     public static final int CERVICAL_MUCUS = 18;
 
+    /** Permission category for {MenstrualCyclePhaseRecord} */
+    @FlaggedApi(FLAG_CYCLE_PHASES_FLAG)
+    public static final int MENSTRUAL_CYCLE_PHASE = 104;
+
     /** Permission category for {IntermenstrualBleedingRecord} */
     public static final int INTERMENSTRUAL_BLEEDING = 38;
 
@@ -175,25 +177,195 @@ public class HealthPermissionCategory {
 
     // WELLNESS
     /** Permission category for {@link MindfulnessSessionRecord}. */
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final int MINDFULNESS = 41;
 
     /** Permission category for {@link android.health.connect.datatypes.NicotineIntakeRecord} */
     @FlaggedApi(FLAG_SMOKING)
     public static final int NICOTINE_INTAKE = 43;
 
-    /**
-     * Permission category for {AlcoholConsumptionRecord}
-     *
-     * @hide
-     */
-    // TODO: Unhide once AlcoholConsumptionRecord is implemented
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
+    /** Permission category for {AlcoholConsumptionRecord} */
     public static final int ALCOHOL_CONSUMPTION = 44;
+
+    /** Permission category for abdominal pain. */
+    public static final int SYMPTOM_ABDOMINAL_PAIN = 45;
+
+    /** Permission category for acne. */
+    public static final int SYMPTOM_ACNE = 46;
+
+    /** Permission category for back pain. */
+    public static final int SYMPTOM_BACK_PAIN = 47;
+
+    /** Permission category for bloating. */
+    public static final int SYMPTOM_BLOATING = 48;
+
+    /** Permission category for brain fog. */
+    public static final int SYMPTOM_BRAIN_FOG = 49;
+
+    /** Permission category for breast tenderness. */
+    public static final int SYMPTOM_BREAST_TENDERNESS = 50;
+
+    /** Permission category for brittle nails. */
+    public static final int SYMPTOM_BRITTLE_NAILS = 51;
+
+    /** Permission category for burning mouth. */
+    public static final int SYMPTOM_BURNING_MOUTH = 52;
+
+    /** Permission category for chest pain. */
+    public static final int SYMPTOM_CHEST_PAIN = 53;
+
+    /** Permission category for chest tightness. */
+    public static final int SYMPTOM_CHEST_TIGHTNESS = 54;
+
+    /** Permission category for chills. */
+    public static final int SYMPTOM_CHILLS = 55;
+
+    /** Permission category for constipation. */
+    public static final int SYMPTOM_CONSTIPATION = 56;
+
+    /** Permission category for cough. */
+    public static final int SYMPTOM_COUGH = 57;
+
+    /** Permission category for cramps. */
+    public static final int SYMPTOM_CRAMPS = 58;
+
+    /** Permission category for cravings. */
+    public static final int SYMPTOM_CRAVINGS = 59;
+
+    /** Permission category for dehydration. */
+    public static final int SYMPTOM_DEHYDRATION = 60;
+
+    /** Permission category for diarrhea. */
+    public static final int SYMPTOM_DIARRHEA = 61;
+
+    /** Permission category for difficulty swallowing. */
+    public static final int SYMPTOM_DIFFICULTY_SWALLOWING = 62;
+
+    /** Permission category for dizziness. */
+    public static final int SYMPTOM_DIZZINESS = 63;
+
+    /** Permission category for dry skin. */
+    public static final int SYMPTOM_DRY_SKIN = 64;
+
+    /** Permission category for earaches. */
+    public static final int SYMPTOM_EARACHES = 65;
+
+    /** Permission category for fatigue. */
+    public static final int SYMPTOM_FATIGUE = 66;
+
+    /** Permission category for fever. */
+    public static final int SYMPTOM_FEVER = 67;
+
+    /** Permission category for generalized body ache. */
+    public static final int SYMPTOM_GENERALIZED_BODY_ACHE = 68;
+
+    /** Permission category for hair loss. */
+    public static final int SYMPTOM_HAIR_LOSS = 69;
+
+    /** Permission category for headache. */
+    public static final int SYMPTOM_HEADACHE = 70;
+
+    /** Permission category for heartburn. */
+    public static final int SYMPTOM_HEARTBURN = 71;
+
+    /** Permission category for heart palpitations. */
+    public static final int SYMPTOM_HEART_PALPITATIONS = 72;
+
+    /** Permission category for hot flashes. */
+    public static final int SYMPTOM_HOT_FLASHES = 73;
+
+    /** Permission category for insomnia. */
+    public static final int SYMPTOM_INSOMNIA = 74;
+
+    /** Permission category for joint pain. */
+    public static final int SYMPTOM_JOINT_PAIN = 75;
+
+    /** Permission category for joint stiffness. */
+    public static final int SYMPTOM_JOINT_STIFFNESS = 76;
+
+    /** Permission category for loss of appetite. */
+    public static final int SYMPTOM_LOSS_OF_APPETITE = 77;
+
+    /** Permission category for loss of consciousness. */
+    public static final int SYMPTOM_LOSS_OF_CONSCIOUSNESS = 78;
+
+    /** Permission category for lower back pain. */
+    public static final int SYMPTOM_LOWER_BACK_PAIN = 79;
+
+    /** Permission category for memory lapse. */
+    public static final int SYMPTOM_MEMORY_LAPSE = 80;
+
+    /** Permission category for mood change. */
+    public static final int SYMPTOM_MOOD_CHANGE = 81;
+
+    /** Permission category for muscle pain. */
+    public static final int SYMPTOM_MUSCLE_PAIN = 82;
+
+    /** Permission category for nausea. */
+    public static final int SYMPTOM_NAUSEA = 83;
+
+    /** Permission category for night sweats. */
+    public static final int SYMPTOM_NIGHT_SWEATS = 84;
+
+    /** Permission category for pelvic pain. */
+    public static final int SYMPTOM_PELVIC_PAIN = 85;
+
+    /** Permission category for rapid, pounding, or fluttering heartbeat. */
+    public static final int SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT = 86;
+
+    /** Permission category for reduced capacity for exercise. */
+    public static final int SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE = 87;
+
+    /** Permission category for runny nose. */
+    public static final int SYMPTOM_RUNNY_NOSE = 88;
+
+    /** Permission category for shortness of breath. */
+    public static final int SYMPTOM_SHORTNESS_OF_BREATH = 89;
+
+    /** Permission category for skipped heartbeat. */
+    public static final int SYMPTOM_SKIPPED_HEARTBEAT = 90;
+
+    /** Permission category for sleep changes. */
+    public static final int SYMPTOM_SLEEP_CHANGES = 91;
+
+    /** Permission category for sleepiness. */
+    public static final int SYMPTOM_SLEEPINESS = 92;
+
+    /** Permission category for sneezing. */
+    public static final int SYMPTOM_SNEEZING = 93;
+
+    /** Permission category for snore. */
+    public static final int SYMPTOM_SNORE = 94;
+
+    /** Permission category for sore throat. */
+    public static final int SYMPTOM_SORE_THROAT = 95;
+
+    /** Permission category for stomach ache. */
+    public static final int SYMPTOM_STOMACH_ACHE = 96;
+
+    /** Permission category for stuffy nose. */
+    public static final int SYMPTOM_STUFFY_NOSE = 97;
+
+    /** Permission category for unexplained weight changes. */
+    public static final int SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES = 98;
+
+    /** Permission category for vaginal dryness. */
+    public static final int SYMPTOM_VAGINAL_DRYNESS = 99;
+
+    /** Permission category for vaginal itchiness. */
+    public static final int SYMPTOM_VAGINAL_ITCHINESS = 100;
+
+    /** Permission category for vomiting. */
+    public static final int SYMPTOM_VOMITING = 101;
+
+    /** Permission category for water retention. */
+    public static final int SYMPTOM_WATER_RETENTION = 102;
+
+    /** Permission category for wheezing. */
+    public static final int SYMPTOM_WHEEZING = 103;
 
     private HealthPermissionCategory() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         UNKNOWN,
         ACTIVE_CALORIES_BURNED,
@@ -237,7 +409,68 @@ public class HealthPermissionCategory {
         MINDFULNESS,
         NICOTINE_INTAKE,
         ALCOHOL_CONSUMPTION,
+        SYMPTOM_ABDOMINAL_PAIN,
+        SYMPTOM_ACNE,
+        SYMPTOM_BACK_PAIN,
+        SYMPTOM_BLOATING,
+        SYMPTOM_BRAIN_FOG,
+        SYMPTOM_BREAST_TENDERNESS,
+        SYMPTOM_BRITTLE_NAILS,
+        SYMPTOM_BURNING_MOUTH,
+        SYMPTOM_CHEST_PAIN,
+        SYMPTOM_CHEST_TIGHTNESS,
+        SYMPTOM_CHILLS,
+        SYMPTOM_CONSTIPATION,
+        SYMPTOM_COUGH,
+        SYMPTOM_CRAMPS,
+        SYMPTOM_CRAVINGS,
+        SYMPTOM_DEHYDRATION,
+        SYMPTOM_DIARRHEA,
+        SYMPTOM_DIFFICULTY_SWALLOWING,
+        SYMPTOM_DIZZINESS,
+        SYMPTOM_DRY_SKIN,
+        SYMPTOM_EARACHES,
+        SYMPTOM_FATIGUE,
+        SYMPTOM_FEVER,
+        SYMPTOM_GENERALIZED_BODY_ACHE,
+        SYMPTOM_HAIR_LOSS,
+        SYMPTOM_HEADACHE,
+        SYMPTOM_HEARTBURN,
+        SYMPTOM_HEART_PALPITATIONS,
+        SYMPTOM_HOT_FLASHES,
+        SYMPTOM_INSOMNIA,
+        SYMPTOM_JOINT_PAIN,
+        SYMPTOM_JOINT_STIFFNESS,
+        SYMPTOM_LOSS_OF_APPETITE,
+        SYMPTOM_LOSS_OF_CONSCIOUSNESS,
+        SYMPTOM_LOWER_BACK_PAIN,
+        SYMPTOM_MEMORY_LAPSE,
+        SYMPTOM_MOOD_CHANGE,
+        SYMPTOM_MUSCLE_PAIN,
+        SYMPTOM_NAUSEA,
+        SYMPTOM_NIGHT_SWEATS,
+        SYMPTOM_PELVIC_PAIN,
+        SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT,
+        SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE,
+        SYMPTOM_RUNNY_NOSE,
+        SYMPTOM_SHORTNESS_OF_BREATH,
+        SYMPTOM_SKIPPED_HEARTBEAT,
+        SYMPTOM_SLEEP_CHANGES,
+        SYMPTOM_SLEEPINESS,
+        SYMPTOM_SNEEZING,
+        SYMPTOM_SNORE,
+        SYMPTOM_SORE_THROAT,
+        SYMPTOM_STOMACH_ACHE,
+        SYMPTOM_STUFFY_NOSE,
+        SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES,
+        SYMPTOM_VAGINAL_DRYNESS,
+        SYMPTOM_VAGINAL_ITCHINESS,
+        SYMPTOM_VOMITING,
+        SYMPTOM_WATER_RETENTION,
+        SYMPTOM_WHEEZING,
+        MENSTRUAL_CYCLE_PHASE
     })
     @Retention(RetentionPolicy.SOURCE)
+    @Target(ElementType.TYPE_USE)
     public @interface Type {}
 }

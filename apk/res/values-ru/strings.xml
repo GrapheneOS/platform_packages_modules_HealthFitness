@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Разрешения и данные"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Управляйте данными о физической активности и здоровье с устройства и контролируйте доступ приложений к этой информации."</string>
     <string name="data_title" msgid="4456619761533380816">"Данные и доступ"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Информация о здоровье"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Информация о здоровье и приложения, имеющие к ней доступ"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Посмотреть медицинские данные"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Медицинские данные и приложения, имеющие к ним доступ"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Все категории"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Показать все категории"</string>
     <string name="no_data" msgid="1906986019249068659">"Нет данных"</string>
@@ -32,13 +32,11 @@
     <string name="devices_title" msgid="7548105261104504301">"Устройства"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Разрешения для приложений"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Настроить разрешения для приложений"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Доступ имеют некоторые приложения: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> из <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Приложений с доступом: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> из <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Приложений с доступом: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"Приложений с доступом: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Доступ имеют некоторые приложения: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> из <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Приложений с доступом: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> из <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{Доступ есть у 1 приложения}one{Доступ есть у # приложения}few{Доступ есть у # приложений}many{Доступ есть у # приложений}other{Доступ есть у # приложения}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Нет приложений"</string>
-    <string name="entry_details_title" msgid="590184849040247850">"Сведения о записи"</string>
+    <string name="entry_details_title" msgid="590184849040247850">"Запись"</string>
     <string name="browse_data_title" msgid="5232691805953326097">"Просмотр данных"</string>
     <string name="browse_data_subtitle" msgid="7025164374898103993">"Ваши данные и список приложений с доступом к ним"</string>
     <string name="manage_data_summary" msgid="8537870912521944449">"Автоматическое удаление, источники, резервное копирование и восстановление данных"</string>
@@ -49,8 +47,8 @@
     <string name="settings_fitness_permissions" msgid="8133228907519227359">"Здоровье и спорт"</string>
     <string name="settings_medical_permissions" msgid="4621535972501674863">"Здоровье и спорт"</string>
     <string name="backup_title" msgid="211503191266235085">"Резервное копирование"</string>
-    <string name="data_sources_and_priority_title" msgid="2360222350913604558">"Источники данных и приоритет"</string>
-    <string name="set_units_title" msgid="2657822539603758029">"Настроить единицы измерения"</string>
+    <string name="data_sources_and_priority_title" msgid="2360222350913604558">"Источники данных и их приоритет"</string>
+    <string name="set_units_title" msgid="2657822539603758029">"Единицы измерения"</string>
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"Настройки"</string>
     <string name="manage_data_category_title" msgid="6328886061582616519">"Управление данными"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Экспорт и импорт данных"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"питание"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Самочувствие"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"самочувствие"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Симптомы"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"симптомы"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Просмотр данных"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Управление данными"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Экспортировать данные"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Все приложения"</string>
     <string name="can_read" msgid="4568261079308309564">"Доступ на чтение: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Доступ на запись: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Неактивные приложения"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Эти приложения больше не могут читать и записывать определенные данные (<xliff:g id="DATA_TYPE">%s</xliff:g>), но их данные продолжают храниться в сервисе \"Здоровье и спорт\""</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Приложения больше не могут считывать или записывать данные \"<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>\". В приложении \"Здоровье и спорт\" нет данных \"<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>\"."</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Неактивные источники данных"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"У этих источников данных больше нет доступа к чтению и записи информации \"<xliff:g id="DATA_TYPE">%s</xliff:g>\", но их данные по-прежнему хранятся в сервисе \"Здоровье и спорт\"."</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"У источников данных больше нет доступа к чтению и записи информации \"<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>\", и в сервисе \"Здоровье и спорт\" не хранятся данные \"<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>\"."</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Сведения о времени и типе тренировок, количестве кругов, повторений, подходов, гребков и т. д."</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Сведения о сне, например о его фазах."</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Посмотреть все записи"</string>
@@ -105,11 +105,11 @@
     <string name="delete_permission_type_data_button" msgid="2270819954943391797">"Удалить эти данные"</string>
     <string name="permgrouplab_health" msgid="468961137496587966">"Здоровье и спорт"</string>
     <string name="permgroupdesc_health" msgid="252080476917407273">"доступ к вашим данным о здоровье"</string>
-    <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Чтение данных о калориях"</string>
+    <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Чтение сожженных калорий"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Приложение сможет считывать данные о количестве сожженных калорий."</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Открыть приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к данным в фоновом режиме?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Если вы предоставите разрешение, данные о здоровье, самочувствии и физической активности будут доступны приложению, когда вы им не пользуетесь."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Если вы предоставите разрешение, данные о здоровье будут доступны приложению, когда вы им не пользуетесь."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Если вы предоставите разрешение, медицинские данные, а также данные о самочувствии и физической активности будут доступны приложению, когда вы им не пользуетесь."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Если вы предоставите разрешение, медицинские данные будут доступны приложению, когда вы им не пользуетесь."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Если вы предоставите разрешение, данные о физической активности и самочувствии будут доступны приложению, когда вы им не пользуетесь."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Если вы предоставите разрешение, данные платформы \"Здоровье и спорт\" будут доступны приложению, когда вы им не пользуетесь."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Открыть приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к сохраненным ранее данным?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Открыть приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" расширенный доступ?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" также запрашивает доступ к настройкам платформы \"Здоровье и спорт\", указанным ниже."</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Доступ ко всем данным в фоновом режиме"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Доступ к данным о здоровье в фоновом режиме"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Доступ к медицинским данным в фоновом режиме"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Доступ к данным о самочувствии и физической активности в фоновом режиме"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Данные о здоровье, самочувствии и физической активности будут доступны приложению, когда вы им не пользуетесь"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Медицинские данные, а также данные о самочувствии и физической активности будут доступны приложению, когда вы им не пользуетесь"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Эти данные будут доступны приложению, когда вы им не пользуетесь"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Эти данные будут доступны приложению, когда вы им не пользуетесь"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Доступ к данным в фоновом режиме"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Доступ к сохраненным ранее данным"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Приложению будут доступны данные платформы \"Здоровье и спорт\", добавленные до <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Приложению будут доступны все сохраненные ранее данные платформы \"Здоровье и спорт\""</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" уже есть доступ к сохраненным ранее данным о здоровье."</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" уже есть доступ к сохраненным ранее медицинским данным."</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Подробнее о разрешениях…"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Доступ ко всем данным в фоновом режиме"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Доступ к данным о здоровье в фоновом режиме"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Доступ к медицинским данным в фоновом режиме"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Доступ к данным о самочувствии и физической активности в фоновом режиме"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Данные о здоровье, самочувствии и физической активности будут доступны приложению, когда вы им не пользуетесь"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Медицинские данные, а также данные о самочувствии и физической активности будут доступны приложению, когда вы им не пользуетесь"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Эти данные будут доступны приложению, когда вы им не пользуетесь"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Эти данные будут доступны приложению, когда вы им не пользуетесь"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Доступ к данным в фоновом режиме"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Приложению будут доступны данные платформы \"Здоровье и спорт\", добавленные до <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Приложению будут доступны все сохраненные ранее данные платформы \"Здоровье и спорт\""</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" не считывает данные о физической активности, так как у него нет необходимых разрешений."</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" уже есть доступ к сохраненной ранее информации о здоровье. Вы можете это изменить, отозвав разрешение."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Настроить доступ к информации о здоровье"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" уже есть доступ к сохраненным ранее медицинским данным. Вы можете это изменить, отозвав разрешение."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Настроить доступ к медицинским данным"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Чтобы открыть приложению доступ в фоновом режиме или доступ к сохраненным данным, предоставьте хотя бы одно разрешение на чтение."</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Чтобы открыть приложению доступ в фоновом режиме, предоставьте хотя бы одно разрешение на чтение."</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Чтобы открыть приложению доступ к сохраненным данным, предоставьте хотя бы одно разрешение на чтение."</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Приложению будут доступны все сохраненные ранее данные платформы \"Здоровье и спорт\""</string>
     <string name="background_read_description" msgid="3203594555849969283">"Разрешить этому приложению доступ к данным платформы \"Здоровье и спорт\", когда вы им не пользуетесь"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Это приложение сможет записывать UDI устройства в данные платформы \"Здоровье и спорт\""</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Сожжено калорий во время активности"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"сожжено калорий во время активности"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Чтение данных о количестве сожженных калорий во время активности"</string>
@@ -206,8 +207,8 @@
     <string name="vo2_max_lowercase_label" msgid="824972630000900033">"максимальное потребление кислорода"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Чтение данных о максимальном потреблении кислорода"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Запись данных о максимальном потреблении кислорода"</string>
-    <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Толчки коляски"</string>
-    <string name="wheelchair_pushes_lowercase_label" msgid="8919337990806379687">"толчки коляски"</string>
+    <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Толчки на кресле-коляске"</string>
+    <string name="wheelchair_pushes_lowercase_label" msgid="8919337990806379687">"толчки на кресле-коляске"</string>
     <string name="wheelchair_pushes_read_content_description" msgid="157304610943976471">"Чтение количества толчков коляски"</string>
     <string name="wheelchair_pushes_write_content_description" msgid="2745600707106818641">"Запись количества толчков коляски"</string>
     <string name="activity_intensity_uppercase_label" msgid="8718366426053335611">"Интенсивность занятий"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"межменструальные кровотечения"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Чтение данных о межменструальных кровотечениях"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Запись данных о межменструальных кровотечениях"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Фаза менструального цикла"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"фаза менструального цикла"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Читать данные о фазе менструального цикла"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Записывать данные о фазе менструального цикла"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Менструация"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"менструация"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Чтение данных о менструации"</string>
@@ -274,8 +279,8 @@
     <string name="spotting_lowercase_label" msgid="4361141146039580583">"мажущие выделения"</string>
     <string name="spotting_read_content_description" msgid="5422420770022357631">"Чтение данных о мажущих выделениях"</string>
     <string name="spotting_write_content_description" msgid="9049462631184362964">"Запись данных о мажущих выделениях"</string>
-    <string name="hydration_uppercase_label" msgid="1196083392597480565">"Уровень жидкости в организме"</string>
-    <string name="hydration_lowercase_label" msgid="7793261552870970551">"уровень жидкости в организме"</string>
+    <string name="hydration_uppercase_label" msgid="1196083392597480565">"Потребление жидкости"</string>
+    <string name="hydration_lowercase_label" msgid="7793261552870970551">"потребление жидкости"</string>
     <string name="hydration_read_content_description" msgid="3255941233933808082">"Чтение данных об уровне жидкости в организме"</string>
     <string name="hydration_write_content_description" msgid="7549819425875969941">"Запись данных об уровне жидкости в организме"</string>
     <string name="nutrition_uppercase_label" msgid="2352959651072134084">"Питание"</string>
@@ -306,8 +311,8 @@
     <string name="heart_rate_lowercase_label" msgid="693492686337628283">"пульс"</string>
     <string name="heart_rate_read_content_description" msgid="4165867166260001259">"Чтение данных о пульсе"</string>
     <string name="heart_rate_write_content_description" msgid="2876667918366409170">"Запись данных о пульсе"</string>
-    <string name="heart_rate_variability_uppercase_label" msgid="2047887230527012536">"Изменение пульса"</string>
-    <string name="heart_rate_variability_lowercase_label" msgid="2332638559415663836">"изменение пульса"</string>
+    <string name="heart_rate_variability_uppercase_label" msgid="2047887230527012536">"Вариабельность сердечного ритма"</string>
+    <string name="heart_rate_variability_lowercase_label" msgid="2332638559415663836">"вариабельность сердечного ритма"</string>
     <string name="heart_rate_variability_read_content_description" msgid="5812707457872629556">"Чтение данных об изменении пульса"</string>
     <string name="heart_rate_variability_write_content_description" msgid="3628171603035566114">"Запись данных об изменении пульса"</string>
     <string name="oxygen_saturation_uppercase_label" msgid="1396254185616418355">"Уровень кислорода в крови"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"температура кожи"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Доступ к данным о температуре кожи"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Запись данных о температуре кожи"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"В том числе информация о здоровье, связанная и синхронизированная с платформой \"Здоровье и спорт\". Эта информация может не включать данные вашей медицинской карты и заключения специалистов."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Все данные о здоровье"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"все данные о здоровье"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Запись всех данных о здоровье"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Сюда также входят медицинские данные, связанные и синхронизированные с платформой \"Здоровье и спорт\". Эта информация может не включать некоторые данные вашей медицинской карты и заключения специалистов."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Все медицинские данные"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"все медицинские данные"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Запись всех медицинских данных"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Аллергия"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"аллергия"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Чтение данных об аллергии"</string>
@@ -370,55 +375,72 @@
     <string name="mindfulness_lowercase_label" msgid="5184488636180881614">"самоосознанность"</string>
     <string name="mindfulness_read_content_description" msgid="739187536826062524">"Считывать данные о повышении самоосознанности"</string>
     <string name="mindfulness_write_content_description" msgid="7925112426563398421">"Записывать данные о повышении самоосознанности"</string>
-    <string name="nicotine_intake_uppercase_label" msgid="2726203918637743544">"Потребление никотина"</string>
-    <string name="nicotine_intake_lowercase_label" msgid="5551311180036082920">"потребление никотина"</string>
+    <string name="nicotine_intake_uppercase_label" msgid="2726203918637743544">"Употребление никотина"</string>
+    <string name="nicotine_intake_lowercase_label" msgid="5551311180036082920">"употребление никотина"</string>
     <string name="nicotine_intake_read_content_description" msgid="959918212844960393">"Чтение данных о потреблении никотина"</string>
     <string name="nicotine_intake_write_content_description" msgid="4098088216049977997">"Запись данных о потреблении никотина"</string>
-    <string name="alcohol_consumption_uppercase_label" msgid="5675026820650543741">"Потребление алкоголя"</string>
-    <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"потребление алкоголя"</string>
+    <string name="alcohol_consumption_uppercase_label" msgid="5675026820650543741">"Употребление алкоголя"</string>
+    <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"употребление алкоголя"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Читать данные о потреблении алкоголя"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Записывать данные о потреблении алкоголя"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Кашель"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"кашель"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Читать данные о симптомах"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Записывать данные о симптомах"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"неизвестно"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"легкий"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"умеренный"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"сильный"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"Симптом: <xliff:g id="TYPE">%2$s</xliff:g>, интенсивность: <xliff:g id="SEVERITY">%1$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"<xliff:g id="APP_NAME">%1$s</xliff:g>: разрешение на чтение"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"<xliff:g id="APP_NAME">%1$s</xliff:g>: разрешение на запись"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Разрешить"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Разрешить все"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Не разрешать"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Разрешить и продолжить"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Выберите, какие данные это приложение сможет считывать и записывать на платформе \"Здоровье и спорт\"."</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Выберите, какие данные это приложение сможет считывать на платформе \"Здоровье и спорт\"."</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Выберите, какие данные это приложение сможет записывать на платформе \"Здоровье и спорт\"."</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Выберите, какие данные это приложение сможет считывать и записывать на платформе \"Здоровье и спорт\"."</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Выберите, какие данные это приложение сможет считывать на платформе \"Здоровье и спорт\"."</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Обмен данными между приложениями"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Данные от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Предоставьте приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" право на чтение данных из других приложений на этом устройстве с помощью сервиса \"Здоровье и спорт\"."</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Синхронизируйте приложения и устройства"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Предоставьте приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" право на чтение данных из других приложений или с других устройств с помощью сервиса \"Здоровье и спорт\". Доступ к этим данным могут получить и другие приложения, если его предоставить."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Приложения, которые могут синхронизировать эти данные"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Чтобы узнать о том, как приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" использует ваши данные, ознакомьтесь с его "<a href="%2$s">"политикой конфиденциальности"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Платформа \"Здоровье и спорт\" позволяет обмениваться данными о здоровье и физической активности между приложениями. Благодаря этому вы получаете полезную информацию и новые возможности, не беспокоясь о безопасности."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Устройства, которые могут синхронизировать эти данные"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Чтобы включить, перейдите к настройкам устройства."</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Предоставить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" все разрешения"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Платформа \"Здоровье и спорт\" позволяет обмениваться информацией о здоровье и физической активности с разными источниками. Вы получаете полезную статистику и новые возможности, а ваши данные остаются в безопасности."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"О платформе \"Здоровье и спорт\""</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"развернуть"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"свернуть"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Если вы предоставите приложению доступ для чтения, оно сможет получать как новые данные, так и информацию за последние 30 дней."</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Если вы предоставите приложению доступ для чтения, оно сможет получать как новые, так и старые данные."</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Открыть приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к платформе \"Здоровье и спорт\"?"</string>
-    <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Открыть приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к данным о самочувствии и физической активности?"</string>
+    <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Разрешить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к данным о самочувствии и физической активности?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"О том, как приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" обрабатывает ваши данные, можно прочитать в его <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"политике конфиденциальности"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Разрешить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к информации о здоровье?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Разрешить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к медицинским данным?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Если вы предоставите разрешение, приложение сможет считывать и записывать данные, например о вакцинации, анализах и аллергии.\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Если вы предоставите разрешение, приложение сможет считывать данные, например об аллергии, вакцинации и анализах.\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Об информации, касающейся здоровья"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"О медицинских данных"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Примеры данных, которыми можно поделиться"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Если вы предоставите разрешение, приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" сможет делиться данными о вашем здоровье с платформой \"Здоровье и спорт\"."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Синхронизируйте информацию о здоровье из разных приложений и источников и храните ее централизованно"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Если вы предоставите разрешение, приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" сможет делиться медицинскими данными с платформой \"Здоровье и спорт\"."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Синхронизируйте медицинские данные из разных приложений и источников и храните их централизованно."</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Удалить все разрешения?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Удалить все"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"Приложение <xliff:g id="APP_NAME">%1$s</xliff:g> больше не сможет читать и записывать данные на платформе \"Здоровье и спорт\".\n\nЭто не повлияет на другие разрешения, такие как доступ к камере, микрофону или данным о местоположении."</string>
     <string name="permissions_disconnect_dialog_message_background" msgid="8655975996293893596">"Приложение <xliff:g id="APP_NAME">%1$s</xliff:g> больше не сможет читать и записывать данные на платформе \"Здоровье и спорт\", включая данные в фоновом режиме.\n\nЭто не повлияет на другие разрешения, такие как доступ к данным о местоположении, камере или микрофону."</string>
     <string name="permissions_disconnect_dialog_message_history" msgid="3793206180295111081">"Приложение <xliff:g id="APP_NAME">%1$s</xliff:g> больше не сможет читать и записывать данные на платформе \"Здоровье и спорт\", включая сохраненные данные.\n\nЭто не повлияет на другие разрешения, такие как доступ к данным о местоположении, камере или микрофону."</string>
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не сможет читать и записывать данные на платформе \"Здоровье и спорт\", в том числе сохраненные ранее или в фоновом режиме.\n\nЭто не повлияет на другие разрешения, которые есть у приложения, например на доступ к сведениям о местоположении, камере или микрофону."</string>
-    <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Также удалить с платформы \"Здоровье и спорт\" данные <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Также удалить данные приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" из Здоровья и спорта"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Удалить разрешения в области физ. активности и самочувствия?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Также удалить с платформы \"Здоровье и спорт\" данные о физической активности, полученные от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Удалить все разрешения на доступ к данным о здоровье?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Также удалить с платформы \"Здоровье и спорт\" информацию о здоровье, полученную от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Удалить все разрешения на доступ к медицинским данным?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Также удалить с платформы \"Здоровье и спорт\" медицинские данные, полученные от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не сможет читать и записывать эти данные на платформе \"Здоровье и спорт\".\n\nДругие разрешения, например на использование камеры, микрофона или информации о местоположении, затронуты не будут."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не сможет читать и записывать эти данные на платформе \"Здоровье и спорт\", в том числе в фоновом режиме.\n\nДругие разрешения, например на использование камеры, микрофона или информации о местоположении, затронуты не будут."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не сможет читать и записывать эти данные на платформе \"Здоровье и спорт\", в том числе сохраненные ранее.\n\nДругие разрешения, например на использование камеры, микрофона или информации о местоположении, затронуты не будут."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не будет доступа к данным платформы \"Здоровье и спорт\", в том числе сохраненным в фоновом режиме.\n\nДругие разрешения, например на использование камеры, микрофона или геоданных, затронуты не будут."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не будет доступа к данным платформы \"Здоровье и спорт\", в том числе сохраненным ранее.\n\nДругие разрешения, например на использование камеры, микрофона или геоданных, затронуты не будут."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"У приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не будет доступа к данным платформы \"Здоровье и спорт\", в том числе сохраненным ранее или в фоновом режиме.\n\nДругие разрешения, например на использование камеры, микрофона или геоданных, затронуты не будут."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Также удалить с платформы \"Здоровье и спорт\" данные приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" о физической активности и здоровье"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Также удалить с платформы \"Здоровье и спорт\" медицинские данные и данные о физической активности, полученные от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Разрешения для этого приложения удалены."</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Также удалить все данные из сервиса \"Здоровье и спорт\""</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Следующий день"</string>
@@ -444,7 +466,7 @@
     <string name="raw_fhir_content_description" msgid="1491420802097635439">"Подробный исходный код: <xliff:g id="SOURCE_CODE">%1$s</xliff:g>"</string>
     <string name="pretty_fhir_header_view_source_data" msgid="6928222157951266082">"Посмотреть исходные данные"</string>
     <string name="health_permission_header_description" msgid="7497601695462373927">"Приложения с этим разрешением могут читать и записывать данные о вашем здоровье и физической активности."</string>
-    <string name="connected_apps_text" msgid="1177626440966855831">"Выберите, какие приложения получат доступ к данным, хранящимся в сервисе \"Здоровье и спорт\". Нажмите на приложение, чтобы посмотреть, какие данные оно может читать и записывать."</string>
+    <string name="connected_apps_text" msgid="1177626440966855831">"Выберите, какие приложения смогут обращаться к данным в Здоровье и спорте. Нажмите на приложение, чтобы посмотреть, какие данные оно может читать и записывать."</string>
     <string name="connected_apps_section_title" msgid="2415288099612126258">"Доступ разрешен"</string>
     <string name="not_connected_apps_section_title" msgid="452718769894103039">"Доступ запрещен"</string>
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"Требуют обновления"</string>
@@ -464,9 +486,9 @@
     <string name="inactive_apps_section_title" msgid="7492812973696378690">"Неактивные приложения"</string>
     <string name="inactive_apps_section_message" msgid="2610789262055974739">"У этих приложений больше нет доступа, но их данные по-прежнему хранятся в сервисе \"Здоровье и спорт\"."</string>
     <string name="manage_permissions_time_frame" msgid="1299483940842401923">"Приложение <xliff:g id="APP_NAME">%1$s</xliff:g> получит доступ к данным, добавленным после <xliff:g id="DATA_ACCESS_DATE">%2$s</xliff:g>"</string>
-    <string name="other_android_permissions" msgid="8051485761573324702">"Чтобы задать разрешения для этого приложения в Android, выберите \"Настройки &gt; Приложения\"."</string>
-    <string name="manage_permissions_rationale" msgid="2780008055185441703">"Подробнее о том, как приложение <xliff:g id="APP_NAME">%1$s</xliff:g> обрабатывает ваши данные, можно прочитать в политике конфиденциальности разработчика."</string>
-    <string name="other_android_permissions_content_description" msgid="2261431010048933820">"Чтобы задать разрешения для этого приложения в Android, выберите \"Настройки &gt; Приложения\"."</string>
+    <string name="other_android_permissions" msgid="8051485761573324702">"Чтобы задать другие разрешения для этого приложения в Android, выберите \"Настройки &gt; Приложения\"."</string>
+    <string name="manage_permissions_rationale" msgid="2780008055185441703">"О том, как приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" обрабатывает ваши данные, можно прочитать в политике конфиденциальности разработчика."</string>
+    <string name="other_android_permissions_content_description" msgid="2261431010048933820">"Чтобы задать другие разрешения для этого приложения в Android, выберите \"Настройки &gt; Приложения\"."</string>
     <string name="manage_permissions_learn_more" msgid="2503189875093300767">"Ознакомиться с политикой конфиденциальности"</string>
     <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"Разрешение использовалось в последние 24 часа"</string>
     <string name="app_access_title" msgid="7137018424885371763">"Доступ для приложения"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Разрешения"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Физическая активность и самочувствие"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Тренировки, сон, питание и не только"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Информация о здоровье"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"информация о здоровье"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Медицинские данные"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"медицинские данные"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Анализы, лекарства, прививки и не только"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Разрешения отозваны"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Сервис \"Здоровье и спорт\" отозвал разрешения для приложения \"<xliff:g id="APP_DATA">%s</xliff:g>\"."</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Перейти в Google Play"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Представляем Здоровье и спорт"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Приложение \"Здоровье и спорт\" надежно хранит ваши данные о физической активности и здоровье, а также синхронизирует работу разных приложений на устройстве."</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Платформа \"Здоровье и спорт\" позволяет хранить и синхронизировать данные о здоровье и физической активности из разных приложений:\n\n"<b>"Информацию о самочувствии и физической активности,"</b>" в том числе о занятиях спортом, количестве пройденных шагов, питании, сне и не только.\n\n"<b>"Информацию о здоровье,"</b>" включая данные о прививках, результаты анализов и многое другое."</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Платформа \"Здоровье и спорт\" позволяет хранить и синхронизировать данные о здоровье и физической активности из разных приложений:\n\n"<b>"Информацию о физической активности и самочувствии,"</b>" в том числе о занятиях спортом, количестве пройденных шагов, питании, сне и не только.\n\n"<b>"Медицинские данные,"</b>" включая данные о прививках, результаты анализов и многое другое."</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Благодаря платформе \"Здоровье и спорт\" вы можете:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Делиться данными с приложениями"</b>\n"Выбирайте, какую информацию каждое приложение сможет считывать и сохранять в сервисе \"Здоровье и спорт\"."</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Управлять настройками и конфиденциальностью"</b>\n"Настраивайте разрешения для приложений и управляйте своими данными."</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 толчок коляски}one{# толчок коляски}few{# толчка коляски}many{# толчков коляски}other{# толчка коляски}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 л}one{# л}few{# л}many{# л}other{# л}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 литр}one{# литр}few{# литра}many{# литров}other{# литра}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 мл}one{# мл}few{# мл}many{# мл}other{# мл}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 миллилитр}one{# миллилитр}few{# миллилитра}many{# миллилитров}other{# миллилитра}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 этаж}one{# этаж}few{# этажа}many{# этажей}other{# этажа}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 м}one{# м}few{# м}many{# м}other{# м}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 метр}one{# метр}few{# метра}many{# метров}other{# метра}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} затяжка вейпа}one{{quantity} затяжка вейпа}few{{quantity} затяжки вейпа}many{{quantity} затяжек вейпа}other{{quantity} затяжки вейпа}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} сигарета}one{{quantity} сигарета}few{{quantity} сигареты}many{{quantity} сигарет}other{{quantity} сигареты}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} неизв."</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Неизвестный напиток"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Пиво"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Вино"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Водка"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Джин"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Виски"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Ром"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Текила"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Лагер"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Сидр"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Саке"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Сётю"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Соджу"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Мид"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Абсент"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Бренди"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Коктейль"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Тюхай"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Хайбол"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Объем"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Крепость напитка"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Примечания"</string>
+    <string name="details_title" msgid="8411891773854413790">"Сведения"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Фолликулярная"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Лютеиновая"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Неизвестная фаза"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"День <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> мин."</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> ч. <xliff:g id="MIN">%2$s</xliff:g> мин."</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> ч. <xliff:g id="MIN">%2$s</xliff:g> мин."</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> ч."</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 час}one{# час}few{# часа}many{# часов}other{# часа}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}one{#′}few{#′}many{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 калория}one{# калория}few{# калории}many{# калорий}other{# калории}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 кал}one{# кал}few{# кал}many{# кал}other{# кал}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 кДж}one{# кДж}few{# кДж}many{# кДж}other{# кДж}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 килоджоуль}one{# килоджоуль}few{# килоджоуля}many{# килоджоулей}other{# килоджоуля}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 килокалория}one{{formatted_count} килокалория}few{{formatted_count} килокалории}many{{formatted_count} килокалорий}other{{formatted_count} килокалории}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 ккал}one{{formatted_count} ккал}few{{formatted_count} ккал}many{{formatted_count} ккал}other{{formatted_count} ккал}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 кДж}one{{formatted_count} кДж}few{{formatted_count} кДж}many{{formatted_count} кДж}other{{formatted_count} кДж}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 килоджоуль}one{{formatted_count} килоджоуль}few{{formatted_count} килоджоуля}many{{formatted_count} килоджоулей}other{{formatted_count} килоджоуля}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1 %}one{# %}few{# %}many{# %}other{# %}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 процент}one{# процент}few{# процента}many{# процентов}other{# процента}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Отмена"</string>
@@ -1018,21 +1071,21 @@
     <string name="cant_see_all_your_apps_description" msgid="7344859063463536472">"Если вы не видите установленное приложение, возможно, оно пока несовместимо с сервисом \"Здоровье и спорт\"."</string>
     <string name="things_to_try" msgid="8200374691546152703">"Что можно попробовать"</string>
     <string name="check_for_updates" msgid="3841090978657783101">"Проверить наличие обновлений"</string>
-    <string name="check_for_updates_description" msgid="1347667778199095160">"Убедитесь, что установлены актуальные версии приложений"</string>
+    <string name="check_for_updates_description" msgid="1347667778199095160">"Убедиться, что установлены актуальные версии приложений"</string>
     <string name="see_all_compatible_apps" msgid="6791146164535475726">"Посмотреть все совместимые приложения"</string>
     <string name="see_all_compatible_apps_description" msgid="2092325337403254491">"Найти приложения в Google Play"</string>
     <string name="send_feedback" msgid="7756927746070096780">"Отправить отзыв"</string>
-    <string name="send_feedback_description" msgid="2887207112856240778">"Расскажите, какие приложения для здоровья и фитнеса вы хотели бы использовать с сервисом \"Здоровье и спорт\""</string>
+    <string name="send_feedback_description" msgid="2887207112856240778">"Рассказать, какие приложения для здоровья и фитнеса вы хотели бы использовать со Здоровьем и спортом"</string>
     <string name="playstore_app_title" msgid="4138464328693481809">"Google Play"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Автоматическое удаление"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Автоматическое удаление"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"Укажите период, по истечении которого данные будут удаляться из сервиса \"Здоровье и спорт\"."</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"Укажите, через какое время данные будут удаляться из Здоровья и спорта."</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"Подробнее об автоматическом удалении"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"Автоматически удалять данные"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{Через # месяц}one{Через # месяц}few{Через # месяца}many{Через # месяцев}other{Через # месяца}}"</string>
     <string name="range_never" msgid="4429478261788361233">"Никогда"</string>
     <string name="range_off" msgid="8178520557618184215">"Выключено"</string>
-    <string name="auto_delete_rationale" msgid="5255442126521464878">"При изменении периода хранения существующие данные будут удалены в соответствии с новыми настройками."</string>
+    <string name="auto_delete_rationale" msgid="5255442126521464878">"Если вы измените период хранения, существующие данные будут удаляться согласно новым настройкам."</string>
     <string name="confirming_question_x_months" msgid="8204363800605282103">"{count,plural, =1{Автоматически удалять данные через # месяц?}one{Автоматически удалять данные через # месяц?}few{Автоматически удалять данные через # месяца?}many{Автоматически удалять данные через # месяцев?}other{Автоматически удалять данные через # месяца?}}"</string>
     <string name="confirming_message_x_months" msgid="986840333220382321">"{count,plural, =1{Из сервиса \"Здоровье и спорт\" также будут удалены сведения, хранящиеся более # месяца.\n\nЧтобы полностью удалить данные из связанных приложений, проверьте каждое, где может сохраняться ваша информация.}one{Из сервиса \"Здоровье и спорт\" также будут удалены сведения, хранящиеся более # месяца.\n\nЧтобы полностью удалить данные из связанных приложений, проверьте каждое, где может сохраняться ваша информация.}few{Из сервиса \"Здоровье и спорт\" также будут удалены сведения, хранящиеся более # месяцев.\n\nЧтобы полностью удалить данные из связанных приложений, проверьте каждое, где может сохраняться ваша информация.}many{Из сервиса \"Здоровье и спорт\" также будут удалены сведения, хранящиеся более # месяцев.\n\nЧтобы полностью удалить данные из связанных приложений, проверьте каждое, где может сохраняться ваша информация.}other{Из сервиса \"Здоровье и спорт\" также будут удалены сведения, хранящиеся более # месяца.\n\nЧтобы полностью удалить данные из связанных приложений, проверьте каждое, где может сохраняться ваша информация.}}"</string>
     <string name="set_auto_delete_button" msgid="268450418318199197">"Настроить автоматическое удаление"</string>
@@ -1040,8 +1093,9 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{Приложение \"Здоровье и спорт\" удалит все данные, хранящиеся более # месяца. Изменения вступят в силу в связанных приложениях в течение одного дня.}one{Приложение \"Здоровье и спорт\" удалит все данные, хранящиеся более # месяца. Изменения вступят в силу в связанных приложениях в течение одного дня.}few{Приложение \"Здоровье и спорт\" удалит все данные, хранящиеся более # месяцев. Изменения вступят в силу в связанных приложениях в течение одного дня.}many{Приложение \"Здоровье и спорт\" удалит все данные, хранящиеся более # месяцев. Изменения вступят в силу в связанных приложениях в течение одного дня.}other{Приложение \"Здоровье и спорт\" удалит все данные, хранящиеся более # месяца. Изменения вступят в силу в связанных приложениях в течение одного дня.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"Будет удалена информация из следующих категорий:"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"ОК"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Автоудаление включено. Данные старше # месяца будут удалены.}one{Автоудаление включено. Данные старше # месяца будут удалены.}few{Автоудаление включено. Данные старше # месяцев будут удалены.}many{Автоудаление включено. Данные старше # месяцев будут удалены.}other{Автоудаление включено. Данные старше # месяца будут удалены.}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Автоудаление включено. Данные старше # месяца будут удаляться.}one{Автоудаление включено. Данные старше # месяца будут удаляться.}few{Автоудаление включено. Данные старше # месяцев будут удаляться.}many{Автоудаление включено. Данные старше # месяцев будут удаляться.}other{Автоудаление включено. Данные старше # месяца будут удаляться.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Автоудаление отключено."</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"и ещё <xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Задайте приоритет приложений"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Если данные \"<xliff:g id="DATA_TYPE">%s</xliff:g>\" поступят от нескольких приложений, сервис \"Здоровье и спорт\" отдаст приоритет тому, которое выше других в списке. Чтобы изменить порядок, перетащите приложения на нужные места."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Сохранить"</string>
@@ -1133,11 +1187,11 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Здоровье и спорт: выполняется восстановление"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"ОК"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Требуется обновление"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Прежде чем продолжить восстановление данных, обновите систему телефона."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Обновить"</string>
-    <string name="data_totals_header" msgid="8316977153276216025">"Суммарные показатели"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Чтобы продолжить восстановление данных, обновите систему устройства."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Проверить наличие обновлений"</string>
+    <string name="data_totals_header" msgid="8316977153276216025">"Общие показатели"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Источники данных"</string>
-    <string name="data_sources_footer" msgid="2271085147058181039">"Добавьте источники данных в список, чтобы посмотреть, как изменятся суммарные показатели. Если удалить источник из списка, его данные не будут учитываться, но у него останутся разрешения на запись."</string>
+    <string name="data_sources_footer" msgid="2271085147058181039">"Если добавить источник данных, это может повлиять на общие показатели. Если убрать источник из списка, его данные не будут учитываться на этом экране, но право на запись у него останется."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"Нет источников данных."</string>
     <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"Здесь появятся источники, которым вы разрешите записывать данные категории \"<xliff:g id="CATEGORY_NAME">%1$s</xliff:g>\"."</string>
     <string name="data_sources_help_link" msgid="7740264923634947915">"Сведения об источниках данных и приоритете"</string>
@@ -1149,7 +1203,7 @@
     <string name="remove" msgid="1340423400489007362">"Удалить"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Данные приложения"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Здесь показываются данные из приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\"."</string>
-    <string name="all_data_no_data_footer" msgid="2553443887019153340">"Здесь будут появляться данные из приложений, у которых есть доступ к приложению \"Здоровье и спорт\"."</string>
+    <string name="all_data_no_data_footer" msgid="2553443887019153340">"Здесь будут появляться данные из приложений, у которых есть доступ к сервису \"Здоровье и спорт\"."</string>
     <string name="date_picker_day" msgid="3076687507968958991">"День"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Неделя"</string>
     <string name="date_picker_month" msgid="3560692391260778560">"Месяц"</string>
@@ -1170,11 +1224,15 @@
     <string name="see_compatible_apps_set_up_button" msgid="8260738204782792905">"Открыть магазин"</string>
     <string name="lock_screen_banner_title" msgid="5384381892985739755">"Настройте блокировку экрана"</string>
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Установите на этом устройстве PIN-код, графический ключ или пароль, чтобы лучше защитить данные о здоровье."</string>
-    <string name="lock_screen_banner_button" msgid="2537090011380728122">"Настроить блокировку экрана"</string>
+    <string name="lock_screen_banner_button" msgid="2537090011380728122">"Настроить"</string>
     <string name="select_all" msgid="837499881590001166">"Выбрать все"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"выбрать"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Связанные приложения больше не смогут считывать эти данные с платформы \"Здоровье и спорт\"."</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Выбрано"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Не выбрано"</string>
+    <string name="selected" msgid="2421505215017029361">"Выбрано"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Не выбрано"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Доступна карта маршрута тренировки"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Следующий день"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Следующая неделя"</string>
@@ -1214,7 +1272,7 @@
     <string name="request_permissions_allow_selected" msgid="218527615680495438">"Разрешить выбранные"</string>
     <string name="request_permissions_while_using_the_app" msgid="5155929974398889727">"При использовании приложения"</string>
     <string name="request_permissions_deny_all" msgid="4123735770293545320">"Отклонить все"</string>
-    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Открыть приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к данным о самочувствии и физической активности?"</string>
+    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Разрешить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к данным о самочувствии и физической активности?"</string>
     <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" запрашивает доступ к следующим типам данных: <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nВы можете предоставить сразу все разрешения или настроить их по отдельности."</string>
     <string name="wear_request_single_data_type_permission" msgid="4479262151480683518">"Разрешить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" доступ к данным этой категории: <xliff:g id="DATA_TYPE">%2$s</xliff:g>?"</string>
     <string name="fitness_and_wellness" msgid="2002316898861559748">"Физическая активность и самочувствие"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Доступ для записи"</string>
     <string name="read_access" msgid="3317759826769372785">"Доступ для чтения"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>."</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Приложений с разрешением: <xliff:g id="NUMBER_0">%1$d</xliff:g> из <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Нет запросов от приложений"</string>
     <string name="allowed" msgid="4158456017482263737">"Разрешено"</string>
@@ -1259,7 +1320,7 @@
     <string name="almost_done_connected_apps" msgid="7278779868120518202">"Связанные приложения"</string>
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"Приложения, которые можно подключить"</string>
     <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"Вся информация о здоровье – на одной платформе"</string>
-    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Начните обмениваться данными о физической активности и самочувствии между приложениями."</string>
+    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Настройте обмен данными о физической активности и самочувствии между приложениями."</string>
     <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"Настроить"</string>
     <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"Подключите второе приложение"</string>
     <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Настройте ещё одно приложение для обмена данными о физической активности и самочувствии."</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Основное устройство"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Неизвестное устройство"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Сведения об устройстве"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Собранные этим устройством данные будут храниться в приложении \"Здоровье и спорт\", где к ним получат доступ связанные приложения."</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Собранные этим устройством данные будут храниться в приложении \"Здоровье и спорт\", где к ним получат доступ связанные приложения."</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Это устройство не способно отслеживать шаги, но его данные по-прежнему хранятся в сервисе \"Здоровье и спорт\"."</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Устройство не поддерживает отслеживание шагов"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Разрешена запись данных"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Данные на устройстве"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Настройка устройства"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Посмотреть данные на устройстве"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Шаги с телефона будут показываться в Здоровье и спорте"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Информация о шагах, отслеживаемых этим устройством, теперь хранится в сервисе \"Здоровье и спорт\". К ней могут получать доступ связанные приложения."</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Синхронизировать с платформой \"Здоровье и спорт\""</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Шаги с телефона будут показываться в Здоровье и спорте"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Информация о шагах, отслеживаемых этим устройством, теперь хранится в сервисе \"Здоровье и спорт\". К ней могут получать доступ подключенные приложения."</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Закрыть"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Проверить"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Шаги стали доступны в Здоровье и спорте"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Информация о шагах, отслеживаемых этим устройством, теперь хранится в сервисе \"Здоровье и спорт\". К ней могут получать доступ связанные приложения."</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"В Здоровье и спорте стали доступны шаги"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Информация о шагах, отслеживаемых этим устройством, теперь хранится в сервисе \"Здоровье и спорт\". К ней могут получать доступ подключенные приложения."</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Данные об активности с телефона будут показываться в Здоровье и спорте"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Информация об отслеживаемых этим устройством шагах, расстоянии и калориях теперь хранится в сервисе \"Здоровье и спорт\" и доступна подключенным приложениям."</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ваши приложения для здоровья"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Ваши данные о здоровье"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Настройки"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Платформа \"Здоровье и спорт\" позволяет обмениваться информацией о здоровье и физической активности с разными источниками. Вы получаете полезную статистику и новые возможности, а ваши данные остаются в безопасности."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"О платформе \"Здоровье и спорт\""</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Ваши данные и список источников с доступом к ним"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Приложения, которые недавно использовали ваши данные"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Список устройств, которые могут получать доступ к данным о здоровье"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Когда вы установите приложения, которые работают со Здоровьем и спортом, они появятся здесь."</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Посмотреть совместимые приложения"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Другие приложения для здоровья"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Не подключено"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Нажмите, чтобы подключить это приложение к платформе \"Здоровье и спорт\""</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Выберите, какие устройства смогут синхронизировать данные со Здоровьем и спортом."</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Включено"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Не включено"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Этот телефон"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Доступ к устройству"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Настройки (<xliff:g id="DDP_NAME">%1$s</xliff:g>)"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Включено: <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> из <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Неизвестно"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Часы"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Телефон"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Весы"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Кольцо"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Шлем"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Фитнес-браслет"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Нагрудное устройство"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Умный дисплей"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Медицинское изделие"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Очки"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Наушники"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Тренажер"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Спортивное оборудование"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Портативный компьютер"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Счетчик"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Не сейчас"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Все симптомы"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"симптомы"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Читать данные об акне"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Записывать данные об акне"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Читать данные о ломкости ногтей"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Записывать данные о ломкости ногтей"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Читать данные о жжении в полости рта"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Записывать данные о жжении в полости рта"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Читать данные об ознобе"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Записывать данные об ознобе"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Читать данные об обезвоживании"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Записывать данные об обезвоживании"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Читать данные о сухости кожи"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Записывать данные о сухости кожи"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Читать данные о лихорадке"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Записывать данные о лихорадке"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Читать данные о боли в суставах"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Записывать данные о боли в суставах"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Читать данные о скованности в суставах"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Записывать данные о скованности в суставах"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Читать данные о боли в мышцах"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Записывать данные о боли в мышцах"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Читать данные о потере сознания"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Записывать данные о потере сознания"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Читать данные о снижении выносливости"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Записывать данные о снижении выносливости"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Читать данные о необъяснимых изменениях веса"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Записывать данные о необъяснимых изменениях веса"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Читать данные о боли во всем теле"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Записывать данные о боли во всем теле"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Читать данные об усталости"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Записывать данные об усталости"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Читать данные о запоре"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Записывать данные о запоре"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Читать данные о диарее"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Записывать данные о диарее"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Читать данные о потере аппетита"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Записывать данные о потере аппетита"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Читать данные о тошноте"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Записывать данные о тошноте"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Читать данные о боли в желудке"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Записывать данные о боли в желудке"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Читать данные о рвоте"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Записывать данные о рвоте"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Читать данные о боли в груди"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Записывать данные о боли в груди"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Читать данные о тяжести в груди"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Записывать данные о тяжести в груди"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Читать данные о кашле"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Записывать данные о кашле"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Читать данные о тахикардии"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Записывать данные о тахикардии"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Читать данные об одышке"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Записывать данные об одышке"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Читать данные о свистящем дыхании"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Записывать данные о свистящем дыхании"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Читать данные об изжоге"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Записывать данные об изжоге"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Читать данные о замирании сердца"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Записывать данные о замирании сердца"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Читать данные о трепетании сердца, учащенном ритме или ударах в груди"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Записывать данные о трепетании сердца, учащенном ритме или ударах в груди"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Читать данные о затрудненном глотании"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Записывать данные о затрудненном глотании"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Читать данные о головокружении"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Записывать данные о головокружении"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Читать данные о боли в ухе"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Записывать данные о боли в ухе"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Читать данные о выпадении волос"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Записывать данные о выпадении волос"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Читать данные о головной боли"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Записывать данные о головной боли"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Читать данные о насморке"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Записывать данные о насморке"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Читать данные о чихании"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Записывать данные о чихании"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Читать данные о боли в горле"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Записывать данные о боли в горле"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Читать данные о заложенности носа"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Записывать данные о заложенности носа"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Читать данные о боли в спине"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Записывать данные о боли в спине"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Читать данные о боли в пояснице"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Записывать данные о боли в пояснице"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Читать данные о приливах"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Записывать данные о приливах"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Читать данные о ночной потливости"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Записывать данные о ночной потливости"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Читать данные о задержке жидкости"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Записывать данные о задержке жидкости"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Читать данные о тяге к определенным продуктам"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Записывать данные о тяге к определенным продуктам"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Читать данные о вздутии живота"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Записывать данные о вздутии живота"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Читать данные о боли внизу живота"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Записывать данные о боли внизу живота"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Читать данные о боли в животе"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Записывать данные о боли в животе"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Читать данные о болезненной чувствительности груди"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Записывать данные о болезненной чувствительности груди"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Читать данные о боли в области таза"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Записывать данные о боли в области таза"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Читать данные о сухости влагалища"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Записывать данные о сухости влагалища"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Читать данные о зуде во влагалище"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Записывать данные о зуде во влагалище"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Читать данные о тумане в голове"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Записывать данные о тумане в голове"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Читать данные о перепадах настроения"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Записывать данные о перепадах настроения"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Читать данные о провалах в памяти"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Записывать данные о провалах в памяти"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Читать данные о сонливости"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Записывать данные о сонливости"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Читать данные об изменениях сна"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Записывать данные об изменениях сна"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Читать данные о бессоннице"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Записывать данные о бессоннице"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Читать данные о храпе"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Записывать данные о храпе"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Акне"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"акне"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Боль в животе"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"боль в животе"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Боль в спине"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"боль в спине"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Вздутие живота"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"вздутие живота"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Туман в голове"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"туман в голове"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Болезненная чувствительность груди"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"болезненная чувствительность груди"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Ломкость ногтей"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"ломкость ногтей"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Жжение в полости рта"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"жжение в полости рта"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Боль в груди"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"боль в груди"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Тяжесть в груди"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"тяжесть в груди"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Озноб"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"озноб"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Запор"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"запор"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Кашель"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"кашель"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Боль внизу живота"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"боль внизу живота"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Тяга к определенным продуктам"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"тяга к определенным продуктам"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Обезвоживание"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"обезвоживание"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Диарея"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"диарея"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Затрудненное глотание"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"затрудненное глотание"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Головокружение"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"головокружение"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Сухость кожи"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"сухость кожи"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Боль в ухе"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"боль в ухе"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Усталость"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"усталость"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Лихорадка"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"лихорадка"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Боль во всем теле"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"боль во всем теле"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Выпадение волос"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"выпадение волос"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Головная боль"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"головная боль"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Изжога"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"изжога"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Тахикардия"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"тахикардия"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Приливы"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"приливы"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Бессонница"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"бессонница"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Боль в суставах"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"боль в суставах"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Скованность в суставах"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"скованность в суставах"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Потеря аппетита"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"потеря аппетита"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Потеря сознания"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"потеря сознания"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Боль в пояснице"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"боль в пояснице"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Провалы в памяти"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"провалы в памяти"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Перепады настроения"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"перепады настроения"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Боль в мышцах"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"боль в мышцах"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Тошнота"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"тошнота"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Ночная потливость"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"ночная потливость"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Боль в области таза"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"боль в области таза"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Трепетание сердца, учащенный ритм, удары в груди"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"трепетание сердца, учащенный ритм, удары в груди"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Снижение выносливости"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"снижение выносливости"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Насморк"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"насморк"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Одышка"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"одышка"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Замирание сердца"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"замирание сердца"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Изменения сна"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"изменения сна"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Сонливость"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"сонливость"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Чихание"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"чихание"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Храп"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"храп"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Боль в горле"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"боль в горле"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Боль в желудке"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"боль в желудке"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Заложенность носа"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"заложенность носа"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Необъяснимые изменения веса"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"необъяснимые изменения веса"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Сухость влагалища"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"сухость влагалища"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Зуд во влагалище"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"зуд во влагалище"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Рвота"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"рвота"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Задержка жидкости"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"задержка жидкости"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Свистящее дыхание"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"свистящее дыхание"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Выбрано: <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> из <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Категория данных для этой карточки агрегирования"</string>
 </resources>

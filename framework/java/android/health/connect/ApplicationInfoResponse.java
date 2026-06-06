@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.AppInfo;
@@ -25,14 +26,12 @@ import java.util.Objects;
 
 /**
  * Response for {@link HealthConnectManager#getContributorApplicationsInfo}.
- *
- * @hide
  */
 @SystemApi
 public class ApplicationInfoResponse {
     private final List<AppInfo> mApplicationInfos;
 
-    /** @hide */
+    @Hide
     public ApplicationInfoResponse(@NonNull List<AppInfo> applicationInfos) {
         Objects.requireNonNull(applicationInfos);
         mApplicationInfos = applicationInfos;

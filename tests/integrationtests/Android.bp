@@ -47,8 +47,8 @@ android_test {
     manifest: "AndroidManifestBackupRestore.xml",
     resource_dirs: ["res"],
     data: [
-        ":HealthFitnessCtsTestApp",
-        ":HealthFitnessCtsTestApp2",
+        ":CtsHealthConnectTestAppAWithNormalReadWritePermission",
+        ":CtsHealthConnectTestAppBWithNormalReadWritePermission",
     ],
 }
 
@@ -69,6 +69,7 @@ android_test {
         "androidx.test.ext.truth",
         "android.permission.flags-aconfig-java-export",
         "healthfitness-testing-cts",
+        "healthfitness-testing-integration",
         "healthfitness-testing-shared",
     ],
     srcs: [
@@ -87,6 +88,10 @@ android_test {
         ":HCSharedUserPermsTestApp",
         ":RequestReadHeartRateTestApp",
         ":RequestBodySensorsTestApp",
+        ":RequestOldHealthPermissionsTestApp",
+        ":RequestNoHealthPermissionsTestApp",
+        ":RequestMedicalPermissionsTestApp",
+        ":RequestWearTestApp",
     ],
 }
 
@@ -109,6 +114,7 @@ android_test {
         "androidx.test.ext.truth",
         "healthconnect-documentprovider-utils",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-testing-cts",
         "healthfitness-testing-shared",
     ],

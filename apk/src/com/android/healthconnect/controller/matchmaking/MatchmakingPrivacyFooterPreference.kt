@@ -17,16 +17,12 @@
 package com.android.healthconnect.controller.matchmaking
 
 import android.content.Context
-import android.text.SpannableString
-import android.text.TextPaint
-import android.text.method.LinkMovementMethod
-import android.text.style.ClickableSpan
 import android.util.AttributeSet
-import android.view.View
 import android.widget.TextView
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import com.android.healthconnect.controller.R
+import com.android.healthconnect.controller.utils.convertTextViewIntoLink
 
 class MatchmakingPrivacyFooterPreference
 @JvmOverloads
@@ -42,6 +38,7 @@ constructor(
 
     init {
         layoutResource = R.layout.matchmaking_privacy_footer
+        isSelectable = false
     }
 
     fun setAppName(appName: String, onRationaleLinkClicked: () -> Unit) {
@@ -58,38 +55,23 @@ constructor(
             val policyString = context.getString(R.string.request_permissions_privacy_policy)
             val rationaleText =
                 context.resources.getString(R.string.app_privacy_policy_footer, it, policyString)
-            summaryView.text =
-                createSpannableString(rationaleText, policyString, onRationaleLinkClicked)
-            summaryView.movementMethod = LinkMovementMethod.getInstance()
-        }
-    }
 
-    private fun createSpannableString(
-        fullText: String,
-        linkText: String,
-        onClickListener: () -> Unit,
-    ): SpannableString {
-        val spannableString = SpannableString(fullText)
-        val linkStartIndex = fullText.indexOf(linkText)
-        val linkEndIndex = linkStartIndex + linkText.length
+            var start = rationaleText.indexOf(policyString)
+            var end = start + policyString.length
 
-        val clickableSpan =
-            object : ClickableSpan() {
-                override fun onClick(widget: View) {
-                    onClickListener()
-                }
-
-                override fun updateDrawState(ds: TextPaint) {
-                    super.updateDrawState(ds)
-                    ds.isUnderlineText = true
-                }
+            if (start == -1) {
+                // Translated string may have omitted the positional argument used to inject the
+                // policy string, which would lead to it being absent here. Given this is a
+                // fallback for rare scenarios, we linkify the entire string.
+                start = 0
+                end = rationaleText.length
             }
-        spannableString.setSpan(
-            clickableSpan,
-            linkStartIndex,
-            linkEndIndex,
-            SpannableString.SPAN_INCLUSIVE_INCLUSIVE,
-        )
-        return spannableString
+
+            convertTextViewIntoLink(summaryView, rationaleText, start, end) {
+                onRationaleLinkClicked()
+            }
+        }
+        summaryView.isClickable = false
+        summaryView.isFocusable = false
     }
 }

@@ -19,6 +19,7 @@ package com.android.server.healthconnect.backuprestore;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 import static android.healthconnect.testing.unittest.StorageUtils.queryNumEntries;
 
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.GRANT_TIME_FILE_NAME;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.STAGED_DATABASE_DIR;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.STAGED_DATABASE_NAME;
@@ -37,6 +38,7 @@ import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.PhrTestUtils;
 import android.healthconnect.testing.unittest.StorageUtils;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.ParcelFileDescriptor;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.ArrayMap;
@@ -45,7 +47,9 @@ import android.util.Pair;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.server.healthconnect.common.metadata.AppInfoHelper;
+import com.android.server.healthconnect.device.DeviceDataProviderManager;
+import com.android.server.healthconnect.device.FakeSerialDeviceDataProviderManager;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
@@ -59,7 +63,6 @@ import com.android.server.healthconnect.storage.TransactionManager;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -80,7 +83,11 @@ public class BackupRestoreWithoutMocksTest {
     private static final Instant INSTANT_NOW_PLUS_TWENTY_SEC = INSTANT_NOW.plusSeconds(20);
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mEnvironmentDataDirectory = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDirectory =
+            new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private Context mContext;
@@ -96,37 +103,67 @@ public class BackupRestoreWithoutMocksTest {
     @Before
     public void setUp() throws Exception {
         mContext = ApplicationProvider.getApplicationContext();
-        HealthConnectInjector healthConnectInjector =
+        HealthConnectInjector healthConnectInjectorTemp =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setPreferenceHelper(new FakePreferenceHelper())
                         .setHealthPermissionIntentAppsTracker(mPermissionIntentAppsTracker)
                         .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
                         .build();
+        HealthConnectContext hcContext =
+                HealthConnectContext.create(
+                        mContext, mContext.getUser(), null, mEnvironmentDataDirectory.getRoot());
+        DeviceDataProviderManager fakeDeviceDataProviderManager =
+                new FakeSerialDeviceDataProviderManager(
+                        hcContext,
+                        healthConnectInjectorTemp.getDeviceInfoHelper(),
+                        healthConnectInjectorTemp.getAppInfoHelper(),
+                        healthConnectInjectorTemp.getDeviceDataSourceHelper(),
+                        healthConnectInjectorTemp.getDeviceDataSourcesHelper(),
+                        healthConnectInjectorTemp.getDeviceDataProviderMetadataHelper(),
+                        healthConnectInjectorTemp.getFitnessRecordUpsertHelper(),
+                        healthConnectInjectorTemp.getFitnessRecordReadHelper(),
+                        healthConnectInjectorTemp.getFitnessRecordDeleteHelper(),
+                        healthConnectInjectorTemp.getSyntheticPackageNameCreator(),
+                        healthConnectInjectorTemp.getPreferenceHelper(),
+                        healthConnectInjectorTemp.getHealthDataCategoryPriorityHelper(),
+                        InternalHealthConnectMappings.getInstance(),
+                        true);
+
+        HealthConnectInjector healthConnectInjector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setPreferenceHelper(new FakePreferenceHelper())
+                        .setHealthPermissionIntentAppsTracker(mPermissionIntentAppsTracker)
+                        .setFirstGrantTimeManager(mFirstGrantTimeManager)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
+                        .setDeviceDataProviderManager(fakeDeviceDataProviderManager)
+                        .build();
+
+        if (isDeviceDataProvidersEnabled()) {
+            healthConnectInjector
+                    .getDeviceDataProviderManager()
+                    .initializeOrRefreshCurrentDeviceIds();
+        }
+
         mStorageUtils = new StorageUtils(healthConnectInjector);
         mFitnessTestUtils = new FitnessTestUtils(healthConnectInjector);
         mFitnessTestUtils.insertApp(TEST_PACKAGE_NAME);
 
-        AppInfoHelper appInfoHelper = healthConnectInjector.getAppInfoHelper();
         TransactionManager transactionManager = healthConnectInjector.getTransactionManager();
         mGrantTimeXmlHelper = healthConnectInjector.getGrantTimeXmlHelper();
         mBackupRestore =
                 new BackupRestore(
-                        appInfoHelper,
                         mFirstGrantTimeManager,
                         healthConnectInjector.getMigrationStateManager(),
                         healthConnectInjector.getPreferenceHelper(),
                         transactionManager,
-                        healthConnectInjector.getFitnessRecordUpsertHelper(),
-                        healthConnectInjector.getFitnessRecordReadHelper(),
                         mContext,
-                        healthConnectInjector.getDeviceInfoHelper(),
-                        healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                         healthConnectInjector.getThreadScheduler(),
                         healthConnectInjector.getEnvironmentDataDirectory(),
                         mGrantTimeXmlHelper,
                         // Don't actually schedule jobs
-                        mock(BackupRestore.BackupRestoreJobScheduler.class));
+                        mock(BackupRestore.BackupRestoreJobScheduler.class),
+                        healthConnectInjector.getDatabaseMerger());
 
         mPhrTestUtils = new PhrTestUtils(healthConnectInjector);
     }

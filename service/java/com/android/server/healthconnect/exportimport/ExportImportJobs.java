@@ -18,6 +18,7 @@ package com.android.server.healthconnect.exportimport;
 
 import static com.android.healthfitness.flags.Flags.extendExportImportTelemetry;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -34,9 +35,8 @@ import java.util.Objects;
 
 /**
  * Defines jobs related to Health Connect export and imports.
- *
- * @hide
  */
+@Hide
 public class ExportImportJobs {
     private static final String TAG = "HealthConnectExportJobs";
     private static final int MIN_JOB_ID = ExportImportJobs.class.hashCode();
@@ -172,12 +172,5 @@ public class ExportImportJobs {
                     userHandle, context, exportImportSettingsStorage, exportManager);
         }
         return exportSuccess;
-
-        // TODO(b/325599089): Do we need an additional periodic / one-off task to make sure a single
-        //  export completes? We need to test if JobScheduler will call the job again if jobFinished
-        //  is never called.
-
-        // TODO(b/325599089): Consider if we need to do any checkpointing here in case the job
-        //  doesn't complete and we need to pick it up again.
     }
 }

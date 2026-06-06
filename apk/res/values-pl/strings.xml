@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Uprawnienia i dane"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Zarządzaj na urządzeniu danymi o zdrowiu i aktywności fizycznej oraz kontroluj, które aplikacje mogą z nich korzystać"</string>
     <string name="data_title" msgid="4456619761533380816">"Dane i dostęp"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Przeglądaj dane o stanie zdrowia"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Wyświetl dane o stanie zdrowia i aplikacje, które mają do nich dostęp"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Przeglądaj dokumentację medyczną"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Wyświetl dokumentację medyczną i aplikacje, które mają do niej dostęp"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Wszystkie kategorie"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Zobacz wszystkie kategorie"</string>
     <string name="no_data" msgid="1906986019249068659">"Brak danych"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Urządzenia"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Uprawnienia aplikacji"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Zarządzaj aplikacjami i uprawnieniami"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Dostęp ma <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> aplikacji"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Aplikacje mające dostęp: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Aplikacje mające dostęp: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> aplikacja ma dostęp"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Dostęp ma <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> aplikacji"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Aplikacje mające dostęp: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 aplikacja ma dostęp}few{# aplikacje mają dostęp}many{# aplikacji ma dostęp}other{# aplikacji ma dostęp}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Brak"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Szczegóły wpisu"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"odżywianie"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Samopoczucie"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"samopoczucie"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Objawy"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"objawy"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Przeglądaj dane"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Zarządzaj danymi"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Eksportuj dane"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Wszystkie aplikacje"</string>
     <string name="can_read" msgid="4568261079308309564">"Może odczytywać: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Może zapisywać: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Nieaktywne aplikacje"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Te aplikacje nie mogą już odczytywać ani zapisywać określonych danych (<xliff:g id="DATA_TYPE">%s</xliff:g>), ale ich dane wciąż są przechowywane w Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Aplikacje nie mogą już odczytywać ani zapisywać danych typu <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>, a Health Connect nie przechowuje żadnych danych typu <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Nieaktywne źródła danych"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Te źródła danych nie mogą już odczytywać ani zapisywać danych typu <xliff:g id="DATA_TYPE">%s</xliff:g>, ale ich dane wciąż są przechowywane w Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Źródła danych nie mogą już odczytywać ani zapisywać danych typu <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>, a Health Connect nie przechowuje żadnych danych typu <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Te dane obejmują informacje takie jak czas aktywności, typ ćwiczenia, okrążenia, powtórzenia, sesje i ruchy podczas pływania"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Te dane obejmują informacje takie jak fazy i sesje snu"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Zobacz wszystkie wpisy"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Odczytuj spalone kalorie"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Zezwala aplikacji na odczytywanie spalonych kalorii"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do danych w tle?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Jeśli na to zezwolisz, aplikacja będzie miała dostęp do danych dotyczących aktywności fizycznej i samopoczucia oraz do danych o stanie zdrowia, gdy nie będziesz jej używać."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Jeśli na to zezwolisz, aplikacja będzie miała dostęp do danych o stanie zdrowia, gdy nie będziesz jej używać."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Jeśli na to zezwolisz, aplikacja będzie miała dostęp w tle do danych dotyczących aktywności fizycznej i samopoczucia oraz do dokumentacji medycznej"</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Jeśli na to zezwolisz, aplikacja będzie miała dostęp w tle do dokumentacji medycznej."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Jeśli na to zezwolisz, aplikacja będzie miała dostęp do danych dotyczących aktywności fizycznej i samopoczucia, gdy nie będziesz jej używać."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Jeśli na to zezwolisz, aplikacja będzie miała dostęp do danych z Health Connect, gdy nie będziesz jej używać."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do wcześniejszych danych?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dodatkowy dostęp?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> wymaga też dostępu do tych ustawień Health Connect"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Dostęp do wszystkich danych w tle"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Dostęp do danych o stanie zdrowia w tle"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Dostęp do dokumentacji medycznej w tle"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Dostęp do danych dotyczących aktywności fizycznej i samopoczucia w tle"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Zezwól tej aplikacji na dostęp do danych dotyczących aktywności fizycznej i samopoczucia oraz do danych o stanie zdrowia, gdy jej nie używasz"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Zezwól tej aplikacji na dostęp w tle do danych dotyczących aktywności fizycznej i samopoczucia oraz do dokumentacji medycznej"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Zezwól tej aplikacji na dostęp do tych danych, gdy jej nie używasz"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Zezwól tej aplikacji na dostęp do tych danych, gdy jej nie używasz"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Dostęp do danych w tle"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Dostęp do wcześniejszych danych"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Zezwól tej aplikacji na dostęp do danych z Health Connect dodanych przed <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Zezwól tej aplikacji na dostęp do wszystkich wcześniejszych danych z Health Connect"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> może już uzyskać dostęp do Twoich wcześniejszych danych o stanie zdrowia"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> może już uzyskać dostęp do Twojej wcześniejszej dokumentacji medycznej"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Więcej informacji o uprawnieniach"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Dostęp do wszystkich danych w tle"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Dostęp do danych o stanie zdrowia w tle"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Dostęp do dokumentacji medycznej w tle"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Dostęp do danych dotyczących aktywności fizycznej i samopoczucia w tle"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Zezwól tej aplikacji na dostęp do danych dotyczących aktywności fizycznej i samopoczucia oraz do danych o stanie zdrowia, gdy jej nie używasz"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Zezwól tej aplikacji na dostęp w tle do danych dotyczących aktywności fizycznej i samopoczucia oraz do dokumentacji medycznej"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Zezwól tej aplikacji na dostęp do tych danych, gdy jej nie używasz"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Zezwól tej aplikacji na dostęp do tych danych, gdy jej nie używasz"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Dostęp do danych w tle"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Zezwól tej aplikacji na dostęp do danych z Health Connect dodanych przed <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Zezwól tej aplikacji na dostęp do wszystkich wcześniejszych danych z Health Connect"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Obecnie nie są odczytywane żadne dane o aktywności fizycznej, ponieważ aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie ma uprawnień do ich odczytu"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> ma już dostęp do Twoich wcześniejszych danych o stanie zdrowia. Aby to zmienić, wyłącz uprawnienia dostępu do tego typu danych dla tej aplikacji."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Zarządzaj dostępem do danych o stanie zdrowia"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> ma już dostęp do Twojej wcześniejszej dokumentacji medycznej. Aby to zmienić, wyłącz uprawnienia dostępu do tego typu dokumentacji dla tej aplikacji."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Zarządzaj uprawnieniami dostępu do dokumentacji medycznej"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Aby przyznać tej aplikacji dostęp w tle lub dostęp do wcześniejszych danych, włącz co najmniej 1 uprawnienie do odczytu"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Aby przyznać tej aplikacji dostęp w tle, włącz co najmniej 1 uprawnienie do odczytu"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Aby przyznać tej aplikacji dostęp do wcześniejszych danych, włącz co najmniej 1 uprawnienie do odczytu"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Zezwól tej aplikacji na dostęp do wszystkich wcześniejszych danych z Health Connect"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Zezwól tej aplikacji na dostęp do danych z Health Connect, gdy jej nie używasz"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Zezwól tej aplikacji na zapisywanie identyfikatora UDI urządzenia w danych z Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Kalorie spalone podczas aktywności"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"kalorie spalone podczas aktywności"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Odczytuj informacje o kaloriach spalonych podczas aktywności"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"krwawienie międzymiesiączkowe"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Odczytuj dane krwawienia międzymiesiączkowego"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Zapisuj dane krwawienia międzymiesiączkowego"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Faza cyklu miesiączkowego"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"faza cyklu miesiączkowego"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Odczytywanie danych o fazie cyklu miesiączkowego"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Zapisywanie danych o fazie cyklu miesiączkowego"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Miesiączka"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"miesiączka"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Odczytuj dane o miesiączce"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"temperatura skóry"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Odczytuj temperaturę skóry"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Zapisuj temperaturę ciała"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Obejmuje to wszystkie dane o stanie zdrowia zsynchronizowane z Health Connect i dodane do tej usługi. Nie musi to być pełna dokumentacja medyczna i nie obejmuje to medycznego opisu danych o Twoim stanie zdrowia."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Wszystkie dane o stanie zdrowia"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"wszystkie dane o stanie zdrowia"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Zapisuj wszystkie dane o stanie zdrowia"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Obejmuje to całą dokumentację medyczną zsynchronizowaną z Health Connect i dodaną do tej usługi. Dokumentacja medyczna może być niepełna i bez jej medycznego opisu."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Cała dokumentacja medyczna"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"cała dokumentacja medyczna"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Zapisuj całą dokumentację medyczną"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Alergie"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"alergie"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Odczytywanie informacji o alergiach"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"spożycie alkoholu"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Odczytuj dane o spożyciu alkoholu"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Zapisuj dane o spożyciu alkoholu"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Kaszel"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"kaszel"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Odczytywanie objawów"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Zapisywanie objawów"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Nieznane"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Łagodne"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Umiarkowane"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Poważne"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Zezwól aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do odczytu"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Zezwól aplikacji „<xliff:g id="APP_NAME">%1$s</xliff:g>” na zapisywanie"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Zezwól"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Zezwól na wszystkie"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Nie zezwalaj"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Zezwól i kontynuuj"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Wybierz, jakie dane ta aplikacja może odczytywać lub zapisywać w Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Wybierz, jakie dane ta aplikacja może odczytywać z Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Wybierz, jakie dane ta aplikacja może zapisywać w Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Wybierz, jakie dane ta aplikacja może odczytywać lub zapisywać w Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Wybierz, jakie dane ta aplikacja może odczytywać z Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Udostępniaj dane między aplikacjami"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Dane z aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Zezwalaj aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na odczytywanie danych z innych aplikacji na tym urządzeniu za pomocą Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Synchronizuj aplikacje i urządzenia"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Zezwalaj aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na odczytywanie danych z innych aplikacji lub urządzeń na tym urządzeniu za pomocą Health Connect. Te dane będą też mogły odczytywać inne aplikacje, którym przyznasz dostęp."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikacje, które mogą synchronizować te dane"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"O tym, jak aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> wykorzystuje Twoje dane, dowiesz się z jej "<a href="%2$s">"polityki prywatności"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect pozwala udostępniać dane o zdrowiu i aktywności fizycznej między wieloma aplikacjami. Dzięki temu możesz przeglądać statystyki i odkrywać nowe funkcje, zachowując bezpieczeństwo danych."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Urządzenia, które mogą synchronizować te dane"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Aby włączyć uprawnienie, przejdź do ustawień urządzenia"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Przyznaj aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> wszystkie uprawnienia"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect pozwala udostępniać dane o zdrowiu i aktywności fizycznej między wieloma źródłami danych. Dzięki temu możesz przeglądać statystyki i odkrywać nowe funkcje, zachowując bezpieczeństwo danych."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Więcej informacji o Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"rozwiń"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"zwiń"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Jeśli przyznasz uprawnienia do odczytu, aplikacja będzie mogła odczytywać nowe dane i dane z ostatnich 30 dni"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Jeśli przyznasz uprawnienia do odczytu, aplikacja będzie mogła odczytywać nowe i wcześniejsze dane"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do Health Connect?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do danych dotyczących aktywności fizycznej i samopoczucia?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"Aby dowiedzieć się, jak aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> wykorzystuje Twoje dane, zapoznaj się z dokumentem <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"polityka prywatności"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do Twoich danych o stanie zdrowia?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do Twojej dokumentacji medycznej?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Jeśli przyznasz dostęp, aplikacja będzie mogła odczytywać i zapisywać dane, na przykład informacje o alergiach i szczepieniach czy wyniki badań laboratoryjnych\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Jeśli przyznasz dostęp, aplikacja będzie mogła odczytywać dane, takie jak informacje o alergiach i szczepieniach oraz wyniki badań laboratoryjnych i nie tylko\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Informacje o danych o stanie zdrowia"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Informacje o dokumentacji medycznej"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Dane objęte udostępnianiem"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Jeśli na to zezwolisz, aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> będzie mogła udostępniać Twoje dane o stanie zdrowia w Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Zsynchronizuj dane o stanie zdrowia z różnych aplikacji i źródeł, aby przechowywać je w jednym miejscu"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Jeśli na to zezwolisz, aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> będzie mogła udostępniać Twoją dokumentację medyczną w Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Zsynchronizuj dokumentację medyczną z różnych aplikacji i źródeł, aby przechowywać ją w jednym miejscu"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Usunąć wszystkie uprawnienia?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Usuń wszystko"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać żadnych danych z Health Connect ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Usuń z Health Connect także dane zapisane w aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Usunąć uprawnienia dot. aktywności fizycznej i samopoczucia?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Usuń z Health Connect dane o aktywności fizycznej z aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Usunąć wszystkie uprawnienia dostępu do danych o stanie zdrowia?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Usuń z Health Connect dane o stanie zdrowia z aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Usunąć wszystkie uprawnienia dostępu do dokumentacji medycznej?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Usuń z Health Connect dokumentację medyczną z aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać danych z Health Connect ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać danych z Health Connect (w tym danych w tle) ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać danych z Health Connect (w tym wcześniejszych danych) ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać danych z Health Connect (w tym danych w tle) ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać danych z Health Connect (w tym wcześniejszych danych) ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> nie będzie już mogła odczytywać danych z Health Connect (w tym danych w tle i wcześniejszych danych) ani ich zapisywać.\n\nNie wpływa to na inne uprawnienia, które może mieć ta aplikacja, np. dotyczące aparatu, mikrofonu czy lokalizacji."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Usuń z Health Connect dane o aktywności fizycznej i dane o stanie zdrowia z aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Usuń z Health Connect dane o aktywności fizycznej i dokumentację medyczną z aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Uprawnienia tej aplikacji zostały usunięte"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Usuń też wszystkie dane z Health Connect"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Następny dzień"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Uprawnienia"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Fitness i dbanie o zdrowie"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Ćwiczenia, sen, odżywianie itp."</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Dane o stanie zdrowia"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"dane o stanie zdrowia"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Dokumentacja medyczna"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"dokumentacja medyczna"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Wyniki badań, leki, szczepienia itp."</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Uprawnienia aplikacji zostały usunięte"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Aplikacja Health Connect usunęła uprawnienia aplikacji <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Otwórz Sklep Play"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Pierwsze kroki w Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect przechowuje Twoje dane o zdrowiu i aktywności fizycznej i jest prostym sposobem na synchronizację danych z różnych aplikacji na urządzeniu"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect przechowuje i synchronizuje Twoje dane o zdrowiu i aktywności fizycznej z różnych aplikacji.\n\n"<b>"Dane o aktywności fizycznej i samopoczuciu"</b>", w tym sesje ćwiczeń, liczba kroków, informacje o odżywianiu i śnie oraz inne dane\n\n"<b>"Dane o stanie zdrowia"</b>", w tym szczepienia, wyniki badań laboratoryjnych oraz inne dane"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect przechowuje i synchronizuje Twoje dane o zdrowiu i aktywności fizycznej z różnych aplikacji.\n\n"<b>"Dane o aktywności fizycznej i samopoczuciu"</b>", w tym sesje ćwiczeń, liczba kroków, informacje o odżywianiu i śnie oraz inne dane\n\n"<b>"Dokumentacja medyczna"</b>", w tym szczepienia, wyniki badań laboratoryjnych oraz inne dane"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Możliwości, jakie daje Health Connect:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Udostępniaj dane aplikacjom"</b>\n"Wybierz dane, jakie każda aplikacja będzie mogła odczytywać i zapisywać w Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Zarządzaj ustawieniami i prywatnością"</b>\n"Zmieniaj uprawnienia aplikacji i zarządzaj danymi w dowolnej chwili"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 pchnięcie wózka inwalidzkiego}few{# pchnięcia wózka inwalidzkiego}many{# pchnięć wózka inwalidzkiego}other{# pchnięcia wózka inwalidzkiego}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 l}few{# l}many{# l}other{# l}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 litr}few{# litry}many{# litrów}other{# litra}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}few{# ml}many{# ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 mililitr}few{# mililitry}many{# mililitrów}other{# mililitra}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 piętro}few{# piętra}many{# pięter}other{# piętra}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}few{# m}many{# m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 metr}few{# metry}many{# metrów}other{# metra}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} zaciągnięcie się e-papierosem}few{{quantity} zaciągnięcia się e-papierosem}many{{quantity} zaciągnięć się e-papierosem}other{{quantity} zaciągnięcia się e-papierosem}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} papieros}few{{quantity} papierosy}many{{quantity} papierosów}other{{quantity} papierosa}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"Nieznana {ilość, liczba}"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Nieznany napój"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Piwo"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Wino"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Wódka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Whiskey"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rum"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tequila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Lager"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Cydr"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Sake"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Shochu"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Soju"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Miód pitny"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absynt"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brandy"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Koktajl"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Objętość porcji"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Alkohol objętościowo"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Uwagi"</string>
+    <string name="details_title" msgid="8411891773854413790">"Szczegóły"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Faza folikularna"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Faza lutealna"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Nieznana faza"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"Dzień <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> min"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> godz. <xliff:g id="MIN">%2$s</xliff:g> min"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> godz. <xliff:g id="MIN">%2$s</xliff:g> min"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> godz."</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 godzina}few{# godziny}many{# godzin}other{# godziny}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}few{#′}many{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kaloria}few{# kalorie}many{# kalorii}other{# kalorii}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 cal}few{# cal}many{# cal}other{# cal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}few{# kJ}many{# kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilodżul}few{# kilodżule}many{# kilodżuli}other{# kilodżula}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kaloria}few{{formatted_count} kalorie}many{{formatted_count} kalorii}other{{formatted_count} kalorii}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}few{{formatted_count} cale}many{{formatted_count} cali}other{{formatted_count} cala}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}few{{formatted_count} kJ}many{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilodżul}few{{formatted_count} kilodżule}many{{formatted_count} kilodżuli}other{{formatted_count} kilodżula}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}few{#%}many{#%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 procent}few{# procent}many{# procent}other{# procent}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Anuluj"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Gotowe"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Automatyczne usuwanie jest włączone. Dane starsze niż # mies. zostaną usunięte}few{Automatyczne usuwanie jest włączone. Dane starsze niż # mies. zostaną usunięte}many{Automatyczne usuwanie jest włączone. Dane starsze niż # mies. zostaną usunięte}other{Automatyczne usuwanie jest włączone. Dane starsze niż # mies. zostaną usunięte}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automatyczne usuwanie jest wyłączone"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Ustaw priorytet aplikacji"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Jeśli więcej niż 1 aplikacja dodaje określone dane (<xliff:g id="DATA_TYPE">%s</xliff:g>), Health Connect nadaje priorytet aplikacji, która znajduje się najwyżej na tej liście. Przeciągnij aplikacje, aby zmienić ich kolejność."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Zapisz"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Trwa przywracanie Health Connect"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"OK"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Wymagana aktualizacja"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Zaktualizuj system telefonu, aby kontynuować przywracanie danych."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Aktualizuj teraz"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Aby kontynuować przywracanie danych, zaktualizuj system urządzenia."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Sprawdź dostępność aktualizacji"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Suma danych"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Źródła danych"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Dodawaj źródła danych do listy, aby widzieć, jak zmieniają się sumy danych. Po usunięciu źródła z tej listy nie będzie ono uwzględniane w sumach, ale nadal będzie mieć uprawnienia do zapisu."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Aby zwiększyć bezpieczeństwo swoich danych dotyczących zdrowia, ustaw na urządzeniu kod PIN, wzór lub hasło"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Ustaw blokadę ekranu"</string>
     <string name="select_all" msgid="837499881590001166">"Zaznacz wszystko"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"wybierz"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Połączone aplikacje nie będą już mogły odczytywać tych danych z Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Zaznaczono"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nie zaznaczono"</string>
+    <string name="selected" msgid="2421505215017029361">"Zaznaczono"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Nie wybrano"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Dostępna jest trasa ćwiczeń na mapie"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Następny dzień"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Następny tydzień"</string>
@@ -1208,14 +1266,14 @@
     <string name="on" msgid="8266542510798355807">"Włączony"</string>
     <string name="off" msgid="6996623844428550649">"Wyłączony"</string>
     <string name="wear_app_perms_24h_access" msgid="2997184871873750357">"Ostatni dostęp: <xliff:g id="TIME_DATE">%1$s</xliff:g>"</string>
-    <string name="wear_app_perms_24h_access_yest" msgid="325061728619254928">"Ostatni dostęp wczoraj, <xliff:g id="TIME_DATE">%1$s</xliff:g>"</string>
+    <string name="wear_app_perms_24h_access_yest" msgid="325061728619254928">"Ostatni dostęp wczoraj o <xliff:g id="TIME_DATE">%1$s</xliff:g>"</string>
     <string name="wear_app_perms_7d_access" msgid="5694169440873563459">"Ostatni dostęp <xliff:g id="TIME_DATE_0">%1$s</xliff:g>, <xliff:g id="TIME_DATE_1">%2$s</xliff:g>"</string>
     <string name="request_permissions_allow_all_the_time" msgid="559097424823775606">"Przez cały czas"</string>
     <string name="request_permissions_allow_selected" msgid="218527615680495438">"Zezwól na wybrane"</string>
     <string name="request_permissions_while_using_the_app" msgid="5155929974398889727">"Podczas używania aplikacji"</string>
     <string name="request_permissions_deny_all" msgid="4123735770293545320">"Odrzuć wszystkie"</string>
     <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do danych dotyczących aktywności fizycznej i samopoczucia?"</string>
-    <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> prosi o dostęp do tych danych: <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nMożesz zezwolić na wszystkie te działania lub kontrolować je pojedynczo."</string>
+    <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"Aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> prosi o dostęp do tych danych: <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nMożesz przyznać wszystkie uprawnienia lub kontrolować je pojedynczo."</string>
     <string name="wear_request_single_data_type_permission" msgid="4479262151480683518">"Zezwolić aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na dostęp do tych danych: <xliff:g id="DATA_TYPE">%2$s</xliff:g>?"</string>
     <string name="fitness_and_wellness" msgid="2002316898861559748">"Fitness i dbanie o zdrowie"</string>
     <string name="view_permissions_all_the_time_cap" msgid="7703114160274796464">"Przez cały czas"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Dostęp z uprawnieniami do zapisu"</string>
     <string name="read_access" msgid="3317759826769372785">"Dostęp z uprawnieniami do odczytu"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Przyznano dostęp <xliff:g id="NUMBER_0">%1$d</xliff:g> z <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> aplikacji"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Brak aplikacji proszących o dostęp"</string>
     <string name="allowed" msgid="4158456017482263737">"Ma dostęp"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Bieżące urządzenie"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Nieznane urządzenie"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Informacje o urządzeniu"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Dane zebrane przez to urządzenie będą przechowywane w Health Connect, gdzie będą do nich miały dostęp połączone aplikacje"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Dane zebrane przez to urządzenie będą przechowywane w Health Connect, gdzie będą do nich miały dostęp połączone aplikacje"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"To urządzenie nie obsługuje śledzenia liczby kroków, ale dane są nadal przechowywane w Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"To urządzenie nie śledzi liczby kroków"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Może zapisywać"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Dane na urządzeniu"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Zarządzaj urządzeniem"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Zobacz dane na urządzeniu"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Kroki będą widoczne w Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Dane o krokach śledzonych przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Synchronizuj z Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Dane o krokach zliczanych przez telefon będą widoczne w Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Dane o krokach zliczanych przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Zamknij"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Sprawdź"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Kroki są teraz w Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Dane o krokach śledzonych przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Kroki są teraz w Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Dane o krokach zliczanych przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Dane o aktywności zliczane przez telefon będą widoczne w Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Dane o krokach, dystansie i kaloriach zliczane przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Aplikacje związane ze zdrowiem"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Dane dotyczące zdrowia"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Ustawienia"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect pozwala udostępniać dane o zdrowiu i aktywności fizycznej między wieloma źródłami danych. Dzięki temu możesz przeglądać statystyki i odkrywać nowe funkcje, zachowując bezpieczeństwo danych."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Więcej informacji o Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Twoje dane i źródła danych, które mają do nich dostęp"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Aplikacje, które ostatnio używały Twoich danych"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Sprawdź urządzenia, które mają dostęp do danych dotyczących zdrowia"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Zainstaluj aplikacje, które współpracują z Health Connect, aby wyświetlić je tutaj"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Zobacz zgodne aplikacje"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Zobacz więcej aplikacji związanych ze zdrowiem"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Brak połączenia"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Kliknij, aby połączyć tę aplikację z Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Określ, które urządzenia mogą synchronizować dane z Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Włączone"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Niewłączone"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Ten telefon"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Dostęp do urządzenia"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Ustawienia urządzenia <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Włączono <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> z <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Nieznane"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Zegarek"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Waga"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Dzwonek"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Urządzenie zakładane na głowę"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Opaska fitnessowa"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Pas na klatkę piersiową"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Inteligentny ekran"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Konsumenckie urządzenie medyczne"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Okulary"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Urządzenie douszne lub nauszne"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Urządzenie do ćwiczeń"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Sprzęt do ćwiczeń"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Komputer przenośny"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Licznik"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Nie teraz"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Wszystkie objawy"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"objawy"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Odczytuj dane o trądziku"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Zapisuj dane o trądziku"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Odczytuj dane o łamliwych paznokciach"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Zapisuj dane o łamliwych paznokciach"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Odczytywanie danych o pieczeniu w jamie ustnej"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Zapisywanie danych o pieczeniu w jamie ustnej"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Odczytuj dane o dreszczach"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Zapisuj dane o dreszczach"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Odczytuj dane o odwodnieniu"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Zapisuj dane o odwodnieniu"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Odczytuj dane o suchej skórze"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Zapisuj dane o suchej skórze"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Odczytuj dane o gorączce"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Zapisuj dane o gorączce"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Odczytuj dane o bólu stawów"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Zapisuj dane o bólu stawów"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Odczytuj dane o sztywności stawów"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Zapisuj dane o sztywności stawów"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Odczytuj dane o bólu mięśni"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Zapisuj dane o bólu mięśni"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Odczytuj dane o utracie przytomności"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Zapisuj dane o utracie przytomności"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Odczytuj dane o zmniejszonej wydolności podczas ćwiczeń"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Zapisuj dane o zmniejszonej wydolności podczas ćwiczeń"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Odczytuj dane o niewyjaśnionych zmianach wagi"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Zapisuj dane o niewyjaśnionych zmianach wagi"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Odczytuj dane o bólu całego ciała"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Zapisuj dane o bólu całego ciała"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Odczytuj dane o zmęczeniu"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Zapisuj dane o zmęczeniu"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Odczytuj dane o zaparciach"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Zapisuj dane o zaparciach"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Odczytuj dane o biegunce"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Zapisuj dane o biegunce"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Odczytuj dane o utracie apetytu"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Zapisuj dane o utracie apetytu"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Odczytuj dane o nudnościach"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Zapisuj dane o nudnościach"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Odczytuj dane o bólu brzucha"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Zapisuj dane o bólu brzucha"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Odczytuj dane o wymiotach"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Zapisuj dane o wymiotach"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Odczytuj dane o bólu w klatce piersiowej"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Zapisuj dane o bólu w klatce piersiowej"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Odczytuj dane o ucisku w klatce piersiowej"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Zapisuj dane o ucisku w klatce piersiowej"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Odczytuj dane o kaszlu"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Zapisuj dane o kaszlu"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Odczytuj dane o kołataniu serca"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Zapisuj dane o kołataniu serca"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Odczytuj dane o duszności"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Zapisuj dane o duszności"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Odczytuj dane o świszczącym oddechu"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Zapisuj dane o świszczącym oddechu"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Odczytuj dane o zgadze"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Zapisuj dane o zgadze"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Odczytuj dane o nieregularnym tętnie"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Zapisuj dane o nieregularnym tętnie"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Odczytuj dane o szybkim i nieregularnym biciu serca lub kołataniu"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Zapisuj dane o szybkim i nieregularnym biciu serca lub kołataniu"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Odczytuj dane o trudnościach w przełykaniu"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Zapisuj dane o trudnościach w przełykaniu"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Odczytuj dane o zawrotach głowy"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Zapisuj dane o zawrotach głowy"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Odczytuj dane o bólach uszu"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Zapisuj dane o bólach uszu"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Odczytuj dane o łysieniu"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Zapisuj dane o łysieniu"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Odczytaj dane o bólu głowy"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Zapisuj dane o bólu głowy"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Odczytuj dane o katarze"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Zapisuj dane o katarze"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Odczytuj dane o kichaniu"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Zapisuj dane o kichaniu"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Odczytuj dane o bólu gardła"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Zapisuj dane o bólu gardła"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Odczytuj dane o zatkanym nosie"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Zapisuj dane o zatkanym nosie"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Odczytuj dane o bólu pleców"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Zapisuj dane o bólu pleców"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Odczytuj dane o bólu dolnego odcinka pleców"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Zapisuj dane o bólu dolnego odcinka pleców"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Odczytuj dane o uderzeniach gorąca"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Zapisuj dane o uderzeniach gorąca"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Odczytaj dane o nocnym poceniu"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Zapisuj dane o nocnym poceniu"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Odczytuj dane o zatrzymywaniu wody"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Zapisuj dane o zatrzymywaniu wody"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Odczytuj dane o zachciankach"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Zapisuj dane o zachciankach"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Odczytuj dane o wzdęciach"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Zapisuj dane o wzdęciach"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Odczytuj dane o skurczach"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Zapisuj dane o skurczach"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Odczytuj dane o bólu brzucha"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Zapisuj dane o bólu brzucha"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Odczytuj dane o tkliwości piersi"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Zapisuj dane o tkliwości piersi"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Odczytuj dane o bólu miednicy"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Zapisuj dane o bólu miednicy"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Odczytuj dane o suchości pochwy"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Zapisuj dane o suchości pochwy"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Odczytuj dane o świądzie pochwy"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Zapisuj dane o świądzie pochwy"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Odczytuj dane o mgle mózgowej"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Zapisuj dane o mgle mózgowej"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Odczytuj dane o zmianie nastroju"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Zapisuj dane o zmianie nastroju"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Odczytuj dane o zaniku pamięci"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Zapisuj dane o zaniku pamięci"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Odczytuj dane o senności"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Zapisuj dane o senności"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Odczytuj dane o zmianach związanych ze snem"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Zapisuj dane o zmianach związanych ze snem"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Odczytuj dane o bezsenności"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Zapisuj dane o bezsenności"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Odczytuj dane o chrapaniu"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Zapisuj dane o chrapaniu"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Trądzik"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"trądzik"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Ból brzucha"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"ból brzucha"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Ból pleców"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"ból pleców"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Wzdęcia"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"wzdęcia"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Mgła mózgowa"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"mgła mózgowa"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Tkliwość piersi"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"tkliwość piersi"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Łamliwe paznokcie"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"łamliwe paznokcie"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Pieczenie w jamie ustnej"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"pieczenie w jamie ustnej"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Ból w klatce piersiowej"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"ból w klatce piersiowej"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Ucisk w klatce piersiowej"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"ucisk w klatce piersiowej"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Dreszcze"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"dreszcze"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Zaparcie"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"zaparcie"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Kaszel"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"kaszel"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Skurcze"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"skurcze"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Zachcianki"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"zachcianki"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Odwodnienie"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"odwodnienie"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Biegunka"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"biegunka"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Trudności w przełykaniu"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"trudności w przełykaniu"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Zawroty głowy"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"zawroty głowy"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Sucha skóra"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"sucha skóra"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Bóle uszu"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"bóle uszu"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Zmęczenie"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"zmęczenie"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Gorączka"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"gorączka"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Ból całego ciała"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"ból całego ciała"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Łysienie"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"łysienie"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Ból głowy"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"ból głowy"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Zgaga"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"zgaga"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Kołatanie serca"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"kołatanie serca"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Uderzenia gorąca"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"uderzenia gorąca"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Bezsenność"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"bezsenność"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Ból stawów"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"ból stawów"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Sztywność stawów"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"sztywność stawów"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Utrata apetytu"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"utrata apetytu"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Utrata przytomności"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"utrata przytomności"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Ból dolnego odcinka pleców"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"ból dolnego odcinka pleców"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Zanik pamięci"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"zanik pamięci"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Zmiana nastroju"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"zmiana nastroju"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Ból mięśni"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"ból mięśni"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Nudności"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"nudności"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Nocne pocenie"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"nocne pocenie"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Ból miednicy"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"ból miednicy"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Szybkie i nieregularne bicie serca lub kołatanie"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"szybkie i nieregularne bicie serca lub kołatanie"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Zmniejszona wydolność podczas ćwiczeń"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"zmniejszona wydolność podczas ćwiczeń"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Katar"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"katar"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Duszność"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"duszność"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Nieregularne tętno"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"nieregularne tętno"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Zmiany związane ze snem"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"zmiany związane ze snem"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Senność"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"senność"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Kichanie"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"kichanie"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Chrapanie"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"chrapanie"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Ból gardła"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"ból gardła"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Ból brzucha"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"ból brzucha"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"zatkany nos"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"zatkany nos"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Niewyjaśnione zmiany wagi"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"niewyjaśnione zmiany wagi"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Suchość pochwy"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"suchość pochwy"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Świąd pochwy"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"świąd pochwy"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Wymioty"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"wymioty"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Zatrzymywanie wody"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"zatrzymywanie wody"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Świszczący oddech"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"świszczący oddech"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Wybrano <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> z <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Kategoria danych dla tej karty agregacji"</string>
 </resources>

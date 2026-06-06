@@ -91,6 +91,7 @@ message IntervalRecord {
   oneof Data {
     ActiveCaloriesBurned active_calories_burned = 101;
     ActivityIntensity activity_intensity = 102;
+    AlcoholConsumption alcohol_consumption = 123;
     CyclingPedalingCadence cycling_pedaling_cadence = 103;
     Distance distance = 104;
     ElevationGained elevation_gained = 105;
@@ -98,6 +99,7 @@ message IntervalRecord {
     FloorsClimbed floors_climbed = 107;
     HeartRate heart_rate = 108;
     Hydration hydration = 109;
+    MenstrualCyclePhase menstrual_cycle_phase = 124;
     MenstruationPeriod menstruation_period = 110;
     MindfulnessSession mindfulness_session = 111;
     NicotineIntake nicotine_intake = 121;
@@ -109,6 +111,7 @@ message IntervalRecord {
     Speed speed = 117;
     Steps steps = 100;
     StepsCadence steps_cadence = 118;
+    Symptoms symptoms = 122;
     TotalCaloriesBurned total_calories_burned = 119;
     WheelchairPushes wheelchair_pushes = 120;
   }
@@ -149,6 +152,14 @@ message ActiveCaloriesBurned {
 
 message ActivityIntensity {
   int32 activity_intensity_type = 1;
+}
+
+message AlcoholConsumption {
+  optional int32 temporal_type = 1;
+  int32 beverage_type = 2;
+  optional double serving_volume = 3;
+  optional double alcohol_by_volume = 4;
+  optional string notes = 5;
 }
 
 message BasalBodyTemperature {
@@ -285,6 +296,11 @@ message IntermenstrualBleeding {
 
 message LeanBodyMass {
   double mass = 1;
+}
+
+message MenstrualCyclePhase {
+  int32 phase = 1;
+  optional int32 day_of_cycle = 2;
 }
 
 message MenstruationFlow {
@@ -547,6 +563,14 @@ message StepsCadence {
     double rate = 1;
     int64 epoch_millis = 2;
   }
+}
+
+message Symptoms {
+  int32 symptom_type = 1;
+  optional string notes = 2;
+  int32 severity = 3;
+  int32 count = 4;
+  int32 temporal_type = 5;
 }
 
 message TotalCaloriesBurned {

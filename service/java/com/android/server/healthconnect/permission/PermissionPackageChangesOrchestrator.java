@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -35,9 +36,8 @@ import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriori
 /**
  * Tracks packages changes (install, update, uninstall, changed) and calls permission classes to
  * sync with package states.
- *
- * @hide
  */
+@Hide
 public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
     private static final String TAG = "HealthPackageChangesMonitor";
     static final IntentFilter sPackageFilter = buildPackageChangeFilter();
@@ -68,9 +68,8 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
 
     /**
      * Register broadcast receiver to track package changes.
-     *
-     * @hide
      */
+    @Hide
     public void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
                 this, sPackageFilter, null, BackgroundThread.getHandler());
@@ -123,7 +122,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
 
             // Refresh passive tracking in case an app previously eligible for tracking is
             // uninstalled
-            mTrackerManager.initializeOrRefresh();
+            mThreadScheduler.scheduleInternalTask(mTrackerManager::initializeOrRefresh);
 
             // Call remove app from Priority list only if userHandle equals the
             // current foreground user and current foreground user is in unlocked state
@@ -132,9 +131,8 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
                     && userManager.isUserUnlocked(userHandle)) {
                 mThreadScheduler.scheduleInternalTask(
                         () ->
-                                mHealthDataCategoryPriorityHelper
-                                        .maybeRemoveAppWithoutWritePermissionsFromPriorityList(
-                                                packageName));
+                                mHealthDataCategoryPriorityHelper.maybeRemoveAppFromPriorityList(
+                                        packageName));
             }
             return;
         }

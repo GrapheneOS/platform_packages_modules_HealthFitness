@@ -18,6 +18,7 @@ package com.android.server.healthconnect.migration;
 
 import static com.android.server.healthconnect.migration.MigrationConstants.EXTRA_USER_ID;
 
+import android.annotation.Hide;
 import android.app.job.JobParameters;
 import android.app.job.JobService;
 import android.content.Context;
@@ -30,9 +31,8 @@ import com.android.server.healthconnect.injector.HealthConnectInjector;
 
 /**
  * A service that sends migration broadcast to migration aware apps.
- *
- * @hide
  */
+@Hide
 public class MigrationBroadcastJobService extends JobService {
 
     private static final String TAG = "MigrationBroadcastJobService";

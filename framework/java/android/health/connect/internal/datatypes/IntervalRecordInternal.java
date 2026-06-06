@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.IntervalRecord;
 import android.os.Parcel;
@@ -25,9 +26,8 @@ import java.time.ZoneOffset;
 
 /**
  * Base class for all health connect datatype records that require a start and end time.
- *
- * @hide
  */
+@Hide
 public abstract class IntervalRecordInternal<T extends IntervalRecord> extends RecordInternal<T> {
     private long mStartTime;
     private int mStartZoneOffset;

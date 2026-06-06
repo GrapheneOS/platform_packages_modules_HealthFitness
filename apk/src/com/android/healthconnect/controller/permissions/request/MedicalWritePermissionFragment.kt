@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.shared.HealthPermissionReader
@@ -27,10 +28,11 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.MedicalWritePermissionPageElement
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.pref
-import com.android.healthfitness.flags.Flags.permissionRequestBottomSheet
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Fragment for displaying a medical WRITE permission request. */
 @AndroidEntryPoint(PermissionsFragment::class)
@@ -81,19 +83,9 @@ class MedicalWritePermissionFragment : Hilt_MedicalWritePermissionFragment() {
                 }
                 is MedicalScreenState.ShowMedicalRead,
                 is MedicalScreenState.ShowMedicalReadWrite -> {
-                    requireActivity()
-                        .supportFragmentManager
-                        .beginTransaction()
-                        .replace(R.id.permission_content, MedicalPermissionsFragment())
-                        .commit()
+                    // Handled by PermissionsActivity
                 }
-                else -> {
-                    // We only need to handle this if the bottom sheet flag is disabled, as the
-                    // bottom sheet permission fragment dialog already manages this state.
-                    if (!permissionRequestBottomSheet()) {
-                        removeFragment()
-                    }
-                }
+                else -> {}
             }
         }
     }
@@ -112,7 +104,7 @@ class MedicalWritePermissionFragment : Hilt_MedicalWritePermissionFragment() {
 
         footer.title = getString(R.string.medical_request_footer)
         footer.setLearnMoreText(getString(R.string.medical_request_about_health_records))
-        footer.setLearnMoreAction { deviceInfoUtils.openHCGetStartedLink(requireActivity()) }
+        footer.setLearnMoreAction { deviceInfoUtils.openHCLearnMoreLink(requireActivity()) }
 
         setupAllowButton()
         setupDoNotAllowButton()
@@ -125,7 +117,15 @@ class MedicalWritePermissionFragment : Hilt_MedicalWritePermissionFragment() {
         getAllowButton().setOnClickListener {
             viewModel.setMedicalPermissionRequestConcluded(true)
             viewModel.updateMedicalPermissions(true)
-            viewModel.requestMedicalPermissions(getPackageNameExtra())
+
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllMedicalPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestMedicalPermissions(getPackageNameExtra())
+            }
+
             logger.logInteraction(
                 MedicalWritePermissionPageElement.ALLOW_WRITE_HEALTH_RECORDS_BUTTON
             )
@@ -138,7 +138,15 @@ class MedicalWritePermissionFragment : Hilt_MedicalWritePermissionFragment() {
         getDontAllowButton().setOnClickListener {
             viewModel.setMedicalPermissionRequestConcluded(true)
             viewModel.updateMedicalPermissions(false)
-            viewModel.requestMedicalPermissions(getPackageNameExtra())
+
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllMedicalPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestMedicalPermissions(getPackageNameExtra())
+            }
+
             logger.logInteraction(
                 MedicalWritePermissionPageElement.CANCEL_WRITE_HEALTH_RECORDS_BUTTON
             )

@@ -18,16 +18,20 @@ package com.android.server.healthconnect.fitness;
 
 import static android.health.connect.Constants.DEFAULT_LONG;
 
-import static java.util.Collections.singletonList;
+import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.MAX_SERIES_SAMPLES_PER_READ;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.PageTokenWrapper;
+import android.health.connect.ReadRecordsRequestUsingIds;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.util.Pair;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.beta.Flags;
+import com.android.server.healthconnect.common.SampleLimiter;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -51,9 +55,8 @@ import java.util.stream.Collectors;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public class FitnessRecordReadHelper {
     public static final String TYPE_NOT_PRESENT_PACKAGE_NAME = "package_name";
 
@@ -63,7 +66,7 @@ public class FitnessRecordReadHelper {
     private final ReadAccessLogsHelper mReadAccessLogsHelper;
     private final InternalHealthConnectMappings mInternalHealthConnectMappings;
 
-    // TODO(b/399825886): Inject transactionManager once this bug is fixed.
+    // TODO(b/479508495): Inject transactionManager once this bug is fixed.
     public FitnessRecordReadHelper(
             DeviceInfoHelper deviceInfoHelper,
             AppInfoHelper appInfoHelper,
@@ -86,27 +89,53 @@ public class FitnessRecordReadHelper {
      * @param request The read request describing what to read.
      * @param grantedExtraReadPermissions List of permissions granted to this app to read associated
      *     data.
+     * @param grantedGranularPermissions A set of granted granular permissions for the read
+     *     operation. These will be used to filter data in cases where a record type is associated
+     *     with multiple permissions, ensuring only data permitted based on these permissions is
+     *     returned.
      * @param startDateAccessMillis The earliest time this app is allowed to read from.
      * @param isInForeground If the calling app is in the foreground.
      * @param shouldRecordAccessLog If access logs should be recorded for this call.
      * @param enforceSelfRead Whether returned data should be filtered for data written by the
      *     calling app.
-     * @param packageNamesByAppIds Map of package names to app Ids. If this is not present, app info
-     *     is read using AppInfoHelper.
      * @return A pair containing the list of records for this request, along with the page token.
      */
-    // TODO(b/399825886): packageNamesByAppIds is not consistently used and should be removed once
-    // this bug is fixed.
     public Pair<List<RecordInternal<?>>, PageTokenWrapper> readRecords(
             TransactionManager transactionManager,
             String callingPackageName,
             ReadRecordsRequestParcel request,
             Set<String> grantedExtraReadPermissions,
+            Set<String> grantedGranularPermissions,
+            long startDateAccessMillis,
+            boolean isInForeground,
+            boolean shouldRecordAccessLog,
+            boolean enforceSelfRead) {
+        return readRecords(
+                transactionManager,
+                callingPackageName,
+                request,
+                grantedExtraReadPermissions,
+                grantedGranularPermissions,
+                startDateAccessMillis,
+                isInForeground,
+                shouldRecordAccessLog,
+                enforceSelfRead,
+                null,
+                null);
+    }
+
+    private Pair<List<RecordInternal<?>>, PageTokenWrapper> readRecords(
+            TransactionManager transactionManager,
+            String callingPackageName,
+            ReadRecordsRequestParcel request,
+            Set<String> grantedExtraReadPermissions,
+            Set<String> grantedGranularPermissions,
             long startDateAccessMillis,
             boolean isInForeground,
             boolean shouldRecordAccessLog,
             boolean enforceSelfRead,
-            @Nullable Map<Long, String> packageNamesByAppIds) {
+            @Nullable Map<Long, String> appIdToPackageNameMap,
+            @Nullable Map<Long, DeviceInfoHelper.DeviceInfo> deviceIdToDeviceInfoMap) {
         int recordTypeId = request.getRecordType();
         RecordHelper<?> recordHelper = mInternalHealthConnectMappings.getRecordHelper(recordTypeId);
         RecordReadTableRequest readTableRequest =
@@ -116,18 +145,33 @@ public class FitnessRecordReadHelper {
                         enforceSelfRead,
                         startDateAccessMillis,
                         grantedExtraReadPermissions,
+                        grantedGranularPermissions,
                         isInForeground,
                         mAppInfoHelper);
 
         if (request.getRecordIdFiltersParcel() != null) {
-            return Pair.create(
-                    readRecords(
-                            transactionManager,
-                            callingPackageName,
-                            Set.of(recordTypeId),
-                            singletonList(readTableRequest),
-                            shouldRecordAccessLog),
-                    PageTokenWrapper.EMPTY_PAGE_TOKEN);
+            List<RecordInternal<?>> recordInternals = new ArrayList<>();
+            try (Cursor cursor = transactionManager.read(readTableRequest.getReadTableRequest())) {
+                List<RecordInternal<?>> internalRecords =
+                        recordHelper.getInternalRecords(cursor, mDeviceInfoHelper, mAppInfoHelper);
+                populateInternalRecordsWithChildData(
+                        transactionManager,
+                        internalRecords,
+                        recordHelper,
+                        callingPackageName,
+                        grantedExtraReadPermissions,
+                        isInForeground);
+                recordInternals.addAll(internalRecords);
+            }
+
+            maybeRecordAccessLogs(
+                    transactionManager,
+                    callingPackageName,
+                    Set.of(recordTypeId),
+                    recordInternals,
+                    shouldRecordAccessLog);
+
+            return Pair.create(recordInternals, PageTokenWrapper.EMPTY_PAGE_TOKEN);
         }
 
         PageTokenWrapper pageToken =
@@ -136,16 +180,26 @@ public class FitnessRecordReadHelper {
 
         Pair<List<RecordInternal<?>>, PageTokenWrapper> readResult;
         try (Cursor cursor = transactionManager.read(readTableRequest.getReadTableRequest())) {
+            int adjustedPageSize =
+                    getAdjustedPageSize(
+                            transactionManager, recordHelper, cursor, pageSize, pageToken);
+
             readResult =
                     recordHelper.getNextInternalRecordsPageAndToken(
                             mDeviceInfoHelper,
                             cursor,
-                            pageSize,
+                            adjustedPageSize,
                             pageToken,
-                            packageNamesByAppIds,
+                            appIdToPackageNameMap,
+                            deviceIdToDeviceInfoMap,
                             mAppInfoHelper);
-            populateInternalRecordsWithExtraData(
-                    transactionManager, readResult.first, readTableRequest);
+            populateInternalRecordsWithChildData(
+                    transactionManager,
+                    readResult.first,
+                    recordHelper,
+                    callingPackageName,
+                    grantedExtraReadPermissions,
+                    isInForeground);
         }
 
         maybeRecordAccessLogs(
@@ -158,16 +212,67 @@ public class FitnessRecordReadHelper {
         return readResult;
     }
 
+    private int getAdjustedPageSize(
+            TransactionManager transactionManager,
+            RecordHelper<?> recordHelper,
+            Cursor cursor,
+            int requestSize,
+            PageTokenWrapper pageToken) {
+        if (!Flags.dynamicReadsV2()) {
+            return requestSize;
+        }
+
+        // Store cursor position as we want to reset it once we have read the rowIds. We do this
+        // before offset as the skipOffsetRecords is called again in
+        // getNextInternalRecordsPageAndToken
+        int initialPosition = cursor.getPosition();
+        recordHelper.skipOffsetRecords(cursor, pageToken);
+
+        // Collect up to requestSize record row IDs from the current position.
+        List<Integer> rowIds = new ArrayList<>();
+        while (cursor.moveToNext() && rowIds.size() < requestSize) {
+            rowIds.add(getCursorInt(cursor, RecordHelper.PRIMARY_COLUMN_NAME));
+        }
+
+        // Query sample counts for the collected row IDs.
+        Map<Integer, Integer> sampleCounts =
+                recordHelper.getSampleCounts(transactionManager, rowIds);
+
+        if (sampleCounts.isEmpty()) {
+            cursor.moveToPosition(initialPosition);
+            return requestSize;
+        }
+
+        SampleLimiter.LimitResult limitResult =
+                SampleLimiter.calculateLimit(
+                        rowIds,
+                        rowId -> sampleCounts.getOrDefault(rowId, 0),
+                        MAX_SERIES_SAMPLES_PER_READ,
+                        /* currentTotalWeight= */ 0,
+                        /* currentTotalCount= */ 0);
+
+        // Restore cursor position.
+        cursor.moveToPosition(initialPosition);
+        return limitResult.consumedCount;
+    }
+
     /**
      * Reads and returns a list of records for the given request, along with the next page token.
      *
      * <p>This method is used for internal use cases, and aims to remove any possible checks to
      * maximise the data read.
+     *
+     * @param appIdToPackageNameMap Map of app info id to package name. If this is not present,
+     *     package name is read using AppInfoHelper.
+     * @param deviceIdToDeviceInfoMap Map of device id to device info. If this is not present,
+     *     device info is read using DeviceInfoHelper.
      */
+    // TODO(b/479508495): the maps are not consistently used and should be removed.
     public Pair<List<RecordInternal<?>>, PageTokenWrapper> readRecordsUnrestricted(
             TransactionManager transactionManager,
             ReadRecordsRequestParcel request,
-            @Nullable Map<Long, String> packageNamesByAppIds) {
+            @Nullable Map<Long, String> appIdToPackageNameMap,
+            @Nullable Map<Long, DeviceInfoHelper.DeviceInfo> deviceIdToDeviceInfoMap) {
         // Passing in empty package name is a hacky solution here.
         // This method uses the package name to read extra data based on
         // grantedExtraReadPermissions. Since the extra read permissions contains all permissions,
@@ -180,18 +285,26 @@ public class FitnessRecordReadHelper {
                                 .getRecordHelper(request.getRecordType())
                                 .getExtraReadPermissions());
 
+        Set<String> grantedGranularReadPermissions =
+                new HashSet<>(
+                        mInternalHealthConnectMappings
+                                .getRecordHelper(request.getRecordType())
+                                .getGranularReadPermissions());
+
         return readRecords(
                 transactionManager,
                 callingPackageName,
                 request,
                 grantedExtraReadPermissions,
+                grantedGranularReadPermissions,
                 /* startDateAccessMillis= */ DEFAULT_LONG,
                 // Pass in caller as foreground so that all data is read.
                 /* isInForeground= */ true,
                 // Don't record access logs for internal reads.
                 /* shouldRecordAccessLog= */ false,
                 /* enforceSelfRead= */ false,
-                packageNamesByAppIds);
+                appIdToPackageNameMap,
+                deviceIdToDeviceInfoMap);
     }
 
     /**
@@ -204,6 +317,8 @@ public class FitnessRecordReadHelper {
      *     be read.
      * @param grantedExtraReadPermissions List of permissions granted to this app to read associated
      *     data.
+     * @param grantedGranularPermissions A set of granted granular permissions for the read
+     *     operation.
      * @param startDateAccessMillis The earliest time this app is allowed to read from.
      * @param isInForeground If the calling app is in the foreground.
      * @param shouldRecordAccessLog If access logs should be recorded for this call.
@@ -214,32 +329,43 @@ public class FitnessRecordReadHelper {
             String callingPackageName,
             Map<Integer, List<UUID>> recordTypeToUuids,
             Set<String> grantedExtraReadPermissions,
+            Set<String> grantedGranularPermissions,
             long startDateAccessMillis,
             boolean isInForeground,
             boolean shouldRecordAccessLog) {
-        List<RecordReadTableRequest> readTableRequests = new ArrayList<>();
+        List<RecordInternal<?>> allRecords = new ArrayList<>();
         recordTypeToUuids.forEach(
                 (recordType, uuids) -> {
                     if (!uuids.isEmpty()) {
-                        readTableRequests.add(
-                                mInternalHealthConnectMappings
-                                        .getRecordHelper(recordType)
-                                        .getReadTableRequest(
-                                                callingPackageName,
-                                                uuids,
-                                                startDateAccessMillis,
-                                                grantedExtraReadPermissions,
-                                                isInForeground,
-                                                mAppInfoHelper));
+                        ReadRecordsRequestUsingIds.Builder<?> builder =
+                                new ReadRecordsRequestUsingIds.Builder<>(
+                                        mInternalHealthConnectMappings
+                                                .getExternalMappings()
+                                                .getRecordIdToExternalRecordClassMap()
+                                                .get(recordType));
+                        for (UUID uuid : uuids) {
+                            builder.addId(uuid.toString());
+                        }
+                        ReadRecordsRequestParcel request =
+                                builder.build().toReadRecordsRequestParcel();
+
+                        Pair<List<RecordInternal<?>>, PageTokenWrapper> result =
+                                readRecords(
+                                        transactionManager,
+                                        callingPackageName,
+                                        request,
+                                        grantedExtraReadPermissions,
+                                        grantedGranularPermissions,
+                                        startDateAccessMillis,
+                                        isInForeground,
+                                        shouldRecordAccessLog,
+                                        /* enforceSelfRead= */ false);
+                        // Page Token is always empty for requests with ID Filters.
+                        allRecords.addAll(result.first);
                     }
                 });
 
-        return readRecords(
-                transactionManager,
-                callingPackageName,
-                recordTypeToUuids.keySet(),
-                readTableRequests,
-                shouldRecordAccessLog);
+        return allRecords;
     }
 
     /**
@@ -262,44 +388,23 @@ public class FitnessRecordReadHelper {
                         .flatMap(recordHelper -> recordHelper.getExtraReadPermissions().stream())
                         .collect(Collectors.toSet());
 
+        Set<String> grantedGranularReadPermissions =
+                recordTypeToUuids.keySet().stream()
+                        .map(mInternalHealthConnectMappings::getRecordHelper)
+                        .flatMap(recordHelper -> recordHelper.getGranularReadPermissions().stream())
+                        .collect(Collectors.toSet());
+
         return readRecords(
                 transactionManager,
                 callingPackageName,
                 recordTypeToUuids,
                 grantedExtraReadPermissions,
+                grantedGranularReadPermissions,
                 /* startDateAccessMillis= */ DEFAULT_LONG,
                 // Pass in caller as foreground so that all data is read.
                 /* isInForeground= */ true,
                 // Don't record access logs for internal reads.
                 /* shouldRecordAccessLog= */ false);
-    }
-
-    private List<RecordInternal<?>> readRecords(
-            TransactionManager transactionManager,
-            String callingPackageName,
-            Set<Integer> recordTypeIds,
-            List<RecordReadTableRequest> readTableRequests,
-            boolean shouldRecordAccessLog) {
-        List<RecordInternal<?>> recordInternals = new ArrayList<>();
-        for (RecordReadTableRequest readTableRequest : readTableRequests) {
-            RecordHelper<?> helper = readTableRequest.getRecordHelper();
-            try (Cursor cursor = transactionManager.read(readTableRequest.getReadTableRequest())) {
-                List<RecordInternal<?>> internalRecords =
-                        helper.getInternalRecords(cursor, mDeviceInfoHelper, mAppInfoHelper);
-                populateInternalRecordsWithExtraData(
-                        transactionManager, internalRecords, readTableRequest);
-                recordInternals.addAll(internalRecords);
-            }
-        }
-
-        maybeRecordAccessLogs(
-                transactionManager,
-                callingPackageName,
-                recordTypeIds,
-                recordInternals,
-                shouldRecordAccessLog);
-
-        return recordInternals;
     }
 
     private void maybeRecordAccessLogs(
@@ -319,35 +424,34 @@ public class FitnessRecordReadHelper {
                             /* readTimeStamp= */ Instant.now().toEpochMilli(),
                             recordInternals);
                 });
-        if (Flags.addMissingAccessLogs()) {
-            transactionManager.runWithoutTransaction(
-                    db -> {
-                        mAccessLogsHelper.recordReadAccessLog(
-                                db, callingPackageName, recordTypeIds);
-                    });
-        }
+        transactionManager.runWithoutTransaction(
+                db -> {
+                    mAccessLogsHelper.recordReadAccessLog(db, callingPackageName, recordTypeIds);
+                });
     }
 
     /**
      * Do extra sql requests to populate optional extra data. Used to populate {@link
      * android.health.connect.internal.datatypes.ExerciseRouteInternal}.
      */
-    private void populateInternalRecordsWithExtraData(
+    private void populateInternalRecordsWithChildData(
             TransactionManager transactionManager,
             List<RecordInternal<?>> records,
-            RecordReadTableRequest request) {
-        if (request.getReadTableRequest().getExtraReadRequests() == null) {
-            return;
-        }
-        for (ReadTableRequest extraDataRequest :
-                request.getReadTableRequest().getExtraReadRequests()) {
-            Cursor cursorExtraData = transactionManager.read(extraDataRequest);
-            RecordHelper<?> recordHelper = request.getRecordHelper();
-            if (recordHelper == null) {
-                throw new IllegalArgumentException(
-                        "Extra read request with no attached record helper.");
+            RecordHelper<?> recordHelper,
+            String callingPackageName,
+            Set<String> grantedExtraReadPermissions,
+            boolean isInForeground) {
+        List<ReadTableRequest> childRequests =
+                recordHelper.getChildDataReadRequests(
+                        records,
+                        callingPackageName,
+                        grantedExtraReadPermissions,
+                        isInForeground,
+                        mAppInfoHelper);
+        for (ReadTableRequest childRequest : childRequests) {
+            try (Cursor childCursor = transactionManager.read(childRequest)) {
+                recordHelper.updateInternalRecordsWithExtraFields(records, childCursor);
             }
-            recordHelper.updateInternalRecordsWithExtraFields(records, cursorExtraData);
         }
     }
 }

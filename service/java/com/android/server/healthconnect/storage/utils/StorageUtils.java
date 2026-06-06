@@ -16,8 +16,11 @@
 
 package com.android.server.healthconnect.storage.utils;
 
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HYDRATION;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_MENSTRUAL_CYCLE_PHASE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_NUTRITION;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_SYMPTOM;
 import static android.text.TextUtils.isEmpty;
 
 import static com.android.internal.annotations.VisibleForTesting.Visibility.PRIVATE;
@@ -27,6 +30,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelpe
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -35,6 +39,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.health.connect.RecordIdFilter;
 import android.health.connect.internal.datatypes.InstantRecordInternal;
 import android.health.connect.internal.datatypes.IntervalRecordInternal;
+import android.health.connect.internal.datatypes.MenstrualCyclePhaseRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.Slog;
@@ -49,15 +54,15 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * An util class for HC storage
- *
- * @hide
  */
+@Hide
 public final class StorageUtils {
     public static final String TEXT_NOT_NULL = "TEXT NOT NULL";
     public static final String TEXT_NOT_NULL_UNIQUE = "TEXT NOT NULL UNIQUE";
@@ -72,6 +77,8 @@ public final class StorageUtils {
     public static final String DELIMITER = ",";
     public static final String BLOB = "BLOB";
     public static final String BLOB_UNIQUE_NULL = "BLOB UNIQUE";
+    public static final String COUNT_ALL = "COUNT(*)";
+    public static final String GROUP_BY = " GROUP BY ";
     public static final String BLOB_NULL = "BLOB NULL";
     public static final String BLOB_UNIQUE_NON_NULL = "BLOB NOT NULL UNIQUE";
     public static final String BLOB_NON_NULL = "BLOB NOT NULL";
@@ -289,7 +296,8 @@ public final class StorageUtils {
     /** Encodes record properties participating in deduplication into a byte array. */
     @Nullable
     public static byte[] getDedupeByteBuffer(RecordInternal<?> record) {
-        if (!isEmpty(record.getClientRecordId())) {
+        if (!isEmpty(record.getClientRecordId())
+                && !(record instanceof MenstrualCyclePhaseRecordInternal)) {
             return null; // If dedupe by clientRecordId then don't dedupe by hash
         }
 
@@ -315,8 +323,20 @@ public final class StorageUtils {
     @Nullable
     private static byte[] getDedupeByteBuffer(IntervalRecordInternal<?> record) {
         final int type = record.getRecordType();
-        if ((type == RECORD_TYPE_HYDRATION) || (type == RECORD_TYPE_NUTRITION)) {
-            return null; // Some records are exempt from deduplication
+
+        switch (type) {
+            case RECORD_TYPE_MENSTRUAL_CYCLE_PHASE -> {
+                return ByteBuffer.allocate(Long.BYTES * 2)
+                        .putLong(record.getAppInfoId())
+                        .putLong(record.getLocalDate().toEpochDay())
+                        .array();
+            }
+            case RECORD_TYPE_HYDRATION,
+                    RECORD_TYPE_NUTRITION,
+                    RECORD_TYPE_SYMPTOM,
+                    RECORD_TYPE_ALCOHOL_CONSUMPTION -> {
+                return null; // Some records are exempt from deduplication
+            }
         }
 
         return ByteBuffer.allocate(Long.BYTES * 4)
@@ -429,7 +449,7 @@ public final class StorageUtils {
 
         final StringBuilder builder = new StringBuilder("x'");
         for (byte b : value) {
-            builder.append(String.format("%02x", b));
+            builder.append(String.format(Locale.ROOT, "%02x", b));
         }
         builder.append("'");
 

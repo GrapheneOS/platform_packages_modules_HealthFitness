@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect;
 
+import android.annotation.Hide;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.util.Slog;
@@ -37,9 +38,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A scheduler class to schedule task on the most relevant thread-pool.
- *
- * @hide
  */
+@Hide
 public final class HealthConnectThreadScheduler {
     private static final int NUM_EXECUTOR_THREADS_INTERNAL_BACKGROUND = 1;
     private static final long KEEP_ALIVE_TIME_INTERNAL_BACKGROUND = 60L;
@@ -50,6 +50,12 @@ public final class HealthConnectThreadScheduler {
     private static final int NUM_EXECUTOR_THREADS_CONTROLLER = 2;
     private static final long KEEP_ALIVE_TIME_CONTROLLER = 60L;
     private static final int NUM_EXECUTOR_THREADS_PASSIVE_TRACKER = 1;
+
+    /**
+     * The delay used to debounce callbacks. For example, upon user switching, the permission change
+     * listener will get invoked for potentially every package on the device.
+     */
+    public static final long CALLBACK_DEBOUNCE_MILLIS = 50;
 
     private static final String TAG = "HealthConnectScheduler";
 

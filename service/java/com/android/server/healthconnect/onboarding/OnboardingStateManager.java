@@ -20,6 +20,7 @@ import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BAN
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.health.connect.Constants;
@@ -30,7 +31,6 @@ import android.util.Slog;
 
 import androidx.annotation.NonNull;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -49,9 +49,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 /**
  * Sends the appropriate notification based on the onboarding state, and returns the current
  * onboarding state of user to the caller.
- *
- * @hide
  */
+@Hide
 public final class OnboardingStateManager {
     private static final String TAG = OnboardingStateManager.class.getSimpleName();
 
@@ -138,10 +137,6 @@ public final class OnboardingStateManager {
      */
     @HealthConnectOnboardingState.OnboardingState
     public int updateAndGetOnboardingState(boolean bypassInstallTime) {
-        if (!Flags.onboarding()) {
-            return ONBOARDING_BANNER_STATE_HIDE;
-        }
-
         int onboardingState = evaluateCurrentOnboardingState(bypassInstallTime);
         updateOnboardingState(onboardingState);
         return onboardingState;

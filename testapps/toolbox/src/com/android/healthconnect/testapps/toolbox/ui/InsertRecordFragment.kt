@@ -17,6 +17,7 @@ package com.android.healthconnect.testapps.toolbox.ui
 
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.ActivityIntensityRecord
+import android.health.connect.datatypes.AlcoholConsumptionRecord
 import android.health.connect.datatypes.BasalBodyTemperatureRecord
 import android.health.connect.datatypes.BloodGlucoseRecord
 import android.health.connect.datatypes.BloodPressureRecord
@@ -30,6 +31,7 @@ import android.health.connect.datatypes.FloorsClimbedRecord
 import android.health.connect.datatypes.InstantRecord
 import android.health.connect.datatypes.IntervalRecord
 import android.health.connect.datatypes.MealType
+import android.health.connect.datatypes.MenstrualCyclePhaseRecord
 import android.health.connect.datatypes.MenstruationFlowRecord
 import android.health.connect.datatypes.MindfulnessSessionRecord
 import android.health.connect.datatypes.NicotineIntakeRecord
@@ -38,6 +40,7 @@ import android.health.connect.datatypes.PlannedExerciseSessionRecord
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SexualActivityRecord
 import android.health.connect.datatypes.SkinTemperatureRecord
+import android.health.connect.datatypes.SymptomRecord
 import android.health.connect.datatypes.Vo2MaxRecord
 import android.health.connect.datatypes.units.BloodGlucose
 import android.health.connect.datatypes.units.Energy
@@ -54,12 +57,16 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.findNavController
@@ -78,6 +85,7 @@ import com.android.healthconnect.testapps.toolbox.fieldviews.ListInputField
 import com.android.healthconnect.testapps.toolbox.utils.EnumFieldsWithValues
 import com.android.healthconnect.testapps.toolbox.utils.GeneralUtils
 import com.android.healthconnect.testapps.toolbox.utils.InsertOrUpdateRecords.Companion.createRecordObject
+import com.android.healthconnect.testapps.toolbox.viewmodels.AdvertiseDevicesViewModel
 import com.android.healthconnect.testapps.toolbox.viewmodels.InsertOrUpdateRecordsViewModel
 import java.lang.reflect.Field
 import java.lang.reflect.ParameterizedType
@@ -92,8 +100,11 @@ class InsertRecordFragment : Fragment() {
     private lateinit var mLinearLayout: LinearLayout
     private lateinit var mHealthConnectManager: HealthConnectManager
     private lateinit var mUpdateRecordUuid: InputFieldView
+    private lateinit var mUseDdpCheckBox: CheckBox
+    private lateinit var mDeviceDataSourceAutoCompleteTextView: AutoCompleteTextView
 
     private val mInsertOrUpdateViewModel: InsertOrUpdateRecordsViewModel by viewModels()
+    private val mAdvertiseDevicesViewModel: AdvertiseDevicesViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -107,6 +118,7 @@ class InsertRecordFragment : Fragment() {
                 }
 
                 is InsertOrUpdateRecordsViewModel.InsertedRecordsState.Error -> {
+                    Log.e("Toolbox", state.errorMessage)
                     Toast.makeText(
                             context,
                             "Unable to insert record(s)! ${state.errorMessage}",
@@ -159,6 +171,12 @@ class InsertRecordFragment : Fragment() {
         view.requireViewById<TextView>(R.id.title).setText(permissionType.title)
         mLinearLayout = view.requireViewById(R.id.record_input_linear_layout)
 
+        val udiField = EditableTextView(requireContext(), "Device UDI", INPUT_TYPE_TEXT)
+        mLinearLayout.addView(udiField)
+        mFieldNameToFieldInput["metadata_udi"] = udiField
+
+        setupDdpFields()
+
         when (mRecordClass.java.superclass) {
             IntervalRecord::class.java -> {
                 setupStartAndEndTimeFields()
@@ -191,6 +209,42 @@ class InsertRecordFragment : Fragment() {
     private fun setupStartAndEndTimeFields() {
         setupTimeField("Start Time", "startTime", true)
         setupTimeField("End Time", "endTime")
+    }
+
+    private fun setupDdpFields() {
+        mUseDdpCheckBox = CheckBox(requireContext())
+        mUseDdpCheckBox.text = getString(R.string.insert_via_ddp_apis)
+        mLinearLayout.addView(mUseDdpCheckBox)
+
+        val spinnerContainer =
+            LayoutInflater.from(requireContext())
+                .inflate(R.layout.fragment_dropdown, mLinearLayout, false) as LinearLayout
+        spinnerContainer.requireViewById<TextView>(R.id.title).text =
+            getString(R.string.select_device_data_source)
+        val autoCompleteTextView =
+            spinnerContainer.requireViewById<AutoCompleteTextView>(R.id.enum_auto_complete_textview)
+
+        val deviceConfigs =
+            mAdvertiseDevicesViewModel.deviceConfigs.value?.filter {
+                it.isEnabled &&
+                    it.advertisedDataTypes.any { it.advertisedDataType == mRecordClass.java }
+            } ?: listOf()
+        val deviceDisplayNames = deviceConfigs.map { it.displayName ?: it.deviceId }
+        val adapter =
+            ArrayAdapter(requireContext(), R.layout.simple_spinner_item, deviceDisplayNames)
+        autoCompleteTextView.setAdapter(adapter)
+
+        autoCompleteTextView.isEnabled = false
+        val textInputLayout = spinnerContainer.requireViewById<View>(R.id.enum_dropdown)
+        textInputLayout.isEnabled = false
+
+        mUseDdpCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            autoCompleteTextView.isEnabled = isChecked
+            textInputLayout.isEnabled = isChecked
+        }
+
+        mLinearLayout.addView(spinnerContainer)
+        mDeviceDataSourceAutoCompleteTextView = autoCompleteTextView
     }
 
     private fun setupRecordFields() {
@@ -306,8 +360,14 @@ class InsertRecordFragment : Fragment() {
 
                 NicotineIntakeRecord::class ->
                     mapOf("mNicotineIntakeType" to NicotineIntakeRecord::class)
+                AlcoholConsumptionRecord::class ->
+                    mapOf(
+                        "mBeverageType" to AlcoholConsumptionRecord::class,
+                        "mTemporalType" to AlcoholConsumptionRecord::class,
+                    )
                 else -> mapOf()
             }
+
         enumFieldNameToClass.forEach { fieldName, enumClass ->
             val enumFieldsWithValues: EnumFieldsWithValues =
                 GeneralUtils.getStaticFieldNamesAndValues(enumClass)
@@ -349,6 +409,25 @@ class InsertRecordFragment : Fragment() {
                 field = EditableTextView(this.requireContext(), fieldName, INPUT_TYPE_INT)
             }
 
+            MenstrualCyclePhaseRecord::class -> {
+                val phases =
+                    mapOf(
+                        "Follicular" to MenstrualCyclePhaseRecord.PHASE_FOLLICULAR,
+                        "Luteal" to MenstrualCyclePhaseRecord.PHASE_LUTEAL,
+                    )
+                val phaseField =
+                    EnumDropDown(
+                        this.requireContext(),
+                        "mPhase",
+                        EnumFieldsWithValues(phases as Map<String, Any>),
+                    )
+                mLinearLayout.addView(phaseField)
+                mFieldNameToFieldInput["mPhase"] = phaseField
+
+                fieldName = "mDayOfCycle"
+                field = EditableTextView(this.requireContext(), fieldName, INPUT_TYPE_INT)
+            }
+
             ExerciseSessionRecord::class -> {
                 fieldName = "mExerciseRoute"
                 field =
@@ -362,6 +441,113 @@ class InsertRecordFragment : Fragment() {
             NicotineIntakeRecord::class -> {
                 fieldName = "mQuantity"
                 field = EditableTextView(this.requireContext(), fieldName, INPUT_TYPE_INT)
+            }
+
+            SymptomRecord::class -> {
+                val temporalTypes =
+                    mapOf(
+                        "Interval" to SymptomRecord.RECORD_TEMPORAL_TYPE_INTERVAL,
+                        "Instant" to SymptomRecord.RECORD_TEMPORAL_TYPE_INSTANT,
+                        "LocalDate" to SymptomRecord.RECORD_TEMPORAL_TYPE_LOCAL_DATE,
+                    )
+                val temporalTypeField =
+                    EnumDropDown(
+                        this.requireContext(),
+                        "mTemporalType",
+                        EnumFieldsWithValues(temporalTypes as Map<String, Any>),
+                    )
+                mLinearLayout.addView(temporalTypeField)
+                mFieldNameToFieldInput["mTemporalType"] = temporalTypeField
+
+                val symptomTypes =
+                    mapOf(
+                        "Cough" to SymptomRecord.SYMPTOM_TYPE_COUGH,
+                        "Snore" to SymptomRecord.SYMPTOM_TYPE_SNORE,
+                        "Abdominal Pain" to SymptomRecord.SYMPTOM_TYPE_ABDOMINAL_PAIN,
+                        "Acne" to SymptomRecord.SYMPTOM_TYPE_ACNE,
+                        "Back Pain" to SymptomRecord.SYMPTOM_TYPE_BACK_PAIN,
+                        "Bloating" to SymptomRecord.SYMPTOM_TYPE_BLOATING,
+                        "Brain Fog" to SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG,
+                        "Breast Tenderness" to SymptomRecord.SYMPTOM_TYPE_BREAST_TENDERNESS,
+                        "Brittle Nails" to SymptomRecord.SYMPTOM_TYPE_BRITTLE_NAILS,
+                        "Burning Mouth" to SymptomRecord.SYMPTOM_TYPE_BURNING_MOUTH,
+                        "Chest Pain" to SymptomRecord.SYMPTOM_TYPE_CHEST_PAIN,
+                        "Chest Tightness" to SymptomRecord.SYMPTOM_TYPE_CHEST_TIGHTNESS,
+                        "Chills" to SymptomRecord.SYMPTOM_TYPE_CHILLS,
+                        "Constipation" to SymptomRecord.SYMPTOM_TYPE_CONSTIPATION,
+                        "Cramps" to SymptomRecord.SYMPTOM_TYPE_CRAMPS,
+                        "Cravings" to SymptomRecord.SYMPTOM_TYPE_CRAVINGS,
+                        "Dehydration" to SymptomRecord.SYMPTOM_TYPE_DEHYDRATION,
+                        "Diarrhea" to SymptomRecord.SYMPTOM_TYPE_DIARRHEA,
+                        "Difficulty Swallowing" to SymptomRecord.SYMPTOM_TYPE_DIFFICULTY_SWALLOWING,
+                        "Dizziness" to SymptomRecord.SYMPTOM_TYPE_DIZZINESS,
+                        "Dry Skin" to SymptomRecord.SYMPTOM_TYPE_DRY_SKIN,
+                        "Earaches" to SymptomRecord.SYMPTOM_TYPE_EARACHES,
+                        "Fatigue" to SymptomRecord.SYMPTOM_TYPE_FATIGUE,
+                        "Fever" to SymptomRecord.SYMPTOM_TYPE_FEVER,
+                        "Generalized Body Ache" to SymptomRecord.SYMPTOM_TYPE_GENERALIZED_BODY_ACHE,
+                        "Hair Loss" to SymptomRecord.SYMPTOM_TYPE_HAIR_LOSS,
+                        "Headache" to SymptomRecord.SYMPTOM_TYPE_HEADACHE,
+                        "Heartburn" to SymptomRecord.SYMPTOM_TYPE_HEARTBURN,
+                        "Heart Palpitations" to SymptomRecord.SYMPTOM_TYPE_HEART_PALPITATIONS,
+                        "Hot Flashes" to SymptomRecord.SYMPTOM_TYPE_HOT_FLASHES,
+                        "Insomnia" to SymptomRecord.SYMPTOM_TYPE_INSOMNIA,
+                        "Joint Pain" to SymptomRecord.SYMPTOM_TYPE_JOINT_PAIN,
+                        "Joint Stiffness" to SymptomRecord.SYMPTOM_TYPE_JOINT_STIFFNESS,
+                        "Loss Of Appetite" to SymptomRecord.SYMPTOM_TYPE_LOSS_OF_APPETITE,
+                        "Loss Of Consciousness" to SymptomRecord.SYMPTOM_TYPE_LOSS_OF_CONSCIOUSNESS,
+                        "Lower Back Pain" to SymptomRecord.SYMPTOM_TYPE_LOWER_BACK_PAIN,
+                        "Memory Lapse" to SymptomRecord.SYMPTOM_TYPE_MEMORY_LAPSE,
+                        "Mood Change" to SymptomRecord.SYMPTOM_TYPE_MOOD_CHANGE,
+                        "Muscle Pain" to SymptomRecord.SYMPTOM_TYPE_MUSCLE_PAIN,
+                        "Nausea" to SymptomRecord.SYMPTOM_TYPE_NAUSEA,
+                        "Night Sweats" to SymptomRecord.SYMPTOM_TYPE_NIGHT_SWEATS,
+                        "Pelvic Pain" to SymptomRecord.SYMPTOM_TYPE_PELVIC_PAIN,
+                        "Rapid Pounding Or Fluttering Heartbeat" to
+                            SymptomRecord.SYMPTOM_TYPE_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT,
+                        "Reduced Capacity For Exercise" to
+                            SymptomRecord.SYMPTOM_TYPE_REDUCED_CAPACITY_FOR_EXERCISE,
+                        "Runny Nose" to SymptomRecord.SYMPTOM_TYPE_RUNNY_NOSE,
+                        "Shortness Of Breath" to SymptomRecord.SYMPTOM_TYPE_SHORTNESS_OF_BREATH,
+                        "Skipped Heartbeat" to SymptomRecord.SYMPTOM_TYPE_SKIPPED_HEARTBEAT,
+                        "Sleepiness" to SymptomRecord.SYMPTOM_TYPE_SLEEPINESS,
+                        "Sleep Changes" to SymptomRecord.SYMPTOM_TYPE_SLEEP_CHANGES,
+                        "Sneezing" to SymptomRecord.SYMPTOM_TYPE_SNEEZING,
+                        "Sore Throat" to SymptomRecord.SYMPTOM_TYPE_SORE_THROAT,
+                        "Stomach Ache" to SymptomRecord.SYMPTOM_TYPE_STOMACH_ACHE,
+                        "Stuffy Nose" to SymptomRecord.SYMPTOM_TYPE_STUFFY_NOSE,
+                        "Unexplained Weight Changes" to
+                            SymptomRecord.SYMPTOM_TYPE_UNEXPLAINED_WEIGHT_CHANGES,
+                        "Vaginal Dryness" to SymptomRecord.SYMPTOM_TYPE_VAGINAL_DRYNESS,
+                        "Vaginal Itchiness" to SymptomRecord.SYMPTOM_TYPE_VAGINAL_ITCHINESS,
+                        "Vomiting" to SymptomRecord.SYMPTOM_TYPE_VOMITING,
+                        "Water Retention" to SymptomRecord.SYMPTOM_TYPE_WATER_RETENTION,
+                        "Wheezing" to SymptomRecord.SYMPTOM_TYPE_WHEEZING,
+                    )
+                val typeField =
+                    EnumDropDown(
+                        this.requireContext(),
+                        "mType",
+                        EnumFieldsWithValues(symptomTypes as Map<String, Any>),
+                    )
+                mLinearLayout.addView(typeField)
+                mFieldNameToFieldInput["mType"] = typeField
+
+                val severities =
+                    mapOf(
+                        "Unspecified" to SymptomRecord.SEVERITY_UNSPECIFIED,
+                        "Mild" to SymptomRecord.SEVERITY_MILD,
+                        "Moderate" to SymptomRecord.SEVERITY_MODERATE,
+                        "Severe" to SymptomRecord.SEVERITY_SEVERE,
+                    )
+                val severityField =
+                    EnumDropDown(
+                        this.requireContext(),
+                        "mSeverity",
+                        EnumFieldsWithValues(severities as Map<String, Any>),
+                    )
+                mLinearLayout.addView(severityField)
+                mFieldNameToFieldInput["mSeverity"] = severityField
             }
         }
         if (field != null && fieldName != null) {
@@ -377,9 +563,24 @@ class InsertRecordFragment : Fragment() {
             try {
                 val record =
                     createRecordObject(mRecordClass, mFieldNameToFieldInput, requireContext())
+                val useDdpApi = mUseDdpCheckBox.isChecked
+                val deviceId =
+                    if (useDdpApi) {
+                        val selectedName = mDeviceDataSourceAutoCompleteTextView.text.toString()
+                        val deviceConfigs =
+                            mAdvertiseDevicesViewModel.deviceConfigs.value?.filter { it.isEnabled }
+                                ?: listOf()
+                        deviceConfigs
+                            .find { (it.displayName ?: it.deviceId) == selectedName }
+                            ?.deviceId
+                            ?: throw IllegalArgumentException("Please select a device data source")
+                    } else null
+
                 mInsertOrUpdateViewModel.insertRecordsViaViewModel(
                     listOf(record),
                     mHealthConnectManager,
+                    useDdpApi,
+                    deviceId,
                 )
             } catch (ex: Exception) {
                 Log.d("InsertOrUpdateRecordsViewModel", ex.localizedMessage!!)

@@ -19,7 +19,10 @@
 package com.android.healthconnect.controller.tests.permissions.additionalaccess
 
 import android.content.Intent
-import androidx.core.os.bundleOf
+import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -29,12 +32,20 @@ import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.additionalaccess.AdditionalAccessViewModel
 import com.android.healthconnect.controller.permissions.additionalaccess.EnableExercisePermissionDialog
 import com.android.healthconnect.controller.shared.Constants
+import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchDialog
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -43,57 +54,78 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class EnableExercisePermissionDialogTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val setFlagsRule = SetFlagsRule()
+
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     @BindValue val viewModel: AdditionalAccessViewModel = mock()
 
     private val bundle =
-        bundleOf(
-            Intent.EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-            Constants.EXTRA_APP_NAME to TEST_APP_NAME,
-        )
+        Bundle().apply {
+            putString(Intent.EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+            putString(Constants.EXTRA_APP_NAME, TEST_APP_NAME)
+        }
 
     @Before
     fun setup() {
         hiltRule.inject()
+        Dispatchers.setMain(testDispatcher)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun onClick_Yes_callsDisableExercisePermission() {
-        launchDialog<EnableExercisePermissionDialog>(bundle, TAG)
+        launchDialog<EnableExercisePermissionDialog>(bundle, TAG).use {
+            onView(withText(R.string.exercise_permission_dialog_positive_button))
+                .inRoot(isDialog())
+                .perform(click())
 
-        onView(withText(R.string.exercise_permission_dialog_positive_button))
-            .inRoot(isDialog())
-            .perform(click())
+            verify(viewModel).enableExercisePermission(eq(TEST_APP_PACKAGE_NAME))
+            verify(viewModel).hideExercisePermissionRequestDialog()
+        }
+    }
 
-        verify(viewModel).enableExercisePermission(eq(TEST_APP_PACKAGE_NAME))
-        verify(viewModel).hideExercisePermissionRequestDialog()
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun onClick_Yes_callsDisableExercisePermissions() = runTest {
+        launchDialog<EnableExercisePermissionDialog>(bundle, TAG).use {
+            onView(withText(R.string.exercise_permission_dialog_positive_button))
+                .inRoot(isDialog())
+                .perform(click())
+
+            verify(viewModel).enableExercisePermissions(eq(TEST_APP_PACKAGE_NAME))
+            advanceUntilIdle()
+            verify(viewModel).hideExercisePermissionRequestDialog()
+        }
     }
 
     @Test
     fun onClick_No_callsHideExerciseRoutePermissionDialog() {
-        launchDialog<EnableExercisePermissionDialog>(bundle, TAG)
+        launchDialog<EnableExercisePermissionDialog>(bundle, TAG).use {
+            onView(withText(R.string.exercise_permission_dialog_negative_button))
+                .inRoot(isDialog())
+                .perform(click())
 
-        onView(withText(R.string.exercise_permission_dialog_negative_button))
-            .inRoot(isDialog())
-            .perform(click())
-
-        verify(viewModel).hideExercisePermissionRequestDialog()
+            verify(viewModel).hideExercisePermissionRequestDialog()
+        }
     }
 
     @Test
     fun onDismiss_callsHideExerciseRoutePermissionDialog() {
-        launchDialog<EnableExercisePermissionDialog>(bundle, TAG)
+        launchDialog<EnableExercisePermissionDialog>(bundle, TAG).use {
+            onView(withText(R.string.exercise_permission_dialog_negative_button))
+                .inRoot(isDialog())
+                .perform(click())
 
-        onView(withText(R.string.exercise_permission_dialog_negative_button))
-            .inRoot(isDialog())
-            .perform(click())
-
-        verify(viewModel).hideExercisePermissionRequestDialog()
+            verify(viewModel).hideExercisePermissionRequestDialog()
+        }
     }
 
     companion object {

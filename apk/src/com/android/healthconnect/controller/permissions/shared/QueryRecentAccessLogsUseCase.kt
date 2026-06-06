@@ -37,7 +37,9 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.accesslog.AccessLog
 import android.util.Log
 import androidx.core.os.asOutcomeReceiver
+import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthfitness.flags.AconfigFlagHelper
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -51,6 +53,7 @@ class QueryRecentAccessLogsUseCase
 @Inject
 constructor(
     private val manager: HealthConnectManager,
+    private val healthPermissionReader: HealthPermissionReader,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : IQueryRecentAccessLogsUseCase {
 
@@ -65,7 +68,14 @@ constructor(
                     suspendCancellableCoroutine<List<AccessLog>> { continuation ->
                         manager.queryAccessLogs(Runnable::run, continuation.asOutcomeReceiver())
                     }
-                accessLogs.associate { it.packageName to it.accessTime }
+                val rawLogs = accessLogs.associate { it.packageName to it.accessTime }
+                if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+                    rawLogs.filterKeys { pkg ->
+                        healthPermissionReader.isRationaleIntentDeclared(pkg)
+                    }
+                } else {
+                    rawLogs
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "QueryRecentAccessLogsUseCase ", e)
                 emptyMap()

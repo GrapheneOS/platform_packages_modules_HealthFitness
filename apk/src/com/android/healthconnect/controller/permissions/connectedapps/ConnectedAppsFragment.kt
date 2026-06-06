@@ -27,7 +27,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commitNow
 import androidx.navigation.fragment.findNavController
@@ -61,7 +60,6 @@ import com.android.healthconnect.controller.shared.preference.HealthPreferenceFr
 import com.android.healthconnect.controller.utils.AppStoreUtils
 import com.android.healthconnect.controller.utils.AttributeResolver
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
-import com.android.healthconnect.controller.utils.NavigationUtils
 import com.android.healthconnect.controller.utils.dismissLoadingDialog
 import com.android.healthconnect.controller.utils.logging.AppPermissionsElement
 import com.android.healthconnect.controller.utils.logging.DisconnectAllAppsDialogElement
@@ -69,6 +67,7 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.MigrationElement
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.showLoadingDialog
@@ -105,7 +104,6 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
     @Inject lateinit var logger: HealthConnectLogger
     @Inject lateinit var appStoreUtils: AppStoreUtils
     @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
-    @Inject lateinit var navigationUtils: NavigationUtils
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
 
     private val viewModel: ConnectedAppsViewModel by activityViewModels()
@@ -139,7 +137,11 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
             R.id.menu_search -> {
                 searchMenuItem = menuItem
                 logger.logInteraction(AppPermissionsElement.SEARCH_BUTTON)
-                findNavController().navigate(R.id.action_connectedApps_to_searchApps)
+                findNavController()
+                    .navigateSafe(
+                        R.id.connectedAppsFragment,
+                        R.id.action_connectedApps_to_searchApps,
+                    )
                 true
             }
             R.id.menu_show_hide_system -> {
@@ -282,7 +284,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
 
     private fun deleteData(packageName: String, appName: String) {
         deletionViewModel.setDeletionType(DeleteAppData(packageName, appName))
-        childFragmentManager.setFragmentResult(START_DELETION_KEY, bundleOf())
+        childFragmentManager.setFragmentResult(START_DELETION_KEY, Bundle())
     }
 
     private fun updateNeedUpdateApps(appsList: List<ConnectedAppMetadata>) {
@@ -302,7 +304,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                     )
                 } else {
                     needUpdateAppsCategory.addPreference(
-                        getAppPreference(app) { navigationUtils.startActivity(this, intent) }
+                        getAppPreference(app) { startActivity(intent) }
                     )
                 }
             }
@@ -367,12 +369,13 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
             return
         }
         findNavController()
-            .navigate(
+            .navigateSafe(
+                R.id.connectedAppsFragment,
                 navigationId,
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to app.appMetadata.packageName,
-                    EXTRA_APP_NAME to app.appMetadata.appName,
-                ),
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, app.appMetadata.packageName)
+                    putString(EXTRA_APP_NAME, app.appMetadata.appName)
+                },
             )
     }
 
@@ -417,7 +420,11 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
             it.icon = AttributeResolver.getDrawable(requireContext(), R.attr.helpAndFeedbackIcon)
             it.logName = AppPermissionsElement.HELP_AND_FEEDBACK_BUTTON
             it.setOnPreferenceClickListener {
-                findNavController().navigate(R.id.action_connectedApps_to_helpAndFeedback)
+                findNavController()
+                    .navigateSafe(
+                        R.id.connectedAppsFragment,
+                        R.id.action_connectedApps_to_helpAndFeedback,
+                    )
                 true
             }
         }
@@ -430,7 +437,11 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
             it.summary = resources.getString(R.string.check_for_updates_description)
             it.logName = AppPermissionsElement.CHECK_FOR_UPDATES_BUTTON
             it.setOnPreferenceClickListener {
-                findNavController().navigate(R.id.action_connected_apps_to_updated_apps)
+                findNavController()
+                    .navigateSafe(
+                        R.id.connectedAppsFragment,
+                        R.id.action_connected_apps_to_updated_apps,
+                    )
                 true
             }
         }
@@ -444,7 +455,11 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
             it.summary = resources.getString(R.string.see_all_compatible_apps_description)
             it.logName = AppPermissionsElement.SEE_ALL_COMPATIBLE_APPS_BUTTON
             it.setOnPreferenceClickListener {
-                findNavController().navigate(R.id.action_connected_apps_to_play_store)
+                findNavController()
+                    .navigateSafe(
+                        R.id.connectedAppsFragment,
+                        R.id.action_connected_apps_to_play_store,
+                    )
                 true
             }
         }
@@ -478,7 +493,11 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                         resources.getString(R.string.app_update_needed_banner_button),
                         MigrationElement.MIGRATION_APP_UPDATE_BUTTON,
                     ) {
-                        findNavController().navigate(R.id.action_connected_apps_to_updated_apps)
+                        findNavController()
+                            .navigateSafe(
+                                R.id.connectedAppsFragment,
+                                R.id.action_connected_apps_to_updated_apps,
+                            )
                     }
                 }
 
@@ -486,7 +505,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                     resources.getString(R.string.app_update_needed_banner_learn_more_button),
                     MigrationElement.MIGRATION_APP_UPDATE_LEARN_MORE_BUTTON,
                 ) {
-                    deviceInfoUtils.openHCGetStartedLink(requireActivity())
+                    deviceInfoUtils.openHCIntegrationLink(requireActivity())
                 }
                 banner.title = resources.getString(R.string.app_update_needed_banner_title)
 

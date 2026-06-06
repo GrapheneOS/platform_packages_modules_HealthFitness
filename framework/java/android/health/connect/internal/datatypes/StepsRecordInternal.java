@@ -17,6 +17,7 @@ package android.health.connect.internal.datatypes;
 
 import static android.health.connect.Constants.DEFAULT_INT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -25,8 +26,8 @@ import android.os.Parcel;
 
 /**
  * @see StepsRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_STEPS)
 public final class StepsRecordInternal extends IntervalRecordInternal<StepsRecord> {
     private int mCount = DEFAULT_INT;

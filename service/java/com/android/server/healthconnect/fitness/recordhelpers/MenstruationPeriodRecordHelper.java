@@ -15,6 +15,7 @@
  */
 package com.android.server.healthconnect.fitness.recordhelpers;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -26,9 +27,8 @@ import java.util.List;
 
 /**
  * Helper class for MenstruationPeriodRecord.
- *
- * @hide
  */
+@Hide
 public final class MenstruationPeriodRecordHelper
         extends IntervalRecordHelper<MenstruationPeriodRecordInternal> {
     private static final String MENSTRUATION_PERIOD_RECORD_TABLE_NAME =

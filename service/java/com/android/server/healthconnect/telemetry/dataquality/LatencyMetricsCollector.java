@@ -19,6 +19,7 @@ package com.android.server.healthconnect.telemetry.dataquality;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getReadLastWeekSessionsRequest;
 
+import android.annotation.Hide;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 
@@ -29,24 +30,26 @@ import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.SleepSessionRecordHelper;
 import com.android.server.healthconnect.storage.TransactionManager;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * A class to collect latency metrics.
- *
- * @hide
  */
+@Hide
 public final class LatencyMetricsCollector {
 
     private final TransactionManager mTransactionManager;
     private final AppInfoHelper mAppInfoHelper;
+    private final Clock mClock;
 
     public LatencyMetricsCollector(
-            TransactionManager transactionManager, AppInfoHelper appInfoHelper) {
+            TransactionManager transactionManager, AppInfoHelper appInfoHelper, Clock clock) {
         mTransactionManager = transactionManager;
         mAppInfoHelper = appInfoHelper;
+        mClock = clock;
     }
 
     /** Collects latency for past 7 days' exercise sessions. */
@@ -61,7 +64,9 @@ public final class LatencyMetricsCollector {
 
     private List<LatencyMetricsData> readLastWeekSessions(String tableName) {
         List<LatencyMetricsData> latencyMetricsPerRecordList = new ArrayList<>();
-        try (Cursor cursor = mTransactionManager.read(getReadLastWeekSessionsRequest(tableName))) {
+        try (Cursor cursor =
+                mTransactionManager.read(
+                        getReadLastWeekSessionsRequest(tableName, mClock.instant()))) {
             while (cursor.moveToNext()) {
                 long endTime = getCursorLong(cursor, IntervalRecordHelper.END_TIME_COLUMN_NAME);
                 long lastModifiedTime =

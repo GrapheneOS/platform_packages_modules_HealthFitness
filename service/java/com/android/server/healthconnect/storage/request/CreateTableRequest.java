@@ -18,6 +18,7 @@ package com.android.server.healthconnect.storage.request;
 
 import static com.android.server.healthconnect.storage.utils.StorageUtils.DELIMITER;
 
+import android.annotation.Hide;
 import android.health.connect.Constants;
 import android.util.Pair;
 import android.util.Slog;
@@ -32,9 +33,8 @@ import java.util.Objects;
  *
  * <p>Note: For every child table. This class automatically creates index statements for all the
  * defined foreign keys.
- *
- * @hide
  */
+@Hide
 public final class CreateTableRequest {
     public static final String TAG = "HealthConnectCreate";
     public static final String FOREIGN_KEY_COMMAND = " FOREIGN KEY (";

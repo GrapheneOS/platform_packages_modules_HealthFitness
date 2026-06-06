@@ -41,6 +41,7 @@ import android.health.connect.internal.datatypes.BloodPressureRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.util.Pair;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -61,7 +62,6 @@ import com.android.server.healthconnect.storage.utils.WhereClauses;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -76,7 +76,9 @@ import java.util.UUID;
 public class RecordHelperTest {
     private static final String TEST_PACKAGE_NAME = "package.name";
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private FitnessTestUtils mFitnessTestUtils;
@@ -199,6 +201,8 @@ public class RecordHelperTest {
                             cursor,
                             pageSize,
                             PageTokenWrapper.ofAscending(isAscending),
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
                             mAppInfoHelper);
             assertThat(page1.first).hasSize(pageSize);
             assertThat(page1.first.get(0).getClientRecordId()).isEqualTo("client.id2");
@@ -217,7 +221,13 @@ public class RecordHelperTest {
         try (Cursor cursor = mTransactionManager.read(request2)) {
             Pair<List<RecordInternal<?>>, PageTokenWrapper> page2 =
                     helper.getNextInternalRecordsPageAndToken(
-                            mDeviceInfoHelper, cursor, pageSize, expectedPageToken, mAppInfoHelper);
+                            mDeviceInfoHelper,
+                            cursor,
+                            pageSize,
+                            expectedPageToken,
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
+                            mAppInfoHelper);
             assertThat(page2.first).hasSize(pageSize);
             assertThat(page2.first.get(0).getClientRecordId()).isEqualTo("client.id1");
             assertThat(page2.second).isEqualTo(EMPTY_PAGE_TOKEN);
@@ -288,6 +298,8 @@ public class RecordHelperTest {
                             cursor,
                             pageSize,
                             PageTokenWrapper.ofAscending(isAscending),
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
                             mAppInfoHelper);
             assertThat(page1.first).hasSize(3);
             assertThat(page1.first.get(0).getClientRecordId()).isEqualTo("id1");
@@ -307,7 +319,13 @@ public class RecordHelperTest {
         try (Cursor cursor = mTransactionManager.read(request2.getReadTableRequest())) {
             Pair<List<RecordInternal<?>>, PageTokenWrapper> page2 =
                     helper.getNextInternalRecordsPageAndToken(
-                            mDeviceInfoHelper, cursor, pageSize, expectedPageToken, mAppInfoHelper);
+                            mDeviceInfoHelper,
+                            cursor,
+                            pageSize,
+                            expectedPageToken,
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
+                            mAppInfoHelper);
             assertThat(page2.first).hasSize(pageSize);
             assertThat(page2.first.get(0).getClientRecordId()).isEqualTo("id4");
             assertThat(page2.first.get(1).getClientRecordId()).isEqualTo("id5");
@@ -332,11 +350,63 @@ public class RecordHelperTest {
                             cursor,
                             /* requestSize= */ 2,
                             incorrectToken,
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
                             mAppInfoHelper);
             // skip the first record, but preserve the second because start time is different
             assertThat(result.first).hasSize(1);
             assertThat(result.first.get(0).getClientRecordId()).isEqualTo("id2");
             assertThat(result.second).isEqualTo(EMPTY_PAGE_TOKEN);
+        }
+    }
+
+    @Test
+    public void skipOffsetRecords_offsetZero_noSkipping() {
+        RecordHelper<?> helper = new StepsRecordHelper();
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, buildStepsRecord(4000, 5000, 100));
+        ReadTableRequest request = new ReadTableRequest(STEPS_TABLE_NAME);
+        try (Cursor cursor = mTransactionManager.read(request)) {
+            PageTokenWrapper pageToken = PageTokenWrapper.of(true, 0, 0);
+            helper.skipOffsetRecords(cursor, pageToken);
+            assertThat(cursor.getPosition()).isEqualTo(-1); // Before first record
+        }
+    }
+
+    @Test
+    public void skipOffsetRecords_offsetSet_sameStartTime_skipsCorrectly() {
+        RecordHelper<?> helper = new StepsRecordHelper();
+        mFitnessTestUtils.insertRecords(
+                TEST_PACKAGE_NAME,
+                buildStepsRecord("id1", 4000, 5000, 100),
+                buildStepsRecord("id2", 4000, 5000, 100),
+                buildStepsRecord("id3", 4000, 5000, 100));
+        ReadTableRequest request = new ReadTableRequest(STEPS_TABLE_NAME);
+        try (Cursor cursor = mTransactionManager.read(request)) {
+            PageTokenWrapper pageToken = PageTokenWrapper.of(true, 4000, 2);
+            helper.skipOffsetRecords(cursor, pageToken);
+            assertThat(cursor.getPosition()).isEqualTo(1); // Pointing to id2 (index 1)
+            cursor.moveToNext();
+            assertThat(cursor.getString(cursor.getColumnIndex("client_record_id")))
+                    .isEqualTo("id3");
+        }
+    }
+
+    @Test
+    public void skipOffsetRecords_offsetSet_differentStartTime_stopsEarly() {
+        RecordHelper<?> helper = new StepsRecordHelper();
+        mFitnessTestUtils.insertRecords(
+                TEST_PACKAGE_NAME,
+                buildStepsRecord("id1", 4000, 5000, 100),
+                buildStepsRecord("id2", 5000, 6000, 100));
+        ReadTableRequest request = new ReadTableRequest(STEPS_TABLE_NAME);
+        try (Cursor cursor = mTransactionManager.read(request)) {
+            PageTokenWrapper pageToken = PageTokenWrapper.of(true, 4000, 2);
+            helper.skipOffsetRecords(cursor, pageToken);
+            assertThat(cursor.getPosition())
+                    .isEqualTo(0); // Pointing to id1 (index 0) because id2 has different start time
+            cursor.moveToNext();
+            assertThat(cursor.getString(cursor.getColumnIndex("client_record_id")))
+                    .isEqualTo("id2");
         }
     }
 
@@ -389,6 +459,7 @@ public class RecordHelperTest {
                 /* enforceSelfRead= */ false,
                 /* startDateAccess= */ 0,
                 /* grantedExtraReadPermissions= */ Set.of(),
+                /* grantedGranularPermissions= */ Set.of(),
                 /* isInForeground= */ true,
                 mAppInfoHelper);
     }

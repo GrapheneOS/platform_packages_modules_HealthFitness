@@ -18,10 +18,7 @@ package android.health.connect.changelog;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-
-import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.datatypes.DataOrigin;
@@ -33,12 +30,11 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.ArraySet;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -111,13 +107,13 @@ public final class ChangeLogTokenRequest implements Parcelable {
         return mRecordTypeIds.stream().map(map::get).collect(Collectors.toSet());
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public Set<String> getPackageNamesToFilter() {
         return mPackageNames;
     }
 
-    /** @hide */
+    @Hide
     @NonNull
     public Set<@RecordTypeIdentifier.RecordType Integer> getRecordTypeIds() {
         return mRecordTypeIds;
@@ -125,7 +121,6 @@ public final class ChangeLogTokenRequest implements Parcelable {
 
     /** Returns a set of medical resource types for which logs are requested */
     @NonNull
-    @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
     public Set<@MedicalResource.MedicalResourceType Integer> getMedicalResourceTypes() {
         return mMedicalResourceTypes;
     }
@@ -160,6 +155,15 @@ public final class ChangeLogTokenRequest implements Parcelable {
         return Objects.hash(mPackageNames, mRecordTypeIds, mMedicalResourceTypes);
     }
 
+    @Hide
+    @NonNull
+    public ChangeLogTokenRequest toUnmasked(@NonNull Function<String, String> packageUnmasker) {
+        return new ChangeLogTokenRequest(
+                mPackageNames.stream().map(packageUnmasker).collect(Collectors.toSet()),
+                mRecordTypeIds,
+                mMedicalResourceTypes);
+    }
+
     /** Builder for {@link ChangeLogTokenRequest} */
     public static final class Builder {
         /**
@@ -179,7 +183,7 @@ public final class ChangeLogTokenRequest implements Parcelable {
         @NonNull
         public Builder addRecordType(@NonNull Class<? extends Record> recordType) {
             Objects.requireNonNull(recordType);
-            if (isPhrChangeLogsEnabled() && !mMedicalResourceTypes.isEmpty()) {
+            if (!mMedicalResourceTypes.isEmpty()) {
                 throw new IllegalArgumentException(
                         "Record types and Medical Resource types can't both be set");
             }
@@ -205,7 +209,6 @@ public final class ChangeLogTokenRequest implements Parcelable {
          * Record type or Medical Resource types can't both be set.
          */
         @NonNull
-        @FlaggedApi(FLAG_PHR_CHANGE_LOGS)
         public Builder addMedicalResourceType(
                 @MedicalResource.MedicalResourceType int medicalResourceType) {
             if (!mRecordTypes.isEmpty()) {
@@ -219,7 +222,7 @@ public final class ChangeLogTokenRequest implements Parcelable {
         /**
          * Returns Object of {@link ChangeLogTokenRequest}
          *
-         * @throws IllegalArgumentException if validation fails:
+         * @throws IllegalStateException if validation fails:
          *     <ul>
          *       <li>At least one Record type or Medical Resource type must be set
          *       <li>Record type or Medical Resource types can't both be set
@@ -263,18 +266,12 @@ public final class ChangeLogTokenRequest implements Parcelable {
     private static void validate(
             @NonNull Set<@RecordTypeIdentifier.RecordType Integer> recordTypeIds,
             @NonNull Set<@MedicalResource.MedicalResourceType Integer> medicalResourceTypes) {
-        if (isPhrChangeLogsEnabled()) {
-            if (recordTypeIds.isEmpty() && medicalResourceTypes.isEmpty()) {
-                throw new IllegalStateException(
-                        "At least one Record type or Medical Resource type must be set");
-            } else if (!recordTypeIds.isEmpty() && !medicalResourceTypes.isEmpty()) {
-                throw new IllegalStateException(
-                        "Record types and Medical Resource types can't both be set");
-            }
-        } else {
-            if (recordTypeIds.isEmpty()) {
-                throw new IllegalStateException("Requested record types must not be empty");
-            }
+        if (recordTypeIds.isEmpty() && medicalResourceTypes.isEmpty()) {
+            throw new IllegalStateException(
+                    "At least one Record type or Medical Resource type must be set");
+        } else if (!recordTypeIds.isEmpty() && !medicalResourceTypes.isEmpty()) {
+            throw new IllegalStateException(
+                    "Record types and Medical Resource types can't both be set");
         }
 
         try {
@@ -286,9 +283,7 @@ public final class ChangeLogTokenRequest implements Parcelable {
                                     recordTypeId,
                                     allRecordTypeIdentifiers,
                                     RecordTypeIdentifier.RecordType.class.getSimpleName()));
-            if (isPhrChangeLogsEnabled()) {
-                medicalResourceTypes.forEach(MedicalResource::validateMedicalResourceType);
-            }
+            medicalResourceTypes.forEach(MedicalResource::validateMedicalResourceType);
         } catch (IllegalArgumentException e) {
             throw new IllegalStateException(e);
         }

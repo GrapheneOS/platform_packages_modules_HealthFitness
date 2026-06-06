@@ -73,12 +73,13 @@ java_library {
     sdk_version: "module_current",
     min_sdk_version: "34",
     static_libs: [
+        "androidx.test.espresso.idling-resource",
         "kotlin-stdlib",
         "hilt_android",
-        "guava",
     ],
     kotlincflags: ["-Xjvm-default=all"],
     apex_available: ["com.android.healthfitness"],
+    plugins: ["dagger2-compiler"],
 }
 
 java_library {
@@ -93,11 +94,11 @@ java_library {
     static_libs: [
         "kotlin-stdlib",
         "hilt_android",
-        "guava",
         "HealthConnectUseCase",
     ],
     kotlincflags: ["-Xjvm-default=all"],
     apex_available: ["com.android.healthfitness"],
+    plugins: ["dagger2-compiler"],
 }
 
 java_library {
@@ -113,7 +114,6 @@ java_library {
         "kotlin-stdlib",
         "hilt_android",
         "kotlinx-coroutines-android",
-        "guava",
         "HealthConnectUseCase",
     ],
     kotlincflags: ["-Xjvm-default=all"],
@@ -130,10 +130,10 @@ java_library {
         "framework-healthfitness.impl", // export ui needs access to healthfitness hidden apis.
     ],
     static_libs: [
+        "androidx.test.espresso.idling-resource",
         "kotlin-stdlib",
         "hilt_android",
         "kotlinx-coroutines-android",
-        "guava",
         "HealthConnectUseCase",
     ],
     kotlincflags: ["-Xjvm-default=all"],
@@ -153,7 +153,6 @@ java_library {
         "kotlin-stdlib",
         "hilt_android",
         "kotlinx-coroutines-android",
-        "guava",
         "HealthConnectUseCase",
     ],
     kotlincflags: ["-Xjvm-default=all"],
@@ -210,8 +209,11 @@ android_library {
         "framework-permission-s.stubs.module_lib",
     ],
     static_libs: [
+        "androidx.test.espresso.idling-resource",
+        "modules-utils-build",
         "com.google.android.material_material",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "HealthConnectPermissionsApis",
         "HealthConnectMigrationApis",
         "HealthConnectExportApis",
@@ -266,6 +268,10 @@ android_library {
         baseline_filename: "lint-baseline.xml",
         error_checks: ["NewApi"],
     },
+    plugins: ["dagger2-compiler"],
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
 }
 
 // Opt-out config for optimizing the HealthConnectController target using R8.
@@ -292,10 +298,16 @@ healthconnectcontroller_optimized_java_defaults {
                     enabled: true,
                     optimize: true,
                     shrink_resources: true,
+                    ignore_warnings: false,
                 },
             },
         },
     },
+}
+
+filegroup {
+    name: "preinstalled-packages-com.android.healthconnect.controller.xml",
+    srcs: ["sysconfig/preinstalled-packages-com.android.healthconnect.controller.xml"],
 }
 
 android_app {
@@ -308,6 +320,7 @@ android_app {
     min_sdk_version: "34",
     privileged: true,
     privapp_allowlist: ":privapp_allowlist_com.android.healthconnect.controller.xml",
+    preinstall_allowlist: ":preinstalled-packages-com.android.healthconnect.controller.xml",
     rename_resources_package: false,
     updatable: true,
     additional_manifests: [
@@ -328,8 +341,11 @@ android_app {
         "hilt_android",
     ],
     libs: [
-        "framework-healthfitness.stubs.module_lib",
+        "framework-healthfitness.impl",
         "framework-annotations-lib",
+    ],
+    optional_uses_libs: [
+        "wear-sdk",
     ],
     apex_available: ["com.android.healthfitness"],
     flags_packages: [
@@ -343,6 +359,9 @@ android_library {
     static_libs: [
         "HealthConnectLibrary",
         "hilt_android",
+    ],
+    libs: [
+        "framework-healthfitness.impl",
     ],
     visibility: [
         "//vendor:__subpackages__",

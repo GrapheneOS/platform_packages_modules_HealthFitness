@@ -29,13 +29,13 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.internal.datatypes.ExerciseSegmentInternal;
 import android.util.ArraySet;
 import android.util.Pair;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.storage.request.AlterTableRequest;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.UpsertTableRequest;
@@ -48,9 +48,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link android.health.connect.datatypes.ExerciseSegment}.
- *
- * @hide
  */
+@Hide
 public class ExerciseSegmentRecordHelper {
     public static final String EXERCISE_SEGMENT_RECORD_TABLE_NAME = "exercise_segments_table";
     private static final String EXERCISE_SEGMENT_START_TIME = "segment_start_time";
@@ -112,19 +111,15 @@ public class ExerciseSegmentRecordHelper {
                         .setSegmentType(getCursorInt(cursor, EXERCISE_SEGMENT_TYPE))
                         .setRepetitionsCount(
                                 getCursorInt(cursor, EXERCISE_SEGMENT_REPETITIONS_COUNT));
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
-                segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
-            }
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
-                segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
-            }
-            if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
-                segment.setRateOfPerceivedExertion(
-                        (float)
-                                getCursorDouble(
-                                        cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
-            }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
+            segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
+            segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
+            segment.setRateOfPerceivedExertion(
+                    (float) getCursorDouble(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
         }
         segmentsSet.add(segment);
     }
@@ -134,13 +129,31 @@ public class ExerciseSegmentRecordHelper {
         contentValues.put(EXERCISE_SEGMENT_END_TIME, segment.getEndTime());
         contentValues.put(EXERCISE_SEGMENT_TYPE, segment.getSegmentType());
         contentValues.put(EXERCISE_SEGMENT_REPETITIONS_COUNT, segment.getRepetitionsCount());
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            contentValues.put(EXERCISE_SEGMENT_WEIGHT_GRAMS, segment.getWeightGrams());
-            contentValues.put(EXERCISE_SEGMENT_SET_INDEX, segment.getSetIndex());
-            contentValues.put(
-                    EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION,
-                    segment.getRateOfPerceivedExertion());
+        contentValues.put(EXERCISE_SEGMENT_WEIGHT_GRAMS, segment.getWeightGrams());
+        contentValues.put(EXERCISE_SEGMENT_SET_INDEX, segment.getSetIndex());
+        contentValues.put(
+                EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION, segment.getRateOfPerceivedExertion());
+    }
+
+    static ExerciseSegmentInternal populateSegment(Cursor cursor) {
+        ExerciseSegmentInternal segment =
+                new ExerciseSegmentInternal()
+                        .setStartTime(getCursorLong(cursor, EXERCISE_SEGMENT_START_TIME))
+                        .setEndTime(getCursorLong(cursor, EXERCISE_SEGMENT_END_TIME))
+                        .setSegmentType(getCursorInt(cursor, EXERCISE_SEGMENT_TYPE))
+                        .setRepetitionsCount(
+                                getCursorInt(cursor, EXERCISE_SEGMENT_REPETITIONS_COUNT));
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS)) {
+            segment.setWeightGrams(getCursorDouble(cursor, EXERCISE_SEGMENT_WEIGHT_GRAMS));
         }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_SET_INDEX)) {
+            segment.setSetIndex(getCursorInt(cursor, EXERCISE_SEGMENT_SET_INDEX));
+        }
+        if (!isNullValue(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION)) {
+            segment.setRateOfPerceivedExertion(
+                    (float) getCursorDouble(cursor, EXERCISE_SEGMENT_RATE_OF_PERCEIVED_EXERTION));
+        }
+        return segment;
     }
 
     static SqlJoin getJoinReadRequest(String parentTableName) {

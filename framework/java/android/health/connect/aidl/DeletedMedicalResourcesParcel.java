@@ -16,9 +16,7 @@
 
 package android.health.connect.aidl;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-
-import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.MedicalResourceId;
 import android.health.connect.changelog.ChangeLogsResponse.DeletedMedicalResource;
@@ -32,10 +30,8 @@ import java.util.List;
 
 /**
  * A {@link Parcelable} that reads and writes {@link DeletedMedicalResource}s.
- *
- * @hide
  */
-@FlaggedApi(FLAG_PHR_CHANGE_LOGS)
+@Hide
 public final class DeletedMedicalResourcesParcel implements Parcelable {
 
     @NonNull

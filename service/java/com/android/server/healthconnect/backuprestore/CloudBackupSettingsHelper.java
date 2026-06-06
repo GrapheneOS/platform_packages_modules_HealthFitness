@@ -18,6 +18,7 @@ package com.android.server.healthconnect.backuprestore;
 
 import static com.android.server.healthconnect.common.preferences.PreferencesManager.AUTO_DELETE_DURATION_RECORDS_KEY;
 
+import android.annotation.Hide;
 import android.util.Slog;
 
 import com.android.internal.annotations.VisibleForTesting;
@@ -36,9 +37,8 @@ import java.util.stream.Stream;
 /**
  * Class that manages compiling the subset of user settings that is supported for backup and restore
  * into a proto.
- *
- * @hide
  */
+@Hide
 public final class CloudBackupSettingsHelper {
 
     private final HealthDataCategoryPriorityHelper mPriorityHelper;

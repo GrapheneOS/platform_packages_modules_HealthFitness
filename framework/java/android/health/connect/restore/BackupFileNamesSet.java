@@ -16,6 +16,7 @@
 
 package android.health.connect.restore;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -26,13 +27,12 @@ import java.util.Set;
 
 /**
  * Parcelable for passing a set of file names.
- *
- * @hide
  */
+@Hide
 public final class BackupFileNamesSet implements Parcelable {
     private final Set<String> mFileNames;
 
-    /** @hide */
+    @Hide
     public BackupFileNamesSet(@NonNull Set<String> fileNames) {
         Objects.requireNonNull(fileNames);
         mFileNames = fileNames;

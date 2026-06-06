@@ -37,13 +37,13 @@ import android.health.connect.aidl.DeleteUsingFiltersRequestParcel;
 import android.health.connect.aidl.RecordIdFiltersParcel;
 import android.health.connect.datatypes.Record;
 import android.health.connect.internal.datatypes.RecordInternal;
-import android.util.ArrayMap;
 
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordDeleteHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordReadHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.storage.HealthConnectDatabase;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -59,16 +59,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Util class provides shared functionality for db transaction testing. */
 public final class FitnessTestUtils {
     private static final Set<String> NO_EXTRA_PERMS = Set.of();
+    private static final Set<String> ALL_GRANULAR_PERMS =
+            InternalHealthConnectMappings.getInstance().getRecordHelpers().stream()
+                    .flatMap(recordHelper -> recordHelper.getGranularReadPermissions().stream())
+                    .collect(Collectors.toSet());
     private static final String TEST_PACKAGE_NAME = "package.name";
     private final TransactionManager mTransactionManager;
     private final FitnessRecordUpsertHelper mFitnessRecordUpsertHelper;
     private final FitnessRecordReadHelper mFitnessRecordReadHelper;
     private final FitnessRecordDeleteHelper mFitnessRecordDeleteHelper;
     private final AppInfoHelper mAppInfoHelper;
+    private final InternalHealthConnectMappings mInternalHealthConnectMappings;
 
     public FitnessTestUtils(HealthConnectInjector injector) {
         mTransactionManager = injector.getTransactionManager();
@@ -76,6 +82,7 @@ public final class FitnessTestUtils {
         mFitnessRecordReadHelper = injector.getFitnessRecordReadHelper();
         mFitnessRecordDeleteHelper = injector.getFitnessRecordDeleteHelper();
         mAppInfoHelper = injector.getAppInfoHelper();
+        mInternalHealthConnectMappings = injector.getInternalHealthConnectMappings();
     }
 
     /**
@@ -111,8 +118,11 @@ public final class FitnessTestUtils {
 
     /** Inserts records attributed to the given package. */
     public List<String> insertRecords(String packageName, List<RecordInternal<?>> records) {
+        // Treat all permissions as granted to pass any per-record checks.
+        Set<String> grantedPerRecordWritePermissions =
+                mInternalHealthConnectMappings.getAllPerRecordWritePermissions();
         return mFitnessRecordUpsertHelper.insertRecords(
-                packageName, records, /* extraPermsStateMap= */ new ArrayMap<>(), true);
+                packageName, records, grantedPerRecordWritePermissions, true);
     }
 
     /** Inserts records where the UUID and the package name need to be provided. */
@@ -128,23 +138,44 @@ public final class FitnessTestUtils {
 
     /** Inserts records attributed to the given package. */
     public void updateRecords(String packageName, List<RecordInternal<?>> records) {
+        // Treat all permissions as granted to pass any per-record checks.
+        Set<String> grantedPerRecordWritePermissions =
+                mInternalHealthConnectMappings.getAllPerRecordWritePermissions();
         mFitnessRecordUpsertHelper.updateRecords(
-                packageName, records, /* extraPermsStateMap= */ new ArrayMap<>());
+                packageName,
+                records,
+                grantedPerRecordWritePermissions,
+                /* shouldGenerateAccessLogs= */ true);
     }
 
     /** Deletes records with the given IDs from storage. */
     public void deleteRecords(String packageName, RecordIdFilter... recordIdFilters) {
-        deleteRecords(packageName, List.of(recordIdFilters));
+        // Treat all permissions as granted to pass any per-record checks.
+        Set<String> grantedPerRecordWritePermissions =
+                mInternalHealthConnectMappings.getAllPerRecordWritePermissions();
+        deleteRecords(packageName, List.of(recordIdFilters), grantedPerRecordWritePermissions);
     }
 
-    private void deleteRecords(String packageName, List<RecordIdFilter> recordIdFilters) {
+    /** Deletes records with the given IDs from storage while enforcing extra permissions. */
+    public void deleteRecords(
+            String packageName,
+            Set<String> grantedPerRecordWritePermissions,
+            RecordIdFilter... recordIdFilters) {
+        deleteRecords(packageName, List.of(recordIdFilters), grantedPerRecordWritePermissions);
+    }
+
+    private void deleteRecords(
+            String packageName,
+            List<RecordIdFilter> recordIdFilters,
+            Set<String> grantedPerRecordWritePermissions) {
         DeleteUsingFiltersRequestParcel parcel =
                 new DeleteUsingFiltersRequestParcel(
                         new RecordIdFiltersParcel(recordIdFilters), packageName);
         mFitnessRecordDeleteHelper.deleteRecords(
                 packageName,
                 parcel,
-                /* holdsDataManagementPermission= */ false,
+                grantedPerRecordWritePermissions,
+                /* enforceSelfDelete= */ false,
                 /* shouldRecordAccessLog= */ false);
     }
 
@@ -168,8 +199,9 @@ public final class FitnessTestUtils {
                 mTransactionManager,
                 packageName,
                 recordTypeToUuids,
-                /* startDateAccessMillis= */ NO_EXTRA_PERMS,
-                0,
+                NO_EXTRA_PERMS,
+                ALL_GRANULAR_PERMS,
+                /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 shouldRecordAccessLogs);
     }
@@ -189,12 +221,12 @@ public final class FitnessTestUtils {
                         mTransactionManager,
                         packageName,
                         request.toReadRecordsRequestParcel(),
-                        /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_EXTRA_PERMS,
+                        ALL_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ true,
                         /* shouldRecordAccessLogs= */ false,
-                        /* enforceSelfRead */ false,
-                        /* packageNamesByAppIds= */ null)
+                        /* enforceSelfRead */ false)
                 .first;
     }
 

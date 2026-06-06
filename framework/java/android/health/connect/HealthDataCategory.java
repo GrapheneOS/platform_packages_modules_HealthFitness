@@ -16,9 +16,7 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
-
-import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.Record;
@@ -29,8 +27,6 @@ import java.lang.annotation.RetentionPolicy;
 /**
  * Represents DataCategory for a {@link Record}. A record can only belong to one and only one {@link
  * HealthDataCategory}.
- *
- * @hide
  */
 @SystemApi
 public class HealthDataCategory {
@@ -42,12 +38,13 @@ public class HealthDataCategory {
     public static final int SLEEP = 5;
     public static final int VITALS = 6;
 
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final int WELLNESS = 7;
+
+    public static final int SYMPTOMS = 8;
 
     private HealthDataCategory() {}
 
-    /** @hide */
+    @Hide
     @IntDef({
         UNKNOWN,
         ACTIVITY,
@@ -56,7 +53,8 @@ public class HealthDataCategory {
         NUTRITION,
         SLEEP,
         VITALS,
-        WELLNESS
+        WELLNESS,
+        SYMPTOMS
     })
     @Retention(RetentionPolicy.SOURCE)
     public @interface Type {}

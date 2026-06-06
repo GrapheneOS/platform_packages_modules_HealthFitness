@@ -18,14 +18,18 @@ package com.android.server.healthconnect.fitness;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 
 import android.content.Context;
 import android.health.connect.accesslog.AccessLog;
+import android.health.connect.datatypes.SymptomRecord;
+import android.health.connect.internal.datatypes.SymptomRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.RecordInternalFactory;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
-import android.util.ArrayMap;
+import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -43,20 +47,23 @@ import com.android.server.healthconnect.storage.request.ReadTableRequest;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
 public class FitnessRecordUpsertHelperTest {
 
+    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     private static final String TEST_PACKAGE_NAME = "package.name";
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private TransactionManager mTransactionManager;
@@ -91,7 +98,7 @@ public class FitnessRecordUpsertHelperTest {
                 List.of(
                         RecordInternalFactory.buildStepsRecord(500, 750, 100)
                                 .setPackageName(TEST_PACKAGE_NAME)),
-                new ArrayMap<>(),
+                /* grantedPerRecordWritePermissions */ Set.of(),
                 /* shouldGenerateAccessLogs= */ true);
 
         assertThat(mTransactionManager.count(new ReadTableRequest(ChangeLogsHelper.TABLE_NAME)))
@@ -107,7 +114,7 @@ public class FitnessRecordUpsertHelperTest {
                 List.of(
                         RecordInternalFactory.buildStepsRecord(500, 750, 100)
                                 .setPackageName(TEST_PACKAGE_NAME)),
-                new ArrayMap<>(),
+                /* grantedPerRecordWritePermissions */ Set.of(),
                 /* shouldGenerateAccessLogs= */ false);
 
         List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
@@ -127,5 +134,134 @@ public class FitnessRecordUpsertHelperTest {
                 .isEqualTo(1);
         List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void insertSymptomsRecords_updateSymptomType_throwsException() {
+        SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
+        symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
+        // Set to generate same UUID for the record on inserting again
+        symptomRecordInternal.setClientRecordId("123");
+
+        String uuid =
+                mFitnessRecordUpsertHelper
+                        .insertRecords(
+                                TEST_PACKAGE_NAME,
+                                List.of(symptomRecordInternal),
+                                /* grantedPerRecordWritePermissions */ Set.of(),
+                                /* shouldGenerateAccessLogs= */ true)
+                        .get(0);
+
+        symptomRecordInternal.setUuid(uuid);
+        symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_COUGH);
+
+        IllegalArgumentException thrown =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                mFitnessRecordUpsertHelper.insertRecords(
+                                        TEST_PACKAGE_NAME,
+                                        List.of(
+                                                symptomRecordInternal,
+                                                new SymptomRecordInternal()
+                                                        .setSymptomType(
+                                                                SymptomRecord.SYMPTOM_TYPE_ACNE)),
+                                        /* grantedPerRecordWritePermissions */ Set.of(),
+                                        /* shouldGenerateAccessLogs= */ true));
+
+        assertThat(thrown).hasMessageThat().isEqualTo("Updating Symptom type is not allowed.");
+    }
+
+    @Test
+    public void insertSymptomsRecords_doNotUpdateSymptomType_successfulInsert() {
+        SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
+        symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
+        // Set to generate same UUID for the record on inserting again
+        symptomRecordInternal.setClientRecordId("123");
+
+        String uuid =
+                mFitnessRecordUpsertHelper
+                        .insertRecords(
+                                TEST_PACKAGE_NAME,
+                                List.of(symptomRecordInternal),
+                                /* grantedPerRecordWritePermissions */ Set.of(),
+                                /* shouldGenerateAccessLogs= */ true)
+                        .get(0);
+
+        symptomRecordInternal.setUuid(uuid);
+        symptomRecordInternal.setNotes("Testing");
+
+        List<String> uuids =
+                mFitnessRecordUpsertHelper.insertRecords(
+                        TEST_PACKAGE_NAME,
+                        List.of(
+                                symptomRecordInternal,
+                                new SymptomRecordInternal()
+                                        .setSymptomType(SymptomRecord.SYMPTOM_TYPE_ACNE)),
+                        /* grantedPerRecordWritePermissions */ Set.of(),
+                        /* shouldGenerateAccessLogs= */ true);
+
+        assertThat(uuids).contains(uuid);
+    }
+
+    @Test
+    public void updateSymptomsRecords_updateSymptomType_throwsException() {
+        SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
+        symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
+        // Set to generate same UUID for the record on inserting again
+        symptomRecordInternal.setClientRecordId("123");
+
+        String uuid =
+                mFitnessRecordUpsertHelper
+                        .insertRecords(
+                                TEST_PACKAGE_NAME,
+                                List.of(symptomRecordInternal),
+                                /* grantedPerRecordWritePermissions */ Set.of(),
+                                /* shouldGenerateAccessLogs= */ true)
+                        .get(0);
+
+        symptomRecordInternal.setUuid(uuid);
+        symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_COUGH);
+
+        IllegalArgumentException thrown =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                mFitnessRecordUpsertHelper.updateRecords(
+                                        TEST_PACKAGE_NAME,
+                                        List.of(symptomRecordInternal),
+                                        /* grantedPerRecordWritePermissions */ Set.of(),
+                                        /* shouldGenerateAccessLogs= */ true));
+
+        assertThat(thrown).hasMessageThat().isEqualTo("Updating Symptom type is not allowed.");
+    }
+
+    @Test
+    public void updateSymptomsRecords_doNotUpdateSymptomType_successfulUpdate() {
+        SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
+        symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
+        // Set to generate same UUID for the record on inserting again
+        symptomRecordInternal.setClientRecordId("123");
+
+        String uuid =
+                mFitnessRecordUpsertHelper
+                        .insertRecords(
+                                TEST_PACKAGE_NAME,
+                                List.of(symptomRecordInternal),
+                                /* grantedPerRecordWritePermissions */ Set.of(),
+                                /* shouldGenerateAccessLogs= */ true)
+                        .get(0);
+
+        symptomRecordInternal.setUuid(uuid);
+        symptomRecordInternal.setNotes("Testing");
+
+        List<String> uuids =
+                mFitnessRecordUpsertHelper.updateRecords(
+                        TEST_PACKAGE_NAME,
+                        List.of(symptomRecordInternal),
+                        /* grantedPerRecordWritePermissions */ Set.of(),
+                        /* shouldGenerateAccessLogs= */ true);
+
+        assertThat(uuids).containsExactly(uuid);
     }
 }

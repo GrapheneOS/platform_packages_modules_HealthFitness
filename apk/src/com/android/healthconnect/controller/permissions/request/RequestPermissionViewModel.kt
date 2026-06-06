@@ -21,6 +21,7 @@ package com.android.healthconnect.controller.permissions.request
 import android.content.Context
 import android.content.pm.PackageManager
 import android.health.connect.HealthPermissions
+import android.health.connect.common.DeviceUtils
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
@@ -28,12 +29,17 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.healthconnect.controller.permissions.additionalaccess.LoadDeclaredHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.additionalaccess.api.ILoadDeclaredHealthPermissionUseCase
 import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.GetHealthPermissionsFlagsUseCase
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IIsBodySensorSplitPermissionAppUseCase
+import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isAdditionalPermission
@@ -50,7 +56,8 @@ import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
-import com.android.healthfitness.flags.Flags
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -68,17 +75,24 @@ constructor(
     private val healthPermissionReader: HealthPermissionReader,
     private val grantHealthPermissionUseCase: GrantHealthPermissionUseCase,
     private val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase,
+    private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
+    private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
     private val getGrantedHealthPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
     private val getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
-    private val loadDeclaredHealthPermissionUseCase: LoadDeclaredHealthPermissionUseCase,
+    private val loadDeclaredHealthPermissionUseCase: ILoadDeclaredHealthPermissionUseCase,
+    private val isBodySensorSplitPermissionAppUseCase: IIsBodySensorSplitPermissionAppUseCase,
+    private val deviceUtils: DeviceUtils,
 ) : ViewModel() {
 
     companion object {
         private const val TAG = "RequestPermissionViewMo"
         private const val GRANTED_MEDICAL_PERMISSIONS_KEY = "granted_medical_permissions"
         private const val GRANTED_FITNESS_PERMISSIONS_KEY = "granted_fitness_permissions"
+        private const val GRANTED_FITNESS_CATEGORY_PERMISSIONS_KEY =
+            "granted_fitness_category_permissions_key"
         private const val GRANTED_ADDITIONAL_PERMISSIONS_KEY = "granted_additional_permissions"
+        private const val EXPANDED_CATEGORY_PREFERENCE_KEYS = "expanded_category_preference_keys"
     }
 
     private val _appMetaData = MutableLiveData<AppMetadata>()
@@ -104,6 +118,23 @@ constructor(
     private val _healthPermissionsList = MutableLiveData<List<HealthPermission>>()
     val grantableHealthPermissionsList: LiveData<List<HealthPermission>>
         get() = _healthPermissionsList
+
+    private val _expandedDataCategoryPreferenceKeys =
+        savedStateHandle.getLiveData<Set<String>>(EXPANDED_CATEGORY_PREFERENCE_KEYS)
+
+    val expandedDataCategoryPreferenceKeys: LiveData<Set<String>>
+        get() = _expandedDataCategoryPreferenceKeys
+
+    /** Mark dropdown for given [android.health.connect.HealthDataCategory] expanded or collapsed */
+    fun updateDataCategoryPreferenceKey(key: PermissionGroupKey, isExpanded: Boolean) {
+        val currentKeys = _expandedDataCategoryPreferenceKeys.value.orEmpty().toMutableSet()
+        if (isExpanded) {
+            currentKeys.add(key.toString())
+        } else {
+            currentKeys.remove(key.toString())
+        }
+        _expandedDataCategoryPreferenceKeys.value = currentKeys.toSet()
+    }
 
     /** Screen states */
     private val _medicalScreenState =
@@ -156,22 +187,23 @@ constructor(
     val permissionsActivityState: LiveData<PermissionsActivityState>
         get() = _permissionsActivityState
 
-    /** Permission grants */
-    /** [MedicalPermission]s that have been granted locally via a toggle, but not yet requested */
     private val _grantedMedicalPermissions =
         savedStateHandle.getLiveData<Set<MedicalPermission>>(
             GRANTED_MEDICAL_PERMISSIONS_KEY,
             emptySet(),
         )
+
+    /** Permission grants */
+    /** [MedicalPermission]s that have been granted locally via a toggle, but not yet requested */
     val grantedMedicalPermissions: LiveData<Set<MedicalPermission>>
         get() = _grantedMedicalPermissions
 
-    /** [FitnessPermission]s that have been granted locally via a toggle, but not yet requested */
     private val _grantedFitnessPermissions =
         savedStateHandle.getLiveData<Set<FitnessPermission>>(
             GRANTED_FITNESS_PERMISSIONS_KEY,
             emptySet(),
         )
+    /** [FitnessPermission]s that have been granted locally via a toggle, but not yet requested */
     val grantedFitnessPermissions: LiveData<Set<FitnessPermission>>
         get() = _grantedFitnessPermissions
 
@@ -276,20 +308,24 @@ constructor(
 
         populateRequestedPermissionsForAll(packageName, permissions)
 
-        // First check if we are already in a permission request flow.
-        // Without this check, if any permissions from the previous screen
-        // were USER_FIXED, we would terminate the request without showing
-        // the subsequent screens.
-        if (isAnyPermissionUserFixed(packageName, permissions)) {
-            if (!isFitnessPermissionRequestConcluded() && !isMedicalPermissionRequestConcluded()) {
-                Log.e(TAG, "App has at least one USER_FIXED permission, finishing!")
-                updatePermissionGrants()
-                _permissionsActivityState.value = PermissionsActivityState.FinishRequest
-                return
+        viewModelScope.launch {
+            // First check if we are already in a permission request flow.
+            // Without this check, if any permissions from the previous screen
+            // were USER_FIXED, we would terminate the request without showing
+            // the subsequent screens.
+            if (isAnyPermissionUserFixed(packageName, permissions)) {
+                if (
+                    !isFitnessPermissionRequestConcluded() && !isMedicalPermissionRequestConcluded()
+                ) {
+                    Log.e(TAG, "App has at least one USER_FIXED permission, finishing!")
+                    updatePermissionGrants()
+                    _permissionsActivityState.postValue(PermissionsActivityState.FinishRequest)
+                    return@launch
+                }
             }
-        }
 
-        loadPermissions(packageName, permissions)
+            loadPermissions(packageName, permissions)
+        }
     }
 
     /** Populates the [requestedPermissions] map for all initially requested permissions. */
@@ -328,8 +364,15 @@ constructor(
     }
 
     /** Returns true if any of the requested permissions is USER_FIXED, false otherwise. */
-    fun isAnyPermissionUserFixed(packageName: String, permissions: Array<out String>): Boolean {
-        val declaredPermissions = loadDeclaredHealthPermissionUseCase.invoke(packageName)
+    suspend fun isAnyPermissionUserFixed(
+        packageName: String,
+        permissions: Array<out String>,
+    ): Boolean {
+        val declaredPermissions =
+            when (val result = loadDeclaredHealthPermissionUseCase(packageName)) {
+                is UseCaseResults.Success -> result.data
+                else -> emptyList()
+            }
         val validPermissions = permissions.filter { declaredPermissions.contains(it) }
         val permissionFlags =
             getHealthPermissionsFlagsUseCase.invoke(packageName, validPermissions.toList())
@@ -358,6 +401,19 @@ constructor(
                 updateAdditionalPermission(permission, grant)
             }
         }
+    }
+
+    /** Mark given [FitnessPermission]s as locally granted (or revoked) */
+    fun updateHealthPermissions(permissions: List<FitnessPermission>, grant: Boolean) {
+        val updatedGrantedPermissions = _grantedFitnessPermissions.value.orEmpty().toMutableSet()
+
+        if (grant) {
+            updatedGrantedPermissions.addAll(permissions)
+        } else {
+            updatedGrantedPermissions.removeAll(permissions)
+        }
+
+        _grantedFitnessPermissions.postValue(updatedGrantedPermissions)
     }
 
     /** Mark all [MedicalPermission]s as locally granted */
@@ -389,32 +445,54 @@ constructor(
 
     /** Grants/Revokes all the [MedicalPermission]s sent by the caller. */
     fun requestMedicalPermissions(packageName: String) {
-        requestedPermissions
-            .filterKeys { it is MedicalPermission }
-            .forEach { (permission, permissionState) ->
-                internalGrantOrRevokePermission(packageName, permission, permissionState)
-            }
+        val permissions = requestedPermissions.filterKeys { it is MedicalPermission }
+        permissions.forEach { (permission, permissionState) ->
+            internalGrantOrRevokePermission(packageName, permission, permissionState)
+        }
         reloadPermissions()
+    }
+
+    /** Grants/Revokes all the [MedicalPermission]s sent by the caller and reloads permissions. */
+    suspend fun requestAllMedicalPermissions(packageName: String) {
+        val permissions = requestedPermissions.filterKeys { it is MedicalPermission }
+        internalGrantOrRevokePermissions(packageName, permissions)
+        loadPermissions(packageName, initialRequestedPermissions)
     }
 
     /** Grants/Revokes all the [FitnessPermission]s sent by the caller. */
     fun requestFitnessPermissions(packageName: String) {
-        requestedPermissions
-            .filterKeys { it is FitnessPermission }
-            .forEach { (permission, permissionState) ->
-                internalGrantOrRevokePermission(packageName, permission, permissionState)
-            }
+        val permissions = requestedPermissions.filterKeys { it is FitnessPermission }
+        permissions.forEach { (permission, permissionState) ->
+            internalGrantOrRevokePermission(packageName, permission, permissionState)
+        }
         reloadPermissions()
+    }
+
+    /** Grants/Revokes all the [FitnessPermission]s sent by the caller and reloads permissions. */
+    suspend fun requestAllFitnessPermissions(packageName: String) {
+        val permissions = requestedPermissions.filterKeys { it is FitnessPermission }
+        internalGrantOrRevokePermissions(packageName, permissions)
+        loadPermissions(packageName, initialRequestedPermissions)
     }
 
     /** Grants/Revokes all the [AdditionalPermission]s sent by the caller. */
     fun requestAdditionalPermissions(packageName: String) {
-        requestedPermissions
-            .filterKeys { it is AdditionalPermission }
-            .filterKeys { it != AdditionalPermission.READ_EXERCISE_ROUTES }
-            .forEach { (permission, permissionState) ->
-                internalGrantOrRevokePermission(packageName, permission, permissionState)
-            }
+        val permissions =
+            requestedPermissions
+                .filterKeys { it is AdditionalPermission }
+                .filterKeys { it != AdditionalPermission.READ_EXERCISE_ROUTES }
+        permissions.forEach { (permission, permissionState) ->
+            internalGrantOrRevokePermission(packageName, permission, permissionState)
+        }
+    }
+
+    /** Grants/Revokes all the [AdditionalPermission]s sent by the caller. */
+    suspend fun requestAllAdditionalPermissions(packageName: String) {
+        val permissions =
+            requestedPermissions
+                .filterKeys { it is AdditionalPermission }
+                .filterKeys { it != AdditionalPermission.READ_EXERCISE_ROUTES }
+        internalGrantOrRevokePermissions(packageName, permissions)
     }
 
     /** Grants/Revokes all the [HealthPermission]s sent by the caller. */
@@ -422,6 +500,11 @@ constructor(
         requestedPermissions.forEach { (permission, permissionState) ->
             internalGrantOrRevokePermission(packageName, permission, permissionState)
         }
+    }
+
+    /** Grants/Revokes all the [HealthPermission]s sent by the caller. */
+    suspend fun requestAllHealthPermissions(packageName: String) {
+        internalGrantOrRevokePermissions(packageName, requestedPermissions)
     }
 
     /**
@@ -448,6 +531,27 @@ constructor(
         return permissionGrants
     }
 
+    /**
+     * Returns true if an app got its permissions as a result from the legacy body sensor migration.
+     */
+    suspend fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
+        return if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            when (val result = isBodySensorSplitPermissionAppUseCase(packageName)) {
+                is UseCaseResults.Success -> result.data
+                is UseCaseResults.Failed -> {
+                    Log.e(
+                        TAG,
+                        "Failed to confirm body sensor split permission status. Defaulting to false.",
+                        result.exception,
+                    )
+                    return false
+                }
+            }
+        } else {
+            healthPermissionReader.isBodySensorSplitPermissionApp(packageName)
+        }
+    }
+
     private fun <T> areAllPermissionsGranted(
         permissionsListLiveData: LiveData<List<T>>,
         grantedPermissionsLiveData: LiveData<Set<T>>,
@@ -467,10 +571,10 @@ constructor(
 
     /** Reloads permissions after one type of permissions have been granted in a flow */
     private fun reloadPermissions() {
-        loadPermissions(packageName, initialRequestedPermissions)
+        viewModelScope.launch { loadPermissions(packageName, initialRequestedPermissions) }
     }
 
-    private fun loadPermissions(packageName: String, permissions: Array<out String>) {
+    private suspend fun loadPermissions(packageName: String, permissions: Array<out String>) {
         val grantedPermissions = getGrantedHealthPermissionsUseCase.invoke(packageName)
 
         anyFitnessReadPermissionsGranted = grantedPermissions.any { isFitnessReadPermission(it) }
@@ -481,19 +585,17 @@ constructor(
 
         historyAccessGranted =
             grantedPermissions.any { permission -> isHistoryReadPermission(permission) }
-        var validPermissions = loadDeclaredHealthPermissionUseCase.invoke(packageName)
+        var validPermissions =
+            when (val result = loadDeclaredHealthPermissionUseCase(packageName)) {
+                is UseCaseResults.Success -> result.data
+                else -> emptyList()
+            }
         // On Wear, only the system permissions are considered valid to be requested.
-        // TODO: b/404305506 - Consider moving this filter upstream into HealthPermissionReader.
-        if (
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH) &&
-                Flags.replaceBodySensorPermissionEnabled()
-        ) {
-            var allowedPermissionsToRequest =
-                healthPermissionReader
-                    .getSystemHealthPermissions()
-                    .toMutableList()
-                    .also { it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND) }
-                    .toSet()
+        if (deviceUtils.isWearPermissionsMode(context)) {
+            val allowedPermissionsToRequest =
+                healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
+                    it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
+                }
 
             validPermissions =
                 validPermissions.filter { permission ->
@@ -552,13 +654,14 @@ constructor(
                         permission == AdditionalPermission.READ_HEALTH_DATA_IN_BACKGROUND
                 }
 
-        _fitnessPermissionsList.value = fitnessNotGrantedPermissions
-        _medicalPermissionsList.value = medicalNotGrantedPermissions
-        _additionalPermissionsList.value = additionalNotGrantedPermissions
-        _healthPermissionsList.value =
+        _fitnessPermissionsList.postValue(fitnessNotGrantedPermissions)
+        _medicalPermissionsList.postValue(medicalNotGrantedPermissions)
+        _additionalPermissionsList.postValue(additionalNotGrantedPermissions)
+        _healthPermissionsList.postValue(
             fitnessNotGrantedPermissions +
                 medicalNotGrantedPermissions +
                 additionalNotGrantedPermissions
+        )
 
         val anyMedicalRequested = medicalNotGrantedPermissions.isNotEmpty()
         val anyFitnessRequested = fitnessNotGrantedPermissions.isNotEmpty()
@@ -579,7 +682,7 @@ constructor(
             } else {
                 PermissionsActivityState.NoPermissions
             }
-        _permissionsActivityState.value = permissionsActivityState
+        _permissionsActivityState.postValue(permissionsActivityState)
     }
 
     private fun getMedicalScreenState(
@@ -761,6 +864,66 @@ constructor(
             grants[permission] = PermissionState.NOT_GRANTED
         } catch (e: Exception) {
             grants[permission] = PermissionState.ERROR
+        }
+    }
+
+    private suspend fun internalGrantOrRevokePermissions(
+        packageName: String,
+        permissions: Map<HealthPermission, PermissionState>,
+    ) {
+        val (permissionsToGrant, permissionsToRevoke) =
+            permissions.keys.partition { permission ->
+                isPermissionLocallyGranted(permission) ||
+                    permissions[permission] == PermissionState.GRANTED
+            }
+
+        internalGrantPermissions(packageName, permissionsToGrant)
+        internalRevokePermissions(packageName, permissionsToRevoke)
+    }
+
+    private suspend fun internalGrantPermissions(
+        packageName: String,
+        permissionsToGrant: List<HealthPermission>,
+    ) {
+        if (permissionsToGrant.isEmpty()) return
+
+        val grantedResult =
+            grantHealthPermissionsUseCase.invoke(
+                GrantHealthPermissionsInput(packageName, permissionsToGrant.map { it.toString() })
+            )
+
+        when (grantedResult) {
+            is UseCaseResults.Failed -> {
+                permissionsToGrant.forEach { grants[it] = PermissionState.ERROR }
+            }
+            is UseCaseResults.Success -> {
+                val (grantedRequested, notGrantedRequested) =
+                    permissionsToGrant.partition { grantedResult.data.contains(it.toString()) }
+
+                grantedRequested.forEach { grants[it] = PermissionState.GRANTED }
+                notGrantedRequested.forEach { grants[it] = PermissionState.NOT_GRANTED }
+            }
+        }
+    }
+
+    private suspend fun internalRevokePermissions(
+        packageName: String,
+        permissionsToRevoke: List<HealthPermission>,
+    ) {
+        if (permissionsToRevoke.isEmpty()) return
+
+        val revokedResult =
+            revokeHealthPermissionsUseCase.invoke(
+                RevokeHealthPermissionsInput(packageName, permissionsToRevoke.map { it.toString() })
+            )
+
+        when (revokedResult) {
+            is UseCaseResults.Failed -> {
+                permissionsToRevoke.forEach { grants[it] = PermissionState.ERROR }
+            }
+            is UseCaseResults.Success -> {
+                permissionsToRevoke.forEach { grants[it] = PermissionState.NOT_GRANTED }
+            }
         }
     }
 }

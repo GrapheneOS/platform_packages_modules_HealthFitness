@@ -24,7 +24,6 @@ import static android.healthconnect.testing.unittest.RecordInternalFactory.build
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
-import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB;
 import static com.android.server.healthconnect.backuprestore.RecordProtoConverter.PROTO_VERSION;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -51,6 +50,7 @@ import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.healthconnect.testing.shared.DataFactory;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -63,7 +63,6 @@ import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper
 import com.android.server.healthconnect.fitness.FitnessRecordDeleteHelper;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
-import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BackupData;
 import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.storage.request.DeleteTableRequest;
@@ -73,14 +72,13 @@ import com.google.common.truth.Correspondence;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
-import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -88,7 +86,6 @@ import java.util.UUID;
 @RunWith(AndroidJUnit4.class)
 @EnableFlags({
     FLAG_CLOUD_BACKUP_AND_RESTORE,
-    FLAG_CLOUD_BACKUP_AND_RESTORE_DB,
 })
 public class CloudBackupDatabaseHelperTest {
 
@@ -102,7 +99,9 @@ public class CloudBackupDatabaseHelperTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     private CloudBackupDatabaseHelper mCloudBackupDatabaseHelper;
     private FitnessTestUtils mFitnessTestUtils;
@@ -110,15 +109,11 @@ public class CloudBackupDatabaseHelperTest {
     private FitnessRecordDeleteHelper mFitnessRecordDeleteHelper;
     private final RecordProtoConverter mRecordProtoConverter = new RecordProtoConverter();
 
-    // TODO(b/373322447): Remove the mock FirstGrantTimeManager
-    @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
-
     @Before
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
         HealthConnectInjector healthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(context)
-                        .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
         mTransactionManager = healthConnectInjector.getTransactionManager();
@@ -491,6 +486,7 @@ public class CloudBackupDatabaseHelperTest {
         mFitnessRecordDeleteHelper.deleteRecords(
                 TEST_PACKAGE_NAME,
                 new DeleteUsingFiltersRequestParcel(deleteRequest),
+                /* grantedPerRecordWritePermissions= */ Collections.emptySet(),
                 /* holdsDataManagementPermission= */ false,
                 /* shouldRecordAccessLog= */ false);
 
@@ -575,6 +571,7 @@ public class CloudBackupDatabaseHelperTest {
         mFitnessRecordDeleteHelper.deleteRecords(
                 TEST_PACKAGE_NAME,
                 new DeleteUsingFiltersRequestParcel(deleteRequest),
+                /* grantedPerRecordWritePermissions= */ Collections.emptySet(),
                 /* holdsDataManagementPermission= */ false,
                 /* shouldRecordAccessLog= */ false);
         // Insert the record again with the same uuid.
@@ -616,6 +613,7 @@ public class CloudBackupDatabaseHelperTest {
         mFitnessRecordDeleteHelper.deleteRecords(
                 TEST_PACKAGE_NAME,
                 new DeleteUsingFiltersRequestParcel(deleteRequest),
+                /* grantedPerRecordWritePermissions= */ Collections.emptySet(),
                 /* holdsDataManagementPermission= */ false,
                 /* shouldRecordAccessLog= */ false);
 

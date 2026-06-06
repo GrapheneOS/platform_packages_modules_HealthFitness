@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.notifications;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.app.Notification;
 import android.graphics.drawable.Icon;
@@ -26,9 +27,8 @@ import java.util.Optional;
 
 /**
  * Interface for the HealthConnect NotificationFactory
- *
- * @hide
  */
+@Hide
 public interface HealthConnectNotificationFactory {
 
     /** Returns a {@link Notification} depending on the specified type. */

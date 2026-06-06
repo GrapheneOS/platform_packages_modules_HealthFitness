@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Povolenia a údaje"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Spravujte údaje o zdraví a kondícii vo svojom zariadení a ovládajte, ktoré aplikácie k nim majú mať prístup"</string>
     <string name="data_title" msgid="4456619761533380816">"Údaje a prístup"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Zdravotné záznamy"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Zobraziť zdravotné záznamy a aplikácie, ktoré k nim majú prístup"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Prehliadať zdravotné záznamy"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Zobraziť zdravotné záznamy a aplikácie, ktoré k nim majú prístup"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Všetky kategórie"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Zobraziť všetky kategórie"</string>
     <string name="no_data" msgid="1906986019249068659">"Žiadne údaje"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Zariadenia"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Povolenia aplikácií"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Spravovať aplikácie a povolenia"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Prístup má <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> aplikácií"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Prístup má tento počet aplikácií: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Prístup má tento počet aplikácií: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"Prístup má <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> aplikácia"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Prístup má <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> aplikácií"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Prístup má tento počet aplikácií: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> z <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{Prístup má 1 aplikácia}few{Prístup majú # aplikácie}many{# apps have access}other{Prístup má # aplikácií}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Žiadne"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Podrobnosti o zázname"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"výživa"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Wellness"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"wellness"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Príznaky"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"príznaky"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Prehliadanie údajov"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Správa údajov"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Export údajov"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Všetky aplikácie"</string>
     <string name="can_read" msgid="4568261079308309564">"Môže čítať údaje typu <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Môže zapisovať údaje typu <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Neaktívne aplikácie"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Tieto aplikácie už nemôžu čítať ani zapisovať údaje typu <xliff:g id="DATA_TYPE">%s</xliff:g>, ale stále majú údaje uložené v Dátach o zdraví"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Aplikácie už nemôžu čítať ani zapisovať údaje typu<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>. V Dátach o zdraví nie sú uložené žiadne údaje typu <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>."</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Neaktívne zdroje údajov"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Tieto zdroje údajov už nemôžu čítať ani zapisovať údaje typu <xliff:g id="DATA_TYPE">%s</xliff:g>, ale stále majú údaje uložené v Dátach o zdraví"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Zdroje údajov už nemôžu čítať ani zapisovať údaje typu <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>. V Dátach o zdraví nie sú uložené žiadne údaje typu <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>."</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Tieto údaje zahrnujú informácie ako čas aktivity, typ cvičenia, kolá, opakovania, série alebo plavecké tempá"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Tieto údaje zahrnujú informácie ako fázy a relácie spánku"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Zobraziť všetky záznamy"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Čít. údajov o spál. kalóriách"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Umožňuje aplikáciám čítať údaje o spálených kalóriách"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Chcete aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> povoliť prístup k údajom na pozadí?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Ak povolíte, táto aplikácia bude mať prístup k údajom o kondícii a zdraví a zdravotným záznamom, keď ju nebudete používať."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Ak povolíte, táto aplikácia bude mať prístup k zdravotným záznamom, keď ju nebudete používať."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Ak povolíte, táto aplikácia bude mať prístup k údajom o kondícii a celkovej pohode a zdravotným záznamom, keď ju nebudete používať."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Ak povolíte, táto aplikácia bude mať prístup k zdravotným záznamom, keď ju nebudete používať."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Ak povolíte, táto aplikácia bude mať prístup k údajom o kondícii a zdraví, keď ju nebudete používať."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Ak povolíte, táto aplikácia bude mať prístup k údajom Dát o zdraví, keď ju nebudete používať."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Chcete aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> povoliť prístup k minulým údajom?"</string>
@@ -120,43 +120,44 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Chcete aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> povoliť ďalší prístup?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> vyžaduje aj prístup k týmto nastaveniam Dát o zdraví"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Prístup k všetkým údajom na pozadí"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Prístup k zdravotným záznamom na pozadí"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Prístup k zdravotným záznamom na pozadí"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Prístup k údajom o kondícii a zdraví na pozadí"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Povoľte tejto aplikácii prístup k údajom o kondícii a zdraví a zdravotným záznamom, keď ju nebudete používať"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Povoľte tejto aplikácii prístup k údajom o kondícii a celkovej pohode a zdravotným záznamom, keď ju nebudete používať"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Povoľte tejto aplikácii prístup k týmto údajom, keď ju nebudete používať"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Povoľte tejto aplikácii prístup k týmto údajom, keď ju nebudete používať"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Prístup k údajom na pozadí"</string>
-    <string name="background_read_combined_request_description" msgid="2423480522986545286">"Povoľte tejto aplikácii prístup k údajom Dát o zdraví, keď ju nebudete používať"</string>
+    <string name="background_read_combined_request_description" msgid="2423480522986545286">"Povoliť tejto aplikácii prístup k údajom Dát o zdraví, keď ju nepoužívate"</string>
     <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"Prístup k minulým údajom o kondícii a zdraví"</string>
     <string name="history_read_medical_combined_request_description" msgid="7550922315652791771">"Povoľte tejto aplikácii prístup k údajom pridaným do <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_medical_combined_request_description_fallback" msgid="3567968660826834911">"Povoľte tejto aplikácii prístup k všetkým minulým údajom"</string>
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Prístup k minulým údajom"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Povoľte tejto aplikácii prístup k údajom Dát o zdraví pridaným do <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Povoľte tejto aplikácii prístup k všetkým minulým údajom Dát o zdraví"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> už má prístup k minulým údajom vo vašich zdravotných záznamoch"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> už má prístup k minulým údajom vo vašich zdravotných záznamoch"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Ďalšie informácie o povoleniach"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Prístup k všetkým údajom na pozadí"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Prístup k zdravotným záznamom na pozadí"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Prístup k zdravotným záznamom na pozadí"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Prístup k údajom o kondícii a zdraví na pozadí"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Povoľte tejto aplikácii prístup k údajom o kondícii a kvalite života a ku zdravotným záznamom, keď ju nebudete používať"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Povoľte tejto aplikácii prístup k údajom o kondícii a celkovej pohode a zdravotným záznamom, keď ju nebudete používať"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Povoľte tejto aplikácii prístup k týmto údajom, keď ju nebudete používať"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Povoľte tejto aplikácii prístup k týmto údajom, keď ju nebudete používať"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Prístup k údajom na pozadí"</string>
-    <string name="background_read_access_description" msgid="2360433029368320323">"Povoľte tejto aplikácii prístup k údajom Dát o zdraví, keď ju nebudete používať"</string>
+    <string name="background_read_access_description" msgid="2360433029368320323">"Povoliť tejto aplikácii prístup k údajom Dát o zdraví, keď ju nepoužívate"</string>
     <string name="history_read_medical_access_title" msgid="1375462150672418692">"Prístup k minulým údajom o kondícii a zdraví"</string>
     <string name="history_read_medical_access_description" msgid="5615959269427106141">"Povoľte tejto aplikácii prístup k údajom pridaným do <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_medical_access_description_fallback" msgid="3888547064992673535">"Povoľte tejto aplikácii prístup k všetkým minulým údajom"</string>
     <string name="history_read_access_title" msgid="870048398702887144">"Prístup k minulým údajom"</string>
-    <string name="history_read_access_description" msgid="800722432229526128">"Povoľte tejto aplikácii prístup k údajom Dát o zdraví pridaným do <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
+    <string name="history_read_access_description" msgid="800722432229526128">"Povoliť tejto aplikácii prístup k údajom Dát o zdraví pridaným do <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Povoľte tejto aplikácii prístup k všetkým minulým údajom Dát o zdraví"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Momentálne sa nečítajú žiadne údaje o kondícii, pretože <xliff:g id="APP_NAME">%1$s</xliff:g> nemá povolenia na čítanie"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> už má prístup k predchádzajúcim údajom vo vašich zdravotných záznamoch. Ak to chcete zmeniť, vypnite tejto aplikácii prístup ku zdravotným záznamom."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Spravovať prístup k zdravotným záznamom"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> už má prístup k minulým údajom vo vašich zdravotných záznamoch Ak to chcete zmeniť, vypnite povolenia tejto aplikácie pre zdravotné záznamy."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Spravovať povolenia pre zdravotné záznamy"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Zadajte aspoň jedno povolenie na čítanie, aby mohol byť zapnutý prístup na pozadí alebo prístup k minulým údajom pre túto aplikáciu"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Zadajte aspoň jedno povolenie na čítanie, aby mohol byť zapnutý prístup na pozadí pre túto aplikáciu"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Zadajte aspoň jedno povolenie na čítanie, aby mohol byť zapnutý prístup k minulým údajom pre túto aplikáciu"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Povoľte tejto aplikácii prístup k všetkým minulým údajom Dát o zdraví"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Povoliť tejto aplikácii prístup k údajom Dát o zdraví, keď ju nebudete používať"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Povoľte tejto aplikácii zapísať jedinečný identifikátor zariadenia do údajov Dát o zdraví"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Kalórie spálené počas aktivity"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"kalórie spálené počas aktivity"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Čítanie údajov o kalóriách spálených počas aktivity"</string>
@@ -178,7 +179,7 @@
     <string name="distance_lowercase_label" msgid="2287154001209381379">"vzdialenosť"</string>
     <string name="distance_read_content_description" msgid="8787235642020285789">"Čítanie údajov o vzdialenosti"</string>
     <string name="distance_write_content_description" msgid="494549494589487562">"Zapisovanie údajov o vzdialenosti"</string>
-    <string name="elevation_gained_uppercase_label" msgid="7708101940695442377">"Dosiahnutá nadmorská výška"</string>
+    <string name="elevation_gained_uppercase_label" msgid="7708101940695442377">"Zdolané prevýšenie"</string>
     <string name="elevation_gained_lowercase_label" msgid="7532517182346738562">"dosiahnutá nadmorská výška"</string>
     <string name="elevation_gained_read_content_description" msgid="6018756385903843355">"Čítanie údajov o dosiahnutej nadmorskej výške"</string>
     <string name="elevation_gained_write_content_description" msgid="6790199544670231367">"Zapisovanie údajov o dosiahnutej nadmorskej výške"</string>
@@ -202,8 +203,8 @@
     <string name="total_calories_burned_lowercase_label" msgid="3185370725975873922">"celkový počet spálených kalórií"</string>
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"Čítanie údajov o celkovom počte spálených kalórií"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"Zapisovanie údajov o celkovom počte spálených kalórií"</string>
-    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"Maximálne využitie kyslíka"</string>
-    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"Maximálne využitie kyslíka"</string>
+    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"VO2 max"</string>
+    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"VO2 max"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Čítanie údajov VO2 max"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Zapisovanie údajov VO2 max"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Potlačenia invalidného vozíka"</string>
@@ -226,8 +227,8 @@
     <string name="body_water_mass_lowercase_label" msgid="9196249948631920955">"objem telesnej vody"</string>
     <string name="body_water_mass_read_content_description" msgid="1468266374858854184">"Čítanie údajov o objeme telesnej vody"</string>
     <string name="body_water_mass_write_content_description" msgid="8485284654932647383">"Zapisovanie údajov o objeme telesnej vody"</string>
-    <string name="bone_mass_uppercase_label" msgid="6815438946872228501">"Hmotnosť kostí"</string>
-    <string name="bone_mass_lowercase_label" msgid="5127378263122564055">"hmotnosť kostí"</string>
+    <string name="bone_mass_uppercase_label" msgid="6815438946872228501">"Kostná hmota"</string>
+    <string name="bone_mass_lowercase_label" msgid="5127378263122564055">"kostná hmota"</string>
     <string name="bone_mass_read_content_description" msgid="8401070346821477225">"Čítanie údajov o hmotnosti kostí"</string>
     <string name="bone_mass_write_content_description" msgid="8711285422751587975">"Zapisovanie údajov o hmotnosti kostí"</string>
     <string name="height_uppercase_label" msgid="6839543632311723181">"Výška"</string>
@@ -238,8 +239,8 @@
     <string name="hip_circumference_lowercase_label" msgid="5383037100089745103">"obvod bokov"</string>
     <string name="hip_circumference_read_content_description" msgid="3960843421475522701">"Čítanie údajov o obvode bokov"</string>
     <string name="hip_circumference_write_content_description" msgid="3828616223599649051">"Zapisovanie údajov o obvode bokov"</string>
-    <string name="lean_body_mass_uppercase_label" msgid="1660166073148541008">"Čistá svalová hmota"</string>
-    <string name="lean_body_mass_lowercase_label" msgid="9060417901080844357">"čistá svalová hmota"</string>
+    <string name="lean_body_mass_uppercase_label" msgid="1660166073148541008">"Netuková telesná hmota"</string>
+    <string name="lean_body_mass_lowercase_label" msgid="9060417901080844357">"netuková telesná hmota"</string>
     <string name="lean_body_mass_read_content_description" msgid="3251903339784498051">"Čítanie údajov o čistej svalovej hmote"</string>
     <string name="lean_body_mass_write_content_description" msgid="8778176250058913124">"Zapisovanie údajov o čistej svalovej hmote"</string>
     <string name="waist_circumference_uppercase_label" msgid="864537723631507381">"Obvod pása"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"intermenštruačné krvácanie"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Čítať údaje o intermenštruačnom krvácaní"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Zapisovať údaje o intermenštruačnom krvácaní"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Fáza menštruačného cyklu"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"fáza menštruačného cyklu"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Čítať fázu menštruačného cyklu"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Zapisovať fázu menštruačného cyklu"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menštruácia"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menštruácia"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Čítanie údajov o menštruácii"</string>
@@ -304,14 +309,14 @@
     <string name="body_temperature_write_content_description" msgid="5498016171067859369">"Zapisovanie údajov o telesnej teplote"</string>
     <string name="heart_rate_uppercase_label" msgid="4990167215137642430">"Tep"</string>
     <string name="heart_rate_lowercase_label" msgid="693492686337628283">"pulz"</string>
-    <string name="heart_rate_read_content_description" msgid="4165867166260001259">"Čítanie údajov o pulze"</string>
+    <string name="heart_rate_read_content_description" msgid="4165867166260001259">"Čítať údaje o tepe"</string>
     <string name="heart_rate_write_content_description" msgid="2876667918366409170">"Zapisovanie údajov o pulze"</string>
     <string name="heart_rate_variability_uppercase_label" msgid="2047887230527012536">"Variabilita tepu"</string>
     <string name="heart_rate_variability_lowercase_label" msgid="2332638559415663836">"variabilita tepu"</string>
     <string name="heart_rate_variability_read_content_description" msgid="5812707457872629556">"Čítanie údajov o variabilite pulzu"</string>
     <string name="heart_rate_variability_write_content_description" msgid="3628171603035566114">"Zapisovanie údajov o variabilite pulzu"</string>
-    <string name="oxygen_saturation_uppercase_label" msgid="1396254185616418355">"Saturácia kyslíkom"</string>
-    <string name="oxygen_saturation_lowercase_label" msgid="7264179897533866327">"saturácia kyslíkom"</string>
+    <string name="oxygen_saturation_uppercase_label" msgid="1396254185616418355">"Okysličenie krvi"</string>
+    <string name="oxygen_saturation_lowercase_label" msgid="7264179897533866327">"okysličenie krvi"</string>
     <string name="oxygen_saturation_read_content_description" msgid="4756434113425028212">"Čítanie údajov o saturácii kyslíkom"</string>
     <string name="oxygen_saturation_write_content_description" msgid="7189901097196830875">"Zapisovanie údajov o saturácii kyslíkom"</string>
     <string name="respiratory_rate_uppercase_label" msgid="4609498171205294389">"Rýchlosť dýchania"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"teplota kože"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Čítať teplotu pokožky"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Zapisovať teplotu pokožky"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Sem patria všetky zdravotné záznamy synchronizované a pridané do aplikácie Dáta o zdraví. Nejde o vaše kompletné lekárske záznamy vrátane odborného opisu."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Všetky zdravotné záznamy"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"všetky zdravotné záznamy"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Zapisovať všetky zdravotné záznamy"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Zahŕňa to všetky zdravotné záznamy, ktoré sú pridané do Dát o zdraví a synchronizované s nimi. Nemusí to byť váš úplný zdravotný záznam a nemusí obsahovať lekársky opis vašich zdravotných záznamov."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Všetky zdravotné záznamy"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"všetky zdravotné záznamy"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Zapisovať všetky zdravotné záznamy"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Alergie"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"alergie"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Čítať údaje o alergiách"</string>
@@ -374,40 +379,57 @@
     <string name="nicotine_intake_lowercase_label" msgid="5551311180036082920">"príjem nikotínu"</string>
     <string name="nicotine_intake_read_content_description" msgid="959918212844960393">"Čítanie údajov o príjme nikotínu"</string>
     <string name="nicotine_intake_write_content_description" msgid="4098088216049977997">"Zapisovanie údajov o príjme nikotínu"</string>
-    <string name="alcohol_consumption_uppercase_label" msgid="5675026820650543741">"Spotreba alkoholu"</string>
-    <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"spotreba alkoholu"</string>
-    <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Čítanie spotreby alkoholu"</string>
+    <string name="alcohol_consumption_uppercase_label" msgid="5675026820650543741">"Konzumácia alkoholu"</string>
+    <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"konzumácia alkoholu"</string>
+    <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Čítanie kozumácie alkoholu"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Zapisovať spotrebu alkoholu"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Kašeľ"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"kašeľ"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Čítať príznaky"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Zapisovať príznaky"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Neznáme"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Mierne"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Stredné"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Závažné"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Povoliť aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> čítať"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Povoliť aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> zapisovať"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Povoliť"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Povoliť všetko"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Nepovoliť"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Povoliť a pokračovať"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Vyberte údaje, ktoré má táto aplikácia čítať z Dát o zdraví alebo do nich zapisovať"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Vyberte údaje, ktoré má táto aplikácia čítať z Dát o zdraví"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Vyberte údaje, ktoré má táto aplikácia zapisovať do Dát o zdraví"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Vyberte údaje, ktoré má táto aplikácia čítať z Dát o zdraví alebo do nich zapisovať"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Vyberte údaje, ktoré má táto aplikácia čítať z Dát o zdraví"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Zdieľanie údajov medzi aplikáciami"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Údaje z aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Povoľte aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> čítať údaje z iných aplikácií v tomto zariadení pomocou Dát o zdraví"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Synchronizujte svoje aplikácie a zariadenia"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Povoľte aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> čítať údaje z iných aplikácií alebo zariadení v tomto zariadení pomocou Dát o zdraví. Tieto údaje budú môcť čítať aj iné aplikácie, ktorým udelíte prístup."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikácie, ktoré môžu synchronizovať tieto údaje"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Prečítajte si, ako <xliff:g id="APP_NAME">%1$s</xliff:g> používa vaše údaje, v jej "<a href="%2$s">"pravidlách ochrany súkromia"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Dáta o zdraví umožňujú zdieľať údaje o zdraví a kondícii medzi viacerými aplikáciami. Pomôže vám to získať štatistiky aj prostredia a zároveň zachovať zabezpečenie údajov."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Zariadenia, ktoré môžu synchronizovať tieto údaje"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Toto povolíte v nastaveniach zariadenia"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Povoliť všetky povolenia aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Dáta o zdraví umožňujú zdieľať údaje o zdraví a kondícii medzi viacerými aplikáciami. Pomôže vám to získať prehľad a zlepšiť fukčnosť aplikácie bez ohrozenia bezpečnosti údajov."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Ďalšie informácie o Dátach o zdraví"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"rozbaliť"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"zbaliť"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Ak udelíte prístup na čítanie, aplikácia bude môcť čítať nové údaje aj údaje z posledných 30 dní"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Ak udelíte prístup na čítanie, aplikácia bude môcť čítať nové aj minulé údaje"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Chcete povoliť aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> prístup k Dátam o zdraví?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Chcete aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> povoliť prístup k údajom o kondícii a zdraví?"</string>
-    <string name="request_permissions_rationale" msgid="2642076968583316986">"Spôsob, akým aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> spracúva vaše údaje, zistíte v jej <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
+    <string name="request_permissions_rationale" msgid="2642076968583316986">"Informácie o tom, ako aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> spracúva vaše údaje, nájdete v jej <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"pravidlách ochrany súkromia"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Chcete povoliť aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> prístup k vašim zdravotným záznamom?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Chcete povoliť aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> prístup k vašim zdravotným záznamom?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Ak udelíte prístup, aplikácia bude môcť čítať a zapisovať údaje, ako sú alergie, výsledky laboratórnych vyšetrení, očkovania a ďalšie\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Ak udelíte prístup, aplikácia bude môcť čítať údaje, ako sú alergie, výsledky laboratórnych vyšetrení, očkovania a ďalšie\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"O zdravotných záznamoch"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Informácie o zdravotných záznamoch"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Údaje na zdieľanie zahŕňajú"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Ak povolíte, <xliff:g id="APP_NAME">%1$s</xliff:g> bude môcť zdieľať vaše zdravotné záznamy s Dátami o zdraví."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Synchronizujte svoje zdravotné záznamy z rôznych aplikácií a zdrojov, aby ste ich mali na jednom mieste"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Ak prístup povolíte, aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> bude môcť zdieľať vaše zdravotné záznamy s Dátami o zdraví."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Synchronizujte svoje zdravotné záznamy z rôznych aplikácií a zdrojov, aby ste ich mali na jednom mieste"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Chcete odstrániť všetky povolenia?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Odstrániť všetky"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať údaje z Dát o zdraví ani ich do nich zapisovať.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón alebo poloha."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Odstrániť z Dát o zdraví aj údaje aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Odstrániť všetky povolenia týkajúce sa kondície a zdravia?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Odstrániť z Dát o zdraví aj údaje o kondícii z aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Odstrániť všetky povolenia týkajúce sa zdravotných záznamov?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Odstrániť z Dát o zdraví aj zdravotné záznamy z aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Chcete odstrániť všetky povolenia pre zdravotné záznamy?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Odstrániť z Dát o zdraví aj zdravotné záznamy z aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať tieto údaje z Dát o zdraví ani do nich zapisovať.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón či poloha."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať tieto údaje z Dát o zdraví ani do nich zapisovať. Týka sa to aj dát na pozadí.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón či poloha."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať tieto údaje z Dát o zdraví ani do nich zapisovať. Týka sa to aj minulých údajov.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón či poloha."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"Aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať údaje z Dát o zdraví ani do nich zapisovať. Týka sa to aj dát na pozadí.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón či poloha."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"Aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať údaje z Dát o zdraví ani do nich zapisovať. Týka sa to aj minulých údajov.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón či poloha."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"Aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> už nebude môcť čítať údaje z Dát o zdraví ani do nich zapisovať. Týka sa to aj dát na pozadí a minulých údajov.\n\nNeovplyvní to ďalšie povolenia, ktoré táto aplikácia môže mať, ako sú kamera, mikrofón či poloha."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Odstrániť z Dát o zdraví aj údaje o kondícii a zdravotné záznamy pochádzajúce z aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Odstrániť z Dát o zdraví aj údaje o kondícii a zdravotné záznamy z aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Povolenia pre túto aplikáciu boli odstránené"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Odstrániť aj všetky údaje Dát o zdraví"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Nasledujúci deň"</string>
@@ -465,10 +487,10 @@
     <string name="inactive_apps_section_message" msgid="2610789262055974739">"Tieto aplikácie už nemajú prístup, ale stále majú údaje uložené v Dátach o zdraví"</string>
     <string name="manage_permissions_time_frame" msgid="1299483940842401923">"Aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> môže čítať údaje pridané od <xliff:g id="DATA_ACCESS_DATE">%2$s</xliff:g>."</string>
     <string name="other_android_permissions" msgid="8051485761573324702">"Ak chcete spravovať ďalšie povolenia pre Android pre túto aplikáciu, prejdite do sekcie Nastavenia &gt; Aplikácie."</string>
-    <string name="manage_permissions_rationale" msgid="2780008055185441703">"V pravidlách ochrany súkromia príslušného vývojára zistíte, ako aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> narába s vašimi údajmi."</string>
+    <string name="manage_permissions_rationale" msgid="2780008055185441703">"Informácie o tom, ako aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> narába s vašimi údajmi, nájdete v pravidlách ochrany súkromia jej vývojára."</string>
     <string name="other_android_permissions_content_description" msgid="2261431010048933820">"Ak chcete spravovať ďalšie povolenia pre Android, ku ktorým má táto aplikácia prístup, prejdite do sekcie Nastavenia a potom Aplikácie"</string>
     <string name="manage_permissions_learn_more" msgid="2503189875093300767">"Zobraziť pravidlá ochrany súkromia"</string>
-    <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"Použité v posledných 24 hodinách"</string>
+    <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"Použité za posledných 24 hodín"</string>
     <string name="app_access_title" msgid="7137018424885371763">"Prístup aplikácie"</string>
     <string name="connected_apps_empty_list_section_title" msgid="7684166767384190933">"Nie sú nainštalované žiadne kompatibilné aplikácie"</string>
     <string name="additional_access_label" msgid="4645249249222528341">"Dodatočný prístup"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Povolenia"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Kondícia a zdravie"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Cvičenie, spánok, výživa a podobne"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Zdravotné záznamy"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"zdravotné záznamy"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Zdravotné záznamy"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"zdravotné záznamy"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Výsledky testov, lieky, očkovania a podobne"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Odstránené povolenia aplikácií"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Dáta o zdraví odstránili povolenia pre aplikáciu <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Prejsť do Obchodu Play"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Začíname s aplikáciou Dáta o zdraví"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Dáta o zdraví uchovávajú vaše údaje o zdraví a kondícii a umožňujú vám jednoducho synchronizovať rôzne aplikácie v zariadení"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Dáta o zdraví uchovávajú vaše údaje o zdraví a kondícii z rôznych aplikácií a synchronizujú ich v týchto aplikáciách.\n\n"<b>"Údaje o kondícii a kvalite života"</b>" vrátane cvičení, krokov, výživy, spánku a ďalších\n\n"<b>"Zdravotné záznamy"</b>" vrátane údajov o očkovaniach, výsledkov testov a ďalších"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Dáta o zdraví uchovávajú vaše údaje o zdraví a kondícii z rôznych aplikácií a synchronizujú ich v týchto aplikáciách.\n\n"<b>"Údaje o kondícii a celkovej pohode"</b>" vrátane relácií cvičení, krokov, výživy, spánku a ďalších\n\n"<b>"Zdravotné záznamy"</b>" vrátane údajov o očkovaniach, výsledkov testov a ďalších"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Možnosti aplikácie Dáta o zdraví"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Zdieľajte údaje so svojimi aplikáciami"</b>\n"Vyberte, ktoré údaje budú môcť jednotlivé aplikácie v Dátach o zdraví čítať alebo zapisovať"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Spravujte svoje nastavenia a ochranu súkromia"</b>\n"Kedykoľvek môžete zmeniť povolenia aplikácie a spravovať svoje údaje"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 potlačenie invalidného vozíka}few{# potlačenia invalidného vozíka}many{# potlačenia invalidného vozíka}other{# potlačení invalidného vozíka}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 l}few{# l}many{# l}other{# l}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 liter}few{# litre}many{# litra}other{# litrov}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}few{# ml}many{# ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 mililiter}few{# mililitre}many{# mililitra}other{# mililitrov}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 poschodie}few{# poschodia}many{# floors}other{# poschodí}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}few{# m}many{# m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 meter}few{# metre}many{# metra}other{# metrov}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} vdýchnutie z elektronickej cigarety}few{{quantity} vdýchnutia z elektronickej cigarety}many{{quantity} vape puffs}other{{quantity} vdýchnutí z elektronickej cigarety}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} cigareta}few{{quantity} cigarety}many{{quantity} cigarettes}other{{quantity} cigariet}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"Neznáme ({quantity, number})"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Neznámy nápoj"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Pivo"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Víno"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Vodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Whiskey"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rum"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tequila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Ležiak"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Cider"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Saké"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Šóčú"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Sodžu"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Medovina"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absint"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brandy"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Koktail"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Čuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Podávaný objem"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Obsah alkoholu"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Poznámky"</string>
+    <string name="details_title" msgid="8411891773854413790">"Podrobnosti"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Folikulárna fáza"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Luteálna fáza"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Neznáma fáza"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>. deň"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> min"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> h <xliff:g id="MIN">%2$s</xliff:g> min"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> h <xliff:g id="MIN">%2$s</xliff:g> min"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> h"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 hodina}few{# hodiny}many{# hodiny}other{# hodín}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}few{#′}many{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kalória}few{# kalórie}many{# kalórie}other{# kalórií}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 cal}few{# cal}many{# cal}other{# cal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}few{# kJ}many{# kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilojoule}few{# kilojouly}many{# kilojoulu}other{# kilojoulov}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalória}few{{formatted_count} kalórie}many{{formatted_count} kalórie}other{{formatted_count} kalórií}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}few{{formatted_count} cal}many{{formatted_count} cal}other{{formatted_count} cal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}few{{formatted_count} kJ}many{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojoule}few{{formatted_count} kilojouly}many{{formatted_count} kilojoulu}other{{formatted_count} kilojoulov}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1 %}few{# %}many{# %}other{# %}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 percento}few{# percentá}many{# percenta}other{# percent}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Zrušiť"</string>
@@ -1026,7 +1079,7 @@
     <string name="playstore_app_title" msgid="4138464328693481809">"Obchod Play"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Automatické odstraňovanie"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Automatické odstraňovanie"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"Majte kontrolu nad tým, ako dlho sa vaše údaje uchovávajú v Dátach o zdraví. Naplánujte ich odstránenie po stanovenej lehote."</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"Určite, ako dlho sa vaše údaje uchovávajú v Dátach o zdraví, nastavením obdobia, po ktorom sa odstránia"</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"Ďalšie informácie o automatickom odstraňovaní"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"Automatické odstraňovanie údajov"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{Po # mesiaci}few{Po # mesiacoch}many{Po # mesiaca}other{Po # mesiacoch}}"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Hotovo"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Autom. odstraňovanie zapnuté. Údaje staršie ako # mesiac budú odstránené.}few{Autom. odstraňovanie zapnuté. Údaje staršie ako # mesiace budú odstránené.}many{Autom. odstraňovanie zapnuté. Údaje staršie ako # mesiaca budú odstránené.}other{Autom. odstraňovanie zapnuté. Údaje staršie ako # mesiacov budú odstránené.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automatické odstraňovanie je vypnuté"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Nastavenie priority aplikácií"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Ak údaje typu <xliff:g id="DATA_TYPE">%s</xliff:g> pridá viacero aplikácií, Dáta o zdraví uprednostnia aplikáciu, ktorá je v tomto zozname najvyššie. Poradie aplikácií zmeníte presunutím."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Uložiť"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"V Dátach o zdraví priebeha obnova"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Dobre"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Vyžaduje sa aktualizácia"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Než budete pokračovať v obnove údajov, aktualizujte systém telefónu."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Aktualizovať"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Ak chcete pokračovať v obnove svojich údajov, aktualizujte systém zariadenia."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Skontrolovať dostupnosť aktualizácií"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Celkové hodnoty údajov"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Zdroje údajov"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Pridajte zdroje údajov do zoznamu a zistite, ako sa celkové údaje môžu meniť. Ak zdroj údajov odstránite z tohto zoznamu, už nebude prispievať k celkovým údajom, ale stále bude mať povolenia na zápis."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Zvýšte zabezpečenie svojich zdravotných dát nastavením kódu PIN, vzoru alebo hesla pre toto zariadenie"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Nastaviť zámku obrazovky"</string>
     <string name="select_all" msgid="837499881590001166">"Vybrať všetko"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"vybrať"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Pripojené aplikácie už nebudú môcť čítať tieto údaje z Dát o zdraví"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Začiarknuté"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nezačiarknuté"</string>
+    <string name="selected" msgid="2421505215017029361">"Vybrané"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Nevybrané"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Mapa trasy cvičenia je k dispozícii"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Ďalší deň"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Ďalší týždeň"</string>
@@ -1208,17 +1266,17 @@
     <string name="on" msgid="8266542510798355807">"Zapnuté"</string>
     <string name="off" msgid="6996623844428550649">"Vypnuté"</string>
     <string name="wear_app_perms_24h_access" msgid="2997184871873750357">"Posledný prístup: <xliff:g id="TIME_DATE">%1$s</xliff:g>"</string>
-    <string name="wear_app_perms_24h_access_yest" msgid="325061728619254928">"Otvorené včera <xliff:g id="TIME_DATE">%1$s</xliff:g>"</string>
+    <string name="wear_app_perms_24h_access_yest" msgid="325061728619254928">"Otvorené včera o <xliff:g id="TIME_DATE">%1$s</xliff:g>"</string>
     <string name="wear_app_perms_7d_access" msgid="5694169440873563459">"Otvorené <xliff:g id="TIME_DATE_0">%1$s</xliff:g> <xliff:g id="TIME_DATE_1">%2$s</xliff:g>"</string>
     <string name="request_permissions_allow_all_the_time" msgid="559097424823775606">"Po celý čas"</string>
     <string name="request_permissions_allow_selected" msgid="218527615680495438">"Povoliť vybrané"</string>
     <string name="request_permissions_while_using_the_app" msgid="5155929974398889727">"Počas používania aplikácie"</string>
     <string name="request_permissions_deny_all" msgid="4123735770293545320">"Odmietnuť všetko"</string>
-    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Chcete aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> povoliť prístup k údajom o kondícii a zdraví?"</string>
+    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Chcete aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> povoliť prístup k údajom o kondícii a celkovej pohode?"</string>
     <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"<xliff:g id="APP_NAME">%1$s</xliff:g> žiada o prístup k údajom typu <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nUdeľte všetky povolenia alebo ich ovládajte individuálne."</string>
     <string name="wear_request_single_data_type_permission" msgid="4479262151480683518">"Chcete povoliť aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> prístup k údajom typu <xliff:g id="DATA_TYPE">%2$s</xliff:g>?"</string>
     <string name="fitness_and_wellness" msgid="2002316898861559748">"Kondícia a zdravie"</string>
-    <string name="view_permissions_all_the_time_cap" msgid="7703114160274796464">"Po celý čas"</string>
+    <string name="view_permissions_all_the_time_cap" msgid="7703114160274796464">"Neustále"</string>
     <string name="view_permissions_while_in_use_cap" msgid="675022827435901270">"Počas používania aplikácie"</string>
     <string name="view_permissions_description_all_the_time" msgid="3434945199164069475">"Aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> má nepretržitý prístup k všetkým vašim údajom o kondícii a zdraví"</string>
     <string name="view_permissions_description_while_in_use" msgid="507698943902581557">"Aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> má počas používania prístup k všetkým vašim údajom o kondícii a zdraví"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Prístup na zápis"</string>
     <string name="read_access" msgid="3317759826769372785">"Prístup na čítanie"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Povolené aplikácie: <xliff:g id="NUMBER_0">%1$d</xliff:g> z <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Žiadne žiadajúce aplikácie"</string>
     <string name="allowed" msgid="4158456017482263737">"Povolené"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Aktuálne zariadenie"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Neznáme zariadenie"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Informácie o zariadení"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Údaje zhromaždené týmto zariadením sa budú ukladať v Dátach o zdraví, kde k nim budú mať prístup pripojené aplikácie"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Údaje zhromaždené týmto zariadením sa budú ukladať v Dátach o zdraví, kde k nim budú mať prístup pripojené aplikácie"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Toto zariadenie nepodporuje sledovanie krokov, ale stále má údaje uložené v Dátach o zdraví"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Toto zariadenie nesleduje kroky"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Môže zapisovať"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Dáta zo zariadenia"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Správa zariadenia"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Zobraziť dáta zo zariadenia"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Kroky sledované v telefóne sa budú zobrazovať v Dátach o zdraví"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Kroky sledované týmto zariadením sa teraz ukladajú v Dátach o zdraví, aby k nim mali prístup pripojené aplikácie"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Synchronizovať s Dátami o zdraví"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Kroky sledované v telefóne sa budú zobrazovať v Dátach o zdraví"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Kroky sledované týmto zariadením sa teraz ukladajú v Dátach o zdraví, aby k nim mali prístup pripojené aplikácie"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Zavrieť"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Skontrolovať"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Kroky sú teraz v Dátach o zdraví"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Kroky sledované týmto zariadením sa teraz ukladajú v Dátach o zdraví, aby k nim mali prístup pripojené aplikácie"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Kroky sú teraz v Dátach o zdraví"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Kroky sledované týmto zariadením sa teraz ukladajú v Dátach o zdraví, aby k nim mali prístup pripojené aplikácie"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Údaje o aktivite sledované v telefóne sa budú zobrazovať v Dátach o zdraví"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Kroky, vzdialenosť a kalórie sledované týmto zariadením sa teraz ukladajú v Dátach o zdraví, aby k nim mali prístup pripojené aplikácie"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vaše zdravotné aplikácie"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Vaše zdravotné údaje"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Predvoľby"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Dáta o zdraví umožňujú zdieľať údaje o zdraví a kondícii medzi viacerými zdrojmi údajov. Pomôže vám to získať prehľad a zlepšiť fukčnosť aplikácie bez ohrozenia bezpečnosti údajov."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Ďalšie informácie o Dátach o zdraví"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Vaše údaje a zdroje údajov, ktoré k nim majú prístup"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Aplikácie, ktoré nedávno použili vaše údaje"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Skontrolujte zariadenia, ktoré majú prístup k zdravotným údajom"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Keď si nainštalujete nejaké aplikácie kompatibilné s Dátami o zdraví, uvidíte ich tu"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Zobraziť kompatibilné aplikácie"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Zobraziť ďalšie zdravotné aplikácie"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Nepripojená"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Kliknutím pripojíte túto aplikáciu k Dátam o zdraví"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Ovládajte, ktoré zariadenia môžu synchronizovať údaje s Dátami o zdraví"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Aktívne"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Neaktívne"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Tento telefón"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Prístup k zariadeniam"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Nastavenia zariadenia <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Zapnuté: <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> z <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Neznáme"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Hodinky"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefón"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Váha"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Prsteň"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Na hlavu"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Fitness náramok"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Hrudný pás"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Inteligentný displej"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Spotrebiteľské lekárske zariadenie"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Okuliare"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Do uší"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Stroj na cvičenie"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Vybavenie na cvičenie"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Prenosný počítač"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Merač"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Teraz nie"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Všetky príznaky"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"príznaky"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Čítať údaje o akné"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Zapisovať údaje o akné"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Čítať údaje o lámavých nechtoch"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Zapisovať údaje o lámavých nechtoch"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Čítať údaje o pálení v ústach"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Zapisovať údaje o pálení v ústach"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Čítať údaje o zimnici"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Zapisovať údaje o zimnici"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Čítať údaje o dehydratácii"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Zapisovať údaje o dehydratácii"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Čítať údaje o suchej pokožke"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Zapisovať údaje o suchej pokožke"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Čítať údaje o horúčke"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Zapisovať údaje o horúčke"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Čítať údaje o bolesti kĺbov"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Zapisovať údaje o bolesti kĺbov"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Čítať údaje o stuhnutosti kĺbov"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Zapisovať údaje o stuhnutosti kĺbov"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Čítať údaje o bolesti svalov"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Zapisovať údaje o bolesti svalov"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Čítať údaje o strate vedomia"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Zapisovať údaje o strate vedomia"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Čítať údaje o zníženej schopnosti fyzickej záťaže"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Zapisovať údaje o zníženej schopnosti fyzickej záťaže"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Čítať údaje o nevysvetliteľných zmenách hmotnosti"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Zapisovať údaje o nevysvetliteľných zmenách hmotnosti"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Čítať údaje o všeobecnej bolesti tela"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Zapisovať údaje o všeobecnej bolesti tela"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Čítať údaje o únave"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Zapisovať údaje o únave"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Čítať údaje o zápche"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Zapisovať údaje o zápche"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Čítať údaje o hnačke"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Zapisovať údaje o hnačke"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Čítať údaje o strate chuti do jedla"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Zapisovať údaje o strate chuti do jedla"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Čítať údaje o žalúdočnej nevoľnosti"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Zapisovať údaje o žalúdočnej nevoľnosti"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Čítať údaje o bolesti žalúdka"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Zapisovať údaje o bolesti žalúdka"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Čítať údaje o vracaní"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Zapisovať údaje o vracaní"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Čítať údaje o bolesti na hrudi"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Zapisovať údaje o bolesti na hrudi"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Čítať údaje o tlaku na hrudi"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Zapisovať údaje o tlaku na hrudi"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Čítať údaje o kašli"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Zapisovať údaje o kašli"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Čítať údaje o búšení srdca"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Zapisovať údaje o búšení srdca"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Čítať údaje o dýchavičnosti"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Zapisovať údaje o dýchavičnosti"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Čítať údaje o chrčaní"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Zapisovať údaje o chrčaní"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Čítať údaje o pálení záhy"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Zapisovať údaje o pálení záhy"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Čítať údaje o srdcovej arytmii"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Zapisovať údaje o srdcovej arytmii"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Čítať údaje o rýchlom, silnom alebo nepravidelnom pulze"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Zapisovať údaje o rýchlom, silnom alebo nepravidelnom pulze"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Čítať údaje o ťažkostiach s prehĺtaním"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Zapisovať údaje o ťažkostiach s prehĺtaním"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Čítať údaje o závrate"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Zapisovať údaje o závrate"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Čítať údaje o bolesti uší"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Zapisovať údaje o bolesti uší"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Čítať údaje o vypadávaní vlasov"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Zapisovať údaje o vypadávaní vlasov"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Čítať údaje o bolesti hlavy"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Zapisovať údaje o bolesti hlavy"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Čítať údaje o nádche"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Zapisovať údaje o nádche"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Čítať údaje o kýchaní"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Zapisovať údaje o kýchaní"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Čítať údaje o bolesti hrdla"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Zapisovať údaje o bolesti hrdla"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Čítať údaje o upchatom nose"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Zapisovať údaje o upchatom nose"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Čítať údaje o bolesti chrbta"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Zapisovať údaje o bolesti chrbta"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Čítať údaje o bolesti spodnej časti chrbta"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Zapisovať údaje o bolesti spodnej časti chrbta"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Čítať údaje o návaloch tepla"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Zapisovať údaje o návaloch tepla"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Čítať údaje o nočnom potení"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Zapisovať údaje o nočnom potení"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Čítať údaje o zadržiavaní vody v tele"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Zapisovať údaje o zadržiavaní vody v tele"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Čítať údaje o nutkavej túžbe"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Zapisovať údaje o nutkavej túžbe"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Čítať údaje o nadúvaní"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Zapisovať údaje o nadúvaní"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Čítať údaje o kŕčoch"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Zapisovať údaje o kŕčoch"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Čítať údaje o bolesti brucha"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Zapisovať údaje o bolesti brucha"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Čítať údaje o citlivosti prsníkov"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Zapisovať údaje o citlivosti prsníkov"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Čítať údaje o bolesti panvy"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Zapisovať údaje o bolesti panvy"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Čítať údaje o vaginálnej suchosti"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Zapisovať údaje o vaginálnej suchosti"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Čítať údaje o svrbení vagíny"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Zapisovať údaje o svrbení vagíny"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Čítať údaje o zahmlení mysle"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Zapisovať údaje o zahmlení mysle"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Čítať údaje o zmenách nálady"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Zapisovať údaje o zmenách nálady"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Čítať údaje o poruchách pamäti"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Zapisovať údaje o poruchách pamäti"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Čítať údaje o ospanlivosti"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Zapisovať údaje o ospanlivosti"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Čítať údaje o zmenách spánku"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Zapisovať údaje o zmenách spánku"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Čítať údaje o nespavosti"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Zapisovať údaje o nespavosti"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Čítať údaje o chrápaní"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Zapisovať údaje o chrápaní"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Akné"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"akné"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Bolesť brucha"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"bolesť brucha"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Bolesť chrbta"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"bolesť chrbta"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Nadúvanie"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"nadúvanie"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Zahmlenie mysle"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"zahmlenie mysle"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Citlivosť prsníkov"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"citlivosť prsníkov"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Lámavé nechty"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"lámavé nechty"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Pálenie v ústach"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"pálenie v ústach"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Bolesť na hrudi"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"bolesť na hrudi"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Tlak na hrudi"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"tlak na hrudi"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Zimnica"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"zimnica"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Zápcha"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"zápcha"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Kašeľ"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"kašeľ"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Kŕče"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"kŕče"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Nutkavá túžba"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"nutkavá túžba"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Dehydratácia"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"dehydratácia"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Hnačka"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"hnačka"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Ťažkosti s prehĺtaním"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"ťažkosti s prehĺtaním"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Závrat"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"závrat"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Suchá pokožka"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"suchá pokožka"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Bolesť uší"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"bolesť uší"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Únava"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"únava"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Horúčka"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"horúčka"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Všeobecná bolesť tela"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"všeobecná bolesť tela"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Vypadávanie vlasov"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"vypadávanie vlasov"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Bolesť hlavy"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"bolesť hlavy"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Pálenie záhy"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"pálenie záhy"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Búšenie srdca"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"búšenie srdca"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Návaly tepla"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"návaly tepla"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Nespavosť"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"nespavosť"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Bolesť kĺbov"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"bolesť kĺbov"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Stuhnutosť kĺbov"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"stuhnutosť kĺbov"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Strata chuti do jedla"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"strata chuti do jedla"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Strata vedomia"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"strata vedomia"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Bolesť spodnej časti chrbta"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"bolesť spodnej časti chrbta"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Poruchy pamäti"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"poruchy pamäti"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Zmeny nálady"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"zmeny nálady"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Bolesť svalov"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"bolesť svalov"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Žalúdočná nevoľnosť"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"žalúdočná nevoľnosť"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Nočné potenie"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"nočné potenie"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Bolesť panvy"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"bolesť panvy"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Rýchly, silný alebo nepravidelný pulz"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"rýchly, silný alebo nepravidelný pulz"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Znížená schopnosť fyzickej záťaže"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"znížená schopnosť fyzickej záťaže"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Nádcha"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"nádcha"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Dýchavičnosť"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"dýchavičnosť"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Srdcová arytmia"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"srdcová arytmia"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Zmeny spánku"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"zmeny spánku"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Ospanlivosť"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"ospanlivosť"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Kýchanie"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"kýchanie"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Chrápanie"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"chrápanie"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Bolesť hrdla"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"bolesť hrdla"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Bolesť žalúdka"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"bolesť žalúdka"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Upchatý nos"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"upchatý nos"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Nevysvetliteľné zmeny hmotnosti"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"nevysvetliteľné zmeny hmotnosti"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Vaginálna suchosť"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"vaginálna suchosť"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Svrbenie vagíny"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"svrbenie vagíny"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Vracanie"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"vracanie"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Zadržiavanie vody v tele"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"zadržiavanie vody v tele"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Chrčanie"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"chrčanie"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Vybrané: <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> z <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Kategória údajov pre túto kartu agregácie"</string>
 </resources>

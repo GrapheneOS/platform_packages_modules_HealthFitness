@@ -36,14 +36,12 @@ import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.RecordInternalFactory;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.runner.AndroidJUnit4;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
@@ -53,7 +51,6 @@ import com.android.server.healthconnect.telemetry.dataquality.CompletenessStatsC
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -68,7 +65,9 @@ import java.util.UUID;
 public class CompletenessStatsCollectorTest {
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     private static final String TEST_PACKAGE_NAME_1 = "package.name.1";
     private static final String TEST_PACKAGE_NAME_2 = "package.name.2";
@@ -95,26 +94,6 @@ public class CompletenessStatsCollectorTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void readRecordingMethodStats_flagDisabled_returnsEmpty() {
-        RecordInternal<StepsRecord> stepsRecord =
-                buildStepsRecord().setRecordingMethod(RECORDING_METHOD_AUTOMATICALLY_RECORDED);
-        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME_1, stepsRecord);
-
-        assertThat(mCompletenessStatsCollector.readRecordingMethodStats()).isEmpty();
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void readDeviceInfoStats_flagDisabled_returnsEmpty() {
-        RecordInternal<StepsRecord> stepsRecord = buildStepsRecord();
-        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME_1, stepsRecord);
-
-        assertThat(mCompletenessStatsCollector.readDeviceInfoStats()).isEmpty();
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void readRecordingMethodStats_flagEnabled_returnsStats() {
         RecordInternal<StepsRecord> stepsRecord =
                 buildStepsRecord().setRecordingMethod(RECORDING_METHOD_ACTIVELY_RECORDED);
@@ -139,7 +118,6 @@ public class CompletenessStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void readRecordingMethodStats_sameTypePackageMethod_returnsOneStat() {
         RecordInternal<StepsRecord> stepsRecord1 =
                 buildStepsRecord().setRecordingMethod(RECORDING_METHOD_AUTOMATICALLY_RECORDED);
@@ -158,7 +136,6 @@ public class CompletenessStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void readRecordingMethodStats_recordTooOld_returnsEmpty() {
         RecordInternal<StepsRecord> stepsRecord =
                 buildStepsRecord()
@@ -172,7 +149,6 @@ public class CompletenessStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void readDeviceInfoStats_recordTooOld_returnsEmpty() {
         RecordInternal<StepsRecord> stepsRecord =
                 buildStepsRecord()
@@ -185,7 +161,6 @@ public class CompletenessStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void readDeviceInfoStats_variousRecords_returnsCorrectStats() {
         Device device1 =
                 new Device.Builder()

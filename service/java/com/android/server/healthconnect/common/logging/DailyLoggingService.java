@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.common.logging;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.util.Slog;
 
@@ -23,9 +24,8 @@ import com.android.healthfitness.flags.Flags;
 
 /**
  * Class to log Health Connect metrics logged every 24hrs.
- *
- * @hide
  */
+@Hide
 public class DailyLoggingService {
 
     private static final String HEALTH_CONNECT_DAILY_LOGGING_SERVICE =
@@ -72,9 +72,6 @@ public class DailyLoggingService {
     private static void logNativeTrackingStats(
             NativeTrackingStatsCollector nativeTrackingStatsCollector,
             NativeTrackingStatsLogger nativeTrackingStatsLogger) {
-        if (!Flags.stepTrackingEnabled()) {
-            return;
-        }
         try {
             nativeTrackingStatsCollector.processStats();
             nativeTrackingStatsLogger.log();

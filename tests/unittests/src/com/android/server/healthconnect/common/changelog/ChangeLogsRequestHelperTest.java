@@ -16,11 +16,15 @@
 
 package com.android.server.healthconnect.common.changelog;
 
+import static com.android.healthfitness.beta.Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
-import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS_DB;
+import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.OFFSET_COLUMN_NAME;
+import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.TABLE_NAME;
+import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.PRIMARY_COLUMN_NAME;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
+import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -28,11 +32,12 @@ import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.health.connect.changelog.ChangeLogTokenRequest;
-import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.MedicalResource;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.StepsRecord;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -44,11 +49,13 @@ import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
+import com.android.server.healthconnect.storage.TransactionManager;
+import com.android.server.healthconnect.storage.request.ReadTableRequest;
+import com.android.server.healthconnect.storage.utils.WhereClauses;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -59,17 +66,17 @@ import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 public class ChangeLogsRequestHelperTest {
+    private static final String TEST_PACKAGE_NAME = "package.name";
+    private static final long TEST_LATEST_CHANGE_LOG_ROW_ID = 10L;
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     private ChangeLogsRequestHelper mChangeLogsRequestHelper;
-
-    private static final String TEST_PACKAGE_NAME = "com.example.test";
-    private static final long TEST_LATEST_CHANGE_LOG_ROW_ID = 10L;
+    private TransactionManager mTransactionManager;
 
     @Before
     public void setUp() throws Exception {
@@ -83,77 +90,67 @@ public class ChangeLogsRequestHelperTest {
                         .build();
 
         mChangeLogsRequestHelper = injector.getChangeLogsRequestHelper();
+        mTransactionManager = injector.getTransactionManager();
     }
 
     @Test
-    @EnableFlags({FLAG_CLOUD_BACKUP_AND_RESTORE, FLAG_CLOUD_BACKUP_AND_RESTORE_DB})
+    @EnableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2, FLAG_DEVELOPMENT_DATABASE_RW})
+    public void getToken_changeLogOffsetEnabled_insertsOffset() {
+        ChangeLogTokenRequest apiRequest =
+                new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();
+
+        String token =
+                mChangeLogsRequestHelper.getToken(
+                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
+
+        ReadTableRequest readTableRequest =
+                new ReadTableRequest(TABLE_NAME)
+                        .setWhereClause(
+                                new WhereClauses(AND)
+                                        .addWhereEqualsClause(PRIMARY_COLUMN_NAME, token));
+        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+            assertThat(cursor.moveToFirst()).isTrue();
+            assertThat(getCursorInt(cursor, OFFSET_COLUMN_NAME)).isEqualTo(0);
+        }
+    }
+
+    @Test
+    @DisableFlags({FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2})
+    public void getToken_changeLogOffsetDisabled_doesNotInsertOffset() {
+        ChangeLogTokenRequest apiRequest =
+                new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();
+
+        String token =
+                mChangeLogsRequestHelper.getToken(
+                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
+
+        ReadTableRequest readTableRequest =
+                new ReadTableRequest(TABLE_NAME)
+                        .setWhereClause(
+                                new WhereClauses(AND)
+                                        .addWhereEqualsClause(PRIMARY_COLUMN_NAME, token));
+        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+            assertThat(cursor.moveToFirst()).isTrue();
+            assertThat(cursor.isNull(cursor.getColumnIndex(OFFSET_COLUMN_NAME))).isTrue();
+        }
+    }
+
+    @Test
+    @EnableFlags({FLAG_CLOUD_BACKUP_AND_RESTORE})
     public void getChangeLogRetentionDuration_cloudBackupEnabled_returnsNewRetention() {
         assertThat(ChangeLogsRequestHelper.getChangeLogRetentionDuration())
                 .isEqualTo(Duration.ofDays(90));
     }
 
     @Test
-    @DisableFlags({FLAG_CLOUD_BACKUP_AND_RESTORE, FLAG_CLOUD_BACKUP_AND_RESTORE_DB})
+    @DisableFlags({FLAG_CLOUD_BACKUP_AND_RESTORE})
     public void getChangeLogRetentionDuration_cloudBackupDisabled_returnsDefaultRetention() {
         assertThat(ChangeLogsRequestHelper.getChangeLogRetentionDuration())
                 .isEqualTo(Duration.ofDays(32));
     }
 
     @Test
-    public void getTokenAndGetRequest_handlesRecordTypesCorrectly() {
-        ChangeLogTokenRequest apiRequest =
-                new ChangeLogTokenRequest.Builder()
-                        .addRecordType(StepsRecord.class)
-                        .addDataOriginFilter(
-                                new DataOrigin.Builder().setPackageName("com.filter.app1").build())
-                        .build();
-
-        String token =
-                mChangeLogsRequestHelper.getToken(
-                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
-        assertThat(token).isNotEmpty();
-
-        ChangeLogsRequestHelper.TokenRequest retrievedRequest =
-                mChangeLogsRequestHelper.getRequest(TEST_PACKAGE_NAME, token);
-        assertThat(retrievedRequest.getRequestingPackageName()).isEqualTo(TEST_PACKAGE_NAME);
-        assertThat(retrievedRequest.getRowIdChangeLogs()).isEqualTo(TEST_LATEST_CHANGE_LOG_ROW_ID);
-        assertThat(retrievedRequest.getPackageNamesToFilter()).containsExactly("com.filter.app1");
-        assertThat(retrievedRequest.getRecordTypes())
-                .containsExactly(RecordTypeIdentifier.RECORD_TYPE_STEPS);
-        assertThat(retrievedRequest.getMedicalResourceTypes()).isEmpty();
-    }
-
-    @Test
-    @EnableFlags({
-        FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB
-    })
-    public void getTokenAndGetRequest_phrEnabled_handlesMedicalResourceTypesCorrectly() {
-        ChangeLogTokenRequest apiRequest =
-                new ChangeLogTokenRequest.Builder()
-                        .addMedicalResourceType(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES)
-                        .addDataOriginFilter(
-                                new DataOrigin.Builder().setPackageName("com.filter.app2").build())
-                        .build();
-
-        String token =
-                mChangeLogsRequestHelper.getToken(
-                        TEST_LATEST_CHANGE_LOG_ROW_ID, TEST_PACKAGE_NAME, apiRequest);
-        assertThat(token).isNotEmpty();
-
-        ChangeLogsRequestHelper.TokenRequest retrievedRequest =
-                mChangeLogsRequestHelper.getRequest(TEST_PACKAGE_NAME, token);
-        assertThat(retrievedRequest.getRequestingPackageName()).isEqualTo(TEST_PACKAGE_NAME);
-        assertThat(retrievedRequest.getRowIdChangeLogs()).isEqualTo(TEST_LATEST_CHANGE_LOG_ROW_ID);
-        assertThat(retrievedRequest.getPackageNamesToFilter()).containsExactly("com.filter.app2");
-        assertThat(retrievedRequest.getRecordTypes()).isEmpty();
-        assertThat(retrievedRequest.getMedicalResourceTypes())
-                .containsExactly(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES);
-    }
-
-    @Test
-    public void getRequest_blankToken_throwsIllegalArgumentException() {
+    public void getRequest_emptyToken_throwsIllegalArgumentException() {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> mChangeLogsRequestHelper.getRequest(TEST_PACKAGE_NAME, ""));
@@ -187,7 +184,8 @@ public class ChangeLogsRequestHelperTest {
                         List.of(RecordTypeIdentifier.RECORD_TYPE_STEPS),
                         Collections.emptyList(),
                         TEST_PACKAGE_NAME,
-                        TEST_LATEST_CHANGE_LOG_ROW_ID);
+                        TEST_LATEST_CHANGE_LOG_ROW_ID,
+                        /* offset= */ 0);
         long nextRowId = 20L;
 
         String nextPageToken =
@@ -205,11 +203,7 @@ public class ChangeLogsRequestHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB
-    })
+    @EnableFlags({FLAG_PHR_CHANGE_LOGS})
     public void getNextPageToken_phrEnabled_handlesMedicalResourceTypes() {
         ChangeLogsRequestHelper.TokenRequest originalTokenRequest =
                 new ChangeLogsRequestHelper.TokenRequest(
@@ -217,7 +211,8 @@ public class ChangeLogsRequestHelperTest {
                         Collections.emptyList(),
                         List.of(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES),
                         TEST_PACKAGE_NAME,
-                        TEST_LATEST_CHANGE_LOG_ROW_ID);
+                        TEST_LATEST_CHANGE_LOG_ROW_ID,
+                        /* offset= */ 0);
         long nextRowId = 30L;
 
         String nextPageToken =

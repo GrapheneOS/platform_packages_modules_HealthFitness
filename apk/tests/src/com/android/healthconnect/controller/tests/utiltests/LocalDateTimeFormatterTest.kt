@@ -103,6 +103,22 @@ class LocalDateTimeFormatterTest {
     }
 
     @Test
+    fun formatShortDateWithoutYear_localDate_ukLocale() {
+        val formatter = setLocaleAndCreateFormatter(Locale.UK)
+        val date = java.time.LocalDate.of(2022, 10, 20)
+        val zoneId = java.time.ZoneId.of("UTC")
+        assertThat(formatter.formatShortDateWithoutYear(date, zoneId)).isEqualTo("20 Oct")
+    }
+
+    @Test
+    fun formatShortDateWithoutYear_localDate_usLocale() {
+        val formatter = setLocaleAndCreateFormatter(Locale.US)
+        val date = java.time.LocalDate.of(2022, 10, 20)
+        val zoneId = java.time.ZoneId.of("UTC")
+        assertThat(formatter.formatShortDateWithoutYear(date, zoneId)).isEqualTo("Oct 20")
+    }
+
+    @Test
     fun formatDateAndTime_ukLocale() {
         val formatter = setLocaleAndCreateFormatter(Locale.UK)
         assertThat(formatter.formatDateAndTime(time)).isEqualTo("20 Oct, 14:06")
@@ -146,14 +162,17 @@ class LocalDateTimeFormatterTest {
     fun formatDateRangeWithYear_ukLocale() {
         val formatter = setLocaleAndCreateFormatter(Locale.UK)
         val end = time.plus(10, ChronoUnit.DAYS)
-        assertThat(formatter.formatDateRangeWithYear(time, end)).isEqualTo("20–30 Oct 2022")
+        val expected =
+            if (VersionInfo.ICU_VERSION.major >= 78) "20 – 30 Oct 2022" else "20–30 Oct 2022"
+        assertThat(formatter.formatDateRangeWithYear(time, end)).isEqualTo(expected)
     }
 
     @Test
     fun formatDateRangeWithoutYear_ukLocale() {
         val formatter = setLocaleAndCreateFormatter(Locale.UK)
         val end = time.plus(10, ChronoUnit.DAYS)
-        assertThat(formatter.formatDateRangeWithoutYear(time, end)).isEqualTo("20–30 Oct")
+        val expected = if (VersionInfo.ICU_VERSION.major >= 78) "20 – 30 Oct" else "20–30 Oct"
+        assertThat(formatter.formatDateRangeWithoutYear(time, end)).isEqualTo(expected)
     }
 
     @Test

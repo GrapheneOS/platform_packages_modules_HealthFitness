@@ -16,6 +16,10 @@
 
 package com.android.server.healthconnect.storage;
 
+import static com.android.server.healthconnect.storage.DatabaseUpgradeHelper.executeSqlStatements;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.checkColumnExists;
+
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
@@ -23,6 +27,9 @@ import android.util.Slog;
 
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
+import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
+import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
+import com.android.server.healthconnect.storage.request.AlterTableRequest;
 
 /**
  * Code to manage development features of the Health Connect database before they are ready for
@@ -31,9 +38,8 @@ import com.android.internal.annotations.VisibleForTesting;
  * <p>Note this functionality should not be used for database upgrades or downgrades that effect
  * users or for rolling out flags. This should only be used for managing changes while a feature is
  * in development, and only developers will be affected.
- *
- * @hide
  */
+@Hide
 public final class DevelopmentDatabaseHelper {
     private static final String TAG = "HealthConnectDevDb";
 
@@ -41,7 +47,7 @@ public final class DevelopmentDatabaseHelper {
      * The current version number for the development database features. Increment this whenever you
      * make a breaking schema change to a development feature.
      */
-    @VisibleForTesting static final int CURRENT_VERSION = 11;
+    @VisibleForTesting static final int CURRENT_VERSION = 29;
 
     /** The name of the table to store development specific key value pairs. */
     private static final String SETTINGS_TABLE_NAME = "development_database_settings";
@@ -67,7 +73,7 @@ public final class DevelopmentDatabaseHelper {
         if (db.isReadOnly()) {
             return;
         }
-        if (!Flags.developmentDatabase()) {
+        if (!Flags.developmentDatabaseRw()) {
             // Use straight SQL to isolate development infrastructure from prod code.
             try {
                 dropDevelopmentSettingsTable(db);
@@ -89,6 +95,40 @@ public final class DevelopmentDatabaseHelper {
         dropAndCreateDevelopmentSettingsTable(db, CURRENT_VERSION);
 
         // Code for under development schema changes goes in this method but below this comment
+        applyChangeLogsColumnUpgrade(db);
+        applyChangeLogsRequestColumnUpgrade(db);
+    }
+
+    private static void applyChangeLogsColumnUpgrade(SQLiteDatabase db) {
+        if (!Flags.changeLogsGranularPermissionsHandlingDb()) {
+            return;
+        }
+        if (checkColumnExists(
+                db,
+                ChangeLogsHelper.TABLE_NAME,
+                ChangeLogsHelper.PER_RECORD_PERMISSION_COLUMN_NAME)) {
+            return;
+        }
+
+        AlterTableRequest alterChangelogsRequest =
+                ChangeLogsHelper.getAlterTableRequestForChangeLogs();
+        executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
+    }
+
+    private static void applyChangeLogsRequestColumnUpgrade(SQLiteDatabase db) {
+        if (!com.android.healthfitness.beta.Flags.changeLogsRowOffsetDbV2()) {
+            return;
+        }
+        if (checkColumnExists(
+                db,
+                ChangeLogsRequestHelper.TABLE_NAME,
+                ChangeLogsRequestHelper.OFFSET_COLUMN_NAME)) {
+            return;
+        }
+
+        AlterTableRequest alterChangelogsRequest =
+                ChangeLogsRequestHelper.getAlterTableRequestForChangeLogOffset();
+        executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
     }
 
     @VisibleForTesting

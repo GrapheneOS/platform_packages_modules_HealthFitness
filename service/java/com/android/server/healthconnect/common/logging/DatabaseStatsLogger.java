@@ -18,6 +18,7 @@ package com.android.server.healthconnect.common.logging;
 
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_PHR_STORAGE_STATS;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 
 import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
@@ -28,9 +29,8 @@ import java.util.Set;
 
 /**
  * Class to log Health Connect database stats.
- *
- * @hide
  */
+@Hide
 class DatabaseStatsLogger {
     private final HealthFitnessStatsLog mStatsLog;
 

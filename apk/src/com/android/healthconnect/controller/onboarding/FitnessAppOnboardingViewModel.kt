@@ -22,8 +22,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
-import com.android.healthconnect.controller.permissions.app.LoadAppPermissionsStatusUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.app.ILoadAppPermissionsStatusUseCase
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
@@ -39,9 +43,11 @@ class FitnessAppOnboardingViewModel
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val loadAppPermissionsStatusUseCase: LoadAppPermissionsStatusUseCase,
+    private val loadAppPermissionsStatusUseCase: ILoadAppPermissionsStatusUseCase,
     private val grantHealthPermissionUseCase: GrantHealthPermissionUseCase,
     private val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase,
+    private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
+    private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
 ) : ViewModel() {
     companion object {
         private const val TAG = "FitnessAppOnboardingViewModel"
@@ -165,7 +171,7 @@ constructor(
         _localFitnessPermissions.value = updatedLocalPermissions
     }
 
-    fun done() {
+    fun legacyDone() {
         val updatedLocalPermissions = _localFitnessPermissions.value.orEmpty().toMutableMap()
         updatedLocalPermissions.forEach { permission, isGranted ->
             if (isGranted) {
@@ -175,6 +181,24 @@ constructor(
                 // interacted with and not count it as a potential app in the future
                 revokeHealthPermissionUseCase.invoke(packageName, permission.toString())
             }
+        }
+    }
+
+    suspend fun done() {
+        val updatedLocalPermissions = _localFitnessPermissions.value.orEmpty()
+        val (granted, revoked) = updatedLocalPermissions.entries.partition { it.value }
+        val permissionsToGrant = granted.map { it.key.toString() }
+        val permissionsToRevoke = revoked.map { it.key.toString() }
+
+        if (permissionsToGrant.isNotEmpty()) {
+            grantHealthPermissionsUseCase.invoke(
+                GrantHealthPermissionsInput(packageName, permissionsToGrant)
+            )
+        }
+        if (permissionsToRevoke.isNotEmpty()) {
+            revokeHealthPermissionsUseCase.invoke(
+                RevokeHealthPermissionsInput(packageName, permissionsToRevoke)
+            )
         }
     }
 

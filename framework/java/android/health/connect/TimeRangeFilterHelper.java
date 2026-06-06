@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
@@ -26,9 +27,8 @@ import java.time.temporal.ChronoUnit;
 
 /**
  * A helper class for {@link TimeRangeFilter} to handle possible time filter types.
- *
- * @hide
  */
+@Hide
 public final class TimeRangeFilterHelper {
 
     private static final ZoneOffset LOCAL_TIME_ZERO_OFFSET = ZoneOffset.UTC;

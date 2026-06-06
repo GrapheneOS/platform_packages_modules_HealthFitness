@@ -71,6 +71,7 @@ import android.health.connect.migration.PermissionMigrationPayload;
 import android.health.connect.migration.PriorityMigrationPayload;
 import android.health.connect.migration.RecordMigrationPayload;
 import android.healthconnect.testing.cts.TestUtils;
+import android.healthconnect.testing.cts.testapphelpers.TestAppConstants;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.os.Build;
@@ -107,8 +108,10 @@ import java.util.stream.Collectors;
 public class DataMigrationTest {
 
     private static final String PACKAGE_NAME = "android.healthconnect.cts";
-    private static final String APP_PACKAGE_NAME = "android.healthconnect.cts.app";
-    private static final String APP_PACKAGE_NAME_2 = "android.healthconnect.cts.app2";
+    private static final String APP_PACKAGE_NAME =
+            TestAppConstants.TEST_APP_WITH_READ_WRITE_PERMS_A;
+    private static final String APP_PACKAGE_NAME_2 =
+            TestAppConstants.TEST_APP_WITH_READ_WRITE_PERMS_B;
     private static final String PACKAGE_NAME_NOT_INSTALLED = "not.installed.package";
     private static final String INVALID_PERMISSION_1 = "invalid.permission.1";
     private static final String INVALID_PERMISSION_2 = "invalid.permission.2";
@@ -312,15 +315,18 @@ public class DataMigrationTest {
     public void migratePower_powerSaved() throws InterruptedException {
         final String entityId = "power";
 
+        Instant t1 = mStartTime.plusSeconds(10);
+        Instant t2 = mStartTime.plusSeconds(20);
+        Instant t3 = mStartTime.plusSeconds(30);
         migrate(
                 new PowerRecord.Builder(
                                 getMetadata(entityId),
                                 mStartTime,
                                 mEndTime,
                                 List.of(
-                                        new PowerRecordSample(fromWatts(10D), mEndTime),
-                                        new PowerRecordSample(fromWatts(20D), mEndTime),
-                                        new PowerRecordSample(fromWatts(30D), mEndTime)))
+                                        new PowerRecordSample(fromWatts(10D), t1),
+                                        new PowerRecordSample(fromWatts(20D), t2),
+                                        new PowerRecordSample(fromWatts(30D), t3)))
                         .build(),
                 entityId);
 
@@ -331,9 +337,9 @@ public class DataMigrationTest {
 
         mExpect.that(record.getSamples())
                 .containsExactly(
-                        new PowerRecordSample(fromWatts(10D), mEndTime),
-                        new PowerRecordSample(fromWatts(20D), mEndTime),
-                        new PowerRecordSample(fromWatts(30D), mEndTime))
+                        new PowerRecordSample(fromWatts(10D), t1),
+                        new PowerRecordSample(fromWatts(20D), t2),
+                        new PowerRecordSample(fromWatts(30D), t3))
                 .inOrder();
 
         mExpect.that(record.getStartTime()).isEqualTo(mStartTime);

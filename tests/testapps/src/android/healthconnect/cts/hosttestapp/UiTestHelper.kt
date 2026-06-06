@@ -22,6 +22,8 @@ import android.healthconnect.testing.cts.TestUtils
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchMainActivity
 import android.healthconnect.testing.cts.ui.UiTestUtils
 import android.healthconnect.testing.shared.DataFactory
+import android.platform.test.flag.junit.CheckFlagsRule
+import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.core.app.ApplicationProvider
 import com.android.compatibility.common.util.DisableAnimationRule
 import com.android.compatibility.common.util.NonApiTest
@@ -39,6 +41,7 @@ import org.junit.Test
  */
 @NonApiTest(exemptionReasons = [], justification = "METRIC")
 class UiTestHelper {
+    @get:Rule val mCheckFlagsRule: CheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
     @get:Rule val disableAnimationRule = DisableAnimationRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -70,10 +73,6 @@ class UiTestHelper {
             SystemUtil.runShellCommandOrThrow("input keyevent 82")
         }
         SystemUtil.runShellCommandOrThrow("wm dismiss-keyguard")
-        // Skip onboarding
-        SystemUtil.runShellCommandOrThrow(
-            "am start -a android.health.connect.action.SKIP_HEALTH_CONNECT_ONBOARDING"
-        )
     }
 
     private fun isHardwareSupported(): Boolean {
@@ -83,7 +82,8 @@ class UiTestHelper {
         return (!pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED) &&
             !pm.hasSystemFeature(PackageManager.FEATURE_WATCH) &&
             !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) &&
-            !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE))
+            !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE) &&
+            !pm.hasSystemFeature(PackageManager.FEATURE_PC))
     }
 
     @Test
@@ -96,8 +96,7 @@ class UiTestHelper {
             )
         )
         context.launchMainActivity {
-            UiTestUtils.skipOnboardingIfAppears()
-            UiTestUtils.scrollDownToAndFindText("App permissions")
+            UiTestUtils.scrollDownToAndFindText("Data and access")
             UiTestUtils.scrollDownToAndFindText("Manage data")
             UiTestUtils.clickOnTextAndWaitForNewWindow("Manage data")
             UiTestUtils.findText("Auto-delete")

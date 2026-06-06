@@ -18,6 +18,7 @@ package com.android.server.healthconnect.fitness.recordhelpers;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.RecordTypeIdentifier;
@@ -29,12 +30,11 @@ import java.util.List;
 
 /**
  * Helper class for OxygenSaturationRecord.
- *
- * @hide
  */
+@Hide
 public final class OxygenSaturationRecordHelper
         extends InstantRecordHelper<OxygenSaturationRecordInternal> {
-    private static final String OXYGEN_SATURATION_RECORD_TABLE_NAME =
+    public static final String OXYGEN_SATURATION_RECORD_TABLE_NAME =
             "oxygen_saturation_record_table";
     private static final String PERCENTAGE_COLUMN_NAME = "percentage";
 

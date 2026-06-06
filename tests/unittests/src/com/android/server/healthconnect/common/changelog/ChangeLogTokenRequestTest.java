@@ -18,9 +18,7 @@ package com.android.server.healthconnect.common.changelog;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
-import static com.android.healthfitness.flags.Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -57,8 +55,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsDisabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void build_noRecordTypes_flagDisabled_throws() {
         ChangeLogTokenRequest.Builder builder = new ChangeLogTokenRequest.Builder();
@@ -68,8 +64,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void build_noTypes_flagEnabled_throws() {
         ChangeLogTokenRequest.Builder builder = new ChangeLogTokenRequest.Builder();
@@ -79,8 +73,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void addBothTypes_recordFirst_flagEnabled_throws_beforeBuild() {
         var builder = new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class);
@@ -94,8 +86,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void addBothTypes_medicalResourceFirst_flagEnabled_throws_beforeBuild() {
         var builder =
@@ -116,8 +106,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void build_invalidMedicalResourceType_throws() {
         @SuppressLint("WrongConstant") // Testing invalid type
@@ -152,8 +140,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void build_withMedicalResourceTypes_success() {
         DataOrigin dataOrigin1 = new DataOrigin.Builder().setPackageName(TEST_PACKAGE_1).build();
@@ -199,8 +185,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void parcelAndUnparcel_medicalResourceTypes_noFilters_equals() {
         ChangeLogTokenRequest originalRequest =
@@ -242,8 +226,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void parcelAndUnparcel_medicalResourceTypes_equals() {
         DataOrigin dataOrigin = new DataOrigin.Builder().setPackageName(TEST_PACKAGE_1).build();
@@ -287,8 +269,6 @@ public class ChangeLogTokenRequestTest {
     @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void getters_returnCorrectValues_medicalResourceTypes() {
         DataOrigin dataOrigin1 = new DataOrigin.Builder().setPackageName(TEST_PACKAGE_1).build();
@@ -308,5 +288,78 @@ public class ChangeLogTokenRequestTest {
         assertThat(request.getRecordTypeIds()).isEmpty();
         assertThat(request.getMedicalResourceTypes())
                 .containsExactly(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES);
+    }
+
+    @Test
+    public void toUnmasked_withRecordTypes_unmasksPackageNamesCorrectly() {
+        // Verifies that toUnmasked correctly applies the transformation to package names
+        // when the request is built with record types.
+        DataOrigin dataOrigin1 = new DataOrigin.Builder().setPackageName(TEST_PACKAGE_1).build();
+        DataOrigin dataOrigin2 = new DataOrigin.Builder().setPackageName(TEST_PACKAGE_2).build();
+        ChangeLogTokenRequest originalRequest =
+                new ChangeLogTokenRequest.Builder()
+                        .addRecordType(StepsRecord.class)
+                        .addDataOriginFilter(dataOrigin1)
+                        .addDataOriginFilter(dataOrigin2)
+                        .build();
+
+        ChangeLogTokenRequest unmaskedRequest =
+                originalRequest.toUnmasked(packageName -> packageName + "_unmasked");
+
+        // Assert that the new request has the unmasked package names.
+        assertThat(unmaskedRequest.getPackageNamesToFilter())
+                .containsExactly(TEST_PACKAGE_1 + "_unmasked", TEST_PACKAGE_2 + "_unmasked");
+        // Assert that other fields are unchanged.
+        assertThat(unmaskedRequest.getRecordTypeIds())
+                .isEqualTo(originalRequest.getRecordTypeIds());
+        assertThat(unmaskedRequest.getMedicalResourceTypes())
+                .isEqualTo(originalRequest.getMedicalResourceTypes());
+        // Assert that the original request is not modified.
+        assertThat(originalRequest.getPackageNamesToFilter())
+                .containsExactly(TEST_PACKAGE_1, TEST_PACKAGE_2);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        FLAG_PHR_CHANGE_LOGS,
+    })
+    public void toUnmasked_withMedicalResourceTypes_unmasksPackageNamesCorrectly() {
+        // Verifies that toUnmasked correctly applies the transformation to package names
+        // when the request is built with medical resource types.
+        DataOrigin dataOrigin = new DataOrigin.Builder().setPackageName(TEST_PACKAGE_1).build();
+        ChangeLogTokenRequest originalRequest =
+                new ChangeLogTokenRequest.Builder()
+                        .addMedicalResourceType(MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES)
+                        .addDataOriginFilter(dataOrigin)
+                        .build();
+
+        ChangeLogTokenRequest unmaskedRequest =
+                originalRequest.toUnmasked(packageName -> packageName + "_unmasked");
+
+        // Assert that the new request has the unmasked package names.
+        assertThat(unmaskedRequest.getPackageNamesToFilter())
+                .containsExactly(TEST_PACKAGE_1 + "_unmasked");
+        // Assert that other fields are unchanged.
+        assertThat(unmaskedRequest.getRecordTypeIds())
+                .isEqualTo(originalRequest.getRecordTypeIds());
+        assertThat(unmaskedRequest.getMedicalResourceTypes())
+                .isEqualTo(originalRequest.getMedicalResourceTypes());
+        // Assert that the original request is not modified.
+        assertThat(originalRequest.getPackageNamesToFilter()).containsExactly(TEST_PACKAGE_1);
+    }
+
+    @Test
+    public void toUnmasked_noPackageNames_returnsEquivalentRequest() {
+        // Verifies that toUnmasked returns an equivalent request when there are no package names
+        // to transform.
+        ChangeLogTokenRequest originalRequest =
+                new ChangeLogTokenRequest.Builder().addRecordType(StepsRecord.class).build();
+
+        ChangeLogTokenRequest unmaskedRequest =
+                originalRequest.toUnmasked(packageName -> packageName + "_unmasked");
+
+        // Assert that the new request is equal to the original, as there are no package names.
+        assertThat(unmaskedRequest).isEqualTo(originalRequest);
+        assertThat(unmaskedRequest.getPackageNamesToFilter()).isEmpty();
     }
 }

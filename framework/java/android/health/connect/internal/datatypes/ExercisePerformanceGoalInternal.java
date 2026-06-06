@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.ExercisePerformanceGoal;
 import android.health.connect.datatypes.units.Mass;
 import android.health.connect.datatypes.units.Power;
@@ -27,9 +28,8 @@ import java.util.List;
 
 /**
  * Internal representation of {@link android.health.connect.datatypes.PlannedExerciseSessionRecord}.
- *
- * @hide
  */
+@Hide
 public abstract class ExercisePerformanceGoalInternal {
     /** Convert to external representation. */
     public abstract ExercisePerformanceGoal toExternalObject();

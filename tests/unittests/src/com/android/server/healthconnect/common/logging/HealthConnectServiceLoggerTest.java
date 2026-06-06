@@ -47,9 +47,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import android.health.HealthFitnessStatsLog;
+import android.platform.test.annotations.EnableFlags;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.logging.HealthConnectServiceLogger;
 import com.android.server.healthconnect.common.logging.HealthConnectServiceLogger.ApiMethods;
 
@@ -62,6 +64,9 @@ import org.mockito.junit.MockitoRule;
 
 @RunWith(AndroidJUnit4.class)
 public class HealthConnectServiceLoggerTest {
+    private static final String TEST_SPN_PACKAGE_CANONICAL =
+            "com.android.healthconnect.phone.d59341472a9253c16b986840a324ec594";
+    private static final String TEST_SPN_PACKAGE = "com.android.healthconnect.phone";
 
     private static final int CALLER_FOREGROUND_STATE_UNSPECIFIED =
             HEALTH_CONNECT_API_CALLED__CALLER_FOREGROUND_STATE__UNSPECIFIED;
@@ -480,6 +485,30 @@ public class HealthConnectServiceLoggerTest {
                         eq(RateLimitingRanges.NOT_USED),
                         eq(CALLER_FOREGROUND_STATE_BACKGROUND),
                         eq(TEST_APP_PACKAGE_NAME));
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void logsApiMetrics_logsCanonicalSpn() {
+        new HealthConnectServiceLogger.Builder(false, ApiMethods.API_METHOD_UNKNOWN)
+                .setHealthFitnessStatsLog(mHealthFitnessStatsLog)
+                .setCallerForegroundState(false)
+                .setPackageName(TEST_SPN_PACKAGE_CANONICAL)
+                .build()
+                .log();
+
+        // then
+        verify(mHealthFitnessStatsLog)
+                .write(
+                        eq(HEALTH_CONNECT_API_CALLED),
+                        eq(HEALTH_CONNECT_API_CALLED__API_METHOD__API_METHOD_UNKNOWN),
+                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__STATUS_UNKNOWN),
+                        eq(0),
+                        anyLong(),
+                        eq(0),
+                        eq(RateLimitingRanges.NOT_USED),
+                        eq(CALLER_FOREGROUND_STATE_BACKGROUND),
+                        eq(TEST_SPN_PACKAGE));
     }
 
     private static final class RateLimitingRanges {

@@ -17,10 +17,18 @@
 package com.android.server.healthconnect.common.accesslog;
 
 import static android.app.AppOpsManager.HISTORY_FLAG_GET_ATTRIBUTION_CHAINS;
+import static android.app.AppOpsManager.OPSTR_READ_BLOOD_PRESSURE;
+import static android.app.AppOpsManager.OPSTR_READ_HEART_RATE;
+import static android.app.AppOpsManager.OPSTR_READ_HEART_RATE_VARIABILITY;
+import static android.app.AppOpsManager.OPSTR_READ_OXYGEN_SATURATION;
+import static android.app.AppOpsManager.OPSTR_READ_RESPIRATORY_RATE;
+import static android.app.AppOpsManager.OPSTR_READ_SKIN_TEMPERATURE;
+import static android.app.AppOpsManager.OPSTR_READ_VO2_MAX;
 import static android.app.AppOpsManager.OP_FLAG_SELF;
 import static android.app.AppOpsManager.OP_FLAG_TRUSTED_PROXIED;
 import static android.app.AppOpsManager.OP_FLAG_TRUSTED_PROXY;
 
+import android.annotation.Hide;
 import android.app.AppOpsManager;
 import android.app.AppOpsManager.AttributedOpEntry;
 import android.app.AppOpsManager.HistoricalOp;
@@ -28,8 +36,9 @@ import android.app.AppOpsManager.HistoricalOps;
 import android.app.AppOpsManager.HistoricalOpsRequest;
 import android.app.AppOpsManager.HistoricalPackageOps;
 import android.app.AppOpsManager.HistoricalUidOps;
-import android.content.pm.PackageManager;
+import android.content.Context;
 import android.health.connect.accesslog.AccessLog;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.os.UserHandle;
 import android.util.Slog;
@@ -47,24 +56,26 @@ import java.util.stream.Collectors;
 
 /**
  * A helper class to fetch and store the access logs from AppOps.
- *
- * @hide
  */
+@Hide
 public final class AppOpLogsHelper {
     private static final String TAG = "AppOpLogsHelper";
     private static final int AGGREGATE_DATA_FILTER_BEGIN_DAYS_1 = 1;
     private static final int AGGREGATE_DATA_FILTER_BEGIN_DAYS_7 = 7;
 
     private final AppOpsManager mAppOpsManager;
-    private final PackageManager mPackageManager;
+    private final Context mContext;
+    private final DeviceUtils mDeviceUtils;
     private final Set<String> mGranularHealthAppOps;
 
     public AppOpLogsHelper(
             AppOpsManager appOpsManager,
-            PackageManager packageManager,
+            Context context,
+            DeviceUtils deviceUtils,
             Set<String> healthPermissions) {
         mAppOpsManager = appOpsManager;
-        mPackageManager = packageManager;
+        mContext = context;
+        mDeviceUtils = deviceUtils;
         mGranularHealthAppOps =
                 healthPermissions.stream()
                         .filter(
@@ -97,7 +108,9 @@ public final class AppOpLogsHelper {
 
         // Begin / End times are kept in sync with PermissionController.
         int aggregateDataFilterBeginDays =
-                isWatch() ? AGGREGATE_DATA_FILTER_BEGIN_DAYS_1 : AGGREGATE_DATA_FILTER_BEGIN_DAYS_7;
+                mDeviceUtils.isWearPermissionsMode(mContext)
+                        ? AGGREGATE_DATA_FILTER_BEGIN_DAYS_1
+                        : AGGREGATE_DATA_FILTER_BEGIN_DAYS_7;
         long beginTimeMillis =
                 Math.max(
                         System.currentTimeMillis()
@@ -191,10 +204,6 @@ public final class AppOpLogsHelper {
         return logs;
     }
 
-    private boolean isWatch() {
-        return mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH);
-    }
-
     /** Returns all record types that are associated with a granular AppOp. */
     public Set<Integer> getRecordsWithSystemAppOps() {
         return mGranularHealthAppOps.stream()
@@ -215,12 +224,20 @@ public final class AppOpLogsHelper {
     @VisibleForTesting
     static int opNameToRecordType(String opName) {
         switch (opName) {
-            case AppOpsManager.OPSTR_READ_HEART_RATE:
+            case OPSTR_READ_HEART_RATE:
                 return RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
-            case AppOpsManager.OPSTR_READ_OXYGEN_SATURATION:
+            case OPSTR_READ_OXYGEN_SATURATION:
                 return RecordTypeIdentifier.RECORD_TYPE_OXYGEN_SATURATION;
-            case AppOpsManager.OPSTR_READ_SKIN_TEMPERATURE:
+            case OPSTR_READ_SKIN_TEMPERATURE:
                 return RecordTypeIdentifier.RECORD_TYPE_SKIN_TEMPERATURE;
+            case OPSTR_READ_BLOOD_PRESSURE:
+                return RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE;
+            case OPSTR_READ_HEART_RATE_VARIABILITY:
+                return RecordTypeIdentifier.RECORD_TYPE_HEART_RATE_VARIABILITY_RMSSD;
+            case OPSTR_READ_RESPIRATORY_RATE:
+                return RecordTypeIdentifier.RECORD_TYPE_RESPIRATORY_RATE;
+            case OPSTR_READ_VO2_MAX:
+                return RecordTypeIdentifier.RECORD_TYPE_VO2_MAX;
             default:
                 return RecordTypeIdentifier.RECORD_TYPE_UNKNOWN;
         }

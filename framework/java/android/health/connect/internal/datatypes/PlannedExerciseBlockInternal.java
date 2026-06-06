@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.PlannedExerciseBlock;
 import android.os.Parcel;
@@ -25,9 +26,8 @@ import java.util.List;
 
 /**
  * Internal {@link PlannedExerciseBlock}. Part of a {@link PlannedExerciseSessionRecordInternal}.
- *
- * @hide
  */
+@Hide
 public final class PlannedExerciseBlockInternal {
     private int mRepetitions;
 

@@ -22,6 +22,8 @@ import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
+import android.health.connect.common.DeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -64,7 +66,6 @@ import com.android.healthconnect.controller.utils.logging.ConnectSecondAddOnboar
 import com.android.healthconnect.controller.utils.logging.ConnectTwoAppsOnboardingPageElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -93,6 +94,7 @@ class ConnectAppsOnboardingFragmentTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
     @BindValue val viewModel: OnboardingViewModel = mock()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var context: Context
@@ -102,7 +104,7 @@ class ConnectAppsOnboardingFragmentTest {
     fun setup() {
         hiltRule.inject()
         context = getInstrumentation().context
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
         Intents.init()
         navHostController = TestNavHostController(context)
     }
@@ -134,45 +136,46 @@ class ConnectAppsOnboardingFragmentTest {
             )
         }
 
-        launchFragment<ConnectAppsOnboardingFragment>()
-
-        onView(withText("Connect your first app")).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "Health\u00A0Connect lets you store your health and fitness data in one " +
-                        "place and share it between apps on your phone, making your apps " +
-                        "work better together."
+        launchFragment<ConnectAppsOnboardingFragment>().use {
+            onView(withText("Connect your first app")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        "Health\u00A0Connect lets you store your health and fitness data in one " +
+                            "place and share it between apps on your phone, making your apps " +
+                            "work better together."
+                    )
                 )
-            )
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
 
-        onView(withText("More about Health\u00A0Connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText("Available apps to connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withId(androidx.preference.R.id.recycler_view))
-            .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
-        onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("More about Health\u00A0Connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText("Available apps to connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withId(androidx.preference.R.id.recycler_view))
+                .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
+            onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-        onView(withText("Set up later")).check(matches(isDisplayed()))
+            onView(withText("Set up later")).check(matches(isDisplayed()))
 
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.CONNECT_TWO_APPS_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.APP_WITH_ONBOARDING_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.APP_WITHOUT_ONBOARDING_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(
-                ConnectTwoAppsOnboardingPageElement
-                    .CONNECT_FIRST_TWO_APPS_ONBOARDING_SET_UP_LATER_BUTTON
-            )
+            verify(healthConnectLogger, atLeast(1))
+                .setPageId(PageName.CONNECT_TWO_APPS_ONBOARDING_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.APP_WITH_ONBOARDING_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.APP_WITHOUT_ONBOARDING_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(
+                    ConnectTwoAppsOnboardingPageElement
+                        .CONNECT_FIRST_TWO_APPS_ONBOARDING_SET_UP_LATER_BUTTON
+                )
+        }
     }
 
     @Test
@@ -199,43 +202,44 @@ class ConnectAppsOnboardingFragmentTest {
             )
         }
 
-        launchFragment<ConnectAppsOnboardingFragment>()
-
-        onView(withText("Connect a second app")).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "Health\u00A0Connect lets you store your health and fitness data in one " +
-                        "place and share it between apps on your phone, making your apps " +
-                        "work better together."
+        launchFragment<ConnectAppsOnboardingFragment>().use {
+            onView(withText("Connect a second app")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        "Health\u00A0Connect lets you store your health and fitness data in one " +
+                            "place and share it between apps on your phone, making your apps " +
+                            "work better together."
+                    )
                 )
-            )
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
 
-        onView(withText("More about Health\u00A0Connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText("Available apps to connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("More about Health\u00A0Connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText("Available apps to connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-        onView(withText("Set up later")).check(matches(isDisplayed()))
+            onView(withText("Set up later")).check(matches(isDisplayed()))
 
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.CONNECT_ONE_APP_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.APP_WITH_ONBOARDING_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(ConnectSecondAddOnboardingPageElement.CONNECTED_APP_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(
-                ConnectSecondAddOnboardingPageElement
-                    .CONNECT_SECOND_APP_ONBOARDING_SET_UP_LATER_BUTTON
-            )
+            verify(healthConnectLogger, atLeast(1))
+                .setPageId(PageName.CONNECT_ONE_APP_ONBOARDING_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.APP_WITH_ONBOARDING_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(ConnectSecondAddOnboardingPageElement.CONNECTED_APP_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(
+                    ConnectSecondAddOnboardingPageElement
+                        .CONNECT_SECOND_APP_ONBOARDING_SET_UP_LATER_BUTTON
+                )
+        }
     }
 
     @Test
@@ -251,38 +255,38 @@ class ConnectAppsOnboardingFragmentTest {
             )
         }
 
-        launchFragment<ConnectAppsOnboardingFragment>()
+        launchFragment<ConnectAppsOnboardingFragment>().use {
+            onView(withText("Almost done")).check(matches(isDisplayed()))
+            onView(withText("Open these apps now to finish setup and start data sharing"))
+                .check(matches(isDisplayed()))
+            onView(withText("Connected apps")).check(matches(isDisplayed()))
+            onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("Available apps to connect")).check(doesNotExist())
 
-        onView(withText("Almost done")).check(matches(isDisplayed()))
-        onView(withText("Open these apps now to finish setup and start data sharing"))
-            .check(matches(isDisplayed()))
-        onView(withText("Connected apps")).check(matches(isDisplayed()))
-        onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText("Available apps to connect")).check(doesNotExist())
-
-        onView(
-                withText(
-                    "Health\u00A0Connect lets you store your health and fitness data in one " +
-                        "place and share it between apps on your phone, making your apps " +
-                        "work better together."
+            onView(
+                    withText(
+                        "Health\u00A0Connect lets you store your health and fitness data in one " +
+                            "place and share it between apps on your phone, making your apps " +
+                            "work better together."
+                    )
                 )
-            )
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
 
-        onView(withText("More about Health\u00A0Connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText("Done")).check(matches(isDisplayed()))
+            onView(withText("More about Health\u00A0Connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText("Done")).check(matches(isDisplayed()))
 
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ALMOST_DONE_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger, times(2))
-            .logImpression(AlmostDonePageElement.ONBOARDING_APP_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
-        verify(healthConnectLogger).logImpression(AlmostDonePageElement.ONBOARDING_DONE_BUTTON)
+            verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ALMOST_DONE_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger, times(2))
+                .logImpression(AlmostDonePageElement.ONBOARDING_APP_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
+            verify(healthConnectLogger).logImpression(AlmostDonePageElement.ONBOARDING_DONE_BUTTON)
+        }
     }
 
     @Test
@@ -300,52 +304,51 @@ class ConnectAppsOnboardingFragmentTest {
             )
         }
 
-        launchFragment<ConnectAppsOnboardingFragment>()
-
-        onView(withText("Almost done")).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "Open these apps now to finish setup and start data sharing, or keep connecting available apps"
+        launchFragment<ConnectAppsOnboardingFragment>().use {
+            onView(withText("Almost done")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        "Open these apps now to finish setup and start data sharing, or keep connecting available apps"
+                    )
                 )
-            )
-            .check(matches(isDisplayed()))
-        onView(withText("Connected apps")).check(matches(isDisplayed()))
-        onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText("Available apps to connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        scrollToBottomOfPreferenceScreen()
-        onView(withText(TEST_APP_3.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+                .check(matches(isDisplayed()))
+            onView(withText("Connected apps")).check(matches(isDisplayed()))
+            onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("Available apps to connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            scrollToBottomOfPreferenceScreen()
+            onView(withText(TEST_APP_3.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-        onView(
-                withText(
-                    "Health\u00A0Connect lets you store your health and fitness data in one " +
-                        "place and share it between apps on your phone, making your apps " +
-                        "work better together."
+            onView(
+                    withText(
+                        "Health\u00A0Connect lets you store your health and fitness data in one " +
+                            "place and share it between apps on your phone, making your apps " +
+                            "work better together."
+                    )
                 )
-            )
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
 
-        onView(withText("More about Health\u00A0Connect"))
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText("Done")).check(matches(isDisplayed()))
+            onView(withText("More about Health\u00A0Connect"))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText("Done")).check(matches(isDisplayed()))
 
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ALMOST_DONE_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger, times(2))
-            .logImpression(AlmostDonePageElement.ONBOARDING_APP_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.APP_WITHOUT_ONBOARDING_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
-        verify(healthConnectLogger).logImpression(AlmostDonePageElement.ONBOARDING_DONE_BUTTON)
+            verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ALMOST_DONE_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger, times(2))
+                .logImpression(AlmostDonePageElement.ONBOARDING_APP_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.APP_WITHOUT_ONBOARDING_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(CommonOnboardingPageElement.MORE_ABOUT_HEALTH_CONNECT_BUTTON)
+            verify(healthConnectLogger).logImpression(AlmostDonePageElement.ONBOARDING_DONE_BUTTON)
+        }
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun appWithOnboardingIntent_redirectsToApp() {
         whenever(viewModel.connectedApps).then {
             MutableLiveData(
@@ -376,15 +379,16 @@ class ConnectAppsOnboardingFragmentTest {
             )
             .thenReturn(testIntent)
 
-        launchFragment<ConnectAppsOnboardingFragment>()
-        onView(withText(TEST_APP_NAME)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_NAME)).perform(click())
+        launchFragment<ConnectAppsOnboardingFragment>().use {
+            onView(withText(TEST_APP_NAME)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(TEST_APP_NAME)).perform(click())
 
-        Intents.intended(hasAction(ACTION_SHOW_ONBOARDING))
-        Intents.intended(hasPackage(TEST_APP_PACKAGE_NAME))
+            Intents.intended(hasAction(ACTION_SHOW_ONBOARDING))
+            Intents.intended(hasPackage(TEST_APP_PACKAGE_NAME))
 
-        verify(healthConnectLogger)
-            .logInteraction(CommonOnboardingPageElement.APP_WITH_ONBOARDING_BUTTON)
+            verify(healthConnectLogger)
+                .logInteraction(CommonOnboardingPageElement.APP_WITH_ONBOARDING_BUTTON)
+        }
     }
 
     @Test
@@ -409,17 +413,18 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment> {
-            navHostController.setGraph(R.navigation.onboarding_nav_graph)
-            navHostController.setCurrentDestination(R.id.connectAppsOnboardingFragment)
-            Navigation.setViewNavController(this.requireView(), navHostController)
-        }
-
-        onView(withText(TEST_APP_NAME_2)).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_NAME_2)).perform(click())
-        assertThat(navHostController.currentDestination?.id)
-            .isEqualTo(R.id.fitnessAppOnboardingFragment)
-        verify(healthConnectLogger)
-            .logInteraction(CommonOnboardingPageElement.APP_WITHOUT_ONBOARDING_BUTTON)
+                navHostController.setGraph(R.navigation.onboarding_nav_graph)
+                navHostController.setCurrentDestination(R.id.connectAppsOnboardingFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText(TEST_APP_NAME_2)).check(matches(isDisplayed()))
+                onView(withText(TEST_APP_NAME_2)).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.fitnessAppOnboardingFragment)
+                verify(healthConnectLogger)
+                    .logInteraction(CommonOnboardingPageElement.APP_WITHOUT_ONBOARDING_BUTTON)
+            }
     }
 
     @Test

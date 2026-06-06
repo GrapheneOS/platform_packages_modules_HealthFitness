@@ -17,18 +17,20 @@ package com.android.healthconnect.controller.tests.data.entries
 
 import android.content.Context
 import android.health.connect.HealthConnectManager
+import android.health.connect.datatypes.AlcoholConsumptionRecord
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.PlannedExerciseSessionRecord
 import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsRecord
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
+import android.health.connect.datatypes.SymptomRecord
+import android.os.Bundle
+import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
-import androidx.core.os.bundleOf
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
+import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -51,15 +53,15 @@ import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedAggregation
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedDataEntry
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
-import com.android.healthconnect.controller.data.entriesandaccess.EntriesAndAccessFragment
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.EXERCISE
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.HEART_RATE
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.PLANNED_EXERCISE
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.SLEEP
-import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.STEPS
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.service.HealthManagerModule
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.TestActivity
 import com.android.healthconnect.controller.tests.utils.FakeParentFragment
 import com.android.healthconnect.controller.tests.utils.NESTED_FRAGMENT_TAG
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
@@ -67,7 +69,6 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_RESOURCE_IMMUNIZATION
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_RESOURCE_IMMUNIZATION_2
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_RESOURCE_IMMUNIZATION_3
-import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.tests.utils.launchNestedFragment
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.tests.utils.withIndex
@@ -75,7 +76,6 @@ import com.android.healthconnect.controller.utils.logging.DataEntriesElement
 import com.android.healthconnect.controller.utils.logging.EntriesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
@@ -86,6 +86,7 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.test.runTest
+import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -105,6 +106,7 @@ class AllEntriesFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val setFlagsRule = SetFlagsRule()
+    @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
 
     @BindValue val viewModel: EntriesViewModel = mock()
     @BindValue val manager: HealthConnectManager = mock()
@@ -138,6 +140,7 @@ class AllEntriesFragmentTest {
             .thenReturn(MutableLiveData(EntriesViewModel.EntriesDeletionScreenState.VIEW))
         whenever(viewModel.mapOfEntriesToBeDeleted).thenReturn(MutableLiveData())
         whenever(viewModel.allEntriesSelected).thenReturn(MutableLiveData(false))
+        whenever(viewModel.isLoadingDateNavigation).thenReturn(MutableLiveData(false))
     }
 
     @After
@@ -150,46 +153,45 @@ class AllEntriesFragmentTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn((FORMATTED_STEPS_LIST.toMutableList()))
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name))
-
-        onView(withId(R.id.date_picker_spinner)).check(matches(isDisplayed()))
-        verify(healthConnectLogger, atLeast(1)).logImpression(EntriesElement.DATE_VIEW_SPINNER_DAY)
-        verify(healthConnectLogger).logImpression(DataEntriesElement.PREVIOUS_DAY_BUTTON)
-        verify(healthConnectLogger).logImpression(DataEntriesElement.NEXT_DAY_BUTTON)
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use {
+            onView(withId(R.id.date_picker_spinner)).check(matches(isDisplayed()))
+            verify(healthConnectLogger, atLeast(1))
+                .logImpression(EntriesElement.DATE_VIEW_SPINNER_DAY)
+            verify(healthConnectLogger).logImpression(DataEntriesElement.PREVIOUS_DAY_BUTTON)
+            verify(healthConnectLogger).logImpression(DataEntriesElement.NEXT_DAY_BUTTON)
+        }
     }
 
     @Test
     fun fitnessData_logsFitnessPageImpression() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(Empty))
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name))
-
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_ENTRIES_PAGE)
-        verify(healthConnectLogger).logPageImpression()
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use {
+            verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_ENTRIES_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+        }
     }
 
     @Test
     fun medicalData_logsMedicalPageImpression() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(Empty))
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        )
-
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_MEDICAL_ENTRIES_PAGE)
-        verify(healthConnectLogger).logPageImpression()
+        launchNestedEntriesFragment(MedicalPermissionType.VACCINES.name).use {
+            verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_MEDICAL_ENTRIES_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+        }
     }
 
     @Test
     fun whenNoData_showsNoData() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(Empty))
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name))
-
-        if (SettingsThemeHelper.isExpressiveTheme(context)) {
-            onView(withId(R.id.zerostate_view)).check(matches(isDisplayed()))
-        } else {
-            onView(withId(R.id.no_data_view)).check(matches(isDisplayed()))
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use {
+            if (SettingsThemeHelper.isExpressiveTheme(context)) {
+                onView(withId(R.id.zerostate_view)).check(matches(isDisplayed()))
+            } else {
+                onView(withId(R.id.no_data_view)).check(matches(isDisplayed()))
+            }
         }
     }
 
@@ -197,18 +199,18 @@ class AllEntriesFragmentTest {
     fun whenError_showsErrorView() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(LoadingFailed))
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name))
-
-        onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use {
+            onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
     fun whenLoading_showsLoading() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(Loading))
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name))
-
-        onView(withId(R.id.loading)).check(matches(isDisplayed()))
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use {
+            onView(withId(R.id.loading)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
@@ -216,12 +218,12 @@ class AllEntriesFragmentTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SLEEP_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SLEEP_LIST.toMutableList())
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to SLEEP.name))
+        launchNestedEntriesFragment(SLEEP.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("7 hours")).check(matches(isDisplayed()))
 
-        onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
-        onView(withText("7 hours")).check(matches(isDisplayed()))
-
-        verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+            verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        }
     }
 
     @Test
@@ -229,13 +231,11 @@ class AllEntriesFragmentTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_HEART_RATE_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_HEART_RATE_LIST.toMutableList())
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to HEART_RATE.name)
-        )
-
-        onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
-        onView(withText("128 - 140 bpm")).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        launchNestedEntriesFragment(HEART_RATE.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("128 - 140 bpm")).check(matches(isDisplayed()))
+            verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        }
     }
 
     @Test
@@ -245,13 +245,11 @@ class AllEntriesFragmentTest {
         whenever(viewModel.getEntriesList())
             .thenReturn(FORMATTED_EXERCISE_SESSION_LIST.toMutableList())
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to EXERCISE.name)
-        )
-
-        onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
-        onView(withText("Biking")).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        launchNestedEntriesFragment(EXERCISE.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("Biking")).check(matches(isDisplayed()))
+            verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        }
     }
 
     @Test
@@ -261,13 +259,11 @@ class AllEntriesFragmentTest {
         whenever(viewModel.getEntriesList())
             .thenReturn(FORMATTED_PLANNED_EXERCISE_LIST.toMutableList())
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to PLANNED_EXERCISE.name)
-        )
-
-        onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
-        onView(withText("Workout")).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        launchNestedEntriesFragment(PLANNED_EXERCISE.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("Workout")).check(matches(isDisplayed()))
+            verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        }
     }
 
     @Test
@@ -276,13 +272,107 @@ class AllEntriesFragmentTest {
         whenever(viewModel.getEntriesList())
             .thenReturn(FORMATTED_PLANNED_EXERCISE_LIST.toMutableList())
 
-        launchNestedFragment<AllEntriesFragment>(bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name))
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("12 steps")).check(matches(isDisplayed()))
+            onView(withText("8:06 - 8:06")).check(matches(isDisplayed()))
+            onView(withText("15 steps")).check(matches(isDisplayed()))
+            verify(healthConnectLogger, times(2))
+                .logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        }
+    }
 
-        onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
-        onView(withText("12 steps")).check(matches(isDisplayed()))
-        onView(withText("8:06 - 8:06")).check(matches(isDisplayed()))
-        onView(withText("15 steps")).check(matches(isDisplayed()))
-        verify(healthConnectLogger, times(2)).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+    @Test
+    fun withAlcoholConsumptionData_showsListOfEntries() {
+        whenever(viewModel.entries)
+            .thenReturn(MutableLiveData(With(FORMATTED_ALCOHOL_CONSUMPTION_LIST)))
+        whenever(viewModel.getEntriesList())
+            .thenReturn(FORMATTED_ALCOHOL_CONSUMPTION_LIST.toMutableList())
+
+        launchNestedEntriesFragment(FitnessPermissionType.ALCOHOL_CONSUMPTION.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("Beer")).check(matches(isDisplayed()))
+            verify(healthConnectLogger).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
+        }
+    }
+
+    @Test
+    fun withSymptomsData_showsListOfEntries() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
+
+        launchNestedEntriesFragment(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("Mild cough")).check(matches(isDisplayed()))
+            onView(withId(R.id.item_data_entry_notes)).check(matches(isDisplayed()))
+            onView(withId(R.id.item_data_entry_notes)).check(matches(withText("Test notes")))
+            onView(withId(R.id.item_data_entry_divider)).check(matches(not(isDisplayed())))
+        }
+    }
+
+    @Test
+    fun withSymptomsData_noNotes_hidesNotesView() {
+        val symptomListNoNotes =
+            listOf(
+                FormattedEntry.SymptomEntry(
+                    uuid = "test_id_no_notes",
+                    header = "8:06 - 8:06",
+                    headerA11y = "from 8:06 to 8:06",
+                    title = "Mild cough",
+                    titleA11y = "Mild cough",
+                    dataType = SymptomRecord::class,
+                    notes = "",
+                )
+            )
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(symptomListNoNotes)))
+        whenever(viewModel.getEntriesList()).thenReturn(symptomListNoNotes.toMutableList())
+
+        launchNestedEntriesFragment(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("8:06 - 8:06")).check(matches(isDisplayed()))
+            onView(withText("Mild cough")).check(matches(isDisplayed()))
+            onView(withId(R.id.item_data_entry_notes))
+                .check(matches(org.hamcrest.Matchers.not(isDisplayed())))
+        }
+    }
+
+    @Test
+    fun withSymptomsData_noSeverity_showsListOfEntries() {
+
+        whenever(viewModel.entries)
+            .thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST_NO_SEVERITY)))
+        whenever(viewModel.getEntriesList())
+            .thenReturn(FORMATTED_SYMPTOMS_LIST_NO_SEVERITY.toMutableList())
+
+        launchNestedEntriesFragment(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("Cough")).check(matches(isDisplayed()))
+            onView(withId(R.id.item_data_entry_divider)).check(matches(not(isDisplayed())))
+        }
+    }
+
+    @Test
+    fun inDeletion_checkedSymptomsAddedToDeleteSet() = runTest {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
+
+        launchNestedEntriesFragment(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN.name).use {
+            scenario ->
+            scenario.onActivity { activity ->
+                val parentFragment =
+                    activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
+                val fragment =
+                    parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
+                (fragment as AllEntriesFragment).triggerDeletionState(
+                    EntriesViewModel.EntriesDeletionScreenState.DELETE
+                )
+            }
+            onIdle()
+
+            onView(withText("Mild cough")).perform(click())
+            onIdle()
+            verify(viewModel).addToDeleteMap("test_id", SymptomRecord::class)
+            verify(healthConnectLogger).logInteraction(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
+        }
     }
 
     @Test
@@ -290,37 +380,32 @@ class AllEntriesFragmentTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_STEPS_LIST.toMutableList())
 
-        val scenario =
-            launchNestedFragment<AllEntriesFragment>(
-                bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name)
-            )
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use { scenario ->
+            onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
+            onView(withText("12 steps")).check(matches(isDisplayed()))
+            onView(withText("8:06 - 8:06")).check(matches(isDisplayed()))
+            onView(withText("15 steps")).check(matches(isDisplayed()))
 
-        onView(withText("7:06 - 7:06")).check(matches(isDisplayed()))
-        onView(withText("12 steps")).check(matches(isDisplayed()))
-        onView(withText("8:06 - 8:06")).check(matches(isDisplayed()))
-        onView(withText("15 steps")).check(matches(isDisplayed()))
+            scenario.recreate()
 
-        scenario.recreate()
-
-        onIdle()
-        onView(withText("7:06 - 7:06")).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText("12 steps")).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText("8:06 - 8:06")).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withText("15 steps")).perform(scrollTo()).check(matches(isDisplayed()))
+            onIdle()
+            onView(withText("7:06 - 7:06")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("12 steps")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("8:06 - 8:06")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText("15 steps")).perform(scrollTo()).check(matches(isDisplayed()))
+        }
     }
 
     @Test
     fun whenNoMedicalData_showsNoData() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(Empty))
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        )
-
-        if (SettingsThemeHelper.isExpressiveTheme(context)) {
-            onView(withId(R.id.zerostate_view)).check(matches(isDisplayed()))
-        } else {
-            onView(withId(R.id.no_data_view)).check(matches(isDisplayed()))
+        launchNestedEntriesFragment(MedicalPermissionType.VACCINES.name).use {
+            if (SettingsThemeHelper.isExpressiveTheme(context)) {
+                onView(withId(R.id.zerostate_view)).check(matches(isDisplayed()))
+            } else {
+                onView(withId(R.id.no_data_view)).check(matches(isDisplayed()))
+            }
         }
     }
 
@@ -328,22 +413,18 @@ class AllEntriesFragmentTest {
     fun whenMedicalError_showsErrorView() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(LoadingFailed))
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        )
-
-        onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        launchNestedEntriesFragment(MedicalPermissionType.VACCINES.name).use {
+            onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
     fun whenMedicalLoading_showsLoading() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(Loading))
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        )
-
-        onView(withId(R.id.loading)).check(matches(isDisplayed()))
+        launchNestedEntriesFragment(MedicalPermissionType.VACCINES.name).use {
+            onView(withId(R.id.loading)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
@@ -351,50 +432,25 @@ class AllEntriesFragmentTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_IMMUNIZATION_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_IMMUNIZATION_LIST.toMutableList())
 
-        launchNestedFragment<AllEntriesFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        )
-
-        onView(withText("02 May 2023 • Health Connect Toolbox")).check(matches(isDisplayed()))
-        onView(withText("12 Aug 2022 • Health Connect Toolbox")).check(matches(isDisplayed()))
-        onView(withText("25 Sep 2021 • Health Connect Toolbox")).check(matches(isDisplayed()))
-        verify(healthConnectLogger, times(3)).logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_PERSONAL_HEALTH_RECORD_ENTRIES_SCREEN)
-    fun clickOnMedicalPermission_navigateToRawFhir() {
-        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_IMMUNIZATION_LIST)))
-        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_IMMUNIZATION_LIST.toMutableList())
-
-        launchFragment<EntriesAndAccessFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        ) {
-            navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
-            navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
-            Navigation.setViewNavController(this.requireView(), navHostController)
+        launchNestedEntriesFragment(MedicalPermissionType.VACCINES.name).use {
+            onView(withText("02 May 2023 • Health Connect Toolbox")).check(matches(isDisplayed()))
+            onView(withText("12 Aug 2022 • Health Connect Toolbox")).check(matches(isDisplayed()))
+            onView(withText("25 Sep 2021 • Health Connect Toolbox")).check(matches(isDisplayed()))
+            verify(healthConnectLogger, times(3))
+                .logImpression(EntriesElement.ENTRY_BUTTON_NO_CHECKBOX)
         }
-        onView(withText("Covid vaccine 2")).perform(click())
-
-        assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.rawFhirFragment)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_PERSONAL_HEALTH_RECORD_ENTRIES_SCREEN)
     fun clickOnMedicalPermission_navigateToPrettyFhir() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_IMMUNIZATION_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_IMMUNIZATION_LIST.toMutableList())
 
-        launchFragment<EntriesAndAccessFragment>(
-            bundleOf(PERMISSION_TYPE_NAME_KEY to MedicalPermissionType.VACCINES.name)
-        ) {
-            navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
-            navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
-            Navigation.setViewNavController(this.requireView(), navHostController)
-        }
-        onView(withText("Covid vaccine 2")).perform(click())
+        launchNestedEntriesFragmentWithNavigation(MedicalPermissionType.VACCINES.name).use {
+            onView(withText("Covid vaccine 2")).perform(click())
 
-        assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.prettyFhirFragment)
+            assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.prettyFhirFragment)
+        }
     }
 
     @Test
@@ -402,25 +458,22 @@ class AllEntriesFragmentTest {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_STEPS_LIST.toMutableList())
 
-        val scenario =
-            launchNestedFragment<AllEntriesFragment>(
-                bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name)
-            )
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use { scenario ->
+            scenario.onActivity { activity ->
+                val parentFragment =
+                    activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
+                val fragment =
+                    parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
+                (fragment as AllEntriesFragment).triggerDeletionState(
+                    EntriesViewModel.EntriesDeletionScreenState.DELETE
+                )
+            }
 
-        scenario.onActivity { activity ->
-            val parentFragment =
-                activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
-            val fragment =
-                parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
-            (fragment as AllEntriesFragment).triggerDeletionState(
-                EntriesViewModel.EntriesDeletionScreenState.DELETE
-            )
+            onView(withIndex(withId(R.id.item_checkbox_button), 1)).check(matches(isDisplayed()))
+            verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
+            verify(healthConnectLogger, times(2))
+                .logImpression(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
         }
-
-        onView(withIndex(withId(R.id.item_checkbox_button), 1)).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
-        verify(healthConnectLogger, times(2))
-            .logImpression(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
     }
 
     @Test
@@ -430,27 +483,24 @@ class AllEntriesFragmentTest {
             .thenReturn(MutableLiveData(EntriesViewModel.EntriesDeletionScreenState.DELETE))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_STEPS_LIST.toMutableList())
 
-        val scenario =
-            launchNestedFragment<AllEntriesFragment>(
-                bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name)
-            )
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use { scenario ->
+            scenario.onActivity { activity ->
+                val parentFragment =
+                    activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
+                val fragment =
+                    parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
+                (fragment as AllEntriesFragment).triggerDeletionState(
+                    EntriesViewModel.EntriesDeletionScreenState.DELETE
+                )
+            }
 
-        scenario.onActivity { activity ->
-            val parentFragment =
-                activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
-            val fragment =
-                parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
-            (fragment as AllEntriesFragment).triggerDeletionState(
-                EntriesViewModel.EntriesDeletionScreenState.DELETE
-            )
+            onView(withIndex(withId(R.id.item_checkbox_button), 1)).check(matches(isDisplayed()))
+
+            scenario.recreate()
+
+            onIdle()
+            onView(withIndex(withId(R.id.item_checkbox_button), 0)).check(matches(isDisplayed()))
         }
-
-        onView(withIndex(withId(R.id.item_checkbox_button), 1)).check(matches(isDisplayed()))
-
-        scenario.recreate()
-
-        onIdle()
-        onView(withIndex(withId(R.id.item_checkbox_button), 0)).check(matches(isDisplayed()))
     }
 
     @Test
@@ -460,25 +510,22 @@ class AllEntriesFragmentTest {
         whenever(viewModel.getEntriesList())
             .thenReturn(FORMATTED_STEPS_LIST_WITH_AGGREGATION.toMutableList())
 
-        val scenario =
-            launchNestedFragment<AllEntriesFragment>(
-                bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name)
-            )
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use { scenario ->
+            scenario.onActivity { activity ->
+                val parentFragment =
+                    activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
+                val fragment =
+                    parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
+                (fragment as AllEntriesFragment).triggerDeletionState(
+                    EntriesViewModel.EntriesDeletionScreenState.DELETE
+                )
+            }
 
-        scenario.onActivity { activity ->
-            val parentFragment =
-                activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
-            val fragment =
-                parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
-            (fragment as AllEntriesFragment).triggerDeletionState(
-                EntriesViewModel.EntriesDeletionScreenState.DELETE
-            )
+            onView(withText("12 steps")).perform(click())
+            onIdle()
+            verify(viewModel).addToDeleteMap("test_id", StepsRecord::class)
+            verify(healthConnectLogger).logInteraction(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
         }
-
-        onView(withText("12 steps")).perform(click())
-        onIdle()
-        verify(viewModel).addToDeleteMap("test_id", StepsRecord::class)
-        verify(healthConnectLogger).logInteraction(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
     }
 
     @Test
@@ -488,26 +535,23 @@ class AllEntriesFragmentTest {
         whenever(viewModel.getEntriesList())
             .thenReturn(FORMATTED_STEPS_LIST_WITH_AGGREGATION.toMutableList())
 
-        val scenario =
-            launchNestedFragment<AllEntriesFragment>(
-                bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name)
-            )
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use { scenario ->
+            scenario.onActivity { activity ->
+                val parentFragment =
+                    activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
+                val fragment =
+                    parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
+                (fragment as AllEntriesFragment).triggerDeletionState(
+                    EntriesViewModel.EntriesDeletionScreenState.DELETE
+                )
+            }
 
-        scenario.onActivity { activity ->
-            val parentFragment =
-                activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
-            val fragment =
-                parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
-            (fragment as AllEntriesFragment).triggerDeletionState(
-                EntriesViewModel.EntriesDeletionScreenState.DELETE
-            )
+            onIdle()
+            onView(withIndex(withText("Select all"), 0)).check(matches(isDisplayed()))
+            verify(healthConnectLogger, times(2))
+                .logImpression(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
+            verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
         }
-
-        onIdle()
-        onView(withIndex(withText("Select all"), 0)).check(matches(isDisplayed()))
-        verify(healthConnectLogger, times(2))
-            .logImpression(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
-        verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
     }
 
     @Test
@@ -517,26 +561,43 @@ class AllEntriesFragmentTest {
         whenever(viewModel.getEntriesList())
             .thenReturn(FORMATTED_STEPS_LIST_WITH_AGGREGATION.toMutableList())
 
-        val scenario =
-            launchNestedFragment<AllEntriesFragment>(
-                bundleOf(PERMISSION_TYPE_NAME_KEY to STEPS.name)
-            )
+        launchNestedEntriesFragment(FitnessPermissionType.STEPS.name).use { scenario ->
+            scenario.onActivity { activity ->
+                val parentFragment =
+                    activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
+                val fragment =
+                    parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
+                (fragment as AllEntriesFragment).triggerDeletionState(
+                    EntriesViewModel.EntriesDeletionScreenState.DELETE
+                )
+            }
 
-        scenario.onActivity { activity ->
-            val parentFragment =
-                activity.supportFragmentManager.findFragmentByTag("") as FakeParentFragment
-            val fragment =
-                parentFragment.childFragmentManager.findFragmentByTag(NESTED_FRAGMENT_TAG)
-            (fragment as AllEntriesFragment).triggerDeletionState(
-                EntriesViewModel.EntriesDeletionScreenState.DELETE
-            )
+            onView(withText("Select all")).perform(click())
+            onIdle()
+            verify(viewModel).addToDeleteMap("test_id", StepsRecord::class)
+            verify(viewModel).addToDeleteMap("test_id_2", StepsRecord::class)
+            verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
         }
+    }
 
-        onView(withText("Select all")).perform(click())
-        onIdle()
-        verify(viewModel).addToDeleteMap("test_id", StepsRecord::class)
-        verify(viewModel).addToDeleteMap("test_id_2", StepsRecord::class)
-        verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
+    private fun launchNestedEntriesFragment(
+        permissionName: String
+    ): ActivityScenario<TestActivity> {
+        return launchNestedFragment<AllEntriesFragment>(
+            Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, permissionName) }
+        )
+    }
+
+    private fun launchNestedEntriesFragmentWithNavigation(
+        permissionName: String
+    ): ActivityScenario<TestActivity> {
+        return launchNestedFragment<AllEntriesFragment>(
+            Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, permissionName) }
+        ) {
+            navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+            navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+            Navigation.setViewNavController(this.requireView(), navHostController)
+        }
     }
 }
 
@@ -608,6 +669,32 @@ private val FORMATTED_EXERCISE_SESSION_LIST =
         )
     )
 
+private val FORMATTED_SYMPTOMS_LIST =
+    listOf(
+        FormattedEntry.SymptomEntry(
+            uuid = "test_id",
+            header = "7:06 - 7:06",
+            headerA11y = "from 7:06 to 7:06",
+            title = "Mild cough",
+            titleA11y = "Mild cough",
+            dataType = SymptomRecord::class,
+            notes = "Test notes",
+        )
+    )
+
+private val FORMATTED_SYMPTOMS_LIST_NO_SEVERITY =
+    listOf(
+        FormattedEntry.SymptomEntry(
+            uuid = "test_id",
+            header = "7:06 - 7:06",
+            headerA11y = "from 7:06 to 7:06",
+            title = "Cough",
+            titleA11y = "Cough",
+            dataType = SymptomRecord::class,
+            notes = "notes",
+        )
+    )
+
 private val FORMATTED_IMMUNIZATION_LIST =
     listOf(
         FormattedEntry.FormattedMedicalDataEntry(
@@ -631,6 +718,18 @@ private val FORMATTED_IMMUNIZATION_LIST =
             titleA11y = "important vaccination",
             medicalResourceId = TEST_MEDICAL_RESOURCE_IMMUNIZATION_3.id,
         ),
+    )
+
+private val FORMATTED_ALCOHOL_CONSUMPTION_LIST =
+    listOf(
+        FormattedEntry.SeriesDataEntry(
+            uuid = "test_id",
+            header = "7:06 - 7:06",
+            headerA11y = "from 7:06 to 7:06",
+            title = "Beer",
+            titleA11y = "Beer",
+            dataType = AlcoholConsumptionRecord::class,
+        )
     )
 
 private val FORMATTED_STEPS_LIST_WITH_AGGREGATION =

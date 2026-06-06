@@ -16,12 +16,15 @@
 
 package com.android.server.healthconnect.fitness;
 
+import static android.health.connect.Constants.DEFAULT_LONG;
+
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.APP_INFO_ID_COLUMN_NAME;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.UUID_COLUMN_NAME;
 
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.RecordIdFilter;
@@ -30,7 +33,7 @@ import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.ArrayMap;
 import android.util.ArraySet;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper.ChangeLogsTableRequests;
@@ -56,9 +59,8 @@ import java.util.UUID;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public final class FitnessRecordDeleteHelper {
     private static final String TAG = "HealthConnectFitnessDelete";
 
@@ -91,6 +93,8 @@ public final class FitnessRecordDeleteHelper {
      *
      * @param callingPackageName The package name trying to delete the records.
      * @param request The request that specifies what to delete.
+     * @param grantedPerRecordWritePermissions per-record write permissions for record types being
+     *     deleted (if a record type is controlled via multiple permissions)
      * @param enforceSelfDelete Whether the caller should only be able to delete their own data.
      * @param shouldRecordAccessLog Whether access logs should be recorded for this call
      * @return number of records deleted.
@@ -98,11 +102,12 @@ public final class FitnessRecordDeleteHelper {
     public int deleteRecords(
             String callingPackageName,
             DeleteUsingFiltersRequestParcel request,
+            Set<String> grantedPerRecordWritePermissions,
             boolean enforceSelfDelete,
             boolean shouldRecordAccessLog) {
         if (request.usesIdFilters() && request.usesNonIdFilters()) {
             throw new IllegalArgumentException(
-                    "Requests with both id and non-id filters are not" + " supported");
+                    "Requests with both id and non-id filters are not supported");
         }
 
         if (enforceSelfDelete) {
@@ -113,10 +118,81 @@ public final class FitnessRecordDeleteHelper {
         if (request.usesIdFilters()) {
             recordsDeleted =
                     deleteByIdFilter(
-                            callingPackageName, request, enforceSelfDelete, shouldRecordAccessLog);
+                            callingPackageName,
+                            request,
+                            grantedPerRecordWritePermissions,
+                            enforceSelfDelete,
+                            shouldRecordAccessLog,
+                            /* callingDdpId= */ DEFAULT_LONG);
         } else {
             recordsDeleted =
-                    deleteByNonIdFilter(callingPackageName, request, shouldRecordAccessLog);
+                    deleteByNonIdFilter(
+                            callingPackageName,
+                            request,
+                            grantedPerRecordWritePermissions,
+                            shouldRecordAccessLog,
+                            /* callingDdpId= */ DEFAULT_LONG);
+        }
+
+        if (recordsDeleted > 0) {
+            mThreadScheduler.scheduleInternalTask(() -> postDeleteTasks(request));
+        }
+        return recordsDeleted;
+    }
+
+    /**
+     * Deletes records for a specific device, strictly scoped to the data owned by the calling
+     * Device Data Provider (DDP).
+     *
+     * <p>Since multiple DDPs may contribute to the same device, i.e., the same shared synthetic
+     * package name, this method enforces data isolation by limiting deletion to records originally
+     * inserted by the {@code callingDdpId}. This safeguards against removing peer DDP data, a
+     * protection not offered by the lower-level {@link #deleteRecords}, which wipes all data for
+     * the device regardless of origin.
+     *
+     * @param syntheticDevicePackageName The internal package name identifying the target shared
+     *     device.
+     * @param callingDdpId The ID of the provider initiating the delete to verify data ownership.
+     * @param request The specific criteria (e.g., time intervals, data types) for the deletion.
+     * @throws IllegalArgumentException for requests using record ID or package name filters.
+     * @return The count of records successfully deleted.
+     */
+    public int deleteDeviceRecords(
+            String syntheticDevicePackageName,
+            long callingDdpId,
+            DeleteUsingFiltersRequestParcel request,
+            Set<String> grantedPerRecordWritePermissions) {
+        if (request.usesIdFilters() && request.usesNonIdFilters()) {
+            throw new IllegalArgumentException(
+                    "Requests with both id and non-id filters are not supported");
+        }
+
+        if (!request.getPackageNameFilters().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Package name filters are not supported for devices.");
+        }
+
+        // Enforce self read for devices
+        request.setPackageNameFilters(singletonList(syntheticDevicePackageName));
+
+        int recordsDeleted;
+        if (request.usesIdFilters()) {
+            recordsDeleted =
+                    deleteByIdFilter(
+                            syntheticDevicePackageName,
+                            request,
+                            grantedPerRecordWritePermissions,
+                            /* enforceSelfDelete= */ true,
+                            /* shouldRecordAccessLog= */ false,
+                            callingDdpId);
+        } else {
+            recordsDeleted =
+                    deleteByNonIdFilter(
+                            syntheticDevicePackageName,
+                            request,
+                            grantedPerRecordWritePermissions,
+                            /*shouldRecordAccessLog*/ false,
+                            callingDdpId);
         }
 
         if (recordsDeleted > 0) {
@@ -140,8 +216,10 @@ public final class FitnessRecordDeleteHelper {
     private int deleteByIdFilter(
             String callingPackageName,
             DeleteUsingFiltersRequestParcel request,
+            Set<String> grantedPerRecordWritePermissions,
             boolean enforceSelfDelete,
-            boolean shouldRecordAccessLog) {
+            boolean shouldRecordAccessLog,
+            long callingDdpId) {
         List<RecordDeleteTableRequest> deleteTableRequests =
                 new ArrayList<>(request.getRecordTypeFilters().size());
         Set<Integer> recordTypeIds = new HashSet<>();
@@ -165,7 +243,9 @@ public final class FitnessRecordDeleteHelper {
 
         recordTypeToUuids.forEach(
                 (recordHelper, uuids) -> {
-                    deleteTableRequests.add(recordHelper.getDeleteTableRequest(uuids));
+                    deleteTableRequests.add(
+                            recordHelper.getDeleteTableRequest(
+                                    uuids, grantedPerRecordWritePermissions, callingDdpId));
                     recordTypeIds.add(recordHelper.getRecordIdentifier());
                 });
 
@@ -177,10 +257,14 @@ public final class FitnessRecordDeleteHelper {
                 enforceSelfDelete);
     }
 
-    private int deleteByNonIdFilter(
+    /** Delete records based on a non id filter request */
+    @VisibleForTesting
+    public int deleteByNonIdFilter(
             String callingPackageName,
             DeleteUsingFiltersRequestParcel request,
-            boolean shouldRecordAccessLog) {
+            Set<String> grantedPerRecordWritePermissions,
+            boolean shouldRecordAccessLog,
+            long callingDdpId) {
         List<RecordDeleteTableRequest> deleteTableRequests =
                 new ArrayList<>(request.getRecordTypeFilters().size());
         Set<Integer> recordTypeIds = new HashSet<>();
@@ -205,7 +289,10 @@ public final class FitnessRecordDeleteHelper {
                                     request.getStartTime(),
                                     request.getEndTime(),
                                     request.isLocalTimeFilter(),
+                                    callingDdpId,
+                                    grantedPerRecordWritePermissions,
                                     mAppInfoHelper));
+
                     recordTypeIds.add(recordHelper.getRecordIdentifier());
                 });
 
@@ -218,7 +305,9 @@ public final class FitnessRecordDeleteHelper {
                 /* enforceSelfDelete= */ false);
     }
 
-    private int delete(
+    /** Delete records with given {@code deleteTableRequests} and {@code recordTypeIds} */
+    @VisibleForTesting
+    public int delete(
             @Nullable String callingPackageName,
             List<RecordDeleteTableRequest> deleteTableRequests,
             @Nullable Set<Integer> recordTypeIds,
@@ -230,6 +319,11 @@ public final class FitnessRecordDeleteHelper {
         if (shouldRecordAccessLog || enforceSelfDelete) {
             Objects.requireNonNull(callingPackageName);
         }
+
+        final long callingAppInfoId =
+                enforceSelfDelete && callingPackageName != null
+                        ? mAppInfoHelper.getAppInfoId(callingPackageName)
+                        : DEFAULT_LONG;
 
         var currentTime = Instant.now();
         var deletionChangeLogs = ChangeLogsTableRequests.ofDeletion(currentTime);
@@ -255,14 +349,17 @@ public final class FitnessRecordDeleteHelper {
                                 numberOfRecordsDeleted++;
                                 long readDataAppInfoId =
                                         StorageUtils.getCursorLong(cursor, packageColumnName);
-                                if (enforceSelfDelete) {
-                                    enforcePackageCheck(
-                                            StorageUtils.getCursorUUID(cursor, idColumnName),
-                                            readDataAppInfoId,
-                                            Objects.requireNonNull(callingPackageName));
-                                }
                                 UUID deletedRecordUuid =
                                         StorageUtils.getCursorUUID(cursor, idColumnName);
+
+                                if (enforceSelfDelete) {
+                                    if (callingAppInfoId != readDataAppInfoId) {
+                                        throw new IllegalArgumentException(
+                                                callingAppInfoId
+                                                        + " is not the owner for "
+                                                        + deletedRecordUuid);
+                                    }
+                                }
                                 deletionChangeLogs.addRecordInfo(
                                         deleteTableRequest.getRecordType(),
                                         readDataAppInfoId,
@@ -305,7 +402,7 @@ public final class FitnessRecordDeleteHelper {
                             modificationChangeLogs.getUpsertTableRequests()) {
                         mTransactionManager.insertOrThrowOnConflict(db, modificationChangeLog);
                     }
-                    if (Flags.addMissingAccessLogs() && shouldRecordAccessLog) {
+                    if (shouldRecordAccessLog) {
                         mAccessLogsHelper.recordDeleteAccessLog(
                                 db,
                                 Objects.requireNonNull(callingPackageName),
@@ -330,12 +427,5 @@ public final class FitnessRecordDeleteHelper {
                 /* recordTypeIds= */ null,
                 /* shouldRecordAccessLog= */ false,
                 /* enforceSelfDelete= */ false);
-    }
-
-    private void enforcePackageCheck(UUID uuid, long readDataAppInfoId, String callingPackageName) {
-        long callingAppInfoId = mAppInfoHelper.getAppInfoId(callingPackageName);
-        if (callingAppInfoId != readDataAppInfoId) {
-            throw new IllegalArgumentException(callingAppInfoId + " is not the owner for " + uuid);
-        }
     }
 }

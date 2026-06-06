@@ -21,7 +21,6 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
@@ -44,6 +43,7 @@ import com.android.healthconnect.controller.utils.logging.AppAccessElement
 import com.android.healthconnect.controller.utils.logging.CombinedAppAccessElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.showLoadingDialog
 import com.android.settingslib.widget.FooterPreference
@@ -166,13 +166,14 @@ class CombinedPermissionsFragment : Hilt_CombinedPermissionsFragment() {
                 it.summary = getString(R.string.fitness_permissions_summary)
                 it.setOnPreferenceClickListener {
                     findNavController()
-                        .navigate(
+                        .navigateSafe(
+                            R.id.combinedPermissionsFragment,
                             R.id.action_combinedPermissions_to_fitnessApp,
-                            bundleOf(
-                                EXTRA_PACKAGE_NAME to packageName,
-                                EXTRA_APP_NAME to appName,
-                                SHOW_MANAGE_APP_SECTION to false,
-                            ),
+                            Bundle().apply {
+                                putString(EXTRA_PACKAGE_NAME, packageName)
+                                putString(EXTRA_APP_NAME, appName)
+                                putBoolean(SHOW_MANAGE_APP_SECTION, false)
+                            },
                         )
                     true
                 }
@@ -186,13 +187,14 @@ class CombinedPermissionsFragment : Hilt_CombinedPermissionsFragment() {
                 it.summary = getString(R.string.medical_permissions_summary)
                 it.setOnPreferenceClickListener {
                     findNavController()
-                        .navigate(
+                        .navigateSafe(
+                            R.id.combinedPermissionsFragment,
                             R.id.action_combinedPermissions_to_medicalApp,
-                            bundleOf(
-                                EXTRA_PACKAGE_NAME to packageName,
-                                EXTRA_APP_NAME to appName,
-                                SHOW_MANAGE_APP_SECTION to false,
-                            ),
+                            Bundle().apply {
+                                putString(EXTRA_PACKAGE_NAME, packageName)
+                                putString(EXTRA_APP_NAME, appName)
+                                putBoolean(SHOW_MANAGE_APP_SECTION, false)
+                            },
                         )
                     true
                 }
@@ -209,9 +211,11 @@ class CombinedPermissionsFragment : Hilt_CombinedPermissionsFragment() {
                         it.title = getString(R.string.additional_access_label)
                         it.summary = getString(R.string.additional_access_summary)
                         it.setOnPreferenceClickListener { _ ->
-                            val extras = bundleOf(EXTRA_PACKAGE_NAME to packageName)
+                            val extras =
+                                Bundle().apply { putString(EXTRA_PACKAGE_NAME, packageName) }
                             findNavController()
-                                .navigate(
+                                .navigateSafe(
+                                    R.id.combinedPermissionsFragment,
                                     R.id.action_combinedPermissions_to_additionalAccess,
                                     extras,
                                 )
@@ -236,9 +240,13 @@ class CombinedPermissionsFragment : Hilt_CombinedPermissionsFragment() {
                 it.title = getString(R.string.see_app_data)
                 it.setOnPreferenceClickListener {
                     findNavController()
-                        .navigate(
+                        .navigateSafe(
+                            R.id.combinedPermissionsFragment,
                             R.id.action_combinedPermissions_to_appData,
-                            bundleOf(EXTRA_PACKAGE_NAME to packageName, EXTRA_APP_NAME to appName),
+                            Bundle().apply {
+                                putString(EXTRA_PACKAGE_NAME, packageName)
+                                putString(EXTRA_APP_NAME, appName)
+                            },
                         )
                     true
                 }

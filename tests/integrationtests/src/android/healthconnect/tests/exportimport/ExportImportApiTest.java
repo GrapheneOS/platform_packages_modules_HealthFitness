@@ -24,8 +24,6 @@ import static android.healthconnect.testing.cts.TestUtils.readAllRecords;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getCreateMedicalDataSourceRequest;
 import static android.healthconnect.testing.shared.recordfactory.RecordFactory.newFullMetadataWithClientIdAndVersion;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD_ENABLE_EXPORT_IMPORT;
-
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
@@ -45,7 +43,6 @@ import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.healthconnect.testing.shared.recordfactory.RecordFactory;
 import android.net.Uri;
 import android.os.Environment;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.util.Log;
@@ -55,7 +52,6 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.android.compatibility.common.util.SystemUtil;
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 
 import org.junit.After;
@@ -163,10 +159,7 @@ public class ExportImportApiTest {
                                 .that(JobUtils.isJobScheduled(JOB_NAMESPACE))
                                 .isTrue(),
                 TIMEOUT_MS);
-        if (!Flags.immediateExport()) {
-            // If immediate export is enabled, it is run before the job is scheduled anyway.
-            JobUtils.runJobIfScheduled(JOB_NAMESPACE);
-        }
+
         SystemUtil.eventually(
                 () -> {
                     assertWithMessage(
@@ -192,7 +185,6 @@ public class ExportImportApiTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_PERSONAL_HEALTH_RECORD_ENABLE_EXPORT_IMPORT})
     @Ignore("Ignore flaky test for train boarding")
     public void phr_exportDeleteDataAndThenImport_dataIsRestored() throws Exception {
         // insert some medical data
@@ -222,10 +214,7 @@ public class ExportImportApiTest {
                                 .that(JobUtils.isJobScheduled(JOB_NAMESPACE))
                                 .isTrue(),
                 TIMEOUT_MS);
-        if (!Flags.immediateExport()) {
-            // If immediate export is enabled, it is run before the job is scheduled anyway.
-            JobUtils.runJobIfScheduled(JOB_NAMESPACE);
-        }
+
         SystemUtil.eventually(
                 () -> {
                     assertWithMessage(

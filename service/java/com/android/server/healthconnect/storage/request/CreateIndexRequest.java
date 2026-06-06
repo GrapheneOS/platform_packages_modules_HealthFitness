@@ -16,13 +16,14 @@
 
 package com.android.server.healthconnect.storage.request;
 
+import android.annotation.Hide;
+
 import java.util.List;
 
 /**
  * Creates a new index in the given table.
- *
- * @hide
  */
+@Hide
 public final class CreateIndexRequest {
 
     private final String mTableName;

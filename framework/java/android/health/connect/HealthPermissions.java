@@ -16,33 +16,36 @@
 
 package android.health.connect;
 
-import static android.health.connect.Constants.DEFAULT_INT;
-
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-import static com.android.healthfitness.flags.Flags.FLAG_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
-import static com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY;
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
+import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
+import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PermissionInfo;
+import android.health.connect.common.PermissionUtils;
 import android.health.connect.datatypes.ExerciseRoute;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
-import android.util.ArrayMap;
 import android.util.ArraySet;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.util.Collections;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 // TODO(b/255340973): consider generate this class.
 /**
@@ -53,12 +56,73 @@ import java.util.Set;
  * permissions.
  */
 public final class HealthPermissions {
+
+    /**
+     * Represents the specific state of a health-related permission for an application.
+     *
+     * <p>The status determines how a permission is recognized by the system, specifically tracking
+     * whether the permission is present in the application's manifest ("declared") and whether the
+     * user or system has authorized it ("granted").
+     */
+    @Hide
+    @Retention(RetentionPolicy.SOURCE)
+    @IntDef({
+        PERMISSION_STATUS_NONE,
+        PERMISSION_STATUS_DECLARED,
+        PERMISSION_STATUS_GRANTED_AND_DECLARED,
+        PERMISSION_STATUS_GRANTED_NOT_DECLARED
+    })
+    public @interface PermissionStatus {}
+
+    /**
+     * The permission is neither declared nor granted.
+     */
+    @Hide
+    public static final int PERMISSION_STATUS_NONE = 0;
+
+    /**
+     * The permission is in the manifest but not yet granted.
+     */
+    @Hide
+    public static final int PERMISSION_STATUS_DECLARED = 1;
+
+    /**
+     * The permission is in the manifest and granted.
+     */
+    @Hide
+    public static final int PERMISSION_STATUS_GRANTED_AND_DECLARED = 2;
+
+    /**
+     * The permission is granted but not declared in the manifest.
+     *
+     * <p>This status is possible for apps sharing the same UID as apps granting a permission but
+     * not declaring the permission themselves.
+     */
+    @Hide
+    public static final int PERMISSION_STATUS_GRANTED_NOT_DECLARED = 3;
+
+    /**
+     * Returns a string representation of the given {@code status}.
+     */
+    @Hide
+    public static String permissionStatusToString(@PermissionStatus int status) {
+        switch (status) {
+            case PERMISSION_STATUS_DECLARED:
+                return "DECLARED";
+            case PERMISSION_STATUS_GRANTED_AND_DECLARED:
+                return "GRANTED_AND_DECLARED";
+            case PERMISSION_STATUS_GRANTED_NOT_DECLARED:
+                return "GRANTED_NOT_DECLARED";
+            case PERMISSION_STATUS_NONE:
+            default:
+                return "NONE";
+        }
+    }
+
     /**
      * Allows an application to grant/revoke health-related permissions.
      *
      * <p>Protection level: signature.
-     *
-     * @hide
      */
     @SystemApi
     public static final String MANAGE_HEALTH_PERMISSIONS =
@@ -67,12 +131,11 @@ public final class HealthPermissions {
     // Below permission was earlier declared in HealthConnectManager since it was only permission
     // used by access logs API, is now declared here along with the other system permission.
     // Please suggest if it will be ok to have it here.
+
     /**
      * Allows an application to modify health data.
      *
      * <p>Protection level: privileged.
-     *
-     * @hide
      */
     @SystemApi
     public static final String MANAGE_HEALTH_DATA_PERMISSION =
@@ -89,7 +152,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: signature.
      */
-    @FlaggedApi(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     public static final String START_ONBOARDING = "android.permission.health.START_ONBOARDING";
 
     /**
@@ -108,10 +170,14 @@ public final class HealthPermissions {
             "android.permission.health.START_BACKUP_RESTORE_SETTINGS";
 
     /**
-     * Used for runtime permissions which grant access to Health Connect data.
+     * Allows an application to write the device's unique device identifier (UDI).
      *
-     * @hide
+     * <p>Protection level: normal.
      */
+    @FlaggedApi(FLAG_DEVICE_UDI)
+    public static final String WRITE_DEVICE_UDI = "android.permission.health.WRITE_DEVICE_UDI";
+
+    /** Used for runtime permissions which grant access to Health Connect data. */
     @SystemApi
     public static final String HEALTH_PERMISSION_GROUP = "android.permission-group.HEALTH";
 
@@ -146,7 +212,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final String READ_ACTIVITY_INTENSITY =
             "android.permission.health.READ_ACTIVITY_INTENSITY";
 
@@ -178,9 +243,8 @@ public final class HealthPermissions {
      * particular route with third party app after one-time user consent.
      *
      * <p>Protection level: signature.
-     *
-     * @hide
      */
+    @Hide
     public static final String READ_EXERCISE_ROUTE =
             "android.permission.health.READ_EXERCISE_ROUTE";
 
@@ -311,6 +375,15 @@ public final class HealthPermissions {
      */
     public static final String READ_CERVICAL_MUCUS =
             "android.permission.health.READ_CERVICAL_MUCUS";
+
+    /**
+     * Allows an application to read the user's cycle phases data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    @FlaggedApi(FLAG_CYCLE_PHASES_FLAG)
+    public static final String READ_MENSTRUAL_CYCLE_PHASE =
+            "android.permission.health.READ_MENSTRUAL_CYCLE_PHASE";
 
     /**
      * Allows an application to read the user's menstruation data.
@@ -457,7 +530,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final String READ_MINDFULNESS = "android.permission.health.READ_MINDFULNESS";
 
     /**
@@ -473,13 +545,477 @@ public final class HealthPermissions {
      * Allows an application to write user's alcohol consumption data.
      *
      * <p>Protection level: dangerous.
-     *
-     * @hide
      */
-    // TODO: Unhide once AlcoholConsumptionRecord is implemented
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
     public static final String READ_ALCOHOL_CONSUMPTION =
             "android.permission.health.READ_ALCOHOL_CONSUMPTION";
+
+    /**
+     * Allows an application to read the user's abdominal pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_ABDOMINAL_PAIN =
+            "android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN";
+
+    /**
+     * Allows an application to read the user's acne data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_ACNE = "android.permission.health.READ_SYMPTOM_ACNE";
+
+    /**
+     * Allows an application to read the user's back pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_BACK_PAIN =
+            "android.permission.health.READ_SYMPTOM_BACK_PAIN";
+
+    /**
+     * Allows an application to read the user's bloating data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_BLOATING =
+            "android.permission.health.READ_SYMPTOM_BLOATING";
+
+    /**
+     * Allows an application to read the user's brain fog data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_BRAIN_FOG =
+            "android.permission.health.READ_SYMPTOM_BRAIN_FOG";
+
+    /**
+     * Allows an application to read the user's breast tenderness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_BREAST_TENDERNESS =
+            "android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS";
+
+    /**
+     * Allows an application to read the user's brittle nails data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_BRITTLE_NAILS =
+            "android.permission.health.READ_SYMPTOM_BRITTLE_NAILS";
+
+    /**
+     * Allows an application to read the user's burning mouth  data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_BURNING_MOUTH =
+            "android.permission.health.READ_SYMPTOM_BURNING_MOUTH";
+
+    /**
+     * Allows an application to read the user's chest pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_CHEST_PAIN =
+            "android.permission.health.READ_SYMPTOM_CHEST_PAIN";
+
+    /**
+     * Allows an application to read the user's chest tightness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_CHEST_TIGHTNESS =
+            "android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS";
+
+    /**
+     * Allows an application to read the user's chills data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_CHILLS =
+            "android.permission.health.READ_SYMPTOM_CHILLS";
+
+    /**
+     * Allows an application to read the user's constipation data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_CONSTIPATION =
+            "android.permission.health.READ_SYMPTOM_CONSTIPATION";
+
+    /**
+     * Allows an application to read the user's cough symptom data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_COUGH = "android.permission.health.READ_SYMPTOM_COUGH";
+
+    /**
+     * Allows an application to read the user's cramps data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_CRAMPS =
+            "android.permission.health.READ_SYMPTOM_CRAMPS";
+
+    /**
+     * Allows an application to read the user's cravings data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_CRAVINGS =
+            "android.permission.health.READ_SYMPTOM_CRAVINGS";
+
+    /**
+     * Allows an application to read the user's dehydration data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_DEHYDRATION =
+            "android.permission.health.READ_SYMPTOM_DEHYDRATION";
+
+    /**
+     * Allows an application to read the user's diarrhea data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_DIARRHEA =
+            "android.permission.health.READ_SYMPTOM_DIARRHEA";
+
+    /**
+     * Allows an application to read the user's difficulty swallowing data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_DIFFICULTY_SWALLOWING =
+            "android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING";
+
+    /**
+     * Allows an application to read the user's dizziness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_DIZZINESS =
+            "android.permission.health.READ_SYMPTOM_DIZZINESS";
+
+    /**
+     * Allows an application to read the user's dry skin data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_DRY_SKIN =
+            "android.permission.health.READ_SYMPTOM_DRY_SKIN";
+
+    /**
+     * Allows an application to read the user's earaches data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_EARACHES =
+            "android.permission.health.READ_SYMPTOM_EARACHES";
+
+    /**
+     * Allows an application to read the user's fatigue data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_FATIGUE =
+            "android.permission.health.READ_SYMPTOM_FATIGUE";
+
+    /**
+     * Allows an application to read the user's fever data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_FEVER = "android.permission.health.READ_SYMPTOM_FEVER";
+
+    /**
+     * Allows an application to read the user's generalized body ache data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_GENERALIZED_BODY_ACHE =
+            "android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE";
+
+    /**
+     * Allows an application to read the user's hair loss data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_HAIR_LOSS =
+            "android.permission.health.READ_SYMPTOM_HAIR_LOSS";
+
+    /**
+     * Allows an application to read the user's headache data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_HEADACHE =
+            "android.permission.health.READ_SYMPTOM_HEADACHE";
+
+    /**
+     * Allows an application to read the user's heartburn data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_HEARTBURN =
+            "android.permission.health.READ_SYMPTOM_HEARTBURN";
+
+    /**
+     * Allows an application to read the user's heart palpitations data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_HEART_PALPITATIONS =
+            "android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS";
+
+    /**
+     * Allows an application to read the user's hot flashes data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_HOT_FLASHES =
+            "android.permission.health.READ_SYMPTOM_HOT_FLASHES";
+
+    /**
+     * Allows an application to read the user's insomnia data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_INSOMNIA =
+            "android.permission.health.READ_SYMPTOM_INSOMNIA";
+
+    /**
+     * Allows an application to read the user's joint pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_JOINT_PAIN =
+            "android.permission.health.READ_SYMPTOM_JOINT_PAIN";
+
+    /**
+     * Allows an application to read the user's joint stiffness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_JOINT_STIFFNESS =
+            "android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS";
+
+    /**
+     * Allows an application to read the user's loss of appetite data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_LOSS_OF_APPETITE =
+            "android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE";
+
+    /**
+     * Allows an application to read the user's loss of consciousness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS =
+            "android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
+
+    /**
+     * Allows an application to read the user's lower back pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_LOWER_BACK_PAIN =
+            "android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN";
+
+    /**
+     * Allows an application to read the user's memory lapse data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_MEMORY_LAPSE =
+            "android.permission.health.READ_SYMPTOM_MEMORY_LAPSE";
+
+    /**
+     * Allows an application to read the user's mood change data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_MOOD_CHANGE =
+            "android.permission.health.READ_SYMPTOM_MOOD_CHANGE";
+
+    /**
+     * Allows an application to read the user's muscle pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_MUSCLE_PAIN =
+            "android.permission.health.READ_SYMPTOM_MUSCLE_PAIN";
+
+    /**
+     * Allows an application to read the user's nausea data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_NAUSEA =
+            "android.permission.health.READ_SYMPTOM_NAUSEA";
+
+    /**
+     * Allows an application to read the user's night sweats data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_NIGHT_SWEATS =
+            "android.permission.health.READ_SYMPTOM_NIGHT_SWEATS";
+
+    /**
+     * Allows an application to read the user's pelvic pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_PELVIC_PAIN =
+            "android.permission.health.READ_SYMPTOM_PELVIC_PAIN";
+
+    /**
+     * Allows an application to read the user's rapid, pounding, or fluttering heartbeat data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT =
+            "android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
+
+    /**
+     * Allows an application to read the user's reduced capacity for exercise data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE =
+            "android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
+
+    /**
+     * Allows an application to read the user's runny nose data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_RUNNY_NOSE =
+            "android.permission.health.READ_SYMPTOM_RUNNY_NOSE";
+
+    /**
+     * Allows an application to read the user's shortness of breath data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SHORTNESS_OF_BREATH =
+            "android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH";
+
+    /**
+     * Allows an application to read the user's skipped heartbeat data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SKIPPED_HEARTBEAT =
+            "android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT";
+
+    /**
+     * Allows an application to read the user's sleep changes data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SLEEP_CHANGES =
+            "android.permission.health.READ_SYMPTOM_SLEEP_CHANGES";
+
+    /**
+     * Allows an application to read the user's sleepiness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SLEEPINESS =
+            "android.permission.health.READ_SYMPTOM_SLEEPINESS";
+
+    /**
+     * Allows an application to read the user's sneezing data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SNEEZING =
+            "android.permission.health.READ_SYMPTOM_SNEEZING";
+
+    /**
+     * Allows an application to read the user's snore data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SNORE = "android.permission.health.READ_SYMPTOM_SNORE";
+
+    /**
+     * Allows an application to read the user's sore throat data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_SORE_THROAT =
+            "android.permission.health.READ_SYMPTOM_SORE_THROAT";
+
+    /**
+     * Allows an application to read the user's stomach ache data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_STOMACH_ACHE =
+            "android.permission.health.READ_SYMPTOM_STOMACH_ACHE";
+
+    /**
+     * Allows an application to read the user's stuffy nose data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_STUFFY_NOSE =
+            "android.permission.health.READ_SYMPTOM_STUFFY_NOSE";
+
+    /**
+     * Allows an application to read the user's unexplained weight changes data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES =
+            "android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
+
+    /**
+     * Allows an application to read the user's vaginal dryness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_VAGINAL_DRYNESS =
+            "android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS";
+
+    /**
+     * Allows an application to read the user's vaginal itchiness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_VAGINAL_ITCHINESS =
+            "android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS";
+
+    /**
+     * Allows an application to read the user's vomiting data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_VOMITING =
+            "android.permission.health.READ_SYMPTOM_VOMITING";
+
+    /**
+     * Allows an application to read the user's water retention data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_WATER_RETENTION =
+            "android.permission.health.READ_SYMPTOM_WATER_RETENTION";
+
+    /**
+     * Allows an application to read the user's wheezing data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String READ_SYMPTOM_WHEEZING =
+            "android.permission.health.READ_SYMPTOM_WHEEZING";
 
     /**
      * Allows an application to write the user's calories burned data.
@@ -494,7 +1030,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final String WRITE_ACTIVITY_INTENSITY =
             "android.permission.health.WRITE_ACTIVITY_INTENSITY";
 
@@ -642,6 +1177,15 @@ public final class HealthPermissions {
             "android.permission.health.WRITE_CERVICAL_MUCUS";
 
     /**
+     * Allows an application to write the user's cycle phases data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    @FlaggedApi(FLAG_CYCLE_PHASES_FLAG)
+    public static final String WRITE_MENSTRUAL_CYCLE_PHASE =
+            "android.permission.health.WRITE_MENSTRUAL_CYCLE_PHASE";
+
+    /**
      * Allows an application to write the user's menstruation data.
      *
      * <p>Protection level: dangerous.
@@ -786,7 +1330,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final String WRITE_MINDFULNESS = "android.permission.health.WRITE_MINDFULNESS";
 
     /**
@@ -802,13 +1345,480 @@ public final class HealthPermissions {
      * Allows an application to write user's alcohol consumption data.
      *
      * <p>Protection level: dangerous.
-     *
-     * @hide
      */
-    // TODO: Unhide once AlcoholConsumptionRecord is implemented
-    @FlaggedApi(FLAG_ALCOHOL_CONSUMPTION)
     public static final String WRITE_ALCOHOL_CONSUMPTION =
             "android.permission.health.WRITE_ALCOHOL_CONSUMPTION";
+
+    /**
+     * Allows an application to write the user's cough symptom data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_COUGH =
+            "android.permission.health.WRITE_SYMPTOM_COUGH";
+
+    /**
+     * Allows an application to write the user's acne data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_ACNE = "android.permission.health.WRITE_SYMPTOM_ACNE";
+
+    /**
+     * Allows an application to write the user's brittle nails data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_BRITTLE_NAILS =
+            "android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS";
+
+    /**
+     * Allows an application to write the user's burning mouth  data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_BURNING_MOUTH =
+            "android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH";
+
+    /**
+     * Allows an application to write the user's chills data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_CHILLS =
+            "android.permission.health.WRITE_SYMPTOM_CHILLS";
+
+    /**
+     * Allows an application to write the user's dehydration data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_DEHYDRATION =
+            "android.permission.health.WRITE_SYMPTOM_DEHYDRATION";
+
+    /**
+     * Allows an application to write the user's dry skin data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_DRY_SKIN =
+            "android.permission.health.WRITE_SYMPTOM_DRY_SKIN";
+
+    /**
+     * Allows an application to write the user's fever data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_FEVER =
+            "android.permission.health.WRITE_SYMPTOM_FEVER";
+
+    /**
+     * Allows an application to write the user's joint pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_JOINT_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_JOINT_PAIN";
+
+    /**
+     * Allows an application to write the user's joint stiffness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_JOINT_STIFFNESS =
+            "android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS";
+
+    /**
+     * Allows an application to write the user's muscle pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_MUSCLE_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN";
+
+    /**
+     * Allows an application to write the user's loss of consciousness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS =
+            "android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS";
+
+    /**
+     * Allows an application to write the user's reduced capacity for exercise data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE =
+            "android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE";
+
+    /**
+     * Allows an application to write the user's unexplained weight changes data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES =
+            "android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES";
+
+    /**
+     * Allows an application to write the user's generalized body ache data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_GENERALIZED_BODY_ACHE =
+            "android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE";
+
+    /**
+     * Allows an application to write the user's fatigue data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_FATIGUE =
+            "android.permission.health.WRITE_SYMPTOM_FATIGUE";
+
+    /**
+     * Allows an application to write the user's constipation data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_CONSTIPATION =
+            "android.permission.health.WRITE_SYMPTOM_CONSTIPATION";
+
+    /**
+     * Allows an application to write the user's diarrhea data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_DIARRHEA =
+            "android.permission.health.WRITE_SYMPTOM_DIARRHEA";
+
+    /**
+     * Allows an application to write the user's loss of appetite data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_LOSS_OF_APPETITE =
+            "android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE";
+
+    /**
+     * Allows an application to write the user's nausea data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_NAUSEA =
+            "android.permission.health.WRITE_SYMPTOM_NAUSEA";
+
+    /**
+     * Allows an application to write the user's stomach ache data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_STOMACH_ACHE =
+            "android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE";
+
+    /**
+     * Allows an application to write the user's vomiting data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_VOMITING =
+            "android.permission.health.WRITE_SYMPTOM_VOMITING";
+
+    /**
+     * Allows an application to write the user's chest pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_CHEST_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_CHEST_PAIN";
+
+    /**
+     * Allows an application to write the user's chest tightness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_CHEST_TIGHTNESS =
+            "android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS";
+
+    /**
+     * Allows an application to write the user's heart palpitations data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_HEART_PALPITATIONS =
+            "android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS";
+
+    /**
+     * Allows an application to write the user's shortness of breath data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SHORTNESS_OF_BREATH =
+            "android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH";
+
+    /**
+     * Allows an application to write the user's wheezing data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_WHEEZING =
+            "android.permission.health.WRITE_SYMPTOM_WHEEZING";
+
+    /**
+     * Allows an application to write the user's heartburn data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_HEARTBURN =
+            "android.permission.health.WRITE_SYMPTOM_HEARTBURN";
+
+    /**
+     * Allows an application to write the user's skipped heartbeat data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SKIPPED_HEARTBEAT =
+            "android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT";
+
+    /**
+     * Allows an application to write the user's rapid, pounding, or fluttering heartbeat data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT =
+            "android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT";
+
+    /**
+     * Allows an application to write the user's difficulty swallowing data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_DIFFICULTY_SWALLOWING =
+            "android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING";
+
+    /**
+     * Allows an application to write the user's dizziness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_DIZZINESS =
+            "android.permission.health.WRITE_SYMPTOM_DIZZINESS";
+
+    /**
+     * Allows an application to write the user's earaches data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_EARACHES =
+            "android.permission.health.WRITE_SYMPTOM_EARACHES";
+
+    /**
+     * Allows an application to write the user's hair loss data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_HAIR_LOSS =
+            "android.permission.health.WRITE_SYMPTOM_HAIR_LOSS";
+
+    /**
+     * Allows an application to write the user's headache data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_HEADACHE =
+            "android.permission.health.WRITE_SYMPTOM_HEADACHE";
+
+    /**
+     * Allows an application to write the user's runny nose data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_RUNNY_NOSE =
+            "android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE";
+
+    /**
+     * Allows an application to write the user's sneezing data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SNEEZING =
+            "android.permission.health.WRITE_SYMPTOM_SNEEZING";
+
+    /**
+     * Allows an application to write the user's sore throat data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SORE_THROAT =
+            "android.permission.health.WRITE_SYMPTOM_SORE_THROAT";
+
+    /**
+     * Allows an application to write the user's stuffy nose data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_STUFFY_NOSE =
+            "android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE";
+
+    /**
+     * Allows an application to write the user's back pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_BACK_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_BACK_PAIN";
+
+    /**
+     * Allows an application to write the user's lower back pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_LOWER_BACK_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN";
+
+    /**
+     * Allows an application to write the user's hot flashes data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_HOT_FLASHES =
+            "android.permission.health.WRITE_SYMPTOM_HOT_FLASHES";
+
+    /**
+     * Allows an application to write the user's night sweats data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_NIGHT_SWEATS =
+            "android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS";
+
+    /**
+     * Allows an application to write the user's water retention data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_WATER_RETENTION =
+            "android.permission.health.WRITE_SYMPTOM_WATER_RETENTION";
+
+    /**
+     * Allows an application to write the user's cravings data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_CRAVINGS =
+            "android.permission.health.WRITE_SYMPTOM_CRAVINGS";
+
+    /**
+     * Allows an application to write the user's bloating data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_BLOATING =
+            "android.permission.health.WRITE_SYMPTOM_BLOATING";
+
+    /**
+     * Allows an application to write the user's cramps data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_CRAMPS =
+            "android.permission.health.WRITE_SYMPTOM_CRAMPS";
+
+    /**
+     * Allows an application to write the user's abdominal pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_ABDOMINAL_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN";
+
+    /**
+     * Allows an application to write the user's breast tenderness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_BREAST_TENDERNESS =
+            "android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS";
+
+    /**
+     * Allows an application to write the user's pelvic pain data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_PELVIC_PAIN =
+            "android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN";
+
+    /**
+     * Allows an application to write the user's vaginal dryness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_VAGINAL_DRYNESS =
+            "android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS";
+
+    /**
+     * Allows an application to write the user's vaginal itchiness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_VAGINAL_ITCHINESS =
+            "android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS";
+
+    /**
+     * Allows an application to write the user's brain fog data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_BRAIN_FOG =
+            "android.permission.health.WRITE_SYMPTOM_BRAIN_FOG";
+
+    /**
+     * Allows an application to write the user's mood change data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_MOOD_CHANGE =
+            "android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE";
+
+    /**
+     * Allows an application to write the user's memory lapse data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_MEMORY_LAPSE =
+            "android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE";
+
+    /**
+     * Allows an application to write the user's sleepiness data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SLEEPINESS =
+            "android.permission.health.WRITE_SYMPTOM_SLEEPINESS";
+
+    /**
+     * Allows an application to write the user's sleep changes data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SLEEP_CHANGES =
+            "android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES";
+
+    /**
+     * Allows an application to write the user's insomnia data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_INSOMNIA =
+            "android.permission.health.WRITE_SYMPTOM_INSOMNIA";
+
+    /**
+     * Allows an application to write the user's snore data.
+     *
+     * <p>Protection level: dangerous.
+     */
+    public static final String WRITE_SYMPTOM_SNORE =
+            "android.permission.health.WRITE_SYMPTOM_SNORE";
 
     /* Personal Health Record permissions */
 
@@ -834,9 +1844,8 @@ public final class HealthPermissions {
      * Allows an application to read the user's data about medical devices.
      *
      * <p>Protection level: dangerous.
-     *
-     * @hide
      */
+    @Hide
     // TODO: b/417657261 - change this to @FlaggedApi(FLAG_DEVICE_RESOURCE)
     public static final String READ_MEDICAL_DATA_DEVICES =
             "android.permission.health.READ_MEDICAL_DATA_DEVICES";
@@ -949,82 +1958,32 @@ public final class HealthPermissions {
     @FlaggedApi(FLAG_PERSONAL_HEALTH_RECORD)
     public static final String WRITE_MEDICAL_DATA = "android.permission.health.WRITE_MEDICAL_DATA";
 
-    private static final Set<String> sWritePermissionsSet =
-            new ArraySet<>(
-                    Set.of(
-                            WRITE_ACTIVE_CALORIES_BURNED,
-                            WRITE_DISTANCE,
-                            WRITE_ELEVATION_GAINED,
-                            WRITE_EXERCISE,
-                            WRITE_FLOORS_CLIMBED,
-                            WRITE_STEPS,
-                            WRITE_TOTAL_CALORIES_BURNED,
-                            WRITE_VO2_MAX,
-                            WRITE_WHEELCHAIR_PUSHES,
-                            WRITE_POWER,
-                            WRITE_SPEED,
-                            WRITE_BASAL_METABOLIC_RATE,
-                            WRITE_BODY_FAT,
-                            WRITE_BODY_WATER_MASS,
-                            WRITE_BONE_MASS,
-                            WRITE_HEIGHT,
-                            WRITE_LEAN_BODY_MASS,
-                            WRITE_WEIGHT,
-                            WRITE_CERVICAL_MUCUS,
-                            WRITE_MENSTRUATION,
-                            WRITE_INTERMENSTRUAL_BLEEDING,
-                            WRITE_OVULATION_TEST,
-                            WRITE_SEXUAL_ACTIVITY,
-                            WRITE_HYDRATION,
-                            WRITE_NUTRITION,
-                            WRITE_SLEEP,
-                            WRITE_BASAL_BODY_TEMPERATURE,
-                            WRITE_BLOOD_GLUCOSE,
-                            WRITE_BLOOD_PRESSURE,
-                            WRITE_BODY_TEMPERATURE,
-                            WRITE_HEART_RATE,
-                            WRITE_HEART_RATE_VARIABILITY,
-                            WRITE_OXYGEN_SATURATION,
-                            WRITE_RESPIRATORY_RATE,
-                            WRITE_RESTING_HEART_RATE,
-                            WRITE_SKIN_TEMPERATURE,
-                            WRITE_PLANNED_EXERCISE,
-                            WRITE_MINDFULNESS));
+    @Nullable private static Set<String> sAllMedicalPermissions;
 
-    private static final Map<String, Integer> sWriteHealthPermissionToHealthDataCategoryMap =
-            new ArrayMap<>();
-    private static final Map<Integer, String> sHealthCategoryToReadPermissionMap = new ArrayMap<>();
-    private static final Map<Integer, String> sHealthCategoryToWritePermissionMap =
-            new ArrayMap<>();
+    @Nullable private static Set<String> sAllFitnessPermissions;
 
-    private static final Map<Integer, String[]> sDataCategoryToWritePermissionsMap =
-            new ArrayMap<>();
+    @Nullable private static Set<String> sAllAdditionalPermissions;
+
+    @Nullable private static Set<String> sNormalHealthPermissions;
 
     private HealthPermissions() {}
 
     /**
-     * @deprecated Use {@link HealthConnectMappings#getHealthDataCategoryForWritePermission(String)}
-     * @return {@link HealthDataCategory} for a WRITE {@code permissionName}. -1 if permission
-     *     category for {@code permissionName} is not found (or if {@code permissionName} is READ)
-     * @hide
+     * Returns all medical permissions (read and write).
      */
-    @Deprecated
-    @HealthDataCategory.Type
-    public static int getHealthDataCategoryForWritePermission(@Nullable String permissionName) {
-        if (sWriteHealthPermissionToHealthDataCategoryMap.isEmpty()) {
-            populateWriteHealthPermissionToHealthDataCategoryMap();
+    @Hide
+    public static Set<String> getAllMedicalPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sAllMedicalPermissions == null) {
+                sAllMedicalPermissions =
+                        Collections.unmodifiableSet(getAllMedicalPermissionsInternal());
+            }
+            return sAllMedicalPermissions;
         }
-
-        return sWriteHealthPermissionToHealthDataCategoryMap.getOrDefault(
-                permissionName, DEFAULT_INT);
+        return getAllMedicalPermissionsInternal();
     }
 
-    /**
-     * Returns all medical permissions (read and write).
-     *
-     * @hide
-     */
-    public static Set<String> getAllMedicalPermissions() {
+    private static Set<String> getAllMedicalPermissionsInternal() {
         Set<String> permissions = new ArraySet<>();
         permissions.add(WRITE_MEDICAL_DATA);
         permissions.add(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES);
@@ -1046,32 +2005,112 @@ public final class HealthPermissions {
     }
 
     /**
-     * Returns a set of dataCategories for which this package has WRITE permissions
-     *
-     * @hide
+     * Returns all fitness permissions (read and write).
      */
+    @Hide
+    public static Set<String> getAllFitnessPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sAllFitnessPermissions == null) {
+                sAllFitnessPermissions =
+                        Collections.unmodifiableSet(getAllFitnessPermissionsInternal());
+            }
+            return sAllFitnessPermissions;
+        }
+        return getAllFitnessPermissionsInternal();
+    }
+
+    private static Set<String> getAllFitnessPermissionsInternal() {
+        return HealthConnectMappings.getInstance().getAllFitnessPermissions().stream()
+                .filter(HealthPermissions::isPermissionEnabled)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Returns all additional permissions.
+     */
+    @Hide
+    public static Set<String> getAllAdditionalPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sAllAdditionalPermissions == null) {
+                sAllAdditionalPermissions =
+                        Collections.unmodifiableSet(getAllAdditionalPermissionsInternal());
+            }
+            return sAllAdditionalPermissions;
+        }
+        return getAllAdditionalPermissionsInternal();
+    }
+
+    private static Set<String> getAllAdditionalPermissionsInternal() {
+        Set<String> permissions = new ArraySet<>();
+        permissions.add(READ_EXERCISE_ROUTES);
+        permissions.add(READ_HEALTH_DATA_IN_BACKGROUND);
+        permissions.add(READ_HEALTH_DATA_HISTORY);
+        return permissions;
+    }
+
+    /**
+     * Returns a collection of all permissions that belong to {@link HEALTH_PERMISSION_GROUP} but
+     * should not be exposed to the user when managing an app's permissions.
+     */
+    @Hide
+    public static Set<String> getNormalHealthPermissions() {
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            if (sNormalHealthPermissions == null) {
+                sNormalHealthPermissions =
+                        Collections.unmodifiableSet(getNormalHealthPermissionsInternal());
+            }
+            return sNormalHealthPermissions;
+        }
+        return getNormalHealthPermissionsInternal();
+    }
+
+    private static Set<String> getNormalHealthPermissionsInternal() {
+        Set<String> permissions = new ArraySet<>();
+        permissions.add(WRITE_DEVICE_UDI);
+        return permissions;
+    }
+
+    /**
+     * Returns a set of dataCategories for which this package has WRITE permissions
+     */
+    @Hide
     @NonNull
     public static Set<Integer> getDataCategoriesWithWritePermissionsForPackage(
             @NonNull PackageInfo packageInfo, @NonNull Context context) {
 
         Set<Integer> dataCategoriesWithPermissions = new HashSet<>();
 
-        for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
-            String currPerm = packageInfo.requestedPermissions[i];
-            if (!HealthConnectManager.isHealthPermission(context, currPerm)) {
-                continue;
+        if (packageInfo.requestedPermissions != null
+                && packageInfo.requestedPermissionsFlags != null) {
+            for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                String currPerm = packageInfo.requestedPermissions[i];
+                if (!HealthConnectManager.isHealthPermission(context, currPerm)) {
+                    continue;
+                }
+                if ((packageInfo.requestedPermissionsFlags[i]
+                                & PackageInfo.REQUESTED_PERMISSION_GRANTED)
+                        != 0) {
+                    int dataCategory =
+                            HealthConnectMappings.getInstance()
+                                    .getHealthDataCategoryForWritePermission(currPerm);
+                    if (dataCategory >= 0) {
+                        dataCategoriesWithPermissions.add(dataCategory);
+                    }
+                }
             }
-            if ((packageInfo.requestedPermissionsFlags[i]
-                            & PackageInfo.REQUESTED_PERMISSION_GRANTED)
-                    == 0) {
-                continue;
-            }
+        }
 
-            int dataCategory =
-                    HealthConnectMappings.getInstance()
-                            .getHealthDataCategoryForWritePermission(currPerm);
-            if (dataCategory >= 0) {
-                dataCategoriesWithPermissions.add(dataCategory);
+        if (AconfigFlagHelper.isSharedUidSupportEnabled() && packageInfo.packageName != null) {
+            List<String> grantedPermissions =
+                    PermissionUtils.getGrantedHealthPermissionsForUid(
+                            context.getPackageManager(), packageInfo.packageName, context);
+            for (String currPerm : grantedPermissions) {
+                int dataCategory =
+                        HealthConnectMappings.getInstance()
+                                .getHealthDataCategoryForWritePermission(currPerm);
+                if (dataCategory >= 0) {
+                    dataCategoriesWithPermissions.add(dataCategory);
+                }
             }
         }
 
@@ -1080,9 +2119,8 @@ public final class HealthPermissions {
 
     /**
      * Returns true if this package has at least one granted WRITE permission for this category.
-     *
-     * @hide
      */
+    @Hide
     public static boolean getPackageHasWriteHealthPermissionsForCategory(
             @NonNull PackageInfo packageInfo,
             @HealthDataCategory.Type int dataCategory,
@@ -1091,175 +2129,22 @@ public final class HealthPermissions {
                 .contains(dataCategory);
     }
 
-    /** @hide */
+    @Hide
     public static boolean isValidHealthPermission(PermissionInfo permissionInfo) {
         return HEALTH_PERMISSION_GROUP.equals(permissionInfo.group)
                 && isPermissionEnabled(permissionInfo.name);
     }
 
-    /** @hide */
+    @Hide
     // TODO(b/377285620): flag the permissions in the Manifest when fully supported.
     public static boolean isPermissionEnabled(@NonNull String permission) {
         return switch (permission) {
-            case READ_ACTIVITY_INTENSITY, WRITE_ACTIVITY_INTENSITY -> Flags.activityIntensity();
-            case READ_ALCOHOL_CONSUMPTION, WRITE_ALCOHOL_CONSUMPTION -> Flags.alcoholConsumption();
             case READ_NICOTINE_INTAKE, WRITE_NICOTINE_INTAKE -> Flags.smoking();
             case READ_MEDICAL_DATA_DEVICES -> Flags.deviceResource();
+            case READ_MENSTRUAL_CYCLE_PHASE, WRITE_MENSTRUAL_CYCLE_PHASE ->
+                    AconfigFlagHelper.isCyclePhasesEnabled();
+            case WRITE_DEVICE_UDI -> Flags.deviceUdi();
             default -> true;
         };
-    }
-
-    private static synchronized void populateWriteHealthPermissionToHealthDataCategoryMap() {
-        if (Flags.healthConnectMappingsFollowUp()) {
-            return;
-        }
-
-        if (!sWriteHealthPermissionToHealthDataCategoryMap.isEmpty()) {
-            return;
-        }
-
-        // Write permissions
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_ACTIVE_CALORIES_BURNED, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_DISTANCE, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_ELEVATION_GAINED, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_EXERCISE, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_PLANNED_EXERCISE, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_FLOORS_CLIMBED, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(WRITE_STEPS, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_TOTAL_CALORIES_BURNED, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_VO2_MAX, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_WHEELCHAIR_PUSHES, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(WRITE_POWER, HealthDataCategory.ACTIVITY);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(WRITE_SPEED, HealthDataCategory.ACTIVITY);
-
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BASAL_METABOLIC_RATE, HealthDataCategory.BODY_MEASUREMENTS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BODY_FAT, HealthDataCategory.BODY_MEASUREMENTS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BODY_WATER_MASS, HealthDataCategory.BODY_MEASUREMENTS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BONE_MASS, HealthDataCategory.BODY_MEASUREMENTS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_HEIGHT, HealthDataCategory.BODY_MEASUREMENTS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_LEAN_BODY_MASS, HealthDataCategory.BODY_MEASUREMENTS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_WEIGHT, HealthDataCategory.BODY_MEASUREMENTS);
-
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_CERVICAL_MUCUS, HealthDataCategory.CYCLE_TRACKING);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_MENSTRUATION, HealthDataCategory.CYCLE_TRACKING);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_OVULATION_TEST, HealthDataCategory.CYCLE_TRACKING);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_SEXUAL_ACTIVITY, HealthDataCategory.CYCLE_TRACKING);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_INTERMENSTRUAL_BLEEDING, HealthDataCategory.CYCLE_TRACKING);
-
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_HYDRATION, HealthDataCategory.NUTRITION);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_NUTRITION, HealthDataCategory.NUTRITION);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(WRITE_SLEEP, HealthDataCategory.SLEEP);
-
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BASAL_BODY_TEMPERATURE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_SKIN_TEMPERATURE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BLOOD_GLUCOSE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BLOOD_PRESSURE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_BODY_TEMPERATURE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_HEART_RATE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_HEART_RATE_VARIABILITY, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_OXYGEN_SATURATION, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_RESPIRATORY_RATE, HealthDataCategory.VITALS);
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_RESTING_HEART_RATE, HealthDataCategory.VITALS);
-
-        sWriteHealthPermissionToHealthDataCategoryMap.put(
-                WRITE_MINDFULNESS, HealthDataCategory.WELLNESS);
-
-        sDataCategoryToWritePermissionsMap.put(
-                HealthDataCategory.ACTIVITY,
-                new String[] {
-                    WRITE_ACTIVE_CALORIES_BURNED,
-                    WRITE_DISTANCE,
-                    WRITE_ELEVATION_GAINED,
-                    WRITE_EXERCISE,
-                    WRITE_PLANNED_EXERCISE,
-                    WRITE_FLOORS_CLIMBED,
-                    WRITE_STEPS,
-                    WRITE_TOTAL_CALORIES_BURNED,
-                    WRITE_VO2_MAX,
-                    WRITE_WHEELCHAIR_PUSHES,
-                    WRITE_POWER,
-                    WRITE_SPEED
-                });
-
-        sDataCategoryToWritePermissionsMap.put(
-                HealthDataCategory.BODY_MEASUREMENTS,
-                new String[] {
-                    WRITE_BASAL_METABOLIC_RATE,
-                    WRITE_BODY_FAT,
-                    WRITE_BODY_WATER_MASS,
-                    WRITE_BONE_MASS,
-                    WRITE_HEIGHT,
-                    WRITE_LEAN_BODY_MASS,
-                    WRITE_WEIGHT
-                });
-
-        sDataCategoryToWritePermissionsMap.put(
-                HealthDataCategory.CYCLE_TRACKING,
-                new String[] {
-                    WRITE_CERVICAL_MUCUS,
-                    WRITE_MENSTRUATION,
-                    WRITE_OVULATION_TEST,
-                    WRITE_SEXUAL_ACTIVITY,
-                    WRITE_INTERMENSTRUAL_BLEEDING
-                });
-
-        sDataCategoryToWritePermissionsMap.put(
-                HealthDataCategory.NUTRITION, new String[] {WRITE_HYDRATION, WRITE_NUTRITION});
-
-        sDataCategoryToWritePermissionsMap.put(
-                HealthDataCategory.SLEEP, new String[] {WRITE_SLEEP});
-
-        sDataCategoryToWritePermissionsMap.put(
-                HealthDataCategory.VITALS,
-                new String[] {
-                    WRITE_BASAL_BODY_TEMPERATURE,
-                    WRITE_BLOOD_GLUCOSE,
-                    WRITE_BLOOD_PRESSURE,
-                    WRITE_BODY_TEMPERATURE,
-                    WRITE_HEART_RATE,
-                    WRITE_HEART_RATE_VARIABILITY,
-                    WRITE_OXYGEN_SATURATION,
-                    WRITE_RESPIRATORY_RATE,
-                    WRITE_RESTING_HEART_RATE,
-                    WRITE_SKIN_TEMPERATURE
-                });
-
-        if (Flags.mindfulness()) {
-            sDataCategoryToWritePermissionsMap.put(
-                    HealthDataCategory.WELLNESS, new String[] {WRITE_MINDFULNESS});
-        }
     }
 }

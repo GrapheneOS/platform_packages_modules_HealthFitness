@@ -18,38 +18,41 @@ package android.health.connect;
 
 import static android.Manifest.permission.BACKUP;
 import static android.Manifest.permission.BACKUP_HEALTH_CONNECT_DATA_AND_SETTINGS;
+import static android.Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA;
 import static android.Manifest.permission.RESTORE_HEALTH_CONNECT_DATA_AND_SETTINGS;
-import static android.annotation.RestrictedForEnvironment.ENVIRONMENT_SDK_RUNTIME;
 import static android.health.connect.Constants.DEFAULT_LONG;
 import static android.health.connect.Constants.MAXIMUM_PAGE_SIZE;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
 import static android.health.connect.HealthPermissions.START_BACKUP_RESTORE_SETTINGS_PERMISSION;
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
+import static android.health.connect.datatypes.RecordTypeSensitivity.SENSITIVE;
 
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
-import static com.android.healthfitness.flags.Flags.FLAG_IMMEDIATE_EXPORT;
-import static com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY;
-import static com.android.healthfitness.flags.Flags.FLAG_MATCHMAKING;
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
+import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
+
+import static java.util.stream.Collectors.toSet;
 
 import android.Manifest;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
+import android.annotation.RequiresNoPermission;
 import android.annotation.RequiresPermission;
-import android.annotation.RestrictedForEnvironment;
 import android.annotation.SdkConstant;
 import android.annotation.SystemApi;
 import android.annotation.SystemService;
 import android.annotation.TestApi;
 import android.annotation.UserHandleAware;
 import android.annotation.WorkerThread;
+import android.app.AppOpsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -70,21 +73,25 @@ import android.health.connect.aidl.IAccessLogsResponseCallback;
 import android.health.connect.aidl.IActivityDatesResponseCallback;
 import android.health.connect.aidl.IAggregateRecordsResponseCallback;
 import android.health.connect.aidl.IApplicationInfoResponseCallback;
-import android.health.connect.aidl.ICanConnectMatchingAppsCallback;
 import android.health.connect.aidl.ICanRestoreResponseCallback;
 import android.health.connect.aidl.IChangeLogsResponseCallback;
 import android.health.connect.aidl.IDataStagingFinishedCallback;
+import android.health.connect.aidl.IDeviceDataSourceCapabilitiesCallback;
 import android.health.connect.aidl.IEmptyResponseCallback;
 import android.health.connect.aidl.IGetChangeLogTokenCallback;
 import android.health.connect.aidl.IGetChangesForBackupResponseCallback;
+import android.health.connect.aidl.IGetCurrentDeviceDataSourceCallback;
+import android.health.connect.aidl.IGetDeviceDataSourceInfosCallback;
+import android.health.connect.aidl.IGetDeviceDataSourcesCallback;
 import android.health.connect.aidl.IGetHealthConnectDataStateCallback;
 import android.health.connect.aidl.IGetHealthConnectMigrationUiStateCallback;
 import android.health.connect.aidl.IGetHealthConnectOnboardingStateCallback;
 import android.health.connect.aidl.IGetLatestMetadataForBackupResponseCallback;
-import android.health.connect.aidl.IGetMatchingAppsCallback;
+import android.health.connect.aidl.IGetMatchingDataSourcesCallback;
 import android.health.connect.aidl.IGetPriorityResponseCallback;
 import android.health.connect.aidl.IHealthConnectService;
 import android.health.connect.aidl.IInsertRecordsResponseCallback;
+import android.health.connect.aidl.IIsMatchmakingPossibleCallback;
 import android.health.connect.aidl.IMedicalDataSourceResponseCallback;
 import android.health.connect.aidl.IMedicalDataSourcesResponseCallback;
 import android.health.connect.aidl.IMedicalResourceListParcelResponseCallback;
@@ -114,12 +121,16 @@ import android.health.connect.changelog.ChangeLogsRequest;
 import android.health.connect.changelog.ChangeLogsResponse;
 import android.health.connect.datatypes.AggregationType;
 import android.health.connect.datatypes.DataOrigin;
+import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.FhirResource;
 import android.health.connect.datatypes.FhirVersion;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.MedicalDataSource;
 import android.health.connect.datatypes.MedicalResource;
+import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.Record;
+import android.health.connect.device.DeviceDataAdvertisement;
+import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.exportimport.ExportImportDocumentProvider;
 import android.health.connect.exportimport.IImportStatusCallback;
 import android.health.connect.exportimport.IQueryDocumentProvidersCallback;
@@ -128,6 +139,8 @@ import android.health.connect.exportimport.ImportStatus;
 import android.health.connect.exportimport.ScheduledExportSettings;
 import android.health.connect.exportimport.ScheduledExportStatus;
 import android.health.connect.internal.datatypes.RecordInternal;
+import android.health.connect.internal.datatypes.utils.DataTypeDescriptor;
+import android.health.connect.internal.datatypes.utils.DataTypeDescriptors;
 import android.health.connect.internal.datatypes.utils.InternalExternalRecordConverter;
 import android.health.connect.migration.HealthConnectMigrationUiState;
 import android.health.connect.migration.MigrationEntity;
@@ -137,13 +150,14 @@ import android.health.connect.restore.StageRemoteDataException;
 import android.health.connect.restore.StageRemoteDataRequest;
 import android.net.Uri;
 import android.os.Binder;
-import android.os.Build;
 import android.os.OutcomeReceiver;
 import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
 import android.os.UserHandle;
 import android.util.Log;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.lang.annotation.Retention;
@@ -161,6 +175,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
@@ -178,9 +193,6 @@ import java.util.stream.Collectors;
  * the base class for all the other data types such as {@link
  * android.health.connect.datatypes.StepsRecord}.
  */
-@RestrictedForEnvironment(
-        environments = ENVIRONMENT_SDK_RUNTIME,
-        from = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @SystemService(Context.HEALTHCONNECT_SERVICE)
 public class HealthConnectManager {
     /**
@@ -236,6 +248,21 @@ public class HealthConnectManager {
     public static final String EXTRA_EXERCISE_ROUTE = "android.health.connect.extra.EXERCISE_ROUTE";
 
     /**
+     * Returns the set of data types which are excluded from the output of
+     * #getDeviceDataSourceCapabilities unless the caller holds the read permission for those data
+     * types.
+     */
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    @NonNull
+    public static Set<Class<? extends Record>>
+            getPermissionSensitiveDeviceDataSourceCapabilities() {
+        return DataTypeDescriptors.getAllDataTypeDescriptors().stream()
+                .filter(descriptor -> descriptor.getRecordTypeSensitivity() == SENSITIVE)
+                .map(DataTypeDescriptor::getRecordClass)
+                .collect(toSet());
+    }
+
+    /**
      * Activity action: Launch UI to show and manage (e.g. grant/revoke) health permissions.
      *
      * <p>Input: {@link android.content.Intent#EXTRA_PACKAGE_NAME} string extra with the name of the
@@ -246,8 +273,6 @@ public class HealthConnectManager {
      * <p>Result will be delivered via [Activity.onActivityResult] with `String[]`
      * [EXTRA_PERMISSIONS] and `int[]` [EXTRA_PERMISSION_GRANT_RESULTS], similar to
      * [Activity.onRequestPermissionsResult]
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -259,8 +284,6 @@ public class HealthConnectManager {
      *
      * <p>shows a list of recent apps that accessed (e.g. read/write) health data and allows the
      * user to access health permissions and health data.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -272,8 +295,6 @@ public class HealthConnectManager {
      *
      * <p>shows a list of health data categories and actions to manage (e.g. delete/export) health
      * data.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -285,8 +306,6 @@ public class HealthConnectManager {
      * action (e.g. update the system) so that migration can take place.
      *
      * <p><b>Note:</b> Callers of the migration APIs must handle this intent.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -302,8 +321,6 @@ public class HealthConnectManager {
      * {@code android.health.connect.action.SHOW_MIGRATION_INFO}.
      *
      * <p class="note">This is a protected intent that can only be sent by the system.
-     *
-     * @hide
      */
     @SdkConstant(SdkConstant.SdkConstantType.BROADCAST_INTENT_ACTION)
     @SystemApi
@@ -315,45 +332,60 @@ public class HealthConnectManager {
      *
      * <p>See also {@link #updateDataDownloadState}
      *
-     * @hide
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_STATE_UNKNOWN = 0;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_STATE_UNKNOWN = 0;
 
     /**
      * Indicates that the download has started.
      *
      * <p>See also {@link #updateDataDownloadState}
      *
-     * @hide
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_STARTED = 1;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_STARTED = 1;
 
     /**
      * Indicates that the download is being retried.
      *
      * <p>See also {@link #updateDataDownloadState}
      *
-     * @hide
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_RETRY = 2;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_RETRY = 2;
 
     /**
      * Indicates that the download has failed.
      *
      * <p>See also {@link #updateDataDownloadState}
      *
-     * @hide
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_FAILED = 3;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_FAILED = 3;
 
     /**
      * Indicates that the download has completed.
      *
      * <p>See also {@link HealthConnectManager#updateDataDownloadState}
      *
-     * @hide
+     * @deprecated See {@link #updateDataDownloadState}
      */
-    @SystemApi public static final int DATA_DOWNLOAD_COMPLETE = 4;
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
+    @SystemApi
+    public static final int DATA_DOWNLOAD_COMPLETE = 4;
 
     /**
      * Activity action: Launch activity exported by client application that handles onboarding to
@@ -368,7 +400,6 @@ public class HealthConnectManager {
      * it.
      */
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
-    @FlaggedApi(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     public static final String ACTION_SHOW_ONBOARDING =
             "android.health.connect.action.SHOW_ONBOARDING";
 
@@ -397,8 +428,6 @@ public class HealthConnectManager {
      *
      * If more than one component can handle the intent, package manager default resolution rules
      * will be used to resolve the intent.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
@@ -432,8 +461,6 @@ public class HealthConnectManager {
      *
      * If more than one component can handle the intent, package manager default resolution rules
      * will be used to resolve the intent.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
@@ -448,9 +475,8 @@ public class HealthConnectManager {
      *
      * <p>Health Connect will show a list of fitness apps which are compatible but not connected (no
      * read or write permissions granted).
-     *
-     * @hide
      */
+    @Hide
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
     public static final String ACTION_SYNC_MORE_APPS =
             "android.health.connect.action.SYNC_MORE_APPS";
@@ -460,21 +486,174 @@ public class HealthConnectManager {
      *
      * <p>Input: caller must provide a {@code String[]} extra {@link #EXTRA_RECORD_TYPES}.
      *
-     * @see #createConnectMatchingAppsIntent(Set)
-     * @hide
+     * @see #createMatchmakingIntent(MatchmakingRequest)
      */
+    @Hide
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
-    public static final String ACTION_CONNECT_MATCHING_APPS =
-            "android.health.connect.action.CONNECT_MATCHING_APPS";
+    public static final String ACTION_MATCHMAKING = "android.health.connect.action.MATCHMAKING";
+
+    /**
+     * Activity action: Launch UI to set up devices offered by a DDP. This intent will be launched
+     * by Health Connect whenever a user wishes to set up a device advertised via {@link
+     * #advertiseDeviceDataSources}. This offers the DDP an opportunity to provide custom
+     * configuration and management of the device. This onboarding intent will be triggered when the
+     * user has not previously enabled any data types for this device for the receiving device data
+     * provider.
+     *
+     * <p class="note">Applications exporting an activity that is launched by this intent must also
+     * guard it with {@link HealthPermissions#MANAGE_HEALTH_DATA_PERMISSION} so that only the system
+     * can launch it.
+     *
+     * <p>Input: {@link #EXTRA_DEVICE_ID} string extra with the ID of the device.
+     *
+     * <p>Input: {@link #EXTRA_DEVICE_RECORD_TYPES} optional string arraylist extra. When present,
+     * the user is requesting to manage the specified data types.
+     *
+     * <p>Input: {@link #EXTRA_DEVICE_SYMPTOM_TYPES} optional integer arraylist extra. When present,
+     * the user is requesting to manage the specified symptom subtypes, e.g. {@link
+     * android.health.connect.datatypes.SymptomRecord#SYMPTOM_TYPE_COUGH}.
+     *
+     * <p>Result: The activity should return one of the following result codes:
+     *
+     * <ul>
+     *   <li>{@link #RESULT_DEVICE_ONBOARDING_ALLOWED}
+     *   <li>{@link #RESULT_DEVICE_ONBOARDING_DENIED}
+     *   <li>{@link #RESULT_DEVICE_ONBOARDING_ABORTED}
+     * </ul>
+     *
+     * <p>Returning any other result code including {@link android.app.Activity#RESULT_OK} will be
+     * treated as {@link #RESULT_DEVICE_ONBOARDING_ABORTED}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
+    @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
+    public static final String ACTION_SHOW_DEVICE_ONBOARDING =
+            "android.health.connect.action.SHOW_DEVICE_ONBOARDING";
+
+    /**
+     * Activity result code: The user has granted access to at least one requested data type.
+     *
+     * <p>This result code is returned by the activity launched with {@link
+     * #ACTION_SHOW_DEVICE_ONBOARDING}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public static final int RESULT_DEVICE_ONBOARDING_ALLOWED =
+            android.app.Activity.RESULT_FIRST_USER;
+
+    /**
+     * Activity result code: The user has denied access to all requested data types.
+     *
+     * <p>This result code is returned by the activity launched with {@link
+     * #ACTION_SHOW_DEVICE_ONBOARDING}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public static final int RESULT_DEVICE_ONBOARDING_DENIED =
+            android.app.Activity.RESULT_FIRST_USER + 1;
+
+    /**
+     * Activity result code: The user has aborted the onboarding flow.
+     *
+     * <p>This result code is returned by the activity launched with {@link
+     * #ACTION_SHOW_DEVICE_ONBOARDING}.
+     *
+     * <p>Note: this result code must be returned when the user attempts to navigate <i>back</i> out
+     * of the activity. This requires overriding the default activity behavior which is to return
+     * {@link android.app.Activity#RESULT_CANCELED} upon back navigation.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public static final int RESULT_DEVICE_ONBOARDING_ABORTED =
+            android.app.Activity.RESULT_FIRST_USER + 2;
+
+    /**
+     * Activity action: Launch UI to manage devices offered by a DDP. This intent will be launched
+     * by Health Connect whenever a user wishes to configure a device advertised via {@link
+     * #advertiseDeviceDataSources}. This offers the DDP an opportunity to provide custom
+     * configuration and management of the device. This management intent will be triggered when the
+     * user has previously enabled at least one data type for this device for the receiving device
+     * data provider.
+     *
+     * <p class="note">Applications exporting an activity that is launched by this intent must also
+     * guard it with {@link HealthPermissions#MANAGE_HEALTH_DATA_PERMISSION} so that only the system
+     * can launch it.
+     *
+     * <p>Input: {@link #EXTRA_DEVICE_ID} string extra with the ID of the device.
+     *
+     * <p>Input: {@link #EXTRA_DEVICE_RECORD_TYPES} optional string arraylist extra. When present,
+     * the user is requesting to manage the specified data types.
+     *
+     * <p>Input: {@link #EXTRA_DEVICE_SYMPTOM_TYPES} optional integer arraylist extra. When present,
+     * the user is requesting to manage the specified symptom subtypes, e.g. {@link
+     * android.health.connect.datatypes.SymptomRecord#SYMPTOM_TYPE_COUGH}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
+    @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
+    public static final String ACTION_SHOW_DEVICE_MANAGEMENT =
+            "android.health.connect.action.SHOW_DEVICE_MANAGEMENT";
 
     /**
      * A string array of record type canonical class names to be used with {@link
-     * #ACTION_CONNECT_MATCHING_APPS}.
+     * #ACTION_MATCHMAKING}.
      *
-     * @see #createConnectMatchingAppsIntent(Set)
-     * @hide
+     * @see #createMatchmakingIntent(MatchmakingRequest)
      */
+    @Hide
     public static final String EXTRA_RECORD_TYPES = "android.health.connect.extra.RECORD_TYPES";
+
+    /**
+     * A string array of packageNames to be included in matchmaking, to use with {@link
+     * #ACTION_MATCHMAKING}.
+     *
+     * @see #createMatchmakingIntent(MatchmakingRequest)
+     */
+    @Hide
+    public static final String EXTRA_INCLUDED_DATA_SOURCES =
+            "android.health.connect.extra.INCLUDED_DATA_SOURCES";
+
+    /**
+     * A string array of packageNames to be excluded from matchmaking, to use with {@link
+     * #ACTION_MATCHMAKING}.
+     *
+     * @see #createMatchmakingIntent(MatchmakingRequest)
+     */
+    @Hide
+    public static final String EXTRA_EXCLUDED_DATA_SOURCES =
+            "android.health.connect.extra.EXCLUDED_DATA_SOURCES";
+
+    /**
+     * A string ID of a device to be used with {@link #ACTION_SHOW_DEVICE_ONBOARDING} and {@link
+     * #ACTION_SHOW_DEVICE_MANAGEMENT}.
+     *
+     * <p>This is the same device ID as was advertised by the device data provider, see {@link
+     * #advertiseDeviceDataSources}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public static final String EXTRA_DEVICE_ID = "android.health.connect.extra.DEVICE_ID";
+
+    /**
+     * A string array of record type canonical class names to be used with {@link
+     * #ACTION_SHOW_DEVICE_ONBOARDING} and {@link #ACTION_SHOW_DEVICE_MANAGEMENT}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public static final String EXTRA_DEVICE_RECORD_TYPES =
+            "android.health.connect.extra.DEVICE_RECORD_TYPES";
+
+    /**
+     * An integer array of symptom types to be used with {@link #ACTION_SHOW_DEVICE_ONBOARDING} and
+     * {@link #ACTION_SHOW_DEVICE_MANAGEMENT}, e.g. {@link
+     * android.health.connect.datatypes.SymptomRecord#SYMPTOM_TYPE_COUGH}.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public static final String EXTRA_DEVICE_SYMPTOM_TYPES =
+            "android.health.connect.extra.DEVICE_SYMPTOM_TYPES";
 
     private static final String TAG = "HealthConnectManager";
     private static final String HEALTH_PERMISSION_PREFIX = "android.permission.health.";
@@ -484,21 +663,53 @@ public class HealthConnectManager {
      * persisted state.
      *
      * @see #getDataTypePrefKey
-     * @hide
      */
+    @Hide
     private static final String TRACKING_PREFERENCE_PREFIX = "TRACKING_PREF_";
 
     @Nullable private static volatile Set<String> sHealthPermissions;
+    @Nullable private static volatile Set<String> sSystemHealthPermissions;
 
     private final Context mContext;
     private final IHealthConnectService mService;
     private final InternalExternalRecordConverter mInternalExternalRecordConverter;
 
-    /** @hide */
+    @Hide
     HealthConnectManager(@NonNull Context context, @NonNull IHealthConnectService service) {
         mContext = context;
         mService = service;
         mInternalExternalRecordConverter = InternalExternalRecordConverter.getInstance();
+    }
+
+    /**
+     * Grant runtime permissions to an application which the application does not already have. The
+     * permissions must have been requested by the application.
+     *
+     * <p>The returned list contains all the permissions for which the grant process did not throw
+     * an Exception. E.g., if the application is not allowed to hold a permission, or if a
+     * permission is invalid, the permission will not be granted and be excluded from the list.
+     *
+     * <p><b>Note:</b> This API sets {@code PackageManager.FLAG_PERMISSION_USER_SET}.
+     *
+     * @return a list with the permission names for which the grants did not throw.
+     * @throws IllegalArgumentException if the package is invalid or not installed.
+     * @throws SecurityException if the caller doesn't possess {@code
+     *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
+     * @throws NullPointerException if any of the arguments is {@code null}.
+     */
+    @Hide
+    @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
+    @UserHandleAware
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @NonNull
+    public List<String> grantHealthPermissions(
+            @NonNull String packageName, @NonNull List<String> permissionNames) {
+        try {
+            return mService.grantHealthPermissions(
+                    packageName, permissionNames, mContext.getUser());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -508,14 +719,48 @@ public class HealthConnectManager {
      * permission is invalid, a {@link java.lang.IllegalArgumentException} is thrown.
      *
      * <p><b>Note:</b> This API sets {@code PackageManager.FLAG_PERMISSION_USER_SET}.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void grantHealthPermission(@NonNull String packageName, @NonNull String permissionName) {
         try {
             mService.grantHealthPermission(packageName, permissionName, mContext.getUser());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Revoke health permissions that were previously granted by {@link #grantHealthPermissions}.
+     * The permissions must have been requested by the application.
+     *
+     * <p>The returned list contains all the permissions for which the revoke process did not throw
+     * an Exception. E.g., if the application is not allowed to hold a permission, or if a
+     * permission is invalid, the permission will not be revoked and be excluded from the list.
+     *
+     * <p><b>Note:</b> This API sets {@code PackageManager.FLAG_PERMISSION_USER_SET} or {@code
+     * PackageManager.FLAG_PERMISSION_USER_FIXED} based on the number of revocations of a particular
+     * permission for a package.
+     *
+     * @return a list with the permission names for which the grants did not throw.
+     * @throws IllegalArgumentException if the package is invalid or not installed.
+     * @throws SecurityException if the caller doesn't possess {@code
+     *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
+     * @throws NullPointerException if any of the arguments is {@code null}.
+     */
+    @Hide
+    @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
+    @UserHandleAware
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @NonNull
+    public List<String> revokeHealthPermissions(
+            @NonNull String packageName,
+            @NonNull List<String> permissionNames,
+            @Nullable String reason) {
+        try {
+            return mService.revokeHealthPermissions(
+                    packageName, permissionNames, reason, mContext.getUser());
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -531,9 +776,8 @@ public class HealthConnectManager {
      * <p><b>Note:</b> This API sets {@code PackageManager.FLAG_PERMISSION_USER_SET} or {@code
      * PackageManager.FLAG_PERMISSION_USER_FIXED} based on the number of revocations of a particular
      * permission for a package.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void revokeHealthPermission(
@@ -550,9 +794,8 @@ public class HealthConnectManager {
      * Revokes all health permissions that were previously granted by {@link
      * #grantHealthPermission(String, String)} If the package is invalid, a {@link
      * java.lang.IllegalArgumentException} is thrown.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void revokeAllHealthPermissions(@NonNull String packageName, @Nullable String reason) {
@@ -566,9 +809,8 @@ public class HealthConnectManager {
     /**
      * Returns a list of health permissions that were previously granted by {@link
      * #grantHealthPermission(String, String)}.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public List<String> getGrantedHealthPermissions(@NonNull String packageName) {
@@ -596,8 +838,8 @@ public class HealthConnectManager {
      * @throws NullPointerException if any of the arguments is {@code null}.
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public Map<String, Integer> getHealthPermissionsFlags(
@@ -618,8 +860,8 @@ public class HealthConnectManager {
      * @throws NullPointerException if any of the arguments is {@code null}.
      * @throws SecurityException if the caller doesn't possess {@code
      *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     public void setHealthPermissionsUserFixedFlagValue(
@@ -633,11 +875,54 @@ public class HealthConnectManager {
     }
 
     /**
+     * Returns a list of apps that are considered health apps on the system. For wear devices, this
+     * will entail apps that request permissions from {@link
+     * HealthConnectManager#getSystemHealthPermissions(Context)}, while devices that have Health
+     * Connect available will return compatible apps.
+     *
+     * <p>See {@link HealthConnectPermissionHelper#getHealthApps(UserHandle)} for more details on
+     * the definition of compatible apps.
+     *
+     * @return a list of {@link HealthApp} objects representing compatible applications
+     * @throws NullPointerException if any of the arguments is {@code null}.
+     * @throws SecurityException if the caller doesn't possess {@code
+     *     android.permission.MANAGE_HEALTH_PERMISSIONS}.
+     */
+    @Hide
+    @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
+    @UserHandleAware
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @NonNull
+    public List<HealthApp> getHealthApps() {
+        try {
+            return mService.getHealthApps(mContext.getUser());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Returns whether the app is considered a "split-permission" app (i.e. an app that is only
+     * using health permissions as a result of a split-permission auto-migration of the legacy
+     * body-sensor permission).
+     */
+    @Hide
+    @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
+    @UserHandleAware
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public boolean isBodySensorSplitPermissionApp(@NonNull String packageName) {
+        try {
+            return mService.isBodySensorSplitPermissionApp(packageName, mContext.getUser());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
      * Returns the date from which an app have access to the historical health data. Returns null if
      * the package doesn't have historical access date.
-     *
-     * @hide
      */
+    @Hide
     @RequiresPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
     @UserHandleAware
     @Nullable
@@ -689,24 +974,7 @@ public class HealthConnectManager {
             mService.insertRecords(
                     mContext.getAttributionSource(),
                     new RecordsParcel(recordInternals),
-                    new IInsertRecordsResponseCallback.Stub() {
-                        @Override
-                        public void onResult(InsertRecordsResponseParcel parcel) {
-                            Binder.clearCallingIdentity();
-                            executor.execute(
-                                    () ->
-                                            callback.onResult(
-                                                    new InsertRecordsResponse(
-                                                            toExternalRecordsWithUuids(
-                                                                    recordInternals,
-                                                                    parcel.getUids()))));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new InsertRecordsResponseCallback(recordInternals, executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -738,28 +1006,8 @@ public class HealthConnectManager {
             mService.aggregateRecords(
                     mContext.getAttributionSource(),
                     new AggregateDataRequestParcel(request),
-                    new IAggregateRecordsResponseCallback.Stub() {
-                        @Override
-                        public void onResult(AggregateDataResponseParcel parcel) {
-                            Binder.clearCallingIdentity();
-                            try {
-                                executor.execute(
-                                        () ->
-                                                callback.onResult(
-                                                        (AggregateRecordsResponse<T>)
-                                                                parcel.getAggregateDataResponse()));
-                            } catch (Exception exception) {
-                                callback.onError(
-                                        new HealthConnectException(
-                                                HealthConnectException.ERROR_INTERNAL));
-                            }
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new AggregateResponseCallback<>(
+                            AggregateResponseCallback.AGGREGATE_RESULT_TOTAL, executor, callback));
         } catch (ClassCastException classCastException) {
             returnError(
                     executor,
@@ -768,6 +1016,60 @@ public class HealthConnectManager {
                     callback);
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class AggregateResponseCallback<T>
+            extends IAggregateRecordsResponseCallback.Stub {
+        private static final int AGGREGATE_RESULT_TOTAL = 0;
+        private static final int AGGREGATE_RESULT_DURATION = 1;
+        private static final int AGGREGATE_RESULT_PERIOD = 2;
+
+        private final int mResultType;
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<T, HealthConnectException>> mCallback;
+
+        AggregateResponseCallback(
+                int resultType,
+                Executor executor,
+                OutcomeReceiver<T, HealthConnectException> callback) {
+            mResultType = resultType;
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public void onResult(AggregateDataResponseParcel parcel) {
+            Executor executor = mExecutor.getAndSet(null);
+            OutcomeReceiver<T, HealthConnectException> callback = mCallback.getAndSet(null);
+
+            if (executor != null && callback != null) {
+                Binder.clearCallingIdentity();
+                executor.execute(
+                        () -> {
+                            try {
+                                T result;
+                                if (mResultType == AGGREGATE_RESULT_DURATION) {
+                                    result = (T) parcel.getAggregateDataResponseGroupedByDuration();
+                                } else if (mResultType == AGGREGATE_RESULT_PERIOD) {
+                                    result = (T) parcel.getAggregateDataResponseGroupedByPeriod();
+                                } else {
+                                    result = (T) parcel.getAggregateDataResponse();
+                                }
+                                callback.onResult(result);
+                            } catch (Exception exception) {
+                                callback.onError(
+                                        new HealthConnectException(
+                                                HealthConnectException.ERROR_INTERNAL));
+                            }
+                        });
+            }
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -807,27 +1109,10 @@ public class HealthConnectManager {
             mService.aggregateRecords(
                     mContext.getAttributionSource(),
                     new AggregateDataRequestParcel(request, duration),
-                    new IAggregateRecordsResponseCallback.Stub() {
-                        @Override
-                        public void onResult(AggregateDataResponseParcel parcel) {
-                            Binder.clearCallingIdentity();
-                            List<AggregateRecordsGroupedByDurationResponse<T>> result =
-                                    new ArrayList<>();
-                            for (AggregateRecordsGroupedByDurationResponse<?>
-                                    aggregateRecordsGroupedByDurationResponse :
-                                            parcel.getAggregateDataResponseGroupedByDuration()) {
-                                result.add(
-                                        (AggregateRecordsGroupedByDurationResponse<T>)
-                                                aggregateRecordsGroupedByDurationResponse);
-                            }
-                            executor.execute(() -> callback.onResult(result));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new AggregateResponseCallback<>(
+                            AggregateResponseCallback.AGGREGATE_RESULT_DURATION,
+                            executor,
+                            callback));
         } catch (ClassCastException classCastException) {
             returnError(
                     executor,
@@ -877,28 +1162,8 @@ public class HealthConnectManager {
             mService.aggregateRecords(
                     mContext.getAttributionSource(),
                     new AggregateDataRequestParcel(request, period),
-                    new IAggregateRecordsResponseCallback.Stub() {
-                        @Override
-                        public void onResult(AggregateDataResponseParcel parcel) {
-                            Binder.clearCallingIdentity();
-                            List<AggregateRecordsGroupedByPeriodResponse<T>> result =
-                                    new ArrayList<>();
-                            for (AggregateRecordsGroupedByPeriodResponse<?>
-                                    aggregateRecordsGroupedByPeriodResponse :
-                                            parcel.getAggregateDataResponseGroupedByPeriod()) {
-                                result.add(
-                                        (AggregateRecordsGroupedByPeriodResponse<T>)
-                                                aggregateRecordsGroupedByPeriodResponse);
-                            }
-
-                            executor.execute(() -> callback.onResult(result));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new AggregateResponseCallback<>(
+                            AggregateResponseCallback.AGGREGATE_RESULT_PERIOD, executor, callback));
         } catch (ClassCastException classCastException) {
             returnError(
                     executor,
@@ -917,7 +1182,6 @@ public class HealthConnectManager {
      * @param request Request based on which to perform delete operation
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_PERMISSIONS)
@@ -933,17 +1197,7 @@ public class HealthConnectManager {
             mService.deleteUsingFilters(
                     mContext.getAttributionSource(),
                     new DeleteUsingFiltersRequestParcel(request),
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException remoteException) {
             remoteException.rethrowFromSystemServer();
         }
@@ -976,17 +1230,7 @@ public class HealthConnectManager {
                     mContext.getAttributionSource(),
                     new DeleteUsingFiltersRequestParcel(
                             new RecordIdFiltersParcel(recordIds), mContext.getPackageName()),
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException remoteException) {
             remoteException.rethrowFromSystemServer();
         }
@@ -1024,17 +1268,7 @@ public class HealthConnectManager {
                                     .addRecordType(recordType)
                                     .setTimeRangeFilter(timeRangeFilter)
                                     .build()),
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException remoteException) {
             remoteException.rethrowFromSystemServer();
         }
@@ -1060,18 +1294,7 @@ public class HealthConnectManager {
             mService.getChangeLogs(
                     mContext.getAttributionSource(),
                     changeLogsRequest,
-                    new IChangeLogsResponseCallback.Stub() {
-                        @Override
-                        public void onResult(ChangeLogsResponse parcel) {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(parcel));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new ChangeLogsResponseCallback(executor, callback));
         } catch (ClassCastException invalidArgumentException) {
             callback.onError(
                     new HealthConnectException(
@@ -1079,6 +1302,36 @@ public class HealthConnectManager {
                             invalidArgumentException.getMessage()));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class ChangeLogsResponseCallback extends IChangeLogsResponseCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<ChangeLogsResponse, HealthConnectException>>
+                mCallback;
+
+        ChangeLogsResponseCallback(
+                Executor executor,
+                OutcomeReceiver<ChangeLogsResponse, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult(ChangeLogsResponse parcel) {
+            Executor executor = mExecutor.getAndSet(null);
+            OutcomeReceiver<ChangeLogsResponse, HealthConnectException> callback =
+                    mCallback.getAndSet(null);
+
+            if (executor != null && callback != null) {
+                Binder.clearCallingIdentity();
+                executor.execute(() -> callback.onResult(parcel));
+            }
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -1104,20 +1357,40 @@ public class HealthConnectManager {
             mService.getChangeLogToken(
                     mContext.getAttributionSource(),
                     request,
-                    new IGetChangeLogTokenCallback.Stub() {
-                        @Override
-                        public void onResult(ChangeLogTokenResponse parcel) {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(parcel));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new GetChangeLogTokenCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class GetChangeLogTokenCallback extends IGetChangeLogTokenCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<ChangeLogTokenResponse, HealthConnectException>>
+                mCallback;
+
+        GetChangeLogTokenCallback(
+                Executor executor,
+                OutcomeReceiver<ChangeLogTokenResponse, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult(ChangeLogTokenResponse parcel) {
+            Executor executor = mExecutor.getAndSet(null);
+            OutcomeReceiver<ChangeLogTokenResponse, HealthConnectException> callback =
+                    mCallback.getAndSet(null);
+
+            if (executor != null && callback != null) {
+                Binder.clearCallingIdentity();
+                executor.execute(() -> callback.onResult(parcel));
+            }
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -1128,7 +1401,6 @@ public class HealthConnectManager {
      * @param dataCategory {@link HealthDataCategory} for which to get the priority order
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1140,6 +1412,7 @@ public class HealthConnectManager {
                             callback) {
         try {
             mService.getCurrentPriority(
+                    mContext.getAttributionSource(),
                     dataCategory,
                     new IGetPriorityResponseCallback.Stub() {
                         @Override
@@ -1165,7 +1438,6 @@ public class HealthConnectManager {
      * @param request new priority order update request
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1175,19 +1447,9 @@ public class HealthConnectManager {
             @NonNull OutcomeReceiver<Void, HealthConnectException> callback) {
         try {
             mService.updatePriority(
+                    mContext.getAttributionSource(),
                     new UpdatePriorityRequestParcel(request),
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -1198,7 +1460,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1213,6 +1474,7 @@ public class HealthConnectManager {
         Objects.requireNonNull(callback);
         try {
             mService.queryAllRecordTypesInfo(
+                    mContext.getAttributionSource(),
                     new IRecordTypeInfoResponseCallback.Stub() {
                         @Override
                         public void onResult(RecordTypeInfoResponseParcel parcel) {
@@ -1239,7 +1501,6 @@ public class HealthConnectManager {
      *
      * @return Auto delete period in days, 0 is returned if auto delete period is not set.
      * @throws RuntimeException for internal errors
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1262,7 +1523,6 @@ public class HealthConnectManager {
      * @param callback Callback to receive result of performing this operation.
      * @throws RuntimeException for internal errors
      * @throws IllegalArgumentException if {@code days} is not between 0 and 7300
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1279,20 +1539,7 @@ public class HealthConnectManager {
 
         try {
             mService.setRecordRetentionPeriodInDays(
-                    days,
-                    mContext.getUser(),
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    days, mContext.getUser(), new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             e.rethrowFromSystemServer();
         }
@@ -1303,7 +1550,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1366,11 +1612,21 @@ public class HealthConnectManager {
         Objects.requireNonNull(request);
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            if (request instanceof ReadRecordsRequestUsingFilters<?> filteredReq
+                    && Objects.nonNull(filteredReq.getDeviceId())) {
+                throw new IllegalArgumentException(
+                        "Field validation failed: 'deviceId' is forbidden in this context. "
+                                + "Use the dedicated readDeviceRecords API for this operation.");
+            }
+        }
+
         try {
             mService.readRecords(
                     mContext.getAttributionSource(),
                     request.toReadRecordsRequestParcel(),
-                    getReadCallback(executor, callback));
+                    new ReadRecordsResponseCallback<>(
+                            mInternalExternalRecordConverter, executor, callback));
         } catch (RemoteException remoteException) {
             remoteException.rethrowFromSystemServer();
         }
@@ -1401,34 +1657,12 @@ public class HealthConnectManager {
         try {
             List<RecordInternal<?>> recordInternals =
                     records.stream().map(Record::toRecordInternal).collect(Collectors.toList());
-            // Verify if the input record has clientRecordId or UUID.
-            for (RecordInternal<?> recordInternal : recordInternals) {
-                if ((recordInternal.getClientRecordId() == null
-                                || recordInternal.getClientRecordId().isEmpty())
-                        && recordInternal.getUuid() == null) {
-                    throw new IllegalArgumentException(
-                            "At least one of the records is missing both ClientRecordID"
-                                    + " and UUID. RecordType of the input: "
-                                    + recordInternal.getRecordType());
-                }
-            }
+            verifyIds(recordInternals);
 
             mService.updateRecords(
                     mContext.getAttributionSource(),
                     new RecordsParcel(recordInternals),
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            Binder.clearCallingIdentity();
-                            callback.onError(exception.getHealthConnectException());
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (ArithmeticException
                 | ClassCastException
                 | IllegalArgumentException invalidArgumentException) {
@@ -1445,7 +1679,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1457,6 +1690,7 @@ public class HealthConnectManager {
 
         try {
             mService.getContributorApplicationsInfo(
+                    mContext.getAttributionSource(),
                     new IApplicationInfoResponseCallback.Stub() {
                         @Override
                         public void onResult(ApplicationInfoResponseParcel parcel) {
@@ -1476,6 +1710,164 @@ public class HealthConnectManager {
 
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Retrieves the list of all {@link DeviceDataSource}s.
+     *
+     * <p>The returned list includes all devices that have been advertised by device data providers,
+     * filtered based on the caller's permissions. A device is included if the caller holds the READ
+     * permission for at least one of the data types supported by the device. Other data types
+     * supported by the device that the caller does not have permission for will nonetheless be
+     * included.
+     *
+     * @param executor Executor on which to invoke the callback.
+     * @param callback Callback to receive result of performing this operation.
+     */
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void getDeviceDataSources(
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull
+                    OutcomeReceiver<GetDeviceDataSourcesResponse, HealthConnectException>
+                            callback) {
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        try {
+            mService.getDeviceDataSources(
+                    mContext.getAttributionSource(),
+                    new GetDeviceDataSourcesCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class GetDeviceDataSourcesCallback extends IGetDeviceDataSourcesCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<GetDeviceDataSourcesResponse, HealthConnectException>>
+                mCallback;
+
+        GetDeviceDataSourcesCallback(
+                Executor executor,
+                OutcomeReceiver<GetDeviceDataSourcesResponse, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onResult(GetDeviceDataSourcesResponse result) {
+            returnResult(mExecutor, result, mCallback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
+        }
+    }
+
+    /**
+     * Retrieves the list of all device data sources and their provider info.
+     *
+     * @param executor Executor on which to invoke the callback.
+     * @param callback Callback to receive result of performing this operation.
+     */
+    @SystemApi
+    @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void getDeviceDataSourceInfos(
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull OutcomeReceiver<List<DeviceDataSourceInfo>, HealthConnectException> callback) {
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        try {
+            mService.getDeviceDataSourceInfos(
+                    mContext.getAttributionSource(),
+                    new GetDeviceDataSourceInfosCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class GetDeviceDataSourceInfosCallback
+            extends IGetDeviceDataSourceInfosCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<List<DeviceDataSourceInfo>, HealthConnectException>>
+                mCallback;
+
+        GetDeviceDataSourceInfosCallback(
+                Executor executor,
+                OutcomeReceiver<List<DeviceDataSourceInfo>, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onResult(List<DeviceDataSourceInfo> result) {
+            returnResult(mExecutor, result, mCallback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
+        }
+    }
+
+    /**
+     * Retrieves the {@link DeviceDataSource} for the current device.
+     *
+     * <p>The caller must hold at least one Health Connect read permission in order to call this
+     * method.
+     *
+     * @param executor Executor on which to invoke the callback.
+     * @param callback Callback to receive result of performing this operation.
+     */
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void getCurrentDeviceDataSource(
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull OutcomeReceiver<DeviceDataSource, HealthConnectException> callback) {
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        try {
+            mService.getCurrentDeviceDataSource(
+                    mContext.getAttributionSource(),
+                    new GetCurrentDeviceDataSourceCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class GetCurrentDeviceDataSourceCallback
+            extends IGetCurrentDeviceDataSourceCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<DeviceDataSource, HealthConnectException>>
+                mCallback;
+
+        GetCurrentDeviceDataSourceCallback(
+                Executor executor,
+                OutcomeReceiver<DeviceDataSource, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onResult(DeviceDataSource result) {
+            returnResult(mExecutor, result, mCallback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -1504,7 +1896,6 @@ public class HealthConnectManager {
      * @param pfdsByFileName The map of file names and their {@link ParcelFileDescriptor}s.
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the outcome of this call.
-     * @hide
      */
     @SystemApi
     @UserHandleAware
@@ -1549,8 +1940,8 @@ public class HealthConnectManager {
      * the FD before that.
      *
      * @param pfdsByFileName The map of file names and their {@link ParcelFileDescriptor}s.
-     * @hide
      */
+    @Hide
     public void getAllDataForBackup(@NonNull Map<String, ParcelFileDescriptor> pfdsByFileName) {
         Objects.requireNonNull(pfdsByFileName);
 
@@ -1564,9 +1955,8 @@ public class HealthConnectManager {
 
     /**
      * Returns the names of all HealthConnect Backup files
-     *
-     * @hide
      */
+    @Hide
     public Set<String> getAllBackupFileNames(boolean forDeviceToDevice) {
         try {
             return mService.getAllBackupFileNames(forDeviceToDevice).getFileNames();
@@ -1579,8 +1969,6 @@ public class HealthConnectManager {
      * Deletes all previously staged HealthConnect data from the disk. For testing purposes only.
      *
      * <p>This deletes only the staged data leaving any other Health Connect data untouched.
-     *
-     * @hide
      */
     @TestApi
     @UserHandleAware
@@ -1592,11 +1980,7 @@ public class HealthConnectManager {
         }
     }
 
-    /**
-     * Allows setting lower rate limits in tests.
-     *
-     * @hide
-     */
+    /** Allows setting lower rate limits in tests. */
     @TestApi
     public void setLowerRateLimitsForTesting(boolean enabled) throws NullPointerException {
         try {
@@ -1633,12 +2017,20 @@ public class HealthConnectManager {
      *
      * @param downloadState The download state which needs to be purely from {@link
      *     DataDownloadState}
-     * @hide
+     * @deprecated This feature is deprecated and has no effect. Staging remote data for restore can
+     *     still be done using {@link #stageHealthConnectRemoteData(StageRemoteDataRequest,
+     *     Executor, OutcomeReceiver)} without calling this API.
      */
     @SystemApi
     @UserHandleAware
     @RequiresPermission(Manifest.permission.STAGE_HEALTH_CONNECT_REMOTE_DATA)
+    @FlaggedApi(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    @Deprecated
     public void updateDataDownloadState(@DataDownloadState int downloadState) {
+        if (Flags.deprecateDataDownloadFlow()) {
+            // No-op: This feature is deprecated and has no effect.
+            return;
+        }
         try {
             mService.updateDataDownloadState(downloadState);
         } catch (RemoteException e) {
@@ -1656,8 +2048,8 @@ public class HealthConnectManager {
      *
      * @param request The request object containing the settings to be updated.
      * @throws SecurityException If the caller does not have the required permissions.
-     * @hide
      */
+    @Hide
     // TODO: b/430529896 remove suppression when the linter is fixed
     @SuppressWarnings("MissingPermission")
     @UserHandleAware
@@ -1683,8 +2075,8 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the current {@link
      *     HealthConnectMigrationUiState} or the {@link HealthConnectException}.
-     * @hide
      */
+    @Hide
     @UserHandleAware
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getHealthConnectMigrationUiState(
@@ -1726,7 +2118,6 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the current {@link HealthConnectDataState} or
      *     the {@link HealthConnectException}.
-     * @hide
      */
     @SystemApi
     @UserHandleAware
@@ -1768,8 +2159,8 @@ public class HealthConnectManager {
      *
      * @param request The request object containing the new status of a backup.
      * @throws SecurityException If the caller does not have the required permissions.
-     * @hide
      */
+    @Hide
     // TODO: b/430529896 remove suppression when the linter is fixed
     @SuppressWarnings("MissingPermission")
     @UserHandleAware
@@ -1785,13 +2176,71 @@ public class HealthConnectManager {
     }
 
     /**
+     * Returns a set of record type classes that device data sources are capable of providing.
+     *
+     * <p>Use this method to avoid making unnecessary permission requests when reading device data
+     * in case the data type is not provided by any device data sources.
+     *
+     * <p>This will filter out any permission sensitive data types the caller does not hold read
+     * permissions for. Data types belonging to {@link
+     * #getPermissionSensitiveDeviceDataSourceCapabilities} are excluded from the response unless
+     * the caller holds read permissions for those data types.
+     *
+     * @param executor Executor on which to invoke the callback.
+     * @param callback Callback to receive result of performing this operation.
+     */
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void getDeviceDataSourceCapabilities(
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull
+                    OutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException>
+                            callback) {
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        try {
+            mService.getDeviceDataSourceCapabilities(
+                    mContext.getAttributionSource(),
+                    new GetDeviceDataSourceCapabilitiesCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class GetDeviceDataSourceCapabilitiesCallback
+            extends IDeviceDataSourceCapabilitiesCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException>>
+                mCallback;
+
+        GetDeviceDataSourceCapabilitiesCallback(
+                Executor executor,
+                OutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onResult(android.health.connect.aidl.DeviceDataSourceCapabilities result) {
+            returnResult(mExecutor, new DeviceDataSourceCapabilities(result), mCallback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
+        }
+    }
+
+    /**
      * Returns a list of unique dates for which the DB has at least one entry.
      *
      * @param recordTypes List of record types classes for which to get the activity dates.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
      * @throws java.lang.IllegalArgumentException If the record types list is empty.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
@@ -1833,7 +2282,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
     @SystemApi
@@ -1855,7 +2303,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
     @SystemApi
@@ -1878,7 +2325,6 @@ public class HealthConnectManager {
      * @param entities List of {@link MigrationEntity} to migrate.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
     @SystemApi
@@ -1907,7 +2353,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(Manifest.permission.MIGRATE_HEALTH_CONNECT_DATA)
@@ -1933,8 +2378,8 @@ public class HealthConnectManager {
      *
      * @param settings Settings to use for the scheduled export. Use null to clear the settings.
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void configureScheduledExport(@Nullable ScheduledExportSettings settings) {
@@ -1949,8 +2394,8 @@ public class HealthConnectManager {
      * Queries the status of a scheduled export.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getScheduledExportStatus(
@@ -1983,8 +2428,8 @@ public class HealthConnectManager {
      * Queries the status of a data import.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void getImportStatus(
@@ -2017,8 +2462,8 @@ public class HealthConnectManager {
      * Imports the given compressed database file.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void runImport(
@@ -2030,20 +2475,7 @@ public class HealthConnectManager {
         Objects.requireNonNull(callback);
         try {
             mService.runImport(
-                    mContext.getUser(),
-                    file,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    mContext.getUser(), file, new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             e.rethrowFromSystemServer();
         }
@@ -2053,10 +2485,9 @@ public class HealthConnectManager {
      * Triggers an immediate export of health connect data.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
-    @FlaggedApi(FLAG_IMMEDIATE_EXPORT)
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void runImmediateExport(
             @NonNull Uri file,
@@ -2066,20 +2497,7 @@ public class HealthConnectManager {
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
         try {
-            mService.runImmediateExport(
-                    file,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+            mService.runImmediateExport(file, new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             e.rethrowFromSystemServer();
         }
@@ -2094,8 +2512,8 @@ public class HealthConnectManager {
      * @return Period between scheduled exports in days, 0 is returned if period between scheduled
      *     exports is not set.
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     @IntRange(from = 0, to = 30)
@@ -2111,8 +2529,8 @@ public class HealthConnectManager {
      * Queries the document providers available to be used for export/import.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @WorkerThread
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void queryDocumentProviders(
@@ -2143,24 +2561,95 @@ public class HealthConnectManager {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private <T extends Record> IReadRecordsResponseCallback.Stub getReadCallback(
-            @NonNull Executor executor,
-            @NonNull OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> callback) {
-        return new IReadRecordsResponseCallback.Stub() {
-            @Override
-            public void onResult(ReadRecordsResponseParcel parcel) {
+    private static class InsertRecordsResponseCallback extends IInsertRecordsResponseCallback.Stub {
+        private final AtomicReference<List<RecordInternal<?>>> mRecordInternals;
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<InsertRecordsResponse, HealthConnectException>>
+                mCallback;
+
+        InsertRecordsResponseCallback(
+                List<RecordInternal<?>> recordInternals,
+                Executor executor,
+                OutcomeReceiver<InsertRecordsResponse, HealthConnectException> callback) {
+            mRecordInternals = new AtomicReference<>(recordInternals);
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult(InsertRecordsResponseParcel parcel) {
+            // The binder proxy in the system server that calls the InsertRecordsResponseCallback
+            // can keep holding a reference to the callback and contained objects till GC is run in
+            // the system server, hence delaying the GC of the contained objects in the client
+            // process.
+            // Setting variables to null here will allow GC in the client app to re-claim the memory
+            // before GC has run in the system server.
+            // See go/binder-lingering-allocation-guide for further details.
+            List<RecordInternal<?>> recordInternals = mRecordInternals.getAndSet(null);
+            Executor executor = mExecutor.getAndSet(null);
+            OutcomeReceiver<InsertRecordsResponse, HealthConnectException> callback =
+                    mCallback.getAndSet(null);
+
+            if (executor != null && callback != null && recordInternals != null) {
+                Binder.clearCallingIdentity();
+                executor.execute(
+                        () ->
+                                callback.onResult(
+                                        new InsertRecordsResponse(
+                                                toExternalRecordsWithUuids(
+                                                        recordInternals, parcel.getUids()))));
+            }
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            mRecordInternals.set(null);
+            returnError(mExecutor, mCallback, exception);
+        }
+    }
+
+    private static class ReadRecordsResponseCallback<T extends Record>
+            extends IReadRecordsResponseCallback.Stub {
+        private final AtomicReference<InternalExternalRecordConverter>
+                mInternalExternalRecordConverter;
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>>
+                mCallback;
+
+        ReadRecordsResponseCallback(
+                InternalExternalRecordConverter internalExternalRecordConverter,
+                Executor executor,
+                OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> callback) {
+            mInternalExternalRecordConverter =
+                    new AtomicReference<>(internalExternalRecordConverter);
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public void onResult(ReadRecordsResponseParcel parcel) {
+            InternalExternalRecordConverter internalExternalRecordConverter =
+                    mInternalExternalRecordConverter.getAndSet(null);
+            Executor executor = mExecutor.getAndSet(null);
+            OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> callback =
+                    mCallback.getAndSet(null);
+
+            if (executor != null && callback != null && internalExternalRecordConverter != null) {
                 Binder.clearCallingIdentity();
                 try {
-                    List<T> externalRecords =
-                            (List<T>)
-                                    mInternalExternalRecordConverter.getExternalRecords(
-                                            parcel.getRecordsParcel().getRecords());
                     executor.execute(
-                            () ->
-                                    callback.onResult(
-                                            new ReadRecordsResponse<>(
-                                                    externalRecords, parcel.getPageToken())));
+                            () -> {
+                                List<T> externalRecords =
+                                        (List<T>)
+                                                internalExternalRecordConverter.getExternalRecords(
+                                                        parcel.getRecordsParcel().getRecords());
+                                callback.onResult(
+                                        new ReadRecordsResponse<>(
+                                                externalRecords, parcel.getPageToken()));
+                            });
                 } catch (ClassCastException castException) {
                     HealthConnectException healthConnectException =
                             new HealthConnectException(
@@ -2172,15 +2661,43 @@ public class HealthConnectManager {
                             callback);
                 }
             }
+        }
 
-            @Override
-            public void onError(HealthConnectExceptionParcel exception) {
-                returnError(executor, exception, callback);
-            }
-        };
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            mInternalExternalRecordConverter.set(null);
+            returnError(mExecutor, mCallback, exception);
+        }
     }
 
-    private List<Record> toExternalRecordsWithUuids(
+    private static class EmptyResponseCallback extends IEmptyResponseCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<Void, HealthConnectException>> mCallback;
+
+        EmptyResponseCallback(
+                Executor executor, OutcomeReceiver<Void, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult() {
+            Executor executor = mExecutor.getAndSet(null);
+            OutcomeReceiver<Void, HealthConnectException> callback = mCallback.getAndSet(null);
+
+            if (executor != null && callback != null) {
+                Binder.clearCallingIdentity();
+                executor.execute(() -> callback.onResult(null));
+            }
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
+        }
+    }
+
+    private static List<Record> toExternalRecordsWithUuids(
             List<RecordInternal<?>> recordInternals, List<String> uuids) {
         int i = 0;
         List<Record> records = new ArrayList<>();
@@ -2199,7 +2716,19 @@ public class HealthConnectManager {
         executor.execute(() -> callback.onResult(result));
     }
 
-    private void returnError(
+    private static <RES, ERR extends Throwable> void returnResult(
+            AtomicReference<Executor> executorReference,
+            @Nullable RES result,
+            AtomicReference<? extends OutcomeReceiver<RES, ERR>> callbackReference) {
+        Executor executor = executorReference.getAndSet(null);
+        OutcomeReceiver<RES, ERR> callback = callbackReference.getAndSet(null);
+
+        if (executor != null && callback != null) {
+            returnResult(executor, result, callback);
+        }
+    }
+
+    private static void returnError(
             Executor executor,
             HealthConnectExceptionParcel exception,
             OutcomeReceiver<?, HealthConnectException> callback) {
@@ -2207,7 +2736,19 @@ public class HealthConnectManager {
         executor.execute(() -> callback.onError(exception.getHealthConnectException()));
     }
 
-    /** @hide */
+    private static void returnError(
+            AtomicReference<Executor> executorReference,
+            AtomicReference<? extends OutcomeReceiver<?, HealthConnectException>> callbackReference,
+            HealthConnectExceptionParcel exception) {
+        Executor executor = executorReference.getAndSet(null);
+        OutcomeReceiver<?, HealthConnectException> callback = callbackReference.getAndSet(null);
+
+        if (executor != null && callback != null) {
+            returnError(executor, exception, callback);
+        }
+    }
+
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         DATA_DOWNLOAD_STATE_UNKNOWN,
@@ -2218,11 +2759,7 @@ public class HealthConnectManager {
     })
     public @interface DataDownloadState {}
 
-    /**
-     * Returns {@code true} if the given permission protects access to health connect data.
-     *
-     * @hide
-     */
+    /** Returns {@code true} if the given permission protects access to health connect data. */
     @SystemApi
     public static boolean isHealthPermission(
             @NonNull Context context, @NonNull final String permission) {
@@ -2238,8 +2775,6 @@ public class HealthConnectManager {
      *
      * <p><b>Note:</b> If we, for some reason, fail to retrieve these, we return an empty set rather
      * than crashing the device. This means the health permissions infra will be inactive.
-     *
-     * @hide
      */
     @NonNull
     @SystemApi
@@ -2278,16 +2813,57 @@ public class HealthConnectManager {
     }
 
     /**
-     * Allow tests to reset the cached Set of Health Connect permissions.
+     * Returns an <b>immutable</b> set of health permissions that are usable <b>outside</b> Health
+     * Connect, defined within the module and belonging to {@link
+     * android.health.connect.HealthPermissions#HEALTH_PERMISSION_GROUP}.
      *
-     * @hide
+     * <p>This set of permissions gains significance on devices (such as Wear) to identify health
+     * apps where Heath Connect is not available.
+     *
+     * <p>Compared to {@link #getHealthPermissions}, this method will only return permissions that
+     * map to a custom app op instead of the generic {@link
+     * AppOpsManager.OPSTR_READ_WRITE_HEALTH_DATA}, for example {@link
+     * HealthPermissions.READ_HEART_RATE} which maps to {@link AppOpsManager.OPSTR_READ_HEART_RATE}.
+     *
+     * <p><b>Note:</b> If we, for some reason, fail to retrieve these, we return an empty set rather
+     * than crashing the device. This means the health permissions infra will be inactive.
      */
+    @Hide
+    @NonNull
+    @FlaggedApi(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public static Set<String> getSystemHealthPermissions(@NonNull Context context) {
+        if (sSystemHealthPermissions != null) {
+            return sSystemHealthPermissions;
+        }
+
+        Set<String> result =
+                getHealthPermissions(context).stream()
+                        .filter(
+                                healthPermission -> {
+                                    String appOp = AppOpsManager.permissionToOp(healthPermission);
+                                    return appOp != null
+                                            && !appOp.equals(
+                                                    AppOpsManager.OPSTR_READ_WRITE_HEALTH_DATA);
+                                })
+                        .collect(Collectors.toUnmodifiableSet());
+
+        sSystemHealthPermissions = result;
+        return result;
+    }
+
+    /**
+     * Allow tests to reset the cached Set of Health Connect permissions.
+     */
+    @Hide
     @VisibleForTesting
     public static void resetHealthPermissionsCache() {
         // This method should only be used for testing. Having a global static cache of Health
         // Connect permissions is good for efficiency but can play havoc with test isolation.
         // Allow tests which modify the package manager to clear the cache.
         sHealthPermissions = null;
+        if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
+            sSystemHealthPermissions = null;
+        }
     }
 
     @NonNull
@@ -2393,22 +2969,34 @@ public class HealthConnectManager {
             mService.upsertMedicalResourcesFromRequestsParcel(
                     mContext.getAttributionSource(),
                     new UpsertMedicalResourceRequestsParcel(requests),
-                    new IMedicalResourceListParcelResponseCallback.Stub() {
-                        @Override
-                        public void onResult(MedicalResourceListParcel medicalResourceListParcel) {
-                            returnResult(
-                                    executor,
-                                    medicalResourceListParcel.getMedicalResources(),
-                                    callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new MedicalResourceListResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class MedicalResourceListResponseCallback
+            extends IMedicalResourceListParcelResponseCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<List<MedicalResource>, HealthConnectException>>
+                mCallback;
+
+        MedicalResourceListResponseCallback(
+                Executor executor,
+                OutcomeReceiver<List<MedicalResource>, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult(MedicalResourceListParcel medicalResourceListParcel) {
+            returnResult(mExecutor, medicalResourceListParcel.getMedicalResources(), mCallback);
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -2484,19 +3072,46 @@ public class HealthConnectManager {
             mService.readMedicalResourcesByIds(
                     mContext.getAttributionSource(),
                     ids,
-                    new IReadMedicalResourcesResponseCallback.Stub() {
-                        @Override
-                        public void onResult(ReadMedicalResourcesResponse response) {
-                            returnResult(executor, response.getMedicalResources(), callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new ReadMedicalResourcesResponseCallback<>(
+                            ReadMedicalResourcesResponseCallback.READ_RESULT_LIST,
+                            executor,
+                            callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class ReadMedicalResourcesResponseCallback<T>
+            extends IReadMedicalResourcesResponseCallback.Stub {
+        private static final int READ_RESULT_LIST = 0;
+        private static final int READ_RESULT_PAGE = 1;
+
+        private final int mResultType;
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<T, HealthConnectException>> mCallback;
+
+        ReadMedicalResourcesResponseCallback(
+                int resultType,
+                Executor executor,
+                OutcomeReceiver<T, HealthConnectException> callback) {
+            mResultType = resultType;
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public void onResult(ReadMedicalResourcesResponse response) {
+            if (mResultType == READ_RESULT_LIST) {
+                returnResult(mExecutor, (T) response.getMedicalResources(), mCallback);
+            } else {
+                returnResult(mExecutor, (T) response, mCallback);
+            }
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -2548,17 +3163,10 @@ public class HealthConnectManager {
             mService.readMedicalResourcesByRequest(
                     mContext.getAttributionSource(),
                     request.toParcel(),
-                    new IReadMedicalResourcesResponseCallback.Stub() {
-                        @Override
-                        public void onResult(ReadMedicalResourcesResponse response) {
-                            returnResult(executor, response, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new ReadMedicalResourcesResponseCallback<>(
+                            ReadMedicalResourcesResponseCallback.READ_RESULT_PAGE,
+                            executor,
+                            callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -2600,17 +3208,7 @@ public class HealthConnectManager {
             mService.deleteMedicalResourcesByRequest(
                     mContext.getAttributionSource(),
                     request,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            returnResult(executor, null, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -2662,17 +3260,7 @@ public class HealthConnectManager {
             mService.deleteMedicalResourcesByIds(
                     mContext.getAttributionSource(),
                     ids,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            returnResult(executor, null, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -2684,7 +3272,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_PERSONAL_HEALTH_RECORD)
@@ -2758,19 +3345,33 @@ public class HealthConnectManager {
             mService.createMedicalDataSource(
                     mContext.getAttributionSource(),
                     request,
-                    new IMedicalDataSourceResponseCallback.Stub() {
-                        @Override
-                        public void onResult(MedicalDataSource dataSource) {
-                            returnResult(executor, dataSource, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new MedicalDataSourceResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class MedicalDataSourceResponseCallback
+            extends IMedicalDataSourceResponseCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<MedicalDataSource, HealthConnectException>>
+                mCallback;
+
+        MedicalDataSourceResponseCallback(
+                Executor executor,
+                OutcomeReceiver<MedicalDataSource, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult(MedicalDataSource dataSource) {
+            returnResult(mExecutor, dataSource, mCallback);
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -2841,19 +3442,34 @@ public class HealthConnectManager {
             mService.getMedicalDataSourcesByIds(
                     mContext.getAttributionSource(),
                     ids,
-                    new IMedicalDataSourcesResponseCallback.Stub() {
-                        @Override
-                        public void onResult(List<MedicalDataSource> result) {
-                            returnResult(executor, result, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new MedicalDataSourcesResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class MedicalDataSourcesResponseCallback
+            extends IMedicalDataSourcesResponseCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<List<MedicalDataSource>, HealthConnectException>>
+                mCallback;
+
+        MedicalDataSourcesResponseCallback(
+                Executor executor,
+                OutcomeReceiver<List<MedicalDataSource>, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        public void onResult(List<MedicalDataSource> result) {
+            returnResult(mExecutor, result, mCallback);
+        }
+
+        @Override
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -2915,17 +3531,7 @@ public class HealthConnectManager {
             mService.getMedicalDataSourcesByRequest(
                     mContext.getAttributionSource(),
                     request,
-                    new IMedicalDataSourcesResponseCallback.Stub() {
-                        @Override
-                        public void onResult(List<MedicalDataSource> result) {
-                            returnResult(executor, result, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new MedicalDataSourcesResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -2969,17 +3575,7 @@ public class HealthConnectManager {
             mService.deleteMedicalDataSourceWithData(
                     mContext.getAttributionSource(),
                     id,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            returnResult(executor, null, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -2992,8 +3588,8 @@ public class HealthConnectManager {
      *
      * @param request The request object containing the new status of a restore.
      * @throws SecurityException If the caller does not have the required permissions.
-     * @hide
      */
+    @Hide
     // TODO: b/430529896 remove suppression when the linter is fixed
     @SuppressWarnings("MissingPermission")
     @UserHandleAware
@@ -3041,7 +3637,6 @@ public class HealthConnectManager {
      * @param changeToken The token to resume the backup from.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3086,7 +3681,6 @@ public class HealthConnectManager {
      *
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3133,7 +3727,6 @@ public class HealthConnectManager {
      * @param backupMetadata The metadata to be restored.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3147,18 +3740,7 @@ public class HealthConnectManager {
         Objects.requireNonNull(callback);
         try {
             mService.restoreLatestMetadata(
-                    backupMetadata,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            returnResult(executor, null, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    backupMetadata, new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -3177,7 +3759,6 @@ public class HealthConnectManager {
      * @param dataVersion The version of the data to be restored.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3227,7 +3808,6 @@ public class HealthConnectManager {
      * @param restoreChanges The changes to be restored back to Health Connect.
      * @param executor Executor on which to invoke the callback.
      * @param callback Callback to receive the result of performing this operation.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
@@ -3240,19 +3820,7 @@ public class HealthConnectManager {
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
         try {
-            mService.restoreChanges(
-                    restoreChanges,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            returnResult(executor, null, callback);
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+            mService.restoreChanges(restoreChanges, new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -3267,9 +3835,8 @@ public class HealthConnectManager {
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback The callback which will receive the current {@link
      *     HealthConnectOnboardingState} or the {@link HealthConnectException}.
-     * @hide
      */
-    @FlaggedApi(FLAG_ONBOARDING)
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     @UserHandleAware
     public void getHealthConnectOnboardingState(
@@ -3302,53 +3869,66 @@ public class HealthConnectManager {
     }
 
     /**
-     * Checks if launching the intent returned by {@link #createConnectMatchingAppsIntent(Set)} with
-     * the same arguments will result in showing at least one matching application.
+     * Checks if launching the intent returned by {@link
+     * #createMatchmakingIntent(MatchmakingRequest)} with the same arguments will result in showing
+     * at least one matching data source.
      *
      * <ul>
      *   <li>Returns {@code true} if the flow launched by the {@link Intent} from {@link
-     *       #createConnectMatchingAppsIntent(Set)} would display at least one matching app,
-     *       allowing the user to take action.
+     *       #createMatchmakingIntent(MatchmakingRequest)} would display at least one matching data
+     *       source, allowing the user to take action.
      *   <li>Returns {@code false} if the launched flow would immediately return {@link
-     *       android.app.Activity#RESULT_CANCELED} because there are no relevant apps to show.
+     *       android.app.Activity#RESULT_CANCELED} because there are no relevant data sources to
+     *       show.
      * </ul>
      *
-     * @param recordTypes A non-null set of {@link Record} classes. See description at {@link
-     *     #createConnectMatchingAppsIntent(Set)}.
+     * @param request A non-null {@link MatchmakingRequest} that contains a set of {@link Record}
+     *     classes. See description at {@link #createMatchmakingIntent(MatchmakingRequest)}.
      * @param executor A non-null {@link Executor} on which the {@code callback} will be invoked.
      * @param callback A non-null {@link OutcomeReceiver} to receive the result. The {@code
      *     onResult} method will be called with a boolean indicating if there are matching writing
-     *     applications to show. The {@code onError} method will be called if an error occurs.
-     * @see #createConnectMatchingAppsIntent(Set)
+     *     data sources to show. The {@code onError} method will be called if an error occurs.
+     * @see #createMatchmakingIntent(MatchmakingRequest)
      */
-    @FlaggedApi(FLAG_MATCHMAKING)
-    public void canConnectMatchingApps(
-            @NonNull Set<Class<? extends Record>> recordTypes,
+    public void isMatchmakingPossible(
+            @NonNull MatchmakingRequest request,
             @NonNull @CallbackExecutor Executor executor,
-            @NonNull OutcomeReceiver<Boolean, HealthConnectException> callback) {
-        Objects.requireNonNull(recordTypes);
+            @NonNull OutcomeReceiver<MatchmakingResponse, HealthConnectException> callback) {
+        Objects.requireNonNull(request);
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
         try {
-            mService.canConnectMatchingApps(
+            mService.isMatchmakingPossible(
                     mContext.getAttributionSource(),
-                    new GetMatchingAppsRequest.Builder().addRecordTypes(recordTypes).build(),
-                    new ICanConnectMatchingAppsCallback.Stub() {
-                        @Override
-                        public void onResult(boolean hasMatchingApps) {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(hasMatchingApps));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            Binder.clearCallingIdentity();
-                            executor.execute(
-                                    () -> callback.onError(exception.getHealthConnectException()));
-                        }
-                    });
+                    request,
+                    new IsMatchmakingPossibleCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class IsMatchmakingPossibleCallback extends IIsMatchmakingPossibleCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<OutcomeReceiver<MatchmakingResponse, HealthConnectException>>
+                mCallback;
+
+        IsMatchmakingPossibleCallback(
+                Executor executor,
+                OutcomeReceiver<MatchmakingResponse, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onResult(MatchmakingResponse response) {
+            returnResult(mExecutor, response, mCallback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
@@ -3356,16 +3936,17 @@ public class HealthConnectManager {
      * Creates an {@link Intent} to launch a Health Connect flow where users can:
      *
      * <ul>
-     *   <li><b>Discover compatible apps:</b> See other installed applications that have not yet
-     *       granted permissions to write some of the {@link Record} classes the calling app can
+     *   <li><b>Discover compatible data sources:</b> See other installed data sources that have not
+     *       yet granted permissions to write some of the {@link Record} classes the calling app can
      *       read.
-     *   <li><b>Grant missing permissions:</b> Easily grant these discovered applications the
+     *   <li><b>Grant missing permissions:</b> Easily grant these discovered data sources the
      *       necessary write permissions for health data record types that haven't been granted yet.
-     *       Only {@link Record} types the calling app is permitted to read are being considered.
+     *       Only {@link Record} types the calling package is permitted to read are being
+     *       considered.
      * </ul>
      *
      * This flow helps users connect new data sources to Health Connect, by matching record types
-     * readable by the calling app to appropriate writing apps.
+     * readable by the calling package to appropriate writing data sources.
      *
      * <p><b>How to launch this Intent</b>This intent must be launched using the {@link
      * androidx.activity.result.ActivityResultLauncher} with an appropriate contract (e.g., {@link
@@ -3382,134 +3963,176 @@ public class HealthConnectManager {
      *       closing the activity or by not granting any permissions. {@link
      *       android.app.Activity#RESULT_CANCELED} can also occur if the intent was launched in a
      *       discouraged way when no matching apps are available. This can be avoided by ensuring
-     *       {@link #canConnectMatchingApps(Set, Executor, OutcomeReceiver)} returns {@code true}
-     *       before launching the intent.
+     *       {@link #isMatchmakingPossible(MatchmakingRequest, Executor, OutcomeReceiver)} returns
+     *       {@code true} before launching the intent.
      * </ul>
      *
-     * <p>The launched flow will only show applications that have declared, but not yet been granted
+     * <p>The launched flow will only show packages that have declared, but not yet been granted
      * write permissions (that have not been denied by the user twice) for at least one of the
-     * relevant {@code recordTypes}:
+     * relevant {@code recordTypes}, and for the relevant included/excluded data sources:
      *
      * <ul>
-     *   <li><b>If {@code recordTypes} is not empty:</b> The launched screen will focus on
-     *       applications capable of writing data for at least one of the specified health {@code
-     *       recordTypes}. The user can then grant write permissions to these discovered
-     *       applications specifically for these types. Record types the calling app does not have
+     *   <li><b>If {@code recordTypes} is not empty:</b> The launched screen will focus on data
+     *       sources capable of writing data for at least one of the specified health {@code
+     *       recordTypes}. The user can then grant write permissions to these discovered data
+     *       sources specifically for these types. Record types the calling app does not have
      *       permission to read are considered ignored.
      *   <li><b>If {@code recordTypes} is empty:</b> The system first determines all health data
-     *       record types for which the calling application has already been granted read
-     *       permission. The launched flow will then display applications capable of writing any of
-     *       these record types, where the user can grant write permissions for these types.
+     *       record types for which the calling package has already been granted read permission.
+     *       The launched flow will then display data sources capable of writing any of these record
+     *       types, where the user can grant write permissions for these types.
+     *   <li><b>If {@code includedDataSources} is not empty:</b> Only data sources whose package
+     *       names are present in this set are considered for matchmaking. If a data source is an
+     *       app, the calling app must have visibility of the package name (e.g. declared in the
+     *       manifest inside {@code <queries>}). If a data source is a device, the calling app does
+     *       not need to declare it in the manifest, but should identify available devices via
+     *       {@link #getDeviceDataSources(Executor, OutcomeReceiver)}.
+     *   <li><b>If {@code excludedDataSources} is not empty:</b> Data sources whose package names
+     *       are present in this set are excluded from matchmaking. As with inclusion, app data
+     *       sources must be visible to the calling app, while device data sources do not require
+     *       manifest declaration.
+     *   <li><b>If both are empty:</b> All compatible data sources are considered.
      * </ul>
      *
-     * @param recordTypes A non-null set of {@link Record} classes. If non-empty, the flow focuses
-     *     on these specific types. If empty, the flow focuses on types for which the calling app
-     *     has permission to read.
+     * <p>Note: {@code includedDataSources} and {@code excludedDataSources} cannot both be non-empty
+     * at the same time.
+     *
+     * @param request A {@link MatchmakingRequest} that contains:
+     *     <ul>
+     *       <li>A non-null set of {@link Record} classes. If non-empty, the flow focuses on these
+     *           specific types. If empty, the flow focuses on types for which the calling package
+     *           has permission to read.
+     *       <li>A non-null set of {@link DataOrigin} to include in matchmaking. If non-empty, only
+     *           specified data origins are considered. App data origins must be visible to the
+     *           calling app (declared in {@code <queries>}). Device data origins (from {@link
+     *           #getDeviceDataSources(Executor, OutcomeReceiver)}) do not require manifest
+     *           declaration.
+     *       <li>A non-null set of {@link DataOrigin} to exclude from matchmaking. If non-empty,
+     *           specified data origins are EXCLUDED. App data origins must be visible to the
+     *           calling app. Device data origins do not require manifest declaration.
+     *     </ul>
+     *
      * @return An {@link Intent} configured to show the flow for discovering and managing write
      *     permissions for matching data origins. This intent must be launched using {@link
      *     android.app.Activity#startActivityForResult(Intent, int)}.
-     * @see #canConnectMatchingApps(Set, Executor, OutcomeReceiver)
+     * @see #isMatchmakingPossieble(MatchmakingRequest, Executor, OutcomeReceiver)
      */
-    @FlaggedApi(FLAG_MATCHMAKING)
     @NonNull
-    public Intent createConnectMatchingAppsIntent(
-            @NonNull Set<Class<? extends Record>> recordTypes) {
-        Objects.requireNonNull(recordTypes);
-        Intent intent = new Intent(ACTION_CONNECT_MATCHING_APPS);
+    public Intent createMatchmakingIntent(@NonNull MatchmakingRequest request) {
+        Objects.requireNonNull(request);
+        Intent intent = new Intent(ACTION_MATCHMAKING);
         String[] recordTypeNames =
-                recordTypes.stream().map(Class::getCanonicalName).distinct().toArray(String[]::new);
+                request.getRecordTypes().stream()
+                        .map(Class::getCanonicalName)
+                        .distinct()
+                        .toArray(String[]::new);
         intent.putExtra(EXTRA_RECORD_TYPES, recordTypeNames);
+        if (Flags.deviceDataProvidersApi()) {
+            String[] includedDataSources =
+                    request.getIncludedDataSources().stream()
+                            .map(DataOrigin::getPackageName)
+                            .toArray(String[]::new);
+
+            String[] excludedDataSources =
+                    request.getExcludedDataSources().stream()
+                            .map(DataOrigin::getPackageName)
+                            .toArray(String[]::new);
+            intent.putExtra(EXTRA_INCLUDED_DATA_SOURCES, includedDataSources);
+            intent.putExtra(EXTRA_EXCLUDED_DATA_SOURCES, excludedDataSources);
+        }
         return intent;
     }
 
     /**
      * Returns a map of package names to their associated permissions that should be displayed on
-     * the screen launched by the intent from {@link #createConnectMatchingAppsIntent(Set)}. The
-     * apps and their mapped permissions returned here are identical to what {@link
-     * #canConnectMatchingApps(Set, Executor, OutcomeReceiver)} identifies as matches.
+     * the screen launched by the intent from {@link #createMatchmakingIntent(MatchmakingRequest)}.
+     * The data sources and their mapped permissions returned here are identical to what {@link
+     * #isMatchmakingPossible(MatchmakingRequest, Executor, OutcomeReceiver)} identifies as matches.
      *
-     * <p>The returned map will be empty if {@link #canConnectMatchingApps(Set, Executor,
-     * OutcomeReceiver)} would return {@code false} for the same parameters, and non-empty if it
-     * would return {@code true}.
+     * <p>The returned map will be empty if {@link #isMatchmakingPossible(MatchmakingRequest,
+     * Executor, OutcomeReceiver)} would return {@code false} for the same parameters, and non-empty
+     * if it would return {@code true}.
      *
-     * @param recordTypes A non-null set of {@link Record} classes.
-     * @param packageName The package name of the app requesting the matching apps.
+     * @param request A non-null {@link MatchmakingRequest}.
      * @param executor The {@link Executor} on which to invoke the callback.
-     * @param callback The callback which will receive the map of matching apps to their matching
-     *     permissions or the {@link HealthConnectException}.
-     * @hide
+     * @param callback The callback which will receive the map of matching data sources to their
+     *     matching permissions or the {@link HealthConnectException}.
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
-    public void getMatchingApps(
-            @NonNull Set<Class<? extends Record>> recordTypes,
-            @NonNull String packageName,
+    public void getMatchingDataSources(
+            @NonNull MatchmakingRequest request,
             @NonNull @CallbackExecutor Executor executor,
-            @NonNull OutcomeReceiver<Map<String, Set<String>>, HealthConnectException> callback) {
-        Objects.requireNonNull(recordTypes);
+            @NonNull
+                    OutcomeReceiver<GetMatchingDataSourcesResponse, HealthConnectException>
+                            callback) {
+        Objects.requireNonNull(request);
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
         try {
-            mService.getMatchingApps(
+            mService.getMatchingDataSources(
                     mContext.getAttributionSource(),
-                    new GetMatchingAppsRequest.Builder()
-                            .setPackageName(packageName)
-                            .addRecordTypes(recordTypes)
-                            .build(),
-                    new IGetMatchingAppsCallback.Stub() {
-                        @Override
-                        public void onResult(GetMatchingAppsResponse response) {
-                            Binder.clearCallingIdentity();
-                            Map<String, Set<String>> matchingApps = response.getMatchingApps();
-                            executor.execute(() -> callback.onResult(matchingApps));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            Binder.clearCallingIdentity();
-                            executor.execute(
-                                    () -> callback.onError(exception.getHealthConnectException()));
-                        }
-                    });
+                    request,
+                    new GetMatchingDataSourcesCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
+        }
+    }
+
+    private static class GetMatchingDataSourcesCallback
+            extends IGetMatchingDataSourcesCallback.Stub {
+        private final AtomicReference<Executor> mExecutor;
+        private final AtomicReference<
+                        OutcomeReceiver<GetMatchingDataSourcesResponse, HealthConnectException>>
+                mCallback;
+
+        GetMatchingDataSourcesCallback(
+                Executor executor,
+                OutcomeReceiver<GetMatchingDataSourcesResponse, HealthConnectException> callback) {
+            mExecutor = new AtomicReference<>(executor);
+            mCallback = new AtomicReference<>(callback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onResult(GetMatchingDataSourcesResponse response) {
+            returnResult(mExecutor, response, mCallback);
+        }
+
+        @Override
+        @RequiresNoPermission
+        public void onError(HealthConnectExceptionParcel exception) {
+            returnError(mExecutor, mCallback, exception);
         }
     }
 
     /**
      * Records that a user has denied matchmaking for a given package.
      *
-     * @param packageName package name of the app that was denied.
+     * @param callingPackageName package name of the data source that initiated matchmaking.
+     * @param deniedDataSources package name and permissions of the potentially matching data
+     *     sources (apps and devices) that were denied.
      * @param executor The {@link Executor} on which to invoke the callback.
      * @param callback Callback to receive result of performing this operation.
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void recordMatchmakingDenial(
-            @NonNull String packageName,
-            @NonNull List<String> permissions,
+            @NonNull String callingPackageName,
+            @NonNull Map<String, List<String>> deniedDataSources,
             @NonNull @CallbackExecutor Executor executor,
             @NonNull OutcomeReceiver<Void, HealthConnectException> callback) {
-        Objects.requireNonNull(packageName);
+        Objects.requireNonNull(callingPackageName);
+        Objects.requireNonNull(deniedDataSources);
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
 
         try {
             mService.recordMatchmakingDenial(
                     mContext.getAttributionSource(),
-                    packageName,
-                    permissions,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    callingPackageName,
+                    deniedDataSources,
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -3521,8 +4144,8 @@ public class HealthConnectManager {
      * <p>This allows the controller app to enable or disable native tracking.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public void setTrackingEnabled(
             @NonNull Class<? extends Record> dataType,
@@ -3532,20 +4155,10 @@ public class HealthConnectManager {
         Objects.requireNonNull(dataType);
         try {
             mService.setTrackingEnabled(
+                    // TODO(b/467338330): Send over RecordType (id) instead of preference string
                     getDataTypePrefKey(dataType),
                     enabled,
-                    new IEmptyResponseCallback.Stub() {
-                        @Override
-                        public void onResult() {
-                            Binder.clearCallingIdentity();
-                            executor.execute(() -> callback.onResult(null));
-                        }
-
-                        @Override
-                        public void onError(HealthConnectExceptionParcel exception) {
-                            returnError(executor, exception, callback);
-                        }
-                    });
+                    new EmptyResponseCallback(executor, callback));
         } catch (RemoteException e) {
             throw e.rethrowFromSystemServer();
         }
@@ -3555,8 +4168,8 @@ public class HealthConnectManager {
      * Returns whether system/native tracking for the corresponding data type is enabled.
      *
      * @throws RuntimeException for internal errors
-     * @hide
      */
+    @Hide
     @RequiresPermission(MANAGE_HEALTH_DATA_PERMISSION)
     public Map<Class<? extends Record>, Boolean> isTrackingEnabled(
             @NonNull List<Class<? extends Record>> dataTypes) {
@@ -3566,6 +4179,8 @@ public class HealthConnectManager {
                     dataTypes.stream()
                             .collect(
                                     Collectors.toMap(
+                                            // TODO(b/467338330): Send over RecordType (id) instead
+                                            // of preference string
                                             HealthConnectManager::getDataTypePrefKey,
                                             dataType -> dataType));
             Map<String, Boolean> dataTypeTrackingStatusMap =
@@ -3580,8 +4195,393 @@ public class HealthConnectManager {
         }
     }
 
+    /**
+     * Returns whether the user has enabled native tracking for {@code recordType} on the device
+     * that Health Connect is currently running on.
+     *
+     * <p>Native tracking refers to the ability for Health Connect itself to provide device data of
+     * the current device. While {@code false} is returned, users have explicitly disabled tracking
+     * for that type and the current device stops contributing further data. Previously written
+     * records remain unaffected by this status.
+     *
+     * <p>This check is a prerequisite for Device Data Providers to assume responsibility for
+     * tracking a record type. A Device Data Provider must not populate device data using {@link
+     * #insertDeviceRecords} or {@link #updateDeviceRecords} while users have explicitly disabled
+     * tracking for that type.
+     *
+     * @param recordType the record type to query the tracking status for.
+     * @return {@code true} if the user has enabled tracking for {@code recordType}.
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public boolean hasUserEnabledTracking(@NonNull Class<? extends Record> recordType) {
+        Objects.requireNonNull(recordType);
+        try {
+            // TODO(b/467338330): Send over RecordType (id) instead of preference string
+            String dataTypePrefKey = getDataTypePrefKey(recordType);
+            return mService.hasUserEnabledTracking(
+                    mContext.getAttributionSource(), dataTypePrefKey);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Retrieves the unique identifier of the device that Health Connect is currently running on.
+     *
+     * <p>To avoid persistent tracking, this identifier changes whenever the device reboots or the
+     * user switches. However, this change does not affect data ownership. The system recognizes
+     * that the new identifier belongs to the same device, ensuring that records inserted before a
+     * reboot remain fully accessible using the current identifier.
+     *
+     * <p>This identifier can be used as the {@code deviceId} in {@link DeviceDataAdvertisement}
+     * passed to {@link #advertiseDeviceDataSources} to represent the current device as a data
+     * source. Subsequently, it can be used to read and manage data collected by the current device
+     * (e.g. phone pedometer data) through dedicated device methods like {@link #readDeviceRecords}.
+     *
+     * @return unique identifier for the current device.
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    @NonNull
+    public String getCurrentDeviceId() {
+        try {
+            return mService.getCurrentDeviceId(mContext.getAttributionSource());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    // TODO(b/440056683): Add information on how the data here is displayed in the controller.
+
+    /**
+     * Notify Health Connect of devices that can provide data and the data types each of them can
+     * provide.
+     *
+     * <p>A device data source refers to a specific device that can provide data for any data types.
+     * A device data type source refers to a specific device + data type combination.
+     *
+     * <p>A {@link DeviceDataAdvertisement} should be provided for each device data source. Each
+     * {@link DeviceDataAdvertisement} should contain a set of {@link DeviceDataTypeAdvertisement}s
+     * representing each data type supported by the device and to be used as a device data type
+     * source.
+     *
+     * <p>Reusing a {@code deviceId} across multiple {@link DeviceDataAdvertisement} with different
+     * {@link Device.DeviceType} causes runtime exceptions. Reusing a {@code deviceId} across
+     * multiple {@link DeviceDataAdvertisement} with the same {@link Device.DeviceType} merges them
+     * to a single source in {@link #getDeviceDataSources}, where the latest advertisement
+     * overwrites previous entries. This means that different devices using the same {@code
+     * deviceId} when inserting records via {@link #insertDeviceRecords} attribute to the same
+     * origin. While this allows grouping generic hardware, unique identifiers (such as MAC
+     * addresses) are recommended to ensure distinct device attribution.
+     *
+     * <p>This method must be called before data can be written for the advertised device data type
+     * source. This should be called as frequently as needed to accurately describe the current
+     * devices and statuses of supported data types. Every advertisement must represent the latest
+     * state of <b>all</b> device data sources and device data type sources. Every subsequent
+     * advertisement will override the previous device data sources and device data type sources. If
+     * a device data source or device data type source is omitted from a subsequent advertisement,
+     * it will be deleted.
+     *
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void advertiseDeviceDataSources(
+            @NonNull Set<DeviceDataAdvertisement> deviceDataAdvertisements,
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull OutcomeReceiver<Void, HealthConnectException> callback) {
+        Objects.requireNonNull(deviceDataAdvertisements);
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        try {
+            mService.advertiseDeviceDataSources(
+                    mContext.getAttributionSource(),
+                    new ArrayList<>(deviceDataAdvertisements),
+                    new EmptyResponseCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Inserts {@code records} from a device data source into the Health Connect database.
+     *
+     * <p>Upon successful completion, {@link OutcomeReceiver#onResult} will be invoked for the
+     * {@code callback}. The records returned in {@link InsertRecordsResponse} contain the unique
+     * IDs of the input records. The values are in same order as {@code records}. In case of an
+     * error or a permission failure in the Health Connect service, {@link OutcomeReceiver#onError}
+     * will be invoked with a {@link HealthConnectException}.
+     *
+     * <p>The {@code deviceId} must match the one used in {@link DeviceDataAdvertisement} in the
+     * latest call to {@link #advertiseDeviceDataSources}. A {@link Device} does not need to be
+     * populated in the {@link Metadata} for a {@link Record} as it will automatically be populated
+     * based on the {@link DeviceDataAdvertisement}.
+     *
+     * <p>If a native tracking capability on the device (such as steps) has been taken over, callers
+     * must not insert records for that capability when {@link #hasUserEnabledTracking} returns
+     * {@code false}.
+     *
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param records list of records to be inserted.
+     * @param executor executor on which to invoke the callback.
+     * @param callback callback to receive the result of performing this operation.
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void insertDeviceRecords(
+            @NonNull String deviceId,
+            @NonNull List<Record> records,
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull OutcomeReceiver<InsertRecordsResponse, HealthConnectException> callback) {
+        Objects.requireNonNull(records);
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+        try {
+            List<RecordInternal<?>> recordInternals = new ArrayList<>(records.size());
+            for (Record record : records) {
+                // Unset any set ids for insert. This is to prevent random string ids from creating
+                // illegal argument exception.
+                record.getMetadata().setId("");
+                recordInternals.add(
+                        record.toRecordInternal().setPackageName(mContext.getPackageName()));
+            }
+            mService.insertDeviceRecords(
+                    mContext.getAttributionSource(),
+                    deviceId,
+                    new RecordsParcel(recordInternals),
+                    new InsertRecordsResponseCallback(recordInternals, executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Updates records previously inserted using {@link #insertDeviceRecords}.
+     *
+     * <p>Records are keyed by their unique identifier ({@link Metadata#getId} or {@link
+     * Metadata#getClientRecordId}). The {@link Device} in record's {@link Metadata} is ignored and
+     * not updated.
+     *
+     * <p>In case of an error or a permission failure in the Health Connect service, {@link
+     * OutcomeReceiver#onError} will be invoked with a {@link HealthConnectException}.
+     *
+     * <p>In case the input record to be updated does not exist in the database or the caller is not
+     * the owner of the record, {@link OutcomeReceiver#onError} will be invoked with {@link
+     * HealthConnectException#ERROR_INVALID_ARGUMENT}.
+     *
+     * <p>If a native tracking capability on the device (such as steps) has been taken over, callers
+     * must not update records for that capability when {@link #hasUserEnabledTracking} returns
+     * {@code false}.
+     *
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param records list of records to be updated.
+     * @param executor executor on which to invoke the callback.
+     * @param callback callback to receive the result of performing this operation.
+     * @throws IllegalArgumentException if at least one of the records is missing both {@link
+     *     Metadata#getId} and {@link Metadata#getClientRecordId}
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void updateDeviceRecords(
+            @NonNull String deviceId,
+            @NonNull List<Record> records,
+            @NonNull @CallbackExecutor Executor executor,
+            @NonNull OutcomeReceiver<Void, HealthConnectException> callback) {
+        Objects.requireNonNull(records);
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+        try {
+            List<RecordInternal<?>> recordInternals = new ArrayList<>(records.size());
+            for (Record record : records) {
+                recordInternals.add(record.toRecordInternal());
+            }
+            verifyIds(recordInternals);
+
+            mService.updateDeviceRecords(
+                    mContext.getAttributionSource(),
+                    deviceId,
+                    new RecordsParcel(recordInternals),
+                    new EmptyResponseCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Reads records previously inserted using {@link #insertDeviceRecords}.
+     *
+     * <p>This method is strictly scoped to records inserted by the calling device data provider.
+     * Records inserted by other applications or device data providers are not accessible via this
+     * API.
+     *
+     * <p>The behavior of the read operation depends on the type of {@link ReadRecordsRequest}
+     * provided:
+     *
+     * <p>A request using {@link ReadRecordsRequestUsingIds} will filter device records using their
+     * record IDs or the client IDs. IDs that the device data provider has not inserted will be
+     * ignored.
+     *
+     * <p>A request using {@link ReadRecordsRequestUsingFilters} will filter device records with the
+     * request's given {@code deviceId}. The {@code deviceId} must match the one used in {@link
+     * DeviceDataAdvertisement} in the latest call to {@link #advertiseDeviceDataSources}. If {@code
+     * deviceId} is not set, records from all devices advertised by the caller will be returned.
+     *
+     * @param <T> the type of {@link Record} being requested.
+     * @param request the read request based on {@link ReadRecordsRequest}.
+     * @param executor the {@link Executor} on which the {@code callback} will be invoked.
+     * @param callback the callback to receive the {@link ReadRecordsResponse} on success or a
+     *     {@link HealthConnectException} on failure.
+     * @throws IllegalArgumentException if {@code request} contains {@link DataOrigin}s.
+     * @throws RuntimeException for internal errors.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    public <T extends Record> void readDeviceRecords(
+            @NonNull ReadRecordsRequest<T> request,
+            @NonNull Executor executor,
+            @NonNull OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> callback) {
+        Objects.requireNonNull(request);
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+        if (request instanceof ReadRecordsRequestUsingFilters<?> readRequest) {
+            if (!readRequest.getDataOrigins().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "DataOrigins must be empty, use device id instead.");
+            }
+        }
+        try {
+            mService.readDeviceRecords(
+                    mContext.getAttributionSource(),
+                    request.toReadRecordsRequestParcel(),
+                    new ReadRecordsResponseCallback<>(
+                            mInternalExternalRecordConverter, executor, callback));
+        } catch (RemoteException remoteException) {
+            remoteException.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Deletes records previously inserted using {@link #insertDeviceRecords}.
+     *
+     * <p>In case of an error or a permission failure in the Health Connect service, {@link
+     * OutcomeReceiver#onError} will be invoked with a {@link HealthConnectException}.
+     *
+     * <p>Deletions are performed in a transaction i.e. either all will be deleted or none.
+     *
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param recordType the type of record to be deleted.
+     * @param timeRangeFilter the time range filter to delete records.
+     * @param executor executor on which to invoke the callback.
+     * @param callback callback to receive the result of performing this operation.
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void deleteDeviceRecords(
+            @NonNull String deviceId,
+            @NonNull Class<? extends Record> recordType,
+            @NonNull TimeRangeFilter timeRangeFilter,
+            @NonNull Executor executor,
+            @NonNull OutcomeReceiver<Void, HealthConnectException> callback) {
+        Objects.requireNonNull(deviceId);
+        Objects.requireNonNull(recordType);
+        Objects.requireNonNull(timeRangeFilter);
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        try {
+            mService.deleteDeviceRecords(
+                    mContext.getAttributionSource(),
+                    deviceId,
+                    new DeleteUsingFiltersRequestParcel(
+                            new DeleteUsingFiltersRequest.Builder()
+                                    .addRecordType(recordType)
+                                    .setTimeRangeFilter(timeRangeFilter)
+                                    .build()),
+                    new EmptyResponseCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
+    /**
+     * Deletes records previously inserted using {@link #insertDeviceRecords}.
+     *
+     * <p>In case of an error or a permission failure in the Health Connect service, {@link
+     * OutcomeReceiver#onError} will be invoked with a {@link HealthConnectException}.
+     *
+     * <p>Deletions are performed in a transaction i.e. either all will be deleted or none.
+     *
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param recordIds the list of record IDs to be deleted.
+     * @param executor executor on which to invoke the callback.
+     * @param callback callback to receive the result of performing this operation.
+     * @throws RuntimeException for internal errors
+     */
+    @SystemApi
+    @RequiresPermission(PROVIDE_HEALTH_CONNECT_DEVICE_DATA)
+    @FlaggedApi(FLAG_DEVICE_DATA_PROVIDERS_API)
+    public void deleteDeviceRecords(
+            @NonNull String deviceId,
+            @NonNull List<RecordIdFilter> recordIds,
+            @NonNull Executor executor,
+            @NonNull OutcomeReceiver<Void, HealthConnectException> callback) {
+        Objects.requireNonNull(deviceId);
+        Objects.requireNonNull(recordIds);
+        Objects.requireNonNull(executor);
+        Objects.requireNonNull(callback);
+
+        if (recordIds.isEmpty()) {
+            throw new IllegalArgumentException("recordIds cannot be empty");
+        }
+
+        try {
+            DeleteUsingFiltersRequestParcel parcel =
+                    new DeleteUsingFiltersRequestParcel(
+                            new RecordIdFiltersParcel(recordIds), mContext.getPackageName());
+            // Overwrite the package name filters, as by default, RecordIdFiltersParcel will have
+            // this set to the calling app itself. This would be incorrect, as the device has its
+            // own package name that is different to the calling device data provider package.
+            parcel.setPackageNameFilters(List.of());
+
+            mService.deleteDeviceRecords(
+                    mContext.getAttributionSource(),
+                    deviceId,
+                    parcel,
+                    new EmptyResponseCallback(executor, callback));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
+    }
+
     private static String getDataTypePrefKey(@NonNull Class<? extends Record> dataType) {
         return TRACKING_PREFERENCE_PREFIX
                 + dataType.getAnnotation(Identifier.class).recordIdentifier();
+    }
+
+    private void verifyIds(List<RecordInternal<?>> recordInternals) {
+        for (RecordInternal<?> recordInternal : recordInternals) {
+            if ((recordInternal.getClientRecordId() == null
+                            || recordInternal.getClientRecordId().isEmpty())
+                    && recordInternal.getUuid() == null) {
+                throw new IllegalArgumentException(
+                        "At least one of the records is missing either ClientRecordID"
+                                + " or UUID. RecordType of the input: "
+                                + recordInternal.getRecordType());
+            }
+        }
     }
 }

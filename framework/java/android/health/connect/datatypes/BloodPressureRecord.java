@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -223,9 +224,8 @@ public final class BloodPressureRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         BLOOD_PRESSURE_MEASUREMENT_LOCATION_UNKNOWN,
@@ -236,7 +236,7 @@ public final class BloodPressureRecord extends InstantRecord {
 
         private BloodPressureMeasurementLocation() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             BLOOD_PRESSURE_MEASUREMENT_LOCATION_UNKNOWN,
             BLOOD_PRESSURE_MEASUREMENT_LOCATION_LEFT_WRIST,
@@ -269,9 +269,8 @@ public final class BloodPressureRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         BODY_POSITION_UNKNOWN,
@@ -282,7 +281,7 @@ public final class BloodPressureRecord extends InstantRecord {
 
         private BodyPosition() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             BODY_POSITION_UNKNOWN,
             BODY_POSITION_STANDING_UP,
@@ -386,8 +385,8 @@ public final class BloodPressureRecord extends InstantRecord {
 
         /**
          * @return Object of {@link BloodPressureRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public BloodPressureRecord buildWithoutValidation() {
             return new BloodPressureRecord(
@@ -418,7 +417,7 @@ public final class BloodPressureRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public BloodPressureRecordInternal toRecordInternal() {
         BloodPressureRecordInternal recordInternal =

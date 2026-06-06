@@ -41,6 +41,7 @@ android_test {
         "src/android/healthconnect/cts/backgroundread/*.java",
         "src/android/healthconnect/cts/backuprestore/*.java",
         "src/android/healthconnect/cts/changelogs/*.java",
+        "src/android/healthconnect/cts/device/*.java",
         "src/android/healthconnect/cts/datatypes/**/*.java",
         "src/android/healthconnect/cts/migration/*.java",
         "src/android/healthconnect/cts/readdata/*.java",
@@ -64,17 +65,19 @@ android_test {
         "testng",
         "flag-junit",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-testing-cts",
         "healthfitness-testing-shared",
     ],
     min_sdk_version: "34",
     sdk_version: "test_current",
     data: [
-        ":HealthFitnessCtsTestApp",
-        ":HealthFitnessCtsTestApp2",
         ":HealthFitnessCtsSystemTestApp",
         ":CtsHealthConnectTestAppAWithNormalReadWritePermission",
+        ":CtsHealthConnectTestAppBWithNormalReadWritePermission",
         ":CtsHealthConnectTestAppWithWritePermissionsOnly",
+        ":CtsHealthConnectTestAppWithDataManagePermission",
+        ":CtsHealthConnectTestAppWithNoPermission",
     ],
     jarjar_rules: ":health-cts-jarjar-rules",
 }
@@ -110,6 +113,7 @@ android_test {
         "testng",
         "flag-junit",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-testing-cts",
     ],
     min_sdk_version: "34",
@@ -133,6 +137,7 @@ android_test {
     ],
     srcs: [
         "src/android/healthconnect/cts/nopermission/HealthConnectManagerNotAllPermissionsAreGrantedTest.java",
+        "src/android/healthconnect/cts/nopermission/WriteDeviceUdiPermissionTest.java",
     ],
     // Tag this module as a cts test artifact
     test_suites: [

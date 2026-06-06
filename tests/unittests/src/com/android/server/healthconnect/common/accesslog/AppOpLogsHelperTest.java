@@ -27,16 +27,16 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.accesslog.AccessLog;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.RecordTypeIdentifier;
+import android.healthconnect.testing.unittest.FakeDeviceUtils;
+import android.os.Build;
 import android.os.UserHandle;
-import android.permission.flags.Flags;
-import android.platform.test.annotations.RequiresFlagsEnabled;
-import android.platform.test.flag.junit.CheckFlagsRule;
-import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.filters.SdkSuppress;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -57,11 +57,9 @@ public class AppOpLogsHelperTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
-    @Rule
-    public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
-
     @Mock private AppOpsManager mAppOpsManager;
     @Mock private PackageManager mPackageManager;
+    private final DeviceUtils mDeviceUtils = new FakeDeviceUtils();
 
     private final Context mContext = ApplicationProvider.getApplicationContext();
     private final Set<String> mHealthPermissions =
@@ -84,21 +82,25 @@ public class AppOpLogsHelperTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED})
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void getRecordsWithSystemAppOps_returnsRecordsWithSystemAppOps() {
         AppOpLogsHelper appOpLogsHelper =
-                new AppOpLogsHelper(mAppOpsManager, mPackageManager, mHealthPermissions);
+                new AppOpLogsHelper(mAppOpsManager, mContext, mDeviceUtils, mHealthPermissions);
         Set<Integer> recordsWithSystemAppOps = appOpLogsHelper.getRecordsWithSystemAppOps();
 
         assertThat(recordsWithSystemAppOps)
                 .containsExactly(
                         RecordTypeIdentifier.RECORD_TYPE_HEART_RATE,
                         RecordTypeIdentifier.RECORD_TYPE_OXYGEN_SATURATION,
-                        RecordTypeIdentifier.RECORD_TYPE_SKIN_TEMPERATURE);
+                        RecordTypeIdentifier.RECORD_TYPE_SKIN_TEMPERATURE,
+                        RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE,
+                        RecordTypeIdentifier.RECORD_TYPE_HEART_RATE_VARIABILITY_RMSSD,
+                        RecordTypeIdentifier.RECORD_TYPE_RESPIRATORY_RATE,
+                        RecordTypeIdentifier.RECORD_TYPE_VO2_MAX);
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED})
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void getAccessLogsFromAppOps_returnsAccessLogs() {
         doAnswer(
                         invocation -> {
@@ -121,7 +123,7 @@ public class AppOpLogsHelperTest {
         UserHandle userHandle = UserHandle.getUserHandleForUid(10);
 
         AppOpLogsHelper appOpLogsHelper =
-                new AppOpLogsHelper(mAppOpsManager, mPackageManager, mHealthPermissions);
+                new AppOpLogsHelper(mAppOpsManager, mContext, mDeviceUtils, mHealthPermissions);
         List<AccessLog> accessLogs =
                 appOpLogsHelper.getAccessLogsFromAppOps(userHandle, /* limit= */ 10);
 
@@ -135,7 +137,7 @@ public class AppOpLogsHelperTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED})
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void getAccessLogsFromAppOps_filtersAgainstUserHandlereturnsAccessLogs() {
         doAnswer(
                         invocation -> {
@@ -167,7 +169,7 @@ public class AppOpLogsHelperTest {
         UserHandle userHandle = UserHandle.getUserHandleForUid(10);
 
         AppOpLogsHelper appOpLogsHelper =
-                new AppOpLogsHelper(mAppOpsManager, mPackageManager, mHealthPermissions);
+                new AppOpLogsHelper(mAppOpsManager, mContext, mDeviceUtils, mHealthPermissions);
         List<AccessLog> accessLogs =
                 appOpLogsHelper.getAccessLogsFromAppOps(userHandle, /* limit= */ 10);
 

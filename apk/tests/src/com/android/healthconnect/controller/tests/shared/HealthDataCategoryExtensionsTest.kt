@@ -25,6 +25,7 @@ import android.health.connect.HealthDataCategory.CYCLE_TRACKING
 import android.health.connect.HealthDataCategory.NUTRITION
 import android.health.connect.HealthDataCategory.SLEEP
 import android.health.connect.HealthDataCategory.VITALS
+import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
@@ -57,6 +58,8 @@ class HealthDataCategoryExtensionsTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
 
+    @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
+
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
 
     @Before
@@ -65,8 +68,8 @@ class HealthDataCategoryExtensionsTest {
     }
 
     @Test
-    fun fitnessDataCategories() {
-        assertThat(FITNESS_DATA_CATEGORIES).hasSize(7)
+    fun fitnessDataCategories_symptomsFlagEnabled_returnsSymptoms() {
+        assertThat(FITNESS_DATA_CATEGORIES).hasSize(8)
         assertThat(FITNESS_DATA_CATEGORIES).containsNoDuplicates()
         assertThat(FITNESS_DATA_CATEGORIES).doesNotContain(HealthDataCategory.UNKNOWN)
     }
@@ -81,6 +84,31 @@ class HealthDataCategoryExtensionsTest {
 
         assertThat(FITNESS_DATA_CATEGORIES.flatMap { it.healthPermissionTypes() })
             .containsNoDuplicates()
+    }
+
+    @Test
+    fun healthPermissionTypes_activityCategory_returnsCorrectTypes() {
+        val activityPermissionTypes = ACTIVITY.healthPermissionTypes()
+
+        assertThat(activityPermissionTypes)
+            .containsExactlyElementsIn(
+                listOf(
+                    FitnessPermissionType.ACTIVE_CALORIES_BURNED,
+                    FitnessPermissionType.ACTIVITY_INTENSITY,
+                    FitnessPermissionType.DISTANCE,
+                    FitnessPermissionType.ELEVATION_GAINED,
+                    FitnessPermissionType.EXERCISE,
+                    FitnessPermissionType.PLANNED_EXERCISE,
+                    FitnessPermissionType.FLOORS_CLIMBED,
+                    FitnessPermissionType.STEPS,
+                    FitnessPermissionType.TOTAL_CALORIES_BURNED,
+                    FitnessPermissionType.VO2_MAX,
+                    FitnessPermissionType.WHEELCHAIR_PUSHES,
+                    FitnessPermissionType.POWER,
+                    FitnessPermissionType.SPEED,
+                    FitnessPermissionType.EXERCISE_ROUTE,
+                )
+            )
     }
 
     @Test

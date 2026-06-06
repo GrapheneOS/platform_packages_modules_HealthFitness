@@ -38,7 +38,7 @@ class FakeHealthDataExportManager : HealthDataExportManager {
 
     private var exportUri: Uri? = null
     private var scheduledExportStatus: ScheduledExportStatus = DEFAULT_SCHEDULED_EXPORT_STATUS
-    private var documentProviders = emptyList<ExportImportDocumentProvider>()
+    @Volatile private var documentProviders = emptyList<ExportImportDocumentProvider>()
 
     private var getScheduledExportPeriodInDaysException: HealthConnectException? = null
     private var scheduledExportStatusException: HealthConnectException? = null

@@ -23,7 +23,6 @@ import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION
 import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION_TYPE_UPSERT;
 import static android.health.connect.datatypes.FhirVersion.parseFhirVersion;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.PRIMARY_COLUMN_NAME;
 import static com.android.server.healthconnect.phr.storage.MedicalResourceHelper.getIntersectionOfResourceTypesReadAndGrantedReadPermissions;
@@ -47,6 +46,7 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -87,9 +87,8 @@ import java.util.stream.Collectors;
 
 /**
  * Helper class for MedicalDataSource.
- *
- * @hide
  */
+@Hide
 public class MedicalDataSourceHelper {
     // The number of {@link MedicalDataSource}s that an app is allowed to create
     @VisibleForTesting static final int MAX_ALLOWED_MEDICAL_DATA_SOURCES = 20;
@@ -1023,13 +1022,10 @@ public class MedicalDataSourceHelper {
                                 /* accessedMedicalDataSource= */ true);
                     }
 
-                    if (isPhrChangeLogsEnabled()) {
-                        var readRequest =
-                                getReadRequestForResourcesBelongingToDataSourceIds(
-                                        List.of(id), appId);
-                        mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
-                                db, readRequest, appId);
-                    }
+                    var readRequest =
+                            getReadRequestForResourcesBelongingToDataSourceIds(List.of(id), appId);
+                    mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
+                            db, readRequest, appId);
 
                     // This also deletes the contained data, because they are
                     // referenced by foreign key, and so are handled by ON DELETE

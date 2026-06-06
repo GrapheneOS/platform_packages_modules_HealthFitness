@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.AggregationType;
@@ -38,12 +39,11 @@ import java.util.List;
 
 /**
  * Helper class for FloorsClimbedRecord.
- *
- * @hide
  */
+@Hide
 public final class FloorsClimbedRecordHelper
         extends IntervalRecordHelper<FloorsClimbedRecordInternal> {
-    private static final String FLOORS_CLIMBED_RECORD_TABLE_NAME = "floors_climbed_record_table";
+    public static final String FLOORS_CLIMBED_RECORD_TABLE_NAME = "floors_climbed_record_table";
     private static final String FLOORS_COLUMN_NAME = "floors";
 
     public FloorsClimbedRecordHelper() {

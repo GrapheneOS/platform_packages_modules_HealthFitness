@@ -41,8 +41,6 @@ import java.util.Set;
  * A class to represent a set of {@link MedicalDataSource}s that contributed data to a certain
  * {@link MedicalResource} type. This is used in the response for {@link
  * HealthConnectManager#queryAllMedicalResourceTypeInfos}.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(FLAG_PERSONAL_HEALTH_RECORD)

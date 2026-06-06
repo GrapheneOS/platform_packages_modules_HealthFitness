@@ -15,15 +15,19 @@
  */
 package android.health.connect;
 
+import android.annotation.Hide;
+
 /**
- * @hide Example class to check HealthConnect bootclasspath *
+ * Example class to check HealthConnect bootclasspath *
  */
+@Hide
 public class HealthApiVersion {
     private static int API_VERSION = 0;
 
     /**
-     * @hide *
+     * *
      */
+    @Hide
     public static int getApiVersion() {
         return API_VERSION;
     }

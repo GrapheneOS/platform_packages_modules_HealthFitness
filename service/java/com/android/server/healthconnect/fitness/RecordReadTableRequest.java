@@ -16,15 +16,16 @@
 
 package com.android.server.healthconnect.fitness;
 
+import android.annotation.Hide;
+
 import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
 
 /**
  * A combination of a standard {@link ReadTableRequest} and extra information needed when reading
  * record tables.
- *
- * @hide
  */
+@Hide
 public class RecordReadTableRequest {
     private final ReadTableRequest mReadTableRequest;
     private final RecordHelper<?> mRecordHelper;

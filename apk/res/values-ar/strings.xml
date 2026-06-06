@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"الأذونات والبيانات"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"يمكنك إدارة بيانات الصحة واللياقة البدنية على جهازك والتحكّم في التطبيقات التي يمكنها الوصول إلى تلك البيانات"</string>
     <string name="data_title" msgid="4456619761533380816">"البيانات وإمكانية وصول التطبيقات إليها"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"تصفُّح السجلات الصحية"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"يمكنك الاطّلاع على سجلّاتك الصحية ومعرفة التطبيقات التي يمكنها الوصول إليها"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"تصفُّح السجلّات الطبية"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"الاطّلاع على سجلّاتك الطبية ومعرفة التطبيقات التي يمكنها الوصول إليها"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"جميع الفئات"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"عرض كل الفئات"</string>
     <string name="no_data" msgid="1906986019249068659">"ما مِن بيانات"</string>
@@ -32,17 +32,15 @@
     <string name="devices_title" msgid="7548105261104504301">"الأجهزة"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"أذونات التطبيقات"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"إدارة التطبيقات والأذونات"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"التطبيقات التي لديها إذن: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> من أصل <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"التطبيقات التي تملك الإذن بالوصول: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> من إجمالي <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"التطبيقات التي تملك الإذن بالوصول: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"يملك تطبيق واحد (<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>) الإذن بالوصول"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"التطبيقات التي لديها إذن: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> من أصل <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"التطبيقات التي تملك الإذن بالوصول: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> من إجمالي <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{هناك تطبيق واحد مسموح له بالوصول إلى البيانات}zero{هناك # تطبيق مسموح له بالوصول إلى البيانات}two{هناك تطبيقان مسموح لهما بالوصول إلى البيانات}few{هناك # تطبيقات مسموح لها بالوصول إلى البيانات}many{هناك # تطبيقًا مسموح له بالوصول إلى البيانات}other{هناك # تطبيق مسموح له بالوصول إلى البيانات}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"ما مِن تطبيقات"</string>
     <string name="entry_details_title" msgid="590184849040247850">"تفاصيل الإدخال"</string>
     <string name="browse_data_title" msgid="5232691805953326097">"تصفّح البيانات"</string>
     <string name="browse_data_subtitle" msgid="7025164374898103993">"الاطّلاع على البيانات والتطبيقات التي يمكنها الوصول إليها"</string>
     <string name="manage_data_summary" msgid="8537870912521944449">"الحذف التلقائي، ومصادر البيانات، والاحتفاظ بنسخة احتياطية من البيانات واستعادتها"</string>
-    <string name="banner_group_more_items" msgid="1071243933488973950">"عرض عناصر أكثر"</string>
+    <string name="banner_group_more_items" msgid="1071243933488973950">"عناصر أكثر"</string>
     <string name="banner_group_fewer_items" msgid="3792478123282046349">"عرض عناصر أقل"</string>
     <string name="settings_manage_permission" msgid="3805037674102124581">"Health Connect"</string>
     <string name="settings_combined_permissions" msgid="3660209476196545539">"Health Connect"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"المعلومات الغذائية"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"الصحة والعافية"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"الصحة والعافية"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"الأعراض"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"الأعراض"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"تصفّح البيانات"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"إدارة البيانات"</string>
     <string name="export_data_button" msgid="7783329820434117744">"تصدير البيانات"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"جميع التطبيقات"</string>
     <string name="can_read" msgid="4568261079308309564">"التطبيقات المسموح لها بقراءة بيانات <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"التطبيقات المسموح لها بكتابة بيانات <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"التطبيقات غير النشطة"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"لم يعُد بإمكان هذه التطبيقات كتابة بيانات <xliff:g id="DATA_TYPE">%s</xliff:g> أو قراءتها، ولكن لا يزال لديها بيانات مخزَّنة في Health Connect."</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"لم يعُد بإمكان التطبيقات قراءة أو كتابة بيانات عن <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> ولا تتوفّر بيانات عن <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> مخزَّنة في تطبيق Health Connect."</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"مصادر البيانات غير النشطة"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"لم يعُد بإمكان مصادر البيانات هذه كتابة بيانات عن <xliff:g id="DATA_TYPE">%s</xliff:g> أو قراءتها، ولكن لا يزال لديها بيانات مخزَّنة في Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"لم تعُد مصادر البيانات قادرة على قراءة بيانات عن <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> أو كتابتها، ولا تتوفّر بيانات مخزَّنة عن <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> في تطبيق Health Connect"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"تشتمل هذه البيانات على معلومات، مثل وقت ممارسة النشاط البدني أو نوع التمرين الرياضي أو دورات التمرين أو التكرارات أو الجلسات أو عدد ضربات السباحة."</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"تشتمل هذه البيانات على معلومات، مثل مراحل النوم وجلسات النوم."</string>
     <string name="all_entries_button" msgid="5109091107239135235">"عرض جميع الإدخالات"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"قراءة السعرات الحرارية المحروقة"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"يسمح هذا الإذن للتطبيق بقراءة السعرات الحرارية المحروقة."</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"هل تريد السماح بوصول \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" إلى البيانات في الخلفية؟"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من الوصول إلى بيانات الصحة واللياقة البدنية والسجلات الصحية حتى في حال عدم استخدامه."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من الوصول إلى السجلات الصحية حتى في حال عدم استخدامه."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"عند منح هذا الإذن، سيتمكّن هذا التطبيق من الوصول إلى بيانات اللياقة البدنية والصحة والسجلّات الطبية حتى في حال عدم استخدامه."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"عند منح هذا الإذن، سيتمكّن هذا التطبيق من الوصول إلى السجلّات الطبية حتى في حال عدم استخدامه."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من الوصول إلى بيانات الصحة واللياقة البدنية حتى في حال عدم استخدامه."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من الوصول إلى بيانات Health Connect في حال عدم استخدامه."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"هل تريد السماح بوصول \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" إلى البيانات السابقة؟"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"هل تريد السماح بأذونات إضافية لـ \"<xliff:g id="APP_NAME">%1$s</xliff:g>\"؟"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"يطلب \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" أيضًا الوصول إلى إعدادات Health Connect هذه"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"الوصول إلى جميع البيانات في الخلفية"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"الوصول إلى السجلات الصحية في الخلفية"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"الوصول إلى السجلّات الطبية في الخلفية"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"الوصول إلى بيانات الصحة واللياقة البدنية في الخلفية"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"السماح لهذا التطبيق بالوصول إلى بيانات الصحة واللياقة البدنية والسجلات الصحية حتى في حال عدم استخدامه"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"السماح لهذا التطبيق بالوصول إلى بيانات اللياقة البدنية والصحة والسجلّات الطبية حتى في حال عدم استخدامه"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"السماح لهذا التطبيق بالوصول إلى هذه البيانات حتى في حال عدم استخدامه"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"السماح لهذا التطبيق بالوصول إلى هذه البيانات حتى في حال عدم استخدامه"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"الوصول إلى البيانات في الخلفية"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"الوصول إلى البيانات السابقة"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"السماح لهذا التطبيق بالوصول إلى بيانات Health Connect التي تمت إضافتها قبل ‎<xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"السماح لهذا التطبيق بالوصول إلى جميع بيانات Health Connect السابقة"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"بإمكان \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الوصول إلى البيانات السابقة للسجلّات الصحية"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"بإمكان \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الوصول إلى البيانات السابقة للسجلّات الطبية"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"مزيد من المعلومات حول الأذونات"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"الوصول إلى جميع البيانات في الخلفية"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"الوصول إلى السجلات الصحية في الخلفية"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"الوصول إلى السجلّات الطبية في الخلفية"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"الوصول إلى بيانات الصحة واللياقة البدنية في الخلفية"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"السماح لهذا التطبيق بالوصول إلى بيانات الصحة واللياقة البدنية والسجلات الصحية حتى في حال عدم استخدامه"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"السماح لهذا التطبيق بالوصول إلى بيانات اللياقة البدنية والصحة والسجلّات الطبية حتى في حال عدم استخدامه"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"السماح لهذا التطبيق بالوصول إلى هذه البيانات حتى في حال عدم استخدامه"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"السماح لهذا التطبيق بالوصول إلى هذه البيانات حتى في حال عدم استخدامه"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"الوصول إلى البيانات في الخلفية"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"السماح لهذا التطبيق بالوصول إلى بيانات Health Connect التي تمت إضافتها قبل ‎<xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"السماح لهذا التطبيق بالوصول إلى جميع بيانات Health Connect السابقة"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"لا تتم قراءة أي بيانات لياقة بدنية حاليًا لأنّ \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" لم يحصل على أي أذونات بالقراءة"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"بإمكان \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الوصول إلى البيانات السابقة لسجلّاتك الصحية. لتغيير هذا الإعداد، أوقِف أذونات السجلّات الصحية لهذا التطبيق."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"إدارة أذونات السجلّات الصحية"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"بإمكان \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الوصول إلى البيانات السابقة لسجلّاتك الطبية. يمكنك تغيير هذا الإعداد عن طريق إيقاف أذونات السجلّات الطبية لهذا التطبيق."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"إدارة أذونات السجلّات الطبية"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"يجب منح إذن واحد بالقراءة على الأقل لتفعيل أذونات وصول هذا التطبيق إلى البيانات السابقة أو البيانات في الخلفية"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"يجب منح إذن واحد بالقراءة على الأقل لتفعيل إذن وصول هذا التطبيق إلى البيانات في الخلفية"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"يجب منح إذن واحد بالقراءة على الأقل لتفعيل وصول هذا التطبيق إلى البيانات السابقة"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"السماح لهذا التطبيق بالوصول إلى جميع بيانات Health Connect السابقة"</string>
     <string name="background_read_description" msgid="3203594555849969283">"السماح لهذا التطبيق بالوصول إلى بيانات Health Connect في حال عدم استخدام التطبيق"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"السماح لهذا التطبيق بكتابة معرّف الجهاز الفريد (UDI) ضِمن بيانات Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"السعرات الحرارية المحروقة نتيجة ممارسة نشاط بدني"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"السعرات الحرارية المحروقة نتيجة ممارسة نشاط بدني"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"قراءة بيانات السعرات الحرارية المحروقة نتيجة ممارسة نشاط بدني"</string>
@@ -202,8 +203,8 @@
     <string name="total_calories_burned_lowercase_label" msgid="3185370725975873922">"إجمالي السعرات الحرارية المحروقة"</string>
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"قراءة بيانات إجمالي السعرات الحرارية المحروقة"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"كتابة بيانات إجمالي السعرات الحرارية المحروقة"</string>
-    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"السعة القصوى للأكسجين"</string>
-    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"السعة القصوى للأكسجين"</string>
+    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"الحد الأقصى لاستهلاك الأكسجين"</string>
+    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"الحد الأقصى لاستهلاك الأكسجين"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"قراءة بيانات السعة القصوى للأكسجين"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"كتابة بيانات السعة القصوى للأكسجين"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"عدد دفعات الكرسي المتحرك"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"نزيف القُرء"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"قراءة بيانات نزيف القُرء"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"كتابة بيانات نزيف القُرء"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"مرحلة الدورة الشهرية"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"مرحلة الدورة الشهرية"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"قراءة بيانات مرحلة الدورة الشهرية"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"كتابة بيانات مرحلة الدورة الشهرية"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"الحيض"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"الحيض"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"قراءة بيانات الحيض"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"درجة حرارة الجلد"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"قراءة بيانات درجة حرارة الجلد"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"كتابة بيانات درجة حرارة الجلد"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"يشمل ذلك جميع السجلّات الصحية التي تمت مزامنتها مع تطبيق Health Connect وإضافتها إليه. قد لا يمثّل ذلك سجلّك الطبي بالكامل ولا يتضمّن وصفًا طبيًا لسجلّاتك الصحية."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"كل السجلّات الصحية"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"كل السجلّات الصحية"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"كتابة كل السجلّات الصحية"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"يشمل ذلك جميع السجلّات الطبية التي تمت مزامنتها مع تطبيق Health Connect وإضافتها إليه. قد لا يمثّل ذلك سجلّك الطبي بالكامل ولا يتضمّن وصفًا طبيًا لسجلّاتك الطبية."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"جميع السجلّات الطبية"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"جميع السجلّات الطبية"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"كتابة جميع السجلّات الطبية"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"بيانات الحساسية"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"بيانات الحساسية"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"قراءة بيانات الحساسية"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"استهلاك الكحول"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"قراءة بيانات استهلاك الكحول"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"كتابة بيانات استهلاك الكحول"</string>
-    <string name="read_permission_category" msgid="6002099618259628632">"السماح لتطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\"  بقراءة التالي"</string>
-    <string name="write_permission_category" msgid="1529702804865008111">"منح التطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الإذن بالكتابة"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"السعال"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"السعال"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"الاطّلاع على الأعراض"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"كتابة الأعراض"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"غير معروف"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"خفيف"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"متوسط"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"شديد"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"‫<xliff:g id="TYPE">%2$s</xliff:g>: <xliff:g id="SEVERITY">%1$s</xliff:g>"</string>
+    <string name="read_permission_category" msgid="6002099618259628632">"السماح لتطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\"  بقراءة البيانات التالية:"</string>
+    <string name="write_permission_category" msgid="1529702804865008111">"السماح لتطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بتعديل البيانات التالية:"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"السماح"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"السماح بالكل"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"عدم السماح"</string>
-    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"يُرجى اختيار البيانات المطلوب أن يقرأها هذا التطبيق من Health Connect أو يكتبها فيه"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"السماح والمتابعة"</string>
+    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"يُرجى اختيار البيانات المطلوب أن يقرأها هذا التطبيق من Health Connect أو يعدّلها فيه"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"يُرجى اختيار البيانات المطلوب أن يقرأها هذا التطبيق من Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"يُرجى اختيار البيانات المطلوب أن يكتبها هذا التطبيق في Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"يُرجى اختيار البيانات المطلوب أن يقرأها هذا التطبيق من Health Connect أو يكتبها فيه"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"يُرجى اختيار البيانات المطلوب أن يقرأها هذا التطبيق من Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"مشاركة البيانات بين التطبيقات"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"البيانات من \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"السماح لتطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بقراءة البيانات من تطبيقات أخرى على هذا الجهاز باستخدام Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"مزامنة التطبيقات والأجهزة"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"يمكنك السماح لتطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بقراءة البيانات من تطبيقات أو أجهزة أخرى على هذا الجهاز باستخدام Health Connect. ويمكن أيضًا للتطبيقات الأخرى قراءة هذه البيانات إذا حصلت على إذن بذلك."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"التطبيقات التي يمكنها مزامنة هذه البيانات"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"يمكنك الاطّلاع على "<a href="%2$s">"سياسة الخصوصية"</a>" لمعرفة طريقة استخدام \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" لبياناتك"</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"يتيح لك تطبيق Health Connect مشاركة بيانات الصحة واللياقة البدنية بين تطبيقات متعددة، وبالتالي جمع الإحصاءات واكتشاف تجارب جديدة مع الحفاظ على أمان بياناتك."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"الأجهزة التي يمكنها مزامنة هذه البيانات"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"يُرجى الانتقال إلى إعدادات الجهاز المفضّلة للتفعيل"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"السماح بجميع أذونات \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"يتيح لك تطبيق Health Connect مشاركة بيانات الصحة واللياقة البدنية بين مصادر متعددة للبيانات، وبالتالي جمع الإحصاءات واكتشاف تجارب جديدة مع الحفاظ على أمان بياناتك."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"مزيد من المعلومات حول Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"توسيع"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"تصغير"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"إذا منحت التطبيق إذنًا بالقراءة، فسيتمكّن من قراءة البيانات الجديدة والبيانات من آخر 30 يومًا"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"إذا منحت التطبيق إذنًا بالقراءة، سيتمكّن من قراءة البيانات الجديدة والسابقة"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"هل المطلوب منح تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الإذن بالوصول إلى Health Connect؟"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"هل تريد السماح لتطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بالوصول إلى بيانات الصحة واللياقة البدنية؟"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"يمكنك الاطّلاع على <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> لمعرفة كيفية معالجة \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" لبياناتك"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"سياسة الخصوصية"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"هل تريد السماح لـ \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بالوصول إلى السجلات الصحية؟"</string>
-    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من قراءة البيانات وكتابتها، مثل البيانات المتعلّقة بالحساسية ونتائج التحاليل الطبية واللقاحات وغير ذلك\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"السماح لـ \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بالوصول إلى سجلّاتك الطبية؟"</string>
+    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من قراءة البيانات وتعديلها، مثل البيانات المتعلّقة بالحساسية ونتائج التحاليل الطبية واللقاحات وغير ذلك\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"إذا منحت هذا الإذن، سيتمكّن هذا التطبيق من قراءة البيانات، مثل البيانات المتعلّقة بالحساسية ونتائج التحاليل الطبية واللقاحات وغير ذلك\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"لمحة عن السجلات الصحية"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"لمحة عن السجلّات الطبية"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"تشمل البيانات المراد مشاركتها ما يلي:"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"إذا منحت هذا الإذن، سيتمكّن \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" من مشاركة السجلات الصحية مع تطبيق Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"يمكنك مزامنة السجلات الصحية من مختلف التطبيقات والمصادر للاحتفاظ بها في مكان واحد"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"عند منح هذا الإذن، سيتمكّن \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" من مشاركة السجلّات الطبية مع تطبيق Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"يمكنك مزامنة السجلّات الطبية من مختلَف التطبيقات والمصادر للاحتفاظ بها في مكان واحد"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"هل تريد إزالة كل الأذونات؟"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"إزالة الكل"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"لم يعد بإمكان \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" تعديل أي بيانات من تطبيق Health Connect أو الاطّلاع عليها.\n\nلا يؤثر هذا الإجراء في الأذونات الأخرى التي قد تُمنح لهذا التطبيق، مثل أذونات الوصول إلى الموقع الجغرافي أو الكاميرا أو الميكروفون."</string>
@@ -417,18 +439,18 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"حذف بيانات تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" أيضًا من Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"هل تريد إزالة كل أذونات الصحة واللياقة البدنية؟"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"حذف بيانات تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" المتعلّقة باللياقة البدنية من Health Connect أيضًا"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"هل تريد إزالة كل أذونات السجلّات الصحية؟"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"حذف سجلّات تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الصحية من Health Connect"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"إزالة كل أذونات السجلّات الطبية؟"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"حذف سجلّات \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" الطبية من Health Connect"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"لن يعود بإمكان تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" قراءة هذه البيانات من تطبيق Health Connect أو كتابتها.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"لن يعود بإمكان تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" قراءة هذه البيانات من تطبيق Health Connect أو كتابتها، بما في ذلك بيانات الخلفية.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"لن يعود بإمكان تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" قراءة هذه البيانات من تطبيق Health Connect أو كتابتها، بما في ذلك البيانات السابقة.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
     <string name="disconnect_all_fitness_or_medical_and_additional_permissions_dialog_message" msgid="5147728456578218902">"لن يعود بإمكان تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" قراءة هذه البيانات من تطبيق Health Connect أو كتابتها، بما في ذلك بيانات الخلفية والبيانات السابقة.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
-    <string name="disconnect_all_health_permissions_title" msgid="3995410660376966233">"هل تريد إزالة كل الأذونات؟"</string>
+    <string name="disconnect_all_health_permissions_title" msgid="3995410660376966233">"هل مطلوب إزالة كل الأذونات؟"</string>
     <string name="disconnect_all_health_no_additional_permissions_dialog_message" msgid="211728516196974197">"لن يتمكّن تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بعد ذلك من قراءة أي بيانات من تطبيق Health Connect أو كتابتها.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"لن يتمكّن تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بعد ذلك من قراءة أي بيانات من تطبيق Health Connect أو كتابتها، بما في ذلك بيانات الخلفية.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"لن يتمكّن تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بعد ذلك من قراءة أي بيانات من تطبيق Health Connect أو كتابتها، بما في ذلك البيانات السابقة.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"لن يتمكّن تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" بعد ذلك من قراءة أي بيانات من تطبيق Health Connect أو كتابتها، بما في ذلك بيانات الخلفية والبيانات السابقة.\n\nولا يؤثِّر هذا الإجراء في الأذونات الأخرى التي قد تُمنَح لهذا التطبيق، مثل الوصول إلى الكاميرا أو الميكروفون أو الموقع الجغرافي."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"حذف بيانات تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" المتعلّقة باللياقة البدنية والسجلّات الصحية من Health Connect"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"حذف بيانات \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" المتعلّقة باللياقة البدنية والسجلّات الطبية من Health Connect"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"تمّت إزالة الأذونات لهذا التطبيق"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"حذف جميع بيانات تطبيق Health Connect أيضًا"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"اليوم التالي"</string>
@@ -444,17 +466,17 @@
     <string name="raw_fhir_content_description" msgid="1491420802097635439">"رمز المصدر التفصيلي: <xliff:g id="SOURCE_CODE">%1$s</xliff:g>"</string>
     <string name="pretty_fhir_header_view_source_data" msgid="6928222157951266082">"عرض بيانات المصدر"</string>
     <string name="health_permission_header_description" msgid="7497601695462373927">"تتمكن التطبيقات التي لديها هذا الإذن من قراءة بيانات الصحة واللياقة البدنية وكتابتها."</string>
-    <string name="connected_apps_text" msgid="1177626440966855831">"تحكَّم في اختيار التطبيقات التي يمكنها الوصول إلى البيانات المخزَّنة في Health Connect. انقر على أحد التطبيقات لمراجعة البيانات التي يمكنه قراءتها وكتابتها."</string>
-    <string name="connected_apps_section_title" msgid="2415288099612126258">"التطبيقات المسموح لها بالوصول إلى البيانات"</string>
+    <string name="connected_apps_text" msgid="1177626440966855831">"يمكنك تحديد التطبيقات التي يمكنها الوصول إلى البيانات المخزَّنة في Health Connect. ما عليك سوى النقر على أحد التطبيقات لمراجعة البيانات التي يمكنه قراءتها وكتابتها."</string>
+    <string name="connected_apps_section_title" msgid="2415288099612126258">"التطبيقات المسموح لها بالوصول للبيانات"</string>
     <string name="not_connected_apps_section_title" msgid="452718769894103039">"التطبيقات غير المسموح لها بالوصول إلى البيانات"</string>
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"مطلوب التحديث"</string>
     <string name="settings_and_help_header" msgid="5749710693017621168">"الإعدادات والمساعدة"</string>
-    <string name="disconnect_all_apps" msgid="748945115977534726">"إزالة إمكانية وصول كل التطبيقات للبيانات"</string>
+    <string name="disconnect_all_apps" msgid="748945115977534726">"إبطال إذن وصول كل التطبيقات إلى البيانات"</string>
     <string name="manage_permissions_read_header" msgid="2031153753057983683">"مسموح له بقراءة البيانات التالية:"</string>
-    <string name="manage_permissions_write_header" msgid="6876806848658168370">"مسموح له بكتابة البيانات التالية:"</string>
-    <string name="no_apps_allowed" msgid="5794833581324128108">"لم يتم السماح لأي تطبيقات."</string>
+    <string name="manage_permissions_write_header" msgid="6876806848658168370">"مسموح له بتعديل البيانات التالية:"</string>
+    <string name="no_apps_allowed" msgid="5794833581324128108">"لم يتم السماح لأي تطبيقات"</string>
     <string name="no_apps_denied" msgid="743327680286446017">"لم يتم رفض أي تطبيقات"</string>
-    <string name="permissions_disconnect_all_dialog_title" msgid="27474286046207122">"هل تريد إزالة إمكانية وصول كل التطبيقات؟"</string>
+    <string name="permissions_disconnect_all_dialog_title" msgid="27474286046207122">"إبطال إذن وصول كل التطبيقات إلى البيانات؟"</string>
     <string name="permissions_disconnect_all_dialog_message" msgid="3151109627457270499">"لن يتمكّن أي من تطبيقاتك من الوصول إلى بيانات تطبيق Health Connect أو إضافة بيانات جديدة إليه. لا يؤدي هذا الإجراء إلى حذف أي بيانات حالية.\n\nلا يؤثر هذا الإجراء في الأذونات الأخرى التي قد يمتلكها هذا التطبيق، مثلاً الموقع الجغرافي أو الكاميرا أو الميكروفون."</string>
     <string name="permissions_disconnect_all_dialog_disconnect" msgid="2134136493310257746">"إزالة الكل"</string>
     <string name="manage_permissions_manage_app_header" msgid="6356348062088358761">"إدارة التطبيق"</string>
@@ -468,8 +490,8 @@
     <string name="manage_permissions_rationale" msgid="2780008055185441703">"يمكنك التعرّف على كيفية معالجة تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" لبياناتك من خلال الاطّلاع على سياسة خصوصية المطوّر"</string>
     <string name="other_android_permissions_content_description" msgid="2261431010048933820">"لإدارة أذونات Android الأخرى التي يمكن لهذا التطبيق الوصول إليها، انتقِل إلى \"الإعدادات\" ثم انقر على \"التطبيقات\"."</string>
     <string name="manage_permissions_learn_more" msgid="2503189875093300767">"قراءة سياسة الخصوصية"</string>
-    <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"تم الوصول إلى البيانات في آخر 24 ساعة"</string>
-    <string name="app_access_title" msgid="7137018424885371763">"إمكانية وصول التطبيق إلى البيانات"</string>
+    <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"تم الوصول إلى البيانات في آخر ۲٤ ساعة"</string>
+    <string name="app_access_title" msgid="7137018424885371763">"وصول التطبيق إلى البيانات"</string>
     <string name="connected_apps_empty_list_section_title" msgid="7684166767384190933">"ما مِن تطبيقات متوافقة مُثبَّتة"</string>
     <string name="additional_access_label" msgid="4645249249222528341">"أذونات وصول إضافية"</string>
     <string name="additional_access_summary" msgid="1076197455435130191">"البيانات السابقة والبيانات في الخلفية"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"الأذونات"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"الصحة واللياقة البدنية"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"التمارين الرياضية والنوم والتغذية وغيرها"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"السجلّات الصحية"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"السجلّات الصحية"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"السجلّات الطبية"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"السجلّات الطبية"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"نتائج التحاليل الطبية والأدوية واللقاحات وغيرها"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"أذونات التطبيقات التي تمت إزالتها"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"أزال تطبيق Health Connect أذونات \"<xliff:g id="APP_DATA">%s</xliff:g>\"."</string>
@@ -502,7 +524,7 @@
     <string name="last_export_time_hours_ago" msgid="3174986640795245343">"{count,plural, =1{آخر عملية تصدير: قبل ساعة واحدة}zero{آخر عملية تصدير: قبل # ساعة}two{آخر عملية تصدير: قبل ساعتَين}few{آخر عملية تصدير: قبل # ساعات}many{آخر عملية تصدير: قبل # ساعة}other{آخر عملية تصدير: قبل # ساعة}}"</string>
     <string name="no_last_export_message" msgid="8138900854579872667">"ما مِن عمليات تصدير سابقة"</string>
     <string name="last_export_file_location" msgid="4069435932524304633">"<xliff:g id="EXPORT_APP_NAME">%1$s</xliff:g> • <xliff:g id="EXPORT_FILE_NAME">%2$s</xliff:g>"</string>
-    <string name="scheduled_export" msgid="8737660963687364370">"عملية التصدير المُجدوَلة"</string>
+    <string name="scheduled_export" msgid="8737660963687364370">"عملية تصدير مُجدوَلة"</string>
     <string name="import_data" msgid="404502315533233094">"استيراد البيانات"</string>
     <string name="import_data_description" msgid="4040178599441724296">"استعادة البيانات من ملف تم تصديره في السابق"</string>
     <string name="import_error_banner_title" msgid="1480977889067027790">"تعذَّرت استعادة البيانات"</string>
@@ -530,7 +552,7 @@
     <string name="export_invalid_storage" msgid="1459055934301871321">"يُرجى اختيار أحد تطبيقات التخزين في السحابة الإلكترونية لتصدير بياناتك"</string>
     <string name="export_default_file_name" msgid="1146984404965754445">"Health Connect"</string>
     <string name="export_default_file_name_with_sequence" msgid="2380551038319211752">"Health Connect ‏(<xliff:g id="EXPORT_SEQUENTIAL_NUMBER">%1$s</xliff:g>)"</string>
-    <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"هل تريد استيراد هذا الملف؟"</string>
+    <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"هل مطلوب استيراد هذا الملف؟"</string>
     <string name="import_confirmation_dialog_text" msgid="7274564242039735667">"سيتم استيراد الملف \"<xliff:g id="FILE_NAME">%1$s</xliff:g>\" إلى Health Connect"</string>
     <string name="import_confirmation_dialog_cancel_button" msgid="4323351978842360895">"إلغاء"</string>
     <string name="import_confirmation_dialog_import_button" msgid="7090219024758375606">"استيراد"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"الانتقال إلى \"متجر Play\""</string>
     <string name="onboarding_title" msgid="8550656211291180188">"بدء استخدام Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"يُخزِّن تطبيق Health Connect بيانات الصحة واللياقة البدنية، ما يمنحك طريقة بسيطة لمزامنة التطبيقات المختلفة على جهازك"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"يُخزِّن تطبيق Health Connect بيانات الصحة واللياقة البدنية الواردة من تطبيقات مختلفة ويزامنها.\n\n"<b>"بيانات الصحة واللياقة البدنية،"</b>" بما في ذلك جلسات التمارين الرياضية والخطوات والتغذية والنوم وغير ذلك\n\n"<b>"السجلّات الصحية،"</b>" بما في ذلك اللقاحات ونتائج التحاليل الطبية وغير ذلك"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"يُخزِّن تطبيق Health Connect بيانات اللياقة البدنية والصحة الواردة من تطبيقات مختلفة ويزامنها.\n\n"<b>"بيانات اللياقة البدنية والصحة،"</b>" بما في ذلك جلسات التمارين الرياضية والخطوات والتغذية والنوم وغير ذلك\n\n"<b>"السجلّات الطبية،"</b>" بما في ذلك اللقاحات ونتائج التحاليل الطبية وغير ذلك"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"عند استخدام Health Connect، يمكنك:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"مشاركة البيانات مع تطبيقاتك"</b>\n"بإمكانك اختيار البيانات التي يمكن لكل تطبيق قراءتها من تطبيق Health Connect أو كتابتها فيه"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"إدارة إعداداتك وخصوصيتك"</b>\n"يمكنك تغيير أذونات التطبيق وإدارة بياناتك متى شئت"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{دَفعة واحدة للكرسي المتحرك}zero{# دَفعة للكرسي المتحرك}two{دفعتَان للكرسي المتحرك}few{# دَفعات للكرسي المتحرك}many{# دَفعة للكرسي المتحرك}other{# دَفعة للكرسي المتحرك}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 لتر}zero{# لتر}two{# لتر}few{# لتر}many{# لتر}other{# لتر}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 لتر}zero{# لتر}two{# لتر}few{# لتر}many{# لتر}other{# لتر}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{‫١ مل}zero{‫# مل}two{‫# مل}few{‫# مل}many{‫# مل}other{‫# مل}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{مليلتر واحد}zero{‫# مليلتر}two{‫# مليلتر}few{‫# مليلتر}many{‫# مليلتر}other{‫# مليلتر}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{طابق واحد}zero{# طابق}two{طابقَان}few{# طوابق}many{# طابقًا}other{# طابق}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 م}zero{# م}two{# م}few{# م}many{# م}other{# م}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 متر}zero{# متر}two{# متر}few{# متر}many{# متر}other{# متر}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{نفثة سجائر إلكترونية ({quantity})}zero{‫{quantity} نفثة سجائر إلكترونية}two{نفثتا سجائر إلكترونية ({quantity})}few{‫{quantity} نفثات سجائر إلكترونية}many{‫{quantity} نفثات سجائر إلكترونية}other{‫{quantity} نفثات سجائر إلكترونية}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{سيجارة واحدة ({quantity})}zero{‫{quantity} سيجارة}two{سيجارتان ({quantity})}few{‫{quantity} سجائر}many{‫{quantity} سيجارة}other{‫{quantity} سيجارة}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"‫{quantity, number} غير معروفة"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"مشروب غير معروف"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"بيرة"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"نبيذ"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"فودكا"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"مشروب جِن"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"ويسكي"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"شراب الروم"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"تيكيلا"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"جعة"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"عصير التفاح"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"مشروب ساكي"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"مشروب شوتشو"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"مشروب سوجو"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"نبيذ العسل"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"أفسنتين"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"براندي"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"عصير كوكتيل"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"تشوهاي"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"ويسكي مخلوط"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"حجم العرض"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"نسبة الكحول من حيث الحجم"</string>
+    <string name="notes_title" msgid="4596764711916248492">"ملاحظات"</string>
+    <string name="details_title" msgid="8411891773854413790">"التفاصيل"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"المرحلة الجريبية"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"المرحلة الأصفرية"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"مرحلة غير معروفة"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"اليوم <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> د"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> ساعة و<xliff:g id="MIN">%2$s</xliff:g> دقيقة"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"‫<xliff:g id="HOUR">%1$s</xliff:g> ساعة و<xliff:g id="MIN">%2$s</xliff:g> دقيقة"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> س"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{ساعة واحدة}zero{# ساعة}two{ساعتان}few{# ساعات}many{# ساعة}other{# ساعة}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1 قدم}zero{# قدم}two{# قدم}few{# قدم}many{# قدم}other{# قدم}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 سُعر حراري}zero{# سُعر حراري}two{# سُعر حراري}few{# سُعر حراري}many{# سُعر حراري}other{# سُعر حراري}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 سُعر حراري}zero{# سُعر حراري}two{# سُعر حراري}few{# سُعر حراري}many{# سُعر حراري}other{# سُعر حراري}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 كيلوجول}zero{# كيلوجول}two{# كيلوجول}few{# كيلوجول}many{# كيلوجول}other{# كيلوجول}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 كيلوجول}zero{# كيلوجول}two{# كيلوجول}few{# كيلوجول}many{# كيلوجول}other{# كيلوجول}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{سعرة حرارية واحدة}zero{‫{formatted_count} سعرة حرارية}two{سعرتان حراريتان ({formatted_count})}few{‫{formatted_count} سعرات حرارية}many{‫{formatted_count} سعرة حرارية}other{‫{formatted_count} سعرة حرارية}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{سعرة حرارية واحدة}zero{‫{formatted_count} سعرة حرارية}two{سعرتان حراريتان ({formatted_count})}few{‫{formatted_count} سعرات حرارية}many{‫{formatted_count} سعرة حرارية}other{‫{formatted_count} سعرة حرارية}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{كيلو جول واحد}zero{‫{formatted_count} كيلو جول}two{‫{formatted_count} كيلو جول}few{‫{formatted_count} كيلو جول}many{‫{formatted_count} كيلو جول}other{‫{formatted_count} كيلو جول}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{كيلو جول واحد}zero{‫{formatted_count} كيلو جول}two{‫{formatted_count} كيلو جول}few{‫{formatted_count} كيلو جول}many{‫{formatted_count} كيلو جول}other{‫{formatted_count} كيلو جول}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}zero{%#}two{%#}few{%#}many{%#}other{%#}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 في المئة}zero{# في المئة}two{# في المئة}few{# في المئة}many{# في المئة}other{# في المئة}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"إلغاء"</string>
@@ -1016,7 +1069,7 @@
     <string name="temperature_unit_kelvin_label" msgid="3786210768294615821">"كلفن"</string>
     <string name="help_and_feedback" msgid="4772169905005369871">"المساعدة والملاحظات"</string>
     <string name="cant_see_all_your_apps_description" msgid="7344859063463536472">"إذا لم يظهر لك تطبيق مثبَّت، قد يكون غير متوافق مع Health Connect حتى الآن"</string>
-    <string name="things_to_try" msgid="8200374691546152703">"إجراءات مُقترَحة"</string>
+    <string name="things_to_try" msgid="8200374691546152703">"الإجراءات المُقترَحة"</string>
     <string name="check_for_updates" msgid="3841090978657783101">"البحث عن تحديثات"</string>
     <string name="check_for_updates_description" msgid="1347667778199095160">"التأكّد من أن التطبيقات المثبَّتة محدَّثة"</string>
     <string name="see_all_compatible_apps" msgid="6791146164535475726">"عرض جميع التطبيقات المتوافقة"</string>
@@ -1030,10 +1083,10 @@
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"مزيد من المعلومات عن الحذف التلقائي"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"الحذف التلقائي للبيانات"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{بعد شهر واحد}zero{بعد # شهر}two{بعد شهرَين}few{بعد # أشهر}many{بعد # شهرًا}other{بعد # شهر}}"</string>
-    <string name="range_never" msgid="4429478261788361233">"أبدًا"</string>
+    <string name="range_never" msgid="4429478261788361233">"عدم الحذف التلقائي مطلقًا"</string>
     <string name="range_off" msgid="8178520557618184215">"الميزة غير مفعَّلة"</string>
     <string name="auto_delete_rationale" msgid="5255442126521464878">"عند تغيير هذه الإعدادات، يحذف تطبيق Health Connect البيانات الحالية بما يتوافق مع الإعدادات المفضّلة الجديدة"</string>
-    <string name="confirming_question_x_months" msgid="8204363800605282103">"{count,plural, =1{هل تريد حذف البيانات تلقائيًا بعد شهر واحد؟}zero{هل تريد حذف البيانات تلقائيًا بعد # شهر؟}two{هل تريد حذف البيانات تلقائيًا بعد # شهرَين؟}few{هل تريد حذف البيانات تلقائيًا بعد # أشهر؟}many{هل تريد حذف البيانات تلقائيًا بعد # شهرًا؟}other{هل تريد حذف البيانات تلقائيًا بعد # شهر؟}}"</string>
+    <string name="confirming_question_x_months" msgid="8204363800605282103">"{count,plural, =1{هل مطلوب حذف البيانات تلقائيًا بعد شهر واحد؟}zero{هل مطلوب حذف البيانات تلقائيًا بعد # شهر؟}two{هل مطلوب حذف البيانات تلقائيًا بعد # شهرَين؟}few{هل مطلوب حذف البيانات تلقائيًا بعد # أشهر؟}many{هل مطلوب حذف البيانات تلقائيًا بعد # شهرًا؟}other{هل مطلوب حذف البيانات تلقائيًا بعد # شهر؟}}"</string>
     <string name="confirming_message_x_months" msgid="986840333220382321">"{count,plural, =1{يؤدي هذا أيضًا إلى حذف البيانات الأقدم من شهر واحد من تطبيق Health Connect.\n\nلحذف البيانات نهائيًا من التطبيقات المرتبطة، يُرجى اختيار كل التطبيقات التي قد تكون بياناتك محفوظة فيها.}zero{يؤدي هذا أيضًا إلى حذف البيانات الأقدم من # شهر من تطبيق Health Connect.\n\nلحذف البيانات نهائيًا من التطبيقات المرتبطة، يُرجى اختيار كل التطبيقات التي قد تكون بياناتك محفوظة فيها.}two{يؤدي هذا أيضًا إلى حذف البيانات الأقدم من شهرين من تطبيق Health Connect.\n\nلحذف البيانات نهائيًا من التطبيقات المرتبطة، يُرجى اختيار كل التطبيقات التي قد تكون بياناتك محفوظة فيها.}few{يؤدي هذا أيضًا إلى حذف البيانات الأقدم من # أشهر من تطبيق Health Connect.\n\nلحذف البيانات نهائيًا من التطبيقات المرتبطة، يُرجى اختيار كل التطبيقات التي قد تكون بياناتك محفوظة فيها.}many{يؤدي هذا أيضًا إلى حذف البيانات الأقدم من # شهرًا من تطبيق Health Connect.\n\nلحذف البيانات نهائيًا من التطبيقات المرتبطة، يُرجى اختيار كل التطبيقات التي قد تكون بياناتك محفوظة فيها.}other{يؤدي هذا أيضًا إلى حذف البيانات الأقدم من # شهر من تطبيق Health Connect.\n\nلحذف البيانات نهائيًا من التطبيقات المرتبطة، يُرجى اختيار كل التطبيقات التي قد تكون بياناتك محفوظة فيها.}}"</string>
     <string name="set_auto_delete_button" msgid="268450418318199197">"ضبط ميزة \"الحذف التلقائي\""</string>
     <string name="deletion_started_title" msgid="1177766097121885025">"سيتم حذف البيانات الحالية"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"تم"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ميزة \"الحذف التلقائي\" مفعَّلة. سيتم حذف كل البيانات الأقدم من شهر واحد}zero{ميزة \"الحذف التلقائي\" مفعَّلة. سيتم حذف كل البيانات الأقدم من # شهر}two{ميزة \"الحذف التلقائي\" مفعَّلة. سيتم حذف كل البيانات الأقدم من شهرين}few{ميزة \"الحذف التلقائي\" مفعَّلة. سيتم حذف كل البيانات الأقدم من # أشهر}many{ميزة \"الحذف التلقائي\" مفعَّلة. سيتم حذف كل البيانات الأقدم من # شهرًا}other{ميزة \"الحذف التلقائي\" مفعَّلة. سيتم حذف كل البيانات الأقدم من # شهر}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"ميزة \"الحذف التلقائي\" غير مفعّلة"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"أكثر من <xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"ضبط ترتيب التطبيقات حسب الأولوية"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"في حال أضاف أكثر من تطبيق واحد بيانات <xliff:g id="DATA_TYPE">%s</xliff:g>، يمنح Health Connect الأولوية وفقًا لترتيب التطبيق في هذه القائمة. اسحب التطبيقات لإعادة ترتيبها."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"حفظ"</string>
@@ -1133,14 +1187,14 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"يستعيد تطبيق Health Connect البيانات حاليًا"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"حسنًا"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"مطلوب التحديث"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"قبل المتابعة في استعادة البيانات، يجب تحديث نظام الهاتف."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"التحديث الآن"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"لمتابعة استعادة البيانات، يجب تحديث نظام جهازك."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"البحث عن تحديثات"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"إجمالي البيانات"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"مصادر البيانات"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"يمكنك إضافة مصادر البيانات إلى القائمة لمعرفة مدى تغيُّر إجمالي البيانات. ستؤدي إزالة أي مصدر بيانات من هذه القائمة إلى منعه من المساهمة في إجمالي البيانات، ولكن ستظل لديه أذونات التعديل."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"ما مِن مصادر بيانات"</string>
     <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"ستظهر المصادر هنا بعد أن يتم السماح لمصدر بيانات بتعديل بيانات <xliff:g id="CATEGORY_NAME">%1$s</xliff:g>."</string>
-    <string name="data_sources_help_link" msgid="7740264923634947915">"آلية عمل أولوية المصادر"</string>
+    <string name="data_sources_help_link" msgid="7740264923634947915">"طريقة عمل أولوية المصادر"</string>
     <string name="data_sources_add_app" msgid="275066335106036460">"إضافة مصدر بيانات"</string>
     <string name="edit_data_sources" msgid="5389744157074260179">"تعديل مصادر البيانات"</string>
     <string name="default_app_summary" msgid="6183876151011837062">"التطبيق التلقائي في الجهاز"</string>
@@ -1148,7 +1202,7 @@
     <string name="move_down" msgid="4404970288236170693">"النقل للأسفل"</string>
     <string name="remove" msgid="1340423400489007362">"إزالة"</string>
     <string name="app_data_title" msgid="6499967982291000837">"بيانات التطبيق"</string>
-    <string name="app_data_no_data_footer" msgid="7027700714577530371">"البيانات الواردة من تطبيق \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" ستظهر هنا"</string>
+    <string name="app_data_no_data_footer" msgid="7027700714577530371">"البيانات الواردة من \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" ستظهر هنا"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"ستظهر هنا البيانات الواردة من التطبيقات التي يمكنها الوصول إلى Health Connect"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"يوم"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"أسبوع"</string>
@@ -1168,13 +1222,17 @@
     <string name="see_compatible_apps_banner_title" msgid="5217106184748241727">"عرض التطبيقات المتوافقة"</string>
     <string name="see_compatible_apps_banner_content" msgid="1940786301699569588">"العثور على المزيد من التطبيقات لمزامنة البيانات مع \"<xliff:g id="APP_NAME">%s</xliff:g>\" من خلال تطبيق Health Connect"</string>
     <string name="see_compatible_apps_set_up_button" msgid="8260738204782792905">"العرض في متجر التطبيقات"</string>
-    <string name="lock_screen_banner_title" msgid="5384381892985739755">"ضبط قفل شاشة"</string>
-    <string name="lock_screen_banner_content" msgid="3392527073622152481">"لمزيد من الأمان لبياناتك الصحية، عليك ضبط رقم تعريف شخصي أو نقش أو كلمة مرور لهذا الجهاز"</string>
+    <string name="lock_screen_banner_title" msgid="5384381892985739755">"يُرجى ضبط قفل للشاشة"</string>
+    <string name="lock_screen_banner_content" msgid="3392527073622152481">"لمزيد من الأمان لبياناتك الصحية، ننصحك بضبط رقم تعريف شخصي أو نقش أو كلمة مرور لهذا الجهاز"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"ضبط قفل الشاشة"</string>
     <string name="select_all" msgid="837499881590001166">"اختيار الكل"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"اختيار"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"لن تتمكَّن التطبيقات المرتبطة بعد الآن من قراءة هذه البيانات من تطبيق Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"تم وضع علامة في مربّع الاختيار"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"لم يتم وضع علامة في مربّع الاختيار"</string>
+    <string name="selected" msgid="2421505215017029361">"محدَّد"</string>
+    <string name="not_selected" msgid="1743050565318342993">"غير محدَّد"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>، ‏<xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"يتوفّر مسار التمرين الرياضي على الخريطة"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"اليوم التالي"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"الأسبوع التالي"</string>
@@ -1183,7 +1241,7 @@
     <string name="a11y_previous_week" msgid="2992971531628685405">"الأسبوع السابق"</string>
     <string name="a11y_previous_month" msgid="3304373968190750755">"الشهر السابق"</string>
     <string name="all_data_selected_deletion_confirmation_dialog" msgid="2103387413531373305">"هل مطلوب حذف جميع البيانات نهائيًا؟"</string>
-    <string name="some_data_selected_deletion_confirmation_dialog" msgid="2466281529240054537">"هل تريد حذف البيانات المحدّدة نهائيًا؟"</string>
+    <string name="some_data_selected_deletion_confirmation_dialog" msgid="2466281529240054537">"هل مطلوب حذف البيانات المحدّدة نهائيًا؟"</string>
     <string name="all_app_data_selected_deletion_confirmation_dialog" msgid="1077157006579195958">"هل مطلوب حذف جميع بيانات \"<xliff:g id="APP_NAME">%s</xliff:g>\" نهائيًا؟"</string>
     <string name="some_app_data_selected_deletion_confirmation_dialog" msgid="5378172524112070270">"هل تريد حذف بيانات \"<xliff:g id="APP_NAME">%s</xliff:g>\" المحدّدة نهائيًا؟"</string>
     <string name="all_entries_selected_day_deletion_confirmation_dialog" msgid="2887646600541520444">"هل تريد حذف جميع الإدخالات في يوم ‎<xliff:g id="SELECTED_DATE_RANGE">%1$s</xliff:g> نهائيًا؟"</string>
@@ -1228,9 +1286,12 @@
     <string name="write_access" msgid="571547306854732263">"الإذن بالكتابة"</string>
     <string name="read_access" msgid="3317759826769372785">"الإذن بالقراءة"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"عدد التطبيقات المسموح لها: <xliff:g id="NUMBER_0">%1$d</xliff:g> من أصل <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"ما مِن تطبيقات تطلب هذا الإذن"</string>
-    <string name="allowed" msgid="4158456017482263737">"التطيقات المسموح لها"</string>
+    <string name="allowed" msgid="4158456017482263737">"التطبيقات المسموح لها"</string>
     <string name="not_allowed" msgid="6092523505093372147">"التطبيقات غير الحاصلة على إذن"</string>
     <string name="access_sensor_note" msgid="7949933977197789634">"يمكن للتطبيقات التي لديها هذا الإذن الوصول إلى بيانات <xliff:g id="DATA_TYPE">%s</xliff:g> من أدوات الاستشعار في جهازك."</string>
     <string name="remove_one_permission_for_all" msgid="6732728480265044938">"هل تريد إزالة إذن الوصول إلى بيانات <xliff:g id="DATA_TYPE">%s</xliff:g> لجميع التطبيقات على ساعتك؟"</string>
@@ -1259,10 +1320,10 @@
     <string name="almost_done_connected_apps" msgid="7278779868120518202">"التطبيقات المرتبطة"</string>
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"التطبيقات المتوفّرة للربط"</string>
     <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"الاطّلاع على بياناتك الصحية في جميع التطبيقات"</string>
-    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"بدء مشاركة بيانات اللياقة البدنية والصحة بين تطبيقاتك"</string>
+    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"يمكنك بدء مشاركة بيانات اللياقة البدنية والصحة بين تطبيقاتك"</string>
     <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"إعداد"</string>
     <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"ربط تطبيق ثانٍ"</string>
-    <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"ضبط تطبيق آخر ليبدأ بمشاركة بيانات اللياقة البدنية والصحة"</string>
+    <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"يمكنك ضبط تطبيق آخر ليبدأ بمشاركة بيانات اللياقة البدنية والصحة"</string>
     <string name="one_app_onboarding_banner_button" msgid="460055569609324756">"متابعة"</string>
     <string name="zero_apps_onboarding_notification_title" msgid="91273455219085200">"الاطّلاع على بياناتك الصحية في جميع التطبيقات"</string>
     <string name="zero_apps_onboarding_notification_summary" msgid="2147721012542285564">"يتيح لك تطبيق Health Connect مشاركة بيانات اللياقة البدنية والصحة بين تطبيقاتك. ويمكنك الاطّلاع على التطبيقات التي يمكنك ربطها الآن."</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"الجهاز الحالي"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"جهاز غير معروف"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"معلومات الجهاز"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"سيتم تخزين البيانات التي يجمعها هذا الجهاز في Health Connect، حيث ستتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"سيتم تخزين البيانات التي يجمعها هذا الجهاز في Health Connect، وستتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"لا يتيح هذا الجهاز تتبُّع الخطوات، ولكن لا يزال لديه بيانات مخزَّنة في تطبيق Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"لا يتتبّع هذا الجهاز الخطوات"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"مسموح له بكتابة بيانات"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"بيانات الجهاز"</string>
     <string name="device_data_label" msgid="2056618513138892435">"إدارة الجهاز"</string>
     <string name="device_data_button" msgid="8002406105399136401">"عرض بيانات الجهاز"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"الخطوات التي يتتبَّعها هاتفك ستظهر في Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"يتم الآن تخزين الخطوات التي يتتبّعها هذا الجهاز في Health Connect لتتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"المزامنة مع Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"الخطوات التي يتتبَّعها هاتفك ستظهر في Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"يتم الآن تخزين الخطوات التي يتتبّعها هذا الجهاز في Health Connect لتتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"إغلاق"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"مراجعة"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"يتم الآن تخزين الخطوات في Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"يتم الآن تخزين الخطوات التي يتتبّعها هذا الجهاز في Health Connect لتتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"يتم الآن تخزين الخطوات في Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"يتم الآن تخزين الخطوات التي يتتبّعها هذا الجهاز في Health Connect لتتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"بيانات نشاط المستخدم التي يتتبَّعها هاتفك ستظهر في Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"يتم الآن تخزين الخطوات والمسافة والسعرات الحرارية التي يتتبّعها هذا الجهاز في Health Connect لتتمكّن التطبيقات المرتبطة من الوصول إليها"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"تطبيقاتك المختصّة بالصحة"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"بياناتك الصحية"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"الإعدادات المفضَّلة"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"يتيح لك تطبيق Health Connect مشاركة بيانات الصحة واللياقة البدنية بين مصادر متعددة للبيانات، وبالتالي جمع الإحصاءات واكتشاف تجارب جديدة مع الحفاظ على أمان بياناتك."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"مزيد من المعلومات حول Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"بياناتك ومصادر البيانات التي يمكنها الوصول إليها"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"التطبيقات التي استخدمت بياناتك مؤخرًا"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"مراجعة الأجهزة التي يمكنها الوصول إلى البيانات الصحية"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"يُرجى تثبيت تطبيقات متوافقة مع Health Connect ليتم عرضها هنا"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"عرض التطبيقات المتوافقة"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"عرض المزيد من التطبيقات المختصّة بالصحة"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"غير مرتبط"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"يمكنك النقر لربط هذا التطبيق بـ Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"يمكنك التحكّم في الأجهزة التي يمكنها مزامنة البيانات مع Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"الأجهزة المفعّلة"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"الأجهزة غير المفعّلة"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"هذا الهاتف"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"الوصول إلى الأجهزة"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"إعدادات \"<xliff:g id="DDP_NAME">%1$s</xliff:g>\""</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"تم تفعيل <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> من إجمالي <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"غير معروف"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"ساعة"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"هاتف"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"مقياس"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"خاتم"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"جهاز مثبَّت على الرأس"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"سوار لياقة بدنية"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"حزام الصدر"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"شاشة ذكية"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"جهاز طبي استهلاكي"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"نظارات"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"سماعة أذن"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"جهاز لياقة بدنية"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"معدّات لياقة بدنية"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"كمبيوتر محمول"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"جهاز قياس"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"لاحقًا"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"كل الأعراض"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"الأعراض"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"قراءة بيانات حب الشباب"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"كتابة بيانات حب الشباب"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"قراءة بيانات ضعف الأظافر"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"كتابة بيانات ضعف الأظافر"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"قراءة بيانات حرقان الفم"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"كتابة بيانات حرقان الفم"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"قراءة بيانات القشعريرة"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"كتابة بيانات القشعريرة"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"قراءة بيانات الجفاف"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"كتابة بيانات الجفاف"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"قراءة بيانات جفاف الجلد"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"كتابة بيانات جفاف الجلد"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"قراءة بيانات الحُمَّى"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"كتابة بيانات الحُمَّى"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"قراءة بيانات آلام المفاصل"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"كتابة بيانات آلام المفاصل"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"قراءة بيانات تيبُّس المفاصل"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"كتابة بيانات تيبُّس المفاصل"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"قراءة بيانات آلام العضلات"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"كتابة بيانات آلام العضلات"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"قراءة بيانات فقدان الوعي"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"كتابة بيانات فقدان الوعي"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"قراءة بيانات انخفاض القدرة على ممارسة التمارين الرياضية"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"كتابة بيانات انخفاض القدرة على ممارسة التمارين الرياضية"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"قراءة بيانات التغيُّرات غير المبرَّرة في الوزن"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"كتابة بيانات التغيُّرات غير المبرَّرة في الوزن"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"قراءة بيانات الآلام في كل الجسم"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"كتابة بيانات الآلام في كل الجسم"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"قراءة بيانات الإرهاق"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"كتابة بيانات الإرهاق"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"قراءة بيانات الإمساك"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"كتابة بيانات الإمساك"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"قراءة بيانات الإسهال"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"كتابة بيانات الإسهال"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"قراءة بيانات فقدان الشهية"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"كتابة بيانات فقدان الشهية"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"قراءة بيانات الغثيان"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"كتابة بيانات الغثيان"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"قراءة بيانات آلام المعدة"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"كتابة بيانات آلام المعدة"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"قراءة بيانات التقيؤ"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"كتابة بيانات التقيؤ"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"قراءة بيانات ألم الصدر"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"كتابة بيانات ألم الصدر"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"قراءة بيانات ضيق الصدر"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"كتابة بيانات ضيق الصدر"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"قراءة بيانات السعال"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"كتابة بيانات السعال"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"قراءة بيانات خفقان القلب"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"كتابة بيانات خفقان القلب"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"قراءة بيانات ضيق التنفس"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"كتابة بيانات ضيق التنفس"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"قراءة بيانات صعوبة التنفّس"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"كتابة بيانات صعوبة التنفّس"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"قراءة بيانات الحرقة في المعدة"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"كتابة بيانات الحرقة في المعدة"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"قراءة بيانات اضطراب نظم القلب"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"كتابة بيانات اضطراب نظم القلب"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"قراءة بيانات نبضات القلب السريعة أو الخفّاقة أو المتقطّعة"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"كتابة بيانات نبضات القلب السريعة أو الخفّاقة أو المتقطّعة"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"قراءة بيانات صعوبة البلع"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"كتابة بيانات صعوبة البلع"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"قراءة بيانات الدوخة"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"كتابة بيانات الدوخة"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"قراءة بيانات آلام الأذن"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"كتابة بيانات آلام الأذن"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"قراءة بيانات تساقط الشعر"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"كتابة بيانات تساقط الشعر"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"قراءة بيانات الصداع"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"كتابة بيانات الصداع"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"قراءة بيانات سيلان الأنف"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"كتابة بيانات سيلان الأنف"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"قراءة بيانات العُطاس"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"كتابة بيانات العُطاس"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"قراءة بيانات احتقان الحلق"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"كتابة بيانات احتقان الحلق"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"قراءة بيانات انسداد الأنف"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"كتابة بيانات انسداد الأنف"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"قراءة بيانات آلام الظهر"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"كتابة بيانات آلام الظهر"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"قراءة بيانات آلام أسفل الظهر"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"كتابة بيانات آلام أسفل الظهر"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"قراءة بيانات هبّات الحرارة"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"كتابة بيانات هبّات الحرارة"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"قراءة بيانات التعرُّق الليلي"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"كتابة بيانات التعرُّق الليلي"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"قراءة بيانات احتباس الماء"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"كتابة بيانات احتباس الماء"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"قراءة بيانات الشراهة"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"كتابة بيانات الشراهة"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"قراءة بيانات الانتفاخ"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"كتابة بيانات الانتفاخ"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"قراءة بيانات التقلّصات"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"كتابة بيانات التقلّصات"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"قراءة بيانات آلام البطن"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"كتابة بيانات آلام البطن"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"قراءة بيانات آلام الثدي"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"كتابة بيانات آلام الثدي"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"قراءة بيانات آلام الحوض"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"كتابة بيانات آلام الحوض"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"قراءة بيانات جفاف المهبل"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"كتابة بيانات جفاف المهبل"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"قراءة بيانات حكّة المهبل"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"كتابة بيانات حكّة المهبل"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"قراءة بيانات التشوّش الذهني"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"كتابة بيانات التشوّش الذهني"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"قراءة بيانات تقلُّب المزاج"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"كتابة بيانات تقلُّب المزاج"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"قراءة بيانات فقدان الذاكرة"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"كتابة بيانات فقدان الذاكرة"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"قراءة بيانات النعاس"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"كتابة بيانات النعاس"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"قراءة بيانات النوم غير المنتظم"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"كتابة بيانات النوم غير المنتظم"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"قراءة بيانات الأرق"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"كتابة بيانات الأرق"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"قراءة بيانات الشخير"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"كتابة بيانات الشخير"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"حب الشباب"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"حب الشباب"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"آلام البطن"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"آلام البطن"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"آلام الظهر"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"آلام الظهر"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"الانتفاخ"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"الانتفاخ"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"التشوّش الذهني"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"التشوّش الذهني"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"آلام الثدي"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"آلام الثدي"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"ضعف الأظافر"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"ضعف الأظافر"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"حرقان الفم"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"حرقان الفم"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"ألم الصدر"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"ألم الصدر"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"ضيق الصدر"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"ضيق الصدر"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"القشعريرة"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"القشعريرة"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"الإمساك"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"الإمساك"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"السعال"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"السعال"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"التقلّصات"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"التقلّصات"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"الشراهة"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"الشراهة"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"الجفاف"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"الجفاف"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"الإسهال"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"الإسهال"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"صعوبة البلع"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"صعوبة البلع"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"الدوخة"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"الدوخة"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"جفاف الجلد"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"جفاف الجلد"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"آلام الأذن"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"آلام الأذن"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"الإرهاق"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"الإرهاق"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"الحُمَّى"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"الحُمَّى"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"آلام في كل الجسم"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"آلام في كل الجسم"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"تساقط الشعر"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"تساقط الشعر"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"الصداع"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"الصداع"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"حرقة في المعدة"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"حرقة في المعدة"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"خفقان القلب"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"خفقان القلب"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"هبّات الحرارة"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"هبّات الحرارة"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"الأرق"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"الأرق"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"آلام المفاصل"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"آلام المفاصل"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"تيبُّس المفاصل"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"تيبُّس المفاصل"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"فقدان الشهية"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"فقدان الشهية"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"فقدان الوعي"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"فقدان الوعي"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"آلام أسفل الظهر"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"آلام أسفل الظهر"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"فقدان الذاكرة"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"فقدان الذاكرة"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"تقلُّب المزاج"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"تقلُّب المزاج"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"آلام العضلات"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"آلام العضلات"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"الغثيان"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"الغثيان"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"التعرُّق الليلي"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"التعرُّق الليلي"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"آلام الحوض"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"آلام الحوض"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"نبضات القلب السريعة أو الخفّاقة أو المتقطّعة"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"نبضات القلب السريعة أو الخفّاقة أو المتقطّعة"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"انخفاض القدرة على ممارسة التمارين الرياضية"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"انخفاض القدرة على ممارسة التمارين الرياضية"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"سيلان الأنف"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"سيلان الأنف"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"ضيق التنفس"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"ضيق التنفس"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"اضطراب نظم القلب"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"اضطراب نظم القلب"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"النوم غير المنتظم"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"النوم غير المنتظم"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"النعاس"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"النعاس"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"العُطاس"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"العُطاس"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"الشخير"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"الشخير"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"احتقان الحلق"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"احتقان الحلق"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"آلام المعدة"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"آلام المعدة"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"انسداد الأنف"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"انسداد الأنف"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"التغيُّرات غير المبرَّرة في الوزن"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"التغيُّرات غير المبرَّرة في الوزن"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"جفاف المهبل"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"جفاف المهبل"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"حكّة المهبل"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"حكّة المهبل"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"التقيؤ"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"التقيؤ"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"احتباس الماء"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"احتباس الماء"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"صعوبة التنفّس"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"صعوبة التنفّس"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"تم اختيار <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> من إجمالي <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"فئة البيانات لبطاقة التجميع هذه"</string>
 </resources>

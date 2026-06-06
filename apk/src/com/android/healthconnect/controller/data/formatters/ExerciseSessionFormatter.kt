@@ -99,7 +99,6 @@ import com.android.healthconnect.controller.data.formatters.shared.LengthFormatt
 import com.android.healthconnect.controller.data.formatters.shared.RecordDetailsFormatter
 import com.android.healthconnect.controller.units.UnitPreferences
 import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
-import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import javax.inject.Inject
@@ -148,22 +147,11 @@ constructor(
 
     override suspend fun formatRecordDetails(record: ExerciseSessionRecord): List<FormattedEntry> {
         val sortedSegments =
-            record.segments
-                .sortedBy { it.startTime }
-                .map {
-                    if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-                        formatSegmentWithNewFields(record.metadata.id, it)
-                    } else {
-                        formatSegment(record.metadata.id, it)
-                    }
-                }
+            record.segments.sortedBy { it.startTime }.map { formatSegment(record.metadata.id, it) }
         val sortedLaps =
             record.laps.sortedBy { it.startTime }.map { formatLaps(record.metadata.id, it) }
         return buildList {
-            if (
-                AconfigFlagHelper.isExerciseSegmentImprovementsEnabled() &&
-                    record.hasRateOfPerceivedExertion()
-            ) {
+            if (record.hasRateOfPerceivedExertion()) {
                 add(SessionHeader(context.getString(R.string.session_rpe_header)))
                 add(
                     buildSessionRpeFormattedEntry(
@@ -196,17 +184,7 @@ constructor(
         }
     }
 
-    private fun formatSegment(id: String, segment: ExerciseSegment): FormattedSessionDetail {
-        return FormattedSessionDetail(
-            uuid = id,
-            header = timeFormatter.formatTimeRange(segment.startTime, segment.endTime),
-            headerA11y = timeFormatter.formatTimeRangeA11y(segment.startTime, segment.endTime),
-            title = formatSegmentTitle(segment.repetitionsCount, segment.segmentType),
-            titleA11y = formatSegmentTitleA11y(segment.repetitionsCount, segment.segmentType),
-        )
-    }
-
-    private fun formatSegmentWithNewFields(id: String, segment: ExerciseSegment): FormattedSegment {
+    private fun formatSegment(id: String, segment: ExerciseSegment): FormattedSegment {
         return FormattedSegment(
             uuid = id,
             header = timeFormatter.formatTimeRange(segment.startTime, segment.endTime),
@@ -242,7 +220,7 @@ constructor(
 
     private fun formatSegmentTitle(repetitionsCount: Int, type: Int): String {
         val segmentType = exerciseSegmentTypeFormatter.getSegmentType(type)
-        if (repetitionsCount != 0 || !AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
+        if (repetitionsCount != 0) {
             val repetitions =
                 format(context.getString(R.string.repetitions), mapOf("count" to repetitionsCount))
             return context.getString(R.string.repetitions_format, segmentType, repetitions)
@@ -252,7 +230,7 @@ constructor(
 
     private fun formatSegmentTitleA11y(repetitionsCount: Int, type: Int): String {
         val segmentType = exerciseSegmentTypeFormatter.getSegmentType(type)
-        if (repetitionsCount != 0 || !AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
+        if (repetitionsCount != 0) {
             val repetitions =
                 format(
                     context.getString(R.string.repetitions_long),

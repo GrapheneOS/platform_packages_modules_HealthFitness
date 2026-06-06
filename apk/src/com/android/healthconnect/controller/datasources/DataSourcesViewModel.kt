@@ -13,6 +13,7 @@
  */
 package com.android.healthconnect.controller.datasources
 
+import android.health.connect.DeviceDataSourceInfo
 import android.health.connect.HealthDataCategory
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -24,12 +25,18 @@ import com.android.healthconnect.controller.datasources.api.ILoadMostRecentAggre
 import com.android.healthconnect.controller.datasources.api.ILoadPotentialPriorityListUseCase
 import com.android.healthconnect.controller.datasources.api.ILoadPriorityListUseCase
 import com.android.healthconnect.controller.datasources.api.IUpdatePriorityListUseCase
+import com.android.healthconnect.controller.datasources.api.UpdatePriorityListInput
+import com.android.healthconnect.controller.matchmaking.api.GetDeviceDataSourcesInfoUseCase
+import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.shared.HealthDataCategoryInt
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.collections.filterNot
+import kotlin.collections.find
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -42,6 +49,7 @@ constructor(
     private val loadPotentialAppSourcesUseCase: ILoadPotentialPriorityListUseCase,
     private val loadPriorityListUseCase: ILoadPriorityListUseCase,
     private val updatePriorityListUseCase: IUpdatePriorityListUseCase,
+    private val getDeviceDataSourcesInfoUseCase: GetDeviceDataSourcesInfoUseCase,
     private val appInfoReader: AppInfoReader,
 ) : ViewModel() {
 
@@ -68,6 +76,8 @@ constructor(
         get() = _shouldShowAddAnAppButton
 
     private val _priorityListState = MutableLiveData<PriorityListState>()
+
+    private val _deviceDataSourcesInfo = MutableLiveData<DeviceDataSourcesState>()
 
     private val _dataSourcesAndAggregationsInfo = MediatorLiveData<DataSourcesAndAggregationsInfo>()
     val dataSourcesAndAggregationsInfo: LiveData<DataSourcesAndAggregationsInfo>
@@ -118,6 +128,7 @@ constructor(
                 DataSourcesInfo(
                     priorityListState = priorityListState,
                     potentialAppSourcesState = _potentialAppSources.value,
+                    deviceDataSourcesState = _deviceDataSourcesInfo.value,
                 )
         }
 
@@ -126,7 +137,19 @@ constructor(
                 DataSourcesInfo(
                     priorityListState = _priorityListState.value,
                     potentialAppSourcesState = potentialAppSourcesState,
+                    deviceDataSourcesState = _deviceDataSourcesInfo.value,
                 )
+        }
+
+        if (deviceDataProvidersApi()) {
+            _dataSourcesInfo.addSource(_deviceDataSourcesInfo) { deviceDataSourcesState ->
+                _dataSourcesInfo.value =
+                    DataSourcesInfo(
+                        priorityListState = _priorityListState.value,
+                        potentialAppSourcesState = _potentialAppSources.value,
+                        deviceDataSourcesState = deviceDataSourcesState,
+                    )
+            }
         }
     }
 
@@ -142,6 +165,9 @@ constructor(
         loadMostRecentAggregations(category)
         loadCurrentPriorityList(category)
         loadPotentialAppSources(category)
+        if (deviceDataProvidersApi()) {
+            loadDeviceDataSourcesInfo()
+        }
     }
 
     private fun loadMostRecentAggregations(category: @HealthDataCategoryInt Int) {
@@ -175,7 +201,13 @@ constructor(
             when (val appSourcesResult = loadPotentialAppSourcesUseCase.invoke(category)) {
                 is UseCaseResults.Success -> {
                     _potentialAppSources.postValue(
-                        PotentialAppSourcesState.WithData(shouldObserve, appSourcesResult.data)
+                        PotentialAppSourcesState.WithData(
+                            shouldObserve,
+                            appSourcesResult.data.filter {
+                                !deviceDataProvidersApi() ||
+                                    it.packageName != DEVICE_DATA_PROVIDER_PACKAGE
+                            },
+                        )
                     )
                 }
                 is UseCaseResults.Failed -> {
@@ -204,7 +236,13 @@ constructor(
                         if (result.data.isEmpty()) {
                             PriorityListState.WithData(shouldObserve, listOf())
                         } else {
-                            PriorityListState.WithData(shouldObserve, result.data)
+                            PriorityListState.WithData(
+                                shouldObserve,
+                                result.data.filter {
+                                    !deviceDataProvidersApi() ||
+                                        it.packageName != DEVICE_DATA_PROVIDER_PACKAGE
+                                },
+                            )
                         }
                     )
                 is UseCaseResults.Failed -> {
@@ -218,11 +256,59 @@ constructor(
     fun updatePriorityList(newPriorityList: List<String>, category: @HealthDataCategoryInt Int) {
         _priorityListState.postValue(PriorityListState.Loading(false))
         viewModelScope.launch {
-            updatePriorityListUseCase.invoke(newPriorityList, category)
+            val mergedPriorityList = mergedCurrentDevicePriorityList(newPriorityList)
+            updatePriorityListUseCase.invoke(UpdatePriorityListInput(mergedPriorityList, category))
             updateMostRecentAggregations(category)
             val appMetadataList: List<AppMetadata> =
-                newPriorityList.map { appInfoReader.getAppMetadata(it) }
+                mergedPriorityList.map { appInfoReader.getAppMetadata(it) }
             _priorityListState.postValue(PriorityListState.WithData(false, appMetadataList))
+        }
+    }
+
+    /**
+     * Handles the transition from the legacy "android" package name to the current device's unique
+     * identifier.
+     *
+     * Originally, all local records were labeled under the "android" package. With the move to
+     * multi-device support, the local device now uses a unique synthetic package name. This method
+     * ensures that records from both the old ("android") and new (synthetic package) packages are
+     * grouped together during aggregation to maintain data consistency for long-time users.
+     *
+     * The anchor is the package with the new synthetic package name, as the "android" device will
+     * be hidden from the UI.
+     */
+    private fun mergedCurrentDevicePriorityList(newPriorityList: List<String>): List<String> {
+        // TODO(b/435165781): Remove method when "android" is migrated
+        if (!deviceDataProvidersApi()) {
+            return newPriorityList
+        }
+
+        val currentDeviceInfo = getCurrentDeviceInfo()
+        if (currentDeviceInfo == null) {
+            return newPriorityList
+        }
+
+        val currentDeviceSpn = currentDeviceInfo.deviceDataOrigin.packageName
+        return if (!newPriorityList.contains(currentDeviceSpn)) {
+            newPriorityList.filterNot { it == DEVICE_DATA_PROVIDER_PACKAGE }
+        } else {
+            newPriorityList.toMutableList().apply {
+                add(indexOf(currentDeviceSpn), DEVICE_DATA_PROVIDER_PACKAGE)
+            }
+        }
+    }
+
+    private fun loadDeviceDataSourcesInfo() {
+        _deviceDataSourcesInfo.postValue(DeviceDataSourcesState.Loading())
+        viewModelScope.launch {
+            when (val result = getDeviceDataSourcesInfoUseCase.invoke(Unit)) {
+                is UseCaseResults.Success ->
+                    _deviceDataSourcesInfo.postValue(DeviceDataSourcesState.WithData(result.data))
+                is UseCaseResults.Failed -> {
+                    Log.e(TAG, "Load error ", result.exception)
+                    _deviceDataSourcesInfo.postValue(DeviceDataSourcesState.LoadingFailed())
+                }
+            }
         }
     }
 
@@ -257,6 +343,13 @@ constructor(
         when (val list = _priorityListState.value) {
             is PriorityListState.WithData -> list.priorityList
             else -> emptyList()
+        }
+
+    fun getCurrentDeviceInfo(): DeviceDataSourceInfo? =
+        when (val sourceInfos = _deviceDataSourcesInfo.value) {
+            is DeviceDataSourcesState.WithData ->
+                sourceInfos.deviceDataSourcesInfo.find { it.isCurrentDevice }
+            else -> null
         }
 
     sealed class AggregationCardsState(open val shouldObserve: Boolean) {
@@ -297,23 +390,39 @@ constructor(
         ) : PriorityListState(shouldObserve)
     }
 
+    sealed class DeviceDataSourcesState {
+        class Loading : DeviceDataSourcesState()
+
+        class LoadingFailed : DeviceDataSourcesState()
+
+        data class WithData(val deviceDataSourcesInfo: Set<DeviceDataSourceInfo>) :
+            DeviceDataSourcesState()
+    }
+
     class DataSourcesInfo(
         val priorityListState: PriorityListState?,
         val potentialAppSourcesState: PotentialAppSourcesState?,
+        val deviceDataSourcesState: DeviceDataSourcesState?,
     ) {
         fun isLoading(): Boolean {
             return priorityListState is PriorityListState.Loading ||
-                potentialAppSourcesState is PotentialAppSourcesState.Loading
+                potentialAppSourcesState is PotentialAppSourcesState.Loading ||
+                (deviceDataProvidersApi() &&
+                    deviceDataSourcesState is DeviceDataSourcesState.Loading)
         }
 
         fun isLoadingFailed(): Boolean {
             return priorityListState is PriorityListState.LoadingFailed ||
-                potentialAppSourcesState is PotentialAppSourcesState.LoadingFailed
+                potentialAppSourcesState is PotentialAppSourcesState.LoadingFailed ||
+                (deviceDataProvidersApi() &&
+                    deviceDataSourcesState is DeviceDataSourcesState.LoadingFailed)
         }
 
         fun isWithData(): Boolean {
             return priorityListState is PriorityListState.WithData &&
-                potentialAppSourcesState is PotentialAppSourcesState.WithData
+                potentialAppSourcesState is PotentialAppSourcesState.WithData &&
+                (!deviceDataProvidersApi() ||
+                    deviceDataSourcesState is DeviceDataSourcesState.WithData)
         }
     }
 

@@ -30,6 +30,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorUUID;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -43,6 +44,7 @@ import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.fitness.aggregation.AggregateParams;
 import com.android.server.healthconnect.storage.utils.SqlJoin;
 
@@ -53,9 +55,8 @@ import java.util.UUID;
 
 /**
  * Helper class for SkinTemperatureRecord.
- *
- * @hide
  */
+@Hide
 public final class SkinTemperatureRecordHelper
         extends SeriesRecordHelper<
                 SkinTemperatureRecordInternal,
@@ -67,7 +68,6 @@ public final class SkinTemperatureRecordHelper
 
     private static final String SKIN_TEMPERATURE_MEASUREMENT_LOCATION_COLUMN_NAME =
             "measurement_location";
-
 
     private static final String SKIN_TEMPERATURE_DELTA_COLUMN_NAME = "delta";
 
@@ -81,7 +81,7 @@ public final class SkinTemperatureRecordHelper
     }
 
     @Override
-    String getSeriesDataTableName() {
+    public String getSeriesDataTableName() {
         return SERIES_TABLE_NAME;
     }
 
@@ -93,22 +93,30 @@ public final class SkinTemperatureRecordHelper
 
         HashSet<SkinTemperatureRecordInternal.SkinTemperatureDeltaSample>
                 skinTemperatureDeltaSamples = new HashSet<>();
-        UUID uuid = getCursorUUID(cursor, UUID_COLUMN_NAME);
-        do {
-            skinTemperatureDeltaSamples.add(
-                    new SkinTemperatureRecordInternal.SkinTemperatureDeltaSample(
-                            getCursorDouble(cursor, SKIN_TEMPERATURE_DELTA_COLUMN_NAME),
-                            getCursorLong(cursor, EPOCH_MILLIS_COLUMN_NAME)));
-        } while (cursor.moveToNext() && uuid.equals(getCursorUUID(cursor, UUID_COLUMN_NAME)));
-        // In case we hit another record, move the cursor back to read next record in outer
-        // RecordHelper#getInternalRecords loop.
-        cursor.moveToPrevious();
+
+        if (!Flags.optimizeChildReads()) {
+            UUID uuid = getCursorUUID(cursor, UUID_COLUMN_NAME);
+            do {
+                skinTemperatureDeltaSamples.add(extractSample(cursor));
+            } while (cursor.moveToNext() && uuid.equals(getCursorUUID(cursor, UUID_COLUMN_NAME)));
+            // In case we hit another record, move the cursor back to read next record in outer
+            // RecordHelper#getInternalRecords loop.
+            cursor.moveToPrevious();
+        }
+
         SkinTemperatureRecordInternal recordInternal =
                 new SkinTemperatureRecordInternal(skinTemperatureDeltaSamples);
 
         recordInternal.setMeasurementLocation(measurementLocation);
         recordInternal.setBaseline(Temperature.fromCelsius(baseline));
         return recordInternal;
+    }
+
+    @Override
+    SkinTemperatureRecordInternal.SkinTemperatureDeltaSample extractSample(Cursor cursor) {
+        return new SkinTemperatureRecordInternal.SkinTemperatureDeltaSample(
+                getCursorDouble(cursor, SKIN_TEMPERATURE_DELTA_COLUMN_NAME),
+                getCursorLong(cursor, EPOCH_MILLIS_COLUMN_NAME));
     }
 
     @Override

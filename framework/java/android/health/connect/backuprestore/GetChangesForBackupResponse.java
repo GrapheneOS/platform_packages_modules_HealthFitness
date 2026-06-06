@@ -30,8 +30,6 @@ import java.util.Objects;
 /**
  * Response for a {@link android.health.connect.HealthConnectManager#getChangesForBackup} call,
  * which contains a paginated list of data to be backed up.
- *
- * @hide
  */
 @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
 @SystemApi

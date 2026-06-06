@@ -18,6 +18,7 @@ package com.android.server.healthconnect.notifications;
 
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 
+import android.annotation.Hide;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -29,9 +30,8 @@ import androidx.annotation.Nullable;
 
 /**
  * Utility methods for facilitating health connect notifications.
- *
- * @hide
  */
+@Hide
 public final class NotificationUtils {
     private final Context mContext;
     // TODO(b/414949807): Use NOTIFICATION_CHANNEL_ID

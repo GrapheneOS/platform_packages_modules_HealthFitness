@@ -17,15 +17,15 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="permgrouplab_health" msgid="2189810208223060173">"Здраве, физ. активн. и уелнес"</string>
+    <string name="permgrouplab_health" msgid="2189810208223060173">"Здраве, физическа активност и уелнес"</string>
     <string name="health_permission_header_description" msgid="1816010176505069704">"Приложенията с това разрешение могат да четат и записват данни за здравето, физическата активност и уелнеса ви. Това включва данните, проследявани от устройствата ви, и тези, съхранявани в Health Connect"</string>
     <string name="request_fitness_permissions_header_title" msgid="691098725072165124">"Да се разреши ли на <xliff:g id="APP_NAME">%1$s</xliff:g> достъп до данните ви за физическата активност и уелнес?"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="6235870036030504887">"Изберете до коя информация за физическата активност и уелнес да има достъп това приложение. Това включва данните, проследявани и съхранявани на това устройство, <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="3344607816160328843">"Изберете до коя информация за физическата активност и уелнес да има достъп това приложение. Това включва данните, проследявани и съхранявани на това устройство, <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="8699879399386811720">"Изберете до коя информация за физическата активност и уелнес да има достъп това приложение. Това включва данните, проследявани и съхранявани на това устройство, <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>"</string>
-    <string name="request_learn_more" msgid="2665249156693144626">"научете повече"</string>
+    <string name="request_learn_more" msgid="563937923005882945">"научете повече за това как се обработват данните ви"</string>
     <string name="settings_manage_permission" msgid="3585762257420446893">"Здраве, физическа активност и уелнес"</string>
     <string name="settings_combined_permissions" msgid="1243346425556604875">"Здраве, физическа активност и уелнес"</string>
     <string name="settings_fitness_permissions" msgid="989130669597060476">"Физическа активност и уелнес"</string>
-    <string name="settings_medical_permissions" msgid="3616285795348645545">"Здравни картони"</string>
+    <string name="settings_medical_permissions" msgid="3458484943007427070">"Медицински картони"</string>
 </resources>

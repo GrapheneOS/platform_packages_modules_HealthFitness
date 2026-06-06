@@ -16,7 +16,7 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/home_nav_graph"
-    app:startDestination="@id/homeFragment">
+    app:startDestination="@id/newHomeFragment">
 
     <include app:graph="@navigation/fitness_app_nav_graph" />
     <include app:graph="@navigation/medical_app_nav_graph" />
@@ -24,6 +24,7 @@
     <include app:graph="@navigation/data_sources_nav_graph" />
     <include app:graph="@navigation/medical_data_nav_graph" />
     <include app:graph="@navigation/connected_apps_nav_graph" />
+    <include app:graph="@navigation/devices_nav_graph" />
     <include app:graph="@navigation/device_management_nav_graph" />
 
     <fragment
@@ -46,56 +47,46 @@
     </fragment>
 
     <fragment
-        android:id="@+id/homeFragment"
+        android:id="@+id/newHomeFragment"
         android:name="com.android.healthconnect.controller.home.HomeFragment"
         android:label="@string/app_label">
         <action
-            android:id="@+id/action_homeFragment_to_fitnessAppFragment"
-            app:destination="@id/fitness_app_nav_graph" />
-        <action
-            android:id="@+id/action_homeFragment_to_medicalAppFragment"
-            app:destination="@id/medical_app_nav_graph" />
-        <action
-            android:id="@+id/action_homeFragment_to_combinedPermissionsFragment"
-            app:destination="@id/combined_permissions_nav_graph" />
-        <action
-            android:id="@+id/action_homeFragment_to_healthDataCategoriesFragment"
+            android:id="@+id/action_newHomeFragment_to_dataAndAccess"
             app:destination="@id/data_activity" />
         <action
-            android:id="@+id/action_homeFragment_to_medicalDataFragment"
-            app:destination="@id/medical_data_nav_graph" />
+            android:id="@+id/action_newHomeFragment_to_recentAccess"
+            app:destination="@+id/recentAccessFragment" />
         <action
-            android:id="@+id/action_homeFragment_to_recentAccessFragment"
-            app:destination="@id/recentAccessFragment" />
-        <action
-            android:id="@+id/action_homeFragment_to_connectedAppsFragment"
-            app:destination="@id/connected_apps_nav_graph" />
-        <action
-            android:id="@+id/action_homeFragment_to_migrationActivity"
-            app:destination="@id/migrationActivity" />
-        <action
-            android:id="@+id/action_homeFragment_to_manageDataFragment"
+            android:id="@+id/action_newHomeFragment_to_manageData"
             app:destination="@+id/manageDataFragment" />
         <action
-            android:id="@+id/action_homeFragment_to_systemUpdateActivity"
-            app:destination="@id/systemUpdateActivity" />
+            android:id="@+id/action_newHomeFragment_to_connectedDevicesFragment"
+            app:destination="@+id/device_management_nav_graph" />
         <action
-            android:id="@+id/action_homeFragment_to_exportSetupActivity"
+            android:id="@+id/action_newHomeFragment_to_newDevicesFragment"
+            app:destination="@+id/devices_nav_graph" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_playStoreActivity"
+            app:destination="@+id/playstore_activity" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_connectedAppsFragment"
+            app:destination="@id/connected_apps_nav_graph" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_fitnessAppFragment"
+            app:destination="@id/fitness_app_nav_graph" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_medicalAppFragment"
+            app:destination="@id/medical_app_nav_graph" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_combinedPermissionsFragment"
+            app:destination="@id/combined_permissions_nav_graph" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_exportSetupActivity"
             app:destination="@id/exportSetupActivity" />
         <action
-            android:id="@+id/action_homeFragment_to_playstoreActivity"
-            app:destination="@id/playstore_activity" />
-        <action
-            android:id="@+id/action_homeFragment_to_onboardingActivity"
-            app:destination="@id/onboardingActivity" />
-        <action
-            android:id="@+id/action_homeFragment_to_connectedDevicesFragment"
-            app:destination="@id/device_management_nav_graph" />
+            android:id="@+id/action_newHomeFragment_to_migrationActivity"
+            app:destination="@id/migrationActivity" />
     </fragment>
-
-    <activity
-        android:id="@+id/onboardingActivity"
-        android:name="com.android.healthconnect.controller.onboarding.ConnectAppsOnboardingActivity" />
 
     <activity
         android:id="@+id/migrationActivity"
@@ -115,18 +106,10 @@
         android:name="com.android.healthconnect.controller.exportimport.ImportFlowActivity"
         app:action="android.health.connect.action.START_IMPORT_FLOW" />
 
-    <activity
-        android:id="@+id/systemUpdateActivity"
-        app:action="android.settings.SYSTEM_UPDATE_SETTINGS"
-        android:label="systemUpdateActivity" />
-
     <fragment
         android:id="@+id/backupAndRestoreSettingsFragment"
         android:name="com.android.healthconnect.controller.backuprestore.BackupAndRestoreSettingsFragment"
         android:label="@string/backup_and_restore_settings_screen_title">
-        <action
-            android:id="@+id/action_backupAndRestoreSettingsFragment_to_systemUpdateActivity"
-            app:destination="@id/systemUpdateActivity" />
         <action
             android:id="@+id/action_backupAndRestoreSettingsFragment_to_scheduledExportFragment"
             app:destination="@id/scheduledExportFragment" />

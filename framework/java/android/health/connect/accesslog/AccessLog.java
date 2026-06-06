@@ -24,6 +24,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
@@ -47,8 +48,6 @@ import java.util.Set;
 /**
  * A class to represent access log which is logged whenever a package requests a read on a record
  * type
- *
- * @hide
  */
 @SystemApi
 public final class AccessLog implements Parcelable {
@@ -67,8 +66,8 @@ public final class AccessLog implements Parcelable {
      * @param recordTypes List of Record class type the was accessed
      * @param accessTimeInMillis time when the access was requested
      * @param operationType Type of access
-     * @hide
      */
+    @Hide
     public AccessLog(
             @NonNull String packageName,
             @NonNull @RecordTypeIdentifier.RecordType List<Integer> recordTypes,
@@ -96,8 +95,8 @@ public final class AccessLog implements Parcelable {
      * @param operationType Type of access
      * @param medicalResourceTypes Set of {@link MedicalResourceType}s that was accessed by the app
      * @param isMedicalDataSourceAccessed Whether or not any {@link MedicalDataSource}s was accessed
-     * @hide
      */
+    @Hide
     public AccessLog(
             @NonNull String packageName,
             long accessTimeInMillis,
@@ -199,7 +198,7 @@ public final class AccessLog implements Parcelable {
         /** Identifier for delete operation done on user health data. */
         public static final int OPERATION_TYPE_DELETE = Constants.DELETE;
 
-        /** @hide */
+        @Hide
         @IntDef({OPERATION_TYPE_UPSERT, OPERATION_TYPE_DELETE, OPERATION_TYPE_READ})
         @Retention(RetentionPolicy.SOURCE)
         public @interface OperationTypes {}

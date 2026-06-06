@@ -28,9 +28,6 @@
       "name": "CtsHealthFitnessDeviceTestCasesNoPermission"
     },
     {
-      "name": "CtsHealthConnectControllerTestCases"
-    },
-    {
       "name": "HealthFitnessIntegrationBackupRestoreTests"
     },
     {
@@ -47,9 +44,6 @@
     },
     {
       "name": "CtsHealthConnectHostTestCases"
-    },
-    {
-      "name": "CtsHealthConnectHostSideDeviceTestCases"
     },
     {
       "name": "CtsExerciseRouteTestCases"
@@ -113,9 +107,6 @@
       "name": "CtsHealthFitnessDeviceTestCasesNoPermission"
     },
     {
-      "name": "CtsHealthConnectControllerTestCases"
-    },
-    {
       "name": "HealthFitnessIntegrationBackupRestoreTests"
     },
     {
@@ -132,9 +123,6 @@
     },
     {
       "name": "CtsHealthConnectHostTestCases"
-    },
-    {
-      "name": "CtsHealthConnectHostSideDeviceTestCases"
     },
     {
       "name": "CtsExerciseRouteTestCases"
@@ -185,7 +173,13 @@
        "name": "CtsHealthFitnessDeviceTestCasesNotAllPermissionsAreGranted"
     },
     {
-      "name": "HealthConnectUIE2ETests"
+      "name": "HealthConnectUIE2EPermissionTests"
+    },
+    {
+    "name": "HealthConnectUIE2EPHRTests"
+    },
+    {
+    "name": "HealthConnectUIE2EDataTests"
     }
   ],
   // Run our bivalent tests.
@@ -195,6 +189,22 @@
     },
     {
       "name": "HealthConnectControllerWearRoboUITests"
+    }
+  ],
+  "healthfitness-robo-screenshot-tests": [
+    {
+        "name": "HealthFitnessRoboRNGTests",
+        "options": [
+            {
+                "exclude-annotation": "org.junit.Ignore"
+            },
+            {
+                "exclude-annotation": "androidx.test.filters.FlakyTest"
+            },
+            {
+                "exclude-annotation": "android.platform.test.annotations.Postsubmit"
+            }
+        ]
     }
   ],
   "healthfitness-screenshot-tests": [

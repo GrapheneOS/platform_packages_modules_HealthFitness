@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,6 +33,7 @@ import android.health.connect.HealthDataCategory;
 import android.net.Uri;
 import android.os.Process;
 import android.os.UserHandle;
+import android.os.UserManager;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -44,6 +46,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -57,20 +60,27 @@ public class PermissionPackageChangesOrchestratorTest {
 
     private int mCurrentUid;
     private PermissionPackageChangesOrchestrator mOrchestrator;
-    private Context mContext;
 
     @Mock private HealthConnectPermissionHelper mHelper;
     @Mock private HealthPermissionIntentAppsTracker mTracker;
     @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock private TrackerManager mTrackerManager;
-    @Mock private UserHandle mUserHandle;
+    private UserHandle mUserHandle = CURRENT_USER;
+    @Mock private UserManager mUserManager;
+    @Mock private Context mContext;
+    @Mock private HealthConnectThreadScheduler mThreadScheduler;
 
     @Mock private HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
 
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
-        mContext = ApplicationProvider.getApplicationContext();
-        mCurrentUid = mContext.getPackageManager().getPackageUid(SELF_PACKAGE_NAME, 0);
+        Context context = ApplicationProvider.getApplicationContext();
+        mCurrentUid = context.getPackageManager().getPackageUid(SELF_PACKAGE_NAME, 0);
+
+        when(mContext.getPackageManager()).thenReturn(context.getPackageManager());
+        when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+        when(mUserManager.isUserUnlocked(any())).thenReturn(true);
+
         mOrchestrator =
                 new PermissionPackageChangesOrchestrator(
                         mTracker,
@@ -79,7 +89,7 @@ public class PermissionPackageChangesOrchestratorTest {
                         mHelper,
                         mUserHandle,
                         mHealthDataCategoryPriorityHelper,
-                        new HealthConnectThreadScheduler());
+                        mThreadScheduler);
         setIntentIsPresent(/* isIntentPresent= */ true);
         setShouldEnforcePermissionUsageIntent(/* shouldEnforce= */ true);
     }
@@ -122,10 +132,25 @@ public class PermissionPackageChangesOrchestratorTest {
 
     @Test
     public void testPackageRemoved_refreshesPassiveTracker() {
+        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
         mOrchestrator.onReceive(
                 mContext,
                 buildPackageIntent(Intent.ACTION_PACKAGE_REMOVED, /* isReplaced= */ false));
+        // One call is to refresh passive tracking and one call is to update Priority List
+        verify(mThreadScheduler, times(2)).scheduleInternalTask(taskCaptor.capture());
+        taskCaptor.getAllValues().get(0).run();
+
         verify(mTrackerManager).initializeOrRefresh();
+    }
+
+    @Test
+    public void testPackageRemoved_passiveTracker_scheduledOnBackgroundThread() {
+        mOrchestrator.onReceive(
+                mContext,
+                buildPackageIntent(Intent.ACTION_PACKAGE_REMOVED, /* isReplaced= */ false));
+
+        // One call is to refresh passive tracking and one call is to update Priority List
+        verify(mThreadScheduler, times(2)).scheduleInternalTask(any());
     }
 
     @Test
@@ -155,7 +180,7 @@ public class PermissionPackageChangesOrchestratorTest {
         mOrchestrator.onReceive(
                 mContext,
                 buildPackageIntent(Intent.ACTION_PACKAGE_REMOVED, /* isReplaced= */ true));
-        verify(mTrackerManager, never()).initializeOrRefresh();
+        verify(mThreadScheduler, never()).scheduleInternalTask(any());
     }
 
     @Test

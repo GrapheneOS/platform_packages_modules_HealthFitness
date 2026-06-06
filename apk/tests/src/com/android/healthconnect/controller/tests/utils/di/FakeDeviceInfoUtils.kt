@@ -26,23 +26,26 @@ import com.android.healthconnect.controller.utils.DeviceInfoUtils
 class FakeDeviceInfoUtils : DeviceInfoUtils {
     private var sendFeedbackAvailable = false
 
-    private var playStoreAvailable = false
-
-    private var isHealthConnectAvailable = true
+    @Volatile private var playStoreAvailable = false
 
     private var isIntentHandlerAvailable = false
 
     var helpCenterInvoked = false
     var backupAndRestoreHelpCenterInvoked = false
     var healthFitnessPermissionsHelpCenterInvoked = false
+    var manageDataInvoked = false
+    var hcLearnMoreInvoked = false
+    var hcIntegrationInvoked = false
 
     fun reset() {
         sendFeedbackAvailable = false
         playStoreAvailable = false
-        isHealthConnectAvailable = true
         helpCenterInvoked = false
         backupAndRestoreHelpCenterInvoked = false
         healthFitnessPermissionsHelpCenterInvoked = false
+        manageDataInvoked = false
+        hcLearnMoreInvoked = false
+        hcIntegrationInvoked = false
     }
 
     fun setSendFeedbackAvailability(available: Boolean) {
@@ -53,16 +56,8 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
         playStoreAvailable = available
     }
 
-    fun setHealthConnectAvailable(isAvailable: Boolean) {
-        isHealthConnectAvailable = isAvailable
-    }
-
     fun setIntentHandlerAvailability(available: Boolean) {
         isIntentHandlerAvailable = available
-    }
-
-    override fun isHealthConnectAvailable(context: Context): Boolean {
-        return isHealthConnectAvailable
     }
 
     override fun isSendFeedbackAvailable(context: Context): Boolean {
@@ -81,6 +76,18 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
         backupAndRestoreHelpCenterInvoked = true
     }
 
+    override fun openHCManageDataLink(activity: FragmentActivity) {
+        manageDataInvoked = true
+    }
+
+    override fun openHCLearnMoreLink(activity: FragmentActivity) {
+        hcLearnMoreInvoked = true
+    }
+
+    override fun openHCIntegrationLink(activity: FragmentActivity) {
+        hcIntegrationInvoked = true
+    }
+
     override fun openHealthFitnessPermissionsLearnMoreLink(activity: FragmentActivity) {
         healthFitnessPermissionsHelpCenterInvoked = true
     }
@@ -89,9 +96,5 @@ class FakeDeviceInfoUtils : DeviceInfoUtils {
 
     override fun isIntentHandlerAvailable(context: Context, intent: Intent): Boolean {
         return isIntentHandlerAvailable
-    }
-
-    override fun isOnWatch(context: Context): Boolean {
-        return false
     }
 }

@@ -39,13 +39,17 @@ import com.android.healthconnect.controller.data.entries.datenavigation.DateNavi
 import com.android.healthconnect.controller.data.entries.datenavigation.toPeriod
 import com.android.healthconnect.controller.data.formatters.MenstruationPeriodFormatter
 import com.android.healthconnect.controller.data.formatters.shared.HealthDataEntryFormatter
+import com.android.healthconnect.controller.devices.api.IGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.permissions.data.toMedicalResourceType
+import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
 import com.android.healthconnect.controller.shared.app.MedicalDataSourceReader
+import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.SystemTimeSource
 import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.toLocalDate
+import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.Instant
@@ -53,6 +57,8 @@ import java.time.Period
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
@@ -60,14 +66,16 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * ([LoadMenstruationDataUseCase]) and aggregations ([LoadDataAggregationsUseCase]).).
  */
 @Singleton
-class LoadEntriesHelper
+open class LoadEntriesHelper
 @Inject
 constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
+    @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
     private val healthDataEntryFormatter: HealthDataEntryFormatter,
     private val menstruationPeriodFormatter: MenstruationPeriodFormatter,
     private val healthConnectManager: HealthConnectManager,
     private val dataSourceReader: MedicalDataSourceReader,
+    private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     private val timeSource: TimeSource = SystemTimeSource,
 ) {
     private val dateFormatter = LocalDateTimeFormatter(context)
@@ -86,6 +94,9 @@ constructor(
         ascending: Boolean = false,
         pageSize: Int = 1000,
     ): List<Record> {
+        val currentDeviceId =
+            if (deviceDataProvidersApi()) getCurrentDeviceIdUseCase.getOrNull() else null
+
         val filter =
             buildReadRecordsRequestUsingFilters(
                 data,
@@ -93,12 +104,13 @@ constructor(
                 packageName,
                 ascending,
                 pageSize,
+                currentDeviceId,
             )
         val records =
             suspendCancellableCoroutine<ReadRecordsResponse<*>> { continuation ->
                     healthConnectManager.readRecords(
                         filter,
-                        Runnable::run,
+                        dispatcher.asExecutor(),
                         continuation.asOutcomeReceiver(),
                     )
                 }
@@ -108,7 +120,7 @@ constructor(
     }
 
     /** Returns a list of records from an input sorted in descending order of their start time. */
-    suspend fun readRecords(input: LoadDataEntriesInput): List<Record> {
+    open suspend fun readRecords(input: LoadDataEntriesInput): List<Record> {
         val timeFilterRange =
             getTimeFilter(input.displayedStartTime, input.period, endTimeExclusive = true)
         val dataTypes = HealthPermissionToDatatypeMapper.getDataTypes(input.permissionType)
@@ -163,7 +175,7 @@ constructor(
                 }
                 .flatten()
 
-        return if (records.isEmpty()) null else getRelevantDisplayTime(records.first())
+        return records.maxOfOrNull { getRelevantDisplayTime(it) }
     }
 
     /** Returns a list of records from a MedicalPermissionType. */
@@ -186,7 +198,7 @@ constructor(
             suspendCancellableCoroutine<ReadMedicalResourcesResponse> { continuation ->
                     healthConnectManager.readMedicalResources(
                         filter,
-                        Runnable::run,
+                        dispatcher.asExecutor(),
                         continuation.asOutcomeReceiver(),
                     )
                 }
@@ -210,20 +222,13 @@ constructor(
             return listOf()
         }
         if (period == DateNavigationPeriod.PERIOD_DAY) {
-            return entries
-                .map { record ->
-                    if (record is MenstruationPeriodRecord) {
-                        menstruationPeriodFormatter.format(
-                            startTime,
-                            record,
-                            period,
-                            showDataOrigin,
-                        )
-                    } else {
-                        getFormatterRecord(record, showDataOrigin)
-                    }
+            return entries.mapNotNull { record ->
+                if (record is MenstruationPeriodRecord) {
+                    menstruationPeriodFormatter.format(startTime, record, period, showDataOrigin)
+                } else {
+                    getFormatterRecord(record, showDataOrigin)
                 }
-                .filterNotNull()
+            }
         }
 
         val entriesWithSectionHeaders: MutableList<FormattedEntry> = mutableListOf()
@@ -354,7 +359,7 @@ constructor(
         return try {
             healthDataEntryFormatter.format(record, showDataOrigin)
         } catch (ex: Exception) {
-            Log.i(TAG, "Failed to format record!")
+            Log.i(TAG, "Failed to format record!", ex)
             null
         }
     }
@@ -390,6 +395,7 @@ constructor(
         packageName: String?,
         ascending: Boolean = true,
         pageSize: Int = 1000,
+        currentDeviceId: String?,
     ): ReadRecordsRequestUsingFilters<out Record> {
         val filter =
             ReadRecordsRequestUsingFilters.Builder(data)
@@ -398,6 +404,18 @@ constructor(
                 .setTimeRangeFilter(timeFilterRange)
         if (packageName != null) {
             filter.addDataOrigins(DataOrigin.Builder().setPackageName(packageName).build()).build()
+        }
+        if (deviceDataProvidersApi() && currentDeviceId != null && packageName == currentDeviceId) {
+            filter.addDataOrigins(
+                DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build()
+            )
+        }
+        if (
+            deviceDataProvidersApi() &&
+                currentDeviceId != null &&
+                packageName == DEVICE_DATA_PROVIDER_PACKAGE
+        ) {
+            filter.addDataOrigins(DataOrigin.Builder().setPackageName(currentDeviceId).build())
         }
         return filter.build()
     }

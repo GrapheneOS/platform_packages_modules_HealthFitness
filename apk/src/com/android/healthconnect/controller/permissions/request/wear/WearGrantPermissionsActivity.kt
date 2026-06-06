@@ -23,18 +23,19 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_NAMES
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_RESULTS
-import android.health.connect.HealthPermissions
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.permissions.request.RequestPermissionViewModel
 import com.android.healthfitness.flags.Flags
+import com.android.modules.utils.build.SdkLevel
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Wear Grant Permissions activity for Health Connect. */
 @AndroidEntryPoint(ComponentActivity::class)
@@ -51,7 +52,7 @@ class WearGrantPermissionsActivity : Hilt_WearGrantPermissionsActivity() {
 
         if (
             !getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH) ||
-                !Flags.replaceBodySensorPermissionEnabled()
+                !SdkLevel.isAtLeastB()
         ) {
             Log.e(
                 TAG,
@@ -70,36 +71,55 @@ class WearGrantPermissionsActivity : Hilt_WearGrantPermissionsActivity() {
         val rawPermissionStrings = getPermissionStrings()
         requestPermissionsViewModel.init(packageName, rawPermissionStrings)
 
-        val grantableHealthPermissions =
-            requestPermissionsViewModel.grantableHealthPermissionsList.value
-        // Dismiss this request if there are no valid permissions requested.
-        if (grantableHealthPermissions.isNullOrEmpty()) {
-            finish()
-            return
-        }
-
-        // Dismiss this request if any permission is USER_FIXED.
-        if (
-            requestPermissionsViewModel.isAnyPermissionUserFixed(
-                packageName,
-                grantableHealthPermissions.map { it.toString() }.toTypedArray(),
-            )
-        ) {
-            handlePermissionResults()
-            finish()
-            return
-        }
-
-        // Launch composable UI.
-        val root = ComposeView(this)
-        root.setContent {
-            WearGrantPermissionsScreen(requestPermissionsViewModel) {
-                requestPermissionsViewModel.requestHealthPermissions(packageName)
-                handlePermissionResults()
-                finish()
+        // Observe the list instead of checking .value immediately.
+        // This prevents the race condition where we finish() before the list is loaded.
+        requestPermissionsViewModel.grantableHealthPermissionsList.observe(this) {
+            grantableHealthPermissions ->
+            if (grantableHealthPermissions == null) {
+                // Still loading, do nothing yet
+                return@observe
             }
+
+            if (grantableHealthPermissions.isEmpty()) {
+                Log.d(TAG, "grantableHealthPermissions is empty after load")
+                finish()
+                return@observe
+            }
+
+            lifecycleScope.launch {
+                // Dismiss this request if any permission is USER_FIXED.
+                if (
+                    requestPermissionsViewModel.isAnyPermissionUserFixed(
+                        packageName,
+                        grantableHealthPermissions.map { it.toString() }.toTypedArray(),
+                    )
+                ) {
+                    handlePermissionResults()
+                    finish()
+                    return@launch
+                }
+
+                // Launch composable UI.
+                val root = ComposeView(this@WearGrantPermissionsActivity)
+                root.setContent {
+                    WearGrantPermissionsScreen(requestPermissionsViewModel) {
+                        if (Flags.healthPermissionReaderImprovements()) {
+                            lifecycleScope.launch {
+                                requestPermissionsViewModel.requestAllHealthPermissions(packageName)
+                                handlePermissionResults()
+                                finish()
+                            }
+                        } else {
+                            requestPermissionsViewModel.requestHealthPermissions(packageName)
+                            handlePermissionResults()
+                            finish()
+                        }
+                    }
+                }
+                setContentView(root)
+            }
+            requestPermissionsViewModel.grantableHealthPermissionsList.removeObservers(this)
         }
-        setContentView(root)
     }
 
     // TODO: b/376845793 - Reuse handlePermissionResults code in phone and wear, potentially move

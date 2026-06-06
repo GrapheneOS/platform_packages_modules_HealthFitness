@@ -21,6 +21,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
 import com.android.healthconnect.controller.R
@@ -42,8 +43,10 @@ import com.android.healthconnect.controller.utils.logging.FitnessAppOnboardingPa
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Shows all the [FitnessPermission]s of an app. The user can toggle on/off any or all permissions.
@@ -98,8 +101,15 @@ class FitnessAppOnboardingFragment : Hilt_FitnessAppOnboardingFragment() {
             logger.logInteraction(
                 FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
             )
-            findNavController().popBackStack()
-            viewModel.done()
+            if (Flags.healthPermissionReaderImprovements()) {
+                lifecycleScope.launch {
+                    findNavController().popBackStack()
+                    viewModel.done()
+                }
+            } else {
+                findNavController().popBackStack()
+                viewModel.legacyDone()
+            }
         }
 
         val backButton = getSecondaryButton()

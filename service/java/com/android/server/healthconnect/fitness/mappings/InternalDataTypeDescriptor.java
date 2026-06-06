@@ -22,6 +22,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static com.android.internal.util.Preconditions.checkArgument;
 import static com.android.server.healthconnect.fitness.mappings.RecordTypeIdForUuid.RECORD_TYPE_ID_FOR_UUID_UNKNOWN;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 
@@ -29,13 +30,14 @@ import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 
 import java.util.Objects;
 
-/** @hide */
+@Hide
 final class InternalDataTypeDescriptor {
     @RecordTypeIdentifier.RecordType private final int mRecordTypeIdentifier;
     private final RecordHelper<?> mRecordHelper;
     @RecordTypeIdForUuid.Type private final int mRecordTypeIdForUuid;
     private final int mLoggingEnum;
     private final boolean mIsDerived;
+    private final boolean mSupportGranularityLogging;
 
     private InternalDataTypeDescriptor(Builder builder) {
         checkArgument(builder.mRecordTypeIdentifier != RECORD_TYPE_UNKNOWN);
@@ -48,6 +50,7 @@ final class InternalDataTypeDescriptor {
         mRecordTypeIdForUuid = builder.mRecordTypeIdForUuid;
         mLoggingEnum = builder.mLoggingEnum;
         mIsDerived = builder.mIsDerived;
+        mSupportGranularityLogging = builder.mSupportGranularityLogging;
     }
 
     @RecordTypeIdentifier.RecordType
@@ -72,6 +75,10 @@ final class InternalDataTypeDescriptor {
         return mIsDerived;
     }
 
+    boolean supportGranularityLogging() {
+        return mSupportGranularityLogging;
+    }
+
     interface RecordTypeIdentifierBuilderStep {
         RecordHelperBuilderStep setRecordTypeIdentifier(
                 @RecordTypeIdentifier.RecordType int recordTypeIdentifier);
@@ -92,6 +99,8 @@ final class InternalDataTypeDescriptor {
 
     interface BuildStep {
         BuildStep setDerived();
+
+        BuildStep setSupportGranularityLogging();
 
         InternalDataTypeDescriptor build();
     }
@@ -115,6 +124,7 @@ final class InternalDataTypeDescriptor {
         private int mLoggingEnum = HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__DATA_TYPE_UNKNOWN;
 
         private boolean mIsDerived = false;
+        private boolean mSupportGranularityLogging = false;
 
         private Builder() {}
 
@@ -150,6 +160,12 @@ final class InternalDataTypeDescriptor {
         @Override
         public Builder setDerived() {
             mIsDerived = true;
+            return this;
+        }
+
+        @Override
+        public Builder setSupportGranularityLogging() {
+            mSupportGranularityLogging = true;
             return this;
         }
 

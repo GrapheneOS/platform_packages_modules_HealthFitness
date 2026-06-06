@@ -16,6 +16,7 @@
 
 package android.health.connect.restore;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.HealthConnectException;
@@ -31,8 +32,6 @@ import java.util.Objects;
 /**
  * Exception specifically encountered while staging HealthConnect data. Wraps errors encountered for
  * all files while staging all the files.
- *
- * @hide
  */
 @SystemApi
 public final class StageRemoteDataException extends RuntimeException implements Parcelable {
@@ -50,7 +49,7 @@ public final class StageRemoteDataException extends RuntimeException implements 
         }
     }
 
-    /** @hide */
+    @Hide
     public StageRemoteDataException(
             @NonNull Map<String, HealthConnectException> exceptionsByFileNames) {
         super("StageRemoteDataException");

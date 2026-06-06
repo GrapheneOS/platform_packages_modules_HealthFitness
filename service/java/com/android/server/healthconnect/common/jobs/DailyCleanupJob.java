@@ -16,8 +16,10 @@
 
 package com.android.server.healthconnect.common.jobs;
 
+import android.annotation.Hide;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
@@ -36,9 +38,8 @@ import java.util.List;
 
 /**
  * A service that is run periodically to handle deletion of stale entries in HC DB.
- *
- * @hide
  */
+@Hide
 public class DailyCleanupJob {
 
     private static final String TAG = "HealthConnectAutoDelete";
@@ -73,6 +74,11 @@ public class DailyCleanupJob {
             deleteStaleRecordEntries();
             deleteStaleChangeLogEntries();
             deleteStaleAccessLogEntries();
+            if (Flags.resizeLargeAppIcons() && !mPreferencesManager.getAppIconsResizeCompleted()) {
+                if (mAppInfoHelper.resizeLargeAppIcons()) {
+                    mPreferencesManager.setAppIconsResizeCompleted(true);
+                }
+            }
             // Update the recordTypesUsed by packages if required after the deletion of records.
             mAppInfoHelper.syncAppInfoRecordTypesUsed();
             // Re-sync activity dates table

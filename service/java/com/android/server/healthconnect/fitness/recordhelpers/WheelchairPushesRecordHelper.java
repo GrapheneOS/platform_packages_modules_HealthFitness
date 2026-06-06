@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGER;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.AggregationType;
@@ -38,9 +39,8 @@ import java.util.List;
 
 /**
  * Helper class for WheelchairPushesRecord.
- *
- * @hide
  */
+@Hide
 public final class WheelchairPushesRecordHelper
         extends IntervalRecordHelper<WheelchairPushesRecordInternal> {
     private static final String WHEELCHAIR_PUSHES_RECORD_TABLE_NAME =

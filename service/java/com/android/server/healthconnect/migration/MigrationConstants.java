@@ -16,14 +16,15 @@
 
 package com.android.server.healthconnect.migration;
 
+import android.annotation.Hide;
+
 import java.time.Duration;
 import java.time.LocalDate;
 
 /**
  * Migration related constants.
- *
- * @hide
  */
+@Hide
 public final class MigrationConstants {
     private MigrationConstants() {}
 

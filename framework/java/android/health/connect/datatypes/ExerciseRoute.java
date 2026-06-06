@@ -17,6 +17,7 @@
 package android.health.connect.datatypes;
 
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Length;
@@ -82,7 +83,7 @@ public final class ExerciseRoute implements Parcelable {
         return Objects.hash(getRouteLocations());
     }
 
-    /** @hide */
+    @Hide
     public ExerciseRouteInternal toRouteInternal() {
         List<ExerciseRouteInternal.LocationInternal> routeLocations =
                 new ArrayList<>(getRouteLocations().size());
@@ -242,7 +243,7 @@ public final class ExerciseRoute implements Parcelable {
             return mAltitude;
         }
 
-        /** @hide */
+        @Hide
         public ExerciseRouteInternal.LocationInternal toExerciseRouteLocationInternal() {
             ExerciseRouteInternal.LocationInternal locationInternal =
                     new ExerciseRouteInternal.LocationInternal()
@@ -362,8 +363,8 @@ public final class ExerciseRoute implements Parcelable {
 
             /**
              * @return Object of {@link Location} without validating the values.
-             * @hide
              */
+            @Hide
             @NonNull
             public Location buildWithoutValidation() {
                 return new Location(

@@ -22,6 +22,7 @@ import static android.healthconnect.cts.HostSideTestUtil.TEST_APP_PKG_NAME;
 import static android.healthconnect.cts.HostSideTestUtil.clearData;
 import static android.healthconnect.cts.HostSideTestUtil.grantPermissionsWithAdb;
 import static android.healthconnect.cts.HostSideTestUtil.isHardwareSupported;
+import static android.healthconnect.cts.HostSideTestUtil.resetTime;
 import static android.healthfitness.api.ApiMethod.CREATE_MEDICAL_DATA_SOURCE;
 import static android.healthfitness.api.ApiMethod.DELETE_MEDICAL_DATA_SOURCE_WITH_DATA;
 import static android.healthfitness.api.ApiMethod.DELETE_MEDICAL_RESOURCES_BY_IDS;
@@ -37,10 +38,10 @@ import static android.healthfitness.api.ApiStatus.SUCCESS;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.cts.statsdatom.lib.AtomTestUtils;
 import android.cts.statsdatom.lib.ConfigUtils;
 import android.cts.statsdatom.lib.DeviceUtils;
 import android.cts.statsdatom.lib.ReportUtils;
-import android.healthconnect.cts.HostSideTestUtil;
 import android.healthfitness.api.ApiMethod;
 import android.healthfitness.api.ApiStatus;
 import android.healthfitness.api.ForegroundState;
@@ -55,6 +56,7 @@ import com.android.tradefed.build.IBuildInfo;
 import com.android.tradefed.testtype.DeviceJUnit4ClassRunner;
 import com.android.tradefed.testtype.IBuildReceiver;
 import com.android.tradefed.testtype.junit4.BaseHostJUnit4Test;
+import com.android.tradefed.util.RunUtil;
 
 import com.google.protobuf.ExtensionRegistry;
 
@@ -64,15 +66,18 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.time.Instant;
 import java.util.List;
 
 @RunWith(DeviceJUnit4ClassRunner.class)
 public class HealthConnectServiceStatsTests extends BaseHostJUnit4Test implements IBuildReceiver {
     @Rule
     public final CheckFlagsRule mCheckFlagsRule =
-            HostFlagsValueProvider.createCheckFlagsRule(this::getDevice);
+            HostFlagsValueProvider.createCheckFlagsRule(this::getDevice, this.getClass());
 
     private IBuildInfo mCtsBuild;
+    private Instant mTestStartTime;
+    private Instant mTestStartTimeOnDevice;
 
     @Before
     public void setUp() throws Exception {
@@ -80,8 +85,8 @@ public class HealthConnectServiceStatsTests extends BaseHostJUnit4Test implement
             return;
         }
         assertThat(mCtsBuild).isNotNull();
-        // TODO(b/313055175): Do not disable rate limiting once b/300238889 is resolved.
-        HostSideTestUtil.setupRateLimitingFeatureFlag(getDevice());
+        mTestStartTime = Instant.now();
+        mTestStartTimeOnDevice = Instant.ofEpochMilli(getDevice().getDeviceDate());
         ConfigUtils.removeConfig(getDevice());
         ReportUtils.clearReports(getDevice());
         // b/396574091: Grant all permissions that the test helper app needs.
@@ -96,11 +101,10 @@ public class HealthConnectServiceStatsTests extends BaseHostJUnit4Test implement
         if (!isHardwareSupported(getDevice())) {
             return;
         }
-        // TODO(b/313055175): Do not disable rate limiting once b/300238889 is resolved.
-        HostSideTestUtil.restoreRateLimitingFeatureFlag(getDevice());
         ConfigUtils.removeConfig(getDevice());
         ReportUtils.clearReports(getDevice());
         clearData(getDevice());
+        resetTime(getDevice(), mTestStartTime, mTestStartTimeOnDevice);
     }
 
     @Override
@@ -612,6 +616,7 @@ public class HealthConnectServiceStatsTests extends BaseHostJUnit4Test implement
 
         DeviceUtils.runDeviceTests(
                 getDevice(), TEST_APP_PKG_NAME, SERVICE_LOG_TESTS_HELPER, testName);
+        RunUtil.getDefault().sleep(AtomTestUtils.WAIT_TIME_LONG);
         ExtensionRegistry registry = ExtensionRegistry.newInstance();
         ApiExtensionAtoms.registerAllExtensions(registry);
 

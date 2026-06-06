@@ -17,7 +17,6 @@
 package com.android.server.healthconnect.exportimport;
 
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_ERROR_CLEARING_LOG_TABLES;
-import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_ERROR_CLEARING_PHR_TABLES;
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_ERROR_NONE;
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_ERROR_UNKNOWN;
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_LOST_FILE_ACCESS;
@@ -27,6 +26,7 @@ import static com.android.healthfitness.flags.Flags.extendExportImportTelemetry;
 import static com.android.server.healthconnect.exportimport.ExportImportLogger.NO_VALUE_RECORDED;
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_EXPORT_UNSUCCESSFUL_GENERIC_ERROR;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.health.connect.exportimport.ScheduledExportStatus.DataExportError;
@@ -34,14 +34,10 @@ import android.net.Uri;
 import android.os.UserHandle;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.notifications.HealthConnectNotificationSender;
-import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
-import com.android.server.healthconnect.phr.storage.MedicalResourceHelper;
-import com.android.server.healthconnect.phr.storage.MedicalResourceIndicesHelper;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.storage.HealthConnectDatabase;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -58,9 +54,8 @@ import java.util.List;
 /**
  * Class that manages export related tasks. In this context, export means to make an encrypted copy
  * of Health Connect data that the user can store in some online storage solution.
- *
- * @hide
  */
+@Hide
 public class ExportManager {
 
     @VisibleForTesting static final String LOCAL_EXPORT_DIR_NAME = "export_import";
@@ -92,12 +87,6 @@ public class ExportManager {
     @VisibleForTesting
     public static final List<String> TABLES_TO_CLEAR =
             List.of(AccessLogsHelper.TABLE_NAME, ChangeLogsHelper.TABLE_NAME);
-
-    private static final List<String> PHR_TABLES_TO_CLEAR =
-            List.of(
-                    MedicalDataSourceHelper.getMainTableName(),
-                    MedicalResourceHelper.getMainTableName(),
-                    MedicalResourceIndicesHelper.getTableName());
 
     public ExportManager(
             Context context,
@@ -193,24 +182,6 @@ public class ExportManager {
                 sendNotificationIfEnabled(
                         userHandle, NOTIFICATION_TYPE_EXPORT_UNSUCCESSFUL_GENERIC_ERROR);
                 return false;
-            }
-
-            if (!Flags.personalHealthRecordEnableExportImport()) {
-                try {
-                    deletePhrTablesContent(dbContext);
-                } catch (Exception e) {
-                    mErrorReporter.failed(
-                            ErrorReporter.CLEAR_PHR_TABLES, e, intSizeInKb(localExportDbFile));
-                    recordError(
-                            DATA_EXPORT_ERROR_CLEARING_PHR_TABLES,
-                            startTimeMillis,
-                            intSizeInKb(localExportDbFile),
-                            /* Compressed size will be 0, not yet compressed */
-                            intSizeInKb(localExportZipFile));
-                    sendNotificationIfEnabled(
-                            userHandle, NOTIFICATION_TYPE_EXPORT_UNSUCCESSFUL_GENERIC_ERROR);
-                    return false;
-                }
             }
 
             try {
@@ -358,7 +329,7 @@ public class ExportManager {
             throws IOException {
         Slog.i(TAG, "Export to URI started.");
         try (OutputStream outputStream =
-                dbContext.getContentResolver().openOutputStream(destination)) {
+                dbContext.getContentResolver().openOutputStream(destination, "wt")) {
             if (outputStream == null) {
                 throw new IOException("Unable to copy data to URI for export.");
             }
@@ -381,16 +352,6 @@ public class ExportManager {
         Slog.i(TAG, "Drop log tables completed.");
     }
 
-    private void deletePhrTablesContent(HealthConnectContext dbContext) {
-        try (HealthConnectDatabase exportDatabase =
-                new HealthConnectDatabase(dbContext, LOCAL_EXPORT_DATABASE_FILE_NAME)) {
-            for (String tableName : PHR_TABLES_TO_CLEAR) {
-                exportDatabase.getWritableDatabase().execSQL("DELETE FROM " + tableName + ";");
-            }
-        }
-        Slog.i(TAG, "Drop phr tables completed.");
-    }
-
     /***
      * Returns the size of a file in Kb for logging
      *
@@ -401,7 +362,7 @@ public class ExportManager {
         return (int) (file.length() / 1024.0);
     }
 
-    /** Sends export status notification if export_import_fast_follow flag enabled. */
+    /** Sends export status notification. */
     private void sendNotificationIfEnabled(UserHandle userHandle, int notificationType) {
         mNotificationSender.sendNotificationAsUser(
                 mNotificationFactory.createNotification(notificationType), userHandle);
@@ -413,7 +374,6 @@ public class ExportManager {
         static final int URI_EXPORT = 2;
         static final int LOST_EXPORT_LOCATION_ACCESS = 3;
         static final int COMPRESSION = 4;
-        static final int CLEAR_PHR_TABLES = 5;
         static final int CLEAR_LOG_TABLES = 6;
 
         /**
@@ -430,8 +390,6 @@ public class ExportManager {
                 case LOST_EXPORT_LOCATION_ACCESS ->
                         Slog.e(TAG, "Lost access to export location", cause);
                 case COMPRESSION -> Slog.e(TAG, "Failed to compress local file for export", cause);
-                case CLEAR_PHR_TABLES ->
-                        Slog.e(TAG, "Failed to clear phr tables in preparation for export", cause);
                 case CLEAR_LOG_TABLES ->
                         Slog.e(TAG, "Failed to clear log tables in preparation for export", cause);
             }

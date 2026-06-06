@@ -18,6 +18,7 @@ package android.health.connect.migration;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
@@ -31,8 +32,6 @@ import java.util.Objects;
 
 /**
  * Holds record migration data payload along with any migration-specific overrides.
- *
- * @hide
  */
 @SystemApi
 public final class RecordMigrationPayload extends MigrationPayload implements Parcelable {
@@ -114,7 +113,7 @@ public final class RecordMigrationPayload extends MigrationPayload implements Pa
         return mRecord;
     }
 
-    /** @hide */
+    @Hide
     public RecordInternal<?> getRecordInternal() {
         return mRecordInternal;
     }

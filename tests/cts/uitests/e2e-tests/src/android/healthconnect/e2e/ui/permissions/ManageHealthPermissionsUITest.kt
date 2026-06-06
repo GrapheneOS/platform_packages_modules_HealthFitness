@@ -37,6 +37,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.findTextAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextPatternAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.grantPermissionViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.hasUserFixedHealthPermissions
+import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToAppPermissions
 import android.healthconnect.testing.cts.ui.UiTestUtils.revokeAllHealthPermissionsViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollToEnd
@@ -44,11 +45,9 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.scrollUpToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.setPermissionsAsUserFixed
 import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
 import android.os.Process
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity
-import com.android.healthfitness.flags.Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY
 import com.google.common.truth.Truth.assertThat
 import java.util.regex.Pattern
 import org.junit.After
@@ -68,41 +67,39 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
     @Test
     fun showsListOfHealthConnectApps() {
         context.launchMainActivity {
-            navigateToManagePermissions()
-            scrollDownToAndFindText("Health Connect cts test app")
+            navigateToAppPermissions()
+            scrollDownToAndFindText("CtsHealthConnectTestAppAWithNormalReadWritePermission")
         }
     }
 
     @Test
     fun showsHelpAndFeedback() {
         context.launchMainActivity {
-            navigateToManagePermissions()
+            navigateToAppPermissions()
             scrollDownToAndFindText("Settings & help")
         }
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun onboardingActivity_launchedWhenAppPermissionsDenied() {
         context.launchMainActivity {
             revokeAllHealthPermissionsViaPackageManager(context, TEST_APP_PACKAGE_NAME)
-            navigateToManagePermissions()
-            scrollDownToAndFindText("Health Connect cts test app")
-            clickOnTextAndWaitForNewWindow("Health Connect cts test app")
+            navigateToAppPermissions()
+            scrollDownToAndFindText("CtsHealthConnectTestAppAWithNormalReadWritePermission")
+            clickOnTextAndWaitForNewWindow("CtsHealthConnectTestAppAWithNormalReadWritePermission")
             verifyOnboardingActivityLaunched()
         }
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun onboardingActivity_resetUserFixedPermissionFlagState() {
         context.launchMainActivity {
             revokeAllHealthPermissionsViaPackageManager(context, TEST_APP_PACKAGE_NAME)
             setPermissionsAsUserFixed(context, TEST_APP_PACKAGE_NAME, true)
             assertThat(hasUserFixedHealthPermissions(context, TEST_APP_PACKAGE_NAME)).isTrue()
-            navigateToManagePermissions()
-            scrollDownToAndFindText("Health Connect cts test app")
-            clickOnTextAndWaitForNewWindow("Health Connect cts test app")
+            navigateToAppPermissions()
+            scrollDownToAndFindText("CtsHealthConnectTestAppAWithNormalReadWritePermission")
+            clickOnTextAndWaitForNewWindow("CtsHealthConnectTestAppAWithNormalReadWritePermission")
             verifyOnboardingActivityLaunched()
             assertThat(hasUserFixedHealthPermissions(context, TEST_APP_PACKAGE_NAME)).isFalse()
         }
@@ -156,6 +153,7 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
             )
 
             // Attempt to revoke Heart rate permission from system app.
+            findTextAndClick("Vitals")
             findTextAndClick("Heart rate")
             // Assert permissipn not revoked.
             assertThat(
@@ -202,6 +200,7 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
             )
 
             // Attempt to revoke Heart rate permission from system app.
+            findTextAndClick("Vitals")
             findTextAndClick("Heart rate")
             // Assert permissipn not revoked.
             assertThat(
@@ -234,7 +233,7 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
         )
 
         context.launchMainActivity {
-            navigateToManagePermissions()
+            navigateToAppPermissions()
 
             scrollDownToAndFindText("Remove access for all apps")
             findTextAndClick("Remove access for all apps")
@@ -247,7 +246,7 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
     @Test
     fun showSearchOption() {
         context.launchMainActivity {
-            navigateToManagePermissions()
+            navigateToAppPermissions()
             clickOnDescAndWaitForNewWindow("Search apps")
             findText("Search apps")
         }
@@ -276,12 +275,6 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
         // We just export the MainActivity as the onboarding activity. Sufficient to simply
         // verify that the activity successfully launches.
         findText("MainActivity")
-    }
-
-    private fun navigateToManagePermissions() {
-        scrollDownToAndFindText("App permissions")
-        clickOnTextAndWaitForNewWindow("App permissions")
-        scrollDownToAndFindText("Allowed access")
     }
 
     fun clearPermissionFlag(context: Context, app: String, permissions: List<String>, flag: Int) {

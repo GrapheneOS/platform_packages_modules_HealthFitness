@@ -33,6 +33,7 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
@@ -58,10 +59,12 @@ import com.android.healthconnect.controller.shared.preference.HealthPreferenceNo
 import com.android.healthconnect.controller.utils.AttributeResolver
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
+import com.android.healthconnect.controller.utils.SettingsTransitionHelper.createMainlineServiceUpdateSettingsIntent
 import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.ToastManager
 import com.android.healthconnect.controller.utils.logging.BackupAndRestoreElement
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.toInstant
 import com.android.healthconnect.controller.utils.withinOneDayAfter
@@ -72,7 +75,6 @@ import com.android.healthfitness.flags.Flags.cloudBackupAndRestoreHcUi
 import com.android.settingslib.widget.BannerMessagePreferenceGroup
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
-import com.google.common.annotations.VisibleForTesting
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.Duration
 import java.time.Instant
@@ -167,10 +169,13 @@ class BackupAndRestoreSettingsFragment : Hilt_BackupAndRestoreSettingsFragment()
             }
         }
 
-        importFlowViewModel.lastImportCompletionInstant.observe(viewLifecycleOwner) {
-            importDataPreference.isEnabled = true
-            toastManager.showToast(requireActivity(), R.string.import_complete_toast_text)
-            importStatusViewModel.loadImportStatus()
+        importFlowViewModel.lastImportCompletionInstant.observe(viewLifecycleOwner) { instant ->
+            if (instant != null) {
+                importDataPreference.isEnabled = true
+                toastManager.showToast(requireActivity(), R.string.import_complete_toast_text)
+                importFlowViewModel.setLastCompletionInstant(null)
+                importStatusViewModel.loadImportStatus()
+            }
         }
 
         exportStatusViewModel.storedScheduledExportStatus.observe(viewLifecycleOwner) {
@@ -201,9 +206,10 @@ class BackupAndRestoreSettingsFragment : Hilt_BackupAndRestoreSettingsFragment()
                     } else {
                         scheduledExportPreference.setOnPreferenceClickListener {
                             findNavController()
-                                .navigate(
+                                .navigateSafe(
+                                    R.id.backupAndRestoreSettingsFragment,
                                     R.id
-                                        .action_backupAndRestoreSettingsFragment_to_scheduledExportFragment
+                                        .action_backupAndRestoreSettingsFragment_to_scheduledExportFragment,
                                 )
                             true
                         }
@@ -348,10 +354,7 @@ class BackupAndRestoreSettingsFragment : Hilt_BackupAndRestoreSettingsFragment()
                     getString(R.string.import_version_mismatch_error_banner_button),
                     BackupAndRestoreElement.IMPORT_VERSION_MISMATCH_ERROR_BANNER_BUTTON,
                 ) {
-                    findNavController()
-                        .navigate(
-                            R.id.action_backupAndRestoreSettingsFragment_to_systemUpdateActivity
-                        )
+                    startActivity(requireContext().createMainlineServiceUpdateSettingsIntent())
                 }
                 banner.title = getString(R.string.import_error_banner_title)
                 banner.key = IMPORT_ERROR_BANNER_KEY
@@ -461,7 +464,7 @@ class BackupAndRestoreSettingsFragment : Hilt_BackupAndRestoreSettingsFragment()
             val uriString = result.data?.extras?.getString(IMPORT_FILE_URI_KEY)
             Slog.i(TAG, "uri: $uriString")
             if (uriString != null) {
-                importDataPreference.setEnabled(false)
+                importDataPreference.isEnabled = false
                 toastManager.showToast(requireActivity(), R.string.import_in_progress_toast_text)
                 importFlowViewModel.triggerImportOfSelectedFile(Uri.parse(uriString))
             }

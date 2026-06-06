@@ -41,14 +41,12 @@ import android.health.connect.aidl.AggregateDataRequestParcel;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.StepsRecord;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
@@ -64,7 +62,6 @@ import com.android.server.healthconnect.storage.TransactionManager;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -77,8 +74,9 @@ public class FitnessRecordAggregateHelperTest {
 
     private static final String TEST_PACKAGE_NAME = "package.name";
 
-    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     private TransactionManager mTransactionManager;
@@ -118,7 +116,6 @@ public class FitnessRecordAggregateHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ADD_MISSING_ACCESS_LOGS)
     public void populateWithAggregation_accessLogRecorded() {
         TimeRangeFilter timeRangeFilter =
                 new LocalTimeRangeFilter.Builder()
@@ -143,7 +140,6 @@ public class FitnessRecordAggregateHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_ACTIVITY_INTENSITY_DB})
     public void populateWithAggregation_flagsEnabled_readAccessLogRecorded() {
         Instant testStartTime = Instant.now();
 
@@ -186,7 +182,6 @@ public class FitnessRecordAggregateHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_ACTIVITY_INTENSITY_DB})
     public void populateWithAggregation_accessLogDisabled_readAccessLogNotRecorded() {
         String readerPackage = "reader.package";
         mFitnessTestUtils.insertApp(readerPackage);

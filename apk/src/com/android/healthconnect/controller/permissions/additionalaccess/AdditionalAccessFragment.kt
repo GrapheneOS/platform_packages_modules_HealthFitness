@@ -23,13 +23,14 @@ import android.health.connect.HealthPermissions
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.android.healthconnect.controller.R
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.ALWAYS_ALLOW
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.ASK_EVERY_TIME
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.NOT_DECLARED
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.ALWAYS_ALLOW
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.ASK_EVERY_TIME
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.NOT_DECLARED
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel
 import com.android.healthconnect.controller.permissions.data.AccessType
 import com.android.healthconnect.controller.permissions.data.HealthPermission
@@ -47,10 +48,13 @@ import com.android.healthconnect.controller.utils.logging.AdditionalAccessElemen
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement.HISTORY_READ_BUTTON
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Fragment that contains additional app permission access. */
 @AndroidEntryPoint(HealthPreferenceFragment::class)
@@ -158,13 +162,14 @@ class AdditionalAccessFragment : Hilt_AdditionalAccessFragment() {
             )
             footerPref.setLearnMoreAction {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.additionalAccessFragment,
                         R.id.action_additionalAccess_to_medicalApp,
-                        bundleOf(
-                            EXTRA_PACKAGE_NAME to packageName,
-                            EXTRA_APP_NAME to appName,
-                            SHOW_MANAGE_APP_SECTION to false,
-                        ),
+                        Bundle().apply {
+                            putString(EXTRA_PACKAGE_NAME, packageName)
+                            putString(EXTRA_APP_NAME, appName)
+                            putBoolean(SHOW_MANAGE_APP_SECTION, false)
+                        },
                     )
             }
             return
@@ -219,21 +224,37 @@ class AdditionalAccessFragment : Hilt_AdditionalAccessFragment() {
             historicReadPref.logNameActive = HISTORY_READ_BUTTON
             historicReadPref.logNameInactive = HISTORY_READ_BUTTON
             historicReadPref.setOnPreferenceChangeListener { _, isGranted ->
-                viewModel.updatePermission(
-                    packageName,
-                    HealthPermissions.READ_HEALTH_DATA_HISTORY,
-                    isGranted as Boolean,
-                )
+                if (Flags.healthPermissionReaderImprovements()) {
+                    lifecycleScope.launch {
+                        viewModel.updatePermissions(
+                            packageName,
+                            listOf(HealthPermissions.READ_HEALTH_DATA_HISTORY),
+                            isGranted as Boolean,
+                        )
 
-                updateWarningPreference(
-                    appName,
-                    screenState.state.historyReadUIState.isEnabled,
-                    isGranted,
-                    screenState.appHasGrantedFitnessReadPermission,
-                )
+                        updateWarningPreference(
+                            appName,
+                            screenState.state.historyReadUIState.isEnabled,
+                            isGranted,
+                            screenState.appHasGrantedFitnessReadPermission,
+                        )
+                    }
+                } else {
+                    viewModel.updatePermission(
+                        packageName,
+                        HealthPermissions.READ_HEALTH_DATA_HISTORY,
+                        isGranted as Boolean,
+                    )
+
+                    updateWarningPreference(
+                        appName,
+                        screenState.state.historyReadUIState.isEnabled,
+                        isGranted,
+                        screenState.appHasGrantedFitnessReadPermission,
+                    )
+                }
                 true
             }
-
             updateWarningPreference(
                 appName,
                 screenState.state.historyReadUIState.isEnabled,

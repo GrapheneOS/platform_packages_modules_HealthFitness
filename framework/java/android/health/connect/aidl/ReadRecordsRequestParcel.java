@@ -19,6 +19,7 @@ package android.health.connect.aidl;
 import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.Constants.DEFAULT_LONG;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.ReadRecordsRequestUsingFilters;
@@ -26,20 +27,22 @@ import android.health.connect.ReadRecordsRequestUsingIds;
 import android.health.connect.TimeRangeFilterHelper;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.RecordTypeIdentifier;
+import android.health.connect.internal.PackageNameUnmasker;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Parcel;
 import android.os.Parcelable;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
  * A Parcel to carry read request to {@see HealthConnectManager#readRecords}
- *
- * @hide
  */
-public class ReadRecordsRequestParcel implements Parcelable {
+@Hide
+public class ReadRecordsRequestParcel
+        implements Parcelable, PackageNameUnmasker<ReadRecordsRequestParcel> {
     public static final Creator<ReadRecordsRequestParcel> CREATOR =
             new Creator<>() {
                 @Override
@@ -92,10 +95,15 @@ public class ReadRecordsRequestParcel implements Parcelable {
     }
 
     public ReadRecordsRequestParcel(ReadRecordsRequestUsingFilters<?> request) {
-        mPackageFilters =
-                request.getDataOrigins().stream()
-                        .map(DataOrigin::getPackageName)
-                        .collect(Collectors.toList());
+        if (request.getDeviceId() == null) {
+            mPackageFilters =
+                    request.getDataOrigins().stream()
+                            .map(DataOrigin::getPackageName)
+                            .collect(Collectors.toList());
+        } else {
+            mPackageFilters = Collections.singletonList(request.getDeviceId());
+        }
+
         mRecordIdFiltersParcel = null;
         if (request.getTimeRangeFilter() == null) {
             // Use defaults values to signal filters not set
@@ -114,6 +122,27 @@ public class ReadRecordsRequestParcel implements Parcelable {
         mPageSize = request.getPageSize();
         mPageToken = request.getPageToken();
         mAscending = request.isAscending();
+    }
+
+    private ReadRecordsRequestParcel(
+            @Nullable RecordIdFiltersParcel recordIdFiltersParcel,
+            @RecordTypeIdentifier.RecordType int recordType,
+            List<String> packageFilters,
+            long startTime,
+            long endTime,
+            int pageSize,
+            long pageToken,
+            boolean ascending,
+            boolean localTimeFilter) {
+        mRecordIdFiltersParcel = recordIdFiltersParcel;
+        mRecordType = recordType;
+        mPackageFilters = packageFilters;
+        mStartTime = startTime;
+        mEndTime = endTime;
+        mPageSize = pageSize;
+        mPageToken = pageToken;
+        mAscending = ascending;
+        mLocalTimeFilter = localTimeFilter;
     }
 
     public int getRecordType() {
@@ -173,5 +202,50 @@ public class ReadRecordsRequestParcel implements Parcelable {
         dest.writeInt(mPageSize);
         dest.writeLong(mPageToken);
         dest.writeBoolean(mAscending);
+    }
+
+    @NonNull
+    @Override
+    public ReadRecordsRequestParcel toUnmasked(@NonNull Function<String, String> packageUnmasker) {
+        return new ReadRecordsRequestParcel(
+                mRecordIdFiltersParcel,
+                mRecordType,
+                mPackageFilters.stream().map(packageUnmasker).toList(),
+                mStartTime,
+                mEndTime,
+                mPageSize,
+                mPageToken,
+                mAscending,
+                mLocalTimeFilter);
+    }
+
+    /**
+     * Either returns the original object or a modified copy using the given synthetic package name
+     * for Device Data Provider (DDP) reads.
+     *
+     * <p>Only requests with packageFilters are modified, as they might contain a deviceId that has
+     * to be replaced with the synthetic package name to identify the data internally.
+     *
+     * <p>This function is exclusively intended for reading device records where data must be
+     * attributed to a synthetic package rather than the calling applications. It must not be used
+     * outside of the internal device record reading workflow.
+     */
+    @Hide
+    @NonNull
+    public ReadRecordsRequestParcel toDdpRequestParcel(@NonNull String syntheticPackageName) {
+        if (mPackageFilters.isEmpty()) {
+            return this;
+        }
+
+        return new ReadRecordsRequestParcel(
+                null,
+                mRecordType,
+                Collections.singletonList(syntheticPackageName),
+                mStartTime,
+                mEndTime,
+                mPageSize,
+                mPageToken,
+                mAscending,
+                mLocalTimeFilter);
     }
 }

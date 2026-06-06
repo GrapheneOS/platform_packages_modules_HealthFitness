@@ -16,34 +16,57 @@
 
 package com.android.server.healthconnect.device;
 
-import android.content.Context;
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 
-import com.android.server.healthconnect.common.metadata.DeviceInfoHelper.DeviceInfo;
+import android.annotation.Hide;
+import android.annotation.Nullable;
+import android.content.Context;
+import android.health.connect.datatypes.Device;
 
 /**
  * Represents a source of data originating from a device.
- *
- * @hide
  */
-public class DeviceDataSource {
-    private final DeviceInfo mDeviceInfo;
+@Hide
+public final class DeviceDataSource {
+
+    private final String mManufacturer;
+    private final String mModel;
+    @Device.DeviceType private final int mDeviceType;
     private final String mDeviceId;
     private final String mDisplayName;
+    @Nullable private final String mUdi;
 
-    public DeviceDataSource(DeviceInfo deviceInfo, String deviceId, String displayName) {
-        this.mDeviceInfo = deviceInfo;
+    DeviceDataSource(
+            String manufacturer,
+            String model,
+            @Device.DeviceType int deviceType,
+            String deviceId,
+            String displayName,
+            @Nullable String udi) {
+        mManufacturer = manufacturer;
+        mModel = model;
+        mDeviceType = deviceType;
         this.mDeviceId = deviceId;
         this.mDisplayName = displayName;
+        mUdi = isDeviceUdiEnabled() ? udi : null;
     }
 
-    public DeviceInfo getDeviceInfo() {
-        return mDeviceInfo;
+    public String getManufacturer() {
+        return mManufacturer;
+    }
+
+    public String getModel() {
+        return mModel;
+    }
+
+    public int getDeviceType() {
+        return mDeviceType;
     }
 
     /**
      * Note: this ID may be sensitive, particularly in the case of the current device.
      *
-     * <p>See {@link DeviceDataSourcesHelper#getCurrentDevice(Context)}.
+     * <p>See {@link DeviceDataSourceHelper#getCurrentDevice(Context)}.
      */
     public String getDeviceId() {
         return mDeviceId;
@@ -51,5 +74,10 @@ public class DeviceDataSource {
 
     public String getDisplayName() {
         return mDisplayName;
+    }
+
+    @Nullable
+    public String getUdi() {
+        return mUdi;
     }
 }

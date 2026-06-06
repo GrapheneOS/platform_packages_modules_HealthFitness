@@ -16,9 +16,7 @@
 
 package android.health.connect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
-
-import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -29,10 +27,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Represents the onboarding state of HealthConnect user.
- *
- * @hide
  */
-@FlaggedApi(FLAG_ONBOARDING)
+@Hide
 public class HealthConnectOnboardingState implements Parcelable {
 
     /**
@@ -41,17 +37,15 @@ public class HealthConnectOnboardingState implements Parcelable {
      *
      * <p>This state suggests that an initial onboarding banner or prompt should be shown to
      * encourage the user to connect their first compatible apps.
-     *
-     * @hide
      */
+    @Hide
     public static final int ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED = 0;
 
     /**
      * State indicating that the user has *exactly one app connected* to Health Connect, and there
      * is *at least one other compatible app installed* on the device that is available to connect.
-     *
-     * @hide
      */
+    @Hide
     public static final int ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED = 1;
 
     /**
@@ -66,12 +60,11 @@ public class HealthConnectOnboardingState implements Parcelable {
      * </ul>
      *
      * In this state, further onboarding prompts are suppressed.
-     *
-     * @hide
      */
+    @Hide
     public static final int ONBOARDING_BANNER_STATE_HIDE = 2;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED,
@@ -91,7 +84,7 @@ public class HealthConnectOnboardingState implements Parcelable {
         return mOnboardingState;
     }
 
-    /** @hide */
+    @Hide
     public HealthConnectOnboardingState(@OnboardingState int onboardingState) {
         this.mOnboardingState = onboardingState;
     }

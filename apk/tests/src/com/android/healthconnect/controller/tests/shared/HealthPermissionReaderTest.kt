@@ -1,18 +1,40 @@
+/*
+ * Copyright (C) 2022 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
 package com.android.healthconnect.controller.tests.shared
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_DENIED
 import android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED
+import android.content.pm.ResolveInfo
+import android.health.connect.HealthConnectManager
 import android.health.connect.HealthPermissions
 import android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS
 import android.health.connect.HealthPermissions.READ_PLANNED_EXERCISE
 import android.health.connect.HealthPermissions.READ_SKIN_TEMPERATURE
+import android.health.connect.HealthPermissions.WRITE_DEVICE_UDI
 import android.health.connect.HealthPermissions.WRITE_PLANNED_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_SKIN_TEMPERATURE
+import android.healthconnect.testing.unittest.mocks.HealthPermissionsMocker
 import android.os.Build
 import android.os.Process
-import android.permission.flags.Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.annotations.RequiresFlagsDisabled
 import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
@@ -21,6 +43,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity
+import com.android.healthconnect.controller.permissions.api.GetHealthPermissionsFlagsUseCase
+import com.android.healthconnect.controller.permissions.api.SetHealthPermissionsUserFixedFlagValueUseCase
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppPermissionsType.COMBINED_PERMISSIONS
@@ -35,18 +59,24 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.UNSUPPORTED_TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.WEAR_TEST_APP_PACKAGE_NAME
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -61,10 +91,25 @@ class HealthPermissionReaderTest {
     @Inject lateinit var permissionReader: HealthPermissionReader
     private lateinit var context: Context
 
+    private val mockContext: Context = mock()
+    private val mockPackageManager: PackageManager = mock()
+    private val getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase = mock()
+    private val setHealthPermissionsUserFixedFlagValueUseCase:
+        SetHealthPermissionsUserFixedFlagValueUseCase =
+        mock()
+
+    private val appsWithIntent = mutableSetOf<String>()
+
     @Before
     fun setup() {
         runWithShellPermissionIdentity({ hiltRule.inject() }, MANAGE_HEALTH_PERMISSIONS)
         context = InstrumentationRegistry.getInstrumentation().context
+        appsWithIntent.clear()
+    }
+
+    @After
+    fun tearDown() {
+        HealthConnectManager.resetHealthPermissionsCache()
     }
 
     @Test
@@ -135,7 +180,6 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ACTIVITY_INTENSITY, Flags.FLAG_ACTIVITY_INTENSITY_DB)
     @Test
     fun getHealthPermissions_activityIntensityFlagsEnabled_returnsPermissions() {
         assertThat(permissionReader.getHealthPermissions())
@@ -145,29 +189,7 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ACTIVITY_INTENSITY_DB)
-    @RequiresFlagsDisabled(Flags.FLAG_ACTIVITY_INTENSITY)
-    @Test
-    fun getHealthPermissions_activityIntensityFlagDisabled_doesNotReturnPermissions() {
-        assertThat(permissionReader.getHealthPermissions())
-            .containsNoneOf(
-                HealthPermissions.READ_ACTIVITY_INTENSITY,
-                HealthPermissions.WRITE_ACTIVITY_INTENSITY,
-            )
-    }
-
-    @RequiresFlagsEnabled(Flags.FLAG_ACTIVITY_INTENSITY)
-    @RequiresFlagsDisabled(Flags.FLAG_ACTIVITY_INTENSITY_DB)
-    @Test
-    fun getHealthPermissions_activityIntensityDbFlagDisabled_doesNotReturnPermissions() {
-        assertThat(permissionReader.getHealthPermissions())
-            .containsNoneOf(
-                HealthPermissions.READ_ACTIVITY_INTENSITY,
-                HealthPermissions.WRITE_ACTIVITY_INTENSITY,
-            )
-    }
-
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION, Flags.FLAG_ALCOHOL_CONSUMPTION_DB)
+    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
     @Test
     fun getHealthPermissions_alcoholConsumptionFlagsEnabled_returnsPermissions() {
         assertThat(permissionReader.getHealthPermissions())
@@ -177,7 +199,6 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION_DB)
     @RequiresFlagsDisabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
     @Test
     fun getHealthPermissions_alcoholConsumptionFlagDisabled_doesNotReturnPermissions() {
@@ -188,29 +209,50 @@ class HealthPermissionReaderTest {
             )
     }
 
-    @RequiresFlagsEnabled(Flags.FLAG_ALCOHOL_CONSUMPTION)
-    @RequiresFlagsDisabled(Flags.FLAG_ALCOHOL_CONSUMPTION_DB)
+    @RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
     @Test
-    fun getHealthPermissions_alcoholConsumptionDbFlagDisabled_doesNotReturnPermissions() {
+    fun getHealthPermissions_cyclePhasesEnabled_returnsPermissions() {
+        assumeTrue(
+            "Skipping tests because cycle phases is disabled",
+            AconfigFlagHelper.isCyclePhasesEnabled(),
+        )
+        assertThat(permissionReader.getHealthPermissions())
+            .containsAtLeast(
+                HealthPermissions.READ_MENSTRUAL_CYCLE_PHASE,
+                HealthPermissions.WRITE_MENSTRUAL_CYCLE_PHASE,
+            )
+    }
+
+    @RequiresFlagsDisabled(Flags.FLAG_CYCLE_PHASES_FLAG)
+    @Test
+    fun getHealthPermissions_cyclePhasesDisabled_doesNotReturnPermissions() {
+        assumeFalse(
+            "Skipping tests because cycle phases is enabled",
+            AconfigFlagHelper.isCyclePhasesEnabled(),
+        )
         assertThat(permissionReader.getHealthPermissions())
             .containsNoneOf(
-                HealthPermissions.READ_ALCOHOL_CONSUMPTION,
-                HealthPermissions.WRITE_ALCOHOL_CONSUMPTION,
+                HealthPermissions.READ_MENSTRUAL_CYCLE_PHASE,
+                HealthPermissions.WRITE_MENSTRUAL_CYCLE_PHASE,
             )
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     fun isRationalIntentDeclared_withIntent_returnsTrue() {
         assertThat(permissionReader.isRationaleIntentDeclared(TEST_APP_PACKAGE_NAME)).isTrue()
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     fun isRationalIntentDeclared_noIntent_returnsTrue() {
         assertThat(permissionReader.isRationaleIntentDeclared(UNSUPPORTED_TEST_APP_PACKAGE_NAME))
             .isFalse()
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_returnsSupportedApps() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         runWithShellPermissionIdentity(
@@ -222,14 +264,10 @@ class HealthPermissionReaderTest {
         )
     }
 
-    // Still need the SDK version check here because @RequiresFlagsEnabled
-    // won't work on older platforms where the flags aren't defined (b/383440585).
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_replaceBodySensors_returnsSplitPermissionApps() =
         runTest {
             assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -246,14 +284,10 @@ class HealthPermissionReaderTest {
             )
         }
 
-    // Still need the SDK version check here because @RequiresFlagsEnabled
-    // won't work on older platforms where the flags aren't defined (b/383440585).
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_returnWithIsSystemApp() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         clearFlag(
@@ -290,6 +324,8 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_returnsDistinctApps() = runTest {
         runWithShellPermissionIdentity(
             {
@@ -301,7 +337,9 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED)
+    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_doesNotReturnUnsupportedOrSplitPermissionApps() =
         runTest {
             assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -315,14 +353,10 @@ class HealthPermissionReaderTest {
             assertThat(healthApps).doesNotContain(BODY_SENSORS_TEST_APP_PACKAGE_NAME)
         }
 
-    // Still need the SDK version check here because @RequiresFlagsEnabled
-    // won't work on older platforms where the flags aren't defined (b/383440585).
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_doesNotReturnUnsupportedApps() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         runWithShellPermissionIdentity(
@@ -335,11 +369,9 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_returnAppsRequestingHealthPermissions_wearDevices() = runTest {
         assumeTrue(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
 
@@ -366,8 +398,10 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED)
-    fun isBodySensorSplitPermissionApp_flagDisabled_notSplitPermissionApp() = runTest {
+    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
+    fun isBodySensorSplitPermissionApp_preBaklava_notSplitPermissionApp() = runTest {
         runWithShellPermissionIdentity(
             {
                 assertThat(
@@ -382,12 +416,10 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
-    fun isBodySensorSplitPermissionApp_flagEnabled_readHrApp_notSplitPermissionApp() = runTest {
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
+    fun isBodySensorSplitPermissionApp_postBaklava_readHrApp_notSplitPermissionApp() = runTest {
         runWithShellPermissionIdentity(
             {
                 assertThat(
@@ -400,12 +432,10 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
-    fun isBodySensorSplitPermissionApp_flagEnabled_bodySensorAndBackgroundApp_returnsSplitPermissionApp() =
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
+    fun isBodySensorSplitPermissionApp_postBaklava_bodySensorAndBackgroundApp_returnsSplitPermissionApp() =
         runTest {
             runWithShellPermissionIdentity(
                 {
@@ -421,12 +451,10 @@ class HealthPermissionReaderTest {
         }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
-    fun isBodySensorSplitPermissionApp_flagEnabled_returnsNotSplitPermissionApp() = runTest {
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
+    fun isBodySensorSplitPermissionApp_postBaklava_returnsNotSplitPermissionApp() = runTest {
         runWithShellPermissionIdentity(
             {
                 assertThat(permissionReader.isBodySensorSplitPermissionApp(TEST_APP_PACKAGE_NAME))
@@ -437,12 +465,10 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
-    fun isBodySensorSplitPermissionApp_flagEnabled_bodySensorAndHealthApp_notSplitPermissionApp() =
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
+    fun isBodySensorSplitPermissionApp_postBaklava_bodySensorAndHealthApp_notSplitPermissionApp() =
         runTest {
             runWithShellPermissionIdentity(
                 {
@@ -458,11 +484,9 @@ class HealthPermissionReaderTest {
         }
 
     @Test
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(
-        FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-        Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED,
-    )
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun isBodySensorSplitPermissionApp_returnsSplitPermissionApp() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
         runWithShellPermissionIdentity(
@@ -478,8 +502,7 @@ class HealthPermissionReaderTest {
         )
     }
 
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @RequiresFlagsEnabled(FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     fun getSystemHealthPermissions_returnSystemHealthPermissions() = runTest {
         assertThat(permissionReader.getSystemHealthPermissions())
             .containsExactly(
@@ -490,66 +513,88 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_returnsSupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithFitnessPermissions())
             .containsAtLeast(TEST_APP_PACKAGE_NAME, TEST_APP_PACKAGE_NAME_2)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_returnsDistinctApps() = runTest {
         val apps = permissionReader.getAppsWithFitnessPermissions()
         assertThat(apps).isEqualTo(apps.distinct())
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_doesNotReturnUnsupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithFitnessPermissions())
             .doesNotContain(UNSUPPORTED_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithFitnessPermissions_doesNotReturnMedicalPermissionApps() = runTest {
         assertThat(permissionReader.getAppsWithFitnessPermissions())
             .doesNotContain(MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithMedicalPermissions_returnsSupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithMedicalPermissions())
             .containsAtLeast(TEST_APP_PACKAGE_NAME, MEDICAL_PERMISSIONS_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithMedicalPermissions_returnsDistinctApps() = runTest {
         val apps = permissionReader.getAppsWithMedicalPermissions()
         assertThat(apps).isEqualTo(apps.distinct())
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithMedicalPermissions_doesNotReturnUnsupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithMedicalPermissions())
             .doesNotContain(UNSUPPORTED_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_returnsOldSupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithOldHealthPermissions())
             .contains(OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_returnsDistinctApps() = runTest {
         val apps = permissionReader.getAppsWithOldHealthPermissions()
         assertThat(apps).isEqualTo(apps.distinct())
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_doesNotReturnAppsWithNewPermissions() = runTest {
         assertThat(permissionReader.getAppsWithOldHealthPermissions())
             .containsNoneOf(TEST_APP_PACKAGE_NAME, TEST_APP_PACKAGE_NAME_2)
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithOldHealthPermissions_doesNotReturnUnsupportedApps() = runTest {
         assertThat(permissionReader.getAppsWithOldHealthPermissions())
             .doesNotContain(UNSUPPORTED_TEST_APP_PACKAGE_NAME)
@@ -562,6 +607,11 @@ class HealthPermissionReaderTest {
 
         assertThat(permissionReader.shouldHidePermission(READ_PLANNED_EXERCISE)).isFalse()
         assertThat(permissionReader.shouldHidePermission(WRITE_PLANNED_EXERCISE)).isFalse()
+    }
+
+    @Test
+    fun shouldHidePermission_deviceUdi_returnsTrue() = runTest {
+        assertThat(permissionReader.shouldHidePermission(WRITE_DEVICE_UDI)).isTrue()
     }
 
     @Test
@@ -656,6 +706,243 @@ class HealthPermissionReaderTest {
     fun getAppPermissionsType_noPermissions_returnsFitnessPermissions() = runTest {
         assertThat(permissionReader.getAppPermissionsType(NO_PERMISSIONS_TEST_APP_PACKAGE_NAME))
             .isEqualTo(FITNESS_PERMISSIONS_ONLY)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    fun getDeclaredHealthPermissions_sharedUid_aggregatesAcrossUid() {
+        val pkg1 = "pkg1"
+        val pkg2 = "pkg2"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(pkg1, pkg2))
+        setupPackage(pkg1, arrayOf(HealthPermissions.READ_STEPS))
+        setupPackage(pkg2, arrayOf(HealthPermissions.WRITE_STEPS))
+
+        val result = permissionReader.getDeclaredHealthPermissions(pkg1)
+        assertThat(result)
+            .containsExactly(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    fun isRationaleIntentDeclared_sharedUid_returnsFalseIfAnyAppLacksIt() {
+        val pkg1 = "pkg1"
+        val pkg2 = "pkg2"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(pkg1, pkg2))
+        setupPackage(pkg1, emptyArray(), hasIntent = false)
+        setupPackage(pkg2, emptyArray(), hasIntent = true)
+
+        assertThat(permissionReader.isRationaleIntentDeclared(pkg1)).isFalse()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    fun getAppsWithHealthPermissions_sharedUid_selectiveVeto_hidesGroupIfIntentMissing() {
+        val pkg1 = "pkg1"
+        val pkg2 = "pkg2"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(pkg1, pkg2))
+        // pkg1 requests READ_STEPS but has NO intent
+        setupPackage(pkg1, arrayOf(HealthPermissions.READ_STEPS), hasIntent = false)
+        // pkg2 has intent but no health permissions
+        setupPackage(pkg2, emptyArray(), hasIntent = true)
+
+        whenever(mockPackageManager.getInstalledPackagesAsUser(any<Int>(), any<Int>()))
+            .thenReturn(
+                listOf(
+                    getPackageInfo(pkg1, arrayOf(HealthPermissions.READ_STEPS)),
+                    getPackageInfo(pkg2, emptyArray()),
+                )
+            )
+
+        val result = permissionReader.getAppsWithHealthPermissions()
+        // pkg1 requests health permissions but lacks intent -> Veto group
+        assertThat(result).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    fun getAppsWithHealthPermissions_sharedUid_selectiveVeto_hidesGroupIfPartnerLacksIntent() {
+        val pkg1 = "pkg1"
+        val pkg2 = "pkg2"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(pkg1, pkg2))
+        // pkg1 requests READ_STEPS and HAS intent
+        setupPackage(pkg1, arrayOf(HealthPermissions.READ_STEPS), hasIntent = true)
+        // pkg2 has NO health permissions and lacks intent
+        setupPackage(pkg2, emptyArray(), hasIntent = false)
+
+        whenever(mockPackageManager.getInstalledPackagesAsUser(any<Int>(), any<Int>()))
+            .thenReturn(
+                listOf(
+                    getPackageInfo(pkg1, arrayOf(HealthPermissions.READ_STEPS)),
+                    getPackageInfo(pkg2, emptyArray()),
+                )
+            )
+
+        val result = permissionReader.getAppsWithHealthPermissions()
+        // pkg2 is in the same UID group, requests nothing, but lacks intent -> Veto group
+        assertThat(result).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    fun getAppsWithHealthPermissions_sharedUid_inheritance_addsNonHealthApp() {
+        val pkg1 = "pkg1"
+        val pkg2 = "pkg2"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(pkg1, pkg2))
+        // pkg1 requests READ_STEPS and HAS intent
+        setupPackage(pkg1, arrayOf(HealthPermissions.READ_STEPS), hasIntent = true)
+        // pkg2 has NO health permissions but HAS intent
+        setupPackage(pkg2, emptyArray(), hasIntent = true)
+
+        whenever(mockPackageManager.getInstalledPackagesAsUser(any<Int>(), any<Int>()))
+            .thenReturn(
+                listOf(
+                    getPackageInfo(pkg1, arrayOf(HealthPermissions.READ_STEPS)),
+                    getPackageInfo(pkg2, emptyArray()),
+                )
+            )
+
+        // Mock flags for isSystem check
+        whenever(getHealthPermissionsFlagsUseCase(eq(pkg1), any()))
+            .thenReturn(mapOf(HealthPermissions.READ_STEPS to 0))
+
+        val result = permissionReader.getAppsWithHealthPermissions()
+        // Both apps should be added via inheritance
+        assertThat(result.keys).containsExactly(pkg1, pkg2)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT, Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun getValidHealthPermissions_sharedUid_aggregatesAcrossUid() {
+        val pkg1 = "pkg1"
+        val pkg2 = "pkg2"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(pkg1, pkg2))
+        setupPackage(pkg1, arrayOf(HealthPermissions.READ_STEPS))
+        setupPackage(pkg2, arrayOf(HealthPermissions.WRITE_STEPS))
+
+        val result = permissionReader.getValidHealthPermissions(pkg1)
+        assertThat(result)
+            .containsExactly(
+                HealthPermissions.READ_STEPS.toHealthPermission(),
+                HealthPermissions.WRITE_STEPS.toHealthPermission(),
+            )
+    }
+
+    private fun setupMockedReader() {
+        whenever(mockContext.packageManager).thenReturn(mockPackageManager)
+        whenever(mockContext.applicationContext).thenReturn(mockContext)
+
+        HealthPermissionsMocker.mockPackageManagerPermissions(mockPackageManager)
+        HealthPermissionsMocker.setHealthPermissionsCache(
+            setOf(HealthPermissions.READ_STEPS, HealthPermissions.WRITE_STEPS),
+            emptySet(),
+        )
+
+        whenever(
+                mockPackageManager.queryIntentActivities(
+                    any<Intent>(),
+                    any<PackageManager.ResolveInfoFlags>(),
+                )
+            )
+            .thenAnswer { invocation ->
+                val intent = invocation.getArgument<Intent>(0)
+                val targetPkg = intent.getPackage()
+                if (targetPkg != null && appsWithIntent.contains(targetPkg)) {
+                    listOf(
+                        ResolveInfo().apply {
+                            activityInfo =
+                                ActivityInfo().apply {
+                                    this.packageName = targetPkg
+                                    this.name = "RationaleActivity"
+                                }
+                        }
+                    )
+                } else if (targetPkg == null) {
+                    // Global query -> return all compliant packages
+                    appsWithIntent.map { pkg ->
+                        ResolveInfo().apply {
+                            activityInfo =
+                                ActivityInfo().apply {
+                                    this.packageName = pkg
+                                    this.name = "RationaleActivity"
+                                }
+                        }
+                    }
+                } else {
+                    emptyList<ResolveInfo>()
+                }
+            }
+
+        permissionReader =
+            HealthPermissionReader(
+                mockContext,
+                setHealthPermissionsUserFixedFlagValueUseCase,
+                getHealthPermissionsFlagsUseCase,
+            )
+    }
+
+    private fun setupSharedUid(uid: Int, packages: List<String>) {
+        packages.forEach { pkg ->
+            whenever(
+                    mockPackageManager.getPackageUid(
+                        eq(pkg),
+                        any<PackageManager.PackageInfoFlags>(),
+                    )
+                )
+                .thenReturn(uid)
+            whenever(mockPackageManager.getPackageUid(eq(pkg), any<Int>())).thenReturn(uid)
+        }
+        whenever(mockPackageManager.getPackagesForUid(uid)).thenReturn(packages.toTypedArray())
+    }
+
+    private fun setupPackage(
+        packageName: String,
+        permissions: Array<String>,
+        hasIntent: Boolean = false,
+    ) {
+        if (hasIntent) {
+            appsWithIntent.add(packageName)
+        } else {
+            appsWithIntent.remove(packageName)
+        }
+        val info = getPackageInfo(packageName, permissions)
+        whenever(
+                mockPackageManager.getPackageInfo(
+                    eq(packageName),
+                    any<PackageManager.PackageInfoFlags>(),
+                )
+            )
+            .thenReturn(info)
+    }
+
+    private fun getPackageInfo(packageName: String, permissions: Array<String>): PackageInfo {
+        return PackageInfo().apply {
+            this.packageName = packageName
+            this.requestedPermissions = permissions
+            this.requestedPermissionsFlags = IntArray(permissions.size) { 0 }
+            this.applicationInfo =
+                ApplicationInfo().apply {
+                    this.packageName = packageName
+                    this.uid = 12345
+                }
+        }
     }
 
     private fun String.toHealthPermission(): HealthPermission {

@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.valida
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -88,7 +89,7 @@ public final class NicotineIntakeRecord extends IntervalRecord {
                 skipValidation,
                 /* enforceFutureTimeRestrictions= */ true);
         if (!skipValidation) {
-            ValidationUtils.requireInRange(quantity, 0, 100, "quantity");
+            ValidationUtils.requireInRange(quantity, 1, 100, "quantity");
             validateIntDefValue(
                     nicotineIntakeType,
                     VALID_NICOTINE_INTAKE_TYPES,
@@ -147,7 +148,7 @@ public final class NicotineIntakeRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), mNicotineIntake, mQuantity, mNicotineIntakeType);
     }
 
-    /** @hide */
+    @Hide
     @IntDef({NICOTINE_INTAKE_TYPE_VAPE, NICOTINE_INTAKE_TYPE_CIGARETTE})
     @Retention(RetentionPolicy.SOURCE)
     public @interface NicotineIntakeType {}
@@ -218,7 +219,7 @@ public final class NicotineIntakeRecord extends IntervalRecord {
             return this;
         }
 
-        /** @hide */
+        @Hide
         @NonNull
         public NicotineIntakeRecord build(boolean skipValidation) {
             return new NicotineIntakeRecord(
@@ -240,7 +241,7 @@ public final class NicotineIntakeRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public NicotineIntakeRecordInternal toRecordInternal() {
         NicotineIntakeRecordInternal recordInternal =

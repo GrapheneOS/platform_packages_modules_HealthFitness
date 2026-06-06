@@ -16,6 +16,7 @@
 package android.health.connect.exportimport;
 
 import android.annotation.DrawableRes;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.net.Uri;
 import android.os.Parcel;
@@ -25,9 +26,8 @@ import java.util.Objects;
 
 /**
  * Document provider that can be used with export/import.
- *
- * @hide
  */
+@Hide
 public final class ExportImportDocumentProvider implements Parcelable {
     @NonNull
     public static final Creator<ExportImportDocumentProvider> CREATOR =

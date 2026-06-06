@@ -23,26 +23,24 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"権限とデータ"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"デバイス上の健康とフィットネスのデータの管理や、そのデータにアクセスできるアプリの管理を行えます"</string>
     <string name="data_title" msgid="4456619761533380816">"データとアクセス"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"医療記録を見る"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"医療記録と医療記録にアクセスできるアプリを確認できます"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"医療記録を見る"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"医療記録と医療記録にアクセスできるアプリを確認できます"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"すべてのカテゴリ"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"すべてのカテゴリを表示"</string>
     <string name="no_data" msgid="1906986019249068659">"データがありません"</string>
-    <string name="devices_summary" msgid="8653563324512654292">"接続済みのデバイスを管理する"</string>
+    <string name="devices_summary" msgid="8653563324512654292">"接続済みのデバイスを管理します"</string>
     <string name="devices_title" msgid="7548105261104504301">"デバイス"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"アプリの権限"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"アプリと権限を管理します"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>/<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> 個のアプリに権限が付与されています"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>/<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> 個のアプリに権限が付与されています"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> 個のアプリに権限が付与されています"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> 個のアプリに権限が付与されています"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g>/<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> 個のアプリに権限が付与されています"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g>/<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> 個のアプリに権限が付与されています"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 個のアプリに権限が付与されています}other{# 個のアプリに権限が付与されています}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"なし"</string>
     <string name="entry_details_title" msgid="590184849040247850">"エントリの詳細"</string>
     <string name="browse_data_title" msgid="5232691805953326097">"データを見る"</string>
     <string name="browse_data_subtitle" msgid="7025164374898103993">"データとそれにアクセスできるアプリを確認できます"</string>
     <string name="manage_data_summary" msgid="8537870912521944449">"自動削除、データソース、バックアップと復元"</string>
-    <string name="banner_group_more_items" msgid="1071243933488973950">"アイテムの表示を増やす"</string>
+    <string name="banner_group_more_items" msgid="1071243933488973950">"件のアイテムをさらに表示"</string>
     <string name="banner_group_fewer_items" msgid="3792478123282046349">"アイテムの表示を減らす"</string>
     <string name="settings_manage_permission" msgid="3805037674102124581">"ヘルスコネクト"</string>
     <string name="settings_combined_permissions" msgid="3660209476196545539">"ヘルスコネクト"</string>
@@ -76,14 +74,16 @@
     <string name="body_measurements_category_lowercase" msgid="2259696274629666992">"身体測定"</string>
     <string name="sleep_category_uppercase" msgid="3422452674899706786">"睡眠"</string>
     <string name="sleep_category_lowercase" msgid="842609634386839011">"睡眠"</string>
-    <string name="vitals_category_uppercase" msgid="8982333138032938623">"主な指標"</string>
-    <string name="vitals_category_lowercase" msgid="4664457787866407963">"主な指標"</string>
+    <string name="vitals_category_uppercase" msgid="8982333138032938623">"バイタル"</string>
+    <string name="vitals_category_lowercase" msgid="4664457787866407963">"バイタル"</string>
     <string name="cycle_tracking_category_uppercase" msgid="4723200714782660489">"月経周期の管理"</string>
     <string name="cycle_tracking_category_lowercase" msgid="5245446435975317209">"月経周期の管理"</string>
     <string name="nutrition_category_uppercase" msgid="6665096097987741036">"栄養"</string>
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"栄養"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"ウェルネス"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"ウェルネス"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"症状"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"症状"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"データの確認"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"データの管理"</string>
     <string name="export_data_button" msgid="7783329820434117744">"データをエクスポート"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"すべてのアプリ"</string>
     <string name="can_read" msgid="4568261079308309564">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>の読み取り許可"</string>
     <string name="can_write" msgid="5082414937218423823">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>の書き込み許可"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"休止中のアプリ"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"これらのアプリは<xliff:g id="DATA_TYPE">%s</xliff:g>の読み込みや書き込みができなくなりますが、ヘルスコネクトからデータが削除されることはありません"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"アプリで<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>の読み取りと書き込みができなくなりました。ヘルスコネクトに保存されている<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>データはありません"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"非アクティブなデータソース"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"これらのデータソースは<xliff:g id="DATA_TYPE">%s</xliff:g>の読み込みや書き込みができなくなりますが、ヘルスコネクトからデータが削除されることはありません"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"データソースは<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>の読み取りや書き込みができなくなり、ヘルスコネクトに<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>のデータは保存されません"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"このデータには、エクササイズの時間、エクササイズの種類、ラップ数、繰り返し数、セッション数、ストローク数（水泳）などの情報が含まれます"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"このデータには、睡眠ステージ、睡眠セッションなどの情報が含まれます"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"すべてのエントリを表示"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"消費カロリーの読み取り"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"消費カロリーの読み取りをアプリに許可します"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"<xliff:g id="APP_NAME">%1$s</xliff:g>にバックグラウンドでのデータへのアクセスを許可しますか？"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"許可すると、このアプリは使用されていないときにフィットネスとウェルネスに関するデータと医療記録にアクセスできます。"</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"許可すると、このアプリは使用されていないときに医療記録にアクセスできます。"</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"許可すると、このアプリは使用されていないときにフィットネスとウェルネスに関するデータと医療記録にアクセスできます。"</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"許可すると、このアプリは使用されていないときに医療記録にアクセスできます。"</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"許可すると、このアプリは使用されていないときにフィットネスとウェルネスに関するデータにアクセスできます。"</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"許可すると、このアプリは使用されていないときにヘルスコネクト データにアクセスできます。"</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"<xliff:g id="APP_NAME">%1$s</xliff:g>に過去のデータへのアクセスを許可しますか？"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"<xliff:g id="APP_NAME">%1$s</xliff:g>に次のアクセスも許可しますか？"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g>は、これらのヘルスコネクトの設定へのアクセスも求めています"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"バックグラウンドでのすべてのデータへのアクセス"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"バックグラウンドでの医療記録へのアクセス"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"バックグラウンドでの医療記録へのアクセス"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"バックグラウンドでのフィットネスとウェルネスに関するデータへのアクセス"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"このアプリが使用されていないときに、フィットネスとウェルネスに関するデータと医療記録へのアクセスを許可します"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"このアプリが使用されていないときに、フィットネスとウェルネスに関するデータと医療記録へのアクセスを許可します"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"このアプリが使用されていないときに、このデータへのアクセスを許可します"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"このアプリが使用されていないときに、このデータへのアクセスを許可します"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"バックグラウンドでのデータアクセス"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"過去のデータへのアクセス"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"このアプリに、<xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>以前に追加されたヘルスコネクト データへのアクセスを許可します"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"このアプリに過去のすべてのヘルスコネクト データへのアクセスを許可します"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g>は医療記録の過去のデータにアクセスできるようになっています"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> は医療記録の過去のデータにアクセスできるようになっています"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"権限の詳細"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"バックグラウンドでのすべてのデータへのアクセス"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"バックグラウンドでの医療記録へのアクセス"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"バックグラウンドでの医療記録へのアクセス"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"バックグラウンドでのフィットネスとウェルネスに関するデータへのアクセス"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"このアプリが使用されていないときに、フィットネスとウェルネスに関するデータと医療記録へのアクセスを許可します"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"このアプリが使用されていないときに、フィットネスとウェルネスに関するデータと医療記録へのアクセスを許可します"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"このアプリが使用されていないときに、このデータへのアクセスを許可します"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"このアプリが使用されていないときに、このデータへのアクセスを許可します"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"バックグラウンドでのデータアクセス"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"このアプリに、<xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>以前に追加されたヘルスコネクト データへのアクセスを許可します"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"このアプリにヘルスコネクトの過去のすべてのデータへのアクセスを許可します"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"<xliff:g id="APP_NAME">%1$s</xliff:g>には読み取り権限がないため、現在読み取られているフィットネス データはありません"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> は医療記録の過去のデータにアクセスできるようになっています。この設定を変更するには、このアプリの医療記録の権限を OFF にしてください"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"医療記録の権限を管理"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> は医療記録の過去のデータにアクセスできるようになっています。この設定を変更するには、このアプリの医療記録の権限を OFF にしてください"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"医療記録の権限を管理"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"このアプリによるバックグラウンドでのアクセスまたは過去のデータへのアクセスを有効にするには、少なくとも 1 つの読み取り権限を付与してください"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"このアプリによるバックグラウンドでのアクセスを有効にするには、少なくとも 1 つの読み取り権限を付与してください"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"このアプリによる過去のデータのアクセスを有効にするには、少なくとも 1 つの読み取り権限を付与してください"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"このアプリに過去のすべてのヘルスコネクト データへのアクセスを許可します"</string>
     <string name="background_read_description" msgid="3203594555849969283">"このアプリが使用されていないときにヘルスコネクト データへのアクセスを許可します"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"このアプリに、デバイスの UDI をヘルスコネクト データに書き込むことを許可します"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"活動中の消費カロリー"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"活動中の消費カロリー"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"活動中の消費カロリーの読み取り"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"中間期出血"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"中間期出血を読み取る"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"中間期出血を書き込む"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"月経周期"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"月経周期"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"月経周期の読み取り"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"月経周期の書き込み"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"月経期間"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"月経期間"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"月経期間の読み取り"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"皮膚温"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"皮膚温を読み取る"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"皮膚温を書き込む"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"ヘルスコネクトに同期・追加された健康記録がすべて含まれています。ただし、あらゆる医療記録を網羅しているとは限らず、健康記録の医学的説明も含まれていません。"</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"すべての医療記録"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"すべての医療記録"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"医療記録の書き込み"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"ヘルスコネクトに同期・追加された医療記録がすべて含まれています。ただし、あらゆる医療記録を網羅しているとは限らず、医療記録の医学的説明も含まれていません。"</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"すべての医療記録"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"すべての医療記録"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"すべての医療記録の書き込み"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"アレルギー"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"アレルギー"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"アレルギー不耐性データの読み取り"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"アルコール摂取量"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"アルコール摂取量の読み取り"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"アルコール摂取量の書き込み"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"咳"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"咳"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"症状を読み取ります"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"症状を書き込みます"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"不明"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"軽度"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"中度"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"重度"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"「<xliff:g id="APP_NAME">%1$s</xliff:g>」に読み取りを許可する"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"「<xliff:g id="APP_NAME">%1$s</xliff:g>」に書き込みを許可する"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"許可する"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"すべて許可"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"許可しない"</string>
-    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"このアプリにヘルスコネクトでの読み取りまたは書き込みを許可するデータを選択します"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"許可して続行"</string>
+    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"このアプリにヘルスコネクトでの読み取りまたは書き込みを許可するデータを選択してください"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"このアプリにヘルスコネクトからの読み取りを許可するデータを選択できます"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"このアプリにヘルスコネクトへの書き込みを許可するデータを選択できます"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"このアプリにヘルスコネクトでの読み取りまたは書き込みを許可するデータを選択します"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"このアプリにヘルスコネクトからの読み取りを許可するデータを選択できます"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"アプリ間でのデータの共有"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"<xliff:g id="APP_NAME">%1$s</xliff:g> のデータ"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"<xliff:g id="APP_NAME">%1$s</xliff:g> アプリに、ヘルスコネクトを使用してこのデバイス上の他のアプリからデータを読み取ることを許可します"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"アプリとデバイスを同期する"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"<xliff:g id="APP_NAME">%1$s</xliff:g> アプリに、ヘルスコネクトを使用してこのデバイス上の他のアプリやデバイスからデータを読み取ることを許可します。このデータは、アクセスを許可した他のアプリでも読み取ることができます。"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"このデータを同期できるアプリ"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> がユーザーデータをどのように使用するかについては、"<a href="%2$s">"プライバシー ポリシー"</a>"をご覧ください。"</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"ヘルスコネクトを使用すると、健康とフィットネスに関するデータを複数のアプリ間で共有できます。これにより、データの安全を保ちながら、分析情報やエクスペリエンスを活用できます。"</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"このデータを同期できるデバイス"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"有効にするには、デバイスの設定に進んでください"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> のすべての権限を許可します"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"ヘルスコネクトを使用すると、健康とフィットネスに関するデータを複数のデータソース間で共有できます。これにより、データの安全を保ちながら、分析情報やエクスペリエンスを活用できます。"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ヘルスコネクトの詳細"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"開く"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"閉じる"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"読み取りアクセス権を付与すると、このアプリは新規データと過去 30 日間のデータを読み取れるようになります"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"読み取りアクセス権を付与すると、このアプリは新規データと過去のデータを読み取れるようになります"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"<xliff:g id="APP_NAME">%1$s</xliff:g> にヘルスコネクトへのアクセスを許可しますか？"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"<xliff:g id="APP_NAME">%1$s</xliff:g> にフィットネスとウェルネスに関するデータへのアクセスを許可しますか？"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"<xliff:g id="APP_NAME">%1$s</xliff:g> によるユーザーデータの取り扱いについては、<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>をご覧ください"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"プライバシー ポリシー"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"<xliff:g id="APP_NAME">%1$s</xliff:g> に医療記録へのアクセスを許可しますか？"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"<xliff:g id="APP_NAME">%1$s</xliff:g> に医療記録へのアクセスを許可しますか？"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"アクセス権を付与すると、このアプリはアレルギー、検査結果、ワクチン接種などのデータの読み取りと書き込みを行えるようになります\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"アクセス権を付与すると、このアプリはアレルギー、検査結果、ワクチン接種などのデータを読み取れるようになります\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"医療記録について"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"医療記録について"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"共有するデータには以下が含まれます"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"許可すると、<xliff:g id="APP_NAME">%1$s</xliff:g> は医療記録をヘルスコネクトと共有できるようになります。"</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"さまざまなアプリやソースの医療記録を同期して 1 か所で管理できます"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"許可すると、<xliff:g id="APP_NAME">%1$s</xliff:g> は医療記録をヘルスコネクトと共有できるようになります。"</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"さまざまなアプリやソースの医療記録を同期して 1 か所で管理できます"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"すべての権限を削除しますか？"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"すべて削除"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> はヘルスコネクトのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"ヘルスコネクトから <xliff:g id="APP_NAME">%1$s</xliff:g> のデータも削除する"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"フィットネスとウェルネスの権限をすべて削除しますか？"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"<xliff:g id="APP_NAME">%1$s</xliff:g> のフィットネス データもヘルスコネクトから削除する"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"医療記録の権限をすべて削除しますか？"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"<xliff:g id="APP_NAME">%1$s</xliff:g> の医療記録もヘルスコネクトから削除する"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"医療記録の権限をすべて削除しますか？"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"<xliff:g id="APP_NAME">%1$s</xliff:g> の医療記録もヘルスコネクトから削除する"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> はヘルスコネクトのこのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> は、バックグラウンド データを含め、ヘルスコネクトのこのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> は、過去のデータを含め、ヘルスコネクトのこのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> は、バックグラウンド データを含め、ヘルスコネクトのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> は、過去のデータを含め、ヘルスコネクトのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> は、バックグラウンド データや過去のデータを含め、ヘルスコネクトのデータの読み取り、書き込みを行えなくなります。\n\nこの設定は、カメラ、マイク、位置情報など、このアプリのその他の権限には影響しません。"</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"<xliff:g id="APP_NAME">%1$s</xliff:g> のフィットネス データと医療記録もヘルスコネクトから削除する"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"<xliff:g id="APP_NAME">%1$s</xliff:g> のフィットネス データと医療記録もヘルスコネクトから削除する"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"このアプリの権限を削除しました"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"ヘルスコネクトのデータもすべて削除する"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"翌日"</string>
@@ -450,8 +472,8 @@
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"更新が必要"</string>
     <string name="settings_and_help_header" msgid="5749710693017621168">"設定とヘルプ"</string>
     <string name="disconnect_all_apps" msgid="748945115977534726">"すべてのアプリに対してアクセス権を削除する"</string>
-    <string name="manage_permissions_read_header" msgid="2031153753057983683">"読み取りの許可"</string>
-    <string name="manage_permissions_write_header" msgid="6876806848658168370">"書き込みの許可"</string>
+    <string name="manage_permissions_read_header" msgid="2031153753057983683">"読み取りを許可したデータ"</string>
+    <string name="manage_permissions_write_header" msgid="6876806848658168370">"書き込みを許可したデータ"</string>
     <string name="no_apps_allowed" msgid="5794833581324128108">"許可されているアプリはありません"</string>
     <string name="no_apps_denied" msgid="743327680286446017">"許可されていないアプリはありません"</string>
     <string name="permissions_disconnect_all_dialog_title" msgid="27474286046207122">"すべてのアプリに対してアクセス権を削除しますか？"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"権限"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"フィットネスとウェルネス"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"エクササイズ、睡眠、栄養、その他"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"医療記録"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"医療記録"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"医療記録"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"医療記録"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"検査結果、服薬情報、ワクチン接種、その他"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"アプリの権限を削除しました"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"ヘルスコネクトにより、<xliff:g id="APP_DATA">%s</xliff:g> に対する権限が削除されました"</string>
@@ -502,7 +524,7 @@
     <string name="last_export_time_hours_ago" msgid="3174986640795245343">"{count,plural, =1{前回のエクスポート: 1 時間前}other{前回のエクスポート: # 時間前}}"</string>
     <string name="no_last_export_message" msgid="8138900854579872667">"前回のエクスポート: なし"</string>
     <string name="last_export_file_location" msgid="4069435932524304633">"<xliff:g id="EXPORT_APP_NAME">%1$s</xliff:g> • <xliff:g id="EXPORT_FILE_NAME">%2$s</xliff:g>"</string>
-    <string name="scheduled_export" msgid="8737660963687364370">"スケジュール設定されたエクスポート"</string>
+    <string name="scheduled_export" msgid="8737660963687364370">"エクスポートのスケジュール設定"</string>
     <string name="import_data" msgid="404502315533233094">"データをインポート"</string>
     <string name="import_data_description" msgid="4040178599441724296">"以前エクスポートしたファイルからデータを復元できます"</string>
     <string name="import_error_banner_title" msgid="1480977889067027790">"データを復元しますか？"</string>
@@ -521,7 +543,7 @@
     <string name="next_export_file_location" msgid="2117071837862240540">"<xliff:g id="EXPORT_APP_NAME">%1$s</xliff:g> • <xliff:g id="EXPORT_FILE_NAME">%2$s</xliff:g>"</string>
     <string name="choose_frequency_category" msgid="9094154407387676553">"間隔の変更"</string>
     <string name="scheduled_export_settings_footer_text" msgid="8488483803782086291">"スケジュール設定されたエクスポートを OFF にしても、エクスポート済みのデータは保存場所から削除されません。"</string>
-    <string name="choose_frequency" msgid="8119085390857180221">"スケジュール設定されたエクスポートをセットアップ"</string>
+    <string name="choose_frequency" msgid="8119085390857180221">"エクスポートのスケジュールを設定"</string>
     <string name="choose_frequency_description" msgid="7698155810053504157">"データをエクスポートする頻度を選択してください"</string>
     <string name="frequency_daily" msgid="3596412357416125727">"毎日"</string>
     <string name="frequency_weekly" msgid="7302587625019573393">"毎週"</string>
@@ -564,7 +586,7 @@
     <string name="import_source_location_title" msgid="4444467438013749461">"インポート元を選択"</string>
     <string name="import_invalid_storage" msgid="341798262315495399">"データをインポートするためのクラウド ストレージ アプリを選択してください"</string>
     <string name="export_import_tap_to_choose_account" msgid="5016799636886709580">"アカウントを選択するにはタップしてください"</string>
-    <string name="export_import_choose_account_title" msgid="1047021319012735232">"アカウントの選択"</string>
+    <string name="export_import_choose_account_title" msgid="1047021319012735232">"アカウントを選択"</string>
     <string name="export_import_choose_account_cancel_button" msgid="7975616126298263479">"キャンセル"</string>
     <string name="export_import_choose_account_done_button" msgid="8450305343787469429">"完了"</string>
     <string name="export_import_no_apps_text" msgid="6403119325024893690">"利用できるアプリはありません。クラウド ストレージ アプリをインストールすると、ここに表示されます"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Google Play ストアにアクセス"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"ヘルスコネクトを使ってみる"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"ヘルスコネクトを利用すると、健康とフィットネスに関するデータを保存し、デバイス上のさまざまなアプリを簡単に同期することができます"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"ヘルスコネクトは、さまざまなアプリから健康とフィットネスに関するデータを保存、同期します。\n\n"<b>"フィットネスとウェルネスのデータ（"</b>" エクササイズ セッション、歩数、栄養、睡眠など）\n\n"<b>"医療記録（"</b>"ワクチン接種、検査結果など）"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"ヘルスコネクトは、さまざまなアプリの健康とフィットネスに関するデータを保存、同期します。\n\n"<b>"フィットネスとウェルネスのデータ"</b>"（エクササイズ セッション、歩数、栄養、睡眠など）\n\n"<b>"医療記録"</b>"（ワクチン接種、検査結果など）"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"ヘルスコネクトでできること"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"アプリとデータを共有する"</b>\n"ヘルスコネクトに対して、各アプリが読み取りや書き込みを行えるデータを選択できます"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"設定とプライバシーを管理する"</b>\n"アプリの権限の変更やデータの管理をいつでも行えます"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{車椅子を押した回数: 1 回}other{車椅子を押した回数: # 回}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 L}other{# L}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 リットル}other{# リットル}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 ミリリットル}other{# ミリリットル}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 階}other{# 階}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 メートル}other{# メートル}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{電子タバコ {quantity} 回}other{電子タバコ {quantity} 回}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{タバコ {quantity} 本}other{タバコ {quantity} 本}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"不明: {quantity, number}"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"不明な飲料"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"ビール"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"ワイン"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"ウォッカ"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"ジン"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"ウィスキー"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"ラム"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"テキーラ"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"ラガー"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"シードル"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"日本酒"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"焼酎"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"ソジュ"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"蜂蜜酒"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"アブサン"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"ブランデー"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"カクテル"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"酎ハイ"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"ハイボール"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"提供量"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"アルコール度数"</string>
+    <string name="notes_title" msgid="4596764711916248492">"メモ"</string>
+    <string name="details_title" msgid="8411891773854413790">"詳細"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"卵胞期"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"黄体期"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"不明な周期"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g> 日目"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> 分"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> 時間 <xliff:g id="MIN">%2$s</xliff:g> 分"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> 時間 <xliff:g id="MIN">%2$s</xliff:g> 分"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> 時間"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 時間}other{# 時間}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kcal}other{# kcal}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 Cal}other{# Cal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 キロジュール}other{# キロジュール}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 キロカロリー}other{{formatted_count} キロカロリー}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}other{{formatted_count} kcal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 キロジュール}other{{formatted_count} キロジュール}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 パーセント}other{# パーセント}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"キャンセル"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"完了"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{自動削除を ON にしました。# か月を過ぎたデータは削除されます。}other{自動削除を ON にしました。# か月を過ぎたデータは削除されます。}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"自動削除は OFF です"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"アプリの優先順位を設定する"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"<xliff:g id="DATA_TYPE">%s</xliff:g>のデータを追加するアプリが複数ある場合、ヘルスコネクトはこのリストの一番上にあるアプリを優先します。順序を変更するには、アプリをドラッグしてください。"</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"保存"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"ヘルスコネクトを復元しています"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"OK"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"更新が必要です"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"データの復元を続行する前に、スマートフォンのシステムを更新してください。"</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"今すぐ更新"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"データの復元を続けるには、デバイスのシステムを更新してください。"</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"アップデートを確認"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"データの合計"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"データソース"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"データソースをリストに追加すると、データの合計がどのように変わるかを確認できます。このリストからデータソースを削除すると、合計には加算されなくなりますが、書き込み権限は付与されたままになります。"</string>
@@ -1168,13 +1222,17 @@
     <string name="see_compatible_apps_banner_title" msgid="5217106184748241727">"対応アプリを表示する"</string>
     <string name="see_compatible_apps_banner_content" msgid="1940786301699569588">"ヘルスコネクトで <xliff:g id="APP_NAME">%s</xliff:g> と同期するアプリをさらに探す"</string>
     <string name="see_compatible_apps_set_up_button" msgid="8260738204782792905">"アプリストアで表示する"</string>
-    <string name="lock_screen_banner_title" msgid="5384381892985739755">"画面ロックの設定"</string>
+    <string name="lock_screen_banner_title" msgid="5384381892985739755">"画面ロックを設定"</string>
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"健康に関するデータのセキュリティを強化するために、このデバイスの PIN、パターン、またはパスワードを設定してください"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"画面ロックを設定"</string>
     <string name="select_all" msgid="837499881590001166">"すべて選択"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"選択"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"接続されているアプリは、ヘルスコネクトに追加されたこのデータを読み取れなくなります"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"ON"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"OFF"</string>
+    <string name="selected" msgid="2421505215017029361">"選択中"</string>
+    <string name="not_selected" msgid="1743050565318342993">"未選択"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>、<xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"エクササイズのマップルートを確認できます"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"翌日"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"来週"</string>
@@ -1223,11 +1281,14 @@
     <string name="view_permissions_description_all_the_time" msgid="3434945199164069475">"<xliff:g id="APP_NAME">%1$s</xliff:g> はフィットネスとウェルネスに関する全データへのアクセスを常に許可されています"</string>
     <string name="view_permissions_description_while_in_use" msgid="507698943902581557">"<xliff:g id="APP_NAME">%1$s</xliff:g> はフィットネスとウェルネスに関する全データへのアクセスをアプリの使用中のみ許可されています"</string>
     <string name="allowed_to_access" msgid="4179317387300812335">"アクセスの許可"</string>
-    <string name="allowed_to_read" msgid="2775365229411407406">"読み取りの許可"</string>
+    <string name="allowed_to_read" msgid="2775365229411407406">"読み取りを許可したデータ"</string>
     <string name="give_permission_prompt" msgid="5788144216023065504">"これらの権限により、<xliff:g id="APP_NAME">%1$s</xliff:g> はデバイスのセンサーからデータにアクセスできるようになります。"</string>
     <string name="write_access" msgid="571547306854732263">"書き込みアクセス権"</string>
     <string name="read_access" msgid="3317759826769372785">"読み取りアクセス権"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>、<xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>。<xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>、<xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>。<xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="NUMBER_0">%1$d</xliff:g>/<xliff:g id="OTHER_NUMBER">%2$d</xliff:g> 個のアプリを許可"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"リクエストしているアプリはありません"</string>
     <string name="allowed" msgid="4158456017482263737">"許可されているアプリ"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"現在のデバイス"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"不明なデバイス"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"デバイス情報"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"このデバイスで収集されたデータはヘルスコネクトに保存され、接続されているアプリがアクセスできるようになります"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
-    <string name="device_settings_label" msgid="9053791237491247819">"書き込みの許可"</string>
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"このデバイスで収集されたデータはヘルスコネクトに保存され、接続されているアプリがアクセスできるようになります"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"このデバイスは歩数の記録に対応していませんが、ヘルスコネクトにデータがまだ保存されています"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"このデバイスでは歩数は記録されません"</string>
+    <string name="device_settings_label" msgid="9053791237491247819">"書き込みを許可したデータ"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"デバイスデータ"</string>
     <string name="device_data_label" msgid="2056618513138892435">"デバイスの管理"</string>
     <string name="device_data_button" msgid="8002406105399136401">"デバイスデータを表示"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"スマートフォンで記録された歩数がヘルスコネクトに表示されます"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"このデバイスで記録された歩数がヘルスコネクトに保存され、接続されているアプリがアクセスできるようになりました"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"ヘルスコネクトと同期"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"スマートフォンで記録された歩数がヘルスコネクトに表示されます"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"このデバイスで記録された歩数がヘルスコネクトに保存され、接続されているアプリからアクセスできるようになりました"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"閉じる"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"確認"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"歩数がヘルスコネクトに保存されます"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"このデバイスで記録された歩数がヘルスコネクトに保存され、接続されているアプリがアクセスできるようになりました"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"歩数がヘルスコネクトに保存されます"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"このデバイスで記録された歩数がヘルスコネクトに保存され、接続されているアプリからアクセスできるようになりました"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"スマートフォンで記録されたアクティビティ データがヘルスコネクトに表示されます"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"このデバイスで記録された歩数、距離、消費カロリーがヘルスコネクトに保存され、接続されているアプリからアクセスできるようになりました"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"健康アプリ"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"健康に関するデータ"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"設定"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"ヘルスコネクトを使用すると、健康とフィットネスに関するデータを複数のデータソース間で共有できます。これにより、データの安全を保ちながら、分析情報やエクスペリエンスを活用できます。"</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"ヘルスコネクトの詳細"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"あなたのデータとそれにアクセスできるデータソース"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"あなたのデータを最近使用したアプリ"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"健康に関するデータにアクセスできるデバイスを確認する"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"ヘルスコネクトに対応しているアプリをインストールすると、ここに表示されます"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"対応アプリを表示する"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"その他の健康アプリを見る"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"未接続"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"クリックすると、このアプリがヘルスコネクトに接続します"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"ヘルスコネクトにデータを同期できるデバイスを管理します"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"有効"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"無効"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"このスマートフォン"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"デバイス アクセス"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g> の設定"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ENABLED_TYPES">%1$d</xliff:g>/<xliff:g id="ALL_TYPES">%2$d</xliff:g> が有効"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"不明"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"ウォッチ"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"スマートフォン"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"体重計"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"リング"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"ヘッドマウント"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"フィットネス バンド"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"胸部ストラップ"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"スマートディスプレイ"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"一般ユーザー向け医療機器"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"グラス"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"ヒアラブル"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"フィットネス マシン"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"フィットネス機器"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"ポータブル コンピュータ"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"メーター"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"後で"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"すべての症状"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"症状"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"ニキビの読み取り"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"ニキビの書き込み"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"爪割れの読み取り"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"爪割れの書き込み"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"舌痛症の読み取り"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"舌痛症の書き込み"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"悪寒の読み取り"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"悪寒の書き込み"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"脱水の読み取り"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"脱水の書き込み"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"乾燥肌の読み取り"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"乾燥肌の書き込み"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"発熱の読み取り"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"発熱の書き込み"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"関節痛の読み取り"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"関節痛の書き込み"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"関節のこわばりの読み取り"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"関節のこわばりの書き込み"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"筋肉痛の読み取り"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"筋肉痛の書き込み"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"失神の読み取り"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"失神の書き込み"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"運動能力の低下の読み取り"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"運動能力の低下の書き込み"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"原因不明の体重の変化の読み取り"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"原因不明の体重の変化の書き込み"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"全身の痛みの読み取り"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"全身の痛みの書き込み"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"疲労の読み取り"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"疲労の書き込み"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"便秘の読み取り"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"便秘の書き込み"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"下痢の読み取り"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"下痢の書き込み"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"食欲不振の読み取り"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"食欲不振の書き込み"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"吐き気の読み取り"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"吐き気の書き込み"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"胃痛の読み取り"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"胃痛の書き込み"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"嘔吐の読み取り"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"嘔吐の書き込み"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"胸痛の読み取り"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"胸痛の書き込み"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"胸部圧迫感の読み取り"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"胸部圧迫感の書き込み"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"咳の読み取り"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"咳の書き込み"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"動悸の読み取り"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"動悸の書き込み"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"息切れの読み取り"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"息切れの書き込み"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"喘鳴の読み取り"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"喘鳴の書き込み"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"胸焼けの読み取り"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"胸焼けの書き込み"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"不整脈の読み取り"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"不整脈の書き込み"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"頻脈、激しい鼓動、不規則な鼓動の読み取り"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"頻脈、激しい鼓動、不規則な鼓動の書き込み"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"嚥下障害の読み取り"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"嚥下障害の書き込み"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"目まいの読み取り"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"目まいの書き込み"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"耳の痛みの読み取り"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"耳の痛みの書き込み"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"抜け毛の読み取り"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"抜け毛の書き込み"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"頭痛の読み取り"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"頭痛の書き込み"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"鼻水の読み取り"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"鼻水の書き込み"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"くしゃみの読み取り"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"くしゃみの書き込み"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"咽頭痛の読み取り"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"咽頭痛の書き込み"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"鼻づまりの読み取り"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"鼻づまりの書き込み"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"背中の痛みの読み取り"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"背中の痛みの書き込み"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"腰痛の読み取り"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"腰痛の書き込み"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"一過性熱感の読み取り"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"一過性熱感の書き込み"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"寝汗の読み取り"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"寝汗の書き込み"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"むくみの読み取り"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"むくみの書き込み"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"禁断症状の読み取り"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"禁断症状の書き込み"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"膨満感の読み取り"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"膨満感の書き込み"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"生理痛の読み取り"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"生理痛の書き込み"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"腹痛の読み取り"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"腹痛の書き込み"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"乳房痛の読み取り"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"乳房痛の書き込み"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"骨盤の痛みの読み取り"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"骨盤の痛みの書き込み"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"膣の乾燥の読み取り"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"膣の乾燥の書き込み"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"膣のかゆみの読み取り"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"膣のかゆみの書き込み"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"ブレインフォグの読み取り"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"ブレインフォグの書き込み"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"気分の変動の読み取り"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"気分の変動の書き込み"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"物忘れの読み取り"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"物忘れの書き込み"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"眠気の読み取り"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"眠気の書き込み"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"睡眠の変化の読み取り"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"睡眠の変化の書き込み"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"不眠の読み取り"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"不眠の書き込み"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"いびきの読み取り"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"いびきの書き込み"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"ニキビ"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"ニキビ"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"腹痛"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"腹痛"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"背中の痛み"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"背中の痛み"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"膨満感"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"膨満感"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"ブレインフォグ"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"ブレインフォグ"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"乳房痛"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"乳房痛"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"爪割れ"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"爪割れ"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"舌痛症"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"舌痛症"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"胸痛"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"胸痛"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"胸部圧迫感"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"胸部圧迫感"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"悪寒"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"悪寒"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"便秘"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"便秘"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"咳"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"咳"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"生理痛"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"生理痛"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"禁断症状"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"禁断症状"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"脱水"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"脱水"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"下痢"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"下痢"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"嚥下障害"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"嚥下障害"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"目まい"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"目まい"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"乾燥肌"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"乾燥肌"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"耳の痛み"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"耳の痛み"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"疲労"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"疲労"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"発熱"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"発熱"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"全身の痛み"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"全身の痛み"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"抜け毛"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"抜け毛"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"頭痛"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"頭痛"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"胸焼け"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"胸焼け"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"動悸"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"動悸"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"一過性熱感"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"一過性熱感"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"不眠"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"不眠"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"関節痛"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"関節痛"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"関節のこわばり"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"関節のこわばり"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"食欲不振"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"食欲不振"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"失神"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"失神"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"腰痛"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"腰痛"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"物忘れ"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"物忘れ"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"気分の変動"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"気分の変動"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"筋肉痛"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"筋肉痛"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"吐き気"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"吐き気"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"寝汗"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"寝汗"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"骨盤の痛み"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"骨盤の痛み"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"頻脈、激しい鼓動、不規則な鼓動"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"頻脈、激しい鼓動、不規則な鼓動"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"運動能力の低下"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"運動能力の低下"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"鼻水"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"鼻水"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"息切れ"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"息切れ"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"不整脈"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"不整脈"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"睡眠の変化"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"睡眠の変化"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"眠気"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"眠気"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"くしゃみ"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"くしゃみ"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"いびき"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"いびき"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"咽頭痛"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"咽頭痛"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"胃痛"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"胃痛"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"鼻づまり"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"鼻づまり"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"原因不明の体重の変化"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"原因不明の体重の変化"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"膣の乾燥"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"膣の乾燥"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"膣のかゆみ"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"膣のかゆみ"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"嘔吐"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"嘔吐"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"むくみ"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"むくみ"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"喘鳴"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"喘鳴"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> 個中 <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> 個を選択済み"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"この集計カードのデータカテゴリ"</string>
 </resources>

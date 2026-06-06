@@ -20,16 +20,13 @@ import static android.health.connect.Constants.DEFAULT_FLOAT;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION;
 import static android.health.connect.datatypes.validation.ValidationUtils.sortAndValidateTimeIntervalHolders;
 
-import static com.android.healthfitness.flags.Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS;
-
 import android.annotation.FlaggedApi;
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.validation.ExerciseSessionTypesValidation;
 import android.health.connect.internal.datatypes.ExerciseSessionRecordInternal;
-
-import com.android.healthfitness.flags.Flags;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -210,7 +207,6 @@ public final class ExerciseSessionRecord extends IntervalRecord {
      *
      * @throws IllegalStateException if rate of perceived exertion is not set.
      */
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
     @FloatRange(from = 0, to = 10, fromInclusive = true, toInclusive = true)
     public float getRateOfPerceivedExertion() {
         if (mRateOfPerceivedExertion == DEFAULT_FLOAT) {
@@ -221,10 +217,7 @@ public final class ExerciseSessionRecord extends IntervalRecord {
         return mRateOfPerceivedExertion;
     }
 
-    /**
-     * Returns true if this session has an associated rate of perceived exertion.
-     */
-    @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
+    /** Returns true if this session has an associated rate of perceived exertion. */
     public boolean hasRateOfPerceivedExertion() {
         return mRateOfPerceivedExertion != DEFAULT_FLOAT;
     }
@@ -400,8 +393,8 @@ public final class ExerciseSessionRecord extends IntervalRecord {
          * requested via UI intent.
          *
          * @param hasRoute flag whether the session has recorded {@link ExerciseRoute}
-         * @hide
          */
+        @Hide
         @NonNull
         public Builder setHasRoute(boolean hasRoute) {
             mHasRoute = hasRoute;
@@ -425,7 +418,6 @@ public final class ExerciseSessionRecord extends IntervalRecord {
          *
          * <p>Returns builder instance with rate of perceived exertion set.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder setRateOfPerceivedExertion(
                 @FloatRange(from = 0, to = 10, fromInclusive = true, toInclusive = true)
@@ -443,7 +435,6 @@ public final class ExerciseSessionRecord extends IntervalRecord {
          *
          * <p>Returns builder instance without rate of perceived exertion.
          */
-        @FlaggedApi(FLAG_EXERCISE_SEGMENT_IMPROVEMENTS)
         @NonNull
         public Builder clearRateOfPerceivedExertion() {
             this.mRateOfPerceivedExertion = DEFAULT_FLOAT;
@@ -452,8 +443,8 @@ public final class ExerciseSessionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link ExerciseSessionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public ExerciseSessionRecord buildWithoutValidation() {
             return new ExerciseSessionRecord(
@@ -496,7 +487,7 @@ public final class ExerciseSessionRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public ExerciseSessionRecordInternal toRecordInternal() {
         ExerciseSessionRecordInternal recordInternal =
@@ -534,10 +525,8 @@ public final class ExerciseSessionRecord extends IntervalRecord {
         if (mPlannedExerciseSessionId != null) {
             recordInternal.setPlannedExerciseSessionId(UUID.fromString(mPlannedExerciseSessionId));
         }
-        if (Flags.exerciseSegmentImprovements()) {
-            if (hasRateOfPerceivedExertion()) {
-                recordInternal.setRateOfPerceivedExertion(getRateOfPerceivedExertion());
-            }
+        if (hasRateOfPerceivedExertion()) {
+            recordInternal.setRateOfPerceivedExertion(getRateOfPerceivedExertion());
         }
         return recordInternal;
     }

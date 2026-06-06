@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.validation.ValidationUtils.requir
 import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.health.connect.aidl.ReadMedicalResourcesRequestParcel;
 
@@ -37,8 +38,8 @@ public abstract class ReadMedicalResourcesRequest {
      * @param pageSize The maximum number of {@code MedicalResource}s to be returned by the read
      *     operation.
      * @throws IllegalArgumentException if {@code pageSize} is less than 1 or more than 5000.
-     * @hide
      */
+    @Hide
     protected ReadMedicalResourcesRequest(
             @IntRange(from = MINIMUM_PAGE_SIZE, to = MAXIMUM_PAGE_SIZE) int pageSize) {
         requireInRange(pageSize, MINIMUM_PAGE_SIZE, MAXIMUM_PAGE_SIZE, "pageSize");
@@ -56,9 +57,8 @@ public abstract class ReadMedicalResourcesRequest {
 
     /**
      * Returns an instance of {@link ReadMedicalResourcesRequestParcel} to carry the request.
-     *
-     * @hide
      */
+    @Hide
     @SuppressWarnings("HiddenAbstractMethod")
     abstract ReadMedicalResourcesRequestParcel toParcel();
 }

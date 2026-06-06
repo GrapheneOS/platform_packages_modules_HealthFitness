@@ -20,6 +20,7 @@ import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 import static android.health.connect.internal.datatypes.utils.MedicalResourceTypePermissionMapper.getMedicalReadPermission;
 import static android.permission.PermissionManager.PERMISSION_GRANTED;
 
+import android.annotation.Hide;
 import android.content.AttributionSource;
 import android.health.connect.HealthPermissions;
 import android.health.connect.datatypes.MedicalResource;
@@ -31,9 +32,8 @@ import java.util.Set;
 
 /**
  * Helper class to force caller of medical data apis to hold api required permissions.
- *
- * @hide
  */
+@Hide
 public class MedicalDataPermissionEnforcer {
     private final PermissionManager mPermissionManager;
 

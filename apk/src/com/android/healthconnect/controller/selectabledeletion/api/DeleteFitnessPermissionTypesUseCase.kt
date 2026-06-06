@@ -17,7 +17,10 @@ package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
+import android.health.connect.datatypes.SymptomRecord
+import android.health.connect.internal.datatypes.utils.SymptomTypePermissionMapper
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
@@ -37,12 +40,28 @@ constructor(
 
     suspend operator fun invoke(deletePermissionTypes: DeleteHealthPermissionTypes) {
         val deleteRequest = DeleteUsingFiltersRequest.Builder()
+        var deleteAllSymptoms = false
 
-        deletePermissionTypes.healthPermissionTypes.filterIsInstance<FitnessPermissionType>().map {
-            permissionType ->
-            HealthPermissionToDatatypeMapper.getDataTypes(permissionType).map { recordType ->
-                deleteRequest.addRecordType(recordType)
+        deletePermissionTypes.healthPermissionTypes.forEach { permissionType ->
+            when (permissionType) {
+                is FitnessPermissionType -> {
+                    if (SymptomTypePermissionMapper.isSymptomCategory(permissionType.category)) {
+                        deleteAllSymptoms = true
+                    } else {
+                        HealthPermissionToDatatypeMapper.getDataTypes(permissionType).forEach {
+                            recordType ->
+                            deleteRequest.addRecordType(recordType)
+                        }
+                    }
+                }
+                is MedicalPermissionType -> {
+                    // Medical types are not handled by this use case
+                }
             }
+        }
+
+        if (deleteAllSymptoms) {
+            deleteRequest.addRecordType(SymptomRecord::class.java)
         }
 
         withContext(dispatcher) {

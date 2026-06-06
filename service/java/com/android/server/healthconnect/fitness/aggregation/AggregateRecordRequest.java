@@ -24,6 +24,7 @@ import static android.health.connect.datatypes.AggregationType.SUM;
 
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.APP_INFO_ID_COLUMN_NAME;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.AggregateResult;
 import android.health.connect.Constants;
@@ -51,9 +52,8 @@ import java.util.Set;
 
 /**
  * A request for {@link TransactionManager} to query the DB for aggregation results
- *
- * @hide
  */
+@Hide
 public class AggregateRecordRequest {
     private static final String TAG = "HealthConnectAggregate";
     private static final String GROUP_BY_COLUMN_NAME = "category";

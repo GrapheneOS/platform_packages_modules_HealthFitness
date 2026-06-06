@@ -20,6 +20,7 @@ import static android.health.connect.Constants.DEFAULT_DOUBLE;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.NicotineIntakeRecord;
@@ -29,8 +30,8 @@ import android.os.Parcel;
 
 /**
  * @see android.health.connect.datatypes.NicotineIntakeRecord
- * @hide
  */
+@Hide
 @FlaggedApi(FLAG_SMOKING)
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_NICOTINE_INTAKE)
 public class NicotineIntakeRecordInternal extends IntervalRecordInternal<NicotineIntakeRecord> {

@@ -16,6 +16,7 @@
 
 package android.health.connect.aidl;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.internal.ParcelUtils;
@@ -26,9 +27,8 @@ import java.util.List;
 
 /**
  * A parcel to carry response to {@link HealthConnectManager#insertRecords}
- *
- * @hide
  */
+@Hide
 public class InsertRecordsResponseParcel implements Parcelable {
     /**
      * List of UIDs for each record that was inserted. Order of UIDs is same as the order of Records

@@ -48,6 +48,7 @@ import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_
 import static android.health.connect.datatypes.MedicalResource.MedicalResourceType;
 import static android.health.connect.internal.datatypes.utils.FhirResourceTypeStringToIntMapper.getFhirResourceTypeInt;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.UpsertMedicalResourceRequest;
 import android.health.connect.datatypes.FhirVersion;
@@ -64,9 +65,8 @@ import java.util.Set;
 
 /**
  * Performs MedicalResource validation and extractions on an {@link UpsertMedicalResourceRequest}.
- *
- * @hide
  */
+@Hide
 public class MedicalResourceValidator {
     private static final String CONTAINED_FIELD = "contained";
 

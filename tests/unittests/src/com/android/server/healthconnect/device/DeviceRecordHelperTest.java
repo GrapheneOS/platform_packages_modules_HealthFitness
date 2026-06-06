@@ -34,8 +34,8 @@ import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
-import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -48,7 +48,6 @@ import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
-import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
@@ -59,7 +58,6 @@ import com.google.common.collect.Iterables;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -73,7 +71,9 @@ import java.util.UUID;
 @RunWith(AndroidJUnit4.class)
 public class DeviceRecordHelperTest {
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
@@ -82,6 +82,7 @@ public class DeviceRecordHelperTest {
     @Mock private Context mContext;
 
     private static final String TEST_PACKAGE_NAME = "package.name";
+    private static final String TEST_UDI = "test_udi_123";
     private UserHandle mUserHandle;
     private DeviceRecordHelper mDeviceRecordHelper;
     private AppInfoHelper mAppInfoHelper;
@@ -92,12 +93,12 @@ public class DeviceRecordHelperTest {
 
     private static final DeviceDataSource TEST_DEVICE_DATA_SOURCE =
             new DeviceDataSource(
-                    new DeviceInfoHelper.DeviceInfo(
-                            /* manufacturer= */ "Acme Corp.",
-                            /* model= */ "FabPhone",
-                            /* type= */ DEVICE_TYPE_PHONE),
+                    /* manufacturer= */ "Acme Corp.",
+                    /* model= */ "FabPhone",
+                    /* type= */ DEVICE_TYPE_PHONE,
                     /* deviceId= */ "a25341c4-c39a-4605-acc6-d4a6bc903413",
-                    /* displayName= */ "My mobile phone");
+                    /* displayName= */ "My mobile phone",
+                    TEST_UDI);
 
     private static final Instant NOW = Instant.ofEpochMilli(1742835562527L);
 
@@ -106,13 +107,13 @@ public class DeviceRecordHelperTest {
         mContext = spy(InstrumentationRegistry.getInstrumentation().getContext());
         AndroidPackageMocker.addToContext(mContext);
         mUserHandle = mContext.getUser();
-        DeviceDataSourcesHelper deviceDataSourcesHelper = new FakeSerialDeviceDataSourcesHelper();
+        DeviceDataSourceHelper deviceDataSourceHelper = new FakeSerialDeviceDataSourceHelper();
         HealthConnectInjector healthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setHealthPermissionIntentAppsTracker(mPermissionIntentAppsTracker)
                         .setAppOpLogsHelper(mAppOpLogsHelper)
-                        .setDeviceDataSourcesHelper(deviceDataSourcesHelper)
+                        .setDeviceDataSourceHelper(deviceDataSourceHelper)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
         mDeviceRecordHelper = healthConnectInjector.getDeviceRecordHelper();
@@ -127,7 +128,6 @@ public class DeviceRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     public void insertRecords_packageNameSetToAndroid() {
         mDeviceRecordHelper.insertRecords(
                 TEST_DEVICE_DATA_SOURCE,
@@ -144,7 +144,6 @@ public class DeviceRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     public void insertRecords_recordValuesCorrect() {
         mDeviceRecordHelper.insertRecords(
                 TEST_DEVICE_DATA_SOURCE,
@@ -163,7 +162,6 @@ public class DeviceRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     public void insertRecords_deviceMetadataCorrect() {
         mDeviceRecordHelper.insertRecords(
                 TEST_DEVICE_DATA_SOURCE,
@@ -182,7 +180,6 @@ public class DeviceRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     public void insertRecords_noAccessLogsGenerated() {
         mDeviceRecordHelper.insertRecords(
                 TEST_DEVICE_DATA_SOURCE,
@@ -196,7 +193,6 @@ public class DeviceRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     public void insertRecords_changelogsGenerated() {
         // Get the row ID before insertion to fetch logs generated after this point
         long initialChangeLogRowId = mChangeLogsHelper.getLatestRowId();
@@ -218,7 +214,8 @@ public class DeviceRecordHelperTest {
                         /* recordTypes= */ Collections.emptyList(),
                         /* medicalResourceTypes= */ Collections.emptyList(),
                         /* requestingPackageName= */ TEST_PACKAGE_NAME,
-                        /* rowIdChangeLogs= */ initialChangeLogRowId);
+                        /* rowIdChangeLogs= */ initialChangeLogRowId,
+                        /* offset= */ 0);
 
         ChangeLogsRequest changeLogsRequest =
                 new ChangeLogsRequest.Builder(
@@ -244,7 +241,6 @@ public class DeviceRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
     public void insertRecords_multipleRecords_insertedCorrectly() {
         Instant time1 = NOW.minusMillis(15_000);
         Instant time2 = NOW.minusMillis(10_000);
@@ -267,14 +263,14 @@ public class DeviceRecordHelperTest {
         assertThat(records.stream().map(RecordInternal::getPackageName).distinct().toList())
                 .containsExactly(DEVICE_DATA_PROVIDER_PACKAGE);
         assertThat(records.stream().map(RecordInternal::getManufacturer).distinct().toList())
-                .containsExactly(TEST_DEVICE_DATA_SOURCE.getDeviceInfo().getManufacturer());
+                .containsExactly(TEST_DEVICE_DATA_SOURCE.getManufacturer());
         assertThat(records.stream().map(RecordInternal::getModel).distinct().toList())
-                .containsExactly(TEST_DEVICE_DATA_SOURCE.getDeviceInfo().getModel());
+                .containsExactly(TEST_DEVICE_DATA_SOURCE.getModel());
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_STEP_TRACKING_ENABLED)
-    public void flagDisabled_noRecordsInserted() {
+    @EnableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_UDI_DB})
+    public void insertRecords_deviceMetadataCorrect_withUdi_flagEnabled() {
         mDeviceRecordHelper.insertRecords(
                 TEST_DEVICE_DATA_SOURCE,
                 List.of(
@@ -284,7 +280,9 @@ public class DeviceRecordHelperTest {
         List<RecordInternal<?>> records =
                 mFitnessTestUtils.readAllRecordsOfType(TEST_PACKAGE_NAME, StepsRecord.class);
 
-        assertThat(records).isEmpty();
+        assertThat(records).hasSize(1);
+        StepsRecordInternal record = (StepsRecordInternal) records.get(0);
+        assertThat(record.getUdi()).isEqualTo(TEST_UDI);
     }
 
     private RecordInternal<StepsRecord> createDeviceStepsRecord(

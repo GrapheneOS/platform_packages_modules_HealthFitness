@@ -21,8 +21,8 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
 import com.android.healthconnect.controller.R
@@ -49,11 +49,14 @@ import com.android.healthconnect.controller.utils.dismissLoadingDialog
 import com.android.healthconnect.controller.utils.logging.AppAccessElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.showLoadingDialog
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Fragment for a screen that shows the permissions for an app that has medical permissions but no
@@ -160,10 +163,24 @@ class MedicalAppFragment : Hilt_MedicalAppFragment() {
         }
 
         childFragmentManager.setFragmentResultListener(DISCONNECT_ALL_EVENT, this) { _, bundle ->
-            val permissionsUpdated = revokeAllPermissions()
-            if (!permissionsUpdated) {
-                Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT).show()
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val success =
+                        appPermissionViewModel.revokeAllMedicalAndMaybeAdditional(packageName)
+                    if (!success) {
+                        context?.let {
+                            Toast.makeText(it, R.string.default_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } else {
+                val permissionsUpdated = revokeAllPermissions()
+                if (!permissionsUpdated) {
+                    Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT)
+                        .show()
+                }
             }
+
             if (bundle.containsKey(KEY_DELETE_DATA) && bundle.getBoolean(KEY_DELETE_DATA)) {
                 appPermissionViewModel.deleteAppData(packageName, appName)
             }
@@ -213,9 +230,11 @@ class MedicalAppFragment : Hilt_MedicalAppFragment() {
                         it.logName = AppAccessElement.ADDITIONAL_ACCESS_BUTTON
                         it.setTitle(R.string.additional_access_label)
                         it.setOnPreferenceClickListener { _ ->
-                            val extras = bundleOf(EXTRA_PACKAGE_NAME to packageName)
+                            val extras =
+                                Bundle().apply { putString(EXTRA_PACKAGE_NAME, packageName) }
                             findNavController()
-                                .navigate(
+                                .navigateSafe(
+                                    R.id.medicalAppFragment,
                                     R.id.action_medicalAppFragment_to_additionalAccessFragment,
                                     extras,
                                 )
@@ -233,9 +252,13 @@ class MedicalAppFragment : Hilt_MedicalAppFragment() {
                 it.title = getString(R.string.see_app_data)
                 it.setOnPreferenceClickListener {
                     findNavController()
-                        .navigate(
+                        .navigateSafe(
+                            R.id.medicalAppFragment,
                             R.id.action_medicalApp_to_appData,
-                            bundleOf(EXTRA_PACKAGE_NAME to packageName, EXTRA_APP_NAME to appName),
+                            Bundle().apply {
+                                putString(EXTRA_PACKAGE_NAME, packageName)
+                                putString(EXTRA_APP_NAME, appName)
+                            },
                         )
                     true
                 }
@@ -248,14 +271,26 @@ class MedicalAppFragment : Hilt_MedicalAppFragment() {
     }
 
     private fun setupAllowAllPreference() {
-
         val onChecked = suspend {
-            val permissionsUpdated = appPermissionViewModel.grantAllMedicalPermissions(packageName)
-            if (!permissionsUpdated) {
-                Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT).show()
-                false
+            if (Flags.healthPermissionReaderImprovements()) {
+                val success = appPermissionViewModel.grantAllMedical(packageName)
+                if (!success) {
+                    context?.let {
+                        Toast.makeText(it, R.string.default_error, Toast.LENGTH_SHORT).show()
+                    }
+                    allowAllPreference.isChecked = false
+                }
+                success
+            } else {
+                val permissionsUpdated =
+                    appPermissionViewModel.grantAllMedicalPermissions(packageName)
+                if (!permissionsUpdated) {
+                    Toast.makeText(requireContext(), R.string.default_error, Toast.LENGTH_SHORT)
+                        .show()
+                    false
+                }
+                true
             }
-            true
         }
         val onUnchecked = suspend {
             showRevokeAllPermissions()
@@ -310,21 +345,44 @@ class MedicalAppFragment : Hilt_MedicalAppFragment() {
                         it.permission = permission
                         it.setOnPreferenceChangeListener { _, newValue ->
                             val checked = newValue as Boolean
-                            val permissionUpdated =
-                                appPermissionViewModel.updatePermission(
-                                    packageName,
-                                    permission,
-                                    checked,
-                                )
-                            if (!permissionUpdated) {
-                                Toast.makeText(
-                                        requireContext(),
-                                        R.string.default_error,
-                                        Toast.LENGTH_SHORT,
+                            if (Flags.healthPermissionReaderImprovements()) {
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    val success =
+                                        appPermissionViewModel.updateMedicalPermissions(
+                                            packageName,
+                                            listOf(permission),
+                                            checked,
+                                        )
+                                    if (!success) {
+                                        context?.let {
+                                            Toast.makeText(
+                                                    it,
+                                                    R.string.default_error,
+                                                    Toast.LENGTH_SHORT,
+                                                )
+                                                .show()
+                                        }
+                                        permissionMap[permission]?.isChecked = !checked
+                                    }
+                                }
+                                true
+                            } else {
+                                val permissionUpdated =
+                                    appPermissionViewModel.updatePermission(
+                                        packageName,
+                                        permission,
+                                        checked,
                                     )
-                                    .show()
+                                if (!permissionUpdated) {
+                                    Toast.makeText(
+                                            requireContext(),
+                                            R.string.default_error,
+                                            Toast.LENGTH_SHORT,
+                                        )
+                                        .show()
+                                }
+                                permissionUpdated
                             }
-                            permissionUpdated
                         }
                     }
                 permissionMap[permission] = preference

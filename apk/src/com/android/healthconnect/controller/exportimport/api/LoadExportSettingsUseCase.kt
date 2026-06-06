@@ -16,38 +16,26 @@
 
 package com.android.healthconnect.controller.exportimport.api
 
-import android.health.connect.HealthConnectException
-import android.util.Log
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
+import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CoroutineDispatcher
 
 @Singleton
 class LoadExportSettingsUseCase
 @Inject
 constructor(
     private val healthDataExportManager: HealthDataExportManager,
-) : ILoadExportSettingsUseCase {
-    companion object {
-        private const val TAG = "LoadExportSettingsUseCase"
+    @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
+) : BaseUseCase<Unit, ExportFrequency>(dispatcher), ILoadExportSettingsUseCase {
+
+    /** Returns the stored export settings. */
+    override suspend fun execute(input: Unit): ExportFrequency {
+        val periodInDays = healthDataExportManager.getScheduledExportPeriodInDays()
+        return fromPeriodInDays(periodInDays)
     }
-
-    /** Returns the stored export settings. */
-    override suspend operator fun invoke(): ExportImportUseCaseResult<ExportFrequency> =
-        withContext(Dispatchers.IO) {
-            try {
-                val periodInDays = healthDataExportManager.getScheduledExportPeriodInDays()
-                val frequency = fromPeriodInDays(periodInDays)
-                ExportImportUseCaseResult.Success(frequency)
-            } catch (ex: HealthConnectException) {
-                Log.e(TAG, "Load export settings error: ", ex)
-                ExportImportUseCaseResult.Failed(ex)
-            }
-        }
 }
 
-interface ILoadExportSettingsUseCase {
-    /** Returns the stored export settings. */
-    suspend fun invoke(): ExportImportUseCaseResult<ExportFrequency>
-}
+interface ILoadExportSettingsUseCase : UseCaseContract<Unit, ExportFrequency>

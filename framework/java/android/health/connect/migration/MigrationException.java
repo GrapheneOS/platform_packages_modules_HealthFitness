@@ -16,6 +16,7 @@
 
 package android.health.connect.migration;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -28,8 +29,6 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * An exception thrown when an error encountered during migration.
- *
- * @hide
  */
 @SystemApi
 public final class MigrationException extends RuntimeException implements Parcelable {
@@ -110,9 +109,8 @@ public final class MigrationException extends RuntimeException implements Parcel
 
     /**
      * List of possible error codes returned by the migration APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef({
         ERROR_INTERNAL,
         ERROR_MIGRATE_ENTITY,

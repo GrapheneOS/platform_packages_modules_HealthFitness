@@ -16,17 +16,21 @@
 
 package com.android.server.healthconnect.device.tracker;
 
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
+import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.unittest.TaskUtils.TEST_USER;
 
-import static com.android.healthfitness.flags.Flags.FLAG_STEP_TRACKING_ENABLED;
 import static com.android.server.healthconnect.device.DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -44,7 +48,9 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
+import android.healthconnect.testing.unittest.FakeDeviceUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserManager;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
@@ -53,23 +59,28 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.healthfitness.flags.Flags;
+import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
-import com.android.server.healthconnect.device.DeviceDataSourcesHelper;
-import com.android.server.healthconnect.device.FakeSerialDeviceDataSourcesHelper;
+import com.android.server.healthconnect.device.DeviceDataSourceHelper;
+import com.android.server.healthconnect.device.FakeSerialDeviceDataProviderManager;
+import com.android.server.healthconnect.device.FakeSerialDeviceDataSourceHelper;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationSender;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager;
+import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager.NotificationType;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
+import com.android.server.healthconnect.storage.HealthConnectContext;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
@@ -81,6 +92,9 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ScheduledFuture;
 
 /** Unit tests for {@link TrackerManagerImpl} */
 @RunWith(AndroidJUnit4.class)
@@ -90,7 +104,9 @@ public class TrackerManagerImplTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
 
     private Context mContext;
     private PackageManager mPackageManager;
@@ -101,10 +117,21 @@ public class TrackerManagerImplTest {
     private HealthConnectInjector mHealthConnectInjector;
     private NativeStepsNotificationStateManager mNativeStepsNotificationStateManager;
     @Mock private NativeStepsNotificationSender mNativeStepsNotificationSender;
+    @Mock private HealthConnectThreadScheduler mThreadScheduler;
+    private final FakeDeviceUtils mDeviceUtils = new FakeDeviceUtils();
+    private FakeSerialDeviceDataProviderManager mDeviceDataProviderManager;
+    private TrackerManager mTrackerManager;
 
     @Before
     public void setup() throws Exception {
+        when(mThreadScheduler.schedulePassiveTrackerTask(any(), anyLong()))
+                .thenAnswer(
+                        invocation -> {
+                            ((Runnable) invocation.getArgument(0)).run();
+                            return Optional.of(mock(ScheduledFuture.class));
+                        });
         mContext = spy(InstrumentationRegistry.getInstrumentation().getContext());
+        doReturn(mContext).when(mContext).getApplicationContext();
         AndroidPackageMocker.addToContext(mContext);
         mPackageManager = mContext.getPackageManager();
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
@@ -114,7 +141,10 @@ public class TrackerManagerImplTest {
         doReturn(TEST_USER).when(mContext).getUser();
         doReturn(true).when(mUserManager).isUserUnlocked();
         doReturn(true).when(mUserManager).isUserUnlocked(TEST_USER);
-        DeviceDataSourcesHelper deviceDataSourcesHelper = new FakeSerialDeviceDataSourcesHelper();
+        DeviceDataSourceHelper deviceDataSourceHelper = new FakeSerialDeviceDataSourceHelper();
+        HealthConnectContext hcContext =
+                HealthConnectContext.create(
+                        mContext, mContext.getUser(), null, mEnvironmentDataDir.getRoot());
         mHealthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setFirstGrantTimeManager(mock(FirstGrantTimeManager.class))
@@ -122,8 +152,11 @@ public class TrackerManagerImplTest {
                                 mock(HealthPermissionIntentAppsTracker.class))
                         .setAppOpLogsHelper(mock(AppOpLogsHelper.class))
                         .setUserManager(mUserManager)
+                        .setDeviceUtils(mDeviceUtils)
+                        .setThreadScheduler(mThreadScheduler)
                         .setNativeStepsNotificationSender(mNativeStepsNotificationSender)
-                        .setDeviceDataSourcesHelper(deviceDataSourcesHelper)
+                        .setDeviceDataSourceHelper(deviceDataSourceHelper)
+                        .setDeviceDataProviderManager(mDeviceDataProviderManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
         mAppInfoHelper = mHealthConnectInjector.getAppInfoHelper();
@@ -131,6 +164,42 @@ public class TrackerManagerImplTest {
                 mHealthConnectInjector.getHealthDataCategoryPriorityHelper();
         mNativeStepsNotificationStateManager =
                 mHealthConnectInjector.getNativeStepsNotificationStateManager();
+        mTrackerManager = mHealthConnectInjector.getTrackerManager();
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            mDeviceDataProviderManager =
+                    new FakeSerialDeviceDataProviderManager(
+                            hcContext,
+                            mHealthConnectInjector.getDeviceInfoHelper(),
+                            mHealthConnectInjector.getAppInfoHelper(),
+                            mHealthConnectInjector.getDeviceDataSourceHelper(),
+                            mHealthConnectInjector.getDeviceDataSourcesHelper(),
+                            mHealthConnectInjector.getDeviceDataProviderMetadataHelper(),
+                            mHealthConnectInjector.getFitnessRecordUpsertHelper(),
+                            mHealthConnectInjector.getFitnessRecordReadHelper(),
+                            mHealthConnectInjector.getFitnessRecordDeleteHelper(),
+                            mHealthConnectInjector.getSyntheticPackageNameCreator(),
+                            mHealthConnectInjector.getPreferenceHelper(),
+                            mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
+                            mHealthConnectInjector.getInternalHealthConnectMappings(),
+                            true);
+            mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
+            mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
+            mTrackerManager =
+                    new TrackerManagerImpl(
+                            mContext,
+                            mHealthConnectInjector.getThreadScheduler(),
+                            mHealthConnectInjector.getDeviceRecordHelper(),
+                            mHealthConnectInjector.getDeviceDataSourceHelper(),
+                            mDeviceDataProviderManager,
+                            mHealthDataCategoryPriorityHelper,
+                            mUserManager,
+                            mDeviceUtils,
+                            mHealthConnectInjector.getPreferenceHelper(),
+                            mContext.getUser(),
+                            mHealthConnectInjector.getNativeStepsNotificationStateManager(),
+                            mHealthConnectInjector.getNativeStepsNotificationSender());
+            clearInvocations(mSensorManager);
+        }
     }
 
     @After
@@ -139,141 +208,103 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingEnabled_initialize_doesNotThrow() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
     }
 
     @Test
-    @DisableFlags({FLAG_STEP_TRACKING_ENABLED})
-    public void stepTrackingDisabled_initialize_doesNotThrow() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void stepTrackingEnabled_withDdpFlags_initialize_doesNotThrow() {
+        mTrackerManager.initializeOrRefresh();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingEnabled_initialize_initializeNotificationPreferenceOnDisable() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
-        assertThat(mNativeStepsNotificationStateManager.preferenceKeyExists()).isEqualTo(true);
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(true);
+        mTrackerManager.initializeOrRefresh();
+        String stepsKey =
+                mNativeStepsNotificationStateManager.getPreferenceKey(NotificationType.STEPS);
+        assertThat(mHealthConnectInjector.getPreferenceHelper().getPreference(stepsKey))
+                .isEqualTo("true");
     }
 
     @Test
-    @DisableFlags({FLAG_STEP_TRACKING_ENABLED})
-    public void stepTrackingDisabled_initialize_doesNotInitializeNotificationPreference() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
-        assertThat(mNativeStepsNotificationStateManager.preferenceKeyExists()).isEqualTo(false);
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(false);
-    }
-
-    @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void noAppsGrantedReadSteps_noPackagesReturned() {
         List<String> packages =
-                TrackerManagerImpl.packagesEligibleForStepTracking(mContext, mPackageManager);
+                ((TrackerManagerImpl) mTrackerManager)
+                        .getPackagesHoldingPermission(HealthPermissions.READ_STEPS);
 
         assertThat(packages).isEmpty();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appGrantedReadStepsPermission_isReturnedInList() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
 
         List<String> packages =
-                TrackerManagerImpl.packagesEligibleForStepTracking(mContext, mPackageManager);
+                ((TrackerManagerImpl) mTrackerManager)
+                        .getPackagesHoldingPermission(HealthPermissions.READ_STEPS);
 
         assertThat(packages).containsExactly(TEST_PACKAGE_NAME);
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appPregrantedReadStepsPermission_notReturnedInEligibleList() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         setAsPregrantedApp(TEST_PACKAGE_NAME);
 
         List<String> packages =
-                TrackerManagerImpl.packagesEligibleForStepTracking(mContext, mPackageManager);
+                ((TrackerManagerImpl) mTrackerManager)
+                        .getPackagesHoldingPermission(HealthPermissions.READ_STEPS);
 
         assertThat(packages).isEmpty();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appHasPermission_deviceHasNoSensor_doesNotSubscribeToSensorManager() {
         when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager).getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         // We don't subscribe because there is no step sensor
         verify(mSensorManager, never()).registerListener(any(), any(), anyInt(), anyInt());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appHasPermission_deviceHasNoSensor_doesNotRegisterPermissionChangeListener() {
         when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager, never()).addOnPermissionsChangeListener(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void
             appHasPermission_sensorManagerUnavailable_doesNotRegisterPermissionChangeListener() {
         doReturn(null).when(mContext).getSystemService(SensorManager.class);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager, never()).addOnPermissionsChangeListener(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appHasPermission_deviceHasSensor_subscribesToSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager)
                 .registerListener(
                         any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void
             appHasPermission_stepsPreferenceEnabled_deviceHasNoSensor_doesNotSendNotification() {
         when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void
             appHasPermission_hasSensor_stepsPreferenceEnabled_wasSeenPrefUnset_sendsNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
@@ -281,15 +312,13 @@ public class TrackerManagerImplTest {
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .removeKey(
-                        mNativeStepsNotificationStateManager.getWasSeenNotificationPreferenceKey());
-
-        manager.initializeOrRefresh();
-
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS));
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void
             appHasPermission_hasSensor_stepsPreferenceEnabled_wasSeenPrefFalse_sendsNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
@@ -297,190 +326,165 @@ public class TrackerManagerImplTest {
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference(
-                        mNativeStepsNotificationStateManager.getWasSeenNotificationPreferenceKey(),
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
                         String.valueOf(false));
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appHasPermission_hasSensor_stepsPreferenceEnabled_wasSeenPrefTrue_noNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         TrackerManager manager = mHealthConnectInjector.getTrackerManager();
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference(
-                        mNativeStepsNotificationStateManager.getWasSeenNotificationPreferenceKey(),
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
                         String.valueOf(true));
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appHasPermission_deviceHasSensor_stepsPreferenceEnabled_sendsNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void afterInitialSubscribes_doesNotCallSubscribeAgain() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         InOrder inOrderMock = inOrder(mSensorManager);
         inOrderMock
                 .verify(mSensorManager)
                 .registerListener(
                         any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         inOrderMock
                 .verify(mSensorManager, never())
                 .registerListener(any(), any(), anyInt(), anyInt());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void ifNotTracking_doesNotCallUnsubscribe() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager, never()).unregisterListener(any(StepSensorEventListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void appHasPermission_deviceHasSensor_flushesSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager).flush(any(StepSensorEventListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void afterSensorManagerSubscription_appLosesPermission_unsubscribeFromSensorManager()
             throws Exception {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager)
                 .registerListener(
                         any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
 
         revokeStepsPermissionForAllApps();
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager).unregisterListener(any(StepSensorEventListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
-    public void deviceIsWearOs_stepTrackingNotStarted() throws Exception {
-        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
+    public void healthConnectIsNotFullyAvailable_stepTrackingNotStarted() throws Exception {
+        mDeviceUtils.setHealthConnectFullyAvailable(false);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager, never()).registerListener(any(), any(), anyInt(), anyInt());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
-    public void duringInitialization_deviceDataPackageAddedToAppPriorityList() {
+    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void duringInitialization_legacyDeviceDataPackageAddedToAppPriorityList() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         assertThat(mAppInfoHelper.getAppInfoMap()).isEmpty();
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
+        assertThat(mAppInfoHelper.getAppInfoMap()).hasSize(1);
         assertThat(mAppInfoHelper.getAppInfoMap().get(DEVICE_DATA_PROVIDER_PACKAGE)).isNotNull();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void duringInitialization_withDdpFlags_deviceDataPackageAddedToAppPriorityList() {
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+        assertThat(
+                        mHealthDataCategoryPriorityHelper.getAppIdPriorityOrder(
+                                HealthDataCategory.ACTIVITY))
+                .isEmpty();
+        mTrackerManager.initializeOrRefresh();
+        assertThat(mAppInfoHelper.getAppInfoMap()).hasSize(1);
+        assertThat(
+                        mAppInfoHelper
+                                .getAppInfoMap()
+                                .get(mDeviceDataProviderManager.getStableCurrentDeviceId()))
+                .isNotNull();
+        assertThat(mAppInfoHelper.getAppInfoMap().get(DEVICE_DATA_PROVIDER_PACKAGE)).isNull();
+        assertThat(
+                        mHealthDataCategoryPriorityHelper.getAppIdPriorityOrder(
+                                HealthDataCategory.ACTIVITY))
+                .hasSize(1);
+    }
+
+    @Test
+    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void userIsNotUnlocked_stepsTrackingNotStarted() {
         assertThat(mAppInfoHelper.getAppInfoMap()).isEmpty();
         doReturn(false).when(mUserManager).isUserUnlocked();
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         assertThat(mAppInfoHelper.getAppInfoMap()).isEmpty();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void onInitialize_addsListenerForPermissionChanges() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager)
                 .addOnPermissionsChangeListener(
                         any(PackageManager.OnPermissionsChangedListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void initializeOrRefresh_multipleCalls_onlyAddsPermissionListenerOnce() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager)
                 .addOnPermissionsChangeListener(
                         any(PackageManager.OnPermissionsChangedListener.class));
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager)
                 .addOnPermissionsChangeListener(
                         any(PackageManager.OnPermissionsChangedListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void initializeOrRefresh_multipleCalls_sendsNotificationOnce() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
-        mNativeStepsNotificationStateManager.updateNotificationWasSeen(true);
-
-        manager.initializeOrRefresh();
-
+        mNativeStepsNotificationStateManager.disable(NotificationType.STEPS);
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void onInitialize_appendsDevicePackageToPriorityList_onlyOnce() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         TrackerManager manager = mHealthConnectInjector.getTrackerManager();
 
         // The first initialize call should add the device package to the priority list.
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         // Then explicitly remove it.
         mHealthDataCategoryPriorityHelper.setPriorityOrder(HealthDataCategory.ACTIVITY, List.of());
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         assertThat(
                         mHealthDataCategoryPriorityHelper.getAppIdPriorityOrder(
                                 HealthDataCategory.ACTIVITY))
@@ -488,17 +492,19 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void onAppPermissionGranted_listenerTriggered_refreshesTrackerStatusAndSubscribes()
             throws Exception {
         TrackerManager manager = mHealthConnectInjector.getTrackerManager();
         ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
                 ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
-        manager.initializeOrRefresh();
+        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
 
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
+        verify(mThreadScheduler).scheduleInternalTask(taskCaptor.capture());
+        taskCaptor.getValue().run();
 
         verify(mSensorManager)
                 .registerListener(
@@ -506,38 +512,59 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
-    public void noApps_doesNotSendNotification_disablesFutureNotifications() {
+    public void onAppPermissionGranted_sensorBecomesUnavailable_doesNotSubscribe() {
         TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
+        ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
+                ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
+        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
+        // Initial state: no apps have permission, so not subscribed yet.
+        // Listener should be added.
         manager.initializeOrRefresh();
+        verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
+        verify(mSensorManager, never())
+                .registerListener(
+                        any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
 
-        verify(mNativeStepsNotificationSender, never()).sendNotification(any());
-        assertThat(mNativeStepsNotificationStateManager.getWasSeen()).isEqualTo(true);
-    }
-
-    @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
-    public void onAppPermissionGranted_doesNotSendNotification() {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        // State change: sensor becomes unavailable
+        when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        manager.initializeOrRefresh();
 
+        // Trigger listener
+        permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
+        verify(mThreadScheduler).scheduleInternalTask(taskCaptor.capture());
+        taskCaptor.getValue().run();
+
+        // Verify we don't subscribe because sensor is unavailable
+        verify(mSensorManager, never())
+                .registerListener(
+                        any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
+    }
+
+    @Test
+    public void noApps_doesNotSendNotification_disablesFutureNotifications() {
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender, never()).sendNotification(any());
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
+    }
+
+    @Test
+    public void onAppPermissionGranted_doesNotSendNotification() {
+        mTrackerManager.initializeOrRefresh();
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void onAppPermissionRevoked_listenerTriggered_refreshesTrackerStatusAndUnsubscribes()
             throws Exception {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         TrackerManager manager = mHealthConnectInjector.getTrackerManager();
         ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
                 ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
-        manager.initializeOrRefresh();
+        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
         verify(mSensorManager)
                 .registerListener(
@@ -545,19 +572,20 @@ public class TrackerManagerImplTest {
 
         revokeStepsPermissionForAllApps();
         permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
+        verify(mThreadScheduler).scheduleInternalTask(taskCaptor.capture());
+        taskCaptor.getValue().run();
 
         verify(mSensorManager).unregisterListener(any(StepSensorEventListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void onAppPermissionRevoked_listenerTriggered_doesNotRemovePermissionsListener()
             throws Exception {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         TrackerManager manager = mHealthConnectInjector.getTrackerManager();
         ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
                 ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
         verify(mSensorManager)
                 .registerListener(
@@ -572,16 +600,15 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void onAppPermissionRevoked_refreshesTrackerStatusAndResetsSensorListener()
             throws Exception {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         StepSensorEventListener listenerMock = mock(StepSensorEventListener.class);
-        TrackerManagerImpl manager =
-                (TrackerManagerImpl) mHealthConnectInjector.getTrackerManager();
+        TrackerManagerImpl manager = (TrackerManagerImpl) mTrackerManager;
         manager.mListener = listenerMock;
         ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
                 ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
+        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
         manager.initializeOrRefresh();
         verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
         verify(mSensorManager)
@@ -590,17 +617,17 @@ public class TrackerManagerImplTest {
 
         revokeStepsPermissionForAllApps();
         permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
+        verify(mThreadScheduler).scheduleInternalTask(taskCaptor.capture());
+        taskCaptor.getValue().run();
 
         verify(listenerMock).reset();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void withValidSubscription_clearTracker_unsubscribesAndResetsListener() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         StepSensorEventListener listenerMock = mock(StepSensorEventListener.class);
-        TrackerManagerImpl manager =
-                (TrackerManagerImpl) mHealthConnectInjector.getTrackerManager();
+        TrackerManagerImpl manager = (TrackerManagerImpl) mTrackerManager;
         manager.mListener = listenerMock;
         manager.initializeOrRefresh();
         verify(mSensorManager).registerListener(any(), any(), anyInt(), anyInt());
@@ -612,40 +639,82 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void withValidSubscription_clearTracker_unregisterPermissionListener() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager).registerListener(any(), any(), anyInt(), anyInt());
-
-        manager.clearTracker();
-
+        mTrackerManager.clearTracker();
         verify(mPackageManager)
                 .removeOnPermissionsChangeListener(
                         any(PackageManager.OnPermissionsChangedListener.class));
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void exceptionThrownWithinPermissionListener_exceptionCaught() throws Exception {
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
         ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
                 ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
+        ArgumentCaptor<Runnable> taskCaptor = ArgumentCaptor.forClass(Runnable.class);
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
 
         when(mPackageManager.getPermissionFlags(any(), any(), any()))
                 .thenThrow(new RuntimeException("Something went wrong"));
         permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
+        verify(mThreadScheduler).scheduleInternalTask(taskCaptor.capture());
+        taskCaptor.getValue().run();
 
         // Verify that the method which we forced to throw was actually called.
         verify(mPackageManager, times(2)).getPermissionFlags(any(), any(), any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
+    public void onPermissionsChanged_multipleCalls_debounced() {
+        ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
+                ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
+        mTrackerManager.initializeOrRefresh();
+        verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
+        PackageManager.OnPermissionsChangedListener listener = permissionsListenerCaptor.getValue();
+
+        // Override setup stub to not run immediately and return distinct futures
+        ScheduledFuture<?> future1 = mock(ScheduledFuture.class);
+        ScheduledFuture<?> future2 = mock(ScheduledFuture.class);
+        doReturn(Optional.of(future1), Optional.of(future2))
+                .when(mThreadScheduler)
+                .schedulePassiveTrackerTask(any(), anyLong());
+
+        // First call
+        listener.onPermissionsChanged(0);
+        verify(mThreadScheduler)
+                .schedulePassiveTrackerTask(
+                        any(), eq(HealthConnectThreadScheduler.CALLBACK_DEBOUNCE_MILLIS));
+
+        // Second call should cancel the first one
+        listener.onPermissionsChanged(0);
+        verify(future1).cancel(false);
+        verify(mThreadScheduler, times(2)).schedulePassiveTrackerTask(any(), anyLong());
+    }
+
+    @Test
+    public void onPermissionsChanged_clearTracker_cancelsPendingDebounceTask() {
+        ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
+                ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
+        mTrackerManager.initializeOrRefresh();
+        verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
+        PackageManager.OnPermissionsChangedListener listener = permissionsListenerCaptor.getValue();
+
+        ScheduledFuture<?> future = mock(ScheduledFuture.class);
+        doReturn(Optional.of(future))
+                .when(mThreadScheduler)
+                .schedulePassiveTrackerTask(any(), anyLong());
+
+        listener.onPermissionsChanged(0);
+        mTrackerManager.clearTracker();
+
+        verify(future).cancel(false);
+    }
+
+    @Test
     public void stepTrackingExplicitlyDisabledViaPreference_unsubscribesFromSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector
@@ -660,121 +729,246 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingExplicitlyEnabledViaPreference_doesNotUnsubscribeFromSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(true));
-        TrackerManagerImpl manager =
-                spy((TrackerManagerImpl) mHealthConnectInjector.getTrackerManager());
-
+        TrackerManagerImpl manager = spy((TrackerManagerImpl) mTrackerManager);
         manager.initializeOrRefresh();
 
         verify(manager, never()).unsubscribeFromSensorManager();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingUnsetInPreference_doesNotUnsubscribeFromSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector.getPreferenceHelper().removeKey("TRACKING_PREF_1");
-        TrackerManagerImpl manager =
-                spy((TrackerManagerImpl) mHealthConnectInjector.getTrackerManager());
-
+        TrackerManagerImpl manager = spy((TrackerManagerImpl) mTrackerManager);
         manager.initializeOrRefresh();
 
         verify(manager, never()).unsubscribeFromSensorManager();
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingExplicitlyDisabledViaPreference_doesNotSendNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector
                 .getPreferenceHelper()
-                .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(false));
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_STEPS, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_DISTANCE, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                        String.valueOf(false));
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender, never()).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingExplicitlyEnabledViaPreference_sendsNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(true));
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingUnsetInPreference_sendsNotification() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector.getPreferenceHelper().removeKey("TRACKING_PREF_1");
-
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mNativeStepsNotificationSender).sendNotification(any());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingEnabledViaPreference_subscribesToSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         mHealthConnectInjector
                 .getPreferenceHelper()
                 .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(true));
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager)
                 .registerListener(
                         any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void stepTrackingEnabled_preferenceAbsent_subscribesToSensorManager() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-
-        manager.initializeOrRefresh();
-
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager)
                 .registerListener(
                         any(StepSensorEventListener.class), any(Sensor.class), anyInt(), anyInt());
     }
 
     @Test
-    @EnableFlags({FLAG_STEP_TRACKING_ENABLED})
     public void withValidSubscription_stepTrackingDisabledViaPref_unregistersPermissionListener() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
-        TrackerManager manager = mHealthConnectInjector.getTrackerManager();
-        manager.initializeOrRefresh();
+        mTrackerManager.initializeOrRefresh();
         verify(mSensorManager).registerListener(any(), any(), anyInt(), anyInt());
 
         mHealthConnectInjector
                 .getPreferenceHelper()
-                .insertOrReplacePreference("TRACKING_PREF_1", String.valueOf(false));
-        manager.initializeOrRefresh();
-
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_STEPS, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_DISTANCE, String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        "TRACKING_PREF_" + RECORD_TYPE_ACTIVE_CALORIES_BURNED,
+                        String.valueOf(false));
+        mTrackerManager.initializeOrRefresh();
         verify(mPackageManager)
                 .removeOnPermissionsChangeListener(
                         any(PackageManager.OnPermissionsChangedListener.class));
+    }
+
+    @Test
+    public void onAppPermissionGranted_listenerTriggered_scheduledOnBackgroundThread() {
+        ArgumentCaptor<PackageManager.OnPermissionsChangedListener> permissionsListenerCaptor =
+                ArgumentCaptor.forClass(PackageManager.OnPermissionsChangedListener.class);
+        mTrackerManager.initializeOrRefresh();
+        verify(mPackageManager).addOnPermissionsChangeListener(permissionsListenerCaptor.capture());
+
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+        permissionsListenerCaptor.getValue().onPermissionsChanged(/* uid= */ 0);
+
+        verify(mThreadScheduler, times(1)).scheduleInternalTask(any());
+    }
+
+    @Test
+    public void getNativeTrackingRecordTypes_withSensor_returnsSupportedRecordTypes() {
+        when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER))
+                .thenReturn(mock(Sensor.class));
+        Set<Integer> recordTypes = TrackerManager.getNativeTrackingRecordTypes(mContext);
+        assertThat(recordTypes).contains(RECORD_TYPE_STEPS);
+    }
+
+    @Test
+    public void getNativeTrackingRecordTypes_noSensor_returnsEmptySet() {
+        when(mSensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)).thenReturn(null);
+        Set<Integer> recordTypes = TrackerManager.getNativeTrackingRecordTypes(mContext);
+        assertThat(recordTypes).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void notification_flagEnabled_legacyStepsSeen_hasDistancePermission_sendsNotification() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
+                        String.valueOf(true));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES),
+                        String.valueOf(false));
+
+        grantAppPermission(TEST_PACKAGE_NAME, HealthPermissions.READ_DISTANCE);
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender).sendNotification(any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void flagEnabled_stepsSeen_noDistCal_noNotification() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
+                        String.valueOf(true));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES),
+                        String.valueOf(false));
+
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender, never()).sendNotification(any());
+
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isFalse();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void notification_flagEnabled_legacyStepsNotSeen_hasStepsPermission_sendsNotification() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS),
+                        String.valueOf(false));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .insertOrReplacePreference(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES),
+                        String.valueOf(false));
+
+        grantAppStepsPermission(TEST_PACKAGE_NAME);
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender).sendNotification(any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void notification_flagEnabled_newUser_noPermissions_noNotification_disablesBoth() {
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .removeKey(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.STEPS));
+        mHealthConnectInjector
+                .getPreferenceHelper()
+                .removeKey(
+                        mNativeStepsNotificationStateManager.getPreferenceKey(
+                                NotificationType.DISTANCE_CALORIES));
+
+        revokeStepsPermissionForAllApps();
+
+        mTrackerManager.initializeOrRefresh();
+        verify(mNativeStepsNotificationSender, never()).sendNotification(any());
+
+        assertThat(mNativeStepsNotificationStateManager.isEnabled(NotificationType.STEPS))
+                .isFalse();
+        assertThat(
+                        mNativeStepsNotificationStateManager.isEnabled(
+                                NotificationType.DISTANCE_CALORIES))
+                .isFalse();
+    }
+
+    private void grantAppPermission(String packageName, String permission) {
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.packageName = packageName;
+
+        when(mPackageManager.getPackagesHoldingPermissions(
+                        eq(new String[] {permission}), argThat(flag -> (flag.getValue() == 0))))
+                .thenReturn(List.of(packageInfo));
     }
 
     private void grantAppStepsPermission(String packageName) {

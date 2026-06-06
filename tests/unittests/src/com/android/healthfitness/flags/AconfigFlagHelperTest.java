@@ -18,6 +18,9 @@ package com.android.healthfitness.flags;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.getDbVersionToDbFlagMap;
 import static com.android.healthfitness.flags.AconfigFlagHelper.isCloudBackupRestoreEnabled;
+import static com.android.healthfitness.flags.AconfigFlagHelper.isCyclePhasesEnabled;
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -87,31 +90,57 @@ public class AconfigFlagHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_CLOUD_BACKUP_AND_RESTORE,
-        Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB,
-    })
-    public void cloudBackupAndRestore_featureFlagTrueAndDbFlagTrue_expectTrue() {
+    @EnableFlags({Flags.FLAG_CLOUD_BACKUP_AND_RESTORE})
+    public void cloudBackupAndRestore_featureFlagTrue_expectTrue() {
         assertThat(isCloudBackupRestoreEnabled()).isTrue();
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_CLOUD_BACKUP_AND_RESTORE, Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB})
-    public void cloudBackupAndRestore_featureFlagFalseAndDbFlagFalse_expectFalse() {
+    @DisableFlags({Flags.FLAG_CLOUD_BACKUP_AND_RESTORE})
+    public void cloudBackupAndRestore_featureFlagFalse_expectFalse() {
         assertThat(isCloudBackupRestoreEnabled()).isFalse();
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE)
-    @EnableFlags(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB)
-    public void cloudBackupAndRestore_featureFlagFalseAndDbTrue_expectFalse() {
-        assertThat(isCloudBackupRestoreEnabled()).isFalse();
+    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_DB, Flags.FLAG_DEVICE_DATA_PROVIDERS_API})
+    public void isDeviceDataProvidersEnabled_flagOff_expectFalse() {
+        assertThat(isDeviceDataProvidersEnabled()).isFalse();
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE)
-    @DisableFlags(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB)
-    public void cloudBackupAndRestore_featureFlagTrueAndDbFalse_expectFalse() {
-        assertThat(isCloudBackupRestoreEnabled()).isFalse();
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_DB, Flags.FLAG_DEVICE_DATA_PROVIDERS_API})
+    public void isDeviceDataProvidersEnabled_flagOn_expectTrue() {
+        assertThat(isDeviceDataProvidersEnabled()).isTrue();
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG})
+    @DisableFlags(Flags.FLAG_CYCLE_PHASES_DB)
+    public void isCyclePhaseEnabled_featureFlagTrueDbFlagFalse_expectFalse() {
+        assertThat(isCyclePhasesEnabled()).isFalse();
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_UDI,
+        Flags.FLAG_DEVICE_UDI_DB,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
+    })
+    public void isDeviceUdiEnabled_featureFlagTrue_dbFlagTrue_expectTrue() {
+        assertThat(isDeviceUdiEnabled()).isTrue();
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    @DisableFlags(Flags.FLAG_DEVICE_UDI_DB)
+    public void isDeviceUdiEnabled_featureFlagTrue_dbFlagFalse_expectFalse() {
+        assertThat(isDeviceUdiEnabled()).isFalse();
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DEVICE_UDI)
+    @EnableFlags({Flags.FLAG_DEVICE_UDI_DB, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void isDeviceUdiEnabled_featureFlagFalse_dbFlagTrue_expectFalse() {
+        assertThat(isDeviceUdiEnabled()).isFalse();
     }
 }

@@ -22,7 +22,6 @@ import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
 import android.health.connect.HealthDataCategory
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -52,7 +51,6 @@ import com.android.healthconnect.controller.tests.utils.*
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.RecentAccessElement
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -95,6 +93,8 @@ class RecentAccessFragmentTest {
     private lateinit var navHostController: TestNavHostController
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
 
+    private lateinit var activityScenario: ActivityScenario<TestActivity>
+
     @BindValue val timeSource = TestTimeSource
 
     @Before
@@ -112,6 +112,7 @@ class RecentAccessFragmentTest {
         timeSource.reset()
         Intents.release()
         reset(healthConnectLogger)
+        activityScenario.close()
     }
 
     @Test
@@ -370,7 +371,6 @@ class RecentAccessFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun onboardingActivityAvailable_navigatesToOnboardingActivityInsteadOfPermissionManagement() {
         val recentApp =
             RecentAccessEntry(
@@ -417,7 +417,6 @@ class RecentAccessFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LAUNCH_ONBOARDING_ACTIVITY)
     fun onboardingActivityAvailable_permissionsAlreadyGranted_doesNotLaunchOnboardingActivity() {
         val recentApp =
             RecentAccessEntry(
@@ -520,8 +519,8 @@ class RecentAccessFragmentTest {
     }
 
     fun launchScenario() {
-        val scenario = ActivityScenario.launch(TestActivity::class.java)
-        scenario.onActivity { activity ->
+        activityScenario = ActivityScenario.launch(TestActivity::class.java)
+        activityScenario.onActivity { activity ->
             navHostController = TestNavHostController(activity)
             navHostController.setLifecycleOwner(activity)
             navHostController.setViewModelStore(activity.viewModelStore)

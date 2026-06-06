@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.Identifier;
 import android.health.connect.datatypes.OxygenSaturationRecord;
@@ -24,8 +25,8 @@ import android.os.Parcel;
 
 /**
  * @see OxygenSaturationRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_OXYGEN_SATURATION)
 public final class OxygenSaturationRecordInternal
         extends InstantRecordInternal<OxygenSaturationRecord> {

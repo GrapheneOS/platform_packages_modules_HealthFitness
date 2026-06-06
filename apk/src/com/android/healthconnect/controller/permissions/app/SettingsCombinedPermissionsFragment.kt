@@ -21,9 +21,10 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.maybeShowMigrationDialog
@@ -42,15 +43,16 @@ import com.android.healthconnect.controller.shared.children
 import com.android.healthconnect.controller.shared.preference.HealthPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
 import com.android.healthconnect.controller.shared.preference.addIntroOrAppHeaderPreference
-import com.android.healthconnect.controller.utils.NavigationUtils
 import com.android.healthconnect.controller.utils.dismissLoadingDialog
 import com.android.healthconnect.controller.utils.logging.AppAccessElement
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.showLoadingDialog
 import com.android.settingslib.widget.FooterPreference
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Fragment to show granted/revoked health permissions for and apps that declare both
@@ -68,7 +70,6 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
     }
 
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
-    @Inject lateinit var navigationUtils: NavigationUtils
 
     private lateinit var packageName: String
     private var appName: String = ""
@@ -162,15 +163,16 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
                 it.title = getString(R.string.fitness_permissions)
                 it.summary = getString(R.string.fitness_permissions_summary)
                 it.setOnPreferenceClickListener {
-                    navigationUtils.navigate(
-                        this,
-                        R.id.action_settingsCombinedPermissions_to_FitnessAppFragment,
-                        bundleOf(
-                            EXTRA_PACKAGE_NAME to packageName,
-                            Constants.EXTRA_APP_NAME to appName,
-                            SHOW_MANAGE_APP_SECTION to false,
-                        ),
-                    )
+                    findNavController()
+                        .navigateSafe(
+                            R.id.settingsCombinedPermissionsFragment,
+                            R.id.action_settingsCombinedPermissions_to_FitnessAppFragment,
+                            Bundle().apply {
+                                putString(EXTRA_PACKAGE_NAME, packageName)
+                                putString(Constants.EXTRA_APP_NAME, appName)
+                                putBoolean(SHOW_MANAGE_APP_SECTION, false)
+                            },
+                        )
                     true
                 }
             }
@@ -181,15 +183,16 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
                 it.title = getString(R.string.medical_permissions)
                 it.summary = getString(R.string.medical_permissions_summary)
                 it.setOnPreferenceClickListener {
-                    navigationUtils.navigate(
-                        this,
-                        R.id.action_settingsCombinedPermissions_to_MedicalAppFragment,
-                        bundleOf(
-                            EXTRA_PACKAGE_NAME to packageName,
-                            Constants.EXTRA_APP_NAME to appName,
-                            SHOW_MANAGE_APP_SECTION to false,
-                        ),
-                    )
+                    findNavController()
+                        .navigateSafe(
+                            R.id.settingsCombinedPermissionsFragment,
+                            R.id.action_settingsCombinedPermissions_to_MedicalAppFragment,
+                            Bundle().apply {
+                                putString(EXTRA_PACKAGE_NAME, packageName)
+                                putString(Constants.EXTRA_APP_NAME, appName)
+                                putBoolean(SHOW_MANAGE_APP_SECTION, false)
+                            },
+                        )
                     true
                 }
             }
@@ -205,12 +208,15 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
                         it.title = getString(R.string.additional_access_label)
                         it.summary = getString(R.string.additional_access_summary)
                         it.setOnPreferenceClickListener { _ ->
-                            val extras = bundleOf(EXTRA_PACKAGE_NAME to packageName)
-                            navigationUtils.navigate(
-                                this,
-                                R.id.action_settingsCombinedPermissions_to_additionalAccessFragment,
-                                extras,
-                            )
+                            val extras =
+                                Bundle().apply { putString(EXTRA_PACKAGE_NAME, packageName) }
+                            findNavController()
+                                .navigateSafe(
+                                    R.id.settingsCombinedPermissionsFragment,
+                                    R.id
+                                        .action_settingsCombinedPermissions_to_additionalAccessFragment,
+                                    extras,
+                                )
                             true
                         }
                     }
@@ -226,10 +232,12 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
     }
 
     private fun setupFooter(appName: String) {
-        if (viewModel.isPackageSupported(packageName)) {
-            updateFooter(appName)
-        } else {
-            preferenceScreen.removePreferenceRecursively(FOOTER)
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (viewModel.isPackageSupported(packageName)) {
+                updateFooter(appName)
+            } else {
+                preferenceScreen.removePreferenceRecursively(FOOTER)
+            }
         }
     }
 

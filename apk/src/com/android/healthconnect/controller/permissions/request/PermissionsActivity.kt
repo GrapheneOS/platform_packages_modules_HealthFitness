@@ -23,6 +23,7 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_NAMES
 import android.content.pm.PackageManager.EXTRA_REQUEST_PERMISSIONS_RESULTS
+import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
@@ -30,6 +31,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.maybeShowWhatsNewDialog
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.showDataRestoreInProgressDialog
@@ -39,34 +41,35 @@ import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState.DataRestoreUiState
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState.MigrationUiState
-import com.android.healthconnect.controller.onboarding.OnboardingActivity
-import com.android.healthconnect.controller.onboarding.OnboardingActivity.Companion.shouldRedirectToOnboardingActivity
 import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.permissions.request.wear.WearGrantPermissionsActivity
 import com.android.healthconnect.controller.shared.HealthPermissionReader
-import com.android.healthconnect.controller.utils.DeviceInfoUtils
+import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
-import com.android.healthfitness.flags.Flags.permissionRequestBottomSheet
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Permissions activity for Health Connect. */
 @AndroidEntryPoint(FragmentActivity::class)
-class PermissionsActivity : Hilt_PermissionsActivity() {
+class PermissionsActivity :
+    Hilt_PermissionsActivity(), HealthConnectBottomSheetDialogFragment.OnCancelListener {
 
     companion object {
         private const val TAG = "PermissionsActivity"
         private const val IS_BOTTOM_SHEET_SHOWN = "is_bottom_sheet_shown"
+        private const val BOTTOM_SHEET_TAG = "PermissionsBottomSheet"
     }
 
     @Inject lateinit var logger: HealthConnectLogger
 
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
 
-    @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     private val requestPermissionsViewModel: RequestPermissionViewModel by viewModels()
 
@@ -82,25 +85,20 @@ class PermissionsActivity : Hilt_PermissionsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (permissionRequestBottomSheet()) {
-            if (SettingsThemeHelper.isExpressiveTheme(this)) {
-                setTheme(R.style.Theme_HealthConnect_PermissionsActivity_Overlay_Expressive)
-            } else {
-                setTheme(R.style.Theme_HealthConnect_PermissionsActivity_Overlay)
-            }
+        if (SettingsThemeHelper.isExpressiveTheme(this)) {
+            setTheme(R.style.Theme_HealthConnect_PermissionsActivity_Overlay_Expressive)
         } else {
-            if (SettingsThemeHelper.isExpressiveTheme(this)) {
-                setTheme(R.style.Theme_HealthConnect_Expressive)
-            }
+            setTheme(R.style.Theme_HealthConnect_PermissionsActivity_Overlay)
+        }
+
+        if (!deviceUtils.areHealthPermissionsAvailable(this)) {
+            Log.e(TAG, "Health connect is not available on this device, finishing!")
+            finish()
+            return
         }
 
         // If device is enabled on watch, redirect to WearGrantPermissionsActivity.
-        if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH)) {
-            if (!Flags.replaceBodySensorPermissionEnabled()) {
-                Log.e(TAG, "Health connect is not available on watch, finishing!")
-                finish()
-                return
-            }
+        if (deviceUtils.isWearPermissionsMode(this)) {
             val wearIntent =
                 Intent(this, WearGrantPermissionsActivity::class.java).apply {
                     putExtra(EXTRA_PACKAGE_NAME, getPackageNameExtra())
@@ -115,7 +113,7 @@ class PermissionsActivity : Hilt_PermissionsActivity() {
         window.addSystemFlags(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
 
         // Handles unsupported devices and user profiles.
-        if (!deviceInfoUtils.isHealthConnectAvailable(this)) {
+        if (!deviceUtils.isHealthConnectFullyAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return
@@ -131,60 +129,67 @@ class PermissionsActivity : Hilt_PermissionsActivity() {
             return
         }
 
-        setContentView(R.layout.activity_permissions)
-
         // Some actions don't apply to apps that get health permissions via split-permission.
-        if (!healthPermissionReader.isBodySensorSplitPermissionApp(getPackageNameExtra())) {
-            // Check if we need to show onboarding screen.
-            if (savedInstanceState == null && shouldRedirectToOnboardingActivity(this)) {
-                openOnboardingActivity.launch(OnboardingActivity.createIntent(this))
-            }
+        lifecycleScope.launch {
+            val isSplitApp =
+                requestPermissionsViewModel.isBodySensorSplitPermissionApp(getPackageNameExtra())
 
-            // Check that app has declared rationale intent.
-            val rationaleIntentDeclared =
-                healthPermissionReader.isRationaleIntentDeclared(getPackageNameExtra())
-            if (!rationaleIntentDeclared) {
-                Log.e(TAG, "App should support rationale intent, finishing!")
-                finish()
+            if (!isSplitApp) {
+                // Selective Veto Policy: Terminate if the app is part of a non-compliant shared UID
+                // group.
+                if (
+                    AconfigFlagHelper.isSharedUidSupportEnabled() &&
+                        !healthPermissionReader.isUidGroupCompliant(getPackageNameExtra())
+                ) {
+                    Log.e(
+                        TAG,
+                        "App package " +
+                            getPackageNameExtra() +
+                            " is in a non-compliant shared UID group, finishing!",
+                    )
+                    finish()
+                    return@launch
+                }
+
+                // Check that app has declared rationale intent.
+                val rationaleIntentDeclared =
+                    healthPermissionReader.isRationaleIntentDeclared(getPackageNameExtra())
+                if (!rationaleIntentDeclared) {
+                    Log.e(TAG, "App should support rationale intent, finishing!")
+                    finish()
+                    return@launch
+                }
             }
         }
 
         requestPermissionsViewModel.init(getPackageNameExtra(), getPermissionStrings())
 
-        if (permissionRequestBottomSheet()) {
-            val isBottomSheetShown = savedInstanceState?.getBoolean(IS_BOTTOM_SHEET_SHOWN) == true
-            if (!isBottomSheetShown && !isFinishing) {
-                PermissionsBottomSheetDialogFragment.newInstance()
-                    .show(supportFragmentManager, PermissionsBottomSheetDialogFragment.TAG)
-            }
-        } else {
-            requestPermissionsViewModel.permissionsActivityState.observe(this) { screenState ->
-                when (screenState) {
-                    is PermissionsActivityState.ShowMedical -> {
-                        if (screenState.isWriteOnly) {
-                            showFragment(MedicalWritePermissionFragment())
-                        } else {
-                            showFragment(MedicalPermissionsFragment())
-                        }
+        requestPermissionsViewModel.permissionsActivityState.observe(this) { screenState ->
+            when (screenState) {
+                is PermissionsActivityState.ShowMedical -> {
+                    if (screenState.isWriteOnly) {
+                        showBottomSheet(MedicalWritePermissionFragment::class.java)
+                    } else {
+                        showBottomSheet(MedicalPermissionsFragment::class.java)
                     }
-                    is PermissionsActivityState.ShowFitness -> {
-                        showFragment(FitnessPermissionsFragment())
+                }
+                is PermissionsActivityState.ShowFitness -> {
+                    showBottomSheet(FitnessPermissionsFragment::class.java)
+                }
+                is PermissionsActivityState.ShowAdditional -> {
+                    if (screenState.singlePermission) {
+                        showBottomSheet(SingleAdditionalPermissionFragment::class.java)
+                    } else {
+                        showBottomSheet(CombinedAdditionalPermissionsFragment::class.java)
                     }
-                    is PermissionsActivityState.ShowAdditional -> {
-                        if (screenState.singlePermission) {
-                            showFragment(SingleAdditionalPermissionFragment())
-                        } else {
-                            showFragment(CombinedAdditionalPermissionsFragment())
-                        }
-                    }
-                    is PermissionsActivityState.FinishRequest -> {
-                        handlePermissionResults()
-                    }
-                    else -> {
-                        // No permissions
-                        requestPermissionsViewModel.updatePermissionGrants()
-                        handlePermissionResults()
-                    }
+                }
+                is PermissionsActivityState.FinishRequest -> {
+                    handlePermissionResults()
+                }
+                else -> {
+                    // No permissions
+                    requestPermissionsViewModel.updatePermissionGrants()
+                    handlePermissionResults()
                 }
             }
         }
@@ -203,9 +208,27 @@ class PermissionsActivity : Hilt_PermissionsActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        val bottomSheet =
-            supportFragmentManager.findFragmentByTag(PermissionsBottomSheetDialogFragment.TAG)
+        val bottomSheet = supportFragmentManager.findFragmentByTag(BOTTOM_SHEET_TAG)
         outState.putBoolean(IS_BOTTOM_SHEET_SHOWN, bottomSheet != null && bottomSheet.isAdded)
+    }
+
+    /**
+     * Shows a [HealthConnectBottomSheetDialogFragment] containing the fragment specified by
+     * [fragmentClass]. If the bottom sheet is already visible, it replaces the current fragment
+     * inside the bottom sheet.
+     *
+     * @param fragmentClass The [Fragment] class to be shown inside the bottom sheet.
+     */
+    private fun showBottomSheet(fragmentClass: Class<out Fragment>) {
+        var bottomSheet =
+            supportFragmentManager.findFragmentByTag(BOTTOM_SHEET_TAG)
+                as? HealthConnectBottomSheetDialogFragment
+        if (bottomSheet == null) {
+            bottomSheet = HealthConnectBottomSheetDialogFragment.newInstance(fragmentClass)
+            bottomSheet.show(supportFragmentManager, BOTTOM_SHEET_TAG)
+        } else {
+            bottomSheet.replaceFragment(fragmentClass.getDeclaredConstructor().newInstance())
+        }
     }
 
     private fun maybeShowMigrationDialog(migrationRestoreState: MigrationRestoreState) {
@@ -242,14 +265,37 @@ class PermissionsActivity : Hilt_PermissionsActivity() {
             ) { _, _ ->
                 if (requestPermissionsViewModel.isFitnessPermissionRequestConcluded()) {
                     requestPermissionsViewModel.updateAdditionalPermissions(false)
-                    requestPermissionsViewModel.requestAdditionalPermissions(getPackageNameExtra())
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        lifecycleScope.launch {
+                            requestPermissionsViewModel.requestAllAdditionalPermissions(
+                                getPackageNameExtra()
+                            )
+                            handlePermissionResults()
+                            finish()
+                        }
+                    } else {
+                        requestPermissionsViewModel.requestAdditionalPermissions(
+                            getPackageNameExtra()
+                        )
+                        handlePermissionResults()
+                        finish()
+                    }
                 } else {
                     requestPermissionsViewModel.updateFitnessPermissions(false)
-                    requestPermissionsViewModel.requestFitnessPermissions(getPackageNameExtra())
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        lifecycleScope.launch {
+                            requestPermissionsViewModel.requestAllFitnessPermissions(
+                                getPackageNameExtra()
+                            )
+                            handlePermissionResults()
+                            finish()
+                        }
+                    } else {
+                        requestPermissionsViewModel.requestFitnessPermissions(getPackageNameExtra())
+                        handlePermissionResults()
+                        finish()
+                    }
                 }
-
-                handlePermissionResults()
-                finish()
             }
         } else if (migrationUiState == MigrationUiState.COMPLETE) {
             maybeShowWhatsNewDialog(this)
@@ -286,10 +332,8 @@ class PermissionsActivity : Hilt_PermissionsActivity() {
         return intent.getStringExtra(EXTRA_PACKAGE_NAME).orEmpty()
     }
 
-    private fun showFragment(fragment: Fragment) {
-        supportFragmentManager
-            .beginTransaction()
-            .replace(R.id.permission_content, fragment)
-            .commit()
+    override fun onDialogCanceled() {
+        setResult(RESULT_CANCELED)
+        finish()
     }
 }

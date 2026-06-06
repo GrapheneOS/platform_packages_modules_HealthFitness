@@ -17,40 +17,46 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.HealthDataCategory
 import android.health.connect.UpdateDataOriginPriorityOrderRequest
 import android.health.connect.datatypes.DataOrigin
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.shared.HealthDataCategoryInt
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 @Singleton
 class UpdatePriorityListUseCase
 @Inject
 constructor(
     private val healthConnectManager: HealthConnectManager,
-    @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) : IUpdatePriorityListUseCase {
+    @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
+) : BaseUseCase<UpdatePriorityListInput, Unit>(dispatcher), IUpdatePriorityListUseCase {
 
     /** Updates the priority list of the stored [DataOrigin]s for given [HealthDataCategory]. */
-    override suspend operator fun invoke(
-        priorityList: List<String>,
-        category: @HealthDataCategoryInt Int,
-    ) {
-        withContext(dispatcher) {
-            val dataOrigins: List<DataOrigin> =
-                priorityList
-                    .stream()
-                    .map { packageName -> DataOrigin.Builder().setPackageName(packageName).build() }
-                    .toList()
+    override suspend fun execute(input: UpdatePriorityListInput): Unit {
+        val dataOrigins: List<DataOrigin> =
+            input.priorityList
+                .stream()
+                .map { packageName -> DataOrigin.Builder().setPackageName(packageName).build() }
+                .toList()
+
+        suspendCancellableCoroutine { continuation ->
             healthConnectManager.updateDataOriginPriorityOrder(
-                UpdateDataOriginPriorityOrderRequest(dataOrigins, category),
-                Runnable::run,
-            ) {}
+                UpdateDataOriginPriorityOrderRequest(dataOrigins, input.category),
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
     }
 }
 
-interface IUpdatePriorityListUseCase {
-    suspend fun invoke(priorityList: List<String>, category: @HealthDataCategoryInt Int)
-}
+data class UpdatePriorityListInput(
+    val priorityList: List<String>,
+    val category: @HealthDataCategoryInt Int,
+)
+
+interface IUpdatePriorityListUseCase : UseCaseContract<UpdatePriorityListInput, Unit>

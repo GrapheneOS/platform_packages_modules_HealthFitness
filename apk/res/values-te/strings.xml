@@ -22,9 +22,9 @@
     <string name="health_connect_notification_channel_name" msgid="5189243942800749782">"అప్‌డేట్‌లు, అలర్ట్‌లు"</string>
     <string name="permissions_and_data_header" msgid="4406105506837487805">"అనుమతులు, డేటా"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"మీ పరికరంలో ఆరోగ్యం, ఫిట్‌నెస్ డేటాను మేనేజ్ చేయండి, అలాగే ఏ యాప్‌లు దీన్ని యాక్సెస్ చేయవచ్చో కంట్రోల్ చేయండి"</string>
-    <string name="data_title" msgid="4456619761533380816">"డేటా, యాక్సెస్"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"హెల్త్ రికార్డ్స్‌ను బ్రౌజ్ చేయండి"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"మీ హెల్త్ రికార్డ్‌లను చూడండి, అలాగే వాటిని ఏ యాప్‌లు యాక్సెస్ చేయగలవో చూడండి"</string>
+    <string name="data_title" msgid="4456619761533380816">"డేటా &amp; యాక్సెస్"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"వైద్యపరమైన రికార్డ్‌లను బ్రౌజ్ చేయండి"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"మీ వైద్యపరమైన రికార్డ్‌లను చూడండి, అలాగే వాటిని ఏ యాప్‌లు యాక్సెస్ చేయగలవో చూడండి"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"అన్ని కేటగిరీలు"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"అన్ని కేటగిరీలను చూడండి"</string>
     <string name="no_data" msgid="1906986019249068659">"డేటా లేదు"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"డివైజ్‌లు"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"యాప్ అనుమతులు"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"మీ యాప్‌లు, అలాగే అనుమతులను మేనేజ్ చేయండి"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>లో <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> యాప్‌లు యాక్సెస్‌ను కలిగి ఉన్నాయి"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>లో` <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> యాప్‌లు యాక్సెస్‌ను కలిగి ఉన్నాయి"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> యాప్‌లకు యాక్సెస్ ఉంది"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> యాప్‌నకు యాక్సెస్ ఉంది"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>లో <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> యాప్‌లు యాక్సెస్‌ను కలిగి ఉన్నాయి"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>లో` <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> యాప్‌లు యాక్సెస్‌ను కలిగి ఉన్నాయి"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 యాప్‌నకు యాక్సెస్ ఉంది}other{# యాప్‌లకు యాక్సెస్ ఉంది}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"ఏదీ లేదు"</string>
     <string name="entry_details_title" msgid="590184849040247850">"ఎంట్రీ వివరాలు"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"న్యూట్రిషన్ డేటా"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"వెల్‌నెస్"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"వెల్‌నెస్"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"సింప్టమ్స్ (లక్షణాలు)"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"సింప్టమ్స్ (లక్షణాలు)"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"డేటాను బ్రౌజ్ చేయండి"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"డేటాను మేనేజ్ చేయండి"</string>
     <string name="export_data_button" msgid="7783329820434117744">"డేటాను ఎగుమతి చేయండి"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"అన్ని యాప్‌లు"</string>
     <string name="can_read" msgid="4568261079308309564">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>‌ను రీడ్ చేయగలదు."</string>
     <string name="can_write" msgid="5082414937218423823">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>‌ను రాయగలదు"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"ఇన్‌యాక్టివ్ యాప్‌లు"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"ఈ యాప్‌లు ఇకపై <xliff:g id="DATA_TYPE">%s</xliff:g>‌ను చదవలేవు, రాయలేవు, అయితే ఇప్పటికీ Health Connectలో స్టోర్ అయిన డేటాను కలిగి ఉంటాయి"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"యాప్‌లు ఇకపై <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>‌ను చదవలేవు లేదా రాయలేవు, Health Connectలో స్టోర్ చేయబడిన <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> డేటా లేదు"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"ఇన్‌యాక్టివ్ డేటా సోర్స్‌లు"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"ఈ డేటా సోర్స్‌లు ఇకపై <xliff:g id="DATA_TYPE">%s</xliff:g>‌ను చదవలేవు లేదా రాయలేవు, కానీ ఇప్పటికీ Health Connectలో డేటా స్టోర్ అయి ఉంది"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"డేటా సోర్స్‌లు ఇకపై <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>‌ను చదవలేవు లేదా రాయలేవు, Health Connectలో స్టోర్ అయిన <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> డేటా ఏదీ లేదు"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"ఈ డేటాలో యాక్టివ్ టైమ్, వ్యాయామ రకం, ల్యాప్‌లు, రిపిటీషన్‌లు, సెషన్‌లు, లేదా స్విమ్మింగ్ స్ట్రోక్‌లు వంటి సమాచారం ఉంటుంది"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"ఈ డేటాలో నిద్ర దశలు, నిద్ర సెషన్‌ల వంటి సమాచారం ఉంటుంది"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"అన్ని ఎంట్రీలను చూడండి"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"ఖర్చు అయిన కేలరీలను చదువుతుంది"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"ఖర్చు అయిన కేలరీలను చదవడానికి యాప్‌ను అనుమతిస్తుంది"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"బ్యాక్‌గ్రౌండ్‌లో డేటాను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g>‌ను అనుమతించాలా?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"మీరు అనుమతిస్తే, మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ యాప్ ఫిట్‌నెస్, వెల్‌నెస్ డేటాను, ఆరోగ్య సమాచారాన్ని యాక్సెస్ చేయగలదు."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"మీరు అనుమతిస్తే, మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ యాప్ ఆరోగ్య సమాచారాన్ని యాక్సెస్ చేయగలదు."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"మీరు అనుమతిస్తే, మీరు యాప్‌ను ఉపయోగించనప్పుడు కూడా ఆ యాప్, ఫిట్‌నెస్ &amp; వెల్‌నెస్ డేటాను, వైద్యపరమైన (మెడికల్) రికార్డ్‌లను యాక్సెస్ చేయగలదు."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"మీరు అనుమతిస్తే, మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ యాప్ వైద్యపరమైన రికార్డ్‌లను యాక్సెస్ చేయగలదు."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"మీరు అనుమతిస్తే, మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ యాప్ ఫిట్‌నెస్, వెల్‌నెస్ డేటాను యాక్సెస్ చేయగలదు."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"మీరు అనుమతిస్తే, మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ యాప్ Health Connect డేటాను యాక్సెస్ చేయగలదు."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"మునుపటి డేటాను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g>‌ను అనుమతించాలా?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"<xliff:g id="APP_NAME">%1$s</xliff:g> కోసం అదనపు యాక్సెస్‌ను అనుమతించాలా?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> కూడా ఈ Health Connect సెట్టింగ్‌లను యాక్సెస్ చేయాలనుకుంటోంది"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"బ్యాక్‌గ్రౌండ్‌లో మొత్తం డేటాను యాక్సెస్ చేయండి"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"ఆరోగ్య సమాచారాన్ని బ్యాక్‌గ్రౌండ్‌లో యాక్సెస్ చేయండి"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"బ్యాక్‌గ్రౌండ్‌లో వైద్యపరమైన రికార్డ్‌లను యాక్సెస్ చేయండి"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"ఫిట్‌నెస్, వెల్‌నెస్ డేటాను బ్యాక్‌గ్రౌండ్‌లో యాక్సెస్ చేయండి"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఫిట్‌నెస్, వెల్‌నెస్ డేటాను, అలాగే హెల్త్ రికార్డ్స్‌ను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఫిట్‌నెస్, వెల్‌నెస్ డేటాను, వైద్యపరమైన రికార్డ్‌లను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"బ్యాక్‌గ్రౌండ్‌లో డేటాను యాక్సెస్ చేయండి"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"మునుపటి డేటాను యాక్సెస్ చేయడానికి అనుమతి"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"<xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> తేదీలోపు జోడించిన Health Connect డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"గతంలోని Health Connect డేటా మొత్తాన్ని యాక్సెస్ చేయడానికి ఈ యాప్‌నకు అనుమతినివ్వండి"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"మీ ఆరోగ్య సమాచారానికి సంబంధించి మునుపటి డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఇప్పటికే యాక్సెస్ చేసింది"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"మీ వైద్యపరమైన రికార్డ్‌లకు సంబంధించి మునుపటి డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఇప్పటికే యాక్సెస్ చేసింది"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"అనుమతుల గురించి మరింత చదవండి"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"బ్యాక్‌గ్రౌండ్‌లో మొత్తం డేటాను యాక్సెస్ చేయడానికి అనుమతి"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"ఆరోగ్య సమాచారాన్ని బ్యాక్‌గ్రౌండ్‌లో యాక్సెస్ చేయండి"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"బ్యాక్‌గ్రౌండ్‌లో వైద్యపరమైన రికార్డ్‌లను యాక్సెస్ చేయండి"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"ఫిట్‌నెస్, వెల్‌నెస్ డేటాను బ్యాక్‌గ్రౌండ్‌లో యాక్సెస్ చేయండి"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఫిట్‌నెస్, వెల్‌నెస్ డేటాను, ఆరోగ్య సమాచారాన్ని యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఫిట్‌నెస్, వెల్‌నెస్ డేటాను, వైద్యపరమైన రికార్డ్‌లను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"మీరు యాప్‌ను ఉపయోగించనప్పుడు ఈ డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"బ్యాక్‌గ్రౌండ్‌లో డేటాను యాక్సెస్ చేయడానికి అనుమతి"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"<xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> తేదీలోపు జోడించిన Health Connect డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"మొత్తం Health Connect మునుపటి డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"<xliff:g id="APP_NAME">%1$s</xliff:g>‌కు రీడ్ అనుమతులు ఆన్ చేసి లేనందున ప్రస్తుతం ఎటువంటి ఫిట్‌నెస్ డేటాను రీడ్ చేయడం లేదు"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> మీ హెల్త్ రికార్డ్స్‌కు సంబంధించి మునుపటి డేటాను ఇప్పటికే యాక్సెస్ చేసింది. దీన్ని మార్చడానికి, ఈ యాప్‌నకు సంబంధించి ఆరోగ్య సమాచార అనుమతులను ఆఫ్ చేయండి"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"ఆరోగ్య సమాచారం అనుమతులను మేనేజ్ చేయండి"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> మీ వైద్యపరమైన రికార్డ్‌లకు సంబంధించి మునుపటి డేటాను ఇప్పటికే యాక్సెస్ చేసింది. దీన్ని మార్చడానికి, ఈ యాప్‌నకు సంబంధించి వైద్యపరమైన రికార్డ్ అనుమతులను ఆఫ్ చేయండి"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"వైద్యపరమైన రికార్డ్ అనుమతులను మేనేజ్ చేయండి"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"ఈ యాప్‌నకు సంబంధించిన బ్యాక్‌గ్రౌండ్ లేదా గతంలోని డేటాకు యాక్సెస్‌ను ఆన్ చేయడానికి కనీసం ఒక రీడ్ అనుమతిని ఎనేబుల్ చేయండి"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"ఈ యాప్‌నకు సంబంధించిన బ్యాక్‌గ్రౌండ్ యాక్సెస్‌ను ఆన్ చేయడానికి కనీసం ఒక రీడ్ అనుమతిని ఎనేబుల్ చేయండి"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"ఈ యాప్‌నకు సంబంధించిన గతంలోని డేటాకు యాక్సెస్‌ను ఆన్ చేయడానికి కనీసం ఒక రీడ్ అనుమతిని ఎనేబుల్ చేయండి"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"గతంలోని Health Connect డేటా మొత్తాన్ని యాక్సెస్ చేయడానికి ఈ యాప్‌నకు అనుమతినివ్వండి"</string>
     <string name="background_read_description" msgid="3203594555849969283">"మీరు యాప్‌ను ఉపయోగించనప్పుడు Health Connect డేటాను యాక్సెస్ చేయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Health Connect డేటాకు డివైజ్ UDIని రాయడానికి ఈ యాప్‌ను అనుమతించండి"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"ఖర్చు అయిన యాక్టివ్ కేలరీల డేటా"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"ఖర్చు అయిన యాక్టివ్ కేలరీల డేటా"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"ఖర్చు అయిన యాక్టివ్ కేలరీల డేటాను చదువుతుంది"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"రుతుస్రావం మధ్య రక్తస్రావం"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"రుతుస్రావం మధ్య రక్తస్రావం గురించి చదవడం"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"రుతుస్రావం మధ్య రక్తస్రావానికి సంబంధించిన సమచారాన్ని రాయడం"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"రుతుక్రమ దశ"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"రుతుక్రమ దశ"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"రుతుక్రమ దశ గురించి చదవండి"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"రుతుక్రమ దశ గురించి రాయండి"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"రుతు క్రమం డేటా"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"రుతు క్రమం డేటా"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"రుతు క్రమం డేటాను చదువుతుంది"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"చర్మం ఉష్ణోగ్రత"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"చర్మం ఉష్ణోగ్రతను చదవండి"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"చర్మం ఉష్ణోగ్రత గురించి రాయండి"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Health Connectకు సింక్ చేసిన, జోడించిన హెల్త్ రికార్డ్స్ అన్నీ ఇందులో ఉంటాయి. ఇది మీ పూర్తి వైద్యపరమైన రికార్డ్ కాకపోవచ్చు, అలాగే మీ హెల్త్ రికార్డ్స్‌కు సంబంధించిన వైద్యపరమైన వివరణ ఇందులో ఉండదు."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"హెల్త్ రికార్డ్‌లన్నీ"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"హెల్త్ రికార్డ్‌లన్నీ"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"హెల్త్ రికార్డ్‌లన్నింటినీ రాయండి"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Health Connectకు సింక్ చేసిన, జోడించిన మొత్తం వైద్యపరమైన రికార్డ్‌లు ఇందులో ఉంటాయి. ఇది మీ పూర్తి వైద్యపరమైన రికార్డ్ కాకపోవచ్చు, అలాగే మీ వైద్యపరమైన రికార్డ్‌లకు సంబంధించిన వైద్యపరమైన వివరణ ఇందులో ఉండదు."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"మొత్తం వైద్యపరమైన రికార్డ్‌లు"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"మొత్తం వైద్యపరమైన రికార్డ్‌లు"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"వైద్యపరమైన రికార్డ్‌లన్నింటినీ రాయండి"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"అలర్జీలు"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"అలర్జీలు"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"అలర్జీల డేటాను చదువుతుంది"</string>
@@ -339,11 +344,11 @@
     <string name="vaccines_uppercase_label" msgid="1101176371071123187">"వ్యాక్సిన్‌లు"</string>
     <string name="vaccines_lowercase_label" msgid="4991324441768127447">"వ్యాక్సిన్‌లు"</string>
     <string name="vaccines_content_description" msgid="7152741514791951684">"వ్యాక్సిన్‌లను చదవండి"</string>
-    <string name="laboratory_results_uppercase_label" msgid="3400725778254150910">"ల్యాబ్ ఫలితాలు"</string>
-    <string name="laboratory_results_lowercase_label" msgid="7647457227104919126">"ల్యాబ్ ఫలితాలు"</string>
+    <string name="laboratory_results_uppercase_label" msgid="3400725778254150910">"ల్యాబ్ రిపోర్ట్‌లు"</string>
+    <string name="laboratory_results_lowercase_label" msgid="7647457227104919126">"ల్యాబ్ రిపోర్ట్‌లు"</string>
     <string name="laboratory_results_content_description" msgid="7888886103734085841">"ల్యాబ్ ఫలితాలను చదవండి"</string>
-    <string name="medications_uppercase_label" msgid="4783281053427990225">"మందులు"</string>
-    <string name="medications_lowercase_label" msgid="7808038774503092207">"మందులు"</string>
+    <string name="medications_uppercase_label" msgid="4783281053427990225">"మందులు (మెడికేషన్స్)"</string>
+    <string name="medications_lowercase_label" msgid="7808038774503092207">"మందులు (మెడికేషన్స్)"</string>
     <string name="medications_content_description" msgid="6165382876281780190">"మందుల డేటాను చూసేందుకు అనుమతించండి"</string>
     <string name="personal_details_uppercase_label" msgid="7241635933310394120">"వ్యక్తిగత వివరాలు"</string>
     <string name="personal_details_lowercase_label" msgid="1907848447611775151">"వ్యక్తిగత వివరాలు"</string>
@@ -354,17 +359,17 @@
     <string name="pregnancy_uppercase_label" msgid="5979925175194337864">"గర్భధారణ"</string>
     <string name="pregnancy_lowercase_label" msgid="810439290131044517">"గర్భధారణ"</string>
     <string name="pregnancy_content_description" msgid="3436773729243586287">"గర్భధారణకు సంబంధించిన డేటాను చూసేందుకు అనుమతించండి"</string>
-    <string name="procedures_uppercase_label" msgid="9176087520132593261">"విధానాలు"</string>
-    <string name="procedures_lowercase_label" msgid="5320804313946273234">"విధానాలు"</string>
+    <string name="procedures_uppercase_label" msgid="9176087520132593261">"ప్రొసీజర్లు (విధానాలు)"</string>
+    <string name="procedures_lowercase_label" msgid="5320804313946273234">"ప్రొసీజర్లు (విధానాలు)"</string>
     <string name="procedures_content_description" msgid="1086900373141440005">"చికిత్స విధానాలకు సంబంధించిన డేటాను చూసేందుకు అనుమతించండి"</string>
     <string name="social_history_uppercase_label" msgid="4119611299449533999">"సోషల్ హిస్టరీ"</string>
     <string name="social_history_lowercase_label" msgid="9027541979445736412">"సోషల్ హిస్టరీ"</string>
     <string name="social_history_content_description" msgid="7187059309389849831">"సోషల్ మీడియా డేటాను చూడటానికి అనుమతించండి"</string>
-    <string name="visits_uppercase_label" msgid="8532619758336375886">"సందర్శనలు"</string>
-    <string name="visits_lowercase_label" msgid="2545887061364564151">"సందర్శనలు"</string>
+    <string name="visits_uppercase_label" msgid="8532619758336375886">"డాక్టర్ విజిట్లు"</string>
+    <string name="visits_lowercase_label" msgid="2545887061364564151">"డాక్టర్ విజిట్లు"</string>
     <string name="visits_content_description" msgid="6336796415049565697">"సందర్శనలను చదవండి"</string>
-    <string name="vital_signs_uppercase_label" msgid="289862347143374640">"కీలక ఆరోగ్య కొలమానాల సంకేతాలు"</string>
-    <string name="vital_signs_lowercase_label" msgid="9141304492316454529">"కీలక ఆరోగ్య కొలమానాల సంకేతాలు"</string>
+    <string name="vital_signs_uppercase_label" msgid="289862347143374640">"వైటల్ సైన్స్ (కీలకమైన శరీర సంకేతాలు)"</string>
+    <string name="vital_signs_lowercase_label" msgid="9141304492316454529">"వైటల్ సైన్స్ (కీలకమైన శరీర సంకేతాలు)"</string>
     <string name="vital_signs_content_description" msgid="914944352640528612">"కీలక ఆరోగ్య కొలమానాల సంకేతాలను చూడటానికి అనుమతించండి"</string>
     <string name="mindfulness_uppercase_label" msgid="7678646522566275472">"బుద్ధికుశలత"</string>
     <string name="mindfulness_lowercase_label" msgid="5184488636180881614">"బుద్ధికుశలత"</string>
@@ -378,47 +383,64 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"మద్యపానం"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"మద్యపాన డేటాను రీడ్ చేయండి"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"మద్యపాన డేటాను రైట్ చేయండి"</string>
-    <string name="read_permission_category" msgid="6002099618259628632">"చదవడానికి \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" యాప్‌ను అనుమతించండి"</string>
-    <string name="write_permission_category" msgid="1529702804865008111">"రాయడానికి \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" యాప్‌ను అనుమతించండి"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"దగ్గు"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"దగ్గు"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"సమస్య లక్షణాలను చదవండి"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"సమస్య లక్షణాలు రాయండి"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"తెలియదు"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"కొంచెం"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"మధ్యస్థం"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"తీవ్రం"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
+    <string name="read_permission_category" msgid="6002099618259628632">"రీడ్ చేయడానికి \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" యాప్‌ను అనుమతించండి"</string>
+    <string name="write_permission_category" msgid="1529702804865008111">"రైట్ చేయడానికి \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" యాప్‌ను అనుమతించండి"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"అనుమతించండి"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"అన్నీ అనుమతించండి"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"అనుమతించవద్దు"</string>
-    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Health Connect కోసం ఈ యాప్, ఏ డేటాను చదవాలో లేదా రాయాలో ఎంచుకోండి"</string>
-    <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Health Connect నుండి ఈ యాప్, ఏ డేటాను చదవాలో లేదా రాయాలో ఎంచుకోండి"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"అనుమతించి, కొనసాగించండి"</string>
+    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"ఈ యాప్, Health Connectలో ఏ డేటాను రీడ్ చేయవచ్చు లేదా రైట్ చేయవచ్చు అన్నది ఎంచుకోండి"</string>
+    <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"ఈ యాప్, Health Connectలో ఏ డేటాను రీడ్ చేయవచ్చు అన్నది ఎంచుకోండి"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Health Connect కోసం ఈ యాప్, ఏ డేటాను రాయాలో ఎంచుకోండి"</string>
-    <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Health Connect కోసం ఈ యాప్, ఏ డేటాను చదవాలో లేదా రాయాలో ఎంచుకోండి"</string>
-    <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Health Connect నుండి ఈ యాప్, ఏ డేటాను చదవాలో లేదా రాయాలో ఎంచుకోండి"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"మీ యాప్‌ల మధ్య డేటాను షేర్ చేయండి"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"<xliff:g id="APP_NAME">%1$s</xliff:g> నుండి డేటా"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Health Connect ఉపయోగించి, ఈ డివైజ్‌లోని ఇతర యాప్‌ల నుండి డేటాను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g> యాప్‌ను అనుమతించండి."</string>
+    <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"ఈ యాప్, Health Connectలో ఏ డేటాను రీడ్ చేయవచ్చు లేదా రైట్ చేయవచ్చు అన్నది ఎంచుకోండి"</string>
+    <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"ఈ యాప్, Health Connectలో ఏ డేటాను రీడ్ చేయవచ్చు అన్నది ఎంచుకోండి"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"మీ యాప్‌లను, డివైజ్‌లను సింక్ చేయండి"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connectను ఉపయోగించి, ఈ డివైజ్‌లోని ఇతర యాప్‌లు లేదా డివైజ్‌ల నుండి డేటాను యాక్సెస్ చేయడానికి, <xliff:g id="APP_NAME">%1$s</xliff:g> యాప్‌ను అనుమతించండి. మీరు యాక్సెస్ ఇచ్చిన ఇతర యాప్‌లు కూడా ఈ డేటాను చదవగలవు."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"ఈ డేటాను సింక్ చేయగల యాప్‌లు"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g>, మీ డేటాను వారి "<a href="%2$s">"గోప్యతా పాలసీ"</a>"లో ఎలా ఉపయోగిస్తారో తెలుసుకోండి."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"మీ ఆరోగ్యం, ఫిట్‌నెస్ డేటాను మీ ఫోన్‌లోని విభిన్న యాప్‌ల మధ్య షేర్ చేసే వీలును Health Connect మీకు కల్పిస్తుంది. ఇది మీ డేటాను సురక్షితంగా ఉంచుతూనే, కొత్త గణాంకాలను, ఎక్స్‌పీరియన్స్‌లను పొందడానికి మీకు సహాయపడుతుంది."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ఈ డేటాను సింక్ చేయగల డివైజ్‌లు"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ఎనేబుల్ చేయడానికి డివైజ్ ప్రాధాన్యతలకు కొనసాగించండి"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"అన్ని <xliff:g id="APP_NAME">%1$s</xliff:g> అనుమతులను అనుమతించండి"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect మీ ఆరోగ్యం, ఫిట్‌నెస్ డేటాను మల్టిపుల్ డేటా సోర్స్‌ల మధ్య షేర్ చేసుకోవడానికి మిమ్మల్ని అనుమతిస్తుంది. ఇది మీ డేటాను సురక్షితంగా ఉంచుతూ గణాంకాలు, ఎక్స్‌పీరియన్స్‌లను అన్‌లాక్ చేయడంలో మీకు సహాయపడుతుంది."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect గురించిన మరింత సమాచారం"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"విస్తరించండి"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"కుదించండి"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"మీరు చదవగల యాక్సెస్‌ను ఇచ్చినట్లయితే, యాప్ కొత్త డేటాను, అలాగే గత 30 రోజులకు చెందిన డేటాను చదవగలదు"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"మీరు చదవడానికి యాక్సెస్ ఇస్తే, యాప్ కొత్త, పాత డేటాను చదవగలదు"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Health Connectను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g>‌ను అనుమతించాలా?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"ఫిట్‌నెస్, వెల్‌నెస్ డేటాను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g>‌ను అనుమతించాలా?"</string>
-    <string name="request_permissions_rationale" msgid="2642076968583316986">"<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>‌లో మీ డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఎలా హ్యాండిల్ చేస్తుందో మీరు తెలుసుకోవచ్చు"</string>
+    <string name="request_permissions_rationale" msgid="2642076968583316986">"మీ డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఎలా హ్యాండిల్ చేస్తుంది అన్నది <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>‌లో  తెలుసుకోవచ్చు"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"గోప్యతా పాలసీ"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"మీ ఆరోగ్య సమాచారాలను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g>‌ను అనుమతించాలా?"</string>
-    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"మీరు యాక్సెస్ ఇస్తే, అలర్జీలు, ల్యాబ్ ఫలితాలు, వ్యాక్సిన్‌లు వంటి \n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g> డేటాను ఈ యాప్ చదవగలదు, రాయగలదు"</string>
-    <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"మీరు యాక్సెస్ ఇస్తే, అలర్జీలు, ల్యాబ్ ఫలితాలు, వ్యాక్సిన్‌లు, మరిన్ని \n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g> వంటి డేటాను ఈ యాప్ చదవగలదు"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"ఆరోగ్య సమాచారాల గురించి"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"మీ వైద్యపరమైన రికార్డ్‌లను యాక్సెస్ చేయడానికి <xliff:g id="APP_NAME">%1$s</xliff:g>‌ను అనుమతించాలా?"</string>
+    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"మీరు యాక్సెస్ ఇస్తే, ఈ యాప్, ఇలాంటి డేటాను రీడ్ &amp; రైట్ చేయగలదు: అలర్జీలు, ల్యాబ్ రిపోర్ట్‌లు, వ్యాక్సిన్‌ల వంటి \n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"మీరు యాక్సెస్ ఇస్తే, ఈ యాప్, ఇలాంటి డేటాను రీడ్ &amp; రైట్ చేయగలదు: అలర్జీలు, ల్యాబ్ రిపోర్ట్‌లు, వ్యాక్సిన్‌ల వంటి \n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"వైద్యపరమైన రికార్డ్‌ల గురించిన సమాచారం"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"షేర్ చేసే డేటాలో ఇవి ఉంటాయి"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"మీరు అనుమతిస్తే, <xliff:g id="APP_NAME">%1$s</xliff:g> Health Connectతో మీ ఆరోగ్య సమాచారాన్ని షేర్ చేయగలదు."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"మీ ఆరోగ్య సమాచారాలన్నింటిని ఒకేచోట ఉంచడానికి, మీ విభిన్న యాప్‌లు, సోర్స్‌ల నుండి మీ ఆరోగ్య సమాచారాలను సింక్ చేయండి"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"మీరు అనుమతిస్తే, <xliff:g id="APP_NAME">%1$s</xliff:g> Health Connectతో మీ వైద్యపరమైన రికార్డ్‌లను షేర్ చేయగలదు."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"మీరు ఉపయోగిస్తున్న డిఫరెంట్ యాప్‌ల్లో, సోర్స్‌ల్లో ఉన్న మీ వైద్యపరమైన (మెడికల్) రికార్డ్‌లను సింక్ చేయండి, తద్వారా అవన్నీ ఒకే చోట ఉంటాయి"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"అన్ని అనుమతులను తీసివేయాలా?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"అన్నీ తీసివేయండి"</string>
-    <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై Health Connectలో ఎలాంటి డేటాను రీడ్ గానీ, రైట్ గానీ చేయలేదు.\n\nదీనివల్ల ఈ యాప్‌కు ఉండే ఇతర కెమెరా, మైక్రోఫోన్, లొకేషన్ వంటి అనుమతులపై ప్రభావం పడదు."</string>
+    <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై Health Connectలో ఎలాంటి డేటానూ రీడ్ గానీ, రైట్ గానీ చేయలేదు.\n\nదీని వల్ల ఈ యాప్‌నకు ఉండే ఇతర అనుమతులపై ప్రభావం పడదు. ఉదా - కెమెరా, మైక్రోఫోన్, లొకేషన్ వంటివి."</string>
     <string name="permissions_disconnect_dialog_message_background" msgid="8655975996293893596">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై బ్యాక్‌గ్రౌండ్ డేటాతో సహా Health Connect నుండి ఏ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
     <string name="permissions_disconnect_dialog_message_history" msgid="3793206180295111081">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై గతంలోని డేటాతో సహా Health Connect నుండి ఏ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
-    <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై బ్యాక్‌గ్రౌండ్, గతంలోని డేటతో సహా Health Connect నుండి ఏ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
+    <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై బ్యాక్‌గ్రౌండ్, గతంలోని డేటాతో సహా Health Connect నుండి ఏ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Health Connectలో <xliff:g id="APP_NAME">%1$s</xliff:g> డేటాను కూడా తొలగించండి"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"ఫిట్‌నెస్, వెల్‌నెస్ అనుమతులు అన్నిటినీ తీసివేయాలా?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"<xliff:g id="APP_NAME">%1$s</xliff:g>‌లోని Health Connect నుండి ఫిట్‌నెస్ డేటాను కూడా తొలగించండి"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"ఆరోగ్య సమాచారం అనుమతులన్నింటినీ తీసివేయాలా?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"<xliff:g id="APP_NAME">%1$s</xliff:g>‌లోని Health Connect నుండి ఆరోగ్య సమాచారాలను కూడా తొలగించండి"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"మొత్తం వైద్యపరమైన రికార్డ్‌ల అనుమతులను తీసివేయాలా?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"<xliff:g id="APP_NAME">%1$s</xliff:g>‌లోని Health Connect నుండి వైద్యపరమైన రికార్డ్‌లను కూడా తొలగించండి"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై Health Connect నుండి ఈ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై బ్యాక్‌గ్రౌండ్ డేటతో సహా Health Connect నుండి ఈ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై, గతంలోని డేటతో సహా Health Connect నుండి ఈ డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న కెమెరా, మైక్రోఫోన్ లేదా లొకేషన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై బ్యాక్‌గ్రౌండ్ డేటతో సహా Health Connect నుండి డేటాను చదవలేదు లేదా రాయలేదు.\n\nఈ యాప్‌నకు ఉన్న లొకేషన్, కెమెరా, లేదా మైక్రోఫోన్ వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై, గతంలోని డేటతో సహా Health Connect నుండి ఏ డేటాను చదవలేదు లేదా రాయలేదు.\n\nయాప్‌నకు ఉన్న కెమెరా, మైక్రోఫోన్ లేదా లొకేషన్, వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> ఇకపై బ్యాక్‌గ్రౌండ్, గతంలోని డేటాతో సహా Health Connect నుండి ఏ డేటాను చదవలేదు లేదా రాయలేదు.\n\nయాప్‌నకు ఉన్న కెమెరా, మైక్రోఫోన్ లేదా లొకేషన్, వంటి ఇతర అనుమతులను ఇది ప్రభావితం చేయదు."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"<xliff:g id="APP_NAME">%1$s</xliff:g>లోని Health Connect నుండి ఫిట్‌నెస్ డేటాను, హెల్త్ రికార్డ్‌లను కూడా తొలగించండి"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"<xliff:g id="APP_NAME">%1$s</xliff:g>‌లోని Health Connect నుండి ఫిట్‌నెస్ డేటాను, వైద్యపరమైన రికార్డ్‌లను కూడా తొలగించండి"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"ఈ యాప్‌కి అనుమతులు తీసివేయబడ్డాయి"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Health Connect డేటా మొత్తాన్ని కూడా తొలగించండి"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"తర్వాతి రోజు"</string>
@@ -470,15 +492,15 @@
     <string name="manage_permissions_learn_more" msgid="2503189875093300767">"గోప్యతా పాలసీని చదవండి"</string>
     <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"గత 24 గంటల్లో యాక్సెస్ చేయబడింది"</string>
     <string name="app_access_title" msgid="7137018424885371763">"యాప్ యాక్సెస్"</string>
-    <string name="connected_apps_empty_list_section_title" msgid="7684166767384190933">"అనుకూల యాప్‌లు ఏవీ ఇన్‌స్టాల్ చేయబడలేదు"</string>
+    <string name="connected_apps_empty_list_section_title" msgid="7684166767384190933">"అనుకూల యాప్‌లు ఏవీ ఇన్‌స్టాల్ అయి లేవు"</string>
     <string name="additional_access_label" msgid="4645249249222528341">"అదనపు యాక్సెస్‌"</string>
     <string name="additional_access_summary" msgid="1076197455435130191">"గతంలోని డేటా, బ్యాక్‌గ్రౌండ్ డేటా"</string>
     <string name="removed_additional_permissions_toast" msgid="3443687215509477284">"ఈ యాప్‌నకు సంబంధించిన అదనపు అనుమతులు తీసివేయబడ్డాయి"</string>
     <string name="permissions_header" msgid="6519976063360071569">"అనుమతులు"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"ఫిట్‌నెస్, వెల్‌నెస్"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"వ్యాయామం, నిద్ర, న్యూట్రిషన్, ఇంకా ఇతరం"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"హెల్త్ రికార్డ్స్‌"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"హెల్త్ రికార్డ్స్"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"వైద్యపరమైన రికార్డ్‌లు"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"వైద్యపరమైన రికార్డ్‌లు"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"ల్యాబ్ ఫలితాలు,మందులు, వ్యాక్సిన్స్,ఇతరం"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"యాప్ అనుమతులు తీసివేయబడ్డాయి"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect <xliff:g id="APP_DATA">%s</xliff:g>‌కు అనుమతులను తీసివేసింది"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Play Storeకు వెళ్లండి"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Health Connectను ప్రారంభించండి"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect మీ ఆరోగ్యం, ఫిట్‌నెస్ డేటాను స్టోర్ చేస్తుంది, మీ ఫోన్‌లోని విభిన్న యాప్‌లను సింక్ చేయడానికి మీకు సులభమైన మార్గాన్ని ఇది అందిస్తుంది"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect వేర్వేరు యాప్‌ల నుండి మీ ఆరోగ్యం, ఫిట్‌నెస్ డేటాను స్టోర్ చేస్తుంది, సింక్ చేస్తుంది.\n\nవ్యాయామ సెషన్‌లు, అడుగులు, నిద్ర, ఇంకా మరిన్నింటితో కూడిన"<b>" ఫిట్‌నెస్, సంరక్షణకు సంబంధించిన డేటా"</b>\n\n"వ్యాక్సిన్‌లు, ల్యాబ్ ఫలితాలు, ఇంకా మరిన్నింటితో కూడిన"<b>" ఆరోగ్య సమాచారాలు"</b></string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect వేర్వేరు యాప్‌ల నుండి మీ ఆరోగ్యం, ఫిట్‌నెస్ డేటాను స్టోర్ చేస్తుంది, సింక్ చేస్తుంది.\n\nవ్యాయామ సెషన్‌లు, అడుగులు, న్యూట్రిషన్, నిద్ర, ఇంకా మరిన్నింటితో కూడిన"<b>" ఫిట్‌నెస్, సంరక్షణకు సంబంధించిన డేటా"</b>\n\n"వ్యాక్సిన్‌లు, ల్యాబ్ ఫలితాలు, ఇంకా మరిన్నింటితో కూడిన"<b>" వైద్యపరమైన రికార్డ్‌లు"</b></string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Health Connectతో మీరు వీటిని చేయవచ్చు"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"మీ యాప్స్‌కు డేటాను షేర్ చేయండి"</b>\n"Health Connectలో ఒక్కో యాప్ రీడ్ లేదా రైట్ చేయ‌గలిగే డేటాను ఎంచుకోండి"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"మీ సెట్టింగ్‌లను, గోప్యతను మేనేజ్ చేయండి"</b>\n"యాప్ అనుమతులను మార్చి, మీ డేటాను ఎప్పుడైనా మేనేజ్ చేయవచ్చు"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 వీల్‌చెయిర్ పుష్}other{# వీల్‌చెయిర్ పుష్‌లు}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 లీ}other{# లీ}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 లీటర్}other{# లీటర్లు}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 మి.లీ}other{# మి.లీ}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 మిల్లీలీటర్}other{# మిల్లీలీటర్లు}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 ఫ్లోర్}other{# ఫ్లోర్‌లు}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 మీ}other{# మీ}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 మీటర్}other{# మీటర్‌లు}}"</string>
@@ -682,7 +706,7 @@
     <string name="ovulation_inconclusive" msgid="3447066667631538756">"అసంపూర్ణం"</string>
     <string name="milliseconds" msgid="284845884516037268">"{count,plural, =1{1 మిసె}other{# మిసె}}"</string>
     <string name="milliseconds_long" msgid="93246373745977286">"{count,plural, =1{1 మిల్లీసెకను}other{# మిల్లీసెకన్లు}}"</string>
-    <string name="planned_exercise_session_notes_title" msgid="5398114870366766242">"గమనికలు"</string>
+    <string name="planned_exercise_session_notes_title" msgid="5398114870366766242">"నోట్స్"</string>
     <string name="planned_exercise_block_repetitions" msgid="230530785149273276">"{count,plural, =1{1 సారి}other{# సార్లు}}"</string>
     <string name="active_calories_burned" msgid="1164230083046893828">"యాక్టివ్: <xliff:g id="ACTIVE_CALORIES">%1$s</xliff:g>"</string>
     <string name="total_calories_burned" msgid="1674210345283541450">"మొత్తం: <xliff:g id="TOTAL_CALORIES">%1$s</xliff:g>"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} వేప్ పఫ్}other{{quantity} వేప్ పఫ్‌లు}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} సిగరెట్}other{{quantity} సిగరెట్‌లు}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} తెలియనివి"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"తెలియని పానీయం"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"బీరు"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"వైన్"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"వోడ్కా"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"జిన్"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"విస్కీ"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"రమ్"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"టేకిలా"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"లాగర్"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"సైడర్"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"సేక్"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"షోచు"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"సోజు"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"మీడ్"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"యాబ్‌సింత్"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"బ్రాందీ"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"కాక్‌టెయిల్"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"చుహాయ్"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"హైబాల్"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"వాల్యూమ్ మోతాదు"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"ఆల్కహాల్ పరిమాణం"</string>
+    <string name="notes_title" msgid="4596764711916248492">"నోట్స్"</string>
+    <string name="details_title" msgid="8411891773854413790">"వివరాలు"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"ఫోలిక్యులర్"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"లూటియల్"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"తెలియని దశ"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>వ రోజు"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g>ని"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g>గం <xliff:g id="MIN">%2$s</xliff:g>ని"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g>గం <xliff:g id="MIN">%2$s</xliff:g>నిమి"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g>గం"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 గంట}other{# గంటలు}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 కేలరీ}other{# కేలరీలు}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 కేలరీ}other{# కేలరీలు}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 కి.జౌ}other{# కి.జౌ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 కిలోజౌల్}other{# కిలోజౌల్స్}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 కేలరీ}other{{formatted_count} కేలరీలు}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 కేలరీ}other{{formatted_count} కేలరీ}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 కి.జౌ}other{{formatted_count} కి.జౌ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 కిలోజౌల్}other{{formatted_count} కిలోజౌల్స్}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 శాతం}other{# శాతం}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"రద్దు చేయండి"</string>
@@ -1026,13 +1079,13 @@
     <string name="playstore_app_title" msgid="4138464328693481809">"Play Store"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"ఆటోమేటిక్ తొలగింపు"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"ఆటోమేటిక్ తొలగింపు"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"Health Connectలో మీ డేటా ఎంతకాలం తర్వాత తొలగించబడాలో నిర్ణీత కాల వ్యవధిని ఎంచుకోండి"</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"Health Connectలో మీ డేటాను కంట్రోల్ చేయండి, కొంత కాలం తర్వాత అది ఆటోమేటిక్‌గా తొలగిపోయేలా షెడ్యూల్ చేయండి"</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"ఆటోమేటిక్ తొలగింపు గురించి మరింత తెలుసుకోండి"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"ఆటోమేటిక్ డేటా తొలగింపు"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{# నెల తర్వాత}other{# నెలల తర్వాత}}"</string>
     <string name="range_never" msgid="4429478261788361233">"ఎప్పుడూ వద్దు"</string>
     <string name="range_off" msgid="8178520557618184215">"ఆఫ్ అయ్యింది"</string>
-    <string name="auto_delete_rationale" msgid="5255442126521464878">"మీరు ఈ సెట్టింగ్‌లను మార్చినప్పుడు, Health Connect మీ కొత్త ప్రాధాన్యతలను ప్రతిబింబించేలా ఇప్పటికే ఉన్న డేటాను తొలగిస్తుంది"</string>
+    <string name="auto_delete_rationale" msgid="5255442126521464878">"మీరు ఈ సెట్టింగ్‌ల‌ను మార్చినప్పుడు, మీ కొత్త ప్రాధాన్యతలకు అనుగుణంగా Health Connect ఇప్పటికే ఉన్న డేటాను తొలగిస్తుంది"</string>
     <string name="confirming_question_x_months" msgid="8204363800605282103">"{count,plural, =1{# నెల తర్వాత డేటాను ఆటోమేటిక్‌గా తొలగించాలా?}other{# నెలల తర్వాత డేటాను ఆటోమేటిక్‌గా తొలగించాలా?}}"</string>
     <string name="confirming_message_x_months" msgid="986840333220382321">"{count,plural, =1{ఇది Health Connect నుండి # నెల కంటే ముందు ఉన్న పాత డేటాను కూడా తొలగిస్తుంది.\n\nకనెక్ట్ చేసి ఉన్న మీ యాప్‌ల నుండి డేటాను పూర్తిగా తొలగించాలనుకుంటే, మీ డేటాను సేవ్ చేసే ప్రతి యాప్‌ను చెక్ చేయండి.}other{ఇది Health Connect నుండి # నెలల కంటే ముందు ఉన్న పాత డేటాను కూడా తొలగిస్తుంది.\n\nకనెక్ట్ చేసి ఉన్న మీ యాప్‌ల నుండి డేటాను పూర్తిగా తొలగించాలనుకుంటే, మీ డేటాను సేవ్ చేసే ప్రతి యాప్‌ను చెక్ చేయండి.}}"</string>
     <string name="set_auto_delete_button" msgid="268450418318199197">"ఆటోమేటిక్ తొలగింపును సెట్ చేయండి"</string>
@@ -1040,8 +1093,9 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{# నెల కంటే పాతదైన డేటా మొత్తాన్ని Health Connect తొలగిస్తుంది. ఈ మార్పులు, కనెక్ట్ అయిన మీ యాప్‌లలో కనిపించడానికి ఒక రోజు సమయం పట్టవచ్చు.}other{# నెలల కంటే పాతదైన డేటా మొత్తాన్ని Health Connect తొలగిస్తుంది. ఈ మార్పులు, కనెక్ట్ అయిన మీ యాప్‌లలో కనిపించడానికి ఒక రోజు సమయం పట్టవచ్చు.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"ఈ కింద ఉన్న వాటి నుండి తొలగించాల్సిన డేటా"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"పూర్తయింది"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెల కంటే ముందు ఉన్న పాత డేటా తొలగించబడుతుంది}other{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెలల కంటే ముందు ఉన్న పాత డేటా తొలగించబడుతుంది}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెల కంటే ముందు ఉన్న పాత డేటా డిలీట్ అవుతుంది}other{ఆటోమేటిక్ తొలగింపు ఆన్‌లో ఉంది. # నెలల కంటే ముందు ఉన్న పాత డేటా డిలీట్ అవుతుంది}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"ఆటోమేటిక్ తొలగింపు ఆఫ్‌లో ఉంది"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"యాప్ ప్రాధాన్యతను సెట్ చేయండి"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"ఒకటి కంటే ఎక్కువ యాప్‌లు <xliff:g id="DATA_TYPE">%s</xliff:g> డేటాను జోడిస్తే, Health Connect ఈ లిస్ట్‌లో అత్యధికంగా ఉన్న యాప్‌నకు ప్రాధాన్యత ఇస్తుంది. యాప్‌లను మళ్లీ ఆర్డర్ చేయడానికి వాటిని లాగండి."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"సేవ్ చేయండి"</string>
@@ -1133,13 +1187,13 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Health Connect రీస్టోర్ ప్రోగ్రెస్‌లో ఉంది"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"సరే"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"అప్‌డేట్ చేయడం అవసరం"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"మీ డేటాను రీస్టోర్ చేయడాన్ని కొనసాగించే ముందు, మీ ఫోన్ సిస్టమ్‌ను అప్‌డేట్ చేయండి."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"ఇప్పుడే అప్‌డేట్ చేయండి"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"మీ డేటాను రీస్టోర్ చేయడాన్ని కొనసాగించడానికి, మీ డివైజ్ సిస్టమ్‌ను అప్‌డేట్ చేయండి."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"అప్‌డేట్‌ల కోసం చెక్ చేయండి"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"డేటా మొత్తాలు"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"డేటా సోర్స్‌లు"</string>
-    <string name="data_sources_footer" msgid="2271085147058181039">"డేటా మొత్తాలు ఎలా మారతాయో చూడటానికి డేటా సోర్స్‌లను లిస్ట్‌కు జోడించండి. ఈ లిస్ట్ నుండి డేటా సోర్స్‌ను తీసివేయడం వలన అది మొత్తాలకు కంట్రిబ్యూట్ చేయకుండా ఆపివేయబడుతుంది, కానీ అది ఇప్పటికీ రైట్ అనుమతులను కలిగి ఉంటుంది."</string>
+    <string name="data_sources_footer" msgid="2271085147058181039">"డేటా టోటల్స్ (మొత్తాలు) ఎలా మారుతాయో చూడటానికి ఈ లిస్ట్‌కు డేటా సోర్స్‌లను జోడించండి. ఈ లిస్ట్‌ నుండి ఒక డేటా సోర్స్‌ను తీసివేస్తే, దాన్నుండి టోటల్స్‌కు కంట్రిబ్యూషన్ ఆగిపోతుంది. అయితే దానికి ఇప్పటికీ రైట్ చేయడానికి అనుమతి ఉంటుంది."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"డేటా సోర్స్‌లు లేవు"</string>
-    <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"మీరు డేటా సోర్స్‌కు <xliff:g id="CATEGORY_NAME">%1$s</xliff:g> డేటాను వ్రాయడానికి అనుమతి ఇచ్చిన తర్వాత, సోర్స్‌లు ఇక్కడ కనిపిస్తాయి."</string>
+    <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"ఒకసారి మీరు ఒక డేటా సోర్స్‌కి <xliff:g id="CATEGORY_NAME">%1$s</xliff:g> డేటాను రాసే అనుమతిని ఇస్తే, ఆ సోర్స్‌లు ఇక్కడ కనిపిస్తాయి."</string>
     <string name="data_sources_help_link" msgid="7740264923634947915">"సోర్స్‌లు &amp; ప్రాధాన్యత ఎలా పని చేస్తాయి"</string>
     <string name="data_sources_add_app" msgid="275066335106036460">"డేటా సోర్స్‌ను జోడించండి"</string>
     <string name="edit_data_sources" msgid="5389744157074260179">"డేటా సోర్స్​లను ఎడిట్ చేయడం"</string>
@@ -1149,7 +1203,7 @@
     <string name="remove" msgid="1340423400489007362">"తీసివేయండి"</string>
     <string name="app_data_title" msgid="6499967982291000837">"యాప్ డేటా"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"<xliff:g id="APP_NAME">%1$s</xliff:g> నుండి డేటా ఇక్కడ చూపబడుతుంది"</string>
-    <string name="all_data_no_data_footer" msgid="2553443887019153340">"Health Connectకు యాక్సెస్ ఉన్న యాప్‌ల డేటా ఇక్కడ చూపబడుతుంది"</string>
+    <string name="all_data_no_data_footer" msgid="2553443887019153340">"Health Connectకు యాక్సెస్ ఉన్న యాప్‌ల డేటా ఇక్కడ కనిపిస్తుంది"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"రోజు"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"వారం"</string>
     <string name="date_picker_month" msgid="3560692391260778560">"నెల"</string>
@@ -1169,12 +1223,16 @@
     <string name="see_compatible_apps_banner_content" msgid="1940786301699569588">"Health Connect ద్వారా <xliff:g id="APP_NAME">%s</xliff:g>‌తో సింక్ చేయడానికి మరిన్ని యాప్స్‌ను కనుగొనండి"</string>
     <string name="see_compatible_apps_set_up_button" msgid="8260738204782792905">"యాప్ స్టోర్‌లో చూడండి"</string>
     <string name="lock_screen_banner_title" msgid="5384381892985739755">"స్క్రీన్ లాక్‌ను సెట్ చేయండి"</string>
-    <string name="lock_screen_banner_content" msgid="3392527073622152481">"మీ ఆరోగ్య డేటాకు అదనపు సెక్యూరిటీని అందించడానికి, ఈ డివైజ్‌కు PINను, ఆకృతిని, లేదా పాస్‌వర్డ్‌ను సెట్ చేయండి"</string>
+    <string name="lock_screen_banner_content" msgid="3392527073622152481">"మీ హెల్త్ డేటాకు అదనపు సెక్యూరిటీని అందించడానికి, ఈ డివైజ్‌కు PINను, ఆకృతిని, లేదా పాస్‌వర్డ్‌ను సెట్ చేయండి"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"స్క్రీన్ లాక్‌ను సెట్ చేయండి"</string>
     <string name="select_all" msgid="837499881590001166">"అన్నింటినీ ఎంచుకోండి"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"ఎంచుకోండి"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"కనెక్ట్ అయి ఉన్న యాప్‌లు ఇకపై Health Connectలో ఈ డేటాను రీడ్ చేయలేవు"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"ఎంచుకోబడింది"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"ఎంచుకోలేదు"</string>
+    <string name="selected" msgid="2421505215017029361">"ఎంచుకోబడింది"</string>
+    <string name="not_selected" msgid="1743050565318342993">"ఎంచుకోబడలేదు"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"వ్యాయామం మ్యాప్ మార్గం అందుబాటులో ఉంది"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"తర్వాతి రోజు"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"తర్వాతి వారం"</string>
@@ -1224,15 +1282,18 @@
     <string name="view_permissions_description_while_in_use" msgid="507698943902581557">"మీ వెల్‌నెస్ డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఉపయోగంలో ఉన్నప్పుడు మాత్రమే యాక్సెస్ చేయగలదు"</string>
     <string name="allowed_to_access" msgid="4179317387300812335">"యాక్సెస్ చేయడానికి అనుమతించబడ్డాయి"</string>
     <string name="allowed_to_read" msgid="2775365229411407406">"రీడ్ చేయడానికి అనుమతించబడినవి"</string>
-    <string name="give_permission_prompt" msgid="5788144216023065504">"ఈ అనుమతులు, మీ పరికర సెన్సర్‌ల నుండి <xliff:g id="APP_NAME">%1$s</xliff:g>కు  డేటా యాక్సెస్‌ను ఇస్తాయి."</string>
+    <string name="give_permission_prompt" msgid="5788144216023065504">"ఈ అనుమతులు, మీ డివైజ్ సెన్సార్‌ల నుండి <xliff:g id="APP_NAME">%1$s</xliff:g>కు డేటా యాక్సెస్‌ను ఇస్తాయి."</string>
     <string name="write_access" msgid="571547306854732263">"రైట్ యాక్సెస్"</string>
     <string name="read_access" msgid="3317759826769372785">"రీడ్ యాక్సెస్"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="OTHER_NUMBER">%2$d</xliff:g>‌లో <xliff:g id="NUMBER_0">%1$d</xliff:g> యాప్‌లు అనుమతించబడ్డాయి"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"యాప్‌లు ఏవీ రిక్వెస్ట్ చేయట్లేదు"</string>
     <string name="allowed" msgid="4158456017482263737">"అనుమతించబడింది"</string>
-    <string name="not_allowed" msgid="6092523505093372147">"అనుమతించబడలేదు"</string>
-    <string name="access_sensor_note" msgid="7949933977197789634">"ఈ అనుమతి ఉన్న యాప్‌లు మీ పరికర సెన్సార్‌ల నుండి <xliff:g id="DATA_TYPE">%s</xliff:g> డేటాను యాక్సెస్ చేయగలవు."</string>
+    <string name="not_allowed" msgid="6092523505093372147">"అనుమతించనివి"</string>
+    <string name="access_sensor_note" msgid="7949933977197789634">"ఈ అనుమతి ఉన్న యాప్‌లు మీ డివైజ్ సెన్సార్‌ల నుండి <xliff:g id="DATA_TYPE">%s</xliff:g> డేటాను యాక్సెస్ చేయగలవు."</string>
     <string name="remove_one_permission_for_all" msgid="6732728480265044938">"మీ వాచ్‌లో ఉన్న అన్ని యాప్‌లకు <xliff:g id="DATA_TYPE">%s</xliff:g> యాక్సెస్‌ను తీసివేయాలా?"</string>
     <string name="icon_content_check_mark" msgid="358150681017987426">"ఎంపిక గుర్తు"</string>
     <string name="icon_content_cross_mark" msgid="3007762424358780248">"క్రాస్ గుర్తు"</string>
@@ -1241,7 +1302,7 @@
     <string name="allow_all_the_time_prompt" msgid="3749806575200677882">"<xliff:g id="APP_NAME">%1$s</xliff:g> మీ ఫిట్‌నెస్, వెల్‌నెస్ డేటాను ఎప్పుడు యాక్సెస్ చేయవచ్చో ఎంచుకోండి"</string>
     <string name="current_access" msgid="1457167070428176139">"<xliff:g id="APP_NAME">%1$s</xliff:g> <xliff:g id="DATA_TYPES">%2$s</xliff:g>‌కు యాక్సెస్‌ను కలిగి ఉంది."</string>
     <string name="manage_fitness_and_wellness_permissions" msgid="6198936108436598267">"ఫిట్‌నెస్, వెల్‌నెస్ అనుమతులను మేనేజ్ చేయండి"</string>
-    <string name="used_by_apps_count" msgid="1384912521974773617">"{count,plural, =1{1 యాప్ ద్వారా ఉపయోగించబడింది}other{# యాప్‌ల ద్వారా ఉపయోగించబడింది}}"</string>
+    <string name="used_by_apps_count" msgid="1384912521974773617">"{count,plural, =1{1 యాప్ ఉపయోగించింది}other{# యాప్‌లు ఉపయోగించాయి}}"</string>
     <string name="not_used_in_past_24_hours" msgid="7918784815693928054">"గత 24 గంటలలో ఉపయోగించలేదు"</string>
     <string name="accessed" msgid="4424701457530587176">"<xliff:g id="RECENT_ACCESS_TIME">%1$s</xliff:g>‌కు యాక్సెస్ చేశారు"</string>
     <string name="connect_first_two_apps_title" msgid="1454255533865066646">"మీ మొదటి యాప్‌ను కనెక్ట్ చేయండి"</string>
@@ -1258,35 +1319,310 @@
     <string name="almost_done_description_more_to_connect" msgid="3646816278951171117">"ఇప్పుడే ఈ యాప్‌లను తెరిచి సెటప్‌ను పూర్తి చేసి, డేటా షేరింగ్‌ను ప్రారంభించండి, లేదా అందుబాటులో ఉన్న యాప్‌లను కనెక్ట్ చేస్తూ ఉండండి"</string>
     <string name="almost_done_connected_apps" msgid="7278779868120518202">"కనెక్ట్ అయిన యాప్‌లు"</string>
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"కనెక్ట్ చేయడానికి అందుబాటులో ఉన్న యాప్‌లు"</string>
-    <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"యాప్‌లలో మీ ఆరోగ్యానికి సంబంధించిన డేటాను చూడండి"</string>
-    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"మీ యాప్‌ల మధ్య ఫిట్‌నెస్, వెల్‌నెస్ డేటాను షేర్ చేయడం ప్రారంభించండి"</string>
+    <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"యాప్స్ అంతటా మీ హెల్త్ డేటాను చూడండి"</string>
+    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"ఫిట్‌నెస్ &amp; వెల్‌నెస్ డేటాను మీ యాప్స్ మధ్య షేర్ చేయడం ప్రారంభించండి"</string>
     <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"సెటప్ చేయండి"</string>
     <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"రెండవ యాప్‌ను కనెక్ట్ చేయండి"</string>
     <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"మరొక యాప్‌ను సెటప్ చేయండి, తద్వారా అది ఫిట్‌నెస్, వెల్‌నెస్ డేటాను షేర్ చేయడం ప్రారంభించగలదు"</string>
     <string name="one_app_onboarding_banner_button" msgid="460055569609324756">"కొనసాగించండి"</string>
-    <string name="zero_apps_onboarding_notification_title" msgid="91273455219085200">"యాప్‌లలో మీ ఆరోగ్యానికి సంబంధించిన డేటాను చూడండి"</string>
+    <string name="zero_apps_onboarding_notification_title" msgid="91273455219085200">"యాప్స్ అంతటా మీ హెల్త్ డేటాను చూడండి"</string>
     <string name="zero_apps_onboarding_notification_summary" msgid="2147721012542285564">"మీ యాప్‌ల మధ్య ఫిట్‌నెస్, వెల్‌నెస్ డేటాను షేర్ చేసే వీలును Health Connect మీకు కల్పిస్తుంది. మీరు ఇప్పుడు ఏ యాప్‌లను కనెక్ట్ చేయవచ్చో చూడండి."</string>
     <string name="one_app_onboarding_notification_title" msgid="8943630345866204874">"రెండవ యాప్‌ను కనెక్ట్ చేయండి"</string>
     <string name="one_app_onboarding_notification_summary" msgid="7417264366326783394">"Health Connectను ఉపయోగించి వేరొక యాప్‌ను సెటప్ చేయండి, తద్వారా అది ఫిట్‌నెస్, వెల్‌నెస్ డేటాను షేర్ చేయడాన్ని ప్రారంభిస్తుంది"</string>
     <string name="devices_current_device" msgid="6388308185566619743">"ప్రస్తుత డివైజ్"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"తెలియని డివైజ్"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"డివైజ్ సమాచారం"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"ఈ డివైజ్ ద్వారా కలెక్ట్ అయిన డేటా Health Connectలో స్టోర్ అవుతుంది, అక్కడ కనెక్ట్ చేయబడిన యాప్‌లు దానిని యాక్సెస్ చేస్తాయి"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
-    <string name="device_settings_label" msgid="9053791237491247819">"రైట్ అనుమతి ఉంది"</string>
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"ఈ డివైజ్ ద్వారా కలెక్ట్ అయిన డేటా Health Connectలో స్టోర్ అవుతుంది, అక్కడ కనెక్ట్ చేయబడిన యాప్‌లు దానిని యాక్సెస్ చేస్తాయి"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"ఈ డివైజ్, స్టెప్ ట్రాకింగ్‌కు సపోర్ట్ చేయదు, కానీ ఇప్పటికీ Health Connectలో డేటా స్టోర్ చేసి ఉంటుంది"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"ఈ డివైజ్ స్టెప్స్‌ను ట్రాక్ చేయదు"</string>
+    <string name="device_settings_label" msgid="9053791237491247819">"రైటింగ్‌కు అనుమ‌తి ఉంది"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"డివైజ్ డేటా"</string>
     <string name="device_data_label" msgid="2056618513138892435">"డివైజ్‌ను మేనేజ్ చేయండి"</string>
     <string name="device_data_button" msgid="8002406105399136401">"డివైజ్ డేటాను చూడండి"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"మీ ఫోన్‌లో ట్రాక్ అయిన అడుగులు Health Connectలో కనిపిస్తాయి"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"కనెక్ట్ చేయబడిన యాప్స్‌ను యాక్సెస్ చేయడానికి ఈ డివైజ్ ద్వారా ట్రాక్ చేయబడిన అడుగులు ఇప్పుడు Health Connectలో స్టోర్ చేయబడ్డాయి."</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Health Connectకు సింక్ చేయండి"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"మీ ఫోన్‌లో ట్రాక్ అయిన అడుగులు Health Connectలో కనిపిస్తాయి"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"ఈ డివైజ్, ట్రాక్ చేసే స్టెప్స్ (అడుగులు) ఇప్పుడు Health Connectలో స్టోర్ అవుతాయి. వీటిని కనెక్టెడ్ యాప్స్‌, యాక్సెస్ చేస్తాయి"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"విస్మరించండి"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"రివ్యూ చేయండి"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Health Connectలో ఇప్పుడు అడుగులు ఉన్నాయి"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"కనెక్ట్ చేయబడిన యాప్స్‌ను యాక్సెస్ చేయడానికి ఈ డివైజ్ ద్వారా ట్రాక్ చేయబడిన అడుగులు ఇప్పుడు Health Connectలో స్టోర్ చేయబడ్డాయి."</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Health Connectలో ఇప్పుడు అడుగులు ఉన్నాయి"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"కనెక్టెడ్ యాప్‌లను యాక్సెస్ చేయడానికి ఈ డివైజ్ ద్వారా ట్రాక్ చేయబడిన స్టెప్స్ ఇప్పుడు Health Connectలో స్టోర్ చేయబడతాయి"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"మీ ఫోన్‌లో ట్రాక్ చేసిన యాక్టివిటీ డేటా Health Connectలో కనిపిస్తుంది"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ఈ డివైజ్ ద్వారా ట్రాక్ అయిన అడుగులు, దూరం, క్యాలరీలు ఇప్పుడు కనెక్టెడ్ యాప్స్‌ను యాక్సెస్ చేయడానికి Health Connectలో స్టోర్ అవుతాయి"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"మీ హెల్త్ యాప్‌లు"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"మీ హెల్త్ డేటా"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"ప్రాధాన్యతలు"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect మీ ఆరోగ్యం, ఫిట్‌నెస్ డేటాను మల్టిపుల్ డేటా సోర్స్‌ల మధ్య షేర్ చేసుకోవడానికి మిమ్మల్ని అనుమతిస్తుంది. ఇది మీ డేటాను సురక్షితంగా ఉంచుతూ గణాంకాలు, ఎక్స్‌పీరియన్స్‌లను అన్‌లాక్ చేయడంలో మీకు సహాయపడుతుంది."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Health Connect గురించిన మరింత సమాచారం"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"మీ డేటా, దాన్ని యాక్సెస్ చేయగల డేటా సోర్స్‌లు"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"ఇటీవల మీ డేటాను ఉపయోగించిన యాప్‌లు"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"హెల్త్ డేటాను యాక్సెస్ చేయగల డివైజ్‌లను రివ్యూ చేయండి"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Health Connectతో కంపాటబిలిటీ ఉన్న (ఇంటిగ్రేట్ కాగలిగిన) యాప్‌లను ఇన్‌స్టాల్ చేయండి. అవి మీకు ఇక్కడ ఇక్కడ కనిపిస్తాయి"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"అనుకూల యాప్‌లను చూడండి"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"మరిన్ని హెల్త్ యాప్‌లను చూడండి"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"కనెక్ట్ అయి లేదు"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"ఈ యాప్‌ను Health Connectకు కనెక్ట్ చేయడానికి క్లిక్ చేయండి"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Health Connectకు ఏ డివైజ్‌లు డేటాను సింక్ చేయవచ్చో కంట్రోల్ చేయండి"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"ఎనేబుల్ అయ్యింది"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"ఎనేబుల్ అవ్వలేదు"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"ఈ ఫోన్"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"డివైజ్ యాక్సెస్"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g> సెట్టింగ్‌లు"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ALL_TYPES">%2$d</xliff:g>లో <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> ఎనేబుల్ చేయబడ్డాయి"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"తెలియదు"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"వాచ్"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"ఫోన్"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"స్కేల్"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"రింగ్"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"హెడ్ మౌంటెడ్"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"ఫిట్‌నెస్ బ్యాండ్"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"ఛాతీ స్ట్రాప్"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"స్మార్ట్ డిస్‌ప్లే"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"కన్జ్యూమర్ మెడికల్ డివైజ్"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"గ్లాసెస్"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"వినదగినవి"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"ఫిట్‌నెస్ మెషిన్"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"ఫిట్‌నెస్ ఎక్విప్‌మెంట్"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"పోర్టబుల్ కంప్యూటర్"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"మీటర్"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"ఇప్పుడు కాదు"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"అన్ని సింప్టమ్స్ (లక్షణాలు)"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"సింప్టమ్స్ (లక్షణాలు)"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"మొటిమల డేటాను చదువుతుంది"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"మొటిమల డేటాను రాస్తుంది"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"పెళుసుగా ఉండే గోళ్ల డేటాను చదువుతుంది"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"పెళుసుగా ఉండే గోళ్ల డేటాను రాస్తుంది"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"నోటిలో మంటగా అనిపించడానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"నోటిలో మంటగా అనిపించడానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"వణకడం డేటాను చదువుతుంది"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"వణకడం డేటాను రాస్తుంది"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"డీహైడ్రేషన్ డేటాను చదువుతుంది"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"డీహైడ్రేషన్ డేటాను రాస్తుంది"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"పొడి చర్మం డేటాను చదువుతుంది"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"పొడి చర్మం డేటాను రాస్తుంది"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"జ్వరం డేటాను చదువుతుంది"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"జ్వరం డేటాను రాస్తుంది"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"కీళ్ల నొప్పుల డేటాను చదువుతుంది"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"కీళ్ల నొప్పుల డేటాను రాస్తుంది"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"కీళ్ళ దృఢత్వం డేటాను చదువుతుంది"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"కీళ్ళ దృఢత్వం డేటాను రాస్తుంది"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"కండరాల నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"కండరాల నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"స్పృహ కోల్పోవడానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"స్పృహ కోల్పోవడానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"వ్యాయామం కోసం తగ్గిన సామర్థ్యం డేటాను చదువుతుంది"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"వ్యాయామం కోసం తగ్గిన సామర్థ్యం డేటాను రాస్తుంది"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"బరువులో ఉహించని మార్పుల డేటాను చదువుతుంది"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"బరువులో ఉహించని మార్పుల డేటాను రాస్తుంది"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"సాధారణ శరీర నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"సాధారణ శరీర నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"అలసట డేటాను చదువుతుంది"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"అలసట డేటాను రాస్తుంది"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"మలబద్ధకం డేటాను చదువుతుంది"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"మలబద్ధకం డేటాను రాస్తుంది"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"డయేరియా డేటాను చదువుతుంది"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"డయేరియా డేటాను రాస్తుంది"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"ఆకలి లేకపోవడం డేటాను చదువుతుంది"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"ఆకలి లేకపోవడం డేటాను రాస్తుంది"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"వికారం డేటాను చదువుతుంది"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"వికారం డేటాను రాస్తుంది"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"కడుపు నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"కడుపు నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"వాంతుల డేటాను చదువుతుంది"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"వాంతుల డేటాను రాస్తుంది"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"ఛాతీ నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"ఛాతీ నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"ఛాతీ బిగుతు డేటాను చదువుతుంది"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"ఛాతీ బిగుతు డేటాను రాస్తుంది"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"దగ్గు డేటాను చదువుతుంది"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"దగ్గు డేటాను రాస్తుంది"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"గుండె దడ డేటాను చదువుతుంది"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"గుండె దడ డేటాను రాస్తుంది"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"శ్వాస ఆడకపోవడానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"శ్వాస ఆడకపోవడానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"ఊపిరి పీల్చుకుంటున్నప్పుడు వచ్చే ఈల శబ్దం డేటాను చదువుతుంది"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"ఊపిరి పీల్చుకుంటున్నప్పుడు వచ్చే ఈల శబ్దం డేటాను రాస్తుంది"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"గుండెల్లో మంట డేటాను చదువుతుంది"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"గుండెల్లో మంట డేటాను రాస్తుంది"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"అసమాన హృదయస్పందన డేటాను చదువుతుంది"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"అసమాన హృదయస్పందన డేటాను రాస్తుంది"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"వేగమైన, అధిక లేదా క్రమరహిత హృదయస్పందన డేటాను చదువుతుంది"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"వేగమైన, అధిక లేదా క్రమరహిత హృదయస్పందన డేటాను రాస్తుంది"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"మింగడంలో ఇబ్బంది డేటాను చదువుతుంది"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"మింగడంలో ఇబ్బంది డేటాను రాస్తుంది"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"తలతిరుగుడు డేటాను చదువుతుంది"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"తలతిరుగుడు డేటాను రాస్తుంది"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"చెవినొప్పుల డేటాను చదువుతుంది"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"చెవినొప్పుల డేటాను రాస్తుంది"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"జుట్టు రాలడం డేటాను చదువుతుంది"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"జుట్టు రాలడం డేటాను రాస్తుంది"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"తలనొప్పి డేటాను చదువుతుంది"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"తలనొప్పి డేటాను రాస్తుంది"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"ముక్కు కారటానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"ముక్కు కారటానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"తుమ్ముల డేటాను చదువుతుంది"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"తుమ్ముల డేటాను రాస్తుంది"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"గొంతు నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"గొంతు నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"ముక్కు మూసుకుపోవడానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"ముక్కు మూసుకుపోవడానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"వెన్ను నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"వెన్ను నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"నడుము నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"నడుము నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"వేడి ఆవిర్ల డేటాను చదువుతుంది"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"వేడి ఆవిర్ల డేటాను రాస్తుంది"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"రాత్రిపూట చెమటల డేటాను చదువుతుంది"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"రాత్రిపూట చెమటల డేటాను రాస్తుంది"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"శరీరంలో ద్రవం పేరుకుపోవడానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"శరీరంలో ద్రవం పేరుకుపోవడానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"ఆకలి డేటాను చదువుతుంది"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"ఆకలి డేటాను రాస్తుంది"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"ఉబ్బరం డేటాను చదువుతుంది"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"ఉబ్బరం డేటాను రాస్తుంది"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"తిమ్మిర్ల డేటాను చదువుతుంది"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"తిమ్మిర్ల డేటాను రాస్తుంది"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"పొత్తి కడుపు నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"పొత్తి కడుపు నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"వక్షోజాల కోమలత్వానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"వక్షోజాల కోమలత్వానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"కటి నొప్పి డేటాను చదువుతుంది"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"కటి నొప్పి డేటాను రాస్తుంది"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"యోని పొడిబారడానికి సంబంధించిన డేటాను చదువుతుంది"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"యోని పొడిబారడానికి సంబంధించిన డేటాను రాస్తుంది"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"యోని దురద డేటాను చదువుతుంది"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"యోని దురద డేటాను రాస్తుంది"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"మానసిక అలసట డేటాను చదువుతుంది"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"మానసిక అలసట డేటాను రాస్తుంది"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"మానసిక స్థితి మార్పు డేటాను చదువుతుంది"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"మానసిక స్థితి మార్పు డేటాను రాస్తుంది"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"జ్ఞాపకశక్తి లోపం డేటాను చదువుతుంది"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"జ్ఞాపకశక్తి లోపం డేటాను రాస్తుంది"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"నిద్రమత్తు డేటాను చదువుతుంది"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"నిద్రమత్తు డేటాను రాస్తుంది"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"స్లీప్ మార్పుల డేటాను చదువుతుంది"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"స్లీప్ మార్పుల డేటాను రాస్తుంది"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"నిద్రలేమి డేటాను చదువుతుంది"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"నిద్రలేమి డేటాను రాస్తుంది"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"గురక డేటాను చదువుతుంది"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"గురక డేటాను రాస్తుంది"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"మొటిమలు"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"మొటిమలు"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"పొత్తి కడుపు నొప్పి"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"పొత్తి కడుపు నొప్పి"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"వెన్ను నొప్పి"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"వెన్ను నొప్పి"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"ఉబ్బరం"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"ఉబ్బరం"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"మానసిక అలసట"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"మానసిక అలసట"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"వక్షోజాల కోమలత్వం"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"వక్షోజాల కోమలత్వం"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"పెళుసుగా ఉండే గోళ్లు"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"పెళుసుగా ఉండే గోళ్లు"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"నోటిలో మంటగా అనిపించడం"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"నోటిలో మంటగా అనిపించడం"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"ఛాతీ నొప్పి"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"ఛాతీ నొప్పి"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"ఛాతీ బిగుతు"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"ఛాతీ బిగుతు"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"వణకడం"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"వణకడం"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"మలబద్ధకం"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"మలబద్ధకం"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"దగ్గు"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"దగ్గు"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"తిమ్మిర్లు"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"తిమ్మిర్లు"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"ఆకలి"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"ఆకలి"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"డీహైడ్రేషన్"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"డీహైడ్రేషన్"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"డయేరియా"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"డయేరియా"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"మింగడంలో ఇబ్బంది"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"మింగడంలో ఇబ్బంది"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"తలతిరుగుడు"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"తలతిరుగుడు"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"పొడి చర్మం"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"పొడి చర్మం"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"చెవినొప్పులు"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"చెవినొప్పులు"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"అలసట"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"అలసట"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"జ్వరం"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"జ్వరం"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"సాధారణ శరీర నొప్పి"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"సాధారణ శరీర నొప్పి"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"జుట్టు రాలడం"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"జుట్టు రాలడం"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"తలనొప్పి"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"తలనొప్పి"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"గుండెల్లో మంట"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"గుండెల్లో మంట"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"గుండె దడ"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"గుండె దడ"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"వేడి ఆవిర్లు"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"వేడి ఆవిర్లు"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"నిద్రలేమి"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"నిద్రలేమి"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"కీళ్ల నొప్పులు"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"కీళ్ల నొప్పులు"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"కీళ్ళ దృఢత్వం"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"కీళ్ళ దృఢత్వం"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"ఆకలి లేకపోవడం"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"ఆకలి లేకపోవడం"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"స్పృహ కోల్పోవడం"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"స్పృహ కోల్పోవడం"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"నడుము నొప్పి"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"నడుము నొప్పి"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"జ్ఞాపకశక్తి లోపం"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"జ్ఞాపకశక్తి లోపం"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"మానసిక స్థితి మార్పు"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"మానసిక స్థితి మార్పు"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"కండరాల నొప్పి"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"కండరాల నొప్పి"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"వికారం"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"వికారం"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"రాత్రిపూట చెమటలు"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"రాత్రిపూట చెమటలు"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"కటి నొప్పి"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"కటి నొప్పి"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"వేగమైన, అధిక లేదా క్రమరహిత హృదయస్పందన"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"వేగమైన, అధిక లేదా క్రమరహిత హృదయస్పందన"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"వ్యాయామం కోసం తగ్గిన సామర్థ్యం"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"వ్యాయామం కోసం తగ్గిన సామర్థ్యం"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"ముక్కు కారటం"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"ముక్కు కారటం"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"శ్వాస ఆడకపోవడం"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"శ్వాస ఆడకపోవడం"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"అసమాన హృదయస్పందన"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"అసమాన హృదయస్పందన"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"స్లీప్ మార్పులు"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"స్లీప్ మార్పులు"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"నిద్రమత్తు"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"నిద్రమత్తు"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"తుమ్ములు"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"తుమ్ములు"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"గురక"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"గురక"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"గొంతు నొప్పి"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"గొంతు నొప్పి"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"కడుపు నొప్పి"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"కడుపు నొప్పి"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"ముక్కు మూసుకుపోవడం"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"ముక్కు మూసుకుపోవడం"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"బరువులో ఉహించని మార్పులు"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"బరువులో ఉహించని మార్పులు"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"యోని పొడిబారడం"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"యోని పొడిబారడం"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"యోని దురద"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"యోని దురద"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"వాంతులు"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"వాంతులు"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"శరీరంలో ద్రవం పేరుకుపోవడం"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"శరీరంలో ద్రవం పేరుకుపోవడం"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"ఊపిరి పీల్చుకుంటున్నప్పుడు వచ్చే ఈల శబ్దం"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"ఊపిరి పీల్చుకుంటున్నప్పుడు వచ్చే ఈల శబ్దం"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>లో <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> ఎంచుకోబడ్డాయి"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"ఈ అగ్రిగేషన్ కార్డ్ కోసం డేటా కేటగిరీ"</string>
 </resources>

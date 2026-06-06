@@ -19,11 +19,11 @@ package com.android.server.healthconnect.telemetry.dataquality;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_DEVICE_INFO_STATS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_RECORDING_METHOD_STATS;
 
-import static com.android.healthfitness.flags.Flags.latencyMetricsFlag;
-
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.RecordTypeIdentifier;
+import android.health.connect.device.SyntheticPackageNameMatcher;
 
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
@@ -32,9 +32,8 @@ import java.util.Set;
 
 /**
  * Logs Health Connect data completeness stats. Including recording method and device info.
- *
- * @hide
  */
+@Hide
 public final class CompletenessStatsLogger {
     private static final InternalHealthConnectMappings HEALTH_CONNECT_MAPPINGS =
             InternalHealthConnectMappings.getInstance();
@@ -46,18 +45,12 @@ public final class CompletenessStatsLogger {
     }
 
     void logRecordingMethodStats(List<CompletenessStatsCollector.RecordingMethodStat> stats) {
-        if (!latencyMetricsFlag()) {
-            return;
-        }
         for (CompletenessStatsCollector.RecordingMethodStat stat : stats) {
             logRecordingMethodStat(stat.packageName(), stat.recordTypeId(), stat.recordingMethod());
         }
     }
 
     void logDeviceInfoStats(Set<CompletenessStatsCollector.DeviceInfoStat> stats) {
-        if (!latencyMetricsFlag()) {
-            return;
-        }
         for (CompletenessStatsCollector.DeviceInfoStat stat : stats) {
             logDeviceInfoStat(
                     stat.packageName(),
@@ -74,7 +67,7 @@ public final class CompletenessStatsLogger {
             @Metadata.RecordingMethod int recordingMethod) {
         mHealthFitnessStatsLog.write(
                 HEALTH_CONNECT_RECORDING_METHOD_STATS,
-                packageName,
+                SyntheticPackageNameMatcher.replaceAllCanonicalIn(packageName),
                 HEALTH_CONNECT_MAPPINGS.getLoggingEnumForRecordTypeId(recordTypeId),
                 recordingMethod);
     }
@@ -87,7 +80,7 @@ public final class CompletenessStatsLogger {
             boolean hasType) {
         mHealthFitnessStatsLog.write(
                 HEALTH_CONNECT_DEVICE_INFO_STATS,
-                packageName,
+                SyntheticPackageNameMatcher.replaceAllCanonicalIn(packageName),
                 HEALTH_CONNECT_MAPPINGS.getLoggingEnumForRecordTypeId(recordTypeId),
                 hasManufacturer,
                 hasModel,

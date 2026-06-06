@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelpe
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.UUID_COLUMN_NAME;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 
@@ -37,9 +38,8 @@ import java.util.UUID;
 
 /**
  * Represents priority aggregation data.
- *
- * @hide
  */
+@Hide
 abstract class AggregationRecordData implements Comparable<AggregationRecordData> {
     private static final String TAG = "HealthAggregation";
     private final long mRecordStartTime;

@@ -23,7 +23,6 @@ import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION
 import static android.health.connect.accesslog.AccessLog.OperationType.OPERATION_TYPE_UPSERT;
 import static android.health.connect.datatypes.FhirVersion.parseFhirVersion;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isPhrChangeLogsEnabled;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.LAST_MODIFIED_TIME_COLUMN_NAME;
 import static com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper.getDataSourceUuidColumnName;
 import static com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper.getFhirVersionColumnName;
@@ -49,6 +48,7 @@ import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -66,7 +66,6 @@ import android.health.connect.datatypes.MedicalResource.MedicalResourceType;
 import android.util.Pair;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
@@ -102,9 +101,8 @@ import java.util.UUID;
 
 /**
  * Helper class for MedicalResource table.
- *
- * @hide
  */
+@Hide
 public final class MedicalResourceHelper {
     private static final String TAG = "MedicalResourceHelper";
     @VisibleForTesting static final String MEDICAL_RESOURCE_TABLE_NAME = "medical_resource_table";
@@ -708,11 +706,7 @@ public final class MedicalResourceHelper {
                 new ReadTableRequest(getMainTableName())
                         .setWhereClause(getReadByLastRowIdWhereClause(lastRowId));
 
-        if (Flags.phrReadMedicalResourcesFixQueryLimit()) {
-            request.setFinalOrderBy(getOrderByClause()).setFinalLimit(pageSize + 1);
-        } else {
-            request.setOrderBy(getOrderByClause()).setLimit(pageSize + 1);
-        }
+        request.setFinalOrderBy(getOrderByClause()).setFinalLimit(pageSize + 1);
 
         return request;
     }
@@ -1070,12 +1064,10 @@ public final class MedicalResourceHelper {
                     /* nullColumnHack= */ null,
                     MedicalResourceIndicesHelper.getContentValues(rowId, medicalResourceType),
                     SQLiteDatabase.CONFLICT_REPLACE);
-            if (isPhrChangeLogsEnabled()) {
-                upsertionChangeLogs.addMedicalResourceInfo(
-                        upsertRequest.getMedicalResourceType(),
-                        appInfoId,
-                        upsertRequest.getMedicalResourceId());
-            }
+            upsertionChangeLogs.addMedicalResourceInfo(
+                    upsertRequest.getMedicalResourceType(),
+                    appInfoId,
+                    upsertRequest.getMedicalResourceId());
         }
 
         List<MedicalResource> upsertedMedicalResources = new ArrayList<>();
@@ -1094,10 +1086,8 @@ public final class MedicalResourceHelper {
                 resourceTypes,
                 OPERATION_TYPE_UPSERT,
                 /* accessedMedicalDataSource= */ false);
-        if (isPhrChangeLogsEnabled()) {
-            for (UpsertTableRequest request : upsertionChangeLogs.getUpsertTableRequests()) {
-                mTransactionManager.insertOrThrowOnConflict(db, request);
-            }
+        for (UpsertTableRequest request : upsertionChangeLogs.getUpsertTableRequests()) {
+            mTransactionManager.insertOrThrowOnConflict(db, request);
         }
         return upsertedMedicalResources;
     }
@@ -1180,17 +1170,10 @@ public final class MedicalResourceHelper {
         ReadMedicalResourcesInternalResponse response;
         // Get the count from a requests with no limit,
         int totalRowCount;
-        if (Flags.phrReadMedicalResourcesFixQueryLimit()) {
-            Integer originalLimit = request.getFinalLimit();
-            request.setFinalLimit(null);
-            totalRowCount = TransactionManager.count(db, request);
-            request.setFinalLimit(originalLimit);
-        } else {
-            Integer originalLimit = request.getLimit();
-            request.setLimit(null);
-            totalRowCount = TransactionManager.count(db, request);
-            request.setLimit(originalLimit);
-        }
+        Integer originalLimit = request.getFinalLimit();
+        request.setFinalLimit(null);
+        totalRowCount = TransactionManager.count(db, request);
+        request.setFinalLimit(originalLimit);
         try (Cursor cursor = db.rawQuery(request.getReadCommand(), null)) {
             response = getMedicalResources(cursor, pageTokenWrapper, pageSize, totalRowCount);
         }
@@ -1329,10 +1312,8 @@ public final class MedicalResourceHelper {
                         }
                     }
 
-                    if (isPhrChangeLogsEnabled()) {
-                        mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
-                                db, readMedicalResourcesByIds(medicalResourceIds, appId), appId);
-                    }
+                    mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
+                            db, readMedicalResourcesByIds(medicalResourceIds, appId), appId);
 
                     db.delete(MEDICAL_RESOURCE_TABLE_NAME, whereClause, args);
                 });
@@ -1446,13 +1427,11 @@ public final class MedicalResourceHelper {
                         }
                     }
 
-                    if (isPhrChangeLogsEnabled()) {
-                        var readRequest =
-                                getFilteredReadRequestForResources(
-                                        dataSourceUuids, medicalResourceTypes, appId);
-                        mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
-                                db, readRequest, appId);
-                    }
+                    var readRequest =
+                            getFilteredReadRequestForResources(
+                                    dataSourceUuids, medicalResourceTypes, appId);
+                    mMedicalChangeLogsHelper.generateDeletionChangeLogsForMedicalResources(
+                            db, readRequest, appId);
 
                     mTransactionManager.delete(
                             db,

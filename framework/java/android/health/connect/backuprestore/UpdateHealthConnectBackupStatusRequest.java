@@ -19,6 +19,7 @@ package android.health.connect.backuprestore;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -34,9 +35,8 @@ import java.util.Objects;
 /**
  * A request to update the backup status in Health Connect. Backup statuses are used to communicate
  * the status to the end user.
- *
- * @hide
  */
+@Hide
 @FlaggedApi(Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
 public final class UpdateHealthConnectBackupStatusRequest implements Parcelable {
 
@@ -45,8 +45,8 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * case if the status has never been provided.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_UNKNOWN = 0;
 
@@ -54,8 +54,8 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * Indicates that a new backup started.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_STARTED = 1;
 
@@ -63,8 +63,8 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * Indicates that a backup was successful.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_SUCCESS = 2;
 
@@ -73,8 +73,8 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * errors.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_ERROR_UNKNOWN = 3;
 
@@ -83,8 +83,8 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * available for the mandatory encryption.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_ERROR_NO_LOCK_SCREEN = 4;
 
@@ -92,8 +92,8 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * Indicates that the system service that executes backups is not installed.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_ERROR_MISSING_COMPONENT = 5;
 
@@ -101,12 +101,12 @@ public final class UpdateHealthConnectBackupStatusRequest implements Parcelable 
      * Indicates that a backup failed due to a lack of connectivity.
      *
      * @see android.health.connect.HealthConnectManager#updateHealthConnectBackupStatus
-     * @hide
      */
+    @Hide
     @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API)
     public static final int BACKUP_STATUS_ERROR_NO_CONNECTIVITY = 6;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(
             prefix = {"BACKUP_STATUS_"},

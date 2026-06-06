@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.internal.datatypes.IntermenstrualBleedingRecordInternal;
@@ -93,8 +94,8 @@ public final class IntermenstrualBleedingRecord extends InstantRecord {
 
         /**
          * @return Object of {@link IntermenstrualBleedingRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public IntermenstrualBleedingRecord buildWithoutValidation() {
             return new IntermenstrualBleedingRecord(mMetadata, mTime, mZoneOffset, true);
@@ -107,7 +108,7 @@ public final class IntermenstrualBleedingRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public IntermenstrualBleedingRecordInternal toRecordInternal() {
         IntermenstrualBleedingRecordInternal recordInternal =

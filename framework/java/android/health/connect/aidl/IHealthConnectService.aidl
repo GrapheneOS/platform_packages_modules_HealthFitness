@@ -4,8 +4,9 @@ import android.content.AttributionSource;
 import android.health.connect.CreateMedicalDataSourceRequest;
 import android.health.connect.DeleteMedicalResourcesRequest;
 import android.health.connect.GetMedicalDataSourcesRequest;
+import android.health.connect.HealthApp;
 import android.health.connect.MedicalResourceId;
-import android.health.connect.GetMatchingAppsRequest;
+import android.health.connect.MatchmakingRequest;
 import android.health.connect.UpsertMedicalResourceRequest;
 import android.health.connect.aidl.ActivityDatesRequestParcel;
 import android.health.connect.aidl.AggregateDataRequestParcel;
@@ -17,10 +18,14 @@ import android.health.connect.aidl.IAggregateRecordsResponseCallback;
 import android.health.connect.aidl.IApplicationInfoResponseCallback;
 import android.health.connect.aidl.IChangeLogsResponseCallback;
 import android.health.connect.aidl.IDataStagingFinishedCallback;
+import android.health.connect.aidl.IDeviceDataSourceCapabilitiesCallback;
 import android.health.connect.backuprestore.UpdateHealthConnectRestoreStatusRequest;
 import android.health.connect.aidl.IEmptyResponseCallback;
 import android.health.connect.aidl.IEmptyResponseCallback;
 import android.health.connect.aidl.IGetChangeLogTokenCallback;
+import android.health.connect.aidl.IGetDeviceDataSourcesCallback;
+import android.health.connect.aidl.IGetCurrentDeviceDataSourceCallback;
+import android.health.connect.aidl.IGetDeviceDataSourceInfosCallback;
 import android.health.connect.aidl.IGetHealthConnectDataStateCallback;
 import android.health.connect.aidl.IGetChangesForBackupResponseCallback;
 import android.health.connect.aidl.IGetLatestMetadataForBackupResponseCallback;
@@ -37,8 +42,8 @@ import android.health.connect.aidl.IMigrationCallback;
 import android.health.connect.aidl.IReadMedicalResourcesResponseCallback;
 import android.health.connect.aidl.IReadRecordsResponseCallback;
 import android.health.connect.aidl.IRecordTypeInfoResponseCallback;
-import android.health.connect.aidl.ICanConnectMatchingAppsCallback;
-import android.health.connect.aidl.IGetMatchingAppsCallback;
+import android.health.connect.aidl.IIsMatchmakingPossibleCallback;
+import android.health.connect.aidl.IGetMatchingDataSourcesCallback;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.aidl.RecordsParcel;
 import android.health.connect.aidl.RecordsParcel;
@@ -64,19 +69,34 @@ import android.health.connect.backuprestore.UpdateBackupAndRestoreSettingsReques
 import android.health.connect.backuprestore.RestoreChange;
 import android.net.Uri;
 import android.os.UserHandle;
+import android.health.connect.device.DeviceDataAdvertisement;
 
 import java.util.List;
 import java.util.Map;
 
 /**
  * Interface for {@link com.android.health.connect.HealthConnectManager}
- * {@hide}
+ * @hide
  */
 interface IHealthConnectService {
     void grantHealthPermission(String packageName, String permissionName, in UserHandle user);
+    List<String> grantHealthPermissions(String packageName, in List<String> permissionNames, in UserHandle user);
     void revokeHealthPermission(String packageName, String permissionName, in @nullable @JavaPassthrough(annotation="@android.annotation.Nullable") String reason, in UserHandle user);
+    List<String> revokeHealthPermissions(String packageName, in List<String> permissionNames, in @nullable @JavaPassthrough(annotation="@android.annotation.Nullable") String reason, in UserHandle user);
     void revokeAllHealthPermissions(String packageName, in @nullable @JavaPassthrough(annotation="@android.annotation.Nullable") String reason, in UserHandle user);
     List<String> getGrantedHealthPermissions(String packageName, in UserHandle user);
+
+    /**
+     * See {@link HealthConnectManager#getHealthApps}.
+     * @hide
+     */
+    List<HealthApp> getHealthApps(in UserHandle user);
+
+    /**
+     * See {@link HealthConnectManager#isBodySensorSplitPermissionApp}.
+     * @hide
+     */
+    boolean isBodySensorSplitPermissionApp(String packageName, in UserHandle user);
 
     /**
      * Returns a Map<String, Integer> from a permission name to permission flags.
@@ -171,19 +191,22 @@ interface IHealthConnectService {
         in IEmptyResponseCallback callback);
 
     /**
+     * @param attributionSource attribution source for the data
      * @param permissionCategory PermissionCategory corresponding to which priority is requested
      * @param callback Callback to receive result of performing this operation
      */
     void getCurrentPriority(
+        in AttributionSource attributionSource,
         int permissionCategory,
         in IGetPriorityResponseCallback callback);
 
     /**
-     * @param packageName Calling package's name
+     * @param attributionSource attribution source for the data
      * @param request Update request with the required priority changes
      * @param callback Callback to receive result of performing this operation
      */
     void updatePriority(
+        in AttributionSource attributionSource,
         in UpdatePriorityRequestParcel request,
         in IEmptyResponseCallback callback);
 
@@ -200,15 +223,18 @@ interface IHealthConnectService {
      * Returns information, represented by {@code ApplicationInfoResponse}, for all the
      * packages that have contributed to the health connect DB.
      *
+     * @param attributionSource attribution source for the data
      * @param callback Callback to receive result of performing this operation.
      */
-    void getContributorApplicationsInfo(in IApplicationInfoResponseCallback callback);
+    void getContributorApplicationsInfo(in AttributionSource attributionSource, in IApplicationInfoResponseCallback callback);
 
     /** Returns information for each RecordType like health permission category, record category and
      * contributing packages.
+     *
+     * @param attributionSource attribution source for the data
      * @param callback Callback to receive result of performing this operation.
      */
-    void queryAllRecordTypesInfo(in IRecordTypeInfoResponseCallback callback);
+    void queryAllRecordTypesInfo(in AttributionSource attributionSource, in IRecordTypeInfoResponseCallback callback);
 
     /**
      * @param packageName name of the package reading access logs
@@ -223,7 +249,7 @@ interface IHealthConnectService {
      *
      * @param recordTypes List of record types classes for which to get the activity dates.
      * @param callback Callback to receive the result of performing this operation.
-     * {@hide}
+     * @hide
      */
     void getActivityDates(
         in ActivityDatesRequestParcel recordTypes,
@@ -598,41 +624,43 @@ interface IHealthConnectService {
     void getHealthConnectOnboardingState(in IGetHealthConnectOnboardingStateCallback callback);
 
     /**
-     * Checks if there are any other applications available on the user's device that could
-     * potentially become new data sources for specific Record types.
+     * Checks if there are any other data sources (applications and devices) available on the
+     * user's device that could potentially supply new data for specific Record types.
      *
      * @param attributionSource attribution source for the data.
      * @param request request containing the {@link Record} types to check for.
      * @param callback Callback to receive result of performing this operation.
      */
-    void canConnectMatchingApps(
+    void isMatchmakingPossible(
             in AttributionSource attributionSource,
-            in GetMatchingAppsRequest request,
-            in ICanConnectMatchingAppsCallback callback);
+            in MatchmakingRequest request,
+            in IIsMatchmakingPossibleCallback callback);
 
     /**
-     * Returns all other applications available on the user's device that could
-     * potentially become new data sources for specific Record types.
+     * Returns all other data sources (applications and devices) available on the user's system that
+     * could potentially supply new data for specific Record types.
      *
      * @param attributionSource attribution source for the data.
      * @param request request containing the {@link Record} types to check for.
      * @param callback Callback to receive result of performing this operation.
      */
-    void getMatchingApps(
+    void getMatchingDataSources(
             in AttributionSource attributionSource,
-            in GetMatchingAppsRequest request,
-            in IGetMatchingAppsCallback callback);
+            in MatchmakingRequest request,
+            in IGetMatchingDataSourcesCallback callback);
 
     /**
-     * Records that a user has denied matchmaking for a given package.
+     * Records that a user has denied matchmaking for a calling package, denied packages and their
+     * denied permissions.
      *
-     * @param packageName package name of the app that was denied.
+     * @param callingPackageName package name of the app that initiated matchmaking.
+     * @param matchingApps map of package name to permissions of the apps that were denied.
      * @param callback Callback to receive result of performing this operation.
      */
     void recordMatchmakingDenial(
             in AttributionSource attributionSource,
-            String packageName,
-            in List<String> permissions,
+            String callingPackageName,
+            in Map<String, List<String>> deniedApps,
             in IEmptyResponseCallback callback);
 
     /**
@@ -654,4 +682,177 @@ interface IHealthConnectService {
      * @hide
      */
     Map isTrackingEnabled(in List<String> dataTypePrefKeys);
+
+    /**
+     * Returns whether the user has enabled native tracking for a record type on the device that
+     * Health Connect is currently running on.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param recordTypePrefKey key of record type to check tracking for.
+     *
+     * @hide
+     */
+    boolean hasUserEnabledTracking(
+        in AttributionSource attributionSource,
+        String recordTypePrefKey);
+
+    /**
+     * Retrieve a unique identifier of the device that Health Connect is currently running on.
+     *
+     * @param attributionSource attribution source for the data.
+     *
+     * @hide
+     */
+    String getCurrentDeviceId(in AttributionSource attributionSource);
+
+    /**
+     * Notify Health Connect of devices that can provide data and the data types each of them can
+     * provide.
+     *
+     * <p>A device data source refers to a specific device that can provide data for any data types.
+     * A device data type source refers to a specific device + data type combination.
+     *
+     * <p>A {@link DeviceDataAdvertisement} should be provided for each device data source. Each
+     * {@link DeviceDataAdvertisement} should contain a set of {@link DeviceDataTypeAdvertisement}s
+     * representing each data type supported by the device and to be used as a device data type
+     * source.
+     *
+     * <p>This method must be called before data can be written for the advertised device data type
+     * source. This should be called as frequently as needed to accurately describe the current
+     * devices and statuses of supported data types. Every advertisement must represent the latest
+     * state of <b>all</b> device data sources and device data type sources. Every subsequent
+     * advertisement will override the previous device data sources and device data type sources. If
+     * a device data source or device data type source is omitted from a subsequent advertisement,
+     * it will be deleted.
+     *
+     * @hide
+     */
+    void advertiseDeviceDataSources(
+        in AttributionSource attributionSource,
+        in List<DeviceDataAdvertisement> deviceDataAdvertisements,
+        in IEmptyResponseCallback callback);
+
+    /**
+     * Inserts {@code records} from a device data source into the Health Connect database.
+     *
+     * <p>Upon successful completion, {@link OutcomeReceiver#onResult} will be invoked for the
+     * {@code callback}. The records returned in {@link InsertRecordsResponse} contain the unique
+     * IDs of the input records. The values are in same order as {@code records}. In case of an
+     * error or a permission failure in the Health Connect service, {@link OutcomeReceiver#onError}
+     * will be invoked with a {@link HealthConnectException}.
+     *
+     * <p>The {@code deviceId} must match the one used in {@link DeviceDataAdvertisement} in the
+     * latest call to {@link #advertiseDeviceDataSources}. A {@link Device} does not need to be
+     * populated in the {@link Metadata} for a {@link Record} as it will automatically be populated
+     * based on the {@link DeviceDataAdvertisement}.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param records list of records to be inserted.
+     * @param callback callback to receive the result of performing this operation.
+     * @throws RuntimeException for internal errors
+     * @hide
+     */
+    void insertDeviceRecords(
+        in AttributionSource attributionSource,
+        in String deviceId,
+        in RecordsParcel recordsParcel,
+        in IInsertRecordsResponseCallback callback);
+
+    /**
+     * Updates {@code recordsParcel} from a device data source in the Health Connect database.
+     *
+     * <p>Before this method is called, {@link #advertiseDeviceDataSources} must have been called.
+     *
+     * <p>In case of an error or a permission failure the HealthConnect service, {@link
+     * IEmptyResponseCallback#onError} will be invoked with a {@link HealthConnectException}.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param recordsParcel parcel for list of records to be updated.
+     * @param callback callback to receive result of performing this operation.
+     * @hide
+     */
+    void updateDeviceRecords(
+        in AttributionSource attributionSource,
+        in String deviceId,
+        in RecordsParcel recordsParcel,
+        in IEmptyResponseCallback callback);
+
+    /**
+     * Reads all device data from a device data source from the HealthConnect database.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param request represents the request to be read.
+     * @param callback Callback to receive result of performing this operation.
+     *
+     * @hide
+     */
+    void readDeviceRecords(
+        in AttributionSource attributionSource,
+        in ReadRecordsRequestParcel request,
+        in IReadRecordsResponseCallback callback);
+
+    /**
+     * Deletes device data from a device data source from the HealthConnect database.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param deviceId the identifier for the device that is the source of this data.
+     * @param request represents the request to be deleted.
+     * @param callback Callback to receive result of performing this operation.
+     *
+     * @hide
+     */
+    void deleteDeviceRecords(
+        in AttributionSource attributionSource,
+        in String deviceId,
+        in DeleteUsingFiltersRequestParcel request,
+        in IEmptyResponseCallback callback);
+
+    /**
+     * Returns a set of record type classes that device data sources are capable of providing. Use
+     * this method to avoid making unnecessary permission requests when reading device data.
+     *
+     * <p>This will filter out any sensitive data types, unless the caller holds the relevant
+     * permissions.
+     *
+     * @param attributionSource The attribution source of the caller.
+     * @param callback Callback to receive result of performing this operation.
+     */
+    void getDeviceDataSourceCapabilities(in AttributionSource attributionSource, in IDeviceDataSourceCapabilitiesCallback callback);
+
+    /**
+     * Retrieves information about device data sources.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param callback Callback to receive result of performing this operation.
+     *
+     * @hide
+     */
+    void getDeviceDataSources(
+        in AttributionSource attributionSource,
+        in IGetDeviceDataSourcesCallback callback);
+
+    /**
+     * Retrieves information about the current device data source.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param callback Callback to receive result of performing this operation.
+     *
+     * @hide
+     */
+    void getCurrentDeviceDataSource(
+        in AttributionSource attributionSource,
+        in IGetCurrentDeviceDataSourceCallback callback);
+
+    /**
+     * Retrieves the list of all device data sources and their provider info.
+     *
+     * @param attributionSource attribution source for the data.
+     * @param callback Callback to receive result of performing this operation.
+     * @hide
+     */
+    void getDeviceDataSourceInfos(
+        in AttributionSource attributionSource,
+        in IGetDeviceDataSourceInfosCallback callback);
 }

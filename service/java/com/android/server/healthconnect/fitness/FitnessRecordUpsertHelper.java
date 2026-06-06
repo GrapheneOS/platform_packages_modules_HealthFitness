@@ -24,16 +24,16 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.database.Cursor;
 import android.health.connect.Constants;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.internal.datatypes.RecordInternal;
-import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper.ChangeLogsTableRequests;
@@ -49,7 +49,9 @@ import com.android.server.healthconnect.storage.utils.WhereClauses;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -59,9 +61,8 @@ import java.util.stream.Collectors;
  *
  * <p>FitnessRecord refers to any of the record types defined in {@link
  * android.health.connect.datatypes.RecordTypeIdentifier};
- *
- * @hide
  */
+@Hide
 public class FitnessRecordUpsertHelper {
     private static final String TAG = "HealthConnectUTR";
 
@@ -99,22 +100,27 @@ public class FitnessRecordUpsertHelper {
      *
      * @param callingPackageName The package name inserting the records.
      * @param recordInternals The list of records to be inserted.
-     * @param extraPermsStateMap A map of extra permissions and their grant state. An empty map
-     *     means all permissions are granted.
+     * @param grantedPerRecordWritePermissions The granted per-record write permissions.
      * @param shouldGenerateAccessLogs Whether access logs should be generated or not.
      * @return List of UUIDs of the inserted records.
      */
     public List<String> insertRecords(
             String callingPackageName,
             List<? extends RecordInternal<?>> recordInternals,
-            ArrayMap<String, Boolean> extraPermsStateMap,
+            Set<String> grantedPerRecordWritePermissions,
             boolean shouldGenerateAccessLogs) {
+        Map<Integer, List<RecordInternal<?>>> recordTypesToRecordInternals = new HashMap<>();
         for (RecordInternal<?> recordInternal : recordInternals) {
             // Override each record package to the given package i.e. the API caller package.
             StorageUtils.addPackageNameTo(recordInternal, callingPackageName);
             // For insert, we should generate a fresh UUID. Don't let the client choose it.
             addNameBasedUUIDTo(recordInternal);
+            recordTypesToRecordInternals
+                    .computeIfAbsent(recordInternal.getRecordType(), k -> new ArrayList<>())
+                    .add(recordInternal);
         }
+
+        enforcePreUpsertChecks(recordTypesToRecordInternals);
 
         List<String> insertedUuids =
                 upsert(
@@ -125,7 +131,7 @@ public class FitnessRecordUpsertHelper {
                         /* shouldGenerateChangeLog= */ true,
                         /* shouldPreferNewRecord= */ true,
                         /* updateLastModifiedTime= */ true,
-                        extraPermsStateMap);
+                        grantedPerRecordWritePermissions);
 
         mThreadScheduler.scheduleInternalTask(
                 () -> postInsertTasks(callingPackageName, recordInternals));
@@ -151,31 +157,40 @@ public class FitnessRecordUpsertHelper {
      *
      * @param callingPackageName The package name inserting the records.
      * @param recordInternals The list of records to be inserted.
-     * @param extraPermsStateMap A map of extra permissions and their grant state. An empty map
-     *     means all permissions are granted.
+     * @param grantedPerRecordWritePermissions The granted per-record write permissions.
+     * @param shouldGenerateAccessLogs Whether access logs should be generated or not.
      * @return List of UUIDs of the inserted records.
      */
     public List<String> updateRecords(
             String callingPackageName,
             List<? extends RecordInternal<?>> recordInternals,
-            ArrayMap<String, Boolean> extraPermsStateMap) {
+            Set<String> grantedPerRecordWritePermissions,
+            boolean shouldGenerateAccessLogs) {
+
+        Map<Integer, List<RecordInternal<?>>> recordTypesToRecordInternals = new HashMap<>();
         for (RecordInternal<?> recordInternal : recordInternals) {
             // Override each record package to the given package i.e. the API caller package.
             StorageUtils.addPackageNameTo(recordInternal, callingPackageName);
             // For update requests, generate uuid if the clientRecordID is present, else use the
             // uuid passed as input.
             StorageUtils.updateNameBasedUUIDIfRequired(recordInternal);
+            recordTypesToRecordInternals
+                    .computeIfAbsent(recordInternal.getRecordType(), k -> new ArrayList<>())
+                    .add(recordInternal);
         }
+
+        enforcePreUpsertChecks(recordTypesToRecordInternals);
+
         List<String> updatedUuids =
                 upsert(
                         callingPackageName,
                         recordInternals,
                         /* isInsertRequest= */ false,
-                        /* shouldGenerateAccessLog= */ true,
+                        shouldGenerateAccessLogs,
                         /* shouldGenerateChangeLog= */ true,
                         /* shouldPreferNewRecord= */ true,
                         /* updateLastModifiedTime= */ true,
-                        extraPermsStateMap);
+                        grantedPerRecordWritePermissions);
 
         mThreadScheduler.scheduleInternalTask(
                 () ->
@@ -214,7 +229,7 @@ public class FitnessRecordUpsertHelper {
                 shouldGenerateChangeLog,
                 /* shouldPreferNewRecord= */ false,
                 /* updateLastModifiedTime= */ false,
-                /* extraPermsStateMap= */ null);
+                mInternalHealthConnectMappings.getAllPerRecordWritePermissions());
     }
 
     private List<String> upsert(
@@ -225,12 +240,11 @@ public class FitnessRecordUpsertHelper {
             boolean shouldGenerateChangeLog,
             boolean shouldPreferNewRecord,
             boolean updateLastModifiedTime,
-            @Nullable ArrayMap<String, Boolean> extraPermsStateMap) {
+            Set<String> grantedPerRecordWritePermissions) {
         if (shouldGenerateAccessLog) {
             Objects.requireNonNull(callingPackageName);
         }
 
-        List<RecordUpsertTableRequest> upsertRequests = new ArrayList<>();
         @RecordTypeIdentifier.RecordType Set<Integer> recordTypes = new ArraySet<>();
         for (RecordInternal<?> recordInternal : recordInternals) {
             mAppInfoHelper.populateAppInfoId(recordInternal, /* requireAllFields= */ true);
@@ -239,9 +253,6 @@ public class FitnessRecordUpsertHelper {
             if (updateLastModifiedTime) {
                 recordInternal.setLastModifiedTime(Instant.now().toEpochMilli());
             }
-            upsertRequests.add(
-                    createUpsertRequestForRecord(
-                            recordInternal, isInsertRequest, extraPermsStateMap));
         }
 
         if (Constants.DEBUG) {
@@ -259,43 +270,36 @@ public class FitnessRecordUpsertHelper {
 
         return mTransactionManager.runAsTransaction(
                 db -> {
-                    for (RecordUpsertTableRequest upsertRequest : upsertRequests) {
+                    for (RecordInternal<?> recordInternal : recordInternals) {
+                        UpsertTableRequest upsertRequest =
+                                createUpsertRequestForRecord(
+                                        recordInternal,
+                                        isInsertRequest,
+                                        grantedPerRecordWritePermissions);
                         if (shouldGenerateChangeLog) {
-                            if (!Flags.fixChangeLogWhenInsertWithSameTimestamps()) {
-                                upsertionChangeLogs.addRecordInfo(
-                                        upsertRequest.getRecordInternal().getRecordType(),
-                                        upsertRequest.getRecordInternal().getAppInfoId(),
-                                        upsertRequest.getRecordInternal().getUuid());
-                            }
                             addChangeLogsForOtherModifiedRecords(
-                                    mAppInfoHelper.getAppInfoId(
-                                            upsertRequest.getRecordInternal().getPackageName()),
-                                    upsertRequest,
-                                    otherModifiedRecordsChangeLogs);
+                                    recordInternal, otherModifiedRecordsChangeLogs);
                         }
 
                         if (isInsertRequest) {
                             if (shouldPreferNewRecord) {
-                                mTransactionManager.insertOrReplaceOnConflict(
-                                        db, upsertRequest.getUpsertTableRequest());
+                                mTransactionManager.insertOrReplaceOnConflict(db, upsertRequest);
                             } else {
-                                mTransactionManager.insertOrIgnoreOnConflict(
-                                        db, upsertRequest.getUpsertTableRequest());
+                                mTransactionManager.insertOrIgnoreOnConflict(db, upsertRequest);
                             }
                         } else {
-                            mTransactionManager.update(db, upsertRequest.getUpsertTableRequest());
+                            mTransactionManager.update(db, upsertRequest);
                         }
 
-                        // RecordUpsertTableRequest objects are mutable and can be modified by
+                        // RecordInternal objects are mutable and can be modified by
                         // mTransactionManager.insertOrReplaceOnConflict, therefore upsert change
                         // logs must be generated AFTER the upserts have taken places.
                         // See b/430891167
-                        if (shouldGenerateChangeLog
-                                && Flags.fixChangeLogWhenInsertWithSameTimestamps()) {
+                        if (shouldGenerateChangeLog) {
                             upsertionChangeLogs.addRecordInfo(
-                                    upsertRequest.getRecordInternal().getRecordType(),
-                                    upsertRequest.getRecordInternal().getAppInfoId(),
-                                    upsertRequest.getRecordInternal().getUuid());
+                                    recordInternal.getRecordType(),
+                                    recordInternal.getAppInfoId(),
+                                    recordInternal.getUuid());
                         }
                     }
                     if (shouldGenerateChangeLog) {
@@ -317,13 +321,13 @@ public class FitnessRecordUpsertHelper {
                                         Objects.requireNonNull(callingPackageName),
                                         recordTypes);
                     }
-                    return getUUIdsInOrder(upsertRequests);
+                    return getUUIdsInOrder(recordInternals);
                 });
     }
 
-    private List<String> getUUIdsInOrder(List<RecordUpsertTableRequest> upsertRequests) {
-        return upsertRequests.stream()
-                .map((request) -> request.getRecordInternal().getUuid().toString())
+    private List<String> getUUIdsInOrder(List<? extends RecordInternal<?>> recordInternals) {
+        return recordInternals.stream()
+                .map((recordInternal) -> recordInternal.getUuid().toString())
                 .collect(Collectors.toList());
     }
 
@@ -334,39 +338,43 @@ public class FitnessRecordUpsertHelper {
         whereClauseForUpdateRequest.addWhereEqualsClause(
                 RecordHelper.APP_INFO_ID_COLUMN_NAME,
                 /* expected args value */ String.valueOf(recordInternal.getAppInfoId()));
+        // We filter for ids > 0 as valid SQLite row indices start at 1 (see
+        // https://sqlite.org/autoinc.html).
+        // Any value values below 1 (e.g., the internal initialization value DEFAULT_LONG) suggests
+        // that an id is not set / invalid and should be ignored.
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
+                && recordInternal.getDeviceDataProviderId() > 0) {
+            whereClauseForUpdateRequest.addWhereEqualsClause(
+                    RecordHelper.DDP_ID_COLUMN_NAME,
+                    String.valueOf(recordInternal.getDeviceDataProviderId()));
+        }
         return whereClauseForUpdateRequest;
     }
 
-    private RecordUpsertTableRequest createUpsertRequestForRecord(
+    private UpsertTableRequest createUpsertRequestForRecord(
             RecordInternal<?> recordInternal,
             boolean isInsertRequest,
-            @Nullable ArrayMap<String, Boolean> extraPermsStateMap) {
+            Set<String> grantedPerRecordWritePermissions) {
         RecordHelper<?> recordHelper =
                 mInternalHealthConnectMappings.getRecordHelper(recordInternal.getRecordType());
 
-        RecordUpsertTableRequest request =
-                recordHelper.getUpsertTableRequest(recordInternal, extraPermsStateMap);
+        UpsertTableRequest request =
+                recordHelper.getUpsertTableRequest(
+                        recordInternal, grantedPerRecordWritePermissions);
         if (!isInsertRequest) {
-            request.getUpsertTableRequest()
-                    .setUpdateWhereClauses(generateWhereClausesForUpdate(recordInternal));
+            request.setUpdateWhereClauses(generateWhereClausesForUpdate(recordInternal));
         }
         return request;
     }
 
     private void addChangeLogsForOtherModifiedRecords(
-            long callingPackageAppInfoId,
-            RecordUpsertTableRequest upsertRequest,
-            ChangeLogsTableRequests modificationChangeLogs) {
+            RecordInternal<?> recordInternal, ChangeLogsTableRequests modificationChangeLogs) {
         // Carries out read requests provided by the record helper and uses the results to add
         // change logs to the transaction.
         final RecordHelper<?> recordHelper =
-                mInternalHealthConnectMappings.getRecordHelper(
-                        upsertRequest.getRecordInternal().getRecordType());
+                mInternalHealthConnectMappings.getRecordHelper(recordInternal.getRecordType());
         for (RecordReadTableRequest additionalChangeLogUuidRequest :
-                recordHelper.getReadRequestsForRecordsModifiedByUpsertion(
-                        upsertRequest.getRecordInternal().getUuid(),
-                        upsertRequest,
-                        callingPackageAppInfoId)) {
+                recordHelper.getReadRequestsForRecordsModifiedByUpsertion(recordInternal)) {
             Cursor cursorAdditionalUuids =
                     mTransactionManager.read(additionalChangeLogUuidRequest.getReadTableRequest());
             while (cursorAdditionalUuids.moveToNext()) {
@@ -378,6 +386,19 @@ public class FitnessRecordUpsertHelper {
                         StorageUtils.getCursorUUID(cursorAdditionalUuids, UUID_COLUMN_NAME));
             }
             cursorAdditionalUuids.close();
+        }
+    }
+
+    private void enforcePreUpsertChecks(
+            Map<Integer, List<RecordInternal<?>>> recordTypesToRecordInternals) {
+
+        for (Map.Entry<Integer, List<RecordInternal<?>>> recordTypeToRecordInternals :
+                recordTypesToRecordInternals.entrySet()) {
+            RecordHelper<?> recordHelper =
+                    mInternalHealthConnectMappings.getRecordHelper(
+                            recordTypeToRecordInternals.getKey());
+            recordHelper.enforcePreUpsertChecks(
+                    recordTypeToRecordInternals.getValue(), mTransactionManager);
         }
     }
 }

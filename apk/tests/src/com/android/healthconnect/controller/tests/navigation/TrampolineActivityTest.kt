@@ -21,40 +21,28 @@ package com.android.healthconnect.controller.tests.navigation
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
-import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.Intent.makeMainActivity
 import android.health.connect.HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS
 import android.health.connect.HealthConnectManager.ACTION_MANAGE_HEALTH_DATA
-import android.health.connect.HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS
 import android.health.connect.HealthConnectManager.ACTION_SYNC_MORE_APPS
 import android.health.connect.HealthDataCategory
-import android.os.Build
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
+import android.health.connect.common.DeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ActivityScenario.launchActivityForResult
 import androidx.test.espresso.Espresso.onIdle
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.scrollTo
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
-import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.alldata.AllDataViewModel
-import com.android.healthconnect.controller.data.appdata.PermissionTypesPerCategory
+import com.android.healthconnect.controller.data.api.PermissionTypesPerCategory
 import com.android.healthconnect.controller.exportimport.api.ExportStatusViewModel
 import com.android.healthconnect.controller.exportimport.api.ScheduledExportUiState
 import com.android.healthconnect.controller.exportimport.api.ScheduledExportUiStatus
-import com.android.healthconnect.controller.home.HomeViewModel
+import com.android.healthconnect.controller.home.HomeViewModel as NewHomeViewModel
 import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.migration.MigrationViewModel.MigrationFragmentState.WithData
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
@@ -75,31 +63,33 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewM
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthconnect.controller.shared.app.ConnectedAppMetadata
 import com.android.healthconnect.controller.shared.app.ConnectedAppStatus
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_2
-import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
+import com.android.healthconnect.controller.tests.utils.checkTextIsDisplayed
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
-import com.android.healthconnect.controller.tests.utils.showOnboarding
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
-import com.android.healthfitness.flags.Flags
-import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.anyString
-import org.mockito.Mockito.mock
+import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @UninstallModules(DeviceInfoUtilsModule::class)
 @RunWith(AndroidJUnit4::class)
@@ -107,29 +97,25 @@ class TrampolineActivityTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val setFlagsRule = SetFlagsRule()
-
-    @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
-    @BindValue val migrationViewModel: MigrationViewModel = mock(MigrationViewModel::class.java)
-    @BindValue
-    val exportStatusViewModel: ExportStatusViewModel = mock(ExportStatusViewModel::class.java)
-
-    @BindValue
-    val appPermissionViewModel: AppPermissionViewModel = mock(AppPermissionViewModel::class.java)
-    @BindValue
-    val connectedAppsViewModel: ConnectedAppsViewModel = mock(ConnectedAppsViewModel::class.java)
-    @BindValue
-    val additionalAccessViewModel: AdditionalAccessViewModel =
-        mock(AdditionalAccessViewModel::class.java)
-    @BindValue val allDataViewModel: AllDataViewModel = mock(AllDataViewModel::class.java)
-    @BindValue val homeViewModel: HomeViewModel = mock(HomeViewModel::class.java)
-    @BindValue
-    val recentAccessViewModel: RecentAccessViewModel = mock(RecentAccessViewModel::class.java)
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
     private val context = InstrumentationRegistry.getInstrumentation().context
 
-    @BindValue val onboardingViewModel: OnboardingViewModel = mock(OnboardingViewModel::class.java)
+    @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
+    @BindValue val migrationViewModel: MigrationViewModel = mock()
+    @BindValue val exportStatusViewModel: ExportStatusViewModel = mock()
+
+    @BindValue val appPermissionViewModel: AppPermissionViewModel = mock()
+    @BindValue val connectedAppsViewModel: ConnectedAppsViewModel = mock()
+    @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
+    @BindValue val allDataViewModel: AllDataViewModel = mock()
+    @BindValue val recentAccessViewModel: RecentAccessViewModel = mock()
+
+    @BindValue val onboardingViewModel: OnboardingViewModel = mock()
+    @BindValue val newHomeViewModel: NewHomeViewModel = mock()
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         hiltRule.inject()
 
         // Required for aconfig flag reading for tests run on pre V devices
@@ -137,17 +123,9 @@ class TrampolineActivityTest {
             .getUiAutomation()
             .adoptShellPermissionIdentity(Manifest.permission.READ_DEVICE_CONFIG)
 
-        showOnboarding(context, show = false)
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
 
         // Disable migration to show MainActivity and DataManagementActivity
-        whenever(migrationViewModel.getCurrentMigrationUiState()).then {
-            MigrationRestoreState(
-                migrationUiState = MigrationUiState.IDLE,
-                dataRestoreState = DataRestoreUiState.IDLE,
-                dataRestoreError = DataRestoreUiError.ERROR_NONE,
-            )
-        }
         whenever(migrationViewModel.migrationState).then {
             MutableLiveData(
                 WithData(
@@ -240,13 +218,6 @@ class TrampolineActivityTest {
         }
         whenever(allDataViewModel.getDeletionScreenStateValue())
             .thenReturn(DeletionDataViewModel.DeletionScreenState.VIEW)
-        whenever(homeViewModel.connectedApps).then {
-            MutableLiveData(listOf(ConnectedAppMetadata(TEST_APP, ConnectedAppStatus.ALLOWED)))
-        }
-        whenever(homeViewModel.hasAnyMedicalData).then { MutableLiveData(false) }
-        whenever(homeViewModel.showLockScreenBanner).then {
-            MediatorLiveData(HomeViewModel.LockScreenBannerState.NoBanner)
-        }
         whenever(recentAccessViewModel.recentAccessApps).then {
             MutableLiveData(RecentAccessViewModel.RecentAccessState.WithData(listOf()))
         }
@@ -263,11 +234,17 @@ class TrampolineActivityTest {
         whenever(onboardingViewModel.onboardingBannerState).then {
             MediatorLiveData(OnboardingViewModel.OnboardingBannerState.NoOnboardingBanner)
         }
+        whenever(newHomeViewModel.homeFragmentState).then {
+            MutableStateFlow(NewHomeViewModel.HomeFragmentState.WithData(emptyList()))
+        }
+        whenever(newHomeViewModel.showMigrationDialog).then {
+            MutableStateFlow(NewHomeViewModel.MigrationDialog.NoMigrationDialog)
+        }
     }
 
     @Test
-    fun startingActivity_healthConnectNotAvailable_finishesActivity() {
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(false)
+    fun startingActivity_healthConnectNotAvailable_finishesActivity() = runTest {
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent()).use { scenario ->
             onIdle()
@@ -276,7 +253,7 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun startingActivity_noAction_finishesActivity() {
+    fun startingActivity_noAction_finishesActivity() = runTest {
         launchActivityForResult<TrampolineActivity>(createStartIntent("no_action")).use { scenario
             ->
             onIdle()
@@ -285,113 +262,35 @@ class TrampolineActivityTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_REMOVE_OLD_ONBOARDING)
-    fun homeSettingsAction_onboardingNotDone_redirectsToOnboarding() {
-        showOnboarding(context, true)
-
-        launchActivityForResult<TrampolineActivity>(createStartIntent()).use {
-            onIdle()
-            onView(withId(R.id.onboarding)).check(matches(isDisplayed()))
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_REMOVE_OLD_ONBOARDING)
-    fun homeSettingsAction_onboardingNotDone_onboardingFlagOn_hidesOnboarding() {
-        showOnboarding(context, true)
-
-        launchActivityForResult<TrampolineActivity>(createStartIntent()).use {
-            onIdle()
-            onView(withId(R.id.onboarding)).check((doesNotExist()))
-        }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_ONBOARDING)
-    fun syncMoreAppsAction_showsConnectAppsOnboarding() {
-        // TODO (b/416731816) replace with correct action
+    fun syncMoreAppsAction_showsConnectAppsOnboarding() = runTest {
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_SYNC_MORE_APPS)).use {
             onIdle()
-            onView(withText("Connect your first app")).check(matches(isDisplayed()))
-            onView(withText(TEST_APP.appName)).check(matches(isDisplayed()))
+            checkTextIsDisplayed("Connect your first app")
+            checkTextIsDisplayed(TEST_APP.appName)
         }
     }
 
     @Test
-    fun homeSettingsIntent_launchesMainActivity() {
-        (deviceInfoUtils as FakeDeviceInfoUtils).setHealthConnectAvailable(true)
+    fun homeSettingsIntent_launchesMainActivity() = runTest {
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_HEALTH_HOME_SETTINGS))
             .use {
                 onIdle()
-                if (SettingsThemeHelper.isExpressiveTheme(context)) {
-                    onView(withText("No recent access"))
-                        .perform(scrollTo())
-                        .check(matches(isDisplayed()))
-                } else {
-                    onView(withText("No apps recently accessed Health\u00A0Connect"))
-                        .perform(scrollTo())
-                        .check(matches(isDisplayed()))
-                }
-                onView(withText("Permissions and data")).check(matches(isDisplayed()))
+                checkTextIsDisplayed("Your health apps")
+                checkTextIsDisplayed("Your health data")
             }
     }
 
     @Test
-    fun manageHealthDataIntent_launchesDataManagementActivity_newIA() {
+    fun manageHealthDataIntent_launchesDataManagementActivity() = runTest {
         // setup data management screen.
         launchActivityForResult<TrampolineActivity>(createStartIntent(ACTION_MANAGE_HEALTH_DATA))
             .use {
                 onIdle()
-                onView(withText("Activity")).check(matches(isDisplayed()))
-                onView(withText("Steps")).check(matches(isDisplayed()))
+                checkTextIsDisplayed("Activity")
+                checkTextIsDisplayed("Steps")
             }
-    }
-
-    @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
-    @Test
-    fun manageHealthPermissions_launchesSettingsActivity_healthConnectBrand() {
-        launchActivityForResult<TrampolineActivity>(
-                createStartIntent(ACTION_MANAGE_HEALTH_PERMISSIONS)
-            )
-            .use {
-                onView(
-                        withText(
-                            "Apps with this permission can read and write your" +
-                                " health and fitness data."
-                        )
-                    )
-                    .check(matches(isDisplayed()))
-            }
-    }
-
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @Test
-    fun manageHealthPermissions_launchesSettingsActivity_healthFitnessBrand() {
-        launchActivityForResult<TrampolineActivity>(
-                createStartIntent(ACTION_MANAGE_HEALTH_PERMISSIONS)
-            )
-            .use {
-                onView(
-                        withText(
-                            "Apps with this permission can read and write your health, fitness and wellness data. This includes data tracked from your devices and data stored in Health Connect"
-                        )
-                    )
-                    .check(matches(isDisplayed()))
-            }
-    }
-
-    @Test
-    fun manageHealthPermissions_withPackageName_launchesSettingsActivity() {
-        val intent = createStartIntent(ACTION_MANAGE_HEALTH_PERMISSIONS)
-        intent.putExtra(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
-        whenever(appPermissionViewModel.showDisableExerciseRouteEvent)
-            .thenReturn(MediatorLiveData(AppPermissionViewModel.DisableExerciseRouteDialogEvent()))
-
-        launchActivityForResult<TrampolineActivity>(intent).use {
-            onIdle()
-            onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-        }
     }
 
     private fun createStartIntent(action: String = ACTION_HEALTH_HOME_SETTINGS): Intent {

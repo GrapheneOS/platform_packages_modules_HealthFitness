@@ -16,11 +16,11 @@
 
 package android.health.connect.datatypes;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY;
-import static com.android.healthfitness.flags.Flags.FLAG_MINDFULNESS;
+import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.SystemApi;
 
@@ -32,8 +32,6 @@ import java.lang.annotation.Target;
 /**
  * Identifier for each data type, as returned by {@link Record#getRecordType()}. This is used at
  * various places to efficiently determine operations to perform on a data type.
- *
- * @hide
  */
 @SystemApi
 public final class RecordTypeIdentifier {
@@ -372,13 +370,11 @@ public final class RecordTypeIdentifier {
      *
      * @see MindfulnessSessionRecord
      */
-    @FlaggedApi(FLAG_MINDFULNESS)
     public static final int RECORD_TYPE_MINDFULNESS_SESSION = 41;
 
     /**
      * @see ActivityIntensityRecord
      */
-    @FlaggedApi(FLAG_ACTIVITY_INTENSITY)
     public static final int RECORD_TYPE_ACTIVITY_INTENSITY = 42;
 
     /**
@@ -387,9 +383,29 @@ public final class RecordTypeIdentifier {
     @FlaggedApi(FLAG_SMOKING)
     public static final int RECORD_TYPE_NICOTINE_INTAKE = 43;
 
+    /**
+     * @see SymptomRecord
+     */
+    public static final int RECORD_TYPE_SYMPTOM = 44;
+
+    /**
+     * Record type to capture an instance of alcohol consumption. Each record represents a timestamp
+     * for an instance where the user has consumed alcohol along with details about the serving
+     * size.
+     *
+     * @see AlcoholConsumptionRecord
+     */
+    public static final int RECORD_TYPE_ALCOHOL_CONSUMPTION = 45;
+
+    /**
+     * @see MenstrualCyclePhaseRecord
+     */
+    @FlaggedApi(FLAG_CYCLE_PHASES_FLAG)
+    public static final int RECORD_TYPE_MENSTRUAL_CYCLE_PHASE = 46;
+
     private RecordTypeIdentifier() {}
 
-    /** @hide */
+    @Hide
     @Target(ElementType.TYPE_USE)
     @IntDef({
         RECORD_TYPE_UNKNOWN,
@@ -435,7 +451,10 @@ public final class RecordTypeIdentifier {
         RECORD_TYPE_PLANNED_EXERCISE_SESSION,
         RECORD_TYPE_MINDFULNESS_SESSION,
         RECORD_TYPE_ACTIVITY_INTENSITY,
-        RECORD_TYPE_NICOTINE_INTAKE
+        RECORD_TYPE_NICOTINE_INTAKE,
+        RECORD_TYPE_SYMPTOM,
+        RECORD_TYPE_ALCOHOL_CONSUMPTION,
+        RECORD_TYPE_MENSTRUAL_CYCLE_PHASE
     })
     @Retention(RetentionPolicy.SOURCE)
     public @interface RecordType {}

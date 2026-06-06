@@ -16,7 +16,9 @@
 package com.android.healthconnect.controller.tests.selectabledeletion.api
 
 import android.health.connect.DeleteUsingFiltersRequest
+import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
+import android.health.connect.RecordIdFilter
 import android.health.connect.datatypes.CyclingPedalingCadenceRecord
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.HeartRateRecord
@@ -25,6 +27,9 @@ import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsRecord
+import android.health.connect.datatypes.SymptomRecord
+import android.os.OutcomeReceiver
+import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
@@ -41,22 +46,24 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
-import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito
 import org.mockito.Mockito.doAnswer
 import org.mockito.MockitoAnnotations
 import org.mockito.invocation.InvocationOnMock
+import org.mockito.kotlin.any
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class DeleteFitnessPermissionTypesUseCaseTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
 
     private lateinit var useCase: DeleteFitnessPermissionTypesUseCase
     var manager: HealthConnectManager = Mockito.mock(HealthConnectManager::class.java)
 
     @Captor lateinit var filtersCaptor: ArgumentCaptor<DeleteUsingFiltersRequest>
+    @Captor lateinit var idFiltersCaptor: ArgumentCaptor<List<RecordIdFilter>>
 
     @Before
     fun setup() {
@@ -68,7 +75,7 @@ class DeleteFitnessPermissionTypesUseCaseTest {
     fun invoke_deletePermissionTypes_callsHealthManager() = runTest {
         doAnswer(prepareAnswer())
             .`when`(manager)
-            .deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
 
         val deletePermissionType =
             DeleteHealthPermissionTypes(
@@ -103,8 +110,59 @@ class DeleteFitnessPermissionTypesUseCaseTest {
             )
     }
 
+    @Test
+    fun invoke_deleteAnySymptomPermissionType_deletesAllSymptomRecords() = runTest {
+        doAnswer(prepareAnswer())
+            .`when`(manager)
+            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+
+        val deletePermissionType =
+            DeleteHealthPermissionTypes(setOf(FitnessPermissionType.SYMPTOM_COUGH), 1)
+
+        useCase.invoke(deletePermissionType)
+
+        Mockito.verify(manager, Mockito.times(1))
+            .deleteRecords(filtersCaptor.capture(), any(), any())
+
+        assertThat(filtersCaptor.value.timeRangeFilter).isNull()
+        assertThat(filtersCaptor.value.dataOrigins).isEmpty()
+        assertThat(filtersCaptor.value.recordTypes).containsExactly(SymptomRecord::class.java)
+    }
+
+    @Test
+    fun invoke_deleteSymptomAndOtherType_deletesAllSymptomRecordsAndOther() = runTest {
+        doAnswer(prepareAnswer())
+            .`when`(manager)
+            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+
+        val deletePermissionType =
+            DeleteHealthPermissionTypes(
+                setOf(FitnessPermissionType.SYMPTOM_FEVER, FitnessPermissionType.STEPS),
+                2,
+            )
+
+        useCase.invoke(deletePermissionType)
+
+        Mockito.verify(manager, Mockito.times(1))
+            .deleteRecords(filtersCaptor.capture(), any(), any())
+
+        assertThat(filtersCaptor.value.timeRangeFilter).isNull()
+        assertThat(filtersCaptor.value.dataOrigins).isEmpty()
+        assertThat(filtersCaptor.value.recordTypes)
+            .containsExactly(
+                SymptomRecord::class.java,
+                StepsRecord::class.java,
+                StepsCadenceRecord::class.java,
+            )
+    }
+
     private fun prepareAnswer(): (InvocationOnMock) -> Nothing? {
-        val answer = { _: InvocationOnMock -> null }
+        val answer = { invocation: InvocationOnMock ->
+            val receiver =
+                invocation.getArgument(2) as OutcomeReceiver<Void, HealthConnectException>
+            receiver.onResult(null)
+            null
+        }
         return answer
     }
 }

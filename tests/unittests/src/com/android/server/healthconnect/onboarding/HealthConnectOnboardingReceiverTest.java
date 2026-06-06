@@ -20,7 +20,6 @@ import static android.health.connect.HealthConnectManager.ACTION_SYNC_MORE_APPS;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.server.healthconnect.notifications.NotificationStatsLogger.ACTION_NOTIFICATION_CLICKED;
 import static com.android.server.healthconnect.notifications.NotificationStatsLogger.ACTION_NOTIFICATION_DISMISSED;
 import static com.android.server.healthconnect.notifications.NotificationStatsTestUtils.verifyEventLogged;
@@ -32,7 +31,6 @@ import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -41,8 +39,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectOnboardingState;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -79,7 +75,6 @@ public class HealthConnectOnboardingReceiverTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void onReceive_notificationClickedIntent_startActivity() {
         mOnboardingReceiver.onReceive(mContext, new Intent(ACTION_ONBOARDING_NOTIFICATION_CLICKED));
 
@@ -91,15 +86,6 @@ public class HealthConnectOnboardingReceiverTest {
     }
 
     @Test
-    @DisableFlags(FLAG_ONBOARDING)
-    public void onReceive_flagOff_noOp() {
-        mOnboardingReceiver.onReceive(mContext, new Intent(ACTION_ONBOARDING_NOTIFICATION_CLICKED));
-
-        verify(mContext, never()).startActivity(any());
-    }
-
-    @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void onReceive_notificationClickedIntent_logged() {
         @HealthConnectOnboardingState.OnboardingState
         int onboardingState = ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
@@ -111,7 +97,6 @@ public class HealthConnectOnboardingReceiverTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ONBOARDING)
     public void onReceive_notificationDismissedIntent_logged() {
         @HealthConnectOnboardingState.OnboardingState
         int onboardingState = ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;

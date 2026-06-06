@@ -17,6 +17,8 @@
 package com.android.server.healthconnect.backuprestore;
 
 import static android.health.connect.datatypes.ActivityIntensityRecord.ACTIVITY_INTENSITY_TYPE_VIGOROUS;
+import static android.health.connect.datatypes.AlcoholConsumptionRecord.ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_BEER;
+import static android.health.connect.datatypes.AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_INSTANT;
 import static android.health.connect.datatypes.BloodGlucoseRecord.RelationToMealType.RELATION_TO_MEAL_AFTER_MEAL;
 import static android.health.connect.datatypes.BloodGlucoseRecord.SpecimenSource.SPECIMEN_SOURCE_TEARS;
 import static android.health.connect.datatypes.BloodPressureRecord.BloodPressureMeasurementLocation.BLOOD_PRESSURE_MEASUREMENT_LOCATION_RIGHT_WRIST;
@@ -32,6 +34,7 @@ import static android.health.connect.datatypes.ExerciseSegmentType.EXERCISE_SEGM
 import static android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING;
 import static android.health.connect.datatypes.MealType.MEAL_TYPE_DINNER;
 import static android.health.connect.datatypes.MealType.MEAL_TYPE_SNACK;
+import static android.health.connect.datatypes.MenstrualCyclePhaseRecord.PHASE_FOLLICULAR;
 import static android.health.connect.datatypes.MenstruationFlowRecord.MenstruationFlowType.FLOW_HEAVY;
 import static android.health.connect.datatypes.Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED;
 import static android.health.connect.datatypes.OvulationTestRecord.OvulationTestResult.RESULT_HIGH;
@@ -39,12 +42,11 @@ import static android.health.connect.datatypes.PlannedExerciseStep.EXERCISE_CATE
 import static android.health.connect.datatypes.SexualActivityRecord.SexualActivityProtectionUsed.PROTECTION_USED_PROTECTED;
 import static android.health.connect.datatypes.SleepSessionRecord.StageType.STAGE_TYPE_SLEEPING_DEEP;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isExerciseSegmentImprovementsEnabled;
-
 import android.health.connect.datatypes.RecordTypeIdentifier;
 
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActiveCaloriesBurned;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActivityIntensity;
+import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.AlcoholConsumption;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BasalBodyTemperature;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BasalMetabolicRate;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BloodGlucose;
@@ -73,6 +75,7 @@ import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.I
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.IntermenstrualBleeding;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.IntervalRecord;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.LeanBodyMass;
+import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MenstrualCyclePhase;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MenstruationFlow;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MenstruationPeriod;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MindfulnessSession;
@@ -101,6 +104,7 @@ import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.S
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Steps;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.StepsCadence;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.StepsCadence.StepsCadenceSample;
+import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Symptoms;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.TotalCaloriesBurned;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Vo2Max;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Weight;
@@ -126,6 +130,12 @@ final class ProtoTestData {
                             .setIntervalRecord(
                                     generateIntervalRecord()
                                             .setActivityIntensity(generateActivityIntensity()))
+                            .build();
+            case RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION ->
+                    generateCoreRecord()
+                            .setIntervalRecord(
+                                    generateIntervalRecord()
+                                            .setAlcoholConsumption(generateAlcoholConsumption()))
                             .build();
             case RecordTypeIdentifier.RECORD_TYPE_BASAL_BODY_TEMPERATURE ->
                     generateCoreRecord()
@@ -241,6 +251,12 @@ final class ProtoTestData {
                             .setInstantRecord(
                                     generateInstantRecord().setLeanBodyMass(generateLeanBodyMass()))
                             .build();
+            case RecordTypeIdentifier.RECORD_TYPE_MENSTRUAL_CYCLE_PHASE ->
+                    generateCoreRecord()
+                            .setIntervalRecord(
+                                    generateIntervalRecord()
+                                            .setMenstrualCyclePhase(generateMenstrualCyclePhase()))
+                            .build();
             case RecordTypeIdentifier.RECORD_TYPE_MENSTRUATION_FLOW ->
                     generateCoreRecord()
                             .setInstantRecord(
@@ -337,6 +353,11 @@ final class ProtoTestData {
                                     generateIntervalRecord()
                                             .setStepsCadence(generateStepsCadence()))
                             .build();
+            case RecordTypeIdentifier.RECORD_TYPE_SYMPTOM ->
+                    generateCoreRecord()
+                            .setIntervalRecord(
+                                    generateIntervalRecord().setSymptoms(generateSymptoms()))
+                            .build();
             case RecordTypeIdentifier.RECORD_TYPE_TOTAL_CALORIES_BURNED ->
                     generateCoreRecord()
                             .setIntervalRecord(
@@ -357,12 +378,24 @@ final class ProtoTestData {
                                     generateIntervalRecord()
                                             .setWheelchairPushes(generateWheelchairPushes()))
                             .build();
+            case RecordTypeIdentifier.RECORD_TYPE_UNKNOWN ->
+                    throw new IllegalArgumentException("Unknown record type");
             default -> throw new IllegalArgumentException("Unexpected value: " + recordType);
         };
     }
 
     static ActiveCaloriesBurned generateActiveCaloriesBurned() {
         return ActiveCaloriesBurned.newBuilder().setEnergy(123).build();
+    }
+
+    static AlcoholConsumption generateAlcoholConsumption() {
+        return AlcoholConsumption.newBuilder()
+                .setTemporalType(RECORD_TEMPORAL_TYPE_INSTANT)
+                .setBeverageType(ALCOHOL_CONSUMPTION_BEVERAGE_TYPE_BEER)
+                .setServingVolume(0.568)
+                .setAlcoholByVolume(4.5)
+                .setNotes("A pint of beer")
+                .build();
     }
 
     static ActivityIntensity generateActivityIntensity() {
@@ -473,10 +506,8 @@ final class ProtoTestData {
                                         .setEndTime(654321)
                                         .setLength(10));
 
-        if (isExerciseSegmentImprovementsEnabled()) {
-            segmentBuilder.setWeight(5000).setSetIndex(1).setRateOfPerceivedExertion(5.5f);
-            sessionBuilder.setSessionRateOfPerceivedExertion(4.5f);
-        }
+        segmentBuilder.setWeight(5000).setSetIndex(1).setRateOfPerceivedExertion(5.5f);
+        sessionBuilder.setSessionRateOfPerceivedExertion(4.5f);
 
         return sessionBuilder.addSegment(segmentBuilder).build();
     }
@@ -515,6 +546,10 @@ final class ProtoTestData {
 
     static LeanBodyMass generateLeanBodyMass() {
         return LeanBodyMass.newBuilder().setMass(123.45).build();
+    }
+
+    static MenstrualCyclePhase generateMenstrualCyclePhase() {
+        return MenstrualCyclePhase.newBuilder().setPhase(PHASE_FOLLICULAR).setDayOfCycle(2).build();
     }
 
     static MenstruationFlow generateMenstruationFlow() {
@@ -678,6 +713,16 @@ final class ProtoTestData {
                                 .setRate(12.345)
                                 .setEpochMillis(123456)
                                 .build())
+                .build();
+    }
+
+    static Symptoms generateSymptoms() {
+        return Symptoms.newBuilder()
+                .setSymptomType(1)
+                .setNotes("notes")
+                .setSeverity(1)
+                .setCount(1)
+                .setTemporalType(1)
                 .build();
     }
 

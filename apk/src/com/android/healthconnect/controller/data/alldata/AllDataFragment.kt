@@ -16,11 +16,12 @@
 package com.android.healthconnect.controller.data.alldata
 
 import android.graphics.drawable.Drawable
+import android.health.connect.HealthDataCategory
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.VisibleForTesting
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commitNow
 import androidx.fragment.app.viewModels
@@ -28,8 +29,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import com.android.healthconnect.controller.R
+import com.android.healthconnect.controller.data.api.PermissionTypesPerCategory
 import com.android.healthconnect.controller.data.appdata.AppDataFragment.Companion.PERMISSION_TYPE_NAME_KEY
-import com.android.healthconnect.controller.data.appdata.PermissionTypesPerCategory
 import com.android.healthconnect.controller.data.entries.EntriesViewModel
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
@@ -39,11 +40,11 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewM
 import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewModel.DeletionScreenState.VIEW
 import com.android.healthconnect.controller.selectabledeletion.DeletionFragment
 import com.android.healthconnect.controller.selectabledeletion.DeletionPermissionTypesPreference
-import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionViewModel
 import com.android.healthconnect.controller.selectabledeletion.SelectAllCheckboxPreference
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.MEDICAL
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.icon
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.uppercaseTitle
-import com.android.healthconnect.controller.shared.HealthDataCategoryInt
 import com.android.healthconnect.controller.shared.children
 import com.android.healthconnect.controller.shared.preference.EmptyPreferenceCategory
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
@@ -55,6 +56,7 @@ import com.android.healthconnect.controller.utils.logging.AllDataElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.setupSharedMenu
@@ -84,9 +86,7 @@ open class AllDataFragment : Hilt_AllDataFragment() {
     @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
 
     /** Decides whether this screen is supposed to display Fitness data or Medical data. */
-    private var showMedicalData = false
-
-    @HealthDataCategoryInt private var category: Int = 0
+    private var displayType = DisplayType.FITNESS_DATA
 
     private val viewModel: AllDataViewModel by viewModels()
 
@@ -109,7 +109,11 @@ open class AllDataFragment : Hilt_AllDataFragment() {
         when (menuItem.itemId) {
             R.id.menu_data_sources -> {
                 logger.logInteraction(ToolbarElement.TOOLBAR_DATA_SOURCES_BUTTON)
-                findNavController().navigate(R.id.action_allDataFragment_to_dataSourcesFragment)
+                findNavController()
+                    .navigateSafe(
+                        R.id.allDataFragment,
+                        R.id.action_allDataFragment_to_dataSourcesFragment,
+                    )
                 true
             }
 
@@ -122,7 +126,11 @@ open class AllDataFragment : Hilt_AllDataFragment() {
         when (menuItem.itemId) {
             R.id.menu_data_sources -> {
                 logger.logInteraction(ToolbarElement.TOOLBAR_DATA_SOURCES_BUTTON)
-                findNavController().navigate(R.id.action_allDataFragment_to_dataSourcesFragment)
+                findNavController()
+                    .navigateSafe(
+                        R.id.allDataFragment,
+                        R.id.action_allDataFragment_to_dataSourcesFragment,
+                    )
                 true
             }
 
@@ -130,6 +138,14 @@ open class AllDataFragment : Hilt_AllDataFragment() {
                 logger.logInteraction(ToolbarElement.TOOLBAR_ENTER_DELETION_STATE_BUTTON)
                 // enter deletion state
                 triggerDeletionState(DELETE)
+                view?.post {
+                    val exitDeletionButton =
+                        requireActivity().findViewById<View>(R.id.menu_exit_deletion_state)
+                    exitDeletionButton?.performAccessibilityAction(
+                        AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
+                        null,
+                    )
+                }
                 true
             }
 
@@ -157,6 +173,14 @@ open class AllDataFragment : Hilt_AllDataFragment() {
                 logger.logInteraction(ToolbarElement.TOOLBAR_EXIT_DELETION_STATE_BUTTON)
                 // exit deletion state
                 triggerDeletionState(VIEW)
+                view?.post {
+                    val enterDeletionButton =
+                        requireActivity().findViewById<View>(R.id.menu_enter_deletion_state)
+                    enterDeletionButton?.performAccessibilityAction(
+                        AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
+                        null,
+                    )
+                }
                 true
             }
 
@@ -167,22 +191,19 @@ open class AllDataFragment : Hilt_AllDataFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
         setPreferencesFromResource(R.xml.all_data_screen, rootKey)
-        val hasBrowseMedicalDataKey = arguments?.containsKey(IS_BROWSE_MEDICAL_DATA_SCREEN) ?: false
-        if (hasBrowseMedicalDataKey) {
-            showMedicalData =
-                arguments?.getBoolean(IS_BROWSE_MEDICAL_DATA_SCREEN)
-                    ?: throw IllegalArgumentException(
-                        "IS_BROWSE_MEDICAL_DATA_SCREEN can't be null!"
-                    )
-        }
+        displayType = DisplayType.COMBINED_DATA
+
         if (childFragmentManager.findFragmentByTag(DELETION_TAG) == null) {
             childFragmentManager.commitNow { add(DeletionFragment(), DELETION_TAG) }
         }
-        if (showMedicalData) {
-            setPageName(PageName.ALL_MEDICAL_DATA_PAGE)
-        } else {
-            setPageName(PageName.ALL_DATA_PAGE)
-        }
+        setPageName(
+            when (displayType) {
+                DisplayType.COMBINED_DATA -> PageName.COMBINED_ALL_DATA_PAGE
+                DisplayType.MEDICAL_DATA -> PageName.ALL_MEDICAL_DATA_PAGE
+                DisplayType.FITNESS_DATA -> PageName.ALL_DATA_PAGE
+            }
+        )
+
         selectAllCheckboxPreference.logName = AllDataElement.SELECT_ALL_BUTTON
     }
 
@@ -228,27 +249,28 @@ open class AllDataFragment : Hilt_AllDataFragment() {
     }
 
     private fun loadAllData() {
-        if (showMedicalData) {
-            viewModel.loadAllMedicalData()
-        } else {
-            viewModel.loadAllFitnessData()
+        when (displayType) {
+            DisplayType.COMBINED_DATA -> {
+                viewModel.loadAllFitnessAndMedicalData()
+            }
+            DisplayType.MEDICAL_DATA -> {
+                viewModel.loadAllMedicalData()
+            }
+            DisplayType.FITNESS_DATA -> {
+                viewModel.loadAllFitnessData()
+            }
         }
     }
 
     private fun setTopIntroVisibility(visible: Boolean) {
+        if (displayType != DisplayType.MEDICAL_DATA) {
+            return
+        }
         if (visible) {
             if (findPreference<Preference>(KEY_TOP_INTRO) == null) {
-                preferenceScreen.addPreference(
-                    topIntroPreference(
-                        preferenceKey = KEY_TOP_INTRO,
-                        context = requireContext(),
-                        preferenceTitle = getString(R.string.browse_health_records_intro),
-                        learnMoreText = getString(R.string.medical_request_about_health_records),
-                        learnMoreAction = {
-                            deviceInfoUtils.openHCGetStartedLink(requireActivity())
-                        },
-                    )
-                )
+                preferenceScreen.addPreference(getMedicalHeaderPreference())
+                logger.logImpression(AllDataElement.MEDICAL_RECORDS_HEADER)
+                logger.logImpression(AllDataElement.MEDICAL_RECORDS_HEADER_LINK)
             }
         } else {
             val preference = findPreference<Preference>(KEY_TOP_INTRO)
@@ -261,13 +283,10 @@ open class AllDataFragment : Hilt_AllDataFragment() {
     private fun updatePreferenceScreen(
         permissionTypesPerCategoryList: List<PermissionTypesPerCategory>
     ) {
+        var preferenceOrder = 0
         permissionTypesListGroup.removeAll()
 
-        val populatedCategories =
-            permissionTypesPerCategoryList
-                .filter { it.data.isNotEmpty() }
-                .sortByLocale { getString(it.category.uppercaseTitle()) }
-
+        val populatedCategories = sortAndAddMedicalToLast(permissionTypesPerCategoryList)
         if (populatedCategories.isEmpty()) {
             setupEmptyState()
             return
@@ -280,32 +299,130 @@ open class AllDataFragment : Hilt_AllDataFragment() {
         footerPreference.isVisible = false
         zeroStatePreference.isVisible = false
 
+        var isFirstMedicalPreference = true
         populatedCategories.forEach { permissionTypesPerCategory ->
             val category = permissionTypesPerCategory.category
 
             val preferenceCategory =
-                if (showMedicalData) {
+                if (displayType == DisplayType.MEDICAL_DATA) {
+                    // When displaying only medical data
                     EmptyPreferenceCategory(requireContext())
                 } else {
                     PreferenceCategory(requireContext()).also {
                         it.setTitle(category.uppercaseTitle())
                     }
                 }
-            permissionTypesListGroup.addPreference(preferenceCategory)
 
-            permissionTypesPerCategory.data
-                .sortByLocale { getString(it.upperCaseLabel()) }
-                .forEach { permissionType ->
-                    val icon = permissionType.icon(requireContext())
-                    preferenceCategory.addPreference(
-                        getPermissionTypePreference(permissionType, icon)
+            permissionTypesListGroup.addPreference(preferenceCategory)
+            preferenceOrder += 1
+            if (
+                displayType == DisplayType.COMBINED_DATA &&
+                    permissionTypesPerCategory.category == MEDICAL &&
+                    isFirstMedicalPreference
+            ) {
+                isFirstMedicalPreference = false
+                val medicalPreference = getMedicalHeaderPreference(preferenceOrder)
+                logger.logImpression(AllDataElement.MEDICAL_RECORDS_HEADER)
+                logger.logImpression(AllDataElement.MEDICAL_RECORDS_HEADER_LINK)
+                preferenceCategory.addPreference(medicalPreference)
+                preferenceOrder += 1
+            }
+
+            if (category == HealthDataCategory.SYMPTOMS) {
+                preferenceCategory.addPreference(getAllSymptomsPreference(preferenceOrder))
+                preferenceOrder += 1
+            } else {
+                permissionTypesPerCategory.data
+                    .sortByLocale { getString(it.upperCaseLabel()) }
+                    .forEach { permissionType ->
+                        val icon = permissionType.icon(requireContext())
+                        preferenceCategory.addPreference(
+                            getPermissionTypePreference(
+                                permissionType,
+                                icon,
+                                preferenceOrder = preferenceOrder,
+                            )
+                        )
+                        preferenceOrder += 1
+                    }
+            }
+        }
+    }
+
+    private fun getAllSymptomsPreference(preferenceOrder: Int): Preference {
+        val representativeSymptomType = FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN
+        val pref =
+            DeletionPermissionTypesPreference(requireContext(), viewModel) { _ ->
+                findNavController()
+                    .navigateSafe(
+                        R.id.allDataFragment,
+                        R.id.action_allData_to_entriesAndAccess,
+                        Bundle().apply {
+                            putString(
+                                PERMISSION_TYPE_NAME_KEY,
+                                // Use SYMPTOM_ABDOMINAL_PAIN to represent the Symptoms category for
+                                // navigation.
+                                representativeSymptomType.name,
+                            )
+                        },
                     )
-                }
+                true
+            }
+
+        pref.apply {
+            key = getString(R.string.all_symptoms_uppercase_label)
+            setTitle(R.string.all_symptoms_uppercase_label)
+            icon = HealthDataCategory.SYMPTOMS.icon(requireContext())
+            order = preferenceOrder
+            setHealthPermissionType(representativeSymptomType)
+            setLogNameCheckbox(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
+            setLogNameNoCheckbox(AllDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
+        }
+
+        viewModel.setOfPermissionTypesToBeDeleted.observe(viewLifecycleOwner) { deleteSet ->
+            pref.setIsChecked(representativeSymptomType in deleteSet)
+        }
+        viewModel.deletionScreenState.observe(viewLifecycleOwner) { screenState ->
+            pref.setShowCheckbox(screenState == DELETE)
+        }
+        return pref
+    }
+
+    private fun getMedicalHeaderPreference(preferenceOrder: Int = 0): Preference {
+        return topIntroPreference(
+            preferenceKey = KEY_TOP_INTRO,
+            context = requireContext(),
+            preferenceTitle = getString(R.string.browse_health_records_intro),
+            learnMoreText = getString(R.string.medical_request_about_health_records),
+            learnMoreAction = {
+                logger.logInteraction(AllDataElement.MEDICAL_RECORDS_HEADER_LINK)
+                deviceInfoUtils.openHCLearnMoreLink(requireActivity())
+            },
+            preferenceOrder = preferenceOrder,
+        )
+    }
+
+    /** Sorts fitness categories alphabetically and appends the medical category to the end. */
+    private fun sortAndAddMedicalToLast(
+        permissionTypesPerCategoryList: List<PermissionTypesPerCategory>
+    ): List<PermissionTypesPerCategory> {
+        val populatedFitnessCategories =
+            permissionTypesPerCategoryList
+                .filter { it.category != MEDICAL }
+                .sortByLocale { getString(it.category.uppercaseTitle()) }
+
+        val medicalCategory =
+            permissionTypesPerCategoryList.find { it.category == MEDICAL && it.data.isNotEmpty() }
+
+        return if (medicalCategory != null) {
+            populatedFitnessCategories + medicalCategory
+        } else {
+            populatedFitnessCategories
         }
     }
 
     private fun updateMenu(screenState: DeletionScreenState, hasData: Boolean = true) {
-        if (!hasData && showMedicalData) {
+        if (!hasData && displayType == DisplayType.MEDICAL_DATA) {
             setupSharedMenu(viewLifecycleOwner, logger)
             return
         }
@@ -321,7 +438,7 @@ open class AllDataFragment : Hilt_AllDataFragment() {
             return
         }
 
-        if (screenState == VIEW && showMedicalData) {
+        if (screenState == VIEW && displayType == DisplayType.MEDICAL_DATA) {
             setupMenu(
                 R.menu.all_data_menu_without_data_sources,
                 viewLifecycleOwner,
@@ -383,25 +500,25 @@ open class AllDataFragment : Hilt_AllDataFragment() {
     }
 
     private fun deleteData() {
-        deletionViewModel.setDeletionType(
-            DeletionType.DeleteHealthPermissionTypes(
-                viewModel.setOfPermissionTypesToBeDeleted.value.orEmpty(),
-                viewModel.getTheNumOfPermissionTypes(),
-            )
-        )
-        childFragmentManager.setFragmentResult(START_DELETION_KEY, bundleOf())
+        val deletionType = viewModel.prepareDeletionType()
+        if (deletionType.healthPermissionTypes.isNotEmpty()) {
+            deletionViewModel.setDeletionType(deletionType)
+            childFragmentManager.setFragmentResult(START_DELETION_KEY, Bundle())
+        }
     }
 
     private fun getPermissionTypePreference(
         permissionType: HealthPermissionType,
         categoryIcon: Drawable?,
+        preferenceOrder: Int = 0,
     ): Preference {
         val pref =
             DeletionPermissionTypesPreference(requireContext(), viewModel) {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.allDataFragment,
                         navigationDestination(permissionType),
-                        bundleOf(PERMISSION_TYPE_NAME_KEY to permissionType.name),
+                        Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, permissionType.name) },
                     )
                 true
             }
@@ -414,6 +531,7 @@ open class AllDataFragment : Hilt_AllDataFragment() {
             icon = categoryIcon
             setTitle(permissionType.upperCaseLabel())
             setHealthPermissionType(permissionType)
+            order = preferenceOrder
 
             viewModel.setOfPermissionTypesToBeDeleted.observe(viewLifecycleOwner) { deleteSet ->
                 setIsChecked(permissionType in deleteSet)
@@ -434,7 +552,7 @@ open class AllDataFragment : Hilt_AllDataFragment() {
 
     private fun setupSelectAllPreference(screenState: DeletionScreenState) {
         selectAllCheckboxPreference.isVisible = screenState == DELETE
-        setTopIntroVisibility(showMedicalData && screenState == VIEW)
+        setTopIntroVisibility(displayType == DisplayType.MEDICAL_DATA && screenState == VIEW)
         if (screenState == DELETE) {
             viewModel.allPermissionTypesSelected.observe(viewLifecycleOwner) {
                 allPermissionTypesSelected ->
@@ -452,8 +570,9 @@ open class AllDataFragment : Hilt_AllDataFragment() {
 
     private fun onSelectAllPermissionTypes(): () -> Unit {
         return {
+            val isChecked = selectAllCheckboxPreference.getIsChecked()
             iterateThroughPreferenceGroup { permissionTypePreference ->
-                if (selectAllCheckboxPreference.getIsChecked()) {
+                if (isChecked) {
                     viewModel.addToDeletionSet(permissionTypePreference.getHealthPermissionType())
                 } else {
                     viewModel.removeFromDeletionSet(
@@ -475,5 +594,11 @@ open class AllDataFragment : Hilt_AllDataFragment() {
                 }
             }
         }
+    }
+
+    enum class DisplayType {
+        COMBINED_DATA,
+        MEDICAL_DATA,
+        FITNESS_DATA,
     }
 }

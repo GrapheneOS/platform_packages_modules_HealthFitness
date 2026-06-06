@@ -48,6 +48,9 @@ constructor(
 
     private fun format(@StringRes res: Int, record: BasalMetabolicRateRecord): String {
         val value = convertCaloriesFromWatts(record.basalMetabolicRate.inWatts)
-        return MessageFormat.format(context.getString(res), mapOf("count" to value))
+        return MessageFormat.format(
+            context.getString(res),
+            mapOf("count" to value, "formatted_count" to value),
+        )
     }
 }

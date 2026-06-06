@@ -16,6 +16,7 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
@@ -31,19 +32,16 @@ import java.lang.annotation.RetentionPolicy;
  * <li>Data Migration: migrating the data from the app using the data-migration APIs: {@link
  *     HealthConnectManager#startMigration}, {@link HealthConnectManager#writeMigrationData}, and
  *     {@link HealthConnectManager#finishMigration}
- *
- * @hide
  */
 @SystemApi
 public final class HealthConnectDataState implements Parcelable {
+
     /**
      * The default idle state of HealthConnect data restore process. This states means that nothing
      * related to the data restore process is undergoing. {@link #getDataRestoreError()} could
      * return an error for previous restoration attempt.
      *
      * <p>See also {@link DataRestoreState}
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_STATE_IDLE = 0;
 
@@ -54,8 +52,6 @@ public final class HealthConnectDataState implements Parcelable {
      * #RESTORE_STATE_IN_PROGRESS} state.
      *
      * <p>See also {@link DataRestoreState}
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_STATE_PENDING = 1;
 
@@ -66,20 +62,16 @@ public final class HealthConnectDataState implements Parcelable {
      * <p>After the restore process is finished, we'll come back to the {@link #RESTORE_STATE_IDLE}.
      *
      * <p>See also {@link DataRestoreState}
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_STATE_IN_PROGRESS = 2;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({RESTORE_STATE_IDLE, RESTORE_STATE_PENDING, RESTORE_STATE_IN_PROGRESS})
     public @interface DataRestoreState {}
 
     /**
      * No error.
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_ERROR_NONE = 0;
 
@@ -87,8 +79,6 @@ public final class HealthConnectDataState implements Parcelable {
      * An unknown error caused a failure in restoring the data.
      *
      * <p>This is a non-recoverable error.
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_ERROR_UNKNOWN = 1;
 
@@ -99,8 +89,6 @@ public final class HealthConnectDataState implements Parcelable {
      *
      * <p>For instance, this could have been caused by a network issue leading to download failure.
      * In such a case a retry would've been attempted, but eventually that failed as well.
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_ERROR_FETCHING_DATA = 2;
 
@@ -113,12 +101,10 @@ public final class HealthConnectDataState implements Parcelable {
      * <p>Until the module has been updated we'll be waiting in the {@link #RESTORE_STATE_PENDING}
      * state. Once the HealthConnect version on the device is updated and rebooted then the restore
      * will be attempted on the same device reboot.
-     *
-     * @hide
      */
     @SystemApi public static final int RESTORE_ERROR_VERSION_DIFF = 3;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         RESTORE_ERROR_NONE,
@@ -138,8 +124,6 @@ public final class HealthConnectDataState implements Parcelable {
      * #MIGRATION_STATE_APP_UPGRADE_REQUIRED} for more info.
      *
      * <p>See also {@link DataMigrationState}
-     *
-     * @hide
      */
     @SystemApi public static final int MIGRATION_STATE_IDLE = 0;
 
@@ -153,8 +137,6 @@ public final class HealthConnectDataState implements Parcelable {
      * <p>We can come here only from the {@link #MIGRATION_STATE_IDLE} state.
      *
      * <p>See also {@link DataMigrationState}
-     *
-     * @hide
      */
     @SystemApi public static final int MIGRATION_STATE_APP_UPGRADE_REQUIRED = 1;
 
@@ -168,8 +150,6 @@ public final class HealthConnectDataState implements Parcelable {
      * <p>We can come here only from the {@link #MIGRATION_STATE_IDLE} state.
      *
      * <p>See also {@link DataMigrationState}
-     *
-     * @hide
      */
     @SystemApi public static final int MIGRATION_STATE_MODULE_UPGRADE_REQUIRED = 2;
 
@@ -190,8 +170,6 @@ public final class HealthConnectDataState implements Parcelable {
      * state. For more info on this please see
      *
      * <p>See also {@link DataMigrationState}
-     *
-     * @hide
      */
     @SystemApi public static final int MIGRATION_STATE_IN_PROGRESS = 3;
 
@@ -211,8 +189,6 @@ public final class HealthConnectDataState implements Parcelable {
      * #MIGRATION_STATE_COMPLETE} (in case of timeout of 15 days).
      *
      * <p>See also {@link DataMigrationState}
-     *
-     * @hide
      */
     @SystemApi public static final int MIGRATION_STATE_ALLOWED = 4;
 
@@ -228,12 +204,10 @@ public final class HealthConnectDataState implements Parcelable {
      * </ul>
      *
      * <p>See also {@link DataMigrationState}
-     *
-     * @hide
      */
     @SystemApi public static final int MIGRATION_STATE_COMPLETE = 5;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         MIGRATION_STATE_IDLE,
@@ -281,7 +255,7 @@ public final class HealthConnectDataState implements Parcelable {
         return mDataMigrationState;
     }
 
-    /** @hide */
+    @Hide
     public HealthConnectDataState(
             @DataRestoreState int dataRestoreState,
             @DataRestoreError int dataRestoreError,

@@ -44,7 +44,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_DATA_
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getCreateMedicalDataSourceRequest;
 
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_READ_MEDICAL_RESOURCES_FIX_QUERY_LIMIT;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -65,7 +64,6 @@ import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.healthconnect.testing.shared.phr.PhrDataFactory;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
@@ -114,7 +112,7 @@ public class ReadMedicalResourcesByRequestCtsTest {
         mUtil = new PhrCtsTestUtils(TestUtils.getHealthConnectManager());
         mManager = TestUtils.getHealthConnectManager();
         if (TestUtils.setLowerRateLimitsForTesting(true)) {
-            mUtil.mLimitsAdjustmentForTesting = 10;
+            mUtil.mLimitsAdjustmentForTesting = 40;
         }
     }
 
@@ -544,7 +542,6 @@ public class ReadMedicalResourcesByRequestCtsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_PHR_READ_MEDICAL_RESOURCES_FIX_QUERY_LIMIT})
     public void
             testReadMedicalResourcesByRequest_moreTotalResourcesThanPageSize_returnsAllRequested()
                     throws InterruptedException {

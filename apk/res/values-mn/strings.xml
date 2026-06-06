@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Зөвшөөрөл болон өгөгдөл"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Төхөөрөмж дээрээ эрүүл мэнд, фитнесийн өгөгдлийг удирдаж, үүнд ямар апп хандаж болохыг хянана уу"</string>
     <string name="data_title" msgid="4456619761533380816">"Өгөгдөл, хандалт"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Эрүүл мэндийн түүхийг үзэх"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Өөрийн эрүүл мэндийн өгөгдөл болон уг өгөгдөлд ямар апп хандаж болохыг харна уу"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Өвчний түүхийг үзэх"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Өөрийн өвчний түүх болон үүнд ямар апп хандаж болохыг харна уу"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Бүх ангилал"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Бүх ангиллыг харах"</string>
     <string name="no_data" msgid="1906986019249068659">"Өгөгдөл байхгүй байна"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Төхөөрөмж"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Аппын зөвшөөрөл"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Аппууд болон зөвшөөрлөө удирдах"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>-с <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> апп хандах эрхтэй байна"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> аппаас <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> нь хандах эрхтэй байна"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> aппад хандах эрхтэй байна"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> апп хандах эрхтэй байна"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>-с <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> апп хандах эрхтэй байна"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> аппаас <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> нь хандах эрхтэй байна"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 апп хандах эрхтэй байна}other{# aпп хандах эрхтэй байна}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Байхгүй"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Орсон мэдээллийн дэлгэрэнгүй"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"шим тэжээл"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Эрүүл оршихуй"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"эрүүл оршихуй"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Шинж тэмдэг"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"шинж тэмдэг"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Өгөгдөл үзэх"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Өгөгдлийг удирдах"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Өгөгдлийг экспортлох"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Бүх апп"</string>
     <string name="can_read" msgid="4568261079308309564">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>-г унших боломжтой"</string>
     <string name="can_write" msgid="5082414937218423823">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>-г бичих боломжтой"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Идэвхгүй аппууд"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Эдгээр апп цаашид <xliff:g id="DATA_TYPE">%s</xliff:g>-г унших, бичих боломжгүй хэдий ч Health Connect-д өгөгдөл нь хадгалагдсан хэвээр байна"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Аппууд цаашид <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>-г унших эсвэл бичих боломжгүй болох бөгөөд Health Connect-д <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>-н ямар ч өгөгдөл хадгалаагүй байна"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Идэвхгүй өгөгдлийн сурвалж"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Эдгээр өгөгдлийн сурвалж цаашид <xliff:g id="DATA_TYPE">%s</xliff:g>-г унших, бичих боломжгүй хэдий ч Health Connect-д өгөгдөл нь хадгалагдсан хэвээр байна"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Өгөгдлийн сурвалжууд цаашид <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>-г унших, бичих боломжгүй бөгөөд Health Connect-д <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>-н ямар ч өгөгдөл хадгалаагүй байна"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Энэ өгөгдөлд идэвхтэй хугацаа, дасгалын төрөл, тойрог, давталт, дасгалын хугацаа эсвэл сэлэлтийн төрөл гэх мэт мэдээлэл багтана"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Энэ өгөгдөлд нойрны үе шатууд болон унтах хугацаа зэрэг мэдээлэл багтана"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Бүх оруулгыг харах"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Шатаасан калорийг унших"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Аппад шатаасан калори уншихыг зөвшөөрөх"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д өгөгдөлд ард хандахыг зөвшөөрөх үү?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Хэрэв та зөвшөөрвөл таныг ашиглаагүй байхад тус апп фитнес, эрүүл оршихуйн өгөгдөл, эрүүл мэндийн түүхэд хандах боломжтой."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Хэрэв та зөвшөөрвөл таныг ашиглаагүй байхад тус апп эрүүл мэндийн түүхэд хандах боломжтой."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Хэрэв та зөвшөөрвөл таныг уг аппыг ашиглаагүй байхад энэ апп фитнес, эрүүл оршихуйн өгөгдөл, өвчний түүхэд хандах боломжтой."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Хэрэв та зөвшөөрвөл таныг уг аппыг ашиглаагүй байхад энэ апп өвчний түүхэд хандах боломжтой."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Хэрэв та зөвшөөрвөл таныг ашиглаагүй байхад тус апп фитнес, эрүүл оршихуйн өгөгдөлд хандах боломжтой."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Хэрэв та зөвшөөрвөл таныг ашиглаагүй байхад тус апп Health Connect-н өгөгдөлд хандах боломжтой."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д өнгөрсөн цагийн өгөгдөлд хандахыг зөвшөөрөх үү?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д нэмэлт хандах эрхийг зөвшөөрөх үү?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> мөн Health Connect-н эдгээр тохиргоонд хандахыг хүсэж байна"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Бүх өгөгдөлд ард хандах"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Эрүүл мэндийн түүхэд ард хандах"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Дэвсгэрт өвчний түүхэд ард хандах"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Фитнес, эрүүл оршихуйн өгөгдөлд ард хандах"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Таныг энэ аппыг ашиглаагүй байхад фитнес, эрүүл оршихуйн өгөгдөл, эрүүл мэндийн түүхэд хандахыг нь зөвшөөрөх"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Таныг энэ аппыг ашиглаагүй байхад фитнес, эрүүл оршихуйн өгөгдөл, өвчний түүхэд хандахыг энэ аппад зөвшөөрнө"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Таныг энэ аппыг ашиглаагүй байхад тус өгөгдөлд хандахыг нь зөвшөөрөх"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Таныг энэ аппыг ашиглаагүй байхад тус өгөгдөлд хандахыг нь зөвшөөрөх"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Өгөгдөлд ард хандах"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Өнгөрсөн хугацааны өгөгдөлд хандах"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Энэ аппад <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>-с өмнө нэмсэн Health Connect-н өгөгдөлд хандахыг зөвшөөрөх"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Энэ аппад Health Connect-н өнгөрсөн цагийн бүх өгөгдөлд хандахыг зөвшөөрөх"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> таны эрүүл мэндийн түүхийн өнгөрсөн цагийн өгөгдөлд хандах эрх аль хэдийн авсан байна"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> таны өвчний түүхийн өмнөх өгөгдөлд хандах эрх аль хэдийн авсан байна"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Зөвшөөрлийн талаар илүү ихийг унших"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Бүх өгөгдөлд ард хандах"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Эрүүл мэндийн түүхэд ард хандах"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Дэвсгэрт өвчний түүхэд ард хандах"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Фитнес, эрүүл оршихуйн өгөгдөлд ард хандах"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Таныг энэ аппыг ашиглаагүй байхад фитнес, эрүүл оршихуйн өгөгдөл, эрүүл мэндийн түүхэд хандахыг нь зөвшөөрөх"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Таныг энэ аппыг ашиглаагүй байхад фитнес, эрүүл оршихуйн өгөгдөл, өвчний түүхэд хандахыг энэ аппад зөвшөөрнө"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Таныг энэ аппыг ашиглаагүй байхад тус өгөгдөлд хандахыг нь зөвшөөрөх"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Таныг энэ аппыг ашиглаагүй байхад тус өгөгдөлд хандахыг нь зөвшөөрөх"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Өгөгдөлд ард хандах"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Энэ аппад <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>-с өмнө нэмсэн Health Connect-н өгөгдөлд хандахыг зөвшөөрөх"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Энэ аппад Health Connect-н өнгөрсөн цагийн бүх өгөгдөлд хандахыг зөвшөөрөх"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д унших зөвшөөрлийг идэвхжүүлээгүй тул одоогоор ямар ч фитнесийн өгөгдлийг уншаагүй байна"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> таны эрүүл мэндийн түүхийн өмнөх өгөгдөлд хандах эрх аль хэдийн авсан байна. Үүнийг өөрчлөхийн тулд энэ аппад эрүүл мэндийн түүхийн зөвшөөрлийг унтраана уу"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Эрүүл мэндийн түүхийн зөвшөөрлийг удирдах"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> таны өвчний түүхийн өмнөх өгөгдөлд хандах эрх аль хэдийн авсан байна. Үүнийг өөрчлөхийн тулд энэ аппын хувьд өвчний түүхийн зөвшөөрлийг унтраана уу"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Өвчний түүхийн зөвшөөрлийг удирдах"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Энэ аппад арын эсвэл хуучин өгөгдлийн хандалтыг асаахын тулд дор хаяж нэг унших зөвшөөрлийг идэвхжүүлнэ үү"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Энэ аппад арын хэсгийн хандалтыг асаахын тулд дор хаяж нэг унших зөвшөөрлийг идэвхжүүлнэ үү"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Энэ аппад хуучин өгөгдлийн хандалтыг асаахын тулд дор хаяж нэг унших зөвшөөрлийг идэвхжүүлнэ үү"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Энэ аппад Health Connect-н өнгөрсөн цагийн бүх өгөгдөлд хандахыг зөвшөөрөх"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Та аппыг ашиглаагүй үедээ энэ аппад Health Connect-н өгөгдөлд хандахыг зөвшөөрөх"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Энэ аппад төхөөрөмжийн UDI-г Health Connect-н өгөгдөлд бичихийг зөвшөөрнө үү"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Идэвхтэй үед шатаасан калори"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"идэвхтэй үед шатаасан калори"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Идэвхтэй үед шатаасан калорийг унших"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"сарын тэмдэг хоорондох цус алдалт"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Сарын тэмдэг хоорондох цус алдалтыг унших"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Сарын тэмдэг хоорондох цус алдалтыг бичих"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Сарын тэмдгийн мөчлөгийн үе шат"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"сарын тэмдгийн мөчлөгийн үе шат"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Сарын тэмдгийн мөчлөгийн үе шатыг унших"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Сарын тэмдгийн мөчлөгийн үе шатыг бичих"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Сарын тэмдэг"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"сарын тэмдэг"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Сарын тэмдгийг унших"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"арьсны температур"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Арьсны температурыг унших"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Арьсны температурыг бичих"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Үүнд Health Connect-д синк хийж, нэмсэн бүх эрүүл мэндийн түүх багтана. Энэ нь таны өвчний бүрэн түүх биш байж болох ба үүнд таны эрүүл мэндийн түүхийн эмнэлгийн тодорхойлолт ордоггүй."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Эрүүл мэндийн бүх түүх"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"эрүүл мэндийн бүх түүх"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Эрүүл мэндийн бүх түүхийг бичих"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Үүнд Health Connect-д синк хийж, нэмсэн өвчний бүх түүх багтана. Энэ нь таны өвчний бүрэн түүх биш байж болох ба үүнд таны өвчний түүхийн эмнэлгийн тодорхойлолт ордоггүй."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Өвчний бүх түүх"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"өвчний бүх түүх"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Өвчний бүх түүхийг бичих"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Харшил"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"харшил"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Харшлын өгөгдлийг унших"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"согтууруулах ундааны хэрэглээ"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Согтууруулах ундааны хэрэглээг унших"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Согтууруулах ундааны хэрэглээг бичих"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Ханиад"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"ханиад"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Шинж тэмдгийг унших"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Шинж тэмдгийг бичих"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Тодорхойгүй"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Бага зэрэг"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Дунд зэрэг"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Ноцтой"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"“<xliff:g id="APP_NAME">%1$s</xliff:g>” г уншихыг зөвшөөрөх"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"“<xliff:g id="APP_NAME">%1$s</xliff:g>” г бичихийг зөвшөөрөх"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Зөвшөөрөх"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Бүгдийг зөвшөөрөх"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Бүү зөвшөөр"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Зөвшөөрөөд, үргэлжлүүлэх"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Та энэ аппад Health Connect-с уншуулмаар эсвэл үүнд бичүүлмээр байгаа өгөгдлөө сонгоно уу"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Энэ аппад Health Connect-с уншуулмаар байгаа өгөгдлөө сонгоно уу"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Энэ аппад Health Connect-д бичүүлмээр байгаа өгөгдлөө сонгоно уу"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Та энэ аппад Health Connect-с уншуулмаар эсвэл үүнд бичүүлмээр байгаа өгөгдлөө сонгоно уу"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Энэ аппад Health Connect-с уншуулмаар байгаа өгөгдлөө сонгоно уу"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Аппуудын хооронд өгөгдөл хуваалцах"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"<xliff:g id="APP_NAME">%1$s</xliff:g>-н өгөгдөл"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"<xliff:g id="APP_NAME">%1$s</xliff:g> аппад Health Connect-г ашиглан энэ төхөөрөмж дээрх бусад аппаас өгөгдөл уншихыг зөвшөөрнө үү"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Апп, төхөөрөмжүүдээ синк хийгээрэй"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"<xliff:g id="APP_NAME">%1$s</xliff:g> аппад Health Connect-г ашиглан энэ төхөөрөмжөөс бусад апп эсвэл төхөөрөмжөөс өгөгдөл уншихыг зөвшөөрнө үү. Энэ өгөгдлийг мөн таны хандах эрх өгсөн бусад апп унших боломжтой."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Энэ өгөгдлийг синк хийх боломжтой аппууд"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> таны өгөгдлийг хэрхэн ашигладгийг "<a href="%2$s">"нууцлалын бодлогоос"</a>" нь мэдэж аваарай."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect танд олон аппын хооронд эрүүл мэнд, фитнесийн өгөгдлөө хуваалцах боломжийг олгодог. Энэ нь таны өгөгдлийг аюулгүй байлгахын зэрэгцээ статистик, хэрэглээний түгжээг тайлахад тусалдаг."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Энэ өгөгдлийг синк хийх боломжтой төхөөрөмжүүд"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Идэвхжүүлэхийн тулд төхөөрөмжийн сонголт руу үргэлжлүүлнэ үү"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g>-н бүх зөвшөөрлийг зөвшөөрөх"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Та Health Connect-г ашиглан эрүүл мэнд, фитнесийн өгөгдлөө олон өгөгдлийн сурвалж хооронд хуваалцах боломжтой. Энэ нь танд статистик, хэрэглээг нээхэд туслахын зэрэгцээ таны өгөгдлийг найдвартай хадгална."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect-н тухай нэмэлт мэдээлэл"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"дэлгэх"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"хураах"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Хэрэв та унших эрх өгвөл апп шинэ өгөгдөл болон сүүлийн 30 хоногийн өгөгдлийг унших боломжтой"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Хэрэв та унших эрх өгвөл апп шинэ болон өмнөх өгөгдлийг унших боломжтой"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д Health Connect-д хандахыг зөвшөөрөх үү?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д фитнес, эрүүл оршихуйн өгөгдөлд хандахыг зөвшөөрөх үү?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"Та <xliff:g id="APP_NAME">%1$s</xliff:g> таны өгөгдлийг хэрхэн зохицуулдаг болохыг тухайн аппын <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>-с мэдэж авах боломжтой"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"нууцлалын бодлого"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д таны эрүүл мэндийн түүхэд хандахыг зөвшөөрөх үү?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"<xliff:g id="APP_NAME">%1$s</xliff:g>-д таны өвчний түүхэд хандахыг зөвшөөрөх үү?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Хэрэв та хандах эрх өгвөл тус апп харшил, лабораторийн хариу, вакцин болон бусад өгөгдлийг унших, бичих боломжтой\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Хэрэв та хандах эрх өгвөл тус апп харшил, лабораторийн хариу, вакцин болон бусад өгөгдлийг унших боломжтой\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Эрүүл мэндийн түүхийн тухай"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Өвчний түүхийн тухай"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Хуваалцах өгөгдөлд дараах багтана"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Хэрэв та зөвшөөрвөл <xliff:g id="APP_NAME">%1$s</xliff:g> таны эрүүл мэндийн түүхийг Health Connect-тай хуваалцах боломжтой."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Өөр өөр апп болон эх сурвалжийн эрүүл мэндийн түүхээ нэг дор байлгахын тулд синк хийнэ үү"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Хэрэв та зөвшөөрвөл <xliff:g id="APP_NAME">%1$s</xliff:g> таны өвчний түүхийг Health Connect-той хуваалцах боломжтой."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Өөр өөр апп, эх сурвалжаас өвчний түүхээ нэг дор байлгахын тулд синк хийнэ үү"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Бүх зөвшөөрлийг хасах уу?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Бүгдийг хасах"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-н аливаа өгөгдлийг унших эсвэл бичих боломжгүй болно.\n\nЭнэ нь байршил, камер эсвэл микрофон зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Мөн <xliff:g id="APP_NAME">%1$s</xliff:g>-н өгөгдлийг Health Connect-с устгана"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Фитнес болон эрүүл оршихуйн бүх зөвшөөрлийг хасах уу?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Мөн Health Connect-с <xliff:g id="APP_NAME">%1$s</xliff:g>-н фитнесийн өгөгдлийг устгах"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Эрүүл мэндийн түүхийн бүх зөвшөөрлийг хасах уу?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Мөн Health Connect-с <xliff:g id="APP_NAME">%1$s</xliff:g>-н эрүүл мэндийн түүхийг устгах"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Өвчний түүхийн бүх зөвшөөрлийг хасах уу?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Мөн Health Connect-с <xliff:g id="APP_NAME">%1$s</xliff:g>-н өвчний түүхийг устгах"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-с энэ өгөгдлийг унших, бичих боломжгүй болно.\n\nЭнэ нь камер, микрофон, байршил зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-с энэ өгөгдлийг унших, бичих боломжгүй болох бөгөөд үүнд арын өгөгдөл багтана.\n\nЭнэ нь камер, микрофон, байршил зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-с энэ өгөгдлийг унших, бичих боломжгүй болох бөгөөд үүнд хуучин өгөгдөл багтана.\n\nЭнэ нь камер, микрофон, байршил зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-н өгөгдлийг унших эсвэл бичих боломжгүй болох бөгөөд үүнд арын өгөгдөл багтана.\n\nЭнэ нь камер, микрофон, байршил зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-н өгөгдлийг унших эсвэл бичих боломжгүй болох бөгөөд үүнд хуучин өгөгдөл багтана.\n\nЭнэ нь камер, микрофон, байршил зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> цаашид Health Connect-н өгөгдлийг унших эсвэл бичих боломжгүй болох бөгөөд үүнд арын болон хуучин өгөгдөл багтана.\n\nЭнэ нь камер, микрофон, байршил зэрэг уг аппад байж болох бусад зөвшөөрөлд нөлөөлөхгүй."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Мөн Health Connect-с <xliff:g id="APP_NAME">%1$s</xliff:g>-н фитнесийн өгөгдөл болон эрүүл мэндийн түүхийг устгах"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Мөн Health Connect-с <xliff:g id="APP_NAME">%1$s</xliff:g>-н фитнесийн өгөгдөл, өвчний түүхийг устгах"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Энэ аппын зөвшөөрлүүдийг хассан"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Мөн Health Connect-н бүх өгөгдлийг устгах"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Дараах өдөр"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Зөвшөөрөл"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Фитнес, эрүүл мэнд"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Дасгал, унтлага, шим тэжээл ба бусад"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Эрүүл мэндийн түүх"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"эрүүл мэндийн түүх"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Өвчний түүх"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"өвчний түүх"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Лабораторийн хариу, эм, вакцин ба бусад"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Аппын зөвшөөрлийг хассан"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect <xliff:g id="APP_DATA">%s</xliff:g>-н зөвшөөрлийг хассан"</string>
@@ -503,8 +525,8 @@
     <string name="no_last_export_message" msgid="8138900854579872667">"Сүүлийн экспорт: байхгүй"</string>
     <string name="last_export_file_location" msgid="4069435932524304633">"<xliff:g id="EXPORT_APP_NAME">%1$s</xliff:g> • <xliff:g id="EXPORT_FILE_NAME">%2$s</xliff:g>"</string>
     <string name="scheduled_export" msgid="8737660963687364370">"Хуваарьт экспорт"</string>
-    <string name="import_data" msgid="404502315533233094">"Өгөгдөл импорт хийх"</string>
-    <string name="import_data_description" msgid="4040178599441724296">"Өмнө нь экспорт хийсэн файлаас өгөгдөл сэргээнэ үү"</string>
+    <string name="import_data" msgid="404502315533233094">"Өгөгдөл импортлох"</string>
+    <string name="import_data_description" msgid="4040178599441724296">"Өмнө нь экспортолсон файлаас өгөгдөл сэргээнэ үү"</string>
     <string name="import_error_banner_title" msgid="1480977889067027790">"Өгөгдлийг сэргээж чадсангүй"</string>
     <string name="import_wrong_file_error_banner_button" msgid="1518043363477255045">"Файл сонгох"</string>
     <string name="import_wrong_file_error_banner_summary" msgid="4857514343099050126">"Таны сонгосон файл сэргээхэд тохиромжгүй байна. Экспорт хийсэн зөв файлыг сонгоно уу."</string>
@@ -530,10 +552,10 @@
     <string name="export_invalid_storage" msgid="1459055934301871321">"Өгөгдлөө экспорт хийхэд зориулсан үүлэн хадгалах сангийн аппыг сонгоно уу"</string>
     <string name="export_default_file_name" msgid="1146984404965754445">"Health Connect"</string>
     <string name="export_default_file_name_with_sequence" msgid="2380551038319211752">"Health Connect (<xliff:g id="EXPORT_SEQUENTIAL_NUMBER">%1$s</xliff:g>)"</string>
-    <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"Энэ файлыг импорт хийх үү?"</string>
-    <string name="import_confirmation_dialog_text" msgid="7274564242039735667">"<xliff:g id="FILE_NAME">%1$s</xliff:g>-г Health Connect руу импорт хийнэ"</string>
+    <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"Энэ файлыг импортлох уу?"</string>
+    <string name="import_confirmation_dialog_text" msgid="7274564242039735667">"<xliff:g id="FILE_NAME">%1$s</xliff:g>-г Health Connect руу импортолно"</string>
     <string name="import_confirmation_dialog_cancel_button" msgid="4323351978842360895">"Цуцлах"</string>
-    <string name="import_confirmation_dialog_import_button" msgid="7090219024758375606">"Импорт хийх"</string>
+    <string name="import_confirmation_dialog_import_button" msgid="7090219024758375606">"Импортлох"</string>
     <string name="import_notification_import_in_progress_title" msgid="4657602436278942808">"Health Connect сэргээж байна"</string>
     <string name="import_notification_import_complete_title" msgid="7493223782222480412">"Health Connect сэргээж дууслаа"</string>
     <string name="import_in_progress_toast_text" msgid="3363548588078895706">"Сэргээж байна"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Play Store луу очих"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Health Connect-г ашиглаж эхлээрэй"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect таны эрүүл мэнд, фитнесийн өгөгдлийг хадгалснаар та төхөөрөмж дээрээ байгаа өөр өөр аппуудыг энгийн аргаар синк хийх боломжтой"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect өөр өөр аппаас эрүүл мэнд, фитнесийн өгөгдлийг тань хадгалж, синк хийдэг.\n\nДасгалын харилцан үйлдэл, алхсан тоо, шим тэжээл, унтлага болон бусад "<b>"фитнес, эрүүл оршихуйн өгөгдөл"</b>\n\n"Вакцин, лабораторийн хариу болон бусад "<b>"эрүүл мэндийн түүх"</b></string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect өөр өөр аппаас эрүүл мэнд, фитнесийн өгөгдлийг тань хадгалж, синк хийдэг.\n\nДасгалын үргэлжлэх хугацаа, алхам, шим тэжээл, нойр болон бусад "<b>"фитнес, эрүүл оршихуйн өгөгдөл"</b>\n\n"Вакцин, лабораторийн хариу болон бусад "<b>"өвчний түүх"</b></string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Та Health Connect-р дараахыг хийх боломжтой:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Аппуудтайгаа өгөгдөл хуваалцах"</b>\n"Апп тус бүрийн Health Connect-д унших, бичих боломжтой өгөгдлийг сонгоно уу"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Тохиргоо, нууцлалаа удирдах"</b>\n"Хүссэн үедээ аппын зөвшөөрлийг өөрчилж, өгөгдлөө удирдана уу"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{Тэргэнцрийг 1 удаа түрэх}other{Тэргэнцрийг # удаа түрэх}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 л}other{# л}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 литр}other{# литр}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 мл}other{# мл}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 миллилитр}other{# миллилитр}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 давхар}other{# давхар}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 м}other{# м}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 метр}other{# метр}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{Электрон тамхины {quantity} соролт}other{Электрон тамхины {quantity} соролт}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} тамхи}other{{quantity} тамхи}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} тодорхойгүй"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Тодорхойгүй уух зүйл"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Шар айраг"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Дарс"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Водка"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Жийн"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Виски"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Рум"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Текила"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Лагер"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Алимны дарс"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Сакэ"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Шочу"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Сөжү"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Зөгийн балтай сархад"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Абсент"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Брэнди"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Коктейль"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Чухай"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Хайбол"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Хэмжээ"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Эзлэхүүнд эзлэх спиртийн хувь"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Тэмдэглэл"</string>
+    <string name="details_title" msgid="8411891773854413790">"Дэлгэрэнгүй"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Өндгөн эс ялгарлын урьдал үе"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Шар биеийн үе"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Тодорхойгүй үе"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g> дахь өдөр"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g>мин"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g>цаг <xliff:g id="MIN">%2$s</xliff:g>мин"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g>ц <xliff:g id="MIN">%2$s</xliff:g>м"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g>цаг"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 цаг}other{# цаг}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 калори}other{# калори}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 кал}other{# кал}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 кЖ}other{# кЖ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 киложоуль}other{# киложоуль}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 калори}other{{formatted_count} калори}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 ккал}other{{formatted_count} ккал}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 кЖ}other{{formatted_count} кЖ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 киложоуль}other{{formatted_count} киложоуль}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 хувь}other{# хувь}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Цуцлах"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Болсон"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Автоматаар устгах асаалттай байна. # сараас илүү болсон өгөгдлийг устгана}other{Автоматаар устгах асаалттай байна. # сараас илүү болсон өгөгдлийг устгана}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Автоматаар устгах унтраалттай байна"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Аппын чухал байдлын эрэмбэ тохируулах"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Хэрэв нэгээс олон апп <xliff:g id="DATA_TYPE">%s</xliff:g>-н өгөгдөл нэмбэл Health Connect нь уг жагсаалт дахь хамгийн дээр байх аппыг чухалчилна. Аппуудыг дахин эрэмбэлэхийн тулд чирнэ үү."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Хадгалах"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Health Connect өгөгдлийг сэргээж байна"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Ойлголоо"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Шинэчлэх шаардлагатай"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Өгөгдлөө үргэлжлүүлэн сэргээхээс өмнө утасны системээ шинэчилнэ үү."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Одоо шинэчлэх"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Өгөгдлөө үргэлжлүүлэн сэргээх бол төхөөрөмжийнхөө системийг шинэчилнэ үү."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Шинэчлэлт байгаа эсэхийг шалгах"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Өгөгдлийн нийт дүн"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Өгөгдлийн сурвалж"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Өгөгдлийн нийт дүн хэрхэн өөрчлөгдөж болохыг харахын тулд өгөгдлийн сурвалжийг жагсаалтад нэмнэ үү. Энэ жагсаалтаас өгөгдлийн сурвалжийг хасах нь үүнийг нийт дүнд хувь нэмэр оруулахыг зогсоох ч бичих зөвшөөрөлтэй хэвээр байх болно."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Эрүүл мэндийн өгөгдлийнхөө аюулгүй байдлыг нэмэгдүүлэх үүднээс энэ төхөөрөмжид ПИН, хээ, нууц үг тохируулна уу"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Дэлгэцийн түгжээ тохируулах"</string>
     <string name="select_all" msgid="837499881590001166">"Бүгдийг сонгох"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"сонгох"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Холбогдсон аппууд цаашид Health Connect-с энэ өгөгдлийг унших боломжгүй болно"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Тэмдэглэсэн"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Тэмдэглээгүй"</string>
+    <string name="selected" msgid="2421505215017029361">"Сонгосон"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Сонгоогүй"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Дасгалын газрын зургийн маршрут боломжтой"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Дараагийн өдөр"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Дараагийн долоо хоног"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Бичих эрх"</string>
     <string name="read_access" msgid="3317759826769372785">"Унших эрх"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="OTHER_NUMBER">%2$d</xliff:g>-с <xliff:g id="NUMBER_0">%1$d</xliff:g> аппыг зөвшөөрсөн"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Ямар ч апп хүсэлт гаргаагүй"</string>
     <string name="allowed" msgid="4158456017482263737">"Зөвшөөрсөн"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Одоогийн төхөөрөмж"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Үл мэдэгдэх төхөөрөмж"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Төхөөрөмжийн мэдээлэл"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Энэ төхөөрөмжийн цуглуулсан өгөгдлийг Health Connect-д хадгалах бөгөөд холбогдсон аппууд эндээс үүнд хандана"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Энэ төхөөрөмжийн цуглуулсан өгөгдлийг Health Connect-д хадгалах бөгөөд холбоотой аппууд өгөгдөлд хандана"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Энэ төхөөрөмж алхмын тоо хянахыг дэмждэггүй боловч Health Connect-д хадгалсан өгөгдөлтэй байна"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Энэ төхөөрөмж алхам хянадаггүй"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Бичихийг зөвшөөрсөн"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Төхөөрөмжийн өгөгдөл"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Төхөөрөмжийг удирдах"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Төхөөрөмжийн өгөгдлийг харах"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Таны утсан дээр хянасан алхмын тоо Health Connect-д гарч ирнэ"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Энэ төхөөрөмжийн хянасан алхмын тоо одоо Health Connect-д хадгалагдаж байгаа тул холбогдсон аппууд үүнд хандах боломжтой"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Health Connect-д синк хийх"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Таны утсан дээр хянасан алхмын тоо Health Connect-д гарч ирнэ"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Энэ төхөөрөмжийн хянасан алхмын тоо одоо Health Connect-д хадгалагдаж байгаа тул холбогдсон аппууд үүнд хандах боломжтой"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Хаах"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Хянах"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Health Connect дээр одоо алхмын тоо бий"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Энэ төхөөрөмжийн хянасан алхмын тоо одоо Health Connect-д хадгалагдаж байгаа тул холбогдсон аппууд үүнд хандах боломжтой"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Одоо Health Connect дээр алхмын тоо бий"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Одоо энэ төхөөрөмжийн хянасан алхмын тоог Health Connect-д хадгалах ба холбоотой аппууд энэ өгөгдөлд хандах боломжтой"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Таны утсан дээр хянасан дасгал, хөдөлгөөний өгөгдөл Health Connect-д харагдана"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Одоо энэ төхөөрөмжийн хянасан алхмын тоо, зай, калорийг Health Connect-д хадгалах ба холбоотой аппууд энэ өгөгдөлд хандах боломжтой"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Таны эрүүл мэндийн апп"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Таны эрүүл мэндийн өгөгдөл"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Сонголт"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Та Health Connect-г ашиглан эрүүл мэнд, фитнесийн өгөгдлөө олон өгөгдлийн сурвалж хооронд хуваалцах боломжтой. Энэ нь танд статистик, хэрэглээг нээхэд туслахын зэрэгцээ таны өгөгдлийг найдвартай хадгална."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Health Connect-н тухай нэмэлт мэдээлэл"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Таны өгөгдөл болон үүнд хандаж болох өгөгдлийн сурвалжууд"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Таны өгөгдлийг саяхан ашигласан апп"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Эрүүл мэндийн өгөгдөлд хандах боломжтой төхөөрөмжүүдийг хянах"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Health Connect-тэй ажилладаг аппыг суулгаж эндээс харна уу"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Тохирох аппыг харах"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Эрүүл мэндийн бусад аппыг харах"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Холбогдоогүй"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Энэ аппыг Health Connect-д холбохын тулд товшино уу"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Ямар төхөөрөмж Health Connect-той өгөгдөл синк хийх боломжтойг хянана"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Идэвхжүүлсэн"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Идэвхжүүлээгүй"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Энэ утас"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Төхөөрөмжийн хандалт"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g>-н тохиргоо"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ALL_TYPES">%2$d</xliff:g>-с <xliff:g id="ENABLED_TYPES">%1$d</xliff:g>-г идэвхжүүлсэн"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Тодорхойгүй"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Цаг"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Утас"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Жин"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Бөгж"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Толгойд зүүх төхөөрөмж"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Фитнесийн бугуйвч"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Цээжний оосор"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Ухаалаг дэлгэц"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Хэрэглэгчийн эрүүл мэндийн төхөөрөмж"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Нүдний шил"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Чихний зүүсгэл"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Фитнесийн машин"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Фитнесийн тоног төхөөрөмж"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Зөөврийн компьютер"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Метр"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Одоо биш"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Бүх шинж тэмдэг"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"шинж тэмдэг"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Батгаших талаарх өгөгдлийг унших"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Батгаших талаарх өгөгдлийг бичих"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Хумс хэврэгших талаарх өгөгдлийг унших"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Хумс хэврэгших талаарх өгөгдлийг бичих"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Хэл үрэвсэх талаар унших"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Хэл үрэвсэх талаар бичих"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Жихүүцэх талаарх өгөгдлийг унших"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Жихүүцэх талаарх өгөгдлийг бичих"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Шингэн дутагдах талаарх өгөгдлийг унших"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Шингэн дутагдах талаарх өгөгдлийг бичих"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Арьс хуурайших талаарх өгөгдлийг унших"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Арьс хуурайших талаарх өгөгдлийг бичих"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Халуурах талаарх өгөгдлийг унших"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Халуурах талаарх өгөгдлийг бичих"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Үе мөч өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Үе мөч өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Үе мөч хөших талаарх өгөгдлийг унших"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Үе мөч хөших талаарх өгөгдлийг бичих"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Булчин өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Булчин өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Ухаан алдах талаарх өгөгдлийг унших"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Ухаан алдах талаарх өгөгдлийг бичих"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Дасгал хийх чадвар буурах талаарх өгөгдлийг унших"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Дасгал хийх чадвар буурах талаарх өгөгдлийг бичих"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Жин тодорхойгүй шалтгаанаар өөрчлөгдөх талаарх өгөгдлийг унших"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Жин тодорхойгүй шалтгаанаар өөрчлөгдөх талаарх өгөгдлийг бичих"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Бие ерөнхийдөө өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Бие ерөнхийдөө өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Ядаргааны талаарх өгөгдлийг унших"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Ядаргааны талаарх өгөгдлийг бичих"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Өтгөн хатах талаарх өгөгдлийг унших"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Өтгөн хатах талаарх өгөгдлийг бичих"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Суулгах талаарх өгөгдлийг унших"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Суулгах талаарх өгөгдлийг бичих"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Хоолны дуршил алдагдах талаарх өгөгдлийг унших"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Хоолны дуршил алдагдах талаарх өгөгдлийг бичих"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Дотор муухайрах талаарх өгөгдлийг унших"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Дотор муухайрах талаарх өгөгдлийг бичих"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Ходоод өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Ходоод өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Бөөлжих талаарх өгөгдлийг унших"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Бөөлжих талаарх өгөгдлийг бичих"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Цээж өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Цээж өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Цээж давчдах талаарх өгөгдлийг унших"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Цээж давчдах талаарх өгөгдлийг бичих"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Ханиалгах талаарх өгөгдлийг унших"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Ханиалгах талаарх өгөгдлийг бичих"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Зүрх дэлсэх талаарх өгөгдлийг унших"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Зүрх дэлсэх талаарх өгөгдлийг бичих"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Амьсгал давчдах талаарх өгөгдлийг унших"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Амьсгал давчдах талаарх өгөгдлийг бичих"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Цээж шуугих талаарх өгөгдлийг унших"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Цээж шуугих талаарх өгөгдлийг бичих"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Цээж хорсох талаарх өгөгдлийг унших"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Цээж хорсох талаарх өгөгдлийг бичих"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Зүрхний хэм алдагдах талаарх өгөгдлийг унших"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Зүрхний хэм алдагдах талаарх өгөгдлийг бичих"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Зүрх дэлсэх, хурдан, жигд бус цохих талаарх өгөгдлийг унших"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Зүрх дэлсэх, хурдан, жигд бус цохих талаарх өгөгдлийг бичих"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Залгихад хүндрэлтэй байх талаарх өгөгдлийг унших"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Залгихад хүндрэлтэй байх талаарх өгөгдлийг бичих"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Толгой эргэх талаарх өгөгдлийг унших"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Толгой эргэх талаарх өгөгдлийг бичих"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Чих өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Чих өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Үс унах талаарх өгөгдлийг унших"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Үс унах талаарх өгөгдлийг бичих"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Толгой өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Толгой өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Нус гоожих талаарх өгөгдлийг унших"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Нус гоожих талаарх өгөгдлийг бичих"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Найтаах талаарх өгөгдлийг унших"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Найтаах талаарх өгөгдлийг бичих"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Хоолой өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Хоолой өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Хамар битүүрэх талаарх өгөгдлийг унших"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Хамар битүүрэх талаарх өгөгдлийг бичих"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Нуруу өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Нуруу өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Доод нуруу өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Доод нуруу өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Халуу дүүгэх талаарх өгөгдлийг унших"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Халуу дүүгэх талаарх өгөгдлийг бичих"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Шөнө хөлрөх талаарх өгөгдлийг унших"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Шөнө хөлрөх талаарх өгөгдлийг бичих"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Хавагнах талаарх өгөгдлийг унших"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Хавагнах талаарх өгөгдлийг бичих"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Хорхойсох талаарх өгөгдлийг унших"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Хорхойсох талаарх өгөгдлийг бичих"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Гэдэс дүүрэх талаарх өгөгдлийг унших"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Гэдэс дүүрэх талаарх өгөгдлийг бичих"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Зангирах талаарх өгөгдлийг унших"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Зангирах талаарх өгөгдлийг бичих"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Хэвлийгээр өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Хэвлийгээр өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Хөх эмзэглэх талаарх өгөгдлийг унших"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Хөх эмзэглэх талаарх өгөгдлийг бичих"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Аарцаг өвдөх талаарх өгөгдлийг унших"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Аарцаг өвдөх талаарх өгөгдлийг бичих"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Үтрээ хуурайших талаарх өгөгдлийг унших"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Үтрээ хуурайших талаарх өгөгдлийг бичих"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Үтрээ загатнах талаарх өгөгдлийг унших"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Үтрээ загатнах талаарх өгөгдлийг бичих"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Уймраа болох талаарх өгөгдлийг унших"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Уймраа болох талаарх өгөгдлийг бичих"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Сэтгэл санааны байдал өөрчлөгдөх талаарх өгөгдлийг унших"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Сэтгэл санааны байдал өөрчлөгдөх талаарх өгөгдлийг бичих"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Ой санамж алдагдах талаарх өгөгдлийг унших"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Ой санамж алдагдах талаарх өгөгдлийг бичих"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Нойрмоглох талаарх өгөгдлийг унших"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Нойрмоглох талаарх өгөгдлийг бичих"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Нойр өөрчлөгдөх талаарх өгөгдлийг унших"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Нойр өөрчлөгдөх талаарх өгөгдлийг бичих"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Нойргүйдэх талаарх өгөгдлийг унших"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Нойргүйдэх талаарх өгөгдлийг бичих"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Хурхирах талаарх өгөгдлийг унших"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Хурхирах талаарх өгөгдлийг бичих"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Батгаших"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"батгаших"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Хэвлийгээр өвдөх"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"хэвлийгээр өвдөх"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Нуруу өвдөх"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"нуруу өвдөх"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Гэдэс дүүрэх"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"гэдэс дүүрэх"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Уймраа болох"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"уймраа болох"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Хөх эмзэглэх"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"хөх эмзэглэх"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Хумс хэврэгших"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"хумс хэврэгших"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Хэл үрэвсэх"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"хэл үрэвсэх"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Цээж өвдөх"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"цээж өвдөх"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Цээж давчдах"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"цээж давчдах"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Жихүүцэх"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"жихүүцэх"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Өтгөн хатах"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"өтгөн хатах"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Ханиалгах"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"ханиалгах"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Зангирах"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"зангирах"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Хорхойсох"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"хорхойсох"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Шингэн дутагдах"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"шингэн дутагдах"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Суулгах"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"суулгах"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Залгихад хүндрэлтэй байх"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"залгихад хүндрэлтэй байх"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Толгой эргэх"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"толгой эргэх"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Арьс хуурайших"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"арьс хуурайших"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Чих өвдөх"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"чих өвдөх"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Ядаргаа"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"ядаргаа"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Халуурах"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"халуурах"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Бие ерөнхийдөө өвдөх"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"бие ерөнхийдөө өвдөх"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Үс унах"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"үс унах"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Толгой өвдөх"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"толгой өвдөх"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Цээж хорсох"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"цээж хорсох"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Зүрх дэлсэх"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"зүрх дэлсэх"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Халуун дүүгэх"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"халуу дүүгэх"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Нойргүйдэх"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"нойргүйдэх"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Үе мөч өвдөх"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"үе мөч өвдөх"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Үе мөч хөших"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"үе мөч хөших"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Хоолны дуршил алдагдах"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"хоолны дуршил алдагдах"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Ухаан алдах"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"ухаан алдах"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Доод нуруу өвдөх"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"доод нуруу өвдөх"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Ой санамж алдагдах"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"ой санамж алдагдах"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Сэтгэл санааны байдал өөрчлөгдөх"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"сэтгэл санааны байдал өөрчлөгдөх"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Булчин өвдөх"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"булчин өвдөх"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Дотор муухайрах"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"дотор муухайрах"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Шөнө хөлрөх"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"шөнө хөлрөх"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Аарцаг өвдөх"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"аарцаг өвдөх"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Зүрх дэлсэх, хурдан, жигд бус цохих"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"зүрх дэлсэх, хурдан, жигд бус цохих"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Дасгал хийх чадвар буурах"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"дасгал хийх чадвар буурах"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Нус гоожих"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"нус гоожих"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Амьсгал давчдах"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"амьсгал давчдах"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Зүрхний хэм алдагдах"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"зүрхний хэм алдагдах"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Нойр өөрчлөгдөх"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"нойр өөрчлөгдөх"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Нойрмоглох"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"нойрмоглох"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Найтаах"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"найтаах"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Хурхирах"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"хурхирах"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Хоолой өвдөх"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"хоолой өвдөх"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Ходоод өвдөх"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"ходоод өвдөх"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Хамар битүүрэх"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"Хамар битүүрэх"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Жин тодорхойгүй шалтгаанаар өөрчлөгдөх"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"жин тодорхойгүй шалтгаанаар өөрчлөгдөх"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Үтрээ хуурайших"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"үтрээ хуурайших"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Үтрээ загатнах"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"үтрээ загатнах"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Бөөлжих"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"бөөлжих"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Хавагнах"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"хавагнах"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Цээж шуугих"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"цээж шуугих"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>-с <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g>-г сонгосон"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Энэ хуримтлалын картын өгөгдлийн ангилал"</string>
 </resources>

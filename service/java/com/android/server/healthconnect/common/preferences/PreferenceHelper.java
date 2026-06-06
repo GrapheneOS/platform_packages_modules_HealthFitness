@@ -20,6 +20,7 @@ import static com.android.server.healthconnect.storage.request.UpsertTableReques
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NOT_NULL_UNIQUE;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NULL;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -42,10 +43,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A helper class to store user preferences, set in UI APK for the platform.
- *
- * @hide
  */
-// TODO(b/303023796): Make this final.
+@Hide
 public class PreferenceHelper extends DatabaseHelper {
     private static final String TAG = "PreferenceHelper";
     private static final String TABLE_NAME = "preference_table";

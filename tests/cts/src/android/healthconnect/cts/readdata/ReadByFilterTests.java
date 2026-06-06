@@ -26,6 +26,8 @@ import static android.healthconnect.testing.shared.DataFactory.getTotalCaloriesB
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.junit.Assert.assertThrows;
+
 import static java.time.temporal.ChronoUnit.DAYS;
 import static java.time.temporal.ChronoUnit.HOURS;
 
@@ -34,6 +36,7 @@ import android.health.connect.LocalTimeRangeFilter;
 import android.health.connect.ReadRecordsRequest;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.Record;
@@ -41,10 +44,14 @@ import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.TotalCaloriesBurnedRecord;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.cts.testapphelpers.TestAppProxy;
+import android.healthconnect.testing.cts.testapphelpers.TestAppRule;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.platform.app.InstrumentationRegistry;
+
+import com.android.healthfitness.flags.Flags;
 
 import org.junit.After;
 import org.junit.Before;
@@ -60,24 +67,41 @@ public class ReadByFilterTests {
     private static final String PKG_TEST_APP = "android.healthconnect.cts.testapp.readWritePerms.A";
 
     private Context mContext;
-    private TestAppProxy mTestApp;
 
-    @Rule
-    public AssumptionCheckerRule mSupportedHardwareRule =
+    @Rule(order = 0)
+    public final AssumptionCheckerRule mSupportedHardwareRule =
             new AssumptionCheckerRule(
                     DeviceSupportUtils::isHealthConnectFullySupported,
                     "Tests should run on supported hardware only.");
 
+    @Rule(order = 1)
+    public final TestAppRule mTestAppRule = new TestAppRule.Builder(PKG_TEST_APP).build();
+
+    private final TestAppProxy mTestApp = mTestAppRule.getProxy();
+
     @Before
     public void setup() throws InterruptedException {
         mContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        mTestApp = TestAppProxy.forPackageName(PKG_TEST_APP);
         TestUtils.deleteAllDataFromHealthConnect();
     }
 
     @After
     public void tearDown() throws InterruptedException {
         TestUtils.deleteAllDataFromHealthConnect();
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
+    })
+    public void readDataWithDataOriginsAndDeviceId_throws() {
+        ReadRecordsRequestUsingFilters.Builder<DistanceRecord> requestBuilder =
+                new ReadRecordsRequestUsingFilters.Builder<>(DistanceRecord.class)
+                        .setDeviceId("Foo")
+                        .addDataOrigins(new DataOrigin.Builder().setPackageName("Bar").build());
+        Throwable thrown = assertThrows(IllegalStateException.class, requestBuilder::build);
+        assertThat(thrown).hasMessageThat().contains("Cannot set both device id and data origins");
     }
 
     @Test

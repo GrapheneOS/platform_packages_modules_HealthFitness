@@ -17,12 +17,18 @@
  */
 package com.android.healthconnect.controller.data.appdata
 
+import android.health.connect.HealthDataCategory
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.android.healthconnect.controller.data.api.PermissionTypesPerCategory
+import com.android.healthconnect.controller.data.appdata.api.IGetAppFitnessPermissionTypesUseCase
+import com.android.healthconnect.controller.data.appdata.api.IGetAppMedicalPermissionTypesUseCase
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.getAllSymptomPermissionTypes
 import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewModel
+import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
@@ -37,7 +43,8 @@ class AppDataViewModel
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val loadAllDataUseCase: AllDataUseCase,
+    private val getAppFitnessPermissionTypesUseCase: IGetAppFitnessPermissionTypesUseCase,
+    private val getAppMedicalPermissionTypesUseCase: IGetAppMedicalPermissionTypesUseCase,
 ) : DeletionDataViewModel() {
 
     companion object {
@@ -74,13 +81,30 @@ constructor(
     val appInfo: LiveData<AppMetadata>
         get() = _appInfo
 
+    fun prepareDeletionType(): DeletionType.DeleteHealthPermissionTypesFromApp? {
+        val typesToDelete = setOfPermissionTypesToBeDeleted.value.orEmpty().toMutableSet()
+        if (typesToDelete.contains(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)) {
+            typesToDelete.remove(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
+            typesToDelete.addAll(getAllSymptomPermissionTypes())
+        }
+
+        return _appInfo.value?.let { currentAppInfo ->
+            DeletionType.DeleteHealthPermissionTypesFromApp(
+                healthPermissionTypes = typesToDelete,
+                totalPermissionTypes = numOfPermissionTypes,
+                packageName = currentAppInfo.packageName,
+                appName = currentAppInfo.appName,
+            )
+        }
+    }
+
     fun loadAppData(packageName: String) {
         _appFitnessData.postValue(AppDataState.Loading)
         _appMedicalData.postValue(AppDataState.Loading)
         numOfPermissionTypes = 0
         viewModelScope.launch {
-            val fitnessData = async { loadAllDataUseCase.loadFitnessAppData(packageName) }
-            val medicalData = async { loadAllDataUseCase.loadMedicalAppData(packageName) }
+            val fitnessData = async { getAppFitnessPermissionTypesUseCase.invoke(packageName) }
+            val medicalData = async { getAppMedicalPermissionTypesUseCase.invoke(packageName) }
 
             handleResult(fitnessData.await(), _appFitnessData)
             handleResult(medicalData.await(), _appMedicalData)
@@ -95,6 +119,17 @@ constructor(
             is UseCaseResults.Success -> {
                 liveData.postValue(AppDataState.WithData(result.data))
                 numOfPermissionTypes += result.data.sumOf { it.data.size }
+                // TODO (b/376085888) Extract to separate useCase
+                // If Symptoms is part of the categories loaded, we must manually add
+                // the number of permission types
+                if (
+                    result.data.any { permTypesPerCat ->
+                        permTypesPerCat.category == HealthDataCategory.SYMPTOMS &&
+                            permTypesPerCat.data.isNotEmpty()
+                    }
+                ) {
+                    numOfPermissionTypes += getAllSymptomPermissionTypes().size - 1
+                }
             }
             is UseCaseResults.Failed -> liveData.postValue(AppDataState.Error)
         }

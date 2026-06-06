@@ -18,6 +18,7 @@ package com.android.server.healthconnect.storage.utils;
 
 import static com.android.server.healthconnect.storage.utils.StorageUtils.SELECT_ALL;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.StringDef;
 
@@ -29,16 +30,15 @@ import java.util.Objects;
 
 /**
  * Represents SQL join. Default join type is INNER join.
- *
- * @hide
  */
+@Hide
 public final class SqlJoin {
     public static final String SQL_JOIN_INNER = "INNER";
     public static final String SQL_JOIN_LEFT = "LEFT";
 
     public static final String INNER_QUERY_ALIAS = "inner_query_result";
 
-    /** @hide */
+    @Hide
     @StringDef(
             value = {
                 SQL_JOIN_INNER,

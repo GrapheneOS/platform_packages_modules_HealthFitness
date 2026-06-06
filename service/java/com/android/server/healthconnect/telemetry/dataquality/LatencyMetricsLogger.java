@@ -18,18 +18,18 @@ package com.android.server.healthconnect.telemetry.dataquality;
 
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_LATENCY_STATS__SESSION_DATA_TYPE__SESSION_DATA_TYPE_EXERCISE;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
+import android.health.connect.device.SyntheticPackageNameMatcher;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector.LatencyMetricsData;
 
 import java.util.List;
 
 /**
  * Logs Health Connect latency stats.
- *
- * @hide
  */
+@Hide
 public final class LatencyMetricsLogger {
 
     private final HealthFitnessStatsLog mStatsLog;
@@ -43,9 +43,6 @@ public final class LatencyMetricsLogger {
 
     /** Write Health Connect latency stats to statsd. */
     public void log() {
-        if (!Flags.latencyMetricsFlag()) {
-            return;
-        }
         List<LatencyMetricsData> exerciseSessionLatencyMetrics =
                 mLatencyMetricsCollector.readLastWeekExerciseSessions();
         List<LatencyMetricsData> sleepSessionLatencyMetrics =
@@ -64,7 +61,8 @@ public final class LatencyMetricsLogger {
         for (LatencyMetricsData latencyMetricsData : latencyMetricsDataList) {
             mStatsLog.write(
                     HealthFitnessStatsLog.HEALTH_CONNECT_LATENCY_STATS,
-                    latencyMetricsData.packageName(),
+                    SyntheticPackageNameMatcher.replaceAllCanonicalIn(
+                            latencyMetricsData.packageName()),
                     recordTypeForLogging,
                     latencyMetricsData.latency().toMillis());
         }

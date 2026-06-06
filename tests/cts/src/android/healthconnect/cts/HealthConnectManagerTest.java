@@ -35,17 +35,25 @@ import static android.health.connect.datatypes.StepsRecord.STEPS_COUNT_TOTAL;
 import static android.healthconnect.testing.cts.HealthConnectReceiver.callAndGetResponseWithShellPermissionIdentity;
 import static android.healthconnect.testing.cts.TestOutcomeReceiver.outcomeExecutor;
 import static android.healthconnect.testing.cts.TestUtils.finishMigrationWithShellPermissionIdentity;
+import static android.healthconnect.testing.cts.TestUtils.getCurrentDeviceId;
 import static android.healthconnect.testing.cts.TestUtils.getRecordById;
 import static android.healthconnect.testing.cts.TestUtils.insertRecords;
 import static android.healthconnect.testing.cts.TestUtils.startMigrationWithShellPermissionIdentity;
 
-import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 import static com.android.compatibility.common.util.SystemUtil.eventually;
+import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 
 import static com.google.common.truth.Correspondence.transforming;
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import static java.time.ZoneOffset.UTC;
 import static java.time.temporal.ChronoUnit.DAYS;
@@ -57,32 +65,39 @@ import android.content.Context;
 import android.health.connect.AggregateRecordsGroupedByDurationResponse;
 import android.health.connect.AggregateRecordsRequest;
 import android.health.connect.AggregateRecordsResponse;
+import android.health.connect.DeviceDataSourceCapabilities;
 import android.health.connect.HealthConnectDataState;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
 import android.health.connect.LocalTimeRangeFilter;
+import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsRequestUsingIds;
+import android.health.connect.ReadRecordsResponse;
 import android.health.connect.RecordTypeInfoResponse;
 import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.changelog.ChangeLogTokenRequest;
 import android.health.connect.changelog.ChangeLogsRequest;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.BasalMetabolicRateRecord;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
+import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.HydrationRecord;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.NutritionRecord;
 import android.health.connect.datatypes.Record;
+import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.units.Mass;
 import android.health.connect.datatypes.units.Power;
 import android.health.connect.datatypes.units.Volume;
 import android.health.connect.restore.StageRemoteDataException;
 import android.healthconnect.testing.cts.HealthConnectReceiver;
+import android.healthconnect.testing.cts.JobUtils;
 import android.healthconnect.testing.cts.TestOutcomeReceiver;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
@@ -91,6 +106,8 @@ import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.os.OutcomeReceiver;
 import android.os.ParcelFileDescriptor;
 import android.platform.test.annotations.AppModeFull;
+import android.platform.test.annotations.RequiresFlagsDisabled;
+import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.util.ArrayMap;
@@ -101,6 +118,8 @@ import androidx.annotation.Nullable;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+
+import com.android.healthfitness.flags.Flags;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -684,13 +703,10 @@ public class HealthConnectManagerTest {
         // When no data falls in a given bucket, zone offset will be null and we use system default
         // zone to set bucket start and end time
         LocalDateTime localStart = t0100.atZone(utcPlusOne).toLocalDateTime();
-        LocalDateTime localEnd = localStart.plusHours(1);
         ZoneOffset startZone = ZoneOffset.systemDefault().getRules().getOffset(localStart);
         Instant start = localStart.atZone(startZone).toInstant();
-        ZoneOffset endZone = ZoneOffset.systemDefault().getRules().getOffset(localEnd);
-        Instant end = localEnd.atZone(endZone).toInstant();
         assertThat(groupByResponse.get(1).getStartTime()).isEqualTo(start);
-        assertThat(groupByResponse.get(1).getEndTime()).isEqualTo(end);
+        assertThat(groupByResponse.get(1).getEndTime()).isEqualTo(start.plus(Duration.ofHours(1)));
         assertThat(groupByResponse.get(1).getZoneOffset(STEPS_COUNT_TOTAL)).isNull();
 
         assertThat(groupByResponse.get(2).getStartTime()).isEqualTo(t0300);
@@ -842,6 +858,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testUpdateDataDownloadState_withoutPermission_throwsSecurityException() {
         assertThrows(
                 SecurityException.class,
@@ -870,6 +887,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetHealthConnectDataState_duringDownload_returnsRestorePendingState()
             throws Exception {
         HealthConnectDataState healthConnectDataState =
@@ -885,6 +903,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetHealthConnectDataState_whenDownloadDone_returnsRestorePendingState()
             throws Exception {
         HealthConnectDataState healthConnectDataState =
@@ -900,6 +919,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetHealthConnectDataState_whenDownloadFailed_returnsIdleState()
             throws Exception {
         HealthConnectDataState healthConnectDataState =
@@ -915,7 +935,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    public void testGetHealthConnectDataState_afterStagingAndMerge_returnsStateIdle()
+    public void testGetHealthConnectDataState_afterStaging_returnsRestorePendingState()
             throws Exception {
         File dataDir = mContext.getDataDir();
         File testRestoreFile1 = createAndGetNonEmptyFile(dataDir, "testRestoreFile1");
@@ -951,8 +971,14 @@ public class HealthConnectManagerTest {
                                     HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION);
 
                     assertThat(healthConnectDataState.getDataRestoreState())
-                            .isEqualTo(RESTORE_STATE_IDLE);
+                            .isEqualTo(RESTORE_STATE_PENDING);
                 });
+
+        // Assert that the merge job has been scheduled.
+        eventually(
+                () ->
+                        assertThat(JobUtils.isJobScheduled("BACKUP_RESTORE_JOBS_NAMESPACE"))
+                                .isTrue());
     }
 
     @Test
@@ -997,6 +1023,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testGetDataRestoreError_onDownloadFailed_returnsErrorFetching() throws Exception {
         HealthConnectDataState healthConnectDataState =
                 callAndGetResponseWithShellPermissionIdentity(
@@ -1070,6 +1097,10 @@ public class HealthConnectManagerTest {
     }
 
     @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
+    })
     public void testDataApis_migrationInProgress_apisBlocked() throws InterruptedException {
         UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
         startMigrationWithShellPermissionIdentity();
@@ -1219,6 +1250,48 @@ public class HealthConnectManagerTest {
                             .addAggregationType(STEPS_COUNT_TOTAL)
                             .build(),
                     Period.ofDays(1));
+            Assert.fail();
+        } catch (HealthConnectException exception) {
+            assertThat(exception).isNotNull();
+            assertThat(exception.getErrorCode())
+                    .isEqualTo(HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS);
+        }
+
+        try {
+            TestUtils.readDeviceRecords(
+                    new ReadRecordsRequestUsingIds.Builder<>(StepsRecord.class)
+                            .addId(testRecord.getMetadata().getId())
+                            .build());
+            Assert.fail();
+        } catch (HealthConnectException exception) {
+            assertThat(exception).isNotNull();
+            assertThat(exception.getErrorCode())
+                    .isEqualTo(HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS);
+        }
+
+        try {
+            TestUtils.insertDeviceRecords("deviceId", Collections.singletonList(testRecord));
+            Assert.fail();
+        } catch (HealthConnectException exception) {
+            assertThat(exception).isNotNull();
+            assertThat(exception.getErrorCode())
+                    .isEqualTo(HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS);
+        }
+
+        try {
+            TestUtils.updateDeviceRecords("deviceId", Collections.singletonList(testRecord));
+            Assert.fail();
+        } catch (HealthConnectException exception) {
+            assertThat(exception).isNotNull();
+            assertThat(exception.getErrorCode())
+                    .isEqualTo(HealthConnectException.ERROR_DATA_SYNC_IN_PROGRESS);
+        }
+
+        try {
+            TestUtils.deleteDeviceRecords(
+                    "deviceId",
+                    StepsRecord.class,
+                    new TimeInstantRangeFilter.Builder().setStartTime(Instant.EPOCH).build());
             Assert.fail();
         } catch (HealthConnectException exception) {
             assertThat(exception).isNotNull();
@@ -1410,6 +1483,95 @@ public class HealthConnectManagerTest {
         }
 
         verifyRecordTypeResponse(response, expectedResponseMap);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void testGetCurrentDeviceId_calledOnce_returnsMaskedSpn() throws InterruptedException {
+        String deviceId = TestUtils.getCurrentDeviceId();
+        assertNotNull(deviceId);
+        assertTrue(TestUtils.isMaskedSyntheticPackageName(deviceId));
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void testGetCurrentDeviceId_calledMultipleTimes_returnsSameId()
+            throws InterruptedException {
+        String deviceIdOne = TestUtils.getCurrentDeviceId();
+        String deviceIdTwo = TestUtils.getCurrentDeviceId();
+        assertEquals(deviceIdOne, deviceIdTwo);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void testGetCurrentDeviceId_resetBetweenCalls_returnsDifferentIds()
+            throws InterruptedException {
+        String deviceIdOne = TestUtils.getCurrentDeviceId();
+
+        TestUtils.deleteAllDataFromHealthConnect();
+
+        String deviceIdTwo = TestUtils.getCurrentDeviceId();
+
+        assertNotEquals(deviceIdOne, deviceIdTwo);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
+    })
+    @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
+    public void testGetDeviceDataSourceCapabilities_returnsOnlySteps() throws InterruptedException {
+        TestOutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> receiver =
+                new TestOutcomeReceiver<>();
+
+        mManager.getDeviceDataSourceCapabilities(Executors.newSingleThreadExecutor(), receiver);
+
+        DeviceDataSourceCapabilities deviceDataSourceCapabilities = receiver.getResponse();
+        assertThat(deviceDataSourceCapabilities).isNotNull();
+        assertThat(deviceDataSourceCapabilities.getRecordTypes())
+                .containsExactly(StepsRecord.class);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
+    })
+    public void testGetDeviceDataSourceCapabilities_returnsStepsDistanceAndCalories()
+            throws InterruptedException {
+        TestOutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> receiver =
+                new TestOutcomeReceiver<>();
+
+        mManager.getDeviceDataSourceCapabilities(Executors.newSingleThreadExecutor(), receiver);
+
+        DeviceDataSourceCapabilities deviceDataSourceCapabilities = receiver.getResponse();
+        assertThat(deviceDataSourceCapabilities).isNotNull();
+        assertThat(deviceDataSourceCapabilities.getRecordTypes())
+                .containsExactly(
+                        StepsRecord.class, DistanceRecord.class, ActiveCaloriesBurnedRecord.class);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
+    })
+    public void testReadRecords_withDeviceId_throws() {
+        TestOutcomeReceiver<ReadRecordsResponse<SleepSessionRecord>, HealthConnectException>
+                receiver = new TestOutcomeReceiver<>();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        mManager.readRecords(
+                                new ReadRecordsRequestUsingFilters.Builder<>(
+                                                SleepSessionRecord.class)
+                                        .setDeviceId(getCurrentDeviceId())
+                                        .build(),
+                                Executors.newSingleThreadExecutor(),
+                                receiver));
     }
 
     private boolean isEmptyContributingPackagesForAll(

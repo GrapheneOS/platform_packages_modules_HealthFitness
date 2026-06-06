@@ -23,25 +23,23 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Rechten en gegevens"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Beheer de gezondheids- en fitnessgegevens op je apparaat en bepaal welke apps er toegang toe krijgen"</string>
     <string name="data_title" msgid="4456619761533380816">"Gegevens en toegang"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Browsen door medische dossiers"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Bekijk je medische dossiers en welke apps er toegang toe hebben"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Browsen door medische dossiers"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Bekijk je medische dossiers en welke apps er toegang toe hebben"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Alle categorieën"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Alle categorieën bekijken"</string>
     <string name="no_data" msgid="1906986019249068659">"Geen gegevens"</string>
-    <string name="devices_summary" msgid="8653563324512654292">"Je verbonden apparaten beheren"</string>
+    <string name="devices_summary" msgid="8653563324512654292">"Beheer je verbonden apparaten"</string>
     <string name="devices_title" msgid="7548105261104504301">"Apparaten"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"App-rechten"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Je apps en rechten beheren"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> van <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> apps heeft toegang"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> van <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> apps hebben toegang"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> apps hebben toegang"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> app heeft toegang"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> van <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> apps heeft toegang"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> van <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> apps hebben toegang"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 app heeft toegang}other{# apps hebben toegang}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Geen"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Invoerdetails"</string>
     <string name="browse_data_title" msgid="5232691805953326097">"Door gegevens browsen"</string>
     <string name="browse_data_subtitle" msgid="7025164374898103993">"Bekijk gegevens en welke apps er toegang toe hebben"</string>
-    <string name="manage_data_summary" msgid="8537870912521944449">"Verwijder gegevens automatisch, gegevensbronnen, back-up en herstel"</string>
+    <string name="manage_data_summary" msgid="8537870912521944449">"Gegevensbronnen, back-up en herstel en automatisch gegevens verwijderen"</string>
     <string name="banner_group_more_items" msgid="1071243933488973950">"Meer items"</string>
     <string name="banner_group_fewer_items" msgid="3792478123282046349">"Minder items"</string>
     <string name="settings_manage_permission" msgid="3805037674102124581">"Health Connect"</string>
@@ -53,7 +51,7 @@
     <string name="set_units_title" msgid="2657822539603758029">"Eenheden instellen"</string>
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"Voorkeuren"</string>
     <string name="manage_data_category_title" msgid="6328886061582616519">"Gegevens beheren"</string>
-    <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Gegevens exporteren en importeren"</string>
+    <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Exporteer en importeer gegevens"</string>
     <string name="recent_access_header" msgid="7623497371790225888">"Recente toegang"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"Geen apps hebben recent toegang gehad tot Health Connect"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Alle recente toegangsacties bekijken"</string>
@@ -82,8 +80,10 @@
     <string name="cycle_tracking_category_lowercase" msgid="5245446435975317209">"cyclus bijhouden"</string>
     <string name="nutrition_category_uppercase" msgid="6665096097987741036">"Voeding"</string>
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"voeding"</string>
-    <string name="wellness_category_uppercase" msgid="5900304317921557780">"Wellness"</string>
-    <string name="wellness_category_lowercase" msgid="1327642415424743588">"wellness"</string>
+    <string name="wellness_category_uppercase" msgid="5900304317921557780">"Welzijn"</string>
+    <string name="wellness_category_lowercase" msgid="1327642415424743588">"welzijn"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Symptomen"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"symptomen"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Door gegevens browsen"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Gegevens beheren"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Gegevens exporteren"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Alle apps"</string>
     <string name="can_read" msgid="4568261079308309564">"Mag gegevens van het type <xliff:g id="PERMISSION_TYPE">%s</xliff:g> lezen"</string>
     <string name="can_write" msgid="5082414937218423823">"Mag gegevens van het type <xliff:g id="PERMISSION_TYPE">%s</xliff:g> schrijven"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Inactieve apps"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Deze apps kunnen geen gegevens van het type <xliff:g id="DATA_TYPE">%s</xliff:g> meer lezen of schrijven, maar hebben nog steeds gegevens opgeslagen in Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Apps kunnen <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> niet meer lezen of schrijven en er worden geen gegevens voor <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> opgeslagen in Health Connect"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Inactieve gegevensbronnen"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Deze gegevensbronnen kunnen geen gegevens van het type <xliff:g id="DATA_TYPE">%s</xliff:g> meer lezen of schrijven, maar hebben nog steeds gegevens opgeslagen in Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Gegevensbronnen kunnen geen gegevens van het type <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> meer lezen of schrijven en er zijn geen gegevens voor <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> opgeslagen in Health Connect"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Deze gegevens omvatten informatie zoals tijd actief, type beweging, ronden, herhalingen, sessies of zwemslagen"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Deze gegevens omvatten informatie zoals slaapfasen en slaapsessies"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Alle vermeldingen bekijken"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Verbrande calorieën lezen"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Hiermee kan een app de verbrande calorieën lezen"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"<xliff:g id="APP_NAME">%1$s</xliff:g> toegang geven tot gegevens op de achtergrond?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Als je dit toestaat, heeft deze app toegang tot fitness- en welzijnsgegevens en medische dossiers wanneer je de app niet gebruikt."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Als je dit toestaat, heeft deze app toegang tot medische dossiers wanneer je de app niet gebruikt."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Als je dit toestaat, heeft deze app toegang tot gegevens over fitness en welzijn en medische dossiers wanneer je de app niet gebruikt."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Als je dit toestaat, heeft deze app toegang tot medische dossiers wanneer je de app niet gebruikt."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Als je dit toestaat, heeft deze app toegang tot fitness- en welzijnsgegevens wanneer je de app niet gebruikt."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Als je dit toestaat, heeft deze app toegang tot Health Connect-gegevens wanneer je de app niet gebruikt."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"<xliff:g id="APP_NAME">%1$s</xliff:g> toegang geven tot eerdere gegevens?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Aanvullende toegang geven voor <xliff:g id="APP_NAME">%1$s</xliff:g>?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> wil ook toegang tot deze Health Connect-instellingen"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Toegang tot alle gegevens op de achtergrond"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Toegang tot medische dossiers op de achtergrond"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Toegang tot medische dossiers op de achtergrond"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Toegang tot fitness- en welzijnsgegevens op de achtergrond"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Geef deze app toegang tot fitness- en welzijnsgegevens en medische dossiers wanneer je de app niet gebruikt"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Geef deze app toegang tot gegevens over fitness en welzijn en medische dossiers wanneer je de app niet gebruikt"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Geef deze app toegang tot deze gegevens wanneer je de app niet gebruikt"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Geef deze app toegang tot deze gegevens wanneer je de app niet gebruikt"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Toegang tot gegevens op de achtergrond"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Toegang tot eerdere gegevens"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Geef deze app toegang tot Health Connect-gegevens die vóór <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> zijn toegevoegd"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Geef deze app toegang tot alle eerdere Health Connect-gegevens"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> heeft al toegang tot eerdere gegevens van je medische dossiers"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> heeft al toegang tot eerdere gegevens van je medische dossiers"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Meer informatie over rechten"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Toegang tot alle gegevens op de achtergrond"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Toegang tot medische dossiers op de achtergrond"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Toegang tot medische dossiers op de achtergrond"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Toegang tot fitness- en welzijnsgegevens op de achtergrond"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Geef deze app toegang tot fitness- en welzijnsgegevens en medische dossiers wanneer je de app niet gebruikt"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Geef deze app toegang tot gegevens over fitness en welzijn en medische dossiers wanneer je de app niet gebruikt"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Geef deze app toegang tot deze gegevens wanneer je de app niet gebruikt"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Geef deze app toegang tot deze gegevens wanneer je de app niet gebruikt"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Toegang tot gegevens op de achtergrond"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Geef deze app toegang tot Health Connect-gegevens die vóór <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> zijn toegevoegd"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Geef deze app toegang tot alle eerdere Health Connect-gegevens"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Er worden op dit moment geen fitnessgegevens gelezen omdat <xliff:g id="APP_NAME">%1$s</xliff:g> geen leesrechten heeft"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> heeft al toegang tot eerdere gegevens voor je medische dossiers. Zet de rechten voor medische dossiers voor deze app uit om dit te wijzigen"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Rechten voor medische dossiers beheren"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> heeft al toegang tot eerdere gegevens van je medische dossiers. Zet de rechten voor medische dossiers voor deze app uit om dit te wijzigen."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Rechten voor medische dossiers beheren"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Zet ten minste één toestemming voor lezen aan om toegang tot achtergrondgegevens of eerdere gegevens voor deze app aan te zetten"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Zet ten minste één toestemming voor lezen aan om achtergrondtoegang voor deze app aan te zetten"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Zet ten minste één toestemming voor lezen aan om toegang tot eerdere gegevens voor deze app aan te zetten"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Geef deze app toegang tot alle eerdere Health Connect-gegevens"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Geef deze app toegang tot Health Connect-gegevens als je de app niet gebruikt"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Geef deze app toestemming om de UDI van het apparaat naar Health Connect-gegevens te schrijven"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Verbrande actieve calorieën"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"verbrande actieve calorieën"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Gegevens over verbrande actieve calorieën lezen"</string>
@@ -198,7 +199,7 @@
     <string name="steps_lowercase_label" msgid="706153549312838582">"stappen"</string>
     <string name="steps_read_content_description" msgid="7839297670092769964">"Gegevens over stappen lezen"</string>
     <string name="steps_write_content_description" msgid="6360223825799711659">"Gegevens over stappen schrijven"</string>
-    <string name="total_calories_burned_uppercase_label" msgid="2749855864302679314">"Totaal verbrande kilocalorieën"</string>
+    <string name="total_calories_burned_uppercase_label" msgid="2749855864302679314">"Totaal verbrande calorieën"</string>
     <string name="total_calories_burned_lowercase_label" msgid="3185370725975873922">"totaal verbrande kilocalorieën"</string>
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"Gegevens over totaal verbrande kilocalorieën lezen"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"Gegevens over totaal verbrande kilocalorieën schrijven"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"intermenstruele bloeding"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Intermenstruele bloeding lezen"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Intermenstruele bloeding schrijven"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Fase van menstruatiecyclus"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"fase van menstruatiecyclus"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Fase van menstruatiecyclus lezen"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Fase van menstruatiecyclus schrijven"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menstruatie"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menstruatie"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Gegevens over menstruatie lezen"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"huidtemperatuur"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Huidtemperatuur lezen"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Huidtemperatuur schrijven"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Dit omvat alle medische gegevens die zijn gesynchroniseerd met en toegevoegd aan Health Connect. Dit is misschien niet je volledige medische dossier en dit bevat geen medische beschrijving van je medische gegevens."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Alle medische gegevens"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"alle medische gegevens"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Alle medische gegevens schrijven"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Dit omvat alle medisch dossiers die zijn gesynchroniseerd met en toegevoegd aan Health Connect. Dit is misschien niet je volledige medisch dossier en dit bevat geen medische beschrijving van je medisch dossiers."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Alle medische dossiers"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"alle medische dossiers"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Alle medische dossiers schrijven"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Allergieën"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"allergieën"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Allergieën lezen"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"alcoholgebruik"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Alcoholgebruik lezen"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Alcoholgebruik schrijven"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Hoesten"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"hoesten"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Symptomen lezen"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Symptomen schrijven"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Onbekend"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Mild"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Gemiddeld"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Ernstig"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"<xliff:g id="APP_NAME">%1$s</xliff:g> toestaan te lezen"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"<xliff:g id="APP_NAME">%1$s</xliff:g> toestaan te schrijven"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Toestaan"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Alles toestaan"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Niet toestaan"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Toestaan en doorgaan"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Bepaal welke gegevens deze app mag lezen of schrijven in Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Bepaal welke gegevens deze app mag lezen in Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Bepaal welke gegevens deze app mag schrijven in Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Bepaal welke gegevens deze app mag lezen of schrijven in Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Bepaal welke gegevens deze app mag lezen in Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Gegevens delen tussen apps"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Gegevens van <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Geef de app <xliff:g id="APP_NAME">%1$s</xliff:g> toestemming om gegevens van andere apps op dit apparaat te lezen via Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Je apps en apparaten synchroniseren"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Geef de app <xliff:g id="APP_NAME">%1$s</xliff:g> toestemming om gegevens van andere apps of apparaten op dit apparaat te lezen via Health Connect. Deze gegevens kunnen ook worden gelezen door andere apps waaraan je toegang geeft."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Apps die deze gegevens kunnen synchroniseren"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Meer informatie over hoe <xliff:g id="APP_NAME">%1$s</xliff:g> je gegevens gebruikt, vind je in hun "<a href="%2$s">"privacybeleid"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Met Health Connect kun je je gezondheids- en fitnessgegevens delen tussen meerdere apps. Zo kun je inzichten en ervaringen mogelijk maken terwijl je gegevens beveiligd blijven."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Apparaten die deze gegevens kunnen synchroniseren"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Ga naar apparaatvoorkeuren om dit aan te zetten"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> alle rechten geven"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Met Health Connect kun je je gezondheids- en fitnessgegevens delen tussen meerdere gegevensbronnen. Zo krijg je waardevolle inzichten en ervaringen terwijl je gegevens beveiligd blijven."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Meer informatie over Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"uitvouwen"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"samenvouwen"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Als je leestoegang geeft, kan de app nieuwe gegevens en gegevens van de afgelopen 30 dagen lezen"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Als je leestoegang geeft, kan de app nieuwe en eerdere gegevens lezen"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"<xliff:g id="APP_NAME">%1$s</xliff:g> toegang geven tot Health Connect?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"<xliff:g id="APP_NAME">%1$s</xliff:g> toegang geven tot eerdere fitness- en welzijnsgegevens?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"In het <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> van <xliff:g id="APP_NAME">%1$s</xliff:g> staat hoe de app omgaat met je gegevens"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"privacybeleid"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"<xliff:g id="APP_NAME">%1$s</xliff:g> toegang geven tot je medische dossiers?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"<xliff:g id="APP_NAME">%1$s</xliff:g> toegang geven tot je medische dossiers?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Als je toegang geeft, kan de app gegevens lezen en schrijven, zoals allergieën, labresultaten en vaccinaties\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Als je toegang geeft, kan de app gegevens lezen, zoals allergieën, labresultaten en vaccinaties\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Over medische dossiers"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Over medische dossiers"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Gegevens om te delen zijn onder andere"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Als je dit toestaat, kan <xliff:g id="APP_NAME">%1$s</xliff:g> je medische dossiers delen met Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Synchroniseer je medische dossiers uit verschillende apps en bronnen om deze op één plek te bewaren"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Als je dit toestaat, kan <xliff:g id="APP_NAME">%1$s</xliff:g> je medische dossiers delen met Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Synchroniseer je medische dossiers uit verschillende apps en bronnen om deze op één plek te bewaren"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Alle rechten verwijderen?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Alles verwijderen"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan geen gegevens van Health Connect meer lezen of schrijven.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Gegevens van <xliff:g id="APP_NAME">%1$s</xliff:g> ook verwijderen uit Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Alle rechten voor fitness en welzijn verwijderen?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Fitnessgegevens van <xliff:g id="APP_NAME">%1$s</xliff:g> ook verwijderen uit Health Connect"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Alle rechten voor medische dossiers verwijderen?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Medische dossiers van <xliff:g id="APP_NAME">%1$s</xliff:g> ook verwijderen uit Health Connect"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Alle rechten voor medische dossiers verwijderen?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Medische dossiers van <xliff:g id="APP_NAME">%1$s</xliff:g> ook verwijderen uit Health Connect"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan deze gegevens van Health Connect niet meer lezen of schrijven.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan deze gegevens van Health Connect niet meer lezen of schrijven, waaronder achtergrondgegevens.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan deze gegevens van Health Connect niet meer lezen of schrijven, waaronder eerdere gegevens.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan geen gegevens van Health Connect meer lezen of schrijven, waaronder achtergrondgegevens.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan geen gegevens van Health Connect meer lezen of schrijven, waaronder eerdere gegevens.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan geen gegevens van Health Connect meer lezen of schrijven, waaronder achtergrondgegevens en eerdere gegevens.\n\nDit heeft geen effect op andere rechten die deze app misschien heeft, zoals voor de camera, microfoon of locatie."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Fitnessgegevens en medische dossiers van <xliff:g id="APP_NAME">%1$s</xliff:g> ook verwijderen uit Health Connect"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Fitnessgegevens en medische dossiers van <xliff:g id="APP_NAME">%1$s</xliff:g> ook verwijderen uit Health Connect"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Rechten voor deze app verwijderd"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Alle Health Connect-gegevens ook verwijderen"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Volgende dag"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Rechten"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Fitness en wellness"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Training, slaap, voeding en andere"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Medische dossiers"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"medische dossiers"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Medische dossiers"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"medische dossiers"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Labuitslagen, medicatie, vaccinaties en andere"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"App-rechten verwijderd"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect heeft rechten verwijderd voor <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Naar de Play Store"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Aan de slag met Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect slaat je gezondheids- en fitnessgegevens op zodat je de verschillende apps op je apparaat makkelijk kunt synchroniseren"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect slaat je gezondheids- en fitnessgegevens uit verschillende apps op en synchroniseert deze.\n\n"<b>"Fitness- en welzijnsgegevens,"</b>" waaronder trainingssessies, stappen, voeding en slaap\n\n"<b>"Medische dossiers,"</b>" waaronder vaccinaties, labresultaten en meer"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect slaat je gezondheids- en fitnessgegevens uit verschillende apps op en synchroniseert deze.\n\n"<b>"Gegevens over fitness en welzijn,"</b>" waaronder trainingssessies, stappen, voeding en slaap\n\n"<b>"Medische dossiers,"</b>" waaronder vaccinaties, labresultaten en meer"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Met Health Connect kun je het volgende doen"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Gegevens delen met je apps"</b>\n"Kies de gegevens die elke app mag lezen in of sturen naar Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Je instellingen en privacy beheren"</b>\n"Wijzig app-rechten en beheer je gegevens wanneer je maar wilt"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 rolstoelduw}other{# rolstoelduwen}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 l}other{# l}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 liter}other{# liter}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 milliliter}other{# milliliter}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 verdieping}other{# verdiepingen}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 meter}other{# meter}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} trekje van een vape}other{{quantity} trekjes van een vape}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} sigaret}other{{quantity} sigaretten}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} onbekend"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Onbekende drank"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Bier"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Wijn"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Wodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Whisky"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rum"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tequila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Lager"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Cider"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Sake"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Shochu"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Soju"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Mede"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absint"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Cognac"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Cocktail"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Serveereenheid"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Alcoholpercentage"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Notities"</string>
+    <string name="details_title" msgid="8411891773854413790">"Details"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Folliculair"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Luteaal"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Onbekende fase"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"Dag <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> m"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> u <xliff:g id="MIN">%2$s</xliff:g> m"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> u <xliff:g id="MIN">%2$s</xliff:g> min"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> u"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 uur}other{# uur}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 calorie}other{# calorieën}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 cal}other{# cal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilojoule}other{# kilojoules}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 calorie}other{{formatted_count} calorieën}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}other{{formatted_count} cal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojoule}other{{formatted_count} kilojoules}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 procent}other{# procent}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Annuleren"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Klaar"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Automatisch verwijderen staat aan. Gegevens ouder dan # maand worden verwijderd.}other{Automatisch verwijderen staat aan. Gegevens ouder dan # maanden worden verwijderd.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automatisch verwijderen staat uit"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"App-prioriteit instellen"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Als meer dan één app gegevens van het type <xliff:g id="DATA_TYPE">%s</xliff:g> toevoegt, geeft Health Connect prioriteit aan de app die het hoogst in deze lijst staat. Sleep apps om de volgorde te wijzigen."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Opslaan"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Health Connect-herstel is bezig"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"OK"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Update vereist"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Update je telefoonsysteem voordat je doorgaat met je gegevens herstellen."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Nu updaten"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Update je apparaatsysteem om door te gaan met het herstellen van je gegevens."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Checken op updates"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Gegevenstotalen"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Gegevensbronnen"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Voeg gegevensbronnen aan de lijst toe om te zien hoe de gegevenstotalen kunnen veranderen. Als je een gegevensbron uit deze lijst verwijdert, draagt die niet meer bij aan de totalen. De app heeft nog wel schrijfrechten."</string>
@@ -1170,11 +1224,15 @@
     <string name="see_compatible_apps_set_up_button" msgid="8260738204782792905">"Bekijken in appstore"</string>
     <string name="lock_screen_banner_title" msgid="5384381892985739755">"Schermvergrendeling instellen"</string>
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Stel een pincode, patroon of wachtwoord voor dit apparaat in voor extra beveiliging van je gezondheidsgegevens"</string>
-    <string name="lock_screen_banner_button" msgid="2537090011380728122">"Schermvergrendeling instellen"</string>
+    <string name="lock_screen_banner_button" msgid="2537090011380728122">"Schermvergrende­ling instellen"</string>
     <string name="select_all" msgid="837499881590001166">"Alles selecteren"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"selecteren"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Gekoppelde apps kunnen deze gegevens van Health Connect niet meer lezen"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Aangevinkt"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Niet aangevinkt"</string>
+    <string name="selected" msgid="2421505215017029361">"Geselecteerd"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Niet geselecteerd"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Trainingsroute beschikbaar"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Volgende dag"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Volgende week"</string>
@@ -1228,11 +1286,14 @@
     <string name="write_access" msgid="571547306854732263">"Schrijftoegang"</string>
     <string name="read_access" msgid="3317759826769372785">"Leestoegang"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="NUMBER_0">%1$d</xliff:g> van <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> apps toegestaan"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Geen apps die dit aanvragen"</string>
     <string name="allowed" msgid="4158456017482263737">"Toegestaan"</string>
     <string name="not_allowed" msgid="6092523505093372147">"Niet toegestaan"</string>
-    <string name="access_sensor_note" msgid="7949933977197789634">"Apps met dit recht hebben toegang tot <xliff:g id="DATA_TYPE">%s</xliff:g>-gegevens van de apparaatsensoren."</string>
+    <string name="access_sensor_note" msgid="7949933977197789634">"Apps met dit recht hebben toegang tot <xliff:g id="DATA_TYPE">%s</xliff:g>gegevens van de apparaatsensoren."</string>
     <string name="remove_one_permission_for_all" msgid="6732728480265044938">"<xliff:g id="DATA_TYPE">%s</xliff:g>-toegang intrekken voor alle apps op je smartwatch?"</string>
     <string name="icon_content_check_mark" msgid="358150681017987426">"Vinkje"</string>
     <string name="icon_content_cross_mark" msgid="3007762424358780248">"Kruis"</string>
@@ -1246,7 +1307,7 @@
     <string name="accessed" msgid="4424701457530587176">"Geopend: <xliff:g id="RECENT_ACCESS_TIME">%1$s</xliff:g>"</string>
     <string name="connect_first_two_apps_title" msgid="1454255533865066646">"Je eerste app koppelen"</string>
     <string name="connect_first_two_apps_description" msgid="6756143365112887865">"Koppel deze apps om gezondheids- en fitnessgegevens tussen de apps te delen"</string>
-    <string name="connect_second_app_title" msgid="6609568573884272692">"Een 2e app koppelen"</string>
+    <string name="connect_second_app_title" msgid="6609568573884272692">"Een tweede app koppelen"</string>
     <string name="connect_second_app_description" msgid="159030733462822101">"Stel nog één app in om gezondheids- en fitnessgegevens te delen met <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="set_up_later" msgid="223888663943501921">"Later instellen"</string>
     <string name="available_apps_to_connect" msgid="8425012138408583646">"Beschikbare apps om te koppelen"</string>
@@ -1259,34 +1320,309 @@
     <string name="almost_done_connected_apps" msgid="7278779868120518202">"Gekoppelde apps"</string>
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"Beschikbare apps om te koppelen"</string>
     <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"Je gezondheidsgegevens bekijken in verschillende apps"</string>
-    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Begin met fitness- en welzijnsgegevens delen tussen je apps"</string>
+    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Begin met het delen van fitness- en welzijnsgegevens tussen je apps"</string>
     <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"Instellen"</string>
-    <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"Een 2e app koppelen"</string>
+    <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"Een tweede app koppelen"</string>
     <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Stel een andere app in zodat deze fitness- en welzijnsgegevens kan delen"</string>
     <string name="one_app_onboarding_banner_button" msgid="460055569609324756">"Doorgaan"</string>
     <string name="zero_apps_onboarding_notification_title" msgid="91273455219085200">"Je gezondheidsgegevens bekijken in verschillende apps"</string>
     <string name="zero_apps_onboarding_notification_summary" msgid="2147721012542285564">"Met Health Connect kun je fitness- en welzijnsgegevens delen tussen je apps. Bekijk welke apps je nu kunt koppelen."</string>
-    <string name="one_app_onboarding_notification_title" msgid="8943630345866204874">"Een 2e app koppelen"</string>
+    <string name="one_app_onboarding_notification_title" msgid="8943630345866204874">"Een tweede app koppelen"</string>
     <string name="one_app_onboarding_notification_summary" msgid="7417264366326783394">"Stel een andere app in met Health Connect zodat deze fitness- en welzijnsgegevens kan delen"</string>
     <string name="devices_current_device" msgid="6388308185566619743">"Huidig apparaat"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Onbekend apparaat"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Apparaatgegevens"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Gegevens die door dit apparaat worden verzameld, worden opgeslagen in Health Connect, waar gekoppelde apps er toegang toe hebben"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Gegevens die door dit apparaat worden verzameld, worden opgeslagen in Health Connect, waar gekoppelde apps er toegang toe hebben"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Dit apparaat houdt geen stappen bij, maar heeft wel gegevens opgeslagen in Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Dit apparaat houdt geen stappen bij"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Toestemming om te schrijven"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Apparaatgegevens"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Apparaat beheren"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Apparaatgegevens bekijken"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Op je telefoon bijgehouden stappen worden getoond in Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Stappen die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Synchroniseren met Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Op je telefoon bijgehouden stappen worden getoond in Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Stappen die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Sluiten"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Controleren"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Stappen staan nu in Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Stappen die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Stappen staan nu in Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Stappen die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Activiteitsgegevens die op je telefoon worden bijgehouden, worden getoond in Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Stappen, afstand en calorieën die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Je gezondheidsapps"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Je gezondheidsgegevens"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Voorkeuren"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Met Health Connect kun je je gezondheids- en fitnessgegevens delen tussen meerdere gegevensbronnen. Zo kun je inzichten en functionaliteiten mogelijk maken terwijl je gegevens beveiligd blijven."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Meer informatie over Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Je gegevens en welke gegevensbronnen er toegang toe hebben"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Apps die je gegevens recent hebben gebruikt"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Check welke apparaten toegang hebben tot gezondheidsgegevens"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Installeer apps die werken met Health Connect om ze hier te zien"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Compatibele apps bekijken"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Meer gezondheidsapps bekijken"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Niet verbonden"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Klik om deze app aan Health Connect te koppelen"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Bepaal welke apparaten gegevens kunnen synchroniseren met Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Aangezet"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Niet aangezet"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Deze telefoon"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Apparaattoegang"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Instellingen voor <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ENABLED_TYPES">%1$d</xliff:g> van <xliff:g id="ALL_TYPES">%2$d</xliff:g> aangezet"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Onbekend"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Smartwatch"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefoon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Smartweegschaal"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Smartring"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Apparaat dat op het hoofd wordt gedragen"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Fitnessbandje"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Borstriem"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Smartdisplay"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Medisch apparaat voor consumenten"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Smartbrillen"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Hoorbaar apparaat"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Fitnessapparaat"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Fitnessapparatuur"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Draagbare computer"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Meter"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Niet nu"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Alle symptomen"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"symptomen"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Gegevens over acne lezen"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Gegevens over acne schrijven"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Gegevens over broze nagels lezen"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Gegevens over broze nagels schrijven"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Gegevens over branderig gevoel in de mond lezen"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Gegevens over branderig gevoel in de mond schrijven"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Gegevens over koude rillingen lezen"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Gegevens over koude rillingen schrijven"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Gegevens over uitdroging lezen"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Gegevens over uitdroging schrijven"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Gegevens over droge huid lezen"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Gegevens over droge huid schrijven"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Gegevens over koorts lezen"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Gegevens over koorts schrijven"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Gegevens over gewrichtspijn lezen"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Gegevens over gewrichtspijn schrijven"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Gegevens over stijve gewrichten lezen"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Gegevens over stijve gewrichten schrijven"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Gegevens over spierpijn lezen"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Gegevens over spierpijn schrijven"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Gegevens over bewustzijnsverlies lezen"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Gegevens over bewustzijnsverlies schrijven"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Gegevens over verminderde capaciteit om te sporten lezen"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Gegevens over verminderde capaciteit om te sporten schrijven"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Gegevens over onverklaarbare gewichtsveranderingen lezen"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Gegevens over onverklaarbare gewichtsveranderingen schrijven"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Gegevens over algemene lichaamspijn lezen"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Gegevens over algemene lichaamspijn schrijven"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Gegevens over vermoeidheid lezen"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Gegevens over vermoeidheid schrijven"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Gegevens over constipatie lezen"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Gegevens over constipatie schrijven"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Gegevens over diarree lezen"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Gegevens over diarree schrijven"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Gegevens over verlies van eetlust lezen"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Gegevens over verlies van eetlust schrijven"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Gegevens over misselijkheid lezen"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Gegevens over misselijkheid schrijven"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Gegevens over buikpijn lezen"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Gegevens over buikpijn schrijven"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Gegevens over braken lezen"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Gegevens over braken schrijven"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Gegevens over pijn in de borst lezen"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Gegevens over pijn in de borst schrijven"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Gegevens over beklemmend gevoel op de borst lezen"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Gegevens over beklemmend gevoel op de borst schrijven"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Gegevens over hoesten lezen"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Gegevens over hoesten schrijven"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Gegevens over hartkloppingen lezen"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Gegevens over hartkloppingen schrijven"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Gegevens over kortademigheid lezen"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Gegevens over kortademigheid schrijven"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Gegevens over piepende ademhaling lezen"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Gegevens over piepende ademhaling schrijven"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Gegevens over brandend maagzuur lezen"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Gegevens over brandend maagzuur schrijven"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Gegevens over overgeslagen hartslag lezen"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Gegevens over overgeslagen hartslag schrijven"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Gegevens over snelle, bonzende of fladderende hartslag lezen"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Gegevens over snelle, bonzende of fladderende hartslag schrijven"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Gegevens over moeite met slikken lezen"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Gegevens over moeite met slikken schrijven"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Gegevens over duizeligheid lezen"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Gegevens over duizeligheid schrijven"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Gegevens over oorpijn lezen"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Gegevens over oorpijn schrijven"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Gegevens over haaruitval lezen"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Gegevens over haaruitval schrijven"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Gegevens over hoofdpijn lezen"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Gegevens over hoofdpijn schrijven"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Gegevens over loopneus lezen"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Gegevens over loopneus schrijven"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Gegevens over niezen lezen"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Gegevens over niezen schrijven"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Gegevens over keelpijn lezen"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Gegevens over keelpijn schrijven"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Gegevens over verstopte neus lezen"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Gegevens over verstopte neus schrijven"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Gegevens over rugpijn lezen"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Gegevens over rugpijn schrijven"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Gegevens over pijn in de onderrug"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Gegevens over pijn in de onderrug schrijven"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Gegevens over opvliegers lezen"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Gegevens over opvliegers schrijven"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Gegevens over nachtelijk zweten lezen"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Gegevens over nachtelijk zweten schrijven"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Gegevens over vochtretentie lezen"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Gegevens over vochtretentie schrijven"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Gegevens over trek lezen"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Gegevens over trek schrijven"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Gegevens over opgeblazen gevoel lezen"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Gegevens over opgeblazen gevoel schrijven"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Gegevens over krampen lezen"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Gegevens over krampen schrijven"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Gegevens over maagpijn lezen"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Gegevens over maagpijn schrijven"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Gegevens over gevoelige borsten lezen"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Gegevens over gevoelige borsten schrijven"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Gegevens over bekkenpijn lezen"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Gegevens over bekkenpijn schrijven"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Gegevens over vaginale droogheid lezen"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Gegevens over vaginale droogheid schrijven"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Gegevens over vaginale jeuk lezen"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Gegevens over vaginale jeuk schrijven"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Gegevens over hersenmist lezen"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Gegevens over hersenmist schrijven"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Gegevens over stemmingswisselingen lezen"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Gegevens over stemmingswisselingen schrijven"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Gegevens over geheugenverlies lezen"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Gegevens over geheugenverlies schrijven"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Gegevens over slaperigheid lezen"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Gegevens over slaperigheid schrijven"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Gegevens over slaapveranderingen lezen"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Gegevens over slaapveranderingen schrijven"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Gegevens over slapeloosheid lezen"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Gegevens over slapeloosheid schrijven"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Gegevens over snurken lezen"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Gegevens over snurken schrijven"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Acne"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"acne"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Maagpijn"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"maagpijn"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Rugpijn"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"rugpijn"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Opgeblazen gevoel"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"opgeblazen gevoel"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Hersenmist"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"hersenmist"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Gevoelige borsten"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"gevoelige borsten"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Broze nagels"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"broze nagels"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Branderig gevoel in de mond"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"branderig gevoel in de mond"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Pijn in de borst"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"pijn in de borst"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Beklemmend gevoel op de borst"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"beklemmend gevoel op de borst"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Koude rillingen"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"koude rillingen"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Constipatie"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"constipatie"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Hoesten"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"hoesten"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Krampen"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"krampen"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Trek"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"trek"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Uitdroging"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"uitdroging"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Diarree"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"diarree"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Moeite met slikken"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"moeite met slikken"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Duizeligheid"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"duizeligheid"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Droge huid"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"droge huid"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Oorpijn"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"oorpijn"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Vermoeidheid"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"vermoeidheid"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Koorts"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"koorts"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Algemene lichaamspijn"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"algemene lichaamspijn"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Haaruitval"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"haaruitval"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Hoofdpijn"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"hoofdpijn"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Brandend maagzuur"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"brandend maagzuur"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Hartkloppingen"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"hartkloppingen"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Opvliegers"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"opvliegers"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Slapeloosheid"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"slapeloosheid"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Gewrichtspijn"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"gewrichtspijn"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Stijve gewrichten"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"stijve gewrichten"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Verlies van eetlust"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"verlies van eetlust"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Bewustzijnsverlies"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"bewustzijnsverlies"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Pijn in de onderrug"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"pijn in de onderrug"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Geheugenverlies"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"geheugenverlies"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Stemmingswisselingen"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"stemmingswisselingen"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Spierpijn"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"spierpijn"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Misselijkheid"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"misselijkheid"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Nachtelijk zweten"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"nachtelijk zweten"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Bekkenpijn"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"bekkenpijn"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Snelle, bonzende of fladderende hartslag"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"snelle, bonzende of fladderende hartslag"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Verminderde capaciteit om te sporten"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"verminderde capaciteit om te sporten"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Loopneus"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"loopneus"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Kortademigheid"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"kortademigheid"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Overgeslagen hartslag"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"overgeslagen hartslag"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Slaapveranderingen"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"slaapveranderingen"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Slaperigheid"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"slaperigheid"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Niezen"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"niezen"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Snurken"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"snurken"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Keelpijn"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"keelpijn"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Buikpijn"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"buikpijn"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Verstopte neus"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"verstopte neus"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Onverklaarbare gewichtsveranderingen"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"onverklaarbare gewichtsveranderingen"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Vaginale droogheid"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"vaginale droogheid"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Vaginale jeuk"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"vaginale jeuk"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Braken"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"braken"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Vochtretentie"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"vochtretentie"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Piepende ademhaling"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"piepende ademhaling"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> van <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> geselecteerd"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Gegevenscategorie voor deze aggregatiekaart"</string>
 </resources>

@@ -18,8 +18,13 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps
 import android.content.Intent
 import android.content.Intent.*
 import android.health.connect.HealthConnectManager
+import android.health.connect.HealthDataCategory
+import android.health.connect.HealthPermissions.READ_DISTANCE
+import android.health.connect.HealthPermissions.READ_STEPS
+import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
-import androidx.core.os.bundleOf
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -32,33 +37,37 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.contrib.RecyclerViewActions.scrollToLastPosition
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.Intents.intended
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers
 import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.isChecked
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.additionalaccess.AdditionalAccessViewModel
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel.RevokeAllState.NotStarted
 import com.android.healthconnect.controller.permissions.app.FitnessAppFragment
 import com.android.healthconnect.controller.permissions.app.HealthPermissionStatus
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.DISTANCE
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.EXERCISE
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.HYDRATION
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.STEPS
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.READ
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.WRITE
+import com.android.healthconnect.controller.permissions.request.PermissionGroupKey
 import com.android.healthconnect.controller.service.HealthManagerModule
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.Constants.SHOW_MANAGE_APP_SECTION
@@ -66,16 +75,21 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.preference.HealthMainSwitchPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
+import com.android.healthconnect.controller.shared.preference.HealthToggleExpandablePreference
 import com.android.healthconnect.controller.tests.TestActivity
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
+import com.android.healthconnect.controller.tests.utils.clickOnRecyclerViewItemWithText
+import com.android.healthconnect.controller.tests.utils.clickSwitchOnRecyclerViewItemWithText
 import com.android.healthconnect.controller.tests.utils.launchFragment
+import com.android.healthconnect.controller.tests.utils.scrollToBottomOfPreferenceScreen
+import com.android.healthconnect.controller.tests.utils.scrollToText
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.logging.AppAccessElement
 import com.android.healthconnect.controller.utils.logging.DisconnectAppDialogElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
-import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.UIAction
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -85,7 +99,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
-import org.hamcrest.Matchers.not
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Ignore
@@ -93,10 +107,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.anyString
-import org.mockito.Mockito.atLeast
 import org.mockito.Mockito.reset
-import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
+import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -107,12 +120,17 @@ import org.mockito.kotlin.whenever
 class FitnessAppFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+
     @get:Rule val setFlagsRule = SetFlagsRule()
 
     @BindValue val manager: HealthConnectManager = mock()
+
     @BindValue val viewModel: AppPermissionViewModel = mock()
+
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
+
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
+
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
     private lateinit var navHostController: TestNavHostController
 
@@ -153,6 +171,9 @@ class FitnessAppFragmentTest {
             MutableLiveData(AdditionalAccessViewModel.State())
         }
         whenever(viewModel.lastReadPermissionDisconnected).then { MutableLiveData(false) }
+        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
+        }
 
         Intents.init()
     }
@@ -172,22 +193,22 @@ class FitnessAppFragmentTest {
             MutableLiveData(listOf<HealthPermissionStatus>())
         }
 
-        val scenario =
-            launchFragment<FitnessAppFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
+            .use { scenario ->
+                scenario.onActivity { activity: TestActivity ->
+                    val fragment = getFragment(activity)
+                    val readCategory = getPreferenceCategory(fragment, "read_permission_category")
 
-        scenario.onActivity { activity: TestActivity ->
-            val fragment = getFragment(activity)
-            val readCategory = getPreferenceCategory(fragment, "read_permission_category")
-
-            val writeCategory = getPreferenceCategory(fragment, "write_permission_category")
-            assertThat(readCategory?.preferenceCount).isEqualTo(0)
-            assertThat(writeCategory?.preferenceCount).isEqualTo(0)
-        }
+                    val writeCategory = getPreferenceCategory(fragment, "write_permission_category")
+                    assertThat(readCategory?.preferenceCount).isEqualTo(0)
+                    assertThat(writeCategory?.preferenceCount).isEqualTo(0)
+                }
+            }
     }
 
     @Test
@@ -196,123 +217,24 @@ class FitnessAppFragmentTest {
         whenever(viewModel.fitnessPermissions).then { MutableLiveData(listOf(permission)) }
         whenever(viewModel.grantedFitnessPermissions).then { MutableLiveData(setOf(permission)) }
 
-        val scenario =
-            launchFragment<FitnessAppFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
-            )
-
-        scenario.onActivity { activity: TestActivity ->
-            val fragment = getFragment(activity)
-            val readCategory = getPreferenceCategory(fragment, "read_permission_category")
-
-            val writeCategory = getPreferenceCategory(fragment, "write_permission_category")
-            assertThat(readCategory?.preferenceCount).isEqualTo(1)
-            assertThat(writeCategory?.preferenceCount).isEqualTo(0)
-        }
-
-        onView(withText("Distance")).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun test_writePermission() {
-        val permission = FitnessPermission(EXERCISE, WRITE)
-        whenever(viewModel.fitnessPermissions).then { MutableLiveData(listOf(permission)) }
-        whenever(viewModel.grantedFitnessPermissions).then { MutableLiveData(setOf(permission)) }
-
-        val scenario =
-            launchFragment<FitnessAppFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
-            )
-
-        scenario.onActivity { activity: TestActivity ->
-            val fragment = getFragment(activity)
-            val readCategory = getPreferenceCategory(fragment, "read_permission_category")
-            val writeCategory = getPreferenceCategory(fragment, "write_permission_category")
-
-            assertThat(readCategory?.preferenceCount).isEqualTo(0)
-            assertThat(writeCategory?.preferenceCount).isEqualTo(1)
-        }
-        onView(withText("Exercise")).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun whenPermissionSwitchIsOn_forReadWrite_correctContentDescriptionIsDisplayed() {
-        val writePermission = FitnessPermission(EXERCISE, WRITE)
-        val readPermission = FitnessPermission(DISTANCE, READ)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(writePermission, readPermission))
-        }
-        whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(writePermission, readPermission))
-        }
-
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onView(withContentDescription("Exercise. Write Access. On")).check(matches(isDisplayed()))
-        onView(withContentDescription("Distance. Read Access. On")).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun whenPermissionSwitchIsOff_forReadWrite_correctContentDescriptionIsDisplayed() {
-        val writePermission = FitnessPermission(EXERCISE, WRITE)
-        val readPermission = FitnessPermission(DISTANCE, READ)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(writePermission, readPermission))
-        }
-
-        launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onView(withContentDescription("Exercise. Write Access. Off")).check(matches(isDisplayed()))
-        onView(withContentDescription("Distance. Read Access. Off")).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun test_readAndWritePermission() {
-        val writePermission = FitnessPermission(EXERCISE, WRITE)
-        val readPermission = FitnessPermission(DISTANCE, READ)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(writePermission, readPermission))
-        }
-        whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(writePermission))
-        }
-
-        val scenario =
-            launchFragment<FitnessAppFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
+            .use { scenario ->
+                scenario.onActivity { activity: TestActivity ->
+                    val fragment = getFragment(activity)
+                    val readCategory = getPreferenceCategory(fragment, "read_permission_category")
 
-        scenario.onActivity { activity: TestActivity ->
-            val fragment = getFragment(activity)
-            val readCategory = getPreferenceCategory(fragment, "read_permission_category")
-            val writeCategory = getPreferenceCategory(fragment, "write_permission_category")
+                    val writeCategory = getPreferenceCategory(fragment, "write_permission_category")
+                    assertThat(readCategory?.preferenceCount).isEqualTo(1)
+                    assertThat(writeCategory?.preferenceCount).isEqualTo(0)
+                }
 
-            assertThat(readCategory?.preferenceCount).isEqualTo(1)
-            assertThat(writeCategory?.preferenceCount).isEqualTo(1)
-        }
-        onView(withText("Exercise")).check(matches(isDisplayed()))
-        onView(withText("Distance")).check(matches(isDisplayed()))
-
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.APP_ACCESS_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        // TODO (b/325680041) investigate why these are not active
-        verify(healthConnectLogger, times(2))
-            .logImpression(AppAccessElement.PERMISSION_SWITCH_INACTIVE)
-        verify(healthConnectLogger)
-            .logImpression(AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE)
+                onView(withText("Distance")).check(matches(isDisplayed()))
+            }
     }
 
     @Test
@@ -327,25 +249,25 @@ class FitnessAppFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(true) }
 
-        val scenario =
-            launchFragment<FitnessAppFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
+            .use { scenario ->
+                scenario.onActivity { activity: TestActivity ->
+                    val fragment = getFragment(activity)
+                    val mainSwitchPreference =
+                        fragment.preferenceScreen.findPreference("allow_all_preference")
+                            as HealthMainSwitchPreference?
 
-        scenario.onActivity { activity: TestActivity ->
-            val fragment = getFragment(activity)
-            val mainSwitchPreference =
-                fragment.preferenceScreen.findPreference("allow_all_preference")
-                    as HealthMainSwitchPreference?
-
-            assertThat(mainSwitchPreference?.isChecked).isTrue()
-        }
-        // TODO (b/325680041) investigate why not active
-        verify(healthConnectLogger)
-            .logImpression(AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE)
+                    assertThat(mainSwitchPreference?.isChecked).isTrue()
+                }
+                // TODO (b/325680041) investigate why not active
+                verify(healthConnectLogger)
+                    .logImpression(AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE)
+            }
     }
 
     @Test
@@ -357,23 +279,23 @@ class FitnessAppFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(false) }
 
-        val scenario =
-            launchFragment<FitnessAppFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
+            .use { scenario ->
+                scenario.onActivity { activity: TestActivity ->
+                    val fragment = getFragment(activity)
 
-        scenario.onActivity { activity: TestActivity ->
-            val fragment = getFragment(activity)
+                    val mainSwitchPreference =
+                        fragment.preferenceScreen.findPreference("allow_all_preference")
+                            as HealthMainSwitchPreference?
 
-            val mainSwitchPreference =
-                fragment.preferenceScreen.findPreference("allow_all_preference")
-                    as HealthMainSwitchPreference?
-
-            assertThat(mainSwitchPreference?.isChecked).isFalse()
-        }
+                    assertThat(mainSwitchPreference?.isChecked).isFalse()
+                }
+            }
     }
 
     @Test
@@ -392,43 +314,53 @@ class FitnessAppFragmentTest {
             )
         }
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all fitness and wellness permissions?"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " this data from Health Connect, including background and past data." +
-                        "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                        "microphone or location."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            .use {
+                onView(withText("Allow all")).perform(click())
 
-        verify(healthConnectLogger)
-            .logInteraction(
-                AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_ACTIVE,
-                UIAction.ACTION_TOGGLE_OFF,
-            )
+                onView(withText("Remove all fitness and wellness permissions?"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " this data from Health Connect, including background and past data." +
+                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
+                                "microphone or location."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_ACTIVE,
+                        UIAction.ACTION_TOGGLE_OFF,
+                    )
+            }
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleOnAllowAll_togglesAllPermissionsOn() {
         val writePermission = FitnessPermission(EXERCISE, WRITE)
         val readPermission = FitnessPermission(DISTANCE, READ)
@@ -439,15 +371,51 @@ class FitnessAppFragmentTest {
             MutableLiveData(listOf(writePermission, readPermission))
         }
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        verify(healthConnectLogger)
-            .logInteraction(
-                AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE,
-                UIAction.ACTION_TOGGLE_ON,
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE,
+                        UIAction.ACTION_TOGGLE_ON,
+                    )
+            }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleOnAllowAll_togglesAllPermissionsOn_withReaderImprovements() = runTest {
+        val writePermission = FitnessPermission(EXERCISE, WRITE)
+        val readPermission = FitnessPermission(DISTANCE, READ)
+        whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(false) }
+        whenever(viewModel.revokeFitnessShouldIncludeBackground()).thenReturn(false)
+        whenever(viewModel.revokeFitnessShouldIncludePastData()).thenReturn(false)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+        whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
+        whenever(viewModel.grantAllFitness(any())).thenReturn(true)
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        AppAccessElement.ALLOW_ALL_PERMISSIONS_SWITCH_INACTIVE,
+                        UIAction.ACTION_TOGGLE_ON,
+                    )
+            }
     }
 
     @Test
@@ -467,34 +435,43 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all fitness and wellness permissions?"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " this data from Health Connect, including background data." +
-                        "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                        "microphone or location."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                onView(withText("Remove all fitness and wellness permissions?"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " this data from Health Connect, including background data." +
+                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
+                                "microphone or location."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            }
     }
 
     @Test
@@ -514,34 +491,43 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all fitness and wellness permissions?"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " this data from Health Connect, including past data." +
-                        "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                        "microphone or location."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                onView(withText("Remove all fitness and wellness permissions?"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " this data from Health Connect, including past data." +
+                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
+                                "microphone or location."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            }
     }
 
     @Test
@@ -559,34 +545,39 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all permissions?"))
-            .inRoot(RootMatchers.isDialog())
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " any data from Health Connect, including background and past data." +
-                        "\n\nThis doesn't affect other permissions this app may have, like location, " +
-                        "camera, or microphone."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                onView(withText("Remove all permissions?"))
+                    .inRoot(RootMatchers.isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " any data from Health Connect, including background and past data." +
+                                "\n\nThis doesn't affect other permissions this app may have, like location, " +
+                                "camera, or microphone."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            }
     }
 
     @Test
@@ -606,34 +597,43 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all fitness and wellness permissions?"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " this data from Health Connect." +
-                        "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                        "microphone or location."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                onView(withText("Remove all fitness and wellness permissions?"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " this data from Health Connect." +
+                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
+                                "microphone or location."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            }
     }
 
     @Test
@@ -651,32 +651,39 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all permissions?")).inRoot(isDialog()).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " any data from Health Connect, including background data." +
-                        "\n\nThis doesn't affect other permissions this app may have, like location, " +
-                        "camera, or microphone."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            .use {
+                onView(withText("Allow all")).perform(click())
+
+                onView(withText("Remove all permissions?"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " any data from Health Connect, including background data." +
+                                "\n\nThis doesn't affect other permissions this app may have, like location, " +
+                                "camera, or microphone."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            }
     }
 
     @Test
@@ -694,63 +701,39 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all permissions?")).inRoot(isDialog()).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "$TEST_APP_NAME will no longer be able to read or write" +
-                        " any data from Health Connect." +
-                        "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                        "microphone, or location."
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
-    }
+            .use {
+                onView(withText("Allow all")).perform(click())
 
-    @Test
-    fun allowAll_toggleOff_onDialogRemoveAllClicked_disconnectAllPermissions() {
-        whenever(viewModel.revokeFitnessShouldIncludeBackground()).thenReturn(true)
-        whenever(viewModel.revokeFitnessShouldIncludePastData()).thenReturn(true)
-        whenever(viewModel.medicalPermissions).then {
-            MutableLiveData(
-                listOf(HealthPermission.MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA))
-            )
-        }
-        val writePermission = FitnessPermission(EXERCISE, WRITE)
-        val readPermission = FitnessPermission(DISTANCE, READ)
-        whenever(viewModel.fitnessPermissions).then {
-            MutableLiveData(listOf(writePermission, readPermission))
-        }
-        whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(writePermission, readPermission))
-        }
-        whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(true) }
-        launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
-
-        onView(withText("Remove all")).inRoot(isDialog()).perform(click())
-        verify(healthConnectLogger)
-            .logInteraction(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-
-        onView(withText("Exercise")).check(matches(not(isChecked())))
-        onView(withText("Distance")).check(matches(not(isChecked())))
+                onView(withText("Remove all permissions?"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "$TEST_APP_NAME will no longer be able to read or write" +
+                                " any data from Health Connect." +
+                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
+                                "microphone, or location."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONTAINER)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CANCEL_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logImpression(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+            }
     }
 
     @Test
@@ -766,18 +749,25 @@ class FitnessAppFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(true) }
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-        onView(withText("Allow all")).perform(click())
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                onView(withText("Allow all")).perform(click())
 
-        onView(withId(R.id.dialog_checkbox)).perform(click())
-        onView(withText("Remove all")).perform(click())
-        verify(healthConnectLogger)
-            .logInteraction(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
-        verify(healthConnectLogger)
-            .logInteraction(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX)
+                onView(withId(R.id.dialog_checkbox)).perform(click())
+                onView(withText("Remove all")).perform(click())
+                verify(healthConnectLogger)
+                    .logInteraction(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_DELETE_CHECKBOX
+                    )
 
-        verify(viewModel).deleteAppData(eq(TEST_APP_PACKAGE_NAME), eq(TEST_APP_NAME))
+                verify(viewModel).deleteAppData(eq(TEST_APP_PACKAGE_NAME), eq(TEST_APP_NAME))
+            }
     }
 
     @Test
@@ -790,23 +780,30 @@ class FitnessAppFragmentTest {
         whenever(healthPermissionReader.getApplicationRationaleIntent(TEST_APP_PACKAGE_NAME))
             .thenReturn(Intent())
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onView(
-                withText(
-                    "$TEST_APP_NAME can read data added after October 20, 2022" +
-                        "\n\n" +
-                        "To manage other Android permissions this app can " +
-                        "access, go to Settings > Apps" +
-                        "\n\n" +
-                        "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText("Read privacy policy")).perform(scrollTo()).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            .use {
+                scrollToBottomOfPreferenceScreen()
+                onView(
+                        withText(
+                            "$TEST_APP_NAME can read data added after October 20, 2022" +
+                                "\n\n" +
+                                "To manage other Android permissions this app can " +
+                                "access, go to Settings > Apps" +
+                                "\n\n" +
+                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                        )
+                    )
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText("Read privacy policy"))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            }
     }
 
     @Test
@@ -831,24 +828,28 @@ class FitnessAppFragmentTest {
             )
         }
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onIdle()
-        onView(withId(androidx.preference.R.id.recycler_view))
-            .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-        onIdle()
-        onView(
-                withText(
-                    "To manage other Android permissions this app can " +
-                        "access, go to Settings > Apps" +
-                        "\n\n" +
-                        "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .check(matches(isDisplayed()))
-        onView(withText("Read privacy policy")).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            .use {
+                onIdle()
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                onIdle()
+                onView(
+                        withText(
+                            "To manage other Android permissions this app can " +
+                                "access, go to Settings > Apps" +
+                                "\n\n" +
+                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(withText("Read privacy policy")).check(matches(isDisplayed()))
+                verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            }
     }
 
     @Test
@@ -864,22 +865,29 @@ class FitnessAppFragmentTest {
         whenever(healthPermissionReader.getApplicationRationaleIntent(TEST_APP_PACKAGE_NAME))
             .thenReturn(Intent())
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onIdle()
-        onView(
-                withText(
-                    "To manage other Android permissions this app can " +
-                        "access, go to Settings > Apps" +
-                        "\n\n" +
-                        "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .perform(scrollTo())
-            .check(matches(isDisplayed()))
-        onView(withText("Read privacy policy")).perform(scrollTo()).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            .use {
+                onIdle()
+                scrollToBottomOfPreferenceScreen()
+                onView(
+                        withText(
+                            "To manage other Android permissions this app can " +
+                                "access, go to Settings > Apps" +
+                                "\n\n" +
+                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                        )
+                    )
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText("Read privacy policy"))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            }
     }
 
     @Test
@@ -898,27 +906,31 @@ class FitnessAppFragmentTest {
             .thenReturn(Intent(rationaleAction))
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onIdle()
-        onView(withId(androidx.preference.R.id.recycler_view))
-            .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-        onIdle()
-        onView(
-                withText(
-                    "To manage other Android permissions this app can " +
-                        "access, go to Settings > Apps" +
-                        "\n\n" +
-                        "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
-            .check(matches(isDisplayed()))
-        onView(withText("Read privacy policy")).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
+            .use {
+                onIdle()
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                onIdle()
+                onView(
+                        withText(
+                            "To manage other Android permissions this app can " +
+                                "access, go to Settings > Apps" +
+                                "\n\n" +
+                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(withText("Read privacy policy")).check(matches(isDisplayed()))
+                verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
 
-        onView(withText("Read privacy policy")).perform(click())
-        intended(hasAction(rationaleAction))
+                onView(withText("Read privacy policy")).perform(click())
+                intended(hasAction(rationaleAction))
+            }
     }
 
     @Test
@@ -934,15 +946,18 @@ class FitnessAppFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(true) }
         launchFragment<FitnessAppFragment>(
-            bundleOf(
-                EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                EXTRA_APP_NAME to TEST_APP_NAME,
-                SHOW_MANAGE_APP_SECTION to true, // shows manage app permission
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    putBoolean(SHOW_MANAGE_APP_SECTION, true)
+                }
             )
-        )
-        onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(AppAccessElement.SEE_APP_DATA_BUTTON)
-        onView(withText("Delete app data")).check(doesNotExist())
+            .use {
+                scrollToBottomOfPreferenceScreen()
+                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                verify(healthConnectLogger).logImpression(AppAccessElement.SEE_APP_DATA_BUTTON)
+                onView(withText("Delete app data")).check(doesNotExist())
+            }
     }
 
     @Test
@@ -957,14 +972,16 @@ class FitnessAppFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MediatorLiveData(true) }
         launchFragment<FitnessAppFragment>(
-            bundleOf(
-                EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                EXTRA_APP_NAME to TEST_APP_NAME,
-                SHOW_MANAGE_APP_SECTION to false, // hides manage app permission
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                    putBoolean(SHOW_MANAGE_APP_SECTION, false)
+                }
             )
-        )
-        onView(withText("Manage app")).check(doesNotExist())
-        onView(withText("See app data")).check(doesNotExist())
+            .use {
+                onView(withText("Manage app")).check(doesNotExist())
+                onView(withText("See app data")).check(doesNotExist())
+            }
     }
 
     @Test
@@ -974,10 +991,12 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onView(withText(R.string.additional_access_label)).check(doesNotExist())
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use { onView(withText(R.string.additional_access_label)).check(doesNotExist()) }
     }
 
     @Test
@@ -992,14 +1011,18 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onIdle()
-        onView(withId(androidx.preference.R.id.recycler_view))
-            .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-        onIdle()
-        onView(withText(R.string.additional_access_label)).check(matches(isDisplayed()))
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                onIdle()
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                onIdle()
+                onView(withText(R.string.additional_access_label)).check(matches(isDisplayed()))
+            }
     }
 
     @Test
@@ -1018,15 +1041,19 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        )
-
-        onIdle()
-        onView(withId(androidx.preference.R.id.recycler_view))
-            .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-        onIdle()
-        onView(withText(R.string.additional_access_label)).check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(AppAccessElement.ADDITIONAL_ACCESS_BUTTON)
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                onIdle()
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                onIdle()
+                onView(withText(R.string.additional_access_label)).check(matches(isDisplayed()))
+                verify(healthConnectLogger).logImpression(AppAccessElement.ADDITIONAL_ACCESS_BUTTON)
+            }
     }
 
     @Test
@@ -1041,22 +1068,346 @@ class FitnessAppFragmentTest {
         }
 
         launchFragment<FitnessAppFragment>(
-            bundleOf(EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME, EXTRA_APP_NAME to TEST_APP_NAME)
-        ) {
-            navHostController.setGraph(R.navigation.nav_graph)
-            navHostController.setCurrentDestination(R.id.fitnessAppFragment)
-            Navigation.setViewNavController(requireView(), navHostController)
-        }
-        onIdle()
-        onView(withId(androidx.preference.R.id.recycler_view))
-            .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-        onIdle()
-        onView(withText(R.string.additional_access_label)).perform(click())
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            ) {
+                navHostController.setGraph(R.navigation.nav_graph)
+                navHostController.setCurrentDestination(R.id.fitnessAppFragment)
+                Navigation.setViewNavController(requireView(), navHostController)
+            }
+            .use {
+                onIdle()
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                onIdle()
+                onView(withText(R.string.additional_access_label)).perform(click())
 
-        onIdle()
-        assertThat(navHostController.currentDestination?.id)
-            .isEqualTo(R.id.additionalAccessFragment)
-        verify(healthConnectLogger).logInteraction(AppAccessElement.ADDITIONAL_ACCESS_BUTTON)
+                onIdle()
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.additionalAccessFragment)
+                verify(healthConnectLogger)
+                    .logInteraction(AppAccessElement.ADDITIONAL_ACCESS_BUTTON)
+            }
+    }
+
+    @Test
+    fun displaysGroupedPermissions() {
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use { scenario ->
+                // Activity category was marked expanded in the test Setup
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(
+                        RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
+                            hasDescendant(withText("Steps"))
+                        )
+                    )
+                onView(withText("Steps")).check(matches(isDisplayed()))
+
+                lateinit var expandablePreference: HealthToggleExpandablePreference
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                            as FitnessAppFragment
+                    expandablePreference =
+                        fragment.preferenceScreen.findPreference(
+                            PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()
+                        )!!
+                }
+                assertThat(expandablePreference.mIsExpanded).isTrue()
+
+                // Now expand Nutrition category (write permissions)
+                clickOnRecyclerViewItemWithText("Nutrition")
+                onView(withId(androidx.preference.R.id.recycler_view))
+                    .perform(
+                        RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
+                            hasDescendant(withText("Hydration"))
+                        )
+                    )
+                onView(withText("Hydration")).check(matches(isDisplayed()))
+            }
+    }
+
+    @Test
+    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_partialPermissionsGranted() {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val distancePermission = fromPermissionString(READ_DISTANCE)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(stepsPermission, distancePermission))
+        }
+
+        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
+        }
+
+        whenever(viewModel.grantedFitnessPermissions).then {
+            MutableLiveData(setOf(stepsPermission))
+        }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                scrollToText("1 of 2 selected")
+                onView(withText("1 of 2 selected")).check(matches(isDisplayed()))
+            }
+    }
+
+    @Test
+    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_allPermissionGranted() {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val distancePermission = fromPermissionString(READ_DISTANCE)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(stepsPermission, distancePermission))
+        }
+
+        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
+        }
+
+        whenever(viewModel.grantedFitnessPermissions).then {
+            MutableLiveData(setOf(stepsPermission, distancePermission))
+        }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                scrollToText("2 of 2 selected")
+                onView(withText("2 of 2 selected")).check(matches(isDisplayed()))
+            }
+    }
+
+    @Test
+    fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_zeroPermissionGranted() {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val distancePermission = fromPermissionString(READ_DISTANCE)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(stepsPermission, distancePermission))
+        }
+
+        whenever(viewModel.expandedDataCategoryPreferenceKeys).then {
+            MutableLiveData(setOf(PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()))
+        }
+
+        whenever(viewModel.grantedFitnessPermissions).then { MutableLiveData<Set<String>>() }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                scrollToText("0 of 2 selected")
+                onView(withText("0 of 2 selected")).check(matches(isDisplayed()))
+            }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun togglePermissionInCategory_updatesViewModel() {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                clickOnRecyclerViewItemWithText("Steps")
+
+                verify(viewModel)
+                    .updatePermission(TEST_APP_PACKAGE_NAME, stepsPermission, grant = true)
+            }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun togglePermissionInCategory_updatesViewModel_withPermissionImprovements() = runTest {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+
+        whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                clickOnRecyclerViewItemWithText("Steps")
+
+                verify(viewModel)
+                    .updateFitnessPermissions(
+                        eq(TEST_APP_PACKAGE_NAME),
+                        eq(listOf(stepsPermission)),
+                        eq(true),
+                    )
+            }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleCategorySwitch_updatesViewModel() {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                clickSwitchOnRecyclerViewItemWithText("Activity")
+
+                verify(viewModel)
+                    .updatePermissions(TEST_APP_PACKAGE_NAME, listOf(stepsPermission), grant = true)
+            }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleCategorySwitch_updatesViewModel_withPermissionImprovements() = runTest {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val writePermission = FitnessPermission(HYDRATION, WRITE)
+        val readPermission = FitnessPermission(STEPS, READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use {
+                clickSwitchOnRecyclerViewItemWithText("Activity")
+
+                verify(viewModel)
+                    .updateFitnessPermissions(
+                        eq(TEST_APP_PACKAGE_NAME),
+                        eq(listOf(stepsPermission)),
+                        eq(true),
+                    )
+            }
+    }
+
+    @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleIndividualPermission_updatesParentSwitchState() {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val activityPermissions = listOf(stepsPermission, distancePermission)
+        whenever(viewModel.fitnessPermissions).then { MutableLiveData(activityPermissions) }
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use { scenario ->
+                lateinit var expandablePreference: HealthToggleExpandablePreference
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                            as FitnessAppFragment
+                    expandablePreference =
+                        fragment.preferenceScreen.findPreference(
+                            PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()
+                        )!!
+                }
+                assertThat(expandablePreference.isChecked).isFalse()
+
+                // 1. Click "Steps" to turn it on
+                clickOnRecyclerViewItemWithText("Steps")
+                assertThat(expandablePreference.isChecked).isFalse()
+
+                // 2. Click "Distance" to turn it on
+                clickOnRecyclerViewItemWithText("Distance")
+                assertThat(expandablePreference.mIsExpanded).isTrue()
+
+                // 3. Click "Steps" to turn it off again
+                clickOnRecyclerViewItemWithText("Steps")
+                assertThat(expandablePreference.isChecked).isFalse()
+            }
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun toggleIndividualPermission_updatesParentSwitchState_withReaderImprovements() = runTest {
+        val stepsPermission = fromPermissionString(READ_STEPS)
+        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val activityPermissions = listOf(stepsPermission, distancePermission)
+        whenever(viewModel.fitnessPermissions).then { MutableLiveData(activityPermissions) }
+        whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
+
+        launchFragment<FitnessAppFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            )
+            .use { scenario ->
+                lateinit var expandablePreference: HealthToggleExpandablePreference
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                            as FitnessAppFragment
+                    expandablePreference =
+                        fragment.preferenceScreen.findPreference(
+                            PermissionGroupKey(READ, HealthDataCategory.ACTIVITY).toString()
+                        )!!
+                }
+                assertThat(expandablePreference.isChecked).isFalse()
+
+                // 1. Click "Steps" to turn it on
+                clickOnRecyclerViewItemWithText("Steps")
+                assertThat(expandablePreference.isChecked).isFalse()
+
+                // 2. Click "Distance" to turn it on
+                clickOnRecyclerViewItemWithText("Distance")
+                assertThat(expandablePreference.mIsExpanded).isTrue()
+
+                // 3. Click "Steps" to turn it off again
+                clickOnRecyclerViewItemWithText("Steps")
+                assertThat(expandablePreference.isChecked).isFalse()
+            }
     }
 
     private fun getFragment(activity: TestActivity): HealthPreferenceFragment {

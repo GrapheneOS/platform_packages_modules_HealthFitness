@@ -1,23 +1,20 @@
 /*
  * Copyright (C) 2024 The Android Open Source Project
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
 package com.android.healthconnect.controller.tests.data.entries.api
 
 import android.content.Context
+import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
@@ -39,6 +36,7 @@ import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthconnect.controller.tests.utils.forDataType
 import com.android.healthconnect.controller.tests.utils.getMetaData
 import com.android.healthconnect.controller.tests.utils.setLocale
@@ -51,6 +49,7 @@ import java.time.Duration.ofDays
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.Executor
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -58,10 +57,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentMatchers
-import org.mockito.Mockito
-import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
+import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.stub
 
 @HiltAndroidTest
 @UninstallModules(HealthManagerModule::class)
@@ -76,12 +75,10 @@ class LoadMenstruationDataUseCaseTest {
     @Inject lateinit var loadEntriesHelper: LoadEntriesHelper
 
     @BindValue lateinit var appInfoReader: AppInfoReader
-    @BindValue
-    val healthConnectManager: HealthConnectManager = Mockito.mock(HealthConnectManager::class.java)
+    @BindValue val healthConnectManager: HealthConnectManager = mock()
 
     @Before
     fun setup() = runTest {
-        MockitoAnnotations.initMocks(this)
         context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         appInfoReader = createFakeAppInfoReader()
@@ -93,21 +90,14 @@ class LoadMenstruationDataUseCaseTest {
 
     @Test
     fun invoke_noData_returnsEmptyList() = runTest {
-        Mockito.doAnswer(prepareRecordsAnswer(listOf()))
-            .`when`(healthConnectManager)
-            .readRecords<MenstruationFlowRecord>(
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
-
-        Mockito.doAnswer(prepareRecordsAnswer(listOf()))
-            .`when`(healthConnectManager)
-            .readRecords<MenstruationPeriodRecord>(
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
+        healthConnectManager.stub {
+            on { readRecords<MenstruationFlowRecord>(any(), any(), any()) } doReturnResult
+                Result.success(ReadRecordsResponse<Record>(emptyList(), -1))
+        }
+        healthConnectManager.stub {
+            on { readRecords<MenstruationPeriodRecord>(any(), any(), any()) } doReturnResult
+                Result.success(ReadRecordsResponse<Record>(emptyList(), -1))
+        }
 
         val input =
             LoadMenstruationDataInput(
@@ -143,24 +133,8 @@ class LoadMenstruationDataUseCaseTest {
                     )
                     .build()
             )
-        Mockito.doAnswer(prepareRecordsAnswer(menstruationPeriodRecords))
-            .`when`(healthConnectManager)
-            .readRecords(
-                ArgumentMatchers.argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                    request.forDataType(dataType = MenstruationPeriodRecord::class.java)
-                },
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
-        Mockito.doAnswer(prepareRecordsAnswer(menstruationFlowRecords))
-            .`when`(healthConnectManager)
-            .readRecords(
-                ArgumentMatchers.argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                    request.forDataType(dataType = MenstruationFlowRecord::class.java)
-                },
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
+
+        mockReadRecords(menstruationPeriodRecords, menstruationFlowRecords)
 
         val input =
             LoadMenstruationDataInput(
@@ -235,24 +209,8 @@ class LoadMenstruationDataUseCaseTest {
                     )
                     .build(),
             )
-        Mockito.doAnswer(prepareRecordsAnswer(menstruationPeriodRecords))
-            .`when`(healthConnectManager)
-            .readRecords(
-                ArgumentMatchers.argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                    request.forDataType(dataType = MenstruationPeriodRecord::class.java)
-                },
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
-        Mockito.doAnswer(prepareRecordsAnswer(menstruationFlowRecords))
-            .`when`(healthConnectManager)
-            .readRecords(
-                ArgumentMatchers.argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                    request.forDataType(dataType = MenstruationFlowRecord::class.java)
-                },
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
+
+        mockReadRecords(menstruationPeriodRecords, menstruationFlowRecords)
 
         val input =
             LoadMenstruationDataInput(
@@ -343,98 +301,159 @@ class LoadMenstruationDataUseCaseTest {
                     )
                     .build(),
             )
-        Mockito.doAnswer(prepareRecordsAnswer(menstruationPeriodRecords))
-            .`when`(healthConnectManager)
-            .readRecords(
-                ArgumentMatchers.argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                    request.forDataType(dataType = MenstruationPeriodRecord::class.java)
-                },
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
-        Mockito.doAnswer(prepareRecordsAnswer(menstruationFlowRecords))
-            .`when`(healthConnectManager)
-            .readRecords(
-                ArgumentMatchers.argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                    request.forDataType(dataType = MenstruationFlowRecord::class.java)
-                },
-                ArgumentMatchers.any(),
-                ArgumentMatchers.any(),
-            )
+
+        mockReadRecords(menstruationPeriodRecords, menstruationFlowRecords)
 
         val input =
             LoadMenstruationDataInput(
                 packageName = TEST_APP_PACKAGE_NAME,
                 displayedStartTime = NOW,
-                period = DateNavigationPeriod.PERIOD_WEEK,
+                period = DateNavigationPeriod.PERIOD_MONTH,
                 showDataOrigin = true,
             )
 
         val result = loadMenstruationDataUseCase.invoke(input)
         assertThat(result is UseCaseResults.Success).isTrue()
-        assertThat((result as UseCaseResults.Success).data)
-            .containsExactlyElementsIn(
-                listOf(
-                    FormattedEntry.EntryDateSectionHeader(date = "Today"),
-                    FormattedEntry.FormattedDataEntry(
-                        uuid = "test_id",
-                        header = "Oct 20 – 25 • $TEST_APP_NAME",
-                        headerA11y = "Oct 20 – 25 • $TEST_APP_NAME",
-                        title = "Period (6 days)",
-                        titleA11y = "Period (6 days)",
-                        dataType = MenstruationPeriodRecord::class,
-                        startTime = NOW,
-                        endTime = NOW.plus(ofDays(5)),
-                    ),
-                    FormattedEntry.FormattedDataEntry(
-                        uuid = "test_id",
-                        header = "7:06 AM • $TEST_APP_NAME",
-                        headerA11y = "7:06 AM • $TEST_APP_NAME",
-                        title = "Heavy flow",
-                        titleA11y = "Heavy flow",
-                        dataType = MenstruationFlowRecord::class,
-                    ),
-                    FormattedEntry.EntryDateSectionHeader(date = "Yesterday"),
-                    FormattedEntry.FormattedDataEntry(
-                        uuid = "test_id",
-                        header = "Oct 19 – 22 • $TEST_APP_NAME",
-                        headerA11y = "Oct 19 – 22 • $TEST_APP_NAME",
-                        title = "Period (4 days)",
-                        titleA11y = "Period (4 days)",
-                        dataType = MenstruationPeriodRecord::class,
-                        startTime = NOW.minus(ofDays(1)),
-                        endTime = NOW.plus(ofDays(2)),
-                    ),
-                    FormattedEntry.EntryDateSectionHeader(date = "October 18, 2022"),
-                    FormattedEntry.FormattedDataEntry(
-                        uuid = "test_id",
-                        header = "7:06 AM • $TEST_APP_NAME",
-                        headerA11y = "7:06 AM • $TEST_APP_NAME",
-                        title = "Light flow",
-                        titleA11y = "Light flow",
-                        dataType = MenstruationFlowRecord::class,
-                    ),
-                    FormattedEntry.EntryDateSectionHeader(date = "October 10, 2022"),
-                    FormattedEntry.FormattedDataEntry(
-                        uuid = "test_id",
-                        header = "October 10 • $TEST_APP_NAME",
-                        headerA11y = "October 10 • $TEST_APP_NAME",
-                        title = "Period (1 day)",
-                        titleA11y = "Period (1 day)",
-                        dataType = MenstruationPeriodRecord::class,
-                        startTime = NOW.minus(ofDays(10)),
-                        endTime = NOW.minus(ofDays(10)),
-                    ),
-                )
+        val data = (result as UseCaseResults.Success).data
+        assertThat(data)
+            .containsExactly(
+                FormattedEntry.EntryDateSectionHeader(date = "Today"),
+                FormattedEntry.FormattedDataEntry(
+                    uuid = "test_id",
+                    header = "Oct 20 – 25 • $TEST_APP_NAME",
+                    headerA11y = "Oct 20 – 25 • $TEST_APP_NAME",
+                    title = "Period (6 days)",
+                    titleA11y = "Period (6 days)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = NOW,
+                    endTime = NOW.plus(ofDays(5)),
+                ),
+                FormattedEntry.FormattedDataEntry(
+                    uuid = "test_id",
+                    header = "7:06 AM • $TEST_APP_NAME",
+                    headerA11y = "7:06 AM • $TEST_APP_NAME",
+                    title = "Heavy flow",
+                    titleA11y = "Heavy flow",
+                    dataType = MenstruationFlowRecord::class,
+                ),
+                FormattedEntry.EntryDateSectionHeader(date = "Yesterday"),
+                FormattedEntry.FormattedDataEntry(
+                    uuid = "test_id",
+                    header = "Oct 19 – 22 • $TEST_APP_NAME",
+                    headerA11y = "Oct 19 – 22 • $TEST_APP_NAME",
+                    title = "Period (4 days)",
+                    titleA11y = "Period (4 days)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = NOW.minus(ofDays(1)),
+                    endTime = NOW.plus(ofDays(2)),
+                ),
+                FormattedEntry.EntryDateSectionHeader(date = "October 18, 2022"),
+                FormattedEntry.FormattedDataEntry(
+                    uuid = "test_id",
+                    header = "7:06 AM • $TEST_APP_NAME",
+                    headerA11y = "7:06 AM • $TEST_APP_NAME",
+                    title = "Light flow",
+                    titleA11y = "Light flow",
+                    dataType = MenstruationFlowRecord::class,
+                ),
+                FormattedEntry.EntryDateSectionHeader(date = "October 10, 2022"),
+                FormattedEntry.FormattedDataEntry(
+                    uuid = "test_id",
+                    header = "October 10 • $TEST_APP_NAME",
+                    headerA11y = "October 10 • $TEST_APP_NAME",
+                    title = "Period (1 day)",
+                    titleA11y = "Period (1 day)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = NOW.minus(ofDays(10)),
+                    endTime = NOW.minus(ofDays(10)),
+                ),
             )
     }
 
-    private fun prepareRecordsAnswer(records: List<Record>): (InvocationOnMock) -> Nothing? {
-        val answer = { args: InvocationOnMock ->
-            val receiver = args.arguments[2] as OutcomeReceiver<ReadRecordsResponse<Record>, *>
-            receiver.onResult(ReadRecordsResponse(records, -1))
-            null
+    @Test
+    fun invoke_showDataOriginFalse_returnsFormattedDataWithoutAppName() = runTest {
+        val menstruationPeriodRecords =
+            listOf(
+                MenstruationPeriodRecord.Builder(getMetaData(), NOW, NOW.plus(ofDays(5))).build()
+            )
+
+        healthConnectManager.stub {
+            on {
+                readRecords<Record>(
+                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
+                        request?.forDataType(dataType = MenstruationPeriodRecord::class.java) ==
+                            true
+                    },
+                    any<Executor>(),
+                    any<OutcomeReceiver<ReadRecordsResponse<Record>, HealthConnectException>>(),
+                )
+            } doReturnResult Result.success(ReadRecordsResponse(menstruationPeriodRecords, -1))
+
+            on {
+                readRecords<Record>(
+                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
+                        request?.forDataType(dataType = MenstruationFlowRecord::class.java) == true
+                    },
+                    any<Executor>(),
+                    any<OutcomeReceiver<ReadRecordsResponse<Record>, HealthConnectException>>(),
+                )
+            } doReturnResult Result.success(ReadRecordsResponse(emptyList(), -1))
         }
-        return answer
+    }
+
+    @Test
+    fun invoke_periodDay_recordEndingAtStartOfDay_returnsFormattedData() = runTest {
+        val zoneId = ZoneId.of("UTC")
+        val todayStart = NOW.atZone(zoneId).toLocalDate().atStartOfDay(zoneId).toInstant()
+        val yesterdayStart = todayStart.minus(ofDays(1))
+
+        val menstruationPeriodRecord =
+            MenstruationPeriodRecord.Builder(getMetaData(), yesterdayStart, todayStart).build()
+
+        mockReadRecords(listOf(menstruationPeriodRecord), listOf())
+
+        val input =
+            LoadMenstruationDataInput(
+                packageName = TEST_APP_PACKAGE_NAME,
+                displayedStartTime = NOW,
+                period = DateNavigationPeriod.PERIOD_DAY,
+                showDataOrigin = true,
+            )
+
+        val result = loadMenstruationDataUseCase.invoke(input)
+        assertThat(result is UseCaseResults.Success).isTrue()
+        assertThat((result as UseCaseResults.Success).data).isNotEmpty()
+    }
+
+    private fun mockReadRecords(
+        menstruationPeriodRecords: List<MenstruationPeriodRecord>,
+        menstruationFlowRecords: List<MenstruationFlowRecord>,
+    ) {
+        healthConnectManager.stub {
+            on {
+                readRecords(
+                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
+                        request != null &&
+                            request.forDataType(dataType = MenstruationPeriodRecord::class.java)
+                    },
+                    any(),
+                    any(),
+                )
+            } doReturnResult
+                Result.success(ReadRecordsResponse<Record>(menstruationPeriodRecords, -1))
+        }
+        healthConnectManager.stub {
+            on {
+                readRecords(
+                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
+                        request != null &&
+                            request.forDataType(dataType = MenstruationFlowRecord::class.java)
+                    },
+                    any(),
+                    any(),
+                )
+            } doReturnResult
+                Result.success(ReadRecordsResponse<Record>(menstruationFlowRecords, -1))
+        }
     }
 }

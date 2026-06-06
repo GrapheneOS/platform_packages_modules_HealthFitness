@@ -1,18 +1,3 @@
-/*
- * Copyright (C) 2025 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package com.android.healthconnect.controller.data.entries
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
@@ -23,7 +8,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.VisibleForTesting
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -43,6 +27,18 @@ import com.android.healthconnect.controller.data.entries.EntriesViewModel.Entrie
 import com.android.healthconnect.controller.data.entries.EntriesViewModel.EntriesFragmentState.With
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationView
+import com.android.healthconnect.controller.data.entries.views.AggregationViewBinder
+import com.android.healthconnect.controller.data.entries.views.AppHeaderView
+import com.android.healthconnect.controller.data.entries.views.EntryItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.ExerciseSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.MarginItemDecoration
+import com.android.healthconnect.controller.data.entries.views.MedicalEntryItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.PlannedExerciseSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SectionTitleViewBinder
+import com.android.healthconnect.controller.data.entries.views.SelectAllViewBinder
+import com.android.healthconnect.controller.data.entries.views.SeriesDataItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SleepSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SymptomItemViewBinder
 import com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsFragment
 import com.android.healthconnect.controller.data.fhir.pretty.PrettyFhirFragment
 import com.android.healthconnect.controller.data.fhir.raw.RawFhirFragment
@@ -50,6 +46,7 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.fromPermissionTypeName
+import com.android.healthconnect.controller.permissions.data.isSymptom
 import com.android.healthconnect.controller.selectabledeletion.DeletionConstants
 import com.android.healthconnect.controller.selectabledeletion.DeletionFragment
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
@@ -60,6 +57,7 @@ import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.setTitle
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.setupSharedMenu
@@ -101,7 +99,8 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
         object : OnClickEntryListener {
             override fun onItemClicked(id: String, index: Int) {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.appEntriesFragment,
                         R.id.action_appEntriesFragment_to_dataEntryDetailsFragment,
                         DataEntryDetailsFragment.createBundle(
                             permissionType as FitnessPermissionType,
@@ -119,9 +118,12 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
 
             override fun onItemClicked(id: MedicalResourceId, index: Int) {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.appEntriesFragment,
                         R.id.action_appEntriesFragment_to_rawFhirFragment,
-                        bundleOf(RawFhirFragment.MEDICAL_RESOURCE_ID_KEY to id),
+                        Bundle().apply {
+                            putParcelable(RawFhirFragment.MEDICAL_RESOURCE_ID_KEY, id)
+                        },
                     )
             }
 
@@ -131,7 +133,8 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
             ) {
 
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.appEntriesFragment,
                         R.id.action_appEntriesFragment_to_prettyFhirFragment,
                         PrettyFhirFragment.createBundle(
                             header = dataEntry.header,
@@ -202,6 +205,9 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
             onSelectEntryListener = onSelectEntryListener,
         )
     }
+    private val symptomItemViewBinder by lazy {
+        SymptomItemViewBinder(onSelectEntryListener = onSelectEntryListener)
+    }
     private val seriesDataItemViewBinder by lazy {
         SeriesDataItemViewBinder(
             onItemClickedListener = onClickEntryListener,
@@ -228,7 +234,11 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
 
             R.id.menu_open_units -> {
                 logger.logInteraction(ToolbarElement.TOOLBAR_UNITS_BUTTON)
-                findNavController().navigate(R.id.action_appEntriesFragment_to_setUnitsFragment)
+                findNavController()
+                    .navigateSafe(
+                        R.id.appEntriesFragment,
+                        R.id.action_appEntriesFragment_to_setUnitsFragment,
+                    )
                 true
             }
 
@@ -282,16 +292,18 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
         }
 
         val view = inflater.inflate(R.layout.fragment_entries, container, false)
-        if (requireArguments().containsKey(PERMISSION_TYPE_NAME_KEY)) {
-            val permissionTypeName =
-                arguments?.getString(PERMISSION_TYPE_NAME_KEY)
-                    ?: throw IllegalArgumentException("PERMISSION_TYPE_NAME_KEY can't be null!")
-            permissionType = fromPermissionTypeName(permissionTypeName)
+        val permissionTypeName =
+            arguments?.getString(PERMISSION_TYPE_NAME_KEY)
+                ?: throw IllegalArgumentException("PERMISSION_TYPE_NAME_KEY can't be null!")
+        permissionType = fromPermissionTypeName(permissionTypeName)
+        if (permissionType.isSymptom()) {
+            setTitle(R.string.all_symptoms_uppercase_label)
+        } else {
+            setTitle(permissionType.upperCaseLabel())
         }
 
         logger.setPageId(PageName.APP_ENTRIES_PAGE)
         logger.logImpression(ToolbarElement.TOOLBAR_SETTINGS_BUTTON)
-        setTitle(permissionType.upperCaseLabel())
 
         val isExpressiveThemeEnabled = SettingsThemeHelper.isExpressiveTheme(requireContext())
 
@@ -345,6 +357,7 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
                 FormattedEntry.ExerciseSessionEntry::class.java,
                 exerciseSessionItemViewBinder,
             )
+            .setViewBinder(FormattedEntry.SymptomEntry::class.java, symptomItemViewBinder)
             .setViewBinder(FormattedEntry.SeriesDataEntry::class.java, seriesDataItemViewBinder)
             .setViewBinder(FormattedEntry.FormattedAggregation::class.java, aggregationViewBinder)
             .setViewBinder(
@@ -372,6 +385,7 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
                 FormattedEntry.ExerciseSessionEntry::class.java,
                 exerciseSessionItemViewBinder,
             )
+            .setViewBinder(FormattedEntry.SymptomEntry::class.java, symptomItemViewBinder)
             .setViewBinder(FormattedEntry.SeriesDataEntry::class.java, seriesDataItemViewBinder)
             .setViewBinder(FormattedEntry.FormattedAggregation::class.java, aggregationViewBinder)
             .setViewBinder(
@@ -419,7 +433,11 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
         super.onResume()
         logger.setPageId(PageName.APP_ENTRIES_PAGE)
         logger.logPageImpression()
-        setTitle(permissionType.upperCaseLabel())
+        if (permissionType.isSymptom()) {
+            setTitle(R.string.all_symptoms_uppercase_label)
+        } else {
+            setTitle(permissionType.upperCaseLabel())
+        }
         reloadEntries()
         dateNavigationView.setDateChangedListener(
             object : DateNavigationView.OnDateChangedListener {
@@ -428,10 +446,10 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
                     period: DateNavigationPeriod,
                 ) {
                     entriesViewModel.loadEntries(
-                        permissionType,
                         packageName,
                         displayedStartDate,
                         period,
+                        permissionType,
                     )
                 }
             }
@@ -452,19 +470,19 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
             val selectedPeriod = entriesViewModel.period.value!!
             dateNavigationView.setDate(date)
             dateNavigationView.setPeriod(selectedPeriod)
-            entriesViewModel.loadEntries(permissionType, packageName, date, selectedPeriod)
+            entriesViewModel.loadEntries(packageName, date, selectedPeriod, permissionType)
         } else {
             entriesViewModel.loadLatestRecordDate(
-                permissionType,
                 timeSource.currentTimeMillis().toInstant(),
+                permissionType,
                 packageName,
             )
 
             entriesViewModel.loadEntries(
-                permissionType,
                 packageName,
                 dateNavigationView.getDate(),
                 dateNavigationView.getPeriod(),
+                permissionType,
             )
         }
     }
@@ -533,7 +551,7 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
                 entriesViewModel.currentSelectedDate.value!!,
             )
         )
-        childFragmentManager.setFragmentResult(DeletionConstants.START_DELETION_KEY, bundleOf())
+        childFragmentManager.setFragmentResult(DeletionConstants.START_DELETION_KEY, Bundle())
     }
 
     private fun observeEntriesUpdates() {

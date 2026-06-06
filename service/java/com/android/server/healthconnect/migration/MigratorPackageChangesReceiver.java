@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.migration;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -34,9 +35,8 @@ import java.util.Objects;
 /**
  * A listener for package changes that routes the action to Migration State manager on app install,
  * change, or uninstall.
- *
- * @hide
  */
+@Hide
 public class MigratorPackageChangesReceiver extends BroadcastReceiver {
     private static final String TAG = "MigratorPackageChangesReceiver";
     private static final IntentFilter sPackageFilter = buildPackageChangeFilter();
@@ -89,9 +89,8 @@ public class MigratorPackageChangesReceiver extends BroadcastReceiver {
 
     /**
      * Register broadcast receiver to track package changes.
-     *
-     * @hide
      */
+    @Hide
     public void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
                 this, sPackageFilter, null, BackgroundThread.getHandler());

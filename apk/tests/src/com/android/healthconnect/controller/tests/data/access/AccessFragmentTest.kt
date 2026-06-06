@@ -16,8 +16,10 @@
 package com.android.healthconnect.controller.tests.data.access
 
 import android.content.Context
-import android.health.connect.HealthConnectManager
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
@@ -40,21 +42,24 @@ import com.android.healthconnect.controller.data.access.AppAccessState
 import com.android.healthconnect.controller.data.appdata.AppDataFragment.Companion.PERMISSION_TYPE_NAME_KEY
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
-import com.android.healthconnect.controller.service.HealthManagerModule
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
+import com.android.healthconnect.controller.tests.utils.TEST_PHONE_APP
+import com.android.healthconnect.controller.tests.utils.TEST_PHONE_APP_NAME
+import com.android.healthconnect.controller.tests.utils.TEST_WATCH_SPN
+import com.android.healthconnect.controller.tests.utils.getDeviceDataSourcesInfo
 import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.logging.DataAccessElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import dagger.hilt.android.testing.UninstallModules
 import java.util.Locale
 import org.hamcrest.Matchers.not
 import org.junit.After
@@ -70,14 +75,13 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
-@UninstallModules(HealthManagerModule::class)
 @RunWith(AndroidJUnit4::class)
 class AccessFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @BindValue val viewModel: AccessViewModel = mock()
-    @BindValue val healthConnectManager: HealthConnectManager = mock()
     private lateinit var navHostController: TestNavHostController
     private lateinit var context: Context
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
@@ -96,21 +100,123 @@ class AccessFragmentTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    fun whenSomeDeviceNameClicked_ddpEnabled_navigatesToProviderDeviceScreen() {
+        val notCurrentDevice = getDeviceDataSourcesInfo().first { !it.isCurrentDevice }
+        val map =
+            mapOf(
+                AppAccessState.Read to
+                    listOf(
+                        AppAccessMetadata(
+                            AppMetadata(TEST_WATCH_SPN, "Watch", null),
+                            deviceDataSourceInfo = notCurrentDevice,
+                        )
+                    ),
+                AppAccessState.Write to emptyList(),
+                AppAccessState.Inactive to emptyList(),
+            )
+
+        whenever(viewModel.appMetadataMap).then {
+            MutableLiveData<AccessScreenState>(WithData(map))
+        }
+
+        launchFragment<AccessFragment>(distanceBundle) {
+                navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+                navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText("Watch")).check(matches(isDisplayed()))
+                onView(withText("Watch")).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.deviceDataProviderFragment)
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    fun whenCurrentDeviceNameClicked_ddpEnabled_navigatesToCurrentDeviceManagement() {
+        val deviceDataSourceInfo = getDeviceDataSourcesInfo().first { it.isCurrentDevice }
+        val map =
+            mapOf(
+                AppAccessState.Read to
+                    listOf(
+                        AppAccessMetadata(
+                            TEST_PHONE_APP,
+                            deviceDataSourceInfo = deviceDataSourceInfo,
+                        )
+                    ),
+                AppAccessState.Write to emptyList(),
+                AppAccessState.Inactive to emptyList(),
+            )
+
+        whenever(viewModel.appMetadataMap).then {
+            MutableLiveData<AccessScreenState>(WithData(map))
+        }
+
+        launchFragment<AccessFragment>(distanceBundle) {
+                navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+                navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText(TEST_PHONE_APP_NAME)).check(matches(isDisplayed()))
+                onView(withText(TEST_PHONE_APP_NAME)).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.currentDeviceManagementFragment)
+            }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    fun whenSomeDeviceNameClicked_ddpDisabled_navigatesToFitnessApp() {
+        val deviceDataSourceInfo = getDeviceDataSourcesInfo().first { it.isCurrentDevice }
+        val map =
+            mapOf(
+                AppAccessState.Read to
+                    listOf(
+                        AppAccessMetadata(
+                            TEST_PHONE_APP,
+                            deviceDataSourceInfo = deviceDataSourceInfo,
+                        )
+                    ),
+                AppAccessState.Write to emptyList(),
+                AppAccessState.Inactive to emptyList(),
+            )
+
+        whenever(viewModel.appMetadataMap).then {
+            MutableLiveData<AccessScreenState>(WithData(map))
+        }
+
+        launchFragment<AccessFragment>(distanceBundle) {
+                navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+                navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText(TEST_PHONE_APP_NAME)).check(matches(isDisplayed()))
+                onView(withText(TEST_PHONE_APP_NAME)).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.fitnessAppFragment)
+            }
+    }
+
+    @Test
     fun dataAccessFragment_noSections_noneDisplayed() {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(emptyMap()))
         }
-        launchFragment<AccessFragment>(distanceBundle)
-
-        onView(withText("Can read distance")).check(doesNotExist())
-        onView(withText("Can write distance")).check(doesNotExist())
-        onView(withText("Inactive apps")).check(doesNotExist())
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withText("Can read distance")).check(doesNotExist())
+            onView(withText("Can write distance")).check(doesNotExist())
+            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(
+                    withText(
+                        "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(doesNotExist())
+                .check(doesNotExist())
+        }
     }
 
     @Test
@@ -118,17 +224,17 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(emptyMap()))
         }
-        launchFragment<AccessFragment>(allMedicalDataBundle)
-
-        onView(withText("Can read distance")).check(doesNotExist())
-        onView(withText("Can write distance")).check(doesNotExist())
-        onView(withText("Inactive apps")).check(doesNotExist())
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(allMedicalDataBundle).use {
+            onView(withText("Can read distance")).check(doesNotExist())
+            onView(withText("Can write distance")).check(doesNotExist())
+            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(
+                    withText(
+                        "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(doesNotExist())
+                .check(doesNotExist())
+        }
     }
 
     @Test
@@ -143,11 +249,11 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(distanceBundle)
-
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_ACCESS_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger).logImpression(DataAccessElement.DATA_ACCESS_APP_BUTTON)
+        launchFragment<AccessFragment>(distanceBundle).use {
+            verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_ACCESS_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger).logImpression(DataAccessElement.DATA_ACCESS_APP_BUTTON)
+        }
     }
 
     @Test
@@ -162,11 +268,11 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(immunizationBundle)
-
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_MEDICAL_ACCESS_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger).logImpression(DataAccessElement.DATA_ACCESS_APP_BUTTON)
+        launchFragment<AccessFragment>(immunizationBundle).use {
+            verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_MEDICAL_ACCESS_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger).logImpression(DataAccessElement.DATA_ACCESS_APP_BUTTON)
+        }
     }
 
     @Test
@@ -181,17 +287,17 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(distanceBundle)
-
-        onView(withText("Can read distance")).check(matches(isDisplayed()))
-        onView(withText("Can write distance")).check(doesNotExist())
-        onView(withText("Inactive apps")).check(doesNotExist())
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withText("Can read distance")).check(matches(isDisplayed()))
+            onView(withText("Can write distance")).check(doesNotExist())
+            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(
+                    withText(
+                        "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(doesNotExist())
+                .check(doesNotExist())
+        }
     }
 
     @Test
@@ -207,19 +313,19 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(distanceBundle)
-
-        onView(withText("Can read distance")).check(matches(isDisplayed()))
-        onView(withText("Can write distance")).check(matches(isDisplayed()))
-        onView(withText("Inactive apps")).check(doesNotExist())
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withText("Can read distance")).check(matches(isDisplayed()))
+            onView(withText("Can write distance")).check(matches(isDisplayed()))
+            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(
+                    withText(
+                        "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(doesNotExist())
-        verify(healthConnectLogger, times(2))
-            .logImpression(DataAccessElement.DATA_ACCESS_APP_BUTTON)
+                .check(doesNotExist())
+            verify(healthConnectLogger, times(2))
+                .logImpression(DataAccessElement.DATA_ACCESS_APP_BUTTON)
+        }
     }
 
     @Test
@@ -234,18 +340,19 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(distanceBundle)
-
-        onView(withText("Can read distance")).check(doesNotExist())
-        onView(withText("Can write distance")).check(doesNotExist())
-        onView(withText("Inactive apps")).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withText("Can read distance")).check(doesNotExist())
+            onView(withText("Can write distance")).check(doesNotExist())
+            onView(withText("Inactive data sources")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        "These data sources can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(matches(isDisplayed()))
-        verify(healthConnectLogger).logImpression(DataAccessElement.DATA_ACCESS_INACTIVE_APP_BUTTON)
+                .check(matches(isDisplayed()))
+            verify(healthConnectLogger)
+                .logImpression(DataAccessElement.DATA_ACCESS_INACTIVE_APP_BUTTON)
+        }
     }
 
     @Test
@@ -253,8 +360,9 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(AccessScreenState.Loading)
         }
-        launchFragment<AccessFragment>(distanceBundle)
-        onView(withId(R.id.progress_indicator)).check(matches(isDisplayed()))
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withId(R.id.progress_indicator)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
@@ -262,8 +370,9 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(emptyMap()))
         }
-        launchFragment<AccessFragment>(distanceBundle)
-        onView(withId(R.id.progress_indicator)).check(matches(not(isDisplayed())))
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withId(R.id.progress_indicator)).check(matches(not(isDisplayed())))
+        }
     }
 
     @Test
@@ -271,9 +380,10 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(AccessScreenState.Error)
         }
-        launchFragment<AccessFragment>(distanceBundle)
-        onView(withId(R.id.progress_indicator)).check(matches(not(isDisplayed())))
-        onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        launchFragment<AccessFragment>(distanceBundle).use {
+            onView(withId(R.id.progress_indicator)).check(matches(not(isDisplayed())))
+            onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
@@ -290,14 +400,16 @@ class AccessFragmentTest {
         }
 
         launchFragment<AccessFragment>(distanceBundle) {
-            navHostController.setGraph(R.navigation.data_nav_graph_new_ia)
-            navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
-            Navigation.setViewNavController(this.requireView(), navHostController)
-        }
-
-        onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_NAME)).perform(click())
-        assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.fitnessAppFragment)
+                navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+                navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
+                onView(withText(TEST_APP_NAME)).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.fitnessAppFragment)
+            }
     }
 
     @Test
@@ -317,14 +429,16 @@ class AccessFragmentTest {
         }
 
         launchFragment<AccessFragment>(distanceBundle) {
-            navHostController.setGraph(R.navigation.data_nav_graph_new_ia)
-            navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
-            Navigation.setViewNavController(this.requireView(), navHostController)
-        }
-
-        onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_NAME)).perform(click())
-        assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.medicalAppFragment)
+                navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+                navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
+                onView(withText(TEST_APP_NAME)).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.medicalAppFragment)
+            }
     }
 
     @Test
@@ -342,15 +456,16 @@ class AccessFragmentTest {
         }
 
         launchFragment<AccessFragment>(distanceBundle) {
-            navHostController.setGraph(R.navigation.data_nav_graph_new_ia)
-            navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
-            Navigation.setViewNavController(this.requireView(), navHostController)
-        }
-
-        onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-        onView(withText(TEST_APP_NAME)).perform(click())
-        assertThat(navHostController.currentDestination?.id)
-            .isEqualTo(R.id.combinedPermissionsFragment)
+                navHostController.setGraph(R.navigation.entries_and_access_nav_graph)
+                navHostController.setCurrentDestination(R.id.entriesAndAccessFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
+                onView(withText(TEST_APP_NAME)).perform(click())
+                assertThat(navHostController.currentDestination?.id)
+                    .isEqualTo(R.id.combinedPermissionsFragment)
+            }
     }
 
     @Test
@@ -365,17 +480,17 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(immunizationBundle)
-
-        onView(withText("Can read vaccines")).check(matches(isDisplayed()))
-        onView(withText("Can write vaccines")).check(doesNotExist())
-        onView(withText("Inactive apps")).check(doesNotExist())
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(immunizationBundle).use {
+            onView(withText("Can read vaccines")).check(matches(isDisplayed()))
+            onView(withText("Can write vaccines")).check(doesNotExist())
+            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(
+                    withText(
+                        "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(doesNotExist())
+                .check(doesNotExist())
+        }
     }
 
     @Test
@@ -390,17 +505,17 @@ class AccessFragmentTest {
         whenever(viewModel.appMetadataMap).then {
             MutableLiveData<AccessScreenState>(WithData(map))
         }
-        launchFragment<AccessFragment>(allMedicalDataBundle)
-
-        onView(withText("Can read all health records")).check(doesNotExist())
-        onView(withText("Can write all health records")).check(matches(isDisplayed()))
-        onView(withText("Inactive apps")).check(doesNotExist())
-        onView(
-                withText(
-                    "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+        launchFragment<AccessFragment>(allMedicalDataBundle).use {
+            onView(withText("Can read all medical records")).check(doesNotExist())
+            onView(withText("Can write all medical records")).check(matches(isDisplayed()))
+            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(
+                    withText(
+                        "These apps can no longer read or write distance, but still have data stored in Health\u00A0Connect"
+                    )
                 )
-            )
-            .check(doesNotExist())
+                .check(doesNotExist())
+        }
     }
 
     private val distanceBundle: Bundle

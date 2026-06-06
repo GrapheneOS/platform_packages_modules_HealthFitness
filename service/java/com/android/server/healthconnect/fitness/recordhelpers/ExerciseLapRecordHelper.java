@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.internal.datatypes.ExerciseLapInternal;
@@ -40,9 +41,8 @@ import java.util.List;
 
 /**
  * Exercise laps helper
- *
- * @hide
  */
+@Hide
 public class ExerciseLapRecordHelper {
 
     static final String EXERCISE_LAPS_RECORD_TABLE_NAME = "exercise_laps_table";
@@ -89,6 +89,13 @@ public class ExerciseLapRecordHelper {
         contentValues.put(EXERCISE_LAPS_LENGTH, lap.getLength());
     }
 
+    static ExerciseLapInternal populateLap(Cursor cursor) {
+        return new ExerciseLapInternal()
+                .setStartTime(getCursorLong(cursor, EXERCISE_LAPS_START_TIME))
+                .setEndTime(getCursorLong(cursor, EXERCISE_LAPS_END_TIME))
+                .setLength(getCursorDouble(cursor, EXERCISE_LAPS_LENGTH));
+    }
+
     static SqlJoin getJoinReadRequest(String parentTableName) {
         return new SqlJoin(
                         parentTableName,
@@ -105,5 +112,9 @@ public class ExerciseLapRecordHelper {
         columnInfo.add(new Pair<>(EXERCISE_LAPS_END_TIME, INTEGER_NOT_NULL));
         columnInfo.add(new Pair<>(EXERCISE_LAPS_LENGTH, REAL_NOT_NULL));
         return columnInfo;
+    }
+
+    public static String getStartTimeColumnName() {
+        return EXERCISE_LAPS_START_TIME;
     }
 }

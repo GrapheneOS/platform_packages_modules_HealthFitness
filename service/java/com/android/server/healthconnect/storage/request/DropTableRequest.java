@@ -16,11 +16,12 @@
 
 package com.android.server.healthconnect.storage.request;
 
+import android.annotation.Hide;
+
 /**
  * Creates a drop table command statement.
- *
- * @hide
  */
+@Hide
 public final class DropTableRequest {
     private final String mTableName;
     private static final String DROP_TABLE_COMMAND = "DROP TABLE IF EXISTS ";

@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Ruhusa na data"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Dhibiti data ya afya na siha kwenye kifaa chako na udhibiti programu zinazoweza kuifikia"</string>
     <string name="data_title" msgid="4456619761533380816">"Data na ufikiaji"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Vinjari rekodi za afya"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Angalia rekodi zako za afya na programu zinazoweza kuzifikia"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Vinjari rekodi za matibabu"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Angalia rekodi zako za matibabu na programu zinazoweza kuzifikia"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Aina zote"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Angalia aina zote"</string>
     <string name="no_data" msgid="1906986019249068659">"Hakuna data"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Vifaa"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Ruhusa za programu"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Dhibiti programu na ruhusa zako"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Programu <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> kati ya <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> inaweza kufikia"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Programu <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> kati ya <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> zinaweza kufikia"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Programu <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> zinaweza kufikia"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"Programu <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> inaweza kufikia"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Programu <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> kati ya <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> inaweza kufikia"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Programu <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> kati ya <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> zinaweza kufikia"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{programu 1 inaweza kufikia}other{programu # zinaweza kufikia}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Hamna"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Maelezo ya kipengee"</string>
@@ -54,7 +52,7 @@
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"Mapendeleo"</string>
     <string name="manage_data_category_title" msgid="6328886061582616519">"Kudhibiti data"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Kuhamisha na kupakia data"</string>
-    <string name="recent_access_header" msgid="7623497371790225888">"Ufikiaji wa hivi karibuni"</string>
+    <string name="recent_access_header" msgid="7623497371790225888">"Ufikiaji wa hivi majuzi"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"Hakuna programu zilizofikia Health Connect hivi karibuni"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Angalia ruhusa zote za ufikiaji za karibuni"</string>
     <string name="recent_access_screen_description" msgid="331101209889185402">"Angalia ni programu zipi zilifikia data yako ndani ya saa 24 zilizopita"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"lishe"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Siha"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"siha"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Dalili"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"dalili"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Vinjari data"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Dhibiti data"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Hamisha data"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Programu zote"</string>
     <string name="can_read" msgid="4568261079308309564">"Zinazoweza kusoma <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Zinazoweza kuandika <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Programu zilizozimwa"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Programu hizi haziwezi tena kusoma au kuandika <xliff:g id="DATA_TYPE">%s</xliff:g>, lakini bado zina data iliyohifadhiwa kwenye Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Programu haziwezi tena kusoma au kuandika data ya <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> na hakuna data ya <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> iliyohifadhiwa kwenye Health Connect"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Vyanzo vya data visivyotumika"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Vyanzo hivi vya data haviwezi tena kusoma au kuandika <xliff:g id="DATA_TYPE">%s</xliff:g>, lakini bado vina data iliyohifadhiwa kwenye Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Vyanzo vya data haviwezi tena kusoma au kuandika data ya <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> na hakuna data ya <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> iliyohifadhiwa kwenye Health Connect"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Data hii inajumuisha maelezo kama vile muda uliotumia kufanya mazoezi, aina ya mazoezi, mizunguko, marudio, vipindi au mitindo ya kuogelea"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Data hii inajumuisha maelezo kama vile hatua za kulala na vipindi vya kulala"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Angalia data yote"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Isome data ya kalori ulizotumia"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Huruhusu programu kusoma data ya kalori ulizotumia"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Ungependa kuruhusu <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie data chinichini?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Ukiruhusu, programu hii inaweza kufikia data ya mazoezi na siha pamoja na rekodi za afya wakati hutumii programu."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Ukiruhusu, programu hii inaweza kufikia data ya rekodi za afya wakati hutumii programu."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Ukiruhusu, programu hii inaweza kufikia data ya mazoezi na siha pamoja na rekodi za matibabu wakati hutumii programu."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Ukiruhusu, programu hii inaweza kufikia data ya rekodi za matibabu wakati hutumii programu."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Ukiruhusu, programu hii inaweza kufikia data ya mazoezi na siha wakati hutumii programu."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Ukiruhusu, programu hii inaweza kufikia data ya Health Connect wakati hutumii programu."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Ungependa kuruhusu <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie data ya awali?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Ungependa kuruhusu <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie data zaidi?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> inataka pia kufikia mipangilio hii ya Health Connect"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Kufikia data yote chinichini"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Kufikia rekodi za afya chinichini"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Kufikia rekodi za matibabu chinichini"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Kufikia data ya mazoezi na siha chinichini"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Ruhusu programu hii ifikie data ya mazoezi na siha pamoja na rekodi za afya wakati hutumii programu"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Ruhusu programu hii ifikie data ya mazoezi na siha pamoja na rekodi za matibabu wakati hutumii programu"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Ruhusu programu hii ifikie data hii wakati hutumii programu"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Ruhusu programu hii ifikie data hii wakati hutumii programu"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Kufikia data chinichini"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Kufikia data ya awali"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Ruhusu programu hii ifikie data ya Health Connect iliyowekwa kabla ya tarehe <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Ruhusu programu hii ifikie data yote ya awali ya Health Connect"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"Tayari <xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kufikia data ya awali ya rekodi zako za afya"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"Tayari <xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kufikia data ya awali ya rekodi zako za matibabu"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Pata maelezo zaidi kuhusu ruhusa"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Kufikia data yote chinichini"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Kufikia rekodi za afya chinichini"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Kufikia rekodi za matibabu chinichini"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Kufikia data ya mazoezi na siha chinichini"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Ruhusu programu hii ifikie data ya mazoezi na siha pamoja na rekodi za afya wakati hutumii programu"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Ruhusu programu hii ifikie data ya mazoezi na siha pamoja na rekodi za matibabu wakati hutumii programu"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Ruhusu programu hii ifikie data hii wakati hutumii programu"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Ruhusu programu hii ifikie data hii wakati hutumii programu"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Kufikia data chinichini"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Ruhusu programu hii ifikie data ya Health Connect iliyowekwa kabla ya tarehe <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Ruhusu programu hii ifikie data yote ya awali ya Health Connect"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Kwa sasa <xliff:g id="APP_NAME">%1$s</xliff:g> haisomi data yoyote ya siha kwa sababu haina ruhusa za kusoma"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"Tayari <xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kufikia data ya awali ya rekodi zako za afya. Zima ruhusa za rekodi za afya za programu hii ili ubadilishe hali hii"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Dhibiti ruhusa za rekodi za afya"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"Tayari <xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kufikia data ya awali ya rekodi zako za matibabu. Zima ruhusa za rekodi za matibabu za programu hii ili ubadilishe hali hii"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Dhibiti ruhusa za rekodi za matibabu"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Kubali angalau ruhusa moja ya kusoma ili uwashe kipengele cha ufikiaji wa chinichini au wa data ya awali katika programu hii"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Kubali angalau ruhusa moja ya kusoma ili uwashe kipengele cha ufikiaji wa chinichini katika programu hii"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Kubali angalau ruhusa moja ya kusoma ili uwashe kipengele cha ufikiaji wa data ya awali katika programu hii"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Ruhusu programu hii ifikie data yote ya awali ya Health Connect"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Ruhusu programu hii ifikie data ya Health Connect wakati hutumii programu"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Ruhusu programu hii iandike UDI ya Kifaa kwenye data ya Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Kalori ulizotumia"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"kalori ulizotumia"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Isome data ya kalori ulizotumia"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"kutokwa damu wakati wa mzunguko wa hedhi"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Isome kutokwa damu wakati wa mzunguko wa hedhi"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Iandike data ya kutokwa damu wakati wa mzunguko wa hedhi"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Awamu ya kipindi cha hedhi"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"awamu ya kipindi cha hedhi"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Kusoma data ya awamu ya kipindi cha hedhi"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Kuandika data ya awamu ya kipindi cha hedhi"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Hedhi"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"hedhi"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Isome data ya hedhi"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"halijoto ya ngozi"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Kusoma halijoto ya ngozi"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Kuandika halijoto ya ngozi"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Hii inajumuisha rekodi zote za afya zilizosawazishwa na kuwekwa kwenye Health Connect. Huenda hii isiwe rekodi yako kamili ya matibabu na haijumuishi maelezo ya kimatibabu ya rekodi zako za afya."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Rekodi zote za afya"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"rekodi zote za afya"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Andika rekodi zote za afya"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Hii inajumuisha rekodi zote za matibabu zilizosawazishwa na kuwekwa kwenye Health Connect. Huenda hii isiwe rekodi yako kamili ya matibabu na haijumuishi maelezo ya kimatibabu ya rekodi zako za matibabu."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Rekodi zote za matibabu"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"rekodi zote za matibabu"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Andika rekodi zote za matibabu"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Mizio"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"mizio"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Soma data ya mizio"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"data ya matumizi ya pombe"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Kusoma data ya matumizi ya pombe"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Kuandika data ya matumizi ya pombe"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Kukohoa"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"kukohoa"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Soma dalili"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Andika dalili"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Haijulikani"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Kiasi"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Wastani"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Kali"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Ruhusu “<xliff:g id="APP_NAME">%1$s</xliff:g>” isome"</string>
-    <string name="write_permission_category" msgid="1529702804865008111">"Ruhusu “<xliff:g id="APP_NAME">%1$s</xliff:g>” ili uandike"</string>
+    <string name="write_permission_category" msgid="1529702804865008111">"Ruhusu “<xliff:g id="APP_NAME">%1$s</xliff:g>” iandike"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Ruhusu"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Ruhusu zote"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Usiruhusu"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Ruhusu na uendelee"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Chagua data unayotaka programu hii isome au iandike kwenye Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Chagua data unayotaka programu hii isome kwenye Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Chagua data unayotaka programu hii iandike kwenye Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Chagua data unayotaka programu hii isome au iandike kwenye Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Chagua data unayotaka programu hii isome kwenye Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Kutuma data kati ya programu"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Data kutoka <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Ruhusu programu ya <xliff:g id="APP_NAME">%1$s</xliff:g> isome data kutoka kwenye programu nyingine katika kifaa hiki kwa kutumia Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Sawazisha programu na vifaa vyako"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Ruhusu programu ya <xliff:g id="APP_NAME">%1$s</xliff:g> isome data kutoka kwenye programu au vifaa vingine katika kifaa hiki kwa kutumia Health Connect. Data hii pia inaweza kusomwa na programu nyingine unazoruhusu ziifikie."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Programu zinazoweza kusawazisha data hii"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Pata maelezo kuhusu jinsi <xliff:g id="APP_NAME">%1$s</xliff:g> inavyotumia data yako kwenye "<a href="%2$s">"sera yao ya faragha"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect hukuwezesha kutuma data yako ya afya na siha kati ya programu mbalimbali. Hatua hii hukusaidia kupata maarifa na hali za utumiaji huku ukidumisha usalama wa data yako."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Vifaa vinavyoweza kusawazisha data hii"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Nenda kwenye mapendeleo ya kifaa ili uwashe"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Ruhusu ruhusa zote za <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect hukuwezesha kutuma data yako ya afya na siha kati ya vyanzo mbalimbali vya data. Hatua hii hukusaidia kupata maarifa na hali za utumiaji huku ukidumisha usalama wa data yako."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Maelezo zaidi kuhusu Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"panua"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"kunja"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Ukitoa idhini ya kusoma, programu hii inaweza kusoma data mpya na ya siku 30 zilizopita"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Ukitoa idhini ya kusoma, programu hii inaweza kusoma data mpya na ya awali"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Ungependa kuruhusu programu ya <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie Health Connect?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Ungependa kuruhusu <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie data ya mazoezi na siha?"</string>
-    <string name="request_permissions_rationale" msgid="2642076968583316986">"Unaweza kujifunza jinsi <xliff:g id="APP_NAME">%1$s</xliff:g> inavyoshughulikia data yako kwenye <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
+    <string name="request_permissions_rationale" msgid="2642076968583316986">"Unaweza kufahamu jinsi <xliff:g id="APP_NAME">%1$s</xliff:g> inavyoshughulikia data yako kwenye <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"sera ya faragha"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Ungependa kuruhusu <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie rekodi zako za afya?"</string>
-    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Ukiipa ruhusa, programu inaweza kusoma na kuandika data kama vile ya mizio, matokeo ya maabara, chanjo na nyingineyo\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Ukiipa ruhusa, programu inaweza kusoma data kama vile ya mizio, matokeo ya maabara, chanjo na nyingineyo\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Kuhusu rekodi za afya"</string>
-    <string name="medical_request_data_to_share" msgid="6778034304921873317">"Data ya kutuma inajumuisha"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Ukiruhusu, <xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kutuma rekodi zako za afya kwenye Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Sawazisha rekodi zako za afya kwenye programu na vyanzo vyako mbalimbali ili uziweke katika sehemu moja"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Ungependa kuruhusu <xliff:g id="APP_NAME">%1$s</xliff:g> ifikie rekodi zako za matibabu?"</string>
+    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Ukiipa ruhusa, programu inaweza kusoma na kuandika data kama vile ya mizio, matokeo ya maabara, chanjo na nyinginezo\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Ukiipa ruhusa, programu inaweza kusoma data kama vile ya mizio, matokeo ya maabara, chanjo na nyinginezo\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Kuhusu rekodi za matibabu"</string>
+    <string name="medical_request_data_to_share" msgid="6778034304921873317">"Data inayotumwa inajumuisha"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Ukiruhusu, <xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kutuma rekodi zako za matibabu kwenye Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Sawazisha rekodi zako za matibabu kutoka kwenye programu na vyanzo mbalimbali ili uziweke katika sehemu moja"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Ungependa kuondoa ruhusa zote?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Ondoa zote"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data yoyote kutoka Health Connect.\n\nHali hii haitaathiri ruhusa zingine ambazo huenda programu hii inazo, kama vile kamera, maikrofoni, au mahali."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Futa pia data za <xliff:g id="APP_NAME">%1$s</xliff:g> kwenye Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Ungependa kuondoa ruhusa zote za siha na afya?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Futa pia data ya siha kwenye <xliff:g id="APP_NAME">%1$s</xliff:g> kutoka Health Connect"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Ungependa kuondoa ruhusa zote za rekodi za afya?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Futa pia rekodi ya afya kwenye <xliff:g id="APP_NAME">%1$s</xliff:g> kutoka Health Connect"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Ungependa kuondoa ruhusa zote za rekodi za matibabu?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Futa pia rekodi ya matibabu kwenye <xliff:g id="APP_NAME">%1$s</xliff:g> kutoka Health Connect"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data hii kutoka Health Connect.\n\nHali hii haiathiri ruhusa nyingine ambazo huenda zinatumika kwenye programu hii, kama vile ruhusa za mahali, kamera au maikrofoni."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data hii kutoka Health Connect, ikiwemo data ya chinichini.\n\nHali hii haiathiri ruhusa nyingine ambazo huenda zinatumika kwenye programu hii, kama vile ruhusa za mahali, kamera na maikrofoni."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data hii kutoka Health Connect, ikiwemo data ya awali.\n\nHali hii haiathiri ruhusa nyingine ambazo huenda zinatumika kwenye programu hii, kama vile ruhusa za mahali, kamera au maikrofoni."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data kutoka Health Connect, ikiwemo data ya chinichini.\n\nHali hii haiathiri ruhusa nyingine ambazo huenda zinatumika kwenye programu hii, kama vile ruhusa za mahali, kamera na maikrofoni."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data kutoka Health Connect, ikiwemo data ya awali.\n\nHali hii haiathiri ruhusa nyingine ambazo huenda zinatumika kwenye programu hii, kama vile ruhusa za mahali, kamera au maikrofoni."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> haitaweza tena kusoma au kuandika data kutoka Health Connect, ikiwemo data ya chinichini na ya awali.\n\nHali hii haiathiri ruhusa nyingine ambazo huenda zinatumika kwenye programu hii, kama vile ruhusa za mahali, kamera au maikrofoni."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Futa pia data ya siha na rekodi za afya zilizo kwenye <xliff:g id="APP_NAME">%1$s</xliff:g> kutoka Health Connect"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Futa pia data ya siha na rekodi za matibabu kwenye <xliff:g id="APP_NAME">%1$s</xliff:g> kutoka Health Connect"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Umeondoa ruhusa za programu hii"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Futa pia data yote katika Health Connect"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Siku inayofuata"</string>
@@ -463,7 +485,7 @@
     <string name="delete_app_data" msgid="6890357774873859952">"Futa data ya programu"</string>
     <string name="inactive_apps_section_title" msgid="7492812973696378690">"Programu zilizozimwa"</string>
     <string name="inactive_apps_section_message" msgid="2610789262055974739">"Programu hizi hazina tena ufikiaji, lakini bado zina data iliyohifadhiwa kwenye Health Connect"</string>
-    <string name="manage_permissions_time_frame" msgid="1299483940842401923">"<xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kusoma data iliyowekwa baada ya <xliff:g id="DATA_ACCESS_DATE">%2$s</xliff:g>"</string>
+    <string name="manage_permissions_time_frame" msgid="1299483940842401923">"<xliff:g id="APP_NAME">%1$s</xliff:g> inaweza kusoma data iliyowekwa baada ya tarehe <xliff:g id="DATA_ACCESS_DATE">%2$s</xliff:g>"</string>
     <string name="other_android_permissions" msgid="8051485761573324702">"Ili udhibiti ruhusa nyingine za Android ambazo programu hii inaweza kufikia, nenda kwenye Mipangilio &gt; Programu"</string>
     <string name="manage_permissions_rationale" msgid="2780008055185441703">"Unaweza kupata maelezo kuhusu jinsi <xliff:g id="APP_NAME">%1$s</xliff:g> inavyoshughulikia data yako katika sera ya faragha ya msanidi programu"</string>
     <string name="other_android_permissions_content_description" msgid="2261431010048933820">"Ili udhibiti ruhusa zingine za Android ambazo programu hii inaweza kufikia, nenda kwenye Mipangilio kisha uguse Programu"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Ruhusa"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Siha na afya"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Mazoezi, kulala, lishe na mengineyo"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Rekodi za afya"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"rekodi za afya"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Rekodi za matibabu"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"rekodi za matibabu"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Matokeo ya maabara, dawa, chanjo na zaidi"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Imeondoa ruhusa za programu"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect imeondoa ruhusa za <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Nenda kwenye Duka la Google Play"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Anza kutumia Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect huhifadhi data yako ya afya na siha, hali inayorahisisha mchakato wa kusawazisha programu tofauti kwenye kifaa chako"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect huhifadhi na kusawazisha data yako ya afya na siha kutoka kwenye programu tofauti.\n\n"<b>"Data ya mazoezi na siha,"</b>" ikiwa ni pamoja na vipindi vya mazoezi ya mwili, hatua, lishe, kulala na mengine mengi\n\n"<b>"Rekodi za afya,"</b>" ikiwa ni pamoja na chanjo, matokeo ya maabara na mengine mengi"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect huhifadhi na kusawazisha data yako ya afya na siha kutoka kwenye programu mbalimbali.\n\n"<b>"Data ya mazoezi na siha,"</b>" ikiwa ni pamoja na vipindi vya mazoezi, hatua, lishe, kulala na nyinginezo\n\n"<b>"Rekodi za matibabu,"</b>" ikiwa ni pamoja na chanjo, matokeo ya maabara na nyinginezo"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Ukiwa na Health Connect unaweza"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Ruhusu programu zako zifikie data"</b>\n"Chagua data ambayo kila programu inaweza kusoma au kuandika kwenye Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Dhibiti mipangilio na faragha yako"</b>\n"Badilisha ruhusa za programu na udhibiti data yako wakati wowote"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{Msukumo 1 wa kiti cha magurudumu}other{Misukumo # ya kiti cha magurudumu}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{Lita 1}other{Lita #}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{Lita 1}other{Lita #}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{Mililita 1}other{Mililita #}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{Mililita 1}other{Mililita #}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{Ghorofa 1}other{Ghorofa #}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{Dak 1}other{Dak #}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{Mita 1}other{Mita #}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{Mvuke: {quantity}}other{Mivuke: {quantity}}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{Sigara: {quantity}}other{Sigara: {quantity}}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} haijulikani"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Kinywaji hakijulikani"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Bia"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Mvinyo"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Vodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Jini"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Wiski"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Pombe kali"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tekila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Bia isiyo nzito"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Kilevi cha tufaha"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Mvinyo wa mchele"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Shochu"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Soju"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Pombe ya asali"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Kilevi cha mimea"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brandi"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Kokteli"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Gilasi ya kileo na soda"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Kiwango cha Kinywaji"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Kiwango cha Kilevi"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Madokezo"</string>
+    <string name="details_title" msgid="8411891773854413790">"Maelezo"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Kipindi cha kupevuka"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Kipindi kinachotangulia hedhi"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Kipindi kisichojulikana cha hedhi"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"Siku ya <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"Dak <xliff:g id="MINUTE">%1$s</xliff:g>"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"Saa <xliff:g id="HOUR">%1$s</xliff:g> dak <xliff:g id="MIN">%2$s</xliff:g>"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"Saa <xliff:g id="HOUR">%1$s</xliff:g> dak <xliff:g id="MIN">%2$s</xliff:g>"</string>
     <string name="hour_duration" msgid="3472489613837138711">"Saa <xliff:g id="HOUR">%1$s</xliff:g>"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{Saa 1}other{Saa #}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{Kalori 1}other{Kalori #}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{Kalori 1}other{Kalori #}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{Kilojouli 1}other{Kilojouli #}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{Kilojouli 1}other{Kilojouli #}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{Kalori 1}other{Kalori {formatted_count}}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{Kalori 1}other{Kalori {formatted_count}}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{Kilojouli 1}other{Kilojouli {formatted_count}}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{Kilojouli 1}other{Kilojouli {formatted_count}}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{Asilimia 1}other{Asilimia #}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{Asilimia 1}other{Asilimia #}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Ghairi"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Nimemaliza"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Umewasha kipengele cha kufuta kiotomatiki. Data iliyohifadhiwa zaidi ya mwezi # itafutwa}other{Umewasha kipengele cha kufuta kiotomatiki. Data iliyohifadhiwa zaidi ya miezi # itafutwa}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Umezima kipengele cha kufuta kiotomatiki"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Weka kipaumbele cha programu"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Iwapo programu zaidi ya moja itaweka data ya <xliff:g id="DATA_TYPE">%s</xliff:g>, Health Connect itazipa kipaumbele programu zilizo juu kwenye orodha hii. Buruta programu ili uzipange tena."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Hifadhi"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Programu ya Health Connect inaendelea kurejesha data"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Nimeelewa"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Unahitaji kusasisha"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Kabla ya kuendelea kurejesha data yako, sasisha mfumo wako wa simu."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Sasisha sasa"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Sasisha mfumo wa kifaa chako ili uendelee kurejesha data yako."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Angalia masasisho"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Jumla ya data"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Vyanzo vya data"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Weka vyanzo vya data kwenye orodha ili uone jinsi jumla ya data inavyoweza kubadilika. Ukiondoa chanzo cha data kwenye orodha hii, kitaacha kuchangia kwenye jumla ya data, lakini bado kitakuwa na ruhusa za kuandika."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Weka PIN, mchoro au nenosiri kwenye kifaa hiki ili uimarishe usalama wa data yako ya afya"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Weka mbinu ya kufunga skrini"</string>
     <string name="select_all" msgid="837499881590001166">"Chagua zote"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"chagua"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Programu zilizounganishwa hazitaweza tena kusoma data hii kutoka Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Imechaguliwa"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Haijachaguliwa"</string>
+    <string name="selected" msgid="2421505215017029361">"Umechagua"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Hujachagua"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Ramani inayoonyesha njia ya kufanyia mazoezi inapatikana"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Siku inayofuata"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Wiki ijayo"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Idhini ya Kuandika"</string>
     <string name="read_access" msgid="3317759826769372785">"Idhini ya Kusoma"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Programu <xliff:g id="NUMBER_0">%1$d</xliff:g> kati ya <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> zinaruhusiwa"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Hakuna programu zinazoomba"</string>
     <string name="allowed" msgid="4158456017482263737">"Inaruhusiwa"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Kifaa cha sasa"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Kifaa kisichojulikana"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Maelezo ya kifaa"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Data inayokusanywa na kifaa hiki itahifadhiwa katika Health Connect, ambapo programu zilizounganishwa zitaifikia"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Data inayokusanywa na kifaa hiki itahifadhiwa katika Health Connect, ambapo programu zilizounganishwa zitaifikia"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Kifaa hiki hakiwezi kufuatilia hatua, lakini bado kina data iliyohifadhiwa kwenye Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Kifaa hiki hakifuatilii hatua"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Programu ina ruhusa ya kuandika"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Data ya kifaa"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Dhibiti kifaa"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Angalia data ya kifaa"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Hatua zinazofuatiliwa kwenye simu yako zitaonekana kwenye Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Hatua zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili programu zilizounganishwa zizifikie"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Sawazisha kwenye Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Hatua zinazofuatiliwa kwenye simu yako zitaonekana kwenye Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Hatua zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili programu zilizounganishwa zizifikie"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Ondoa"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Kagua"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Sasa Hatua ipo kwenye Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Hatua zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili programu zilizounganishwa zizifikie"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Sasa Hatua ipo kwenye Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Hatua zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili programu zilizounganishwa zizifikie"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Data ya shughuli inayofuatiliwa kwenye simu yako itaonekana katika Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Hatua, umbali na kalori zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili zifikiwe na programu zilizounganishwa"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Programu zako za afya"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Data yako ya afya"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Mapendeleo"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect hukuwezesha kutuma data yako ya afya na siha kati ya vyanzo mbalimbali vya data. Hatua hii hukusaidia kupata maarifa na hali za utumiaji huku ukidumisha usalama wa data yako."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Maelezo zaidi kuhusu Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Data yako na vyanzo vya data vinavyoweza kuifikia"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Programu zilizotumia data yako hivi majuzi"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Kagua vifaa vinavyoweza kufikia data ya afya"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Weka kwenye kifaa programu zinazofanya kazi na Health Connect ili uzione hapa"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Angalia programu zinazooana"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Angalia programu nyingine za afya"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Haijaunganishwa"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Bofya ili uunganishe programu hii na Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Dhibiti vifaa vinavyoweza kusawazisha data kwenye Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Vilivyowashwa"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Vilivyozimwa"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Simu hii"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Kipengele cha ufikiaji wa kifaa"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Mipangilio ya <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Umewasha <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> kati ya <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Haijulikani"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Saa mahiri"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Simu"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Mizani mahiri ya kupima"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Pete mahiri"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Kinapachikwa kichwani"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Mkanda wa siha"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Ukanda wa kifua"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Skrini mahiri"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Kifaa cha matibabu cha watumiaji"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Miwani mahiri"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Kifaa mahiri cha kusikilizia"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Mashine ya mazoezi ya mwili"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Vifaa vya mazoezi ya mwili"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Kompyuta inayobebeka"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Mita"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Si sasa"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Dalili zote"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"dalili"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Kusoma data ya chunusi"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Kuandika data ya chunusi"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Kusoma data ya kucha dhaifu"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Kuandika data ya kucha dhaifu"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Kusoma data ya mwasho kinywani"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Kuandika data ya mwasho kinywani"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Kusoma data ya mzizimo"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Kuandika data ya mzizimo"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Kusoma data ya upungufu wa maji mwilini"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Kuandika data ya upungufu wa maji mwilini"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Kusoma data ya ngozi kavu"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Kuandika data ya ngozi kavu"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Kusoma data ya homa"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Kuandika data ya homa"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Kusoma data ya maumivu ya viungo"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Kuandika data ya maumivu ya viungo"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Kusoma data ya kukakamaa viungo"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Kuandika data ya kukakamaa viungo"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Kusoma data ya maumivu ya misuli"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Kuandika data ya maumivu ya misuli"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Kusoma data ya kupoteza fahamu"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Kuandika data ya kupoteza fahamu"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Kusoma data ya kupungua kwa uwezo wa kufanya mazoezi"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Kuandika data ya kupungua kwa uwezo wa kufanya mazoezi"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Kusoma data ya mabadiliko ya uzito yasiyoelezeka"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Kuandika data ya mabadiliko ya uzito yasiyoelezeka"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Kusoma data ya maumivu ya jumla ya mwili"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Kuandika data ya maumivu ya jumla ya mwili"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Kusoma data ya uchovu"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Kuandika data ya uchovu"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Kusoma data ya kufunga choo"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Kuandika data ya kufunga choo"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Kusoma data ya kuendesha"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Kuandika data ya kuendesha"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Kusoma data ya kupoteza hamu ya kula"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Kuandika data ya kupoteza hamu ya kula"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Kusoma data ya kichefuchefu"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Kuandika data ya kichefuchefu"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Kusoma data ya maumivu ya tumbo"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Kuandika data ya maumivu ya tumbo"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Kusoma data ya kutapika"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Kuandika data ya kutapika"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Kusoma data ya maumivu ya kifua"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Kuandika data ya maumivu ya kifua"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Kusoma data ya kubanwa kifua"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Kuandika data ya kubanwa kifua"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Kusoma data ya kikohozi"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Kuandika data ya kikohozi"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Kusoma data ya mipapatiko ya moyo"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Kuandika data ya mipapatiko ya moyo"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Kusoma data ya matatizo ya kupumua"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Kuandika data ya matatizo ya kupumua"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Kusoma data ya kukorota"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Kuandika data ya kukorota"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Kusoma data ya kiungulia"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Kuandika data ya kiungulia"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Kusoma data ya mapigo ya moyo yaliyoruka"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Kuandika data ya mapigo ya moyo yaliyoruka"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Kusoma data ya mapigo ya moyo ya haraka, yanayodunda au kupapatika"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Kuandika data ya mapigo ya moyo ya haraka, yanayodunda au kupapatika"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Kusoma data ya matatizo wakati wa kumeza"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Kuandika data ya matatizo wakati wa kumeza"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Kusoma data ya kizunguzungu"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Kuandika data ya kizunguzungu"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Kusoma data ya maumivu kwenye masikio"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Kuandika data ya maumivu kwenye masikio"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Kusoma data ya kunyonyoka nywele"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Kuandika data ya kunyonyoka nywele"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Kusoma data ya maumivu ya kichwa"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Kuandika data ya maumivu ya kichwa"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Kusoma data ya kutokwa na makamasi"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Kuandika data ya kutokwa na makamasi"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Kusoma data ya kupiga chafya"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Kuandika data ya kupiga chafya"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Kusoma data ya maumivu ya koo"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Kuandika data ya maumivu ya koo"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Kusoma data ya pua iliyojaa"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Kuandika data ya pua iliyojaa"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Kusoma data ya maumivu ya mgongo"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Kuandika data ya maumivu ya mgongo"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Kusoma data ya maumivu ya sehemu ya chini ya mgongo"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Kuandika data ya maumivu ya sehemu ya chini ya mgongo"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Kusoma data ya kuhisi joto ghafla"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Kuandika data ya kuhisi joto ghafla"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Kusoma data ya kutokwa na jasho usiku"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Kuandika data ya kutokwa na jasho usiku"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Kusoma data ya tatizo la mwili kuhifadhi maji mengi"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Kuandika data ya tatizo la mwili kuhifadhi maji mengi"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Kusoma data ya uchu wa chakula"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Kuandika data ya uchu wa chakula"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Kusoma data ya kuvimba tumbo"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Kuandika data ya kuvimba tumbo"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Kusoma data ya maumivu wakati wa kupata hedhi"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Kuandika data ya maumivu wakati wa kupata hedhi"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Kusoma data ya maumivu ya tumbo"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Kuandika data ya maumivu ya tumbo"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Kusoma data ya maumivu ya matiti"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Kuandika data ya maumivu ya matiti"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Kusoma data ya maumivu ya fupanyonga"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Kuandika data ya maumivu ya fupanyonga"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Kusoma data ya ukavu kwenye sehemu ya uke"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Kuandika data ya ukavu kwenye sehemu ya uke"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Kusoma data ya mwasho kwenye sehemu ya uke"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Kuandika data ya mwasho kwenye sehemu ya uke"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Kusoma data ya usahaulifu"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Kuandika data ya usahaulifu"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Kusoma data ya mabadiliko ya hali ya kihisia"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Kuandika data ya mabadiliko ya hali ya kihisia"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Kusoma data ya kusahausahau"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Kuandika data ya kusahausahau"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Kusoma data ya kusinzia"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Kuandika data ya kusinzia"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Kusoma data ya mabadiliko ya vipindi vya kulala"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Kuandika data ya mabadiliko ya vipindi vya kulala"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Kusoma data ya kukosa usingizi"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Kuandika data ya kukosa usingizi"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Kusoma data ya kukoroma"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Kuandika data ya kukoroma"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Chunusi"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"chunusi"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Maumivu ya tumbo"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"maumivu ya tumbo"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Maumivu ya mgongo"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"maumivu ya mgongo"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Kuvimba tumbo"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"kuvimba tumbo"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Usahaulifu"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"usahaulifu"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Maumivu ya matiti"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"maumivu ya matiti"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Kucha dhaifu"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"kucha dhaifu"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Mwasho kinywani"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"mwasho kinywani"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Maumivu ya kifua"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"maumivu ya kifua"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Kubanwa kifua"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"kubanwa kifua"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Mzizimo"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"mzizimo"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Kufunga choo"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"kufunga choo"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Kikohozi"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"kikohozi"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Maumivu wakati wa kupata hedhi"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"maumivu wakati wa kupata hedhi"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Uchu wa chakula"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"uchu wa chakula"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Upungufu wa maji mwilini"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"upungufu wa maji mwilini"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Kuendesha"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"kuendesha"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Matatizo wakati wa kumeza"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"matatizo wakati wa kumeza"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Kizunguzungu"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"kizunguzungu"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Ngozi kavu"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"ngozi kavu"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Maumivu kwenye masikio"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"maumivu kwenye masikio"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Uchovu"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"uchovu"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Homa"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"homa"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Maumivu ya jumla ya mwili"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"maumivu ya jumla ya mwili"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Kunyonyoka nywele"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"kunyonyoka nywele"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Maumivu ya kichwa"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"maumivu ya kichwa"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Kiungulia"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"kiungulia"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Mipapatiko ya moyo"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"mipapatiko ya moyo"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Kuhisi joto ghafla"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"kuhisi joto ghafla"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Kukosa usingizi"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"kukosa usingizi"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Maumivu ya viungo"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"maumivu ya viungo"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Kukakamaa viungo"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"kukakamaa viungo"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Kupoteza hamu ya kula"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"kupoteza hamu ya kula"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Kupoteza fahamu"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"kupoteza fahamu"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Maumivu ya sehemu ya chini ya mgongo"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"maumivu ya sehemu ya chini ya mgongo"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Kusahausahau"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"kusahausahau"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Mabadiliko ya hali ya kihisia"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"mabadiliko ya hali ya kihisia"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Maumivu ya misuli"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"maumivu ya misuli"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Kichefuchefu"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"kichefuchefu"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Kutokwa na jasho usiku"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"kutokwa na jasho usiku"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Maumivu ya fupanyonga"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"maumivu ya fupanyonga"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Mapigo ya moyo ya haraka, yanayodunda au kupapatika"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"mapigo ya moyo ya haraka, yanayodunda au kupapatika"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Kupungua kwa uwezo wa kufanya mazoezi"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"kupungua kwa uwezo wa kufanya mazoezi"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Kutokwa na makamasi"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"kutokwa na makamasi"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Matatizo ya kupumua"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"matatizo ya kupumua"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Mapigo ya moyo yaliyoruka"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"mapigo ya moyo yaliyoruka"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Mabadiliko ya vipindi vya kulala"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"mabadiliko ya vipindi vya kulala"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Kusinzia"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"kusinzia"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Kupiga chafya"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"kupiga chafya"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Kukoroma"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"kukoroma"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Maumivu ya koo"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"maumivu ya koo"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Maumivu ya tumbo"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"maumivu ya tumbo"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Pua iliyojaa"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"pua iliyojaa"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Mabadiliko ya uzito yasiyoelezeka"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"mabadiliko ya uzito yasiyoelezeka"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Ukavu kwenye sehemu ya uke"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"ukavu kwenye sehemu ya uke"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Mwasho kwenye sehemu ya uke"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"mwasho kwenye sehemu ya uke"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Kutapika"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"kutapika"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Tatizo la mwili kuhifadhi maji mengi"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"tatizo la mwili kuhifadhi maji mengi"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Kukorota"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"kukorota"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Umechagua ruhusa <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> kati ya <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Aina ya data ya kadi hii ya ujumlishaji"</string>
 </resources>

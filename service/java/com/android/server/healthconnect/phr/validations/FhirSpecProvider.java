@@ -30,6 +30,7 @@ import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_REF
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_RESOURCE;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_STRING;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.FhirVersion;
 import android.util.ArrayMap;
@@ -51,9 +52,8 @@ import java.util.Set;
 /**
  * Contains the parsed Fhir resource spec, which can be used to validate FHIR resources against the
  * spec.
- *
- * @hide
  */
+@Hide
 public class FhirSpecProvider {
     // The data type of primitive type extensions.
     public static final R4FhirType FHIR_TYPE_PRIMITIVE_EXTENSION = R4_FHIR_TYPE_ELEMENT;
@@ -149,8 +149,8 @@ public class FhirSpecProvider {
      *
      * @throws IllegalArgumentException if the file cannot be read or if the provided {@code
      *     fhirVersion} is not supported.
-     * @hide
      */
+    @Hide
     public FhirSpecProvider(FhirVersion fhirVersion) {
         this(loadFhirResourceSpec(fhirVersion));
     }
@@ -175,19 +175,16 @@ public class FhirSpecProvider {
                     mPrimitiveTypes.add(fhirType);
                     break;
                 case KIND_COMPLEX_TYPE:
-                    if (Flags.phrFhirComplexTypeValidation()) {
-                        if (FHIR_COMPLEX_TYPES_WITHOUT_CONFIG.contains(fhirType)) {
-                            continue;
-                        }
-                        if (!dataTypeConfig.hasFhirComplexTypeConfig()) {
-                            throw new IllegalArgumentException(
-                                    "Missing config for data type: "
-                                            + dataTypeConfig.getKind().name());
-                        }
-
-                        mFhirComplexTypeToFhirSpecMap.put(
-                                fhirType, dataTypeConfig.getFhirComplexTypeConfig());
+                    if (FHIR_COMPLEX_TYPES_WITHOUT_CONFIG.contains(fhirType)) {
+                        continue;
                     }
+                    if (!dataTypeConfig.hasFhirComplexTypeConfig()) {
+                        throw new IllegalArgumentException(
+                                "Missing config for data type: " + dataTypeConfig.getKind().name());
+                    }
+
+                    mFhirComplexTypeToFhirSpecMap.put(
+                            fhirType, dataTypeConfig.getFhirComplexTypeConfig());
                     break;
                 default:
                     throw new IllegalArgumentException(
@@ -195,11 +192,9 @@ public class FhirSpecProvider {
             }
         }
 
-        if (Flags.phrFhirExtensionValidation()) {
-            mFhirComplexTypeToFhirSpecMap.putIfAbsent(
-                    R4_FHIR_TYPE_CODEABLE_REFERENCE, R4B_CODEABLE_REFERENCE);
-            mFhirComplexTypeToFhirSpecMap.putIfAbsent(R4_FHIR_TYPE_RATIO_RANGE, R4B_RATIO_RANGE);
-        }
+        mFhirComplexTypeToFhirSpecMap.putIfAbsent(
+                R4_FHIR_TYPE_CODEABLE_REFERENCE, R4B_CODEABLE_REFERENCE);
+        mFhirComplexTypeToFhirSpecMap.putIfAbsent(R4_FHIR_TYPE_RATIO_RANGE, R4B_RATIO_RANGE);
     }
 
     /**
@@ -235,9 +230,6 @@ public class FhirSpecProvider {
         if (FHIR_COMPLEX_TYPES_WITHOUT_CONFIG.contains(fhirType)) {
             return null;
         }
-        if (!Flags.phrFhirExtensionValidation() && fhirType.equals(R4_FHIR_TYPE_EXTENSION)) {
-            return null;
-        }
 
         FhirComplexTypeConfig config = mFhirComplexTypeToFhirSpecMap.get(fhirType);
         if (config == null) {
@@ -245,9 +237,7 @@ public class FhirSpecProvider {
                     "Could not find config for fhir type " + fhirType.name());
         }
 
-        if (Flags.phrFhirExtensionValidation()
-                && fhirType.equals(R4_FHIR_TYPE_EXTENSION)
-                && fhirVersion.equals(FHIR_VERSION_R4B)) {
+        if (fhirType.equals(R4_FHIR_TYPE_EXTENSION) && fhirVersion.equals(FHIR_VERSION_R4B)) {
             // The R4 FhirSpecProvider is based on the R4 spec. The R4B spec is almost the same,
             // but the Extension data type has two additional data types (CodeableReference and
             // RatioRange), meaning that Extension.valueCodeableReference and

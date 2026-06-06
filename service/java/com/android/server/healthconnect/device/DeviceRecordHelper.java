@@ -16,27 +16,31 @@
 
 package com.android.server.healthconnect.device;
 
-import android.health.connect.internal.datatypes.RecordInternal;
-import android.util.ArrayMap;
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 
-import com.android.healthfitness.flags.Flags;
+import android.annotation.Hide;
+import android.health.connect.internal.datatypes.RecordInternal;
+
 import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Manages insertions of device level data.
- *
- * @hide
  */
+@Hide
 public class DeviceRecordHelper {
     public static final String DEVICE_DATA_PROVIDER_PACKAGE = "android";
-    private static final ArrayMap<String, Boolean> EMPTY_EXTRA_PERMISSION_MAPPING =
-            new ArrayMap<>();
     private final FitnessRecordUpsertHelper mUpsertHelper;
+    private final InternalHealthConnectMappings mInternalHealthConnectMappings;
 
-    public DeviceRecordHelper(FitnessRecordUpsertHelper upsertHelper) {
+    public DeviceRecordHelper(
+            FitnessRecordUpsertHelper upsertHelper,
+            InternalHealthConnectMappings internalHealthConnectMappings) {
         mUpsertHelper = upsertHelper;
+        mInternalHealthConnectMappings = internalHealthConnectMappings;
     }
 
     /**
@@ -44,16 +48,16 @@ public class DeviceRecordHelper {
      */
     public void insertRecords(
             DeviceDataSource deviceDataSource, List<? extends RecordInternal<?>> records) {
-        if (!Flags.stepTrackingEnabled()) {
-            return;
-        }
         addDeviceMetadataToRecords(deviceDataSource, records);
 
+        // Treat all permissions as granted to pass any per-record checks.
+        Set<String> grantedPerRecordWritePermissions =
+                mInternalHealthConnectMappings.getAllPerRecordWritePermissions();
         mUpsertHelper.insertRecords(
                 DEVICE_DATA_PROVIDER_PACKAGE,
                 records,
-                EMPTY_EXTRA_PERMISSION_MAPPING,
-                /* shouldGenerateAccessLog= */ false);
+                grantedPerRecordWritePermissions,
+                /* shouldGenerateAccessLogs= */ false);
     }
 
     private void addDeviceMetadataToRecords(
@@ -62,9 +66,12 @@ public class DeviceRecordHelper {
         // TODO(b/405980323) check if this DDP exists. If not, create it.
         // TODO(b/405980291) add ID_COLUMN_NAME and DISPLAY_NAME_COLUMN_NAME to DeviceInfoHelper
         for (RecordInternal<?> record : records) {
-            record.setManufacturer(deviceDataSource.getDeviceInfo().getManufacturer());
-            record.setModel(deviceDataSource.getDeviceInfo().getModel());
-            record.setDeviceType(deviceDataSource.getDeviceInfo().getDeviceType());
+            record.setManufacturer(deviceDataSource.getManufacturer());
+            record.setModel(deviceDataSource.getModel());
+            record.setDeviceType(deviceDataSource.getDeviceType());
+            if (isDeviceUdiEnabled()) {
+                record.setUdi(deviceDataSource.getUdi());
+            }
         }
     }
 }

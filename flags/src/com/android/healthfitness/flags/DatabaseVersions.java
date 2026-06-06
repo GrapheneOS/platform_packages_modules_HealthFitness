@@ -16,11 +16,12 @@
 
 package com.android.healthfitness.flags;
 
+import android.annotation.Hide;
+
 /**
  * Class containing all DB versions of HC database.
- *
- * @hide
  */
+@Hide
 public final class DatabaseVersions {
     public static final int DB_VERSION_UUID_BLOB = 9;
     public static final int DB_VERSION_GENERATED_LOCAL_TIME = 10;
@@ -37,7 +38,6 @@ public final class DatabaseVersions {
     public static final int DB_VERSION_ECOSYSTEM_METRICS = 17;
     public static final int DB_VERSION_CLOUD_BACKUP_AND_RESTORE = 18;
     public static final int DB_VERSION_EXERCISE_SEGMENT_IMPROVEMENTS = 19;
-    public static final int DB_VERSION_NICOTINE_INTAKE = 21;
 
     /**
      * Modifies change_log_table and change_log_request_table.
@@ -46,13 +46,21 @@ public final class DatabaseVersions {
      */
     public static final int DB_VERSION_PHR_CHANGE_LOGS = 20;
 
+    public static final int DB_VERSION_NICOTINE_INTAKE = 21;
+    public static final int DB_VERSION_SYMPTOMS = 22;
+    public static final int DB_VERSION_ALCOHOL_CONSUMPTION = 23;
+    // skip version 24, which introduced legacy table name of "cycle_phases_record_table"
+    public static final int DB_VERSION_MENSTRUAL_CYCLE_PHASE = 25;
+    public static final int DB_VERSION_DEVICE_DATA_PROVIDERS = 26;
+    public static final int DB_VERSION_DEVICE_UDI = 27;
+
     // For historical reasons, we do not support versions below this
     // See go/hc-mainline-dev/trunk_stable/db-and-aconfig#a-bit-of-history
     public static final int MIN_SUPPORTED_DB_VERSION = DB_VERSION_UUID_BLOB;
 
     // DB version of the last feature that has been fully rolled out to public.
     // See go/hc-mainline-dev/trunk_stable/db-and-aconfig#last-rolled-out-db-version
-    public static final int LAST_ROLLED_OUT_DB_VERSION = DB_VERSION_PERSONAL_HEALTH_RECORD;
+    public static final int LAST_ROLLED_OUT_DB_VERSION = DB_VERSION_ALCOHOL_CONSUMPTION;
 
     private DatabaseVersions() {}
 }

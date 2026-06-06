@@ -25,8 +25,6 @@ import java.util.Objects;
 
 /**
  * Request class for setting app priority in the HealthConnect platform
- *
- * @hide
  */
 @SystemApi
 public final class UpdateDataOriginPriorityOrderRequest {

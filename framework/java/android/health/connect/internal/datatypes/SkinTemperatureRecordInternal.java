@@ -18,6 +18,7 @@ package android.health.connect.internal.datatypes;
 
 import static android.health.connect.Constants.DEFAULT_DOUBLE;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Identifier;
@@ -38,11 +39,12 @@ import java.util.Set;
 
 /**
  * @see SkinTemperatureRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_SKIN_TEMPERATURE)
 public final class SkinTemperatureRecordInternal
-        extends SeriesRecordInternal<SkinTemperatureRecord, SkinTemperatureRecord.Delta> {
+        extends SeriesRecordInternal<
+                SkinTemperatureRecord, SkinTemperatureRecordInternal.SkinTemperatureDeltaSample> {
 
     private Temperature mBaseline = Temperature.fromCelsius(DEFAULT_DOUBLE);
     private Set<SkinTemperatureDeltaSample> mDeltaSamples;
@@ -96,6 +98,11 @@ public final class SkinTemperatureRecordInternal
     @Override
     public Set<SkinTemperatureDeltaSample> getSamples() {
         return mDeltaSamples;
+    }
+
+    @Override
+    public void addSample(SkinTemperatureDeltaSample sample) {
+        mDeltaSamples.add(sample);
     }
 
     public Temperature getBaseline() {

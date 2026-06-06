@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.units.Mass;
@@ -124,8 +125,8 @@ public final class LeanBodyMassRecord extends InstantRecord {
 
         /**
          * @return Object of {@link LeanBodyMassRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public LeanBodyMassRecord buildWithoutValidation() {
             return new LeanBodyMassRecord(mMetadata, mTime, mZoneOffset, mMass, true);
@@ -140,7 +141,7 @@ public final class LeanBodyMassRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public LeanBodyMassRecordInternal toRecordInternal() {
         LeanBodyMassRecordInternal recordInternal =

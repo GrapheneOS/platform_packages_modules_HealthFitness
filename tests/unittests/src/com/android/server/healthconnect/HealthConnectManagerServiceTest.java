@@ -16,7 +16,7 @@
 
 package com.android.server.healthconnect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_LATENCY_METRICS_FLAG;
+import static com.android.healthfitness.flags.Flags.FLAG_ENABLE_HARDWARE_SUPPORT_CHECK;
 import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationJob.ONBOARDING_NOTIFICATION_JOB_NAMESPACE;
@@ -37,10 +37,8 @@ import static org.mockito.Mockito.when;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.Context;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.PermissionGroupInfo;
-import android.content.pm.PermissionInfo;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.permission.PermissionManager;
@@ -56,11 +54,11 @@ import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigrationStateChangeJob;
+import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -76,7 +74,10 @@ public class HealthConnectManagerServiceTest {
     private static final String ANDROID_SERVER_PACKAGE_NAME = "com.android.server";
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Mock private Context mContext;
     @Mock private SystemService.TargetUser mMockTargetUser;
@@ -106,11 +107,6 @@ public class HealthConnectManagerServiceTest {
                 .thenReturn(mOnboardingNotificationJobScheduler);
         when(mMainJobScheduler.forNamespace(HC_DATA_QUALITY_TELEMETRY_JOBS_NAMESPACE))
                 .thenReturn(mDataQualityTelemetryJobScheduler);
-        PermissionGroupInfo permissionGroupInfo = new PermissionGroupInfo();
-        permissionGroupInfo.packageName = "test";
-        PackageInfo mockPackageInfo = new PackageInfo();
-        mockPackageInfo.permissions = new PermissionInfo[1];
-        mockPackageInfo.permissions[0] = new PermissionInfo();
 
         when(mPackageManager.getPermissionGroupInfo(
                         eq(android.health.connect.HealthPermissions.HEALTH_PERMISSION_GROUP),
@@ -154,7 +150,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ONBOARDING, FLAG_LATENCY_METRICS_FLAG})
+    @EnableFlags(FLAG_ONBOARDING)
     public void testUserSwitch_jobsCancelled() {
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
         when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(false);
@@ -168,7 +164,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ONBOARDING, FLAG_LATENCY_METRICS_FLAG})
+    @EnableFlags(FLAG_ONBOARDING)
     public void testUserSwitch_userUnlocked() {
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
         when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(true);
@@ -192,15 +188,6 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @DisableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void testUserSwitch_latencyFlagDisabled_notCancelJob() {
-        HealthConnectManagerService service = makeServiceWithTemporaryDir();
-
-        service.onUserSwitching(mMockTargetUser, mMockTargetUser);
-        verify(mDataQualityTelemetryJobScheduler, never()).cancelAll();
-    }
-
-    @Test
     public void testUserSwitch_callsClearTracker() {
         HealthConnectInjector injector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
@@ -217,11 +204,199 @@ public class HealthConnectManagerServiceTest {
         verify(mockTrackerManager, times(1)).clearTracker();
     }
 
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOn_autoDeviceNotSupported_doesNotStartListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(true);
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        verify(orchestrator, never()).registerBroadcastReceiver(any());
+    }
+
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOn_tvDeviceNotSupported_doesNotStartListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(true);
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        verify(orchestrator, never()).registerBroadcastReceiver(any());
+    }
+
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOn_embeddedDeviceNotSupported_doesNotStartListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)).thenReturn(true);
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        verify(orchestrator, never()).registerBroadcastReceiver(any());
+    }
+
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOn_pcDeviceNotSupported_doesNotStartListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_PC)).thenReturn(true);
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        verify(orchestrator, never()).registerBroadcastReceiver(any());
+    }
+
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOn_deviceSupported_startsListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(false);
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(false);
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)).thenReturn(false);
+
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        verify(orchestrator).registerBroadcastReceiver(mContext);
+    }
+
+    @Test
+    @DisableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOff_deviceNotSupported_stillStartsListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE))
+                .thenReturn(true); // Device NOT supported
+
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        // Verification: Listeners SHOULD start because the flag is OFF
+        verify(orchestrator).registerBroadcastReceiver(mContext);
+    }
+
+    @Test
+    @DisableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onStart_flagOff_deviceSupported_startsListeners() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE))
+                .thenReturn(false); // Device supported
+
+        HealthConnectInjector injector =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .build();
+        HealthConnectInjector spiedInjector = Mockito.spy(injector);
+        PermissionPackageChangesOrchestrator orchestrator =
+                Mockito.mock(PermissionPackageChangesOrchestrator.class);
+        Mockito.doReturn(orchestrator)
+                .when(spiedInjector)
+                .getPermissionPackageChangesOrchestrator();
+
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        service.onStart();
+
+        // Verification: Listeners SHOULD start because the flag is OFF
+        verify(orchestrator).registerBroadcastReceiver(mContext);
+    }
+
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onUserUnlocked_flagOn_deviceNotSupported_noOps() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(true);
+        HealthConnectManagerService service = makeServiceWithTemporaryDir();
+
+        service.onUserUnlocked(mMockTargetUser);
+
+        verify(mDailyJobScheduler, never()).schedule(any());
+    }
+
+    @Test
+    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
+    public void onUserSwitching_flagOn_deviceNotSupported_noOps() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(true);
+        HealthConnectManagerService service = makeServiceWithTemporaryDir();
+
+        service.onUserSwitching(mMockTargetUser, mMockTargetUser);
+
+        verify(mDailyJobScheduler, never()).cancelAll();
+    }
+
     private HealthConnectManagerService makeServiceWithTemporaryDir() {
         HealthConnectInjector injector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
         return new HealthConnectManagerService(mContext, injector);
+    }
+
+    private HealthConnectManagerService makeServiceWithSpy(
+            Context context, HealthConnectInjector injector) {
+        return new HealthConnectManagerService(context, injector) {
+            @Override
+            public void publishService(String name, android.os.IBinder service) {
+                // Do nothing
+            }
+        };
     }
 }

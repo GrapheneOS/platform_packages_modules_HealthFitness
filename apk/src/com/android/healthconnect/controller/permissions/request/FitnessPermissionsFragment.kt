@@ -18,29 +18,39 @@ package com.android.healthconnect.controller.permissions.request
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceGroupAdapter
+import androidx.preference.PreferenceScreen
 import androidx.preference.TwoStatePreference
+import androidx.recyclerview.widget.RecyclerView
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionStrings
 import com.android.healthconnect.controller.permissions.data.HealthPermission
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.getSortedDataCategoryToStringMap
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.icon
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.uppercaseTitle
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.children
+import com.android.healthconnect.controller.shared.preference.ExpandablePreferenceAdapter
 import com.android.healthconnect.controller.shared.preference.HealthMainSwitchPreference
 import com.android.healthconnect.controller.shared.preference.HealthSwitchPreference
+import com.android.healthconnect.controller.shared.preference.HealthToggleExpandablePreference
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.PermissionsElement
 import com.android.healthconnect.controller.utils.pref
-import com.android.healthfitness.flags.Flags.permissionRequestBottomSheet
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint(PermissionsFragment::class)
 class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
@@ -55,7 +65,9 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
     @Inject lateinit var logger: HealthConnectLogger
 
     private val viewModel: RequestPermissionViewModel by activityViewModels()
+
     @Inject lateinit var healthPermissionReader: HealthPermissionReader
+
     @Inject lateinit var deviceInfoUtils: DeviceInfoUtils
 
     private val header: RequestPermissionHeaderPreference by pref(HEADER)
@@ -65,6 +77,9 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
     private val readPermissionCategory: PreferenceGroup by pref(READ_CATEGORY)
 
     private val writePermissionCategory: PreferenceGroup by pref(WRITE_CATEGORY)
+
+    private val customStylePreferences = mutableListOf<Preference>()
+    private val permissionMap: MutableMap<FitnessPermission, TwoStatePreference> = mutableMapOf()
 
     init {
         this.setPageName(PageName.REQUEST_PERMISSIONS_PAGE)
@@ -78,28 +93,24 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         viewModel.fitnessScreenState.observe(viewLifecycleOwner) { screenState ->
             when (screenState) {
-                is FitnessScreenState.NoFitnessData -> {
-                    // We only need to handle this if the bottom sheet flag is disabled, as the
-                    // bottom sheet permission fragment dialog already manages this state.
-                    if (!permissionRequestBottomSheet()) {
-                        removeFragment()
-                    }
-                }
+                is FitnessScreenState.NoFitnessData -> {}
+
                 is FitnessScreenState.ShowFitnessWrite -> {
                     setupHeader(screenState.appMetadata, screenState)
                     updateDataList(screenState.fitnessPermissions)
                     updateCategoryTitles(screenState.appMetadata.appName)
                     setupButtons()
                 }
+
                 is FitnessScreenState.ShowFitnessReadWrite -> {
                     setupHeader(screenState.appMetadata, screenState)
                     updateDataList(screenState.fitnessPermissions)
                     updateCategoryTitles(screenState.appMetadata.appName)
                     setupButtons()
                 }
+
                 is FitnessScreenState.ShowFitnessRead -> {
                     setupHeader(screenState.appMetadata, screenState)
                     updateDataList(screenState.fitnessPermissions)
@@ -108,6 +119,19 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
                 }
             }
         }
+
+        viewModel.grantedFitnessPermissions.observe(viewLifecycleOwner) { grantedPermissions ->
+            if (!viewModel.isFitnessPermissionRequestConcluded()) {
+                getAllowButton().isEnabled = grantedPermissions.isNotEmpty()
+            }
+            permissionMap.forEach { (healthPermission, switchPreference) ->
+                switchPreference.isChecked = healthPermission in grantedPermissions
+            }
+        }
+    }
+
+    override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> {
+        return ExpandablePreferenceAdapter(preferenceScreen, customStylePreferences)
     }
 
     private fun setupHeader(appMetadata: AppMetadata, screenState: RequestPermissionsScreenState) {
@@ -143,19 +167,19 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
     private fun setupAllowButton() {
         logger.logImpression(PermissionsElement.ALLOW_PERMISSIONS_BUTTON)
 
-        if (!viewModel.isFitnessPermissionRequestConcluded()) {
-            viewModel.grantedFitnessPermissions.observe(viewLifecycleOwner) { grantedPermissions ->
-                getAllowButton().isEnabled = grantedPermissions.isNotEmpty()
-            }
-        }
-
         getAllowButton().setOnClickListener {
             viewModel.setFitnessPermissionRequestConcluded(true)
             // When fitness permissions are concluded we need to
             // grant/revoke only the fitness permissions, to trigger the
             // access date. We can't request all at once because we might accidentally
             // set the additional permissions USER_FIXED
-            viewModel.requestFitnessPermissions(getPackageNameExtra())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllFitnessPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestFitnessPermissions(getPackageNameExtra())
+            }
             logger.logInteraction(PermissionsElement.ALLOW_PERMISSIONS_BUTTON)
         }
     }
@@ -167,7 +191,13 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
             viewModel.setFitnessPermissionRequestConcluded(true)
             logger.logInteraction(PermissionsElement.CANCEL_PERMISSIONS_BUTTON)
             viewModel.updateFitnessPermissions(false)
-            viewModel.requestFitnessPermissions(getPackageNameExtra())
+            if (Flags.healthPermissionReaderImprovements()) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewModel.requestAllFitnessPermissions(getPackageNameExtra())
+                }
+            } else {
+                viewModel.requestFitnessPermissions(getPackageNameExtra())
+            }
         }
     }
 
@@ -191,46 +221,184 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
     }
 
     private fun toggleAllFitnessPermissions(isChecked: Boolean) {
-        readPermissionCategory.children.forEach { preference ->
-            (preference as TwoStatePreference).isChecked = isChecked
-        }
-        writePermissionCategory.children.forEach { preference ->
-            (preference as TwoStatePreference).isChecked = isChecked
-        }
+        toggleCategoryPermissions(readPermissionCategory, isChecked)
+        toggleCategoryPermissions(writePermissionCategory, isChecked)
         viewModel.updateFitnessPermissions(isChecked)
+
+        // Notify the adapter that the data has changed to force a redraw of the visible items.
+        // This is crucial because PreferenceFragmentCompat uses a RecyclerView.
+        (listView.adapter as? PreferenceGroupAdapter)?.notifyDataSetChanged()
+    }
+
+    private fun toggleCategoryPermissions(preferenceGroup: PreferenceGroup, isChecked: Boolean) {
+        preferenceGroup.children.forEach { dataCategory ->
+            (dataCategory as? HealthToggleExpandablePreference)?.isChecked = isChecked
+            (dataCategory as? PreferenceGroup)?.children?.forEach { preference ->
+                (preference as? TwoStatePreference)?.isChecked = isChecked
+            }
+        }
     }
 
     private fun updateDataList(permissionsList: List<HealthPermission.FitnessPermission>) {
         readPermissionCategory.removeAll()
         writePermissionCategory.removeAll()
+        permissionMap.clear()
 
-        permissionsList
-            .sortByLocale {
-                requireContext()
-                    .getString(
-                        FitnessPermissionStrings.fromPermissionType(it.fitnessPermissionType)
-                            .uppercaseLabel
-                    )
+        customStylePreferences.clear()
+        updateGroupedPermissionsUi(permissionsList)
+
+        readPermissionCategory.isVisible = readPermissionCategory.preferenceCount > 0
+        writePermissionCategory.isVisible = writePermissionCategory.preferenceCount > 0
+    }
+
+    private fun updateGroupedPermissionsUi(
+        permissionsList: List<HealthPermission.FitnessPermission>
+    ) {
+        val dataCategoryEnumToDataCategoryStringSortedMap =
+            getSortedDataCategoryToStringMap(requireContext())
+
+        val permissionGroupKeyToRequestedPermissions =
+            permissionsList.groupBy {
+                PermissionGroupKey(
+                    it.permissionsAccessType,
+                    HealthDataCategoryExtensions.fromFitnessPermissionType(it.fitnessPermissionType),
+                )
             }
-            .forEach { permission ->
-                val value = viewModel.isPermissionLocallyGranted(permission)
-                if (PermissionsAccessType.READ == permission.permissionsAccessType) {
-                    readPermissionCategory.addPreference(getPermissionPreference(value, permission))
-                } else if (PermissionsAccessType.WRITE == permission.permissionsAccessType) {
-                    writePermissionCategory.addPreference(
-                        getPermissionPreference(value, permission)
-                    )
+
+        populateGroupedPermissionsUi(
+            permissionGroupKeyToRequestedPermissions,
+            PermissionsAccessType.READ,
+            readPermissionCategory,
+            dataCategoryEnumToDataCategoryStringSortedMap,
+        )
+
+        populateGroupedPermissionsUi(
+            permissionGroupKeyToRequestedPermissions,
+            PermissionsAccessType.WRITE,
+            writePermissionCategory,
+            dataCategoryEnumToDataCategoryStringSortedMap,
+        )
+    }
+
+    private fun populateGroupedPermissionsUi(
+        permissionGroupKeyToRequestedPermissions:
+            Map<PermissionGroupKey, List<HealthPermission.FitnessPermission>>,
+        accessType: PermissionsAccessType,
+        preferenceGroup: PreferenceGroup,
+        sortedCategories: Map<Int, String>,
+    ) {
+        sortedCategories.keys
+            .filter { dataCategory ->
+                !permissionGroupKeyToRequestedPermissions[
+                        PermissionGroupKey(accessType, dataCategory)]
+                    .isNullOrEmpty()
+            }
+            .forEach { dataCategory ->
+                val preferenceKey = PermissionGroupKey(accessType, dataCategory)
+                val permissions = permissionGroupKeyToRequestedPermissions[preferenceKey]!!
+
+                if (viewModel.expandedDataCategoryPreferenceKeys.value == null) {
+                    viewModel.updateDataCategoryPreferenceKey(preferenceKey, /* isExpanded= */ true)
                 }
-            }
 
-        readPermissionCategory.apply { isVisible = (preferenceCount != 0) }
-        writePermissionCategory.apply { isVisible = (preferenceCount != 0) }
+                val expandablePreference =
+                    getExpandablePreferenceForDataCategory(dataCategory, preferenceKey, permissions)
+                customStylePreferences.add(expandablePreference)
+                preferenceGroup.addPreference(expandablePreference)
+
+                permissions
+                    .sortByLocale {
+                        requireContext()
+                            .getString(
+                                FitnessPermissionStrings.fromPermissionType(
+                                        it.fitnessPermissionType
+                                    )
+                                    .uppercaseLabel
+                            )
+                    }
+                    .forEachIndexed { index, permission ->
+                        val value = viewModel.isPermissionLocallyGranted(permission)
+                        val permissionPreference =
+                            getPermissionPreference(
+                                value,
+                                permission,
+                                isLastInGroup = index == permissions.size - 1,
+                            )
+
+                        customStylePreferences.add(permissionPreference)
+                        expandablePreference.addPreference(permissionPreference)
+                    }
+            }
+    }
+
+    private fun getExpandablePreferenceForDataCategory(
+        dataCategory: Int,
+        preferenceKey: PermissionGroupKey,
+        permissionsForCategory: List<FitnessPermission>,
+    ): HealthToggleExpandablePreference {
+        return HealthToggleExpandablePreference(requireContext()).apply {
+            title = getExpandablePreferenceTitle(dataCategory)
+            summary =
+                getExpandablePreferenceSummary(
+                    permissionsForCategory,
+                    viewModel.grantedFitnessPermissions.value,
+                )
+            key = preferenceKey.toString()
+            permissionType = preferenceKey.accessType
+            setExpanded(
+                viewModel.expandedDataCategoryPreferenceKeys.value?.contains(
+                    preferenceKey.toString()
+                ) == true
+            )
+            setOnExpandChangeListener { isExpanded ->
+                viewModel.updateDataCategoryPreferenceKey(preferenceKey, isExpanded)
+            }
+            viewModel.grantedFitnessPermissions.observe(viewLifecycleOwner) { grantedPermissions ->
+                isChecked = grantedPermissions.containsAll(permissionsForCategory)
+                summary =
+                    getExpandablePreferenceSummary(
+                        permissionsForCategory,
+                        viewModel.grantedFitnessPermissions.value,
+                    )
+            }
+            setOnSwitchChangeListener { isChecked ->
+                viewModel.updateHealthPermissions(permissionsForCategory, isChecked)
+            }
+        }
+    }
+
+    private fun getExpandablePreferenceTitle(dataCategory: Int): String {
+        return requireContext()
+            .getString(
+                R.string.health_data_category_expandable_preference_title,
+                getString(dataCategory.uppercaseTitle()),
+            )
+    }
+
+    private fun getExpandablePreferenceSummary(
+        permissionsRequestedForCategory: List<FitnessPermission>,
+        allPermissionsGranted: Set<FitnessPermission>?,
+    ): String {
+        // TODO(b/461857819): Move this logic to the view model.
+        val numberOfPermissionsGrantedForCategory =
+            if (allPermissionsGranted.isNullOrEmpty()) {
+                0
+            } else {
+                allPermissionsGranted.intersect(permissionsRequestedForCategory).size
+            }
+        return requireContext()
+            .getString(
+                R.string.app_permissions_granted_summary,
+                numberOfPermissionsGrantedForCategory,
+                permissionsRequestedForCategory.size,
+            )
     }
 
     private fun getPermissionPreference(
         defaultValue: Boolean,
         permission: HealthPermission.FitnessPermission,
-    ): Preference {
+        isLastInGroup: Boolean = false,
+    ): HealthSwitchPreference {
         return HealthSwitchPreference(requireContext()).also {
             val healthCategory =
                 HealthDataCategoryExtensions.fromFitnessPermissionType(
@@ -245,10 +413,12 @@ class FitnessPermissionsFragment : Hilt_FitnessPermissionsFragment() {
             it.logNameActive = PermissionsElement.PERMISSION_SWITCH
             it.logNameInactive = PermissionsElement.PERMISSION_SWITCH
             it.permission = permission
-            it.setOnPreferenceChangeListener { _, newValue ->
+            it.isLastInGroup = isLastInGroup
+            it.setOnPreferenceChangeListener { preference, newValue ->
                 viewModel.updateHealthPermission(permission, newValue as Boolean)
                 true
             }
+            permissionMap[permission] = it
         }
     }
 }

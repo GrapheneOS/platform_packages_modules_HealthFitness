@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.connect.HealthConnectManager;
 
@@ -36,19 +37,20 @@ import java.util.Set;
  * @see HealthConnectManager#aggregate
  */
 public final class AggregationType<T> {
-    /** @hide */
+
+    @Hide
     public static final int MAX = 0;
 
-    /** @hide */
+    @Hide
     public static final int MIN = 1;
 
-    /** @hide */
+    @Hide
     public static final int AVG = 2;
 
-    /** @hide */
+    @Hide
     public static final int SUM = 3;
 
-    /** @hide */
+    @Hide
     public static final int COUNT = 4;
 
     @AggregationTypeIdentifier.Id private final int mId;
@@ -56,7 +58,7 @@ public final class AggregationType<T> {
     @RecordTypeIdentifier.RecordType private final int mApplicableRecordTypeId;
     private final Class<T> mClass;
 
-    /** @hide */
+    @Hide
     AggregationType(
             @AggregationTypeIdentifier.Id int id,
             @AggregateOperationType int type,
@@ -75,25 +77,25 @@ public final class AggregationType<T> {
         mClass = templateClass;
     }
 
-    /** @hide */
+    @Hide
     @AggregationTypeIdentifier.Id
     public int getAggregationTypeIdentifier() {
         return mId;
     }
 
-    /** @hide */
+    @Hide
     @RecordTypeIdentifier.RecordType
     public int getApplicableRecordTypeId() {
         return mApplicableRecordTypeId;
     }
 
-    /** @hide */
+    @Hide
     @AggregateOperationType
     public int getAggregateOperationType() {
         return mType;
     }
 
-    /** @hide */
+    @Hide
     public Class<T> getAggregateResultClass() {
         return mClass;
     }
@@ -102,9 +104,8 @@ public final class AggregationType<T> {
      * Identifier for each aggregate type, as returned by {@link
      * AggregationType#getAggregationTypeIdentifier()}. This is used at various places to determine
      * operations to perform on aggregate type.
-     *
-     * @hide
      */
+    @Hide
     public @interface AggregationTypeIdentifier {
         int HEART_RATE_RECORD_BPM_MAX = 0;
         int HEART_RATE_RECORD_BPM_MIN = 1;
@@ -202,9 +203,8 @@ public final class AggregationType<T> {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         Set<Integer> IDENTIFIER_VALID_TYPES =
                 Set.of(
                         HEART_RATE_RECORD_BPM_MAX,
@@ -300,7 +300,7 @@ public final class AggregationType<T> {
                         ACTIVITY_INTENSITY_DURATION_TOTAL,
                         ACTIVITY_INTENSITY_MINUTES_TOTAL);
 
-        /** @hide */
+        @Hide
         @IntDef({
             HEART_RATE_RECORD_BPM_MAX,
             HEART_RATE_RECORD_BPM_MIN,
@@ -402,12 +402,11 @@ public final class AggregationType<T> {
     /**
      * Valid set of values for this IntDef. Update this set when add new type or deprecate existing
      * type.
-     *
-     * @hide
      */
+    @Hide
     public static final Set<Integer> OPERATION_VALID_TYPES = Set.of(MAX, MIN, AVG, SUM, COUNT);
 
-    /** @hide */
+    @Hide
     @IntDef({MAX, MIN, AVG, SUM, COUNT})
     @Retention(RetentionPolicy.SOURCE)
     public @interface AggregateOperationType {}

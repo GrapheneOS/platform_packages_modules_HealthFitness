@@ -19,6 +19,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.validation.ValidationUtils.requireInRangeIfExists;
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -625,8 +626,8 @@ public final class NutritionRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link NutritionRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public NutritionRecord buildWithoutValidation() {
             return new NutritionRecord(
@@ -1930,7 +1931,7 @@ public final class NutritionRecord extends IntervalRecord {
                 getSugar());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public NutritionRecordInternal toRecordInternal() {
         NutritionRecordInternal recordInternal =

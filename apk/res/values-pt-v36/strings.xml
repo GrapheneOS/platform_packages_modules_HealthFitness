@@ -18,14 +18,14 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="permgrouplab_health" msgid="2189810208223060173">"Saúde, cond. físico e bem-estar"</string>
-    <string name="health_permission_header_description" msgid="1816010176505069704">"Apps com essa permissão podem ler e gravar seus dados de saúde, condicionamento físico e bem-estar. Isso inclui os dados rastreados dos seus dispositivos e os armazenados no app Conexão Saúde."</string>
+    <string name="health_permission_header_description" msgid="1816010176505069704">"Apps com essa permissão podem ler e gravar seus dados de saúde, condicionamento físico e bem-estar. Isso inclui os dados rastreados por seus dispositivos e aqueles armazenados na Conexão Saúde."</string>
     <string name="request_fitness_permissions_header_title" msgid="691098725072165124">"Permitir que o app <xliff:g id="APP_NAME">%1$s</xliff:g> acesse seus dados de condicionamento físico e bem-estar?"</string>
-    <string name="request_fitness_permissions_data_access_type_read_write" msgid="6235870036030504887">"Escolha quais dados de condicionamento físico e bem-estar o app pode acessar. Isso inclui dados rastreados e armazenados neste dispositivo. <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>."</string>
-    <string name="request_fitness_permissions_data_access_type_read" msgid="3344607816160328843">"Escolha quais dados de condicionamento físico e bem-estar o app pode acessar. Isso inclui dados rastreados e armazenados neste dispositivo. <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>."</string>
-    <string name="request_fitness_permissions_data_access_type_write" msgid="8699879399386811720">"Escolha quais dados de condicionamento físico e bem-estar o app pode acessar. Isso inclui dados rastreados e armazenados neste dispositivo. <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>."</string>
-    <string name="request_learn_more" msgid="2665249156693144626">"Saiba mais"</string>
+    <string name="request_fitness_permissions_data_access_type_read_write" msgid="6235870036030504887">"Escolha quais dados de condicionamento físico e bem-estar o app pode acessar. Isso inclui dados rastreados e armazenados neste dispositivo. <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>"</string>
+    <string name="request_fitness_permissions_data_access_type_read" msgid="3344607816160328843">"Escolha quais dados de condicionamento físico e bem-estar o app pode acessar. Isso inclui dados rastreados e armazenados neste dispositivo. <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>"</string>
+    <string name="request_fitness_permissions_data_access_type_write" msgid="8699879399386811720">"Escolha quais dados de condicionamento físico e bem-estar o app pode acessar. Isso inclui dados rastreados e armazenados neste dispositivo. <xliff:g id="LEARN_MORE_LINK">%1$s</xliff:g>"</string>
+    <string name="request_learn_more" msgid="563937923005882945">"Saiba mais sobre como seus dados são acessados"</string>
     <string name="settings_manage_permission" msgid="3585762257420446893">"Saúde, cond. físico e bem-estar"</string>
     <string name="settings_combined_permissions" msgid="1243346425556604875">"Saúde, cond. físico e bem-estar"</string>
     <string name="settings_fitness_permissions" msgid="989130669597060476">"Condicionamento físico e bem-estar"</string>
-    <string name="settings_medical_permissions" msgid="3616285795348645545">"Históricos de saúde"</string>
+    <string name="settings_medical_permissions" msgid="3458484943007427070">"Históricos médicos"</string>
 </resources>

@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -113,9 +114,8 @@ public final class CervicalMucusRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         APPEARANCE_UNKNOWN,
@@ -128,7 +128,7 @@ public final class CervicalMucusRecord extends InstantRecord {
 
         CervicalMucusAppearance() {}
 
-        /** @hide */
+        @Hide
         @IntDef({
             APPEARANCE_UNKNOWN,
             APPEARANCE_DRY,
@@ -152,15 +152,14 @@ public final class CervicalMucusRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(SENSATION_UNKNOWN, SENSATION_LIGHT, SENSATION_MEDIUM, SENSATION_HEAVY);
 
         CervicalMucusSensation() {}
 
-        /** @hide */
+        @Hide
         @IntDef({SENSATION_UNKNOWN, SENSATION_LIGHT, SENSATION_MEDIUM, SENSATION_HEAVY})
         @Retention(RetentionPolicy.SOURCE)
         public @interface CervicalMucusSensations {}
@@ -233,8 +232,8 @@ public final class CervicalMucusRecord extends InstantRecord {
 
         /**
          * @return Object of {@link CervicalMucusRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public CervicalMucusRecord buildWithoutValidation() {
             return new CervicalMucusRecord(
@@ -251,7 +250,7 @@ public final class CervicalMucusRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public CervicalMucusRecordInternal toRecordInternal() {
         CervicalMucusRecordInternal recordInternal =

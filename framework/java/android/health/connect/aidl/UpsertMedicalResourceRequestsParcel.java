@@ -21,6 +21,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_PERSONAL_HEALTH_RECORD;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.UpsertMedicalResourceRequest;
@@ -34,9 +35,8 @@ import java.util.List;
 /**
  * A wrapper to carry a list of entries of type {@link UpsertMedicalResourceRequest} from and to
  * {@link HealthConnectManager} and write the parcel to shared memory.
- *
- * @hide
  */
+@Hide
 @FlaggedApi(FLAG_PERSONAL_HEALTH_RECORD)
 public class UpsertMedicalResourceRequestsParcel implements Parcelable {
     private final List<UpsertMedicalResourceRequest> mUpsertRequests;

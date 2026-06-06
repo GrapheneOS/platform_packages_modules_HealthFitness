@@ -56,7 +56,6 @@
             <intent-filter android:priority="1">
                 <action android:name="android.health.connect.action.HEALTH_HOME_SETTINGS" />
                 <action android:name="android.health.connect.action.MANAGE_HEALTH_DATA" />
-                <action android:name="android.health.connect.action.SKIP_HEALTH_CONNECT_ONBOARDING" />
                 <action android:name="android.health.connect.action.SYNC_MORE_APPS"/>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -64,9 +63,8 @@
             </intent-filter>
         </activity>
 
-        <activity-alias
-            android:name="PermissionControllerEntryPoint"
-            android:targetActivity=".navigation.TrampolineActivity"
+        <activity
+            android:name=".permissions.shared.SettingsActivity"
             android:permission="android.permission.GRANT_RUNTIME_PERMISSIONS"
             android:exported="true">
 
@@ -74,15 +72,19 @@
                 <action android:name="android.health.connect.action.MANAGE_HEALTH_PERMISSIONS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-        </activity-alias>
+        </activity>
 
         <activity
             android:name=".MainActivity"
             android:exported="false">
         </activity>
 
+        <!-- Disabled by default to prevent leaking into secondary profiles (e.g. Private Space)
+             where SafetySourceBroadcastReceiver ignores the ACTION_BOOT_COMPLETED broadcast and
+             fails to disable it dynamically. -->
         <activity-alias
             android:name="LegacySettingsEntryPoint"
+            android:enabled="false"
             android:exported="true"
             android:targetActivity=".navigation.TrampolineActivity">
 
@@ -126,11 +128,6 @@
         </activity>
 
         <activity
-            android:name=".permissions.shared.SettingsActivity"
-            android:exported="false">
-        </activity>
-
-        <activity
             android:name=".permissions.app.wear.WearViewAppInfoPermissionsActivity"
             android:exported="false">
         </activity>
@@ -147,7 +144,7 @@
             android:excludeFromRecents="true"
             android:theme="@style/Theme.HealthConnect.MatchMakingActivity">
             <intent-filter>
-                <action android:name="android.health.connect.action.CONNECT_MATCHING_APPS" />
+                <action android:name="android.health.connect.action.MATCHMAKING" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -181,18 +178,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name=".onboarding.OnboardingActivity"
-            android:exported="false"
-            android:theme="@style/Theme.HealthConnect" />
-
-        <activity
-            android:name=".onboarding.SkipOnboardingActivity"
-            android:configChanges="@integer/nodisplay_config_changes"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:theme="@style/Theme.HealthConnect"/>
 
         <activity
             android:name=".exportimport.ExportSetupActivity"
@@ -236,6 +221,9 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <uses-library
+            android:name="wear-sdk"
+            android:required="false" />
     </application>
 
     <queries>

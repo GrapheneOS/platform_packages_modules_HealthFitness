@@ -16,7 +16,6 @@
 
 package com.android.server.healthconnect.telemetry.dataquality;
 
-import static com.android.healthfitness.flags.Flags.latencyMetricsFlag;
 import static com.android.server.healthconnect.common.metadata.DeviceInfoHelper.DEVICE_TYPE_COLUMN_NAME;
 import static com.android.server.healthconnect.common.metadata.DeviceInfoHelper.MANUFACTURER_COLUMN_NAME;
 import static com.android.server.healthconnect.common.metadata.DeviceInfoHelper.MODEL_COLUMN_NAME;
@@ -26,8 +25,9 @@ import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelpe
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.RECORDING_METHOD_COLUMN_NAME;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
+import static com.android.server.healthconnect.telemetry.dataquality.DataQualityUtils.getPackageName;
 
-import android.content.pm.PackageManager;
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.Metadata;
@@ -55,9 +55,8 @@ import java.util.Set;
 /**
  * A class to collect Health Connect data completeness stats. Including recording method and device
  * info.
- *
- * @hide
  */
+@Hide
 public final class CompletenessStatsCollector {
     private static final String TAG = "CompletenessStatsCollector";
     private static final HealthConnectMappings HEALTH_CONNECT_MAPPINGS =
@@ -78,10 +77,6 @@ public final class CompletenessStatsCollector {
     }
 
     List<RecordingMethodStat> readRecordingMethodStats() {
-        if (!latencyMetricsFlag()) {
-            return List.of();
-        }
-
         List<ReadTableRequest> allRequests =
                 HEALTH_CONNECT_MAPPINGS.getAllRecordTypeIdentifiers().stream()
                         .map(this::getReadRecordingMethodStatsRequest)
@@ -108,7 +103,7 @@ public final class CompletenessStatsCollector {
 
     private Optional<RecordingMethodStat> createRecordingMethodStat(Cursor cursor) {
         // Skip logging if package name not found in App info table
-        return getPackageName(getCursorInt(cursor, APP_INFO_ID_COLUMN_NAME))
+        return getPackageName(mAppInfoHelper, getCursorInt(cursor, APP_INFO_ID_COLUMN_NAME))
                 .map(
                         packageName -> {
                             int recordTypeId = getCursorInt(cursor, RECORD_TYPE_ID_COLUMN_NAME);
@@ -135,10 +130,6 @@ public final class CompletenessStatsCollector {
     }
 
     Set<DeviceInfoStat> readDeviceInfoStats() {
-        if (!latencyMetricsFlag()) {
-            return Set.of();
-        }
-
         List<ReadTableRequest> allRequests =
                 HEALTH_CONNECT_MAPPINGS.getAllRecordTypeIdentifiers().stream()
                         .map(this::getReadDeviceInfoStatsRequest)
@@ -188,7 +179,7 @@ public final class CompletenessStatsCollector {
 
     private Optional<DeviceInfoStat> createDeviceInfoStat(Cursor cursor) {
         // Skip logging if package name not found in App info table
-        return getPackageName(getCursorInt(cursor, APP_INFO_ID_COLUMN_NAME))
+        return getPackageName(mAppInfoHelper, getCursorInt(cursor, APP_INFO_ID_COLUMN_NAME))
                 .map(
                         app -> {
                             int recordTypeId = getCursorInt(cursor, RECORD_TYPE_ID_COLUMN_NAME);
@@ -210,17 +201,6 @@ public final class CompletenessStatsCollector {
         long aWeekAgoMillis = mClock.instant().minus(7, ChronoUnit.DAYS).toEpochMilli();
         return new WhereClauses(WhereClauses.LogicalOperator.AND)
                 .addWhereLaterThanTimeClause(LAST_MODIFIED_TIME_COLUMN_NAME, aWeekAgoMillis);
-    }
-
-    private Optional<String> getPackageName(int appId) {
-        String packageName;
-        try {
-            packageName = mAppInfoHelper.getPackageName(appId);
-        } catch (PackageManager.NameNotFoundException ex) {
-            Slog.w(TAG, "Invalid app id " + appId);
-            return Optional.empty();
-        }
-        return Optional.of(packageName);
     }
 
     /**

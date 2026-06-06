@@ -29,8 +29,6 @@ import java.util.Arrays;
 
 /**
  * Represents a data point to be restored into Health Connect.
- *
- * @hide
  */
 @FlaggedApi(FLAG_CLOUD_BACKUP_AND_RESTORE)
 @SystemApi

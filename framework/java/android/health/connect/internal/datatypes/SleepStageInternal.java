@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.SleepSessionRecord;
@@ -30,9 +31,8 @@ import java.util.Objects;
 
 /**
  * Internal {@link SleepSessionRecord.Stage}. Part of {@link SleepSessionRecordInternal}
- *
- * @hide
  */
+@Hide
 public final class SleepStageInternal {
     private long mStartTime;
     private long mEndTime;

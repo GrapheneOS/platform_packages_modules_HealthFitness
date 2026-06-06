@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness.mappings;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 
 import java.lang.annotation.Retention;
@@ -23,9 +24,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Unique ids for each data type used for generating UUIDs from client record ids.
- *
- * @hide
  */
+@Hide
 public class RecordTypeIdForUuid {
     public static final int RECORD_TYPE_ID_FOR_UUID_UNKNOWN = 0;
     public static final int RECORD_TYPE_ID_FOR_UUID_EXERCISE_SESSION = 4;
@@ -71,8 +71,11 @@ public class RecordTypeIdForUuid {
     public static final int RECORD_TYPE_ID_FOR_UUID_MINDFULNESS_SESSION = 73;
     public static final int RECORD_TYPE_ID_FOR_UUID_ACTIVITY_INTENSITY = 74;
     public static final int RECORD_TYPE_ID_FOR_UUID_NICOTINE_INTAKE = 75;
+    public static final int RECORD_TYPE_ID_FOR_UUID_SYMPTOMS = 76;
+    public static final int RECORD_TYPE_ID_FOR_UUID_ALCOHOL_CONSUMPTION = 77;
+    public static final int RECORD_TYPE_ID_FOR_UUID_MENSTRUAL_CYCLE_PHASE = 78;
 
-    /** @hide */
+    @Hide
     @IntDef({
         RECORD_TYPE_ID_FOR_UUID_ACTIVE_CALORIES_BURNED,
         RECORD_TYPE_ID_FOR_UUID_BASAL_BODY_TEMPERATURE,
@@ -117,7 +120,10 @@ public class RecordTypeIdForUuid {
         RECORD_TYPE_ID_FOR_UUID_WEIGHT,
         RECORD_TYPE_ID_FOR_UUID_WHEELCHAIR_PUSHES,
         RECORD_TYPE_ID_FOR_UUID_ACTIVITY_INTENSITY,
-        RECORD_TYPE_ID_FOR_UUID_NICOTINE_INTAKE
+        RECORD_TYPE_ID_FOR_UUID_NICOTINE_INTAKE,
+        RECORD_TYPE_ID_FOR_UUID_SYMPTOMS,
+        RECORD_TYPE_ID_FOR_UUID_ALCOHOL_CONSUMPTION,
+        RECORD_TYPE_ID_FOR_UUID_MENSTRUAL_CYCLE_PHASE
     })
     @Retention(RetentionPolicy.SOURCE)
     public @interface Type {}

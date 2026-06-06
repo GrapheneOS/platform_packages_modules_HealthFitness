@@ -19,6 +19,8 @@ import android.health.connect.datatypes.StepsRecord
 import android.healthconnect.testing.cts.TestUtils
 import android.healthconnect.testing.cts.testapphelpers.TestAppProxy
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchMainActivity
+import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToAppPermissions
+import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToMedicalRecords
 import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToNewPage
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindTextContains
@@ -26,11 +28,8 @@ import android.healthconnect.testing.shared.DataFactory.getEmptyMetadata
 import android.healthconnect.testing.shared.DeviceSupportUtils
 import android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_DATA_IMMUNIZATION
 import android.healthconnect.testing.shared.phr.PhrDataFactory.getCreateMedicalDataSourceRequest
-import android.platform.test.annotations.RequiresFlagsDisabled
-import android.platform.test.annotations.RequiresFlagsEnabled
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
-import com.android.settingslib.widget.theme.flags.Flags.FLAG_IS_EXPRESSIVE_DESIGN_ENABLED
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import org.junit.AfterClass
@@ -76,7 +75,7 @@ class HomeFragmentTest : HealthConnectBaseTest() {
     @Test
     fun homeFragment_opensAppPermissions() {
         context.launchMainActivity {
-            navigateToNewPage("App permissions")
+            navigateToAppPermissions()
 
             scrollDownToAndFindText("Allowed access")
             scrollDownToAndFindText("Not allowed access")
@@ -84,7 +83,7 @@ class HomeFragmentTest : HealthConnectBaseTest() {
     }
 
     @Test
-    fun homeFragment_opensDataManagement() {
+    fun homeFragment_opensDataAndAccess() {
         context.launchMainActivity {
             navigateToNewPage("Data and access")
 
@@ -105,53 +104,22 @@ class HomeFragmentTest : HealthConnectBaseTest() {
     }
 
     @Test
-    @RequiresFlagsDisabled(FLAG_IS_EXPRESSIVE_DESIGN_ENABLED)
-    fun homeFragment_legacyRecentAccessShownOnHomeScreen() {
+    fun homeFragment_navigatesToRecentAccess() {
         context.launchMainActivity {
-            scrollDownToAndFindTextContains("CtsHealthConnectTest")
-            scrollDownToAndFindText("See all recent access")
-        }
-    }
-
-    @Test
-    @RequiresFlagsEnabled(FLAG_IS_EXPRESSIVE_DESIGN_ENABLED)
-    fun homeFragment_expressiveRecentAccessShownOnHomeScreen() {
-        context.launchMainActivity {
-            scrollDownToAndFindTextContains("CtsHealthConnectTest")
-            scrollDownToAndFindText("View all")
-        }
-    }
-
-    @Test
-    @RequiresFlagsDisabled(FLAG_IS_EXPRESSIVE_DESIGN_ENABLED)
-    fun homeFragment_navigatesToLegacyRecentAccess() {
-        context.launchMainActivity {
-            navigateToNewPage("See all recent access")
-
+            navigateToNewPage("Recent access")
             scrollDownToAndFindText("Today")
             scrollDownToAndFindTextContains("CtsHealthConnectTest")
         }
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_IS_EXPRESSIVE_DESIGN_ENABLED)
-    fun homeFragment_navigatesToExpressiveRecentAccess() {
-        context.launchMainActivity {
-            navigateToNewPage("View all")
-
-            scrollDownToAndFindText("Today")
-            scrollDownToAndFindTextContains("CtsHealthConnectTest")
-        }
-    }
-
-    @Test
-    fun homeFragment_withMedicalData_opensBrowseMedicalRecords() {
+    fun homeFragment_showsCombinedData_inDataAndAccess() {
         val dataSource =
             APP_A_WITH_READ_WRITE_PERMS.createMedicalDataSource(getCreateMedicalDataSourceRequest())
         APP_A_WITH_READ_WRITE_PERMS.upsertMedicalResource(dataSource.id, FHIR_DATA_IMMUNIZATION)
         context.launchMainActivity {
-            navigateToNewPage("Browse health records")
-
+            navigateToMedicalRecords()
+            scrollDownToAndFindText("Steps")
             scrollDownToAndFindText("Vaccines")
         }
     }

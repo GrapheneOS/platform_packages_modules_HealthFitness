@@ -18,30 +18,28 @@ package com.android.healthconnect.controller.exportimport.api
 
 import android.health.connect.exportimport.ScheduledExportStatus
 import androidx.core.os.asOutcomeReceiver
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
+import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 
 @Singleton
 class LoadScheduledExportStatusUseCase
 @Inject
 constructor(
     private val healthDataExportManager: HealthDataExportManager,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : ILoadScheduledExportStatusUseCase {
+    @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
+) : BaseUseCase<Unit, ScheduledExportUiState>(dispatcher), ILoadScheduledExportStatusUseCase {
 
-    companion object {
-        private const val TAG = "LoadScheduledExportStatusUseCase"
-    }
-
-    suspend fun execute(): ScheduledExportUiState {
+    override suspend fun execute(input: Unit): ScheduledExportUiState {
         val scheduledExportStatus: ScheduledExportStatus =
             suspendCancellableCoroutine { continuation ->
                 healthDataExportManager.getScheduledExportStatus(
-                    Runnable::run,
+                    dispatcher.asExecutor(),
                     continuation.asOutcomeReceiver(),
                 )
             }
@@ -69,18 +67,6 @@ constructor(
             scheduledExportStatus.nextExportSequentialNumber,
         )
     }
-
-    override suspend operator fun invoke(): ExportImportUseCaseResult<ScheduledExportUiState> =
-        withContext(dispatcher) {
-            try {
-                ExportImportUseCaseResult.Success(execute())
-            } catch (exception: Exception) {
-                ExportImportUseCaseResult.Failed(exception)
-            }
-        }
 }
 
-interface ILoadScheduledExportStatusUseCase {
-    /** Returns the stored scheduled export status. */
-    suspend fun invoke(): ExportImportUseCaseResult<ScheduledExportUiState>
-}
+interface ILoadScheduledExportStatusUseCase : UseCaseContract<Unit, ScheduledExportUiState>

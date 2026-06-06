@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -138,8 +139,8 @@ public final class StepsCadenceRecord extends IntervalRecord {
          * @param rate Rate in steps per minute.
          * @param time The point in time when the measurement was taken.
          * @param skipValidation Boolean flag to skip validation of record values.
-         * @hide
          */
+        @Hide
         public StepsCadenceRecordSample(
                 double rate, @NonNull Instant time, boolean skipValidation) {
             Objects.requireNonNull(time);
@@ -263,8 +264,8 @@ public final class StepsCadenceRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link StepsCadenceRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public StepsCadenceRecord buildWithoutValidation() {
             return new StepsCadenceRecord(
@@ -313,7 +314,7 @@ public final class StepsCadenceRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getSamples());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public StepsCadenceRecordInternal toRecordInternal() {
         Set<StepsCadenceRecordInternal.StepsCadenceRecordSample> samples =

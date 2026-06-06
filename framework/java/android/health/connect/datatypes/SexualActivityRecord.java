@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -79,9 +80,8 @@ public final class SexualActivityRecord extends InstantRecord {
         /**
          * Valid set of values for this IntDef. Update this set when add new type or deprecate
          * existing type.
-         *
-         * @hide
          */
+        @Hide
         public static final Set<Integer> VALID_TYPES =
                 Set.of(
                         PROTECTION_USED_UNKNOWN,
@@ -90,7 +90,7 @@ public final class SexualActivityRecord extends InstantRecord {
 
         SexualActivityProtectionUsed() {}
 
-        /** @hide */
+        @Hide
         @IntDef({PROTECTION_USED_UNKNOWN, PROTECTION_USED_PROTECTED, PROTECTION_USED_UNPROTECTED})
         @Retention(RetentionPolicy.SOURCE)
         public @interface SexualActivityProtectionUsedTypes {}
@@ -159,8 +159,8 @@ public final class SexualActivityRecord extends InstantRecord {
 
         /**
          * @return Object of {@link SexualActivityRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public SexualActivityRecord buildWithoutValidation() {
             return new SexualActivityRecord(mMetadata, mTime, mZoneOffset, mProtectionUsed, true);
@@ -175,7 +175,7 @@ public final class SexualActivityRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public SexualActivityRecordInternal toRecordInternal() {
         SexualActivityRecordInternal recordInternal =

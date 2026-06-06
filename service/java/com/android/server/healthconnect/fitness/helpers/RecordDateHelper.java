@@ -21,6 +21,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.PRIMAR
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.Record;
@@ -49,9 +50,8 @@ import java.util.stream.Collectors;
 /**
  * Helper for Record Date Table. The table maps a record to a date on which there was a db write for
  * that record
- *
- * @hide
  */
+@Hide
 public final class RecordDateHelper extends DatabaseHelper {
     private static final String TABLE_NAME = "activity_date_table";
     private static final String EPOCH_DAYS_COLUMN_NAME = "epoch_days";

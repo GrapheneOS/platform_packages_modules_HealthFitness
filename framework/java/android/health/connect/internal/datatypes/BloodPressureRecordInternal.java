@@ -15,6 +15,7 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.BloodPressureRecord;
 import android.health.connect.datatypes.BloodPressureRecord.BloodPressureMeasurementLocation;
@@ -25,9 +26,9 @@ import android.health.connect.datatypes.units.Pressure;
 import android.os.Parcel;
 
 /**
- * @hide
  * @see BloodPressureRecord
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE)
 public final class BloodPressureRecordInternal extends InstantRecordInternal<BloodPressureRecord> {
     private int mMeasurementLocation;

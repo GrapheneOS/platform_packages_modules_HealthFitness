@@ -52,10 +52,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.createVacc
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getCreateMedicalDataSourceRequest;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getUpsertMedicalResourceRequest;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_ALLOW_NULLS_IN_PRIMITIVE_VALUE_ARRAYS;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_EXTENSION_VALIDATION;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_FHIR_VALIDATION_DISALLOW_EMPTY_OBJECTS_ARRAYS;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -80,7 +76,6 @@ import android.healthconnect.testing.shared.phr.AllergyBuilder;
 import android.healthconnect.testing.shared.phr.ImmunizationBuilder;
 import android.healthconnect.testing.shared.phr.MedicationsBuilder;
 import android.os.Parcel;
-import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -134,7 +129,7 @@ public class UpsertMedicalResourcesCtsTest {
         mUtil = new PhrCtsTestUtils(mManager);
         if (TestUtils.setLowerRateLimitsForTesting(true)) {
             // 10 comes from the setLowerRateLimitsForTesting method in RateLimiter.
-            mUtil.mLimitsAdjustmentForTesting = 10;
+            mUtil.mLimitsAdjustmentForTesting = 40;
         }
     }
 
@@ -645,7 +640,6 @@ public class UpsertMedicalResourcesCtsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     public void testUpsertMedicalResources_nestedComplexTypeNotJsonObject_throws()
             throws Exception {
         MedicalDataSource dataSource = mUtil.createDataSource(getCreateMedicalDataSourceRequest());
@@ -732,27 +726,6 @@ public class UpsertMedicalResourcesCtsTest {
     }
 
     @Test
-    @RequiresFlagsDisabled({FLAG_PHR_ALLOW_NULLS_IN_PRIMITIVE_VALUE_ARRAYS})
-    public void testUpsertMedicalResources_flagDisabled_primitiveTypeArrayWithNulls_throws()
-            throws Exception {
-        MedicalDataSource dataSource = mUtil.createDataSource(getCreateMedicalDataSourceRequest());
-        HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
-        String allergyResource =
-                new AllergyBuilder().set("category", new JSONArray("[\"food\", null]")).toJson();
-        UpsertMedicalResourceRequest request =
-                new UpsertMedicalResourceRequest.Builder(
-                                dataSource.getId(), FHIR_VERSION_R4, allergyResource)
-                        .build();
-
-        mManager.upsertMedicalResources(
-                List.of(request), Executors.newSingleThreadExecutor(), receiver);
-
-        assertThat(receiver.assertAndGetException().getErrorCode())
-                .isEqualTo(HealthConnectException.ERROR_INVALID_ARGUMENT);
-    }
-
-    @Test
-    @RequiresFlagsEnabled({FLAG_PHR_ALLOW_NULLS_IN_PRIMITIVE_VALUE_ARRAYS})
     public void testUpsertMedicalResources_primitiveTypeArrayWithNulls_succeeds() throws Exception {
         MedicalDataSource dataSource = mUtil.createDataSource(getCreateMedicalDataSourceRequest());
         HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
@@ -825,10 +798,6 @@ public class UpsertMedicalResourcesCtsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION,
-        FLAG_PHR_FHIR_EXTENSION_VALIDATION
-    })
     public void testUpsertMedicalResources_r4ResourceWithR4BOnlyExtensionField_throws()
             throws Exception {
         MedicalDataSource dataSource =
@@ -867,7 +836,6 @@ public class UpsertMedicalResourcesCtsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION})
     public void testUpsertMedicalResources_childTypeHasUnknownField_throws() throws Exception {
         MedicalDataSource dataSource = mUtil.createDataSource(getCreateMedicalDataSourceRequest());
         HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
@@ -1253,7 +1221,6 @@ public class UpsertMedicalResourcesCtsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_PHR_FHIR_PRIMITIVE_TYPE_VALIDATION})
     public void testUpsertMedicalResources_primitiveValidationFails_throws() throws Exception {
         MedicalDataSource dataSource = mUtil.createDataSource(getCreateMedicalDataSourceRequest());
         HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();

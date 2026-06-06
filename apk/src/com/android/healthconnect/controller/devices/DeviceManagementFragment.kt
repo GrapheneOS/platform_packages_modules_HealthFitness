@@ -20,7 +20,6 @@ import android.health.connect.HealthDataCategory
 import android.health.connect.datatypes.StepsRecord
 import android.os.Bundle
 import android.view.View
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
@@ -36,6 +35,7 @@ import com.android.healthconnect.controller.shared.preference.HealthSwitchPrefer
 import com.android.healthconnect.controller.shared.preference.WarningPreference
 import com.android.healthconnect.controller.shared.preference.addIntroOrPermissionHeaderPreference
 import com.android.healthconnect.controller.utils.AttributeResolver
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
@@ -82,15 +82,15 @@ class DeviceManagementFragment : Hilt_DeviceManagementFragment() {
                 true
             }
             deviceDataButton.setOnPreferenceClickListener {
-                // TODO(b/433942442) Replace with actual device data source
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.deviceManagementFragment,
                         R.id.action_deviceManagementFragment_to_appData,
-                        bundleOf(
-                            EXTRA_PACKAGE_NAME to DEVICE_DATA_PROVIDER_PACKAGE,
-                            EXTRA_APP_NAME to device.deviceName,
-                            EXTRA_DATA_LABEL to R.string.device_data_screen_title,
-                        ),
+                        Bundle().apply {
+                            putString(EXTRA_PACKAGE_NAME, DEVICE_DATA_PROVIDER_PACKAGE)
+                            putString(EXTRA_APP_NAME, device.deviceName)
+                            putInt(EXTRA_DATA_LABEL, R.string.device_data_screen_title)
+                        },
                     )
                 true
             }

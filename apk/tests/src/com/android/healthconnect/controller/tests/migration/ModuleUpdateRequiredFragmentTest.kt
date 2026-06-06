@@ -2,18 +2,24 @@ package com.android.healthconnect.controller.tests.migration
 
 import android.content.Context
 import android.os.Bundle
+import androidx.navigation.Navigation
+import androidx.navigation.testing.TestNavHostController
+import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
+import androidx.test.espresso.intent.Intents.intended
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.ModuleUpdateRequiredFragment
+import com.android.healthconnect.controller.tests.TestActivity
 import com.android.healthconnect.controller.tests.utils.launchFragment
-import com.android.healthconnect.controller.utils.NavigationUtils
+import com.android.healthconnect.controller.utils.SettingsTransitionHelper.createMainlineServiceUpdateSettingsIntent
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.MigrationElement
 import com.android.healthconnect.controller.utils.logging.PageName
@@ -28,30 +34,28 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito
-import org.mockito.kotlin.any
 import org.mockito.kotlin.atLeast
-import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
-import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class ModuleUpdateRequiredFragmentTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
-    @BindValue val navigationUtils: NavigationUtils = Mockito.mock(NavigationUtils::class.java)
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
 
     @Inject @ApplicationContext lateinit var applicationContext: Context
+
+    private lateinit var navHostController: TestNavHostController
 
     @Before
     fun setup() {
         hiltRule.inject()
         Intents.init()
+        navHostController = TestNavHostController(applicationContext)
     }
 
     @After
@@ -62,97 +66,73 @@ class ModuleUpdateRequiredFragmentTest {
 
     @Test
     fun moduleUpdateRequiredFragment_displaysCorrectly() {
-        launchFragment<ModuleUpdateRequiredFragment>()
-
-        onView(withText("Update needed")).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "Health Connect is being integrated with the Android system so " +
-                        "you can access it directly from your settings.\n\n" +
-                        "Before continuing, update your phone system."
+        launchFragmentWithNavigation().use {
+            onView(withText("Update needed")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        "Health Connect is being integrated with the Android system so " +
+                            "you can access it directly from your settings.\n\n" +
+                            "Before continuing, update your phone system."
+                    )
                 )
-            )
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "If you\'ve already updated your phone system, " +
-                        "try restarting your phone to continue the integration"
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        "If you've already updated your phone system, " +
+                            "try restarting your phone to continue the integration"
+                    )
                 )
-            )
-            .check(matches(isDisplayed()))
-        onView(withText("Cancel")).check(matches(isDisplayed()))
-        onView(withText("Update")).check(matches(isDisplayed()))
-        verify(healthConnectLogger, atLeast(1))
-            .setPageId(PageName.MIGRATION_MODULE_UPDATE_NEEDED_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger)
-            .logImpression(MigrationElement.MIGRATION_UPDATE_NEEDED_CANCEL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(MigrationElement.MIGRATION_UPDATE_NEEDED_UPDATE_BUTTON)
+                .check(matches(isDisplayed()))
+            onView(withText("Cancel")).check(matches(isDisplayed()))
+            onView(withText("Update")).check(matches(isDisplayed()))
+            verify(healthConnectLogger, atLeast(1))
+                .setPageId(PageName.MIGRATION_MODULE_UPDATE_NEEDED_PAGE)
+            verify(healthConnectLogger).logPageImpression()
+            verify(healthConnectLogger)
+                .logImpression(MigrationElement.MIGRATION_UPDATE_NEEDED_CANCEL_BUTTON)
+            verify(healthConnectLogger)
+                .logImpression(MigrationElement.MIGRATION_UPDATE_NEEDED_UPDATE_BUTTON)
+        }
     }
 
     @Test
     fun moduleUpdateRequiredFragment_whenCancelButtonPressed_setsSharedPreferences() {
-        Mockito.doNothing().whenever(navigationUtils).navigate(any(), any())
-        launchFragment<ModuleUpdateRequiredFragment>(Bundle())
-        onView(withText("Cancel")).check(matches(isDisplayed()))
-        onView(withText("Cancel")).perform(ViewActions.click())
+        launchFragmentWithNavigation().use {
+            onView(withText("Cancel")).check(matches(isDisplayed()))
+            onView(withText("Cancel")).perform(ViewActions.click())
 
-        // Can't use onActivity as it may already be destroyed
-        onIdle {
-            val preferences =
-                applicationContext.getSharedPreferences(
-                    "USER_ACTIVITY_TRACKER",
-                    Context.MODE_PRIVATE,
-                )
-            Truth.assertThat(preferences.getBoolean("Module Update Seen", false)).isTrue()
+            // Can't use onActivity as it may already be destroyed
+            onIdle {
+                val preferences =
+                    applicationContext.getSharedPreferences(
+                        "USER_ACTIVITY_TRACKER",
+                        Context.MODE_PRIVATE,
+                    )
+                Truth.assertThat(preferences.getBoolean("Module Update Seen", false)).isTrue()
+            }
+            verify(healthConnectLogger)
+                .logInteraction(MigrationElement.MIGRATION_UPDATE_NEEDED_CANCEL_BUTTON)
         }
-        verify(healthConnectLogger)
-            .logInteraction(MigrationElement.MIGRATION_UPDATE_NEEDED_CANCEL_BUTTON)
     }
 
     @Test
     fun moduleUpdateRequiredFragment_whenUpdateButtonPressed_navigatesToSystemUpdate() {
-        Mockito.doNothing().whenever(navigationUtils).navigate(any(), any())
-        launchFragment<ModuleUpdateRequiredFragment>(Bundle())
-        onView(withText("Update")).check(matches(isDisplayed()))
-        onView(withText("Update")).perform(ViewActions.click())
+        launchFragmentWithNavigation().use {
+            onView(withText("Update")).check(matches(isDisplayed()))
+            onView(withText("Update")).perform(ViewActions.click())
 
-        verify(navigationUtils, times(1))
-            .navigate(
-                any(),
-                eq(R.id.action_migrationModuleUpdateNeededFragment_to_systemUpdateActivity),
+            intended(
+                hasAction(applicationContext.createMainlineServiceUpdateSettingsIntent().action)
             )
-        verify(healthConnectLogger)
-            .logInteraction(MigrationElement.MIGRATION_UPDATE_NEEDED_UPDATE_BUTTON)
+            verify(healthConnectLogger)
+                .logInteraction(MigrationElement.MIGRATION_UPDATE_NEEDED_UPDATE_BUTTON)
+        }
     }
 
-    @Test
-    fun moduleUpdateRequiredFragment_whenNavigateToSystemUpdateFails_displaysCorrectly() {
-        whenever(navigationUtils.navigate(any(), any())).thenThrow(RuntimeException("Exception"))
-        launchFragment<ModuleUpdateRequiredFragment>(Bundle())
-        onView(withText("Update")).check(matches(isDisplayed()))
-        onView(withText("Update")).perform(ViewActions.click())
-
-        onView(withText("Update needed")).check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "Health Connect is being integrated with the Android system so " +
-                        "you can access it directly from your settings.\n\n" +
-                        "Before continuing, update your phone system."
-                )
-            )
-            .check(matches(isDisplayed()))
-        onView(
-                withText(
-                    "If you\'ve already updated your phone system, " +
-                        "try restarting your phone to continue the integration"
-                )
-            )
-            .check(matches(isDisplayed()))
-        onView(withText("Cancel")).check(matches(isDisplayed()))
-        onView(withText("Update")).check(matches(isDisplayed()))
-        verify(healthConnectLogger)
-            .logInteraction(MigrationElement.MIGRATION_UPDATE_NEEDED_UPDATE_BUTTON)
-    }
+    private fun launchFragmentWithNavigation(): ActivityScenario<TestActivity> =
+        launchFragment<ModuleUpdateRequiredFragment>(Bundle()) {
+            navHostController.setGraph(R.navigation.migration_nav_graph)
+            navHostController.setCurrentDestination(R.id.migrationModuleUpdateNeededFragment)
+            Navigation.setViewNavController(this.requireView(), navHostController)
+        }
 }

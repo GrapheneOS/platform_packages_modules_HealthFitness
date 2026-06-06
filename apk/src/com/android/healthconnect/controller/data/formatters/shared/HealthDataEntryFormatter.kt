@@ -20,6 +20,7 @@ package com.android.healthconnect.controller.data.formatters.shared
 
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord
 import android.health.connect.datatypes.ActivityIntensityRecord
+import android.health.connect.datatypes.AlcoholConsumptionRecord
 import android.health.connect.datatypes.BasalBodyTemperatureRecord
 import android.health.connect.datatypes.BasalMetabolicRateRecord
 import android.health.connect.datatypes.BloodGlucoseRecord
@@ -40,6 +41,7 @@ import android.health.connect.datatypes.HeightRecord
 import android.health.connect.datatypes.HydrationRecord
 import android.health.connect.datatypes.IntermenstrualBleedingRecord
 import android.health.connect.datatypes.LeanBodyMassRecord
+import android.health.connect.datatypes.MenstrualCyclePhaseRecord
 import android.health.connect.datatypes.MenstruationFlowRecord
 import android.health.connect.datatypes.MindfulnessSessionRecord
 import android.health.connect.datatypes.NicotineIntakeRecord
@@ -57,6 +59,7 @@ import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.SpeedRecord
 import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsRecord
+import android.health.connect.datatypes.SymptomRecord
 import android.health.connect.datatypes.TotalCaloriesBurnedRecord
 import android.health.connect.datatypes.Vo2MaxRecord
 import android.health.connect.datatypes.WeightRecord
@@ -64,6 +67,7 @@ import android.health.connect.datatypes.WheelchairPushesRecord
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.formatters.ActiveCaloriesBurnedFormatter
 import com.android.healthconnect.controller.data.formatters.ActivityIntensityFormatter
+import com.android.healthconnect.controller.data.formatters.AlcoholConsumptionFormatter
 import com.android.healthconnect.controller.data.formatters.BasalBodyTemperatureFormatter
 import com.android.healthconnect.controller.data.formatters.BasalMetabolicRateFormatter
 import com.android.healthconnect.controller.data.formatters.BloodGlucoseFormatter
@@ -84,6 +88,7 @@ import com.android.healthconnect.controller.data.formatters.HeightFormatter
 import com.android.healthconnect.controller.data.formatters.HydrationFormatter
 import com.android.healthconnect.controller.data.formatters.IntermenstrualBleedingFormatter
 import com.android.healthconnect.controller.data.formatters.LeanBodyMassFormatter
+import com.android.healthconnect.controller.data.formatters.MenstrualCyclePhaseFormatter
 import com.android.healthconnect.controller.data.formatters.MenstruationFlowFormatter
 import com.android.healthconnect.controller.data.formatters.MindfulnessSessionFormatter
 import com.android.healthconnect.controller.data.formatters.NicotineIntakeFormatter
@@ -100,6 +105,7 @@ import com.android.healthconnect.controller.data.formatters.SleepSessionFormatte
 import com.android.healthconnect.controller.data.formatters.SpeedFormatter
 import com.android.healthconnect.controller.data.formatters.StepsCadenceFormatter
 import com.android.healthconnect.controller.data.formatters.StepsFormatter
+import com.android.healthconnect.controller.data.formatters.SymptomFormatter
 import com.android.healthconnect.controller.data.formatters.TotalCaloriesBurnedFormatter
 import com.android.healthconnect.controller.data.formatters.Vo2MaxFormatter
 import com.android.healthconnect.controller.data.formatters.WeightFormatter
@@ -155,6 +161,9 @@ constructor(
     private val mindfulnessSessionFormatter: MindfulnessSessionFormatter,
     private val activityIntensityFormatter: ActivityIntensityFormatter,
     private val nicotineIntakeFormatter: NicotineIntakeFormatter,
+    private val symptomFormatter: SymptomFormatter,
+    private val alcoholConsumptionFormatter: AlcoholConsumptionFormatter,
+    private val menstrualCyclePhaseFormatter: MenstrualCyclePhaseFormatter,
 ) {
 
     suspend fun format(record: Record, showDataOrigin: Boolean = true): FormattedEntry {
@@ -193,6 +202,7 @@ constructor(
             is SexualActivityRecord -> sexualActivityFormatter.format(record, appName)
             is OvulationTestRecord -> ovulationTestFormatter.format(record, appName)
             is MenstruationFlowRecord -> menstruationFlowFormatter.format(record, appName)
+            is MenstrualCyclePhaseRecord -> menstrualCyclePhaseFormatter.format(record, appName)
             is SleepSessionRecord -> sleepSessionFormatter.format(record, appName)
             is ExerciseSessionRecord -> exerciseSessionFormatter.format(record, appName)
             is BodyWaterMassRecord -> bodyWaterMassFormatter.format(record, appName)
@@ -206,6 +216,8 @@ constructor(
             is MindfulnessSessionRecord -> mindfulnessSessionFormatter.format(record, appName)
             is ActivityIntensityRecord -> activityIntensityFormatter.format(record, appName)
             is NicotineIntakeRecord -> nicotineIntakeFormatter.format(record, appName)
+            is SymptomRecord -> symptomFormatter.format(record, appName)
+            is AlcoholConsumptionRecord -> alcoholConsumptionFormatter.format(record, appName)
             else -> throw IllegalArgumentException("${record::class.java} Not supported!")
         }
     }

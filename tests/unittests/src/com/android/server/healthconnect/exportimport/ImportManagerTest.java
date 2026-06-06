@@ -40,8 +40,6 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import static java.util.Collections.emptyList;
-
 import android.content.ContentResolver;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
@@ -52,6 +50,7 @@ import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.StorageUtils;
 import android.healthconnect.testing.unittest.TaskUtils;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.net.Uri;
 import android.os.UserHandle;
 import android.platform.test.annotations.EnableFlags;
@@ -66,12 +65,13 @@ import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
+import com.android.server.healthconnect.device.DeviceDataProviderManager;
+import com.android.server.healthconnect.device.FakeSerialDeviceDataProviderManager;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.notifications.HealthConnectNotificationSender;
-import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.storage.DatabaseHelper.DatabaseHelpers;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -83,7 +83,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -99,6 +98,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -116,7 +116,10 @@ public class ImportManagerTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDirectory = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDirectory =
+            new PersistentTemporaryFolder();
 
     private ImportManager mImportManagerSpy;
 
@@ -136,19 +139,43 @@ public class ImportManagerTest {
 
     @Mock private HealthConnectNotificationSender mNotificationSender;
     @Mock private ExportImportNotificationFactory mNotificationFactory;
-    // TODO(b/373322447): Remove the mock FirstGrantTimeManager
-    @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock private ExportImportLogger mExportImportLogger;
 
     @Before
     public void setUp() throws Exception {
         mContext = ApplicationProvider.getApplicationContext();
+        HealthConnectInjector healthConnectInjectorTemp =
+                HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                        .setPreferenceHelper(new FakePreferenceHelper())
+                        .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
+                        .setExportImportNotificationFactory(mNotificationFactory)
+                        .build();
+        HealthConnectContext hcContext =
+                HealthConnectContext.create(
+                        mContext, mContext.getUser(), null, mEnvironmentDataDirectory.getRoot());
+        DeviceDataProviderManager fakeDeviceDataProviderManager =
+                new FakeSerialDeviceDataProviderManager(
+                        hcContext,
+                        healthConnectInjectorTemp.getDeviceInfoHelper(),
+                        healthConnectInjectorTemp.getAppInfoHelper(),
+                        healthConnectInjectorTemp.getDeviceDataSourceHelper(),
+                        healthConnectInjectorTemp.getDeviceDataSourcesHelper(),
+                        healthConnectInjectorTemp.getDeviceDataProviderMetadataHelper(),
+                        healthConnectInjectorTemp.getFitnessRecordUpsertHelper(),
+                        healthConnectInjectorTemp.getFitnessRecordReadHelper(),
+                        healthConnectInjectorTemp.getFitnessRecordDeleteHelper(),
+                        healthConnectInjectorTemp.getSyntheticPackageNameCreator(),
+                        healthConnectInjectorTemp.getPreferenceHelper(),
+                        healthConnectInjectorTemp.getHealthDataCategoryPriorityHelper(),
+                        InternalHealthConnectMappings.getInstance(),
+                        true);
+
         HealthConnectInjector healthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setPreferenceHelper(new FakePreferenceHelper())
-                        .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
                         .setExportImportNotificationFactory(mNotificationFactory)
+                        .setDeviceDataProviderManager(fakeDeviceDataProviderManager)
                         .build();
         mTransactionManager = healthConnectInjector.getTransactionManager();
         mDatabaseHelpers = healthConnectInjector.getDatabaseHelpers();
@@ -169,25 +196,27 @@ public class ImportManagerTest {
         mPriorityHelper = healthConnectInjector.getHealthDataCategoryPriorityHelper();
         mPriorityHelper.setPriorityOrder(HealthDataCategory.ACTIVITY, List.of(TEST_PACKAGE_NAME));
 
+        if (healthConnectInjector.getDeviceDataProviderManager() != null) {
+            healthConnectInjector
+                    .getDeviceDataProviderManager()
+                    .initializeOrRefreshCurrentDeviceIds();
+        }
+
         Instant timeStamp = Instant.parse("2024-06-04T16:39:12Z");
         Clock fakeClock = Clock.fixed(timeStamp, ZoneId.of("UTC"));
 
         ImportManager importManager =
                 new ImportManager(
-                        mAppInfoHelper,
                         mContext,
                         mExportImportSettingsStorage,
                         mTransactionManager,
-                        healthConnectInjector.getFitnessRecordUpsertHelper(),
-                        healthConnectInjector.getFitnessRecordReadHelper(),
-                        deviceInfoHelper,
-                        mPriorityHelper,
                         fakeClock,
                         mNotificationSender,
                         mEnvironmentDataDirectory.getRoot(),
                         mExportImportLogger,
                         mCompressor,
-                        mNotificationFactory);
+                        mNotificationFactory,
+                        healthConnectInjector.getDatabaseMerger());
         mImportManagerSpy = Mockito.spy(importManager);
         doReturn(TEST_COMPRESSED_FILE_SIZE)
                 .when(mImportManagerSpy)
@@ -609,11 +638,12 @@ public class ImportManagerTest {
         ChangeLogsRequestHelper.TokenRequest tokenRequest =
                 new ChangeLogsRequestHelper.TokenRequest(
                         /* packageNamesToFilter= */ List.of(),
-                        emptyList(),
+                        Collections.emptyList(),
                         /* medicalResourceTypes= */ List.of(),
                         // Pass empty string to avoid package filters.
                         /* requestingPackageName= */ "",
-                        /* rowIdChangeLogs= */ 0);
+                        /* rowIdChangeLogs= */ 0,
+                        /* offset= */ 0);
         mChangeLogsRequestHelper.getNextPageToken(tokenRequest, /* lastRowId= */ 0);
 
         mImportManagerSpy.runImport(mContext.getUser(), Uri.fromFile(zipToImport));

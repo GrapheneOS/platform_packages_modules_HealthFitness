@@ -23,7 +23,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
@@ -41,6 +40,7 @@ import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.RecentAccessElement
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.tryLaunchAppOnboardingActivity
 import com.android.settingslib.widget.SettingsThemeHelper
@@ -56,6 +56,7 @@ class RecentAccessFragment : Hilt_RecentAccessFragment() {
         private const val RECENT_ACCESS_TODAY_KEY = "recent_access_today"
         private const val RECENT_ACCESS_YESTERDAY_KEY = "recent_access_yesterday"
         private const val RECENT_ACCESS_NO_DATA_KEY = "no_data"
+        private const val RECENT_ACCESS_TOP_INTRO_KEY = "health_connect_top_intro"
     }
 
     init {
@@ -78,6 +79,7 @@ class RecentAccessFragment : Hilt_RecentAccessFragment() {
         pref(RECENT_ACCESS_YESTERDAY_KEY)
 
     private val mRecentAccessNoDataPreference: Preference by pref(RECENT_ACCESS_NO_DATA_KEY)
+    private val recentAccessTopIntro: Preference by pref(RECENT_ACCESS_TOP_INTRO_KEY)
 
     private var destinationChangedListener: NavController.OnDestinationChangedListener? = null
 
@@ -193,6 +195,7 @@ class RecentAccessFragment : Hilt_RecentAccessFragment() {
         mRecentAccessTodayPreferenceGroup.removeAll()
         mRecentAccessYesterdayPreferenceGroup.removeAll()
         mRecentAccessNoDataPreference.isVisible = false
+        recentAccessTopIntro.isVisible = true
 
         if (recentAppsList.isEmpty()) {
             mRecentAccessYesterdayPreferenceGroup.isVisible = false
@@ -205,10 +208,11 @@ class RecentAccessFragment : Hilt_RecentAccessFragment() {
 
             fab.setOnClickListener {
                 logger.logInteraction(RecentAccessElement.MANAGE_PERMISSIONS_FAB)
-                if (findNavController().currentDestination?.id == R.id.recentAccessFragment) {
-                    findNavController()
-                        .navigate(R.id.action_recentAccessFragment_to_connectedAppsFragment)
-                }
+                findNavController()
+                    .navigateSafe(
+                        R.id.recentAccessFragment,
+                        R.id.action_recentAccessFragment_to_connectedAppsFragment,
+                    )
             }
 
             recentAppsList.forEachIndexed { index, recentApp ->
@@ -281,12 +285,13 @@ class RecentAccessFragment : Hilt_RecentAccessFragment() {
             return
         }
         findNavController()
-            .navigate(
+            .navigateSafe(
+                R.id.recentAccessFragment,
                 navigationId,
-                bundleOf(
-                    Intent.EXTRA_PACKAGE_NAME to recentApp.metadata.packageName,
-                    Constants.EXTRA_APP_NAME to recentApp.metadata.appName,
-                ),
+                Bundle().apply {
+                    putString(Intent.EXTRA_PACKAGE_NAME, recentApp.metadata.packageName)
+                    putString(Constants.EXTRA_APP_NAME, recentApp.metadata.appName)
+                },
             )
     }
 }

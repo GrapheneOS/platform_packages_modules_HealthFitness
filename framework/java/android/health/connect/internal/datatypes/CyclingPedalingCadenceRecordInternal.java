@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.CyclingPedalingCadenceRecord;
@@ -36,13 +37,13 @@ import java.util.TreeSet;
 
 /**
  * @see CyclingPedalingCadenceRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_CYCLING_PEDALING_CADENCE)
 public class CyclingPedalingCadenceRecordInternal
         extends SeriesRecordInternal<
                 CyclingPedalingCadenceRecord,
-                CyclingPedalingCadenceRecord.CyclingPedalingCadenceRecordSample> {
+                CyclingPedalingCadenceRecordInternal.CyclingPedalingCadenceRecordSample> {
     private Set<CyclingPedalingCadenceRecordSample> mSamples =
             new TreeSet<>(
                     Comparator.comparingLong(CyclingPedalingCadenceRecordSample::getEpochMillis));
@@ -73,6 +74,11 @@ public class CyclingPedalingCadenceRecordInternal
     @NonNull
     public Set<CyclingPedalingCadenceRecordSample> getSamples() {
         return mSamples;
+    }
+
+    @Override
+    public void addSample(CyclingPedalingCadenceRecordSample sample) {
+        mSamples.add(sample);
     }
 
     @Override

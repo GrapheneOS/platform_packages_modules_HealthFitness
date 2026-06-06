@@ -16,9 +16,14 @@
 package com.android.healthconnect.controller.utils
 
 import android.app.Activity
+import android.health.connect.datatypes.Record
+import android.health.connect.datatypes.SymptomRecord
+import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import androidx.annotation.IdRes
 import androidx.annotation.MenuRes
 import androidx.annotation.StringRes
 import androidx.core.view.MenuHost
@@ -28,6 +33,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.navigation.NavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.android.healthconnect.controller.R
@@ -36,7 +42,7 @@ import com.android.healthconnect.controller.shared.dialog.ProgressDialogFragment
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
-import com.android.healthfitness.flags.Flags.launchOnboardingActivity
+import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.EntryPointAccessors
 
 private lateinit var deviceInfoUtils: DeviceInfoUtils
@@ -50,6 +56,16 @@ fun Fragment.setupMenu(
     @MenuRes menuRes: Int,
     viewLifecycleOwner: LifecycleOwner,
     logger: HealthConnectLogger? = null,
+    onMenuItemSelected: (MenuItem) -> Boolean,
+) {
+    setupMenu(menuRes, viewLifecycleOwner, logger, null, onMenuItemSelected)
+}
+
+fun Fragment.setupMenu(
+    @MenuRes menuRes: Int,
+    viewLifecycleOwner: LifecycleOwner,
+    logger: HealthConnectLogger? = null,
+    onPrepareMenu: ((Menu) -> Unit)? = null,
     onMenuItemSelected: (MenuItem) -> Boolean,
 ) {
 
@@ -68,6 +84,10 @@ fun Fragment.setupMenu(
                 menuInflater.inflate(menuRes, menu)
                 menu.findItem(R.id.menu_send_feedback).isVisible =
                     deviceInfoUtils.isSendFeedbackAvailable(requireContext())
+            }
+
+            override fun onPrepareMenu(menu: Menu) {
+                onPrepareMenu?.invoke(menu)
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -125,14 +145,74 @@ fun Fragment.tryLaunchAppOnboardingActivity(
     healthPermissionReader: HealthPermissionReader,
     packageName: String,
 ): Boolean {
-    if (launchOnboardingActivity()) {
-        val maybeOnboardingIntent =
-            healthPermissionReader.getOnboardingActivityIntent(requireContext(), packageName)
-        if (maybeOnboardingIntent != null) {
-            activity?.startActivity(maybeOnboardingIntent)
-            return true
-        }
+    val maybeOnboardingIntent =
+        healthPermissionReader.getOnboardingActivityIntent(requireContext(), packageName)
+    if (maybeOnboardingIntent != null) {
+        activity?.startActivity(maybeOnboardingIntent)
+        return true
     }
+    return false
+}
+
+/**
+ * If `packageName` has exported a device onboarding activity, the device onboarding activity will
+ * be launched.
+ *
+ * @return `true` if the activity was successfully launched. Otherwise, `false`.
+ */
+fun Fragment.tryLaunchDeviceOnboardingActivity(
+    healthPermissionReader: HealthPermissionReader,
+    packageName: String,
+    deviceId: String,
+    recordTypes: ArrayList<Class<out Record>> = arrayListOf(),
+    @SymptomRecord.SymptomType symptomTypes: ArrayList<Int> = arrayListOf(),
+): Boolean {
+    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) return false
+
+    val maybeOnboardingIntent =
+        healthPermissionReader.getDeviceOnboardingActivityIntent(
+            requireContext(),
+            packageName,
+            deviceId,
+            recordTypes,
+            symptomTypes,
+        )
+    if (maybeOnboardingIntent != null) {
+        activity?.startActivity(maybeOnboardingIntent)
+        return true
+    }
+
+    return false
+}
+
+/**
+ * If `packageName` has exported a device management activity, the device management activity will
+ * be launched.
+ *
+ * @return `true` if the activity was successfully launched. Otherwise, `false`.
+ */
+fun Fragment.tryLaunchDeviceManagementActivity(
+    healthPermissionReader: HealthPermissionReader,
+    packageName: String,
+    deviceId: String,
+    recordTypes: ArrayList<Class<out Record>> = arrayListOf(),
+    @SymptomRecord.SymptomType symptomTypes: ArrayList<Int> = arrayListOf(),
+): Boolean {
+    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) return false
+
+    val maybeManagementIntent =
+        healthPermissionReader.getDeviceManagementActivityIntent(
+            requireContext(),
+            packageName,
+            deviceId,
+            recordTypes,
+            symptomTypes,
+        )
+    if (maybeManagementIntent != null) {
+        activity?.startActivity(maybeManagementIntent)
+        return true
+    }
+
     return false
 }
 
@@ -161,5 +241,21 @@ inline fun <reified T : DialogFragment> FragmentManager.showDialogIfNotExists(
     if (this.findFragmentByTag(tag) == null) {
         val dialog = dialogProvider()
         dialog.show(this, tag)
+    }
+}
+
+fun NavController.navigateSafe(
+    @IdRes fromDestinationId: Int,
+    @IdRes actionId: Int,
+    args: Bundle? = null,
+) {
+    if (currentDestination?.id == fromDestinationId) {
+        try {
+            navigate(actionId, args)
+        } catch (e: IllegalArgumentException) {
+            Log.e("HCNavigation", "Navigation failed despite source check", e)
+        }
+    } else {
+        Log.e("HCNavigation", "Unexpected source destination, navigation cancelled.")
     }
 }

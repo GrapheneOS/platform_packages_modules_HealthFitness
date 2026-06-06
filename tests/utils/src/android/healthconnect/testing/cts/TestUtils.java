@@ -16,6 +16,9 @@
 
 package android.healthconnect.testing.cts;
 
+import static android.Manifest.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA;
+import static android.health.connect.HealthConnectDataState.RESTORE_STATE_IDLE;
+import static android.health.connect.HealthConnectDataState.RESTORE_STATE_PENDING;
 import static android.health.connect.HealthDataCategory.ACTIVITY;
 import static android.health.connect.HealthDataCategory.BODY_MEASUREMENTS;
 import static android.health.connect.HealthDataCategory.CYCLE_TRACKING;
@@ -28,35 +31,62 @@ import static android.health.connect.HealthPermissionCategory.HEART_RATE;
 import static android.health.connect.HealthPermissionCategory.PLANNED_EXERCISE;
 import static android.health.connect.HealthPermissionCategory.STEPS;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_CHEST_STRAP;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_FITNESS_BAND;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_FITNESS_EQUIPMENT;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_FITNESS_MACHINE;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_GLASSES;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_HEAD_MOUNTED;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_HEARABLE;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_METER;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_PHONE;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_PORTABLE_COMPUTER;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_RING;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_SCALE;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_SMART_DISPLAY;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_UNKNOWN;
+import static android.health.connect.datatypes.Device.DEVICE_TYPE_WATCH;
 import static android.healthconnect.testing.cts.HealthConnectReceiver.callAndGetResponse;
 import static android.healthconnect.testing.cts.HealthConnectReceiver.callAndGetResponseWithShellPermissionIdentity;
 import static android.healthconnect.testing.cts.HealthConnectReceiver.outcomeExecutor;
+import static android.healthconnect.testing.shared.DataFactory.DEFAULT_LONG;
+import static android.healthconnect.testing.shared.DataFactory.buildDevice;
 import static android.healthconnect.testing.shared.DataFactory.getDataOrigin;
 
+import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import static java.time.Instant.EPOCH;
 import static java.util.Collections.unmodifiableList;
+import static java.util.Map.entry;
 import static java.util.Objects.requireNonNull;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.UiAutomation;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.health.connect.AggregateRecordsGroupedByDurationResponse;
 import android.health.connect.AggregateRecordsGroupedByPeriodResponse;
 import android.health.connect.AggregateRecordsRequest;
 import android.health.connect.AggregateRecordsResponse;
 import android.health.connect.ApplicationInfoResponse;
 import android.health.connect.DeleteUsingFiltersRequest;
+import android.health.connect.DeviceDataSource;
+import android.health.connect.DeviceDataSourceInfo;
 import android.health.connect.FetchDataOriginsPriorityOrderResponse;
+import android.health.connect.GetDeviceDataSourcesResponse;
 import android.health.connect.GetMedicalDataSourcesRequest;
+import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissionCategory;
 import android.health.connect.InsertRecordsResponse;
+import android.health.connect.MatchmakingRequest;
 import android.health.connect.ReadRecordsRequest;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsRequestUsingIds;
@@ -84,6 +114,7 @@ import android.health.connect.datatypes.BoneMassRecord;
 import android.health.connect.datatypes.CervicalMucusRecord;
 import android.health.connect.datatypes.CyclingPedalingCadenceRecord;
 import android.health.connect.datatypes.DataOrigin;
+import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.ElevationGainedRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
@@ -112,21 +143,22 @@ import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.SpeedRecord;
 import android.health.connect.datatypes.StepsCadenceRecord;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.datatypes.TotalCaloriesBurnedRecord;
 import android.health.connect.datatypes.Vo2MaxRecord;
 import android.health.connect.datatypes.WeightRecord;
 import android.health.connect.datatypes.WheelchairPushesRecord;
+import android.health.connect.device.DeviceDataAdvertisement;
+import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.migration.MigrationEntity;
 import android.health.connect.migration.MigrationException;
-import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.os.Build;
 import android.os.OutcomeReceiver;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.platform.app.InstrumentationRegistry;
-
-import com.android.healthfitness.flags.Flags;
 
 import java.lang.reflect.Field;
 import java.time.Duration;
@@ -141,17 +173,69 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public final class TestUtils {
+
     private static final String TAG = "HCTestUtils";
+
+    private static final int TIMEOUT_MILLIS = 20000;
+
+    private static final Map<Integer, String> DEVICE_TYPE_TO_DISPLAY_NAME =
+            Map.ofEntries(
+                    entry(DEVICE_TYPE_UNKNOWN, "unknown"),
+                    entry(DEVICE_TYPE_WATCH, "watch"),
+                    entry(DEVICE_TYPE_PHONE, "phone"),
+                    entry(DEVICE_TYPE_SCALE, "scale"),
+                    entry(DEVICE_TYPE_RING, "ring"),
+                    entry(DEVICE_TYPE_HEAD_MOUNTED, "head_mounted"),
+                    entry(DEVICE_TYPE_FITNESS_BAND, "fitness_band"),
+                    entry(DEVICE_TYPE_CHEST_STRAP, "chest_strap"),
+                    entry(DEVICE_TYPE_SMART_DISPLAY, "smart_display"),
+                    entry(DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE, "consumer_medical_device"),
+                    entry(DEVICE_TYPE_GLASSES, "glasses"),
+                    entry(DEVICE_TYPE_HEARABLE, "hearable"),
+                    entry(DEVICE_TYPE_FITNESS_MACHINE, "fitness_machine"),
+                    entry(DEVICE_TYPE_FITNESS_EQUIPMENT, "fitness_equipment"),
+                    entry(DEVICE_TYPE_PORTABLE_COMPUTER, "portable_computer"),
+                    entry(DEVICE_TYPE_METER, "meter"));
+
+    private static final Pattern MASKED_SPN_PATTERN;
+
+    static {
+        String typesRegexSegment = String.join("|", DEVICE_TYPE_TO_DISPLAY_NAME.values());
+
+        String regex =
+                String.format(
+                        Locale.US,
+                        "^com.android.healthconnect\\.(%s)\\.j[0-9a-f]{32}$",
+                        typesRegexSegment);
+
+        MASKED_SPN_PATTERN = Pattern.compile(regex);
+    }
+
+    private static final Pattern CANONICAL_SPN_PATTERN;
+
+    static {
+        String typesRegexSegment = String.join("|", DEVICE_TYPE_TO_DISPLAY_NAME.values());
+
+        String regex =
+                String.format(
+                        Locale.US,
+                        "^com.android.healthconnect\\.(%s)\\.d[0-9a-f]{32}$",
+                        typesRegexSegment);
+
+        CANONICAL_SPN_PATTERN = Pattern.compile(regex);
+    }
 
     public static ChangeLogTokenResponse getChangeLogToken(ChangeLogTokenRequest request)
             throws InterruptedException {
@@ -416,6 +500,23 @@ public final class TestUtils {
                                     .build());
         }
         return records;
+    }
+
+    /** Counts the number of records of the given {@code recordClass} in the DB. */
+    public static <T extends Record> int countAllRecords(Class<T> recordClass)
+            throws InterruptedException {
+        int count = 0;
+        long pageToken = DEFAULT_LONG;
+        do {
+            ReadRecordsResponse<T> response =
+                    readRecordsWithPagination(
+                            new ReadRecordsRequestUsingFilters.Builder<>(recordClass)
+                                    .setPageToken(pageToken)
+                                    .build());
+            count += response.getRecords().size();
+            pageToken = response.getNextPageToken();
+        } while (pageToken != DEFAULT_LONG);
+        return count;
     }
 
     public static <T extends Record> ReadRecordsResponse<T> readRecordsWithPagination(
@@ -685,6 +786,29 @@ public final class TestUtils {
                 .getDataRestoreState();
     }
 
+    /** Forces the restore merge job to run and blocks until complete. */
+    public static void triggerMergeAndWaitForCompletion() throws Exception {
+        // 1. Wait for the restore to be pending (staging started/done)
+        eventually(
+                () ->
+                        assertThat(getHealthConnectDataRestoreState())
+                                .isEqualTo(RESTORE_STATE_PENDING),
+                TIMEOUT_MILLIS);
+
+        // 2. Wait for the job to be scheduled in the JobScheduler, then force run it.
+        eventually(
+                () -> {
+                    assertThat(JobUtils.isJobScheduled("BACKUP_RESTORE_JOBS_NAMESPACE")).isTrue();
+                    JobUtils.runJobIfScheduled("BACKUP_RESTORE_JOBS_NAMESPACE");
+                },
+                TIMEOUT_MILLIS);
+
+        // 3. Wait for the restore state to go back to IDLE (meaning merge is done)
+        eventually(
+                () -> assertThat(getHealthConnectDataRestoreState()).isEqualTo(RESTORE_STATE_IDLE),
+                TIMEOUT_MILLIS);
+    }
+
     public static List<AppInfo> getApplicationInfo() throws InterruptedException {
         HealthConnectReceiver<ApplicationInfoResponse> receiver = new HealthConnectReceiver<>();
         getHealthConnectManager().getContributorApplicationsInfo(outcomeExecutor(), receiver);
@@ -937,6 +1061,7 @@ public final class TestUtils {
                 newPriority.getDataOriginsPriorityOrder().stream()
                         .map(DataOrigin::getPackageName)
                         .toList();
+
         assertThat(newPriorityString).isEqualTo(packageNames);
     }
 
@@ -983,17 +1108,34 @@ public final class TestUtils {
         receiver.verifyNoExceptionOrThrow(3);
     }
 
-    public static boolean areHealthPermissionsSupported() {
-        return areHealthPermissionsSupported(ApplicationProvider.getApplicationContext());
+    /** Gets the contributor applications list after getting the MANAGE_HEALTH_DATA permission. */
+    public static List<AppInfo> getContributorApplicationsInfo() throws InterruptedException {
+        UiAutomation uiAutomation =
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                        .getUiAutomation();
+
+        uiAutomation.adoptShellPermissionIdentity(MANAGE_HEALTH_DATA_PERMISSION);
+        HealthConnectReceiver<ApplicationInfoResponse> receiver = new HealthConnectReceiver<>();
+
+        try {
+            getHealthConnectManager().getContributorApplicationsInfo(outcomeExecutor(), receiver);
+            receiver.verifyNoExceptionOrThrow();
+
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+
+        return receiver.getResponse().getApplicationInfoList();
     }
 
-    /** returns true if the hardware is supported by HealthConnect. */
-    public static boolean areHealthPermissionsSupported(Context context) {
-        PackageManager pm = context.getPackageManager();
-        boolean isWatchEnabled =
-                pm.hasSystemFeature(PackageManager.FEATURE_WATCH)
-                        && Flags.replaceBodySensorPermissionEnabled();
-        return DeviceSupportUtils.isHealthConnectFullySupported(context) || isWatchEnabled;
+    /** returns true if the current device has hardware to count steps. */
+    public static boolean hasPedometer() {
+        Context context = ApplicationProvider.getApplicationContext();
+        SensorManager sensorManager = context.getSystemService(SensorManager.class);
+        if (sensorManager == null) {
+            return false;
+        }
+        return sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null;
     }
 
     /** Gets the priority list after getting the MANAGE_HEALTH_DATA permission. */
@@ -1069,8 +1211,36 @@ public final class TestUtils {
     }
 
     /** Creates an {@link Intent} to launch the matching apps flow. */
-    public static Intent createConnectMatchingAppsIntent(Set<Class<? extends Record>> recordTypes) {
-        return getHealthConnectManager().createConnectMatchingAppsIntent(recordTypes);
+    public static Intent createMatchmakingIntent(Set<Class<? extends Record>> recordTypes) {
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
+        return getHealthConnectManager().createMatchmakingIntent(request);
+    }
+
+    /** Creates an {@link Intent} to launch the matching apps flow. */
+    public static Intent createMatchmakingIntent(
+            Set<Class<? extends Record>> recordTypes,
+            Set<String> includedDataSources,
+            Set<String> excludedDataSources) {
+        if (!includedDataSources.isEmpty() && !excludedDataSources.isEmpty()) {
+            throw new IllegalStateException("Cannot set both included and excluded data sources");
+        }
+
+        Set<DataOrigin> finalIncludedDataSources =
+                includedDataSources.stream()
+                        .map(pn -> new DataOrigin.Builder().setPackageName(pn).build())
+                        .collect(Collectors.toSet());
+        Set<DataOrigin> finalExcludedDataSources =
+                excludedDataSources.stream()
+                        .map(pn -> new DataOrigin.Builder().setPackageName(pn).build())
+                        .collect(Collectors.toSet());
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .addRecordTypes(recordTypes)
+                        .setIncludedDataSources(finalIncludedDataSources)
+                        .setExcludedDataSources(finalExcludedDataSources)
+                        .build();
+        return getHealthConnectManager().createMatchmakingIntent(request);
     }
 
     /** Copies record ids from the one list to another in order. Workaround for b/328228842. */
@@ -1094,6 +1264,414 @@ public final class TestUtils {
         Field field = findFieldUsingReflection(object.getClass(), fieldName);
         field.setAccessible(true);
         field.set(object, value);
+    }
+
+    /** Calls {@link HealthConnectManager#getCurrentDeviceId} with shell permission identity. */
+    public static String[] getDeviceDataProviderPermissions() {
+        if (Build.VERSION.SDK_INT >= 37) {
+            return new String[] {PROVIDE_HEALTH_CONNECT_DEVICE_DATA};
+        }
+        return new String[] {MANAGE_HEALTH_DATA_PERMISSION};
+    }
+
+    public static String getCurrentDeviceId() throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+        String response;
+
+        try {
+            response = getHealthConnectManager().getCurrentDeviceId();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+        return response;
+    }
+
+    /**
+     * Returns whether the given String is a Masked Synthetic Package Name, meaning if it's a device
+     * identifier for or from an external caller.
+     */
+    public static boolean isMaskedSyntheticPackageName(String input) {
+        return MASKED_SPN_PATTERN.matcher(input).matches();
+    }
+
+    /**
+     * Returns whether the given String is a canonical Synthetic Package Name, meaning if it's a
+     * device identifier that's used internally only. This should always be false for the CTS side,
+     * as the identifier must not be leaked to clients, see go/hc-masking.
+     */
+    public static boolean isCanonicalSyntheticPackageName(String input) {
+        return CANONICAL_SPN_PATTERN.matcher(input).matches();
+    }
+
+    /**
+     * Calls {@link #advertiseDeviceDataSources} for the provided {#code dataType} and default phone
+     * device with the provided {@code deviceId}.
+     */
+    @SuppressLint("MissingPermission")
+    public static void advertiseDevice(String deviceId, Class<? extends Record> dataType)
+            throws InterruptedException {
+        Device device = buildDevice();
+        advertiseDevice(deviceId, device, dataType);
+    }
+
+    /**
+     * Calls {@link #advertiseDeviceDataSources} for the provided {#code dataType}, {@code device}
+     * and {@code deviceId}.
+     */
+    @SuppressLint("MissingPermission")
+    public static void advertiseDevice(
+            String deviceId, Device device, Class<? extends Record> dataType)
+            throws InterruptedException {
+        DeviceDataTypeAdvertisement.Builder builder =
+                new DeviceDataTypeAdvertisement.Builder(dataType);
+        if (SymptomRecord.class.isAssignableFrom(dataType)) {
+            builder.setSymptomType(SymptomRecord.SYMPTOM_TYPE_COUGH);
+        }
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements = Set.of(builder.build());
+        advertiseDevice(deviceId, device, deviceDataTypeAdvertisements);
+    }
+
+    /**
+     * Calls {@link #advertiseDeviceDataSources} for the provided {#code
+     * deviceDataTypeAdvertisements}, {@code device} and {@code deviceId}.
+     */
+    @SuppressLint("MissingPermission")
+    public static void advertiseDevice(
+            String deviceId,
+            Device device,
+            Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements)
+            throws InterruptedException {
+        DeviceDataAdvertisement advertisement =
+                new DeviceDataAdvertisement(device, deviceId, deviceDataTypeAdvertisements);
+        HealthConnectReceiver<Void> advertiseReceiver = new HealthConnectReceiver<>();
+
+        advertiseDeviceDataSources(Set.of(advertisement), outcomeExecutor(), advertiseReceiver);
+    }
+
+    /**
+     * Calls {@link #advertiseDeviceDataSources} for the provided device IDs, creating
+     * advertisements for {@link StepsRecord} for each device.
+     */
+    @SuppressLint("MissingPermission")
+    public static void advertiseDevices(Set<String> deviceIds) throws InterruptedException {
+        Device device = buildDevice();
+        Set<DeviceDataAdvertisement> advertisements =
+                deviceIds.stream()
+                        .map(
+                                deviceId -> {
+                                    Set<DeviceDataTypeAdvertisement> dataTypes =
+                                            Set.of(
+                                                    new DeviceDataTypeAdvertisement.Builder(
+                                                                    StepsRecord.class)
+                                                            .setAvailable(true)
+                                                            .build());
+                                    return new DeviceDataAdvertisement(device, deviceId, dataTypes);
+                                })
+                        .collect(Collectors.toSet());
+
+        HealthConnectReceiver<Void> advertiseReceiver = new HealthConnectReceiver<>();
+        advertiseDeviceDataSources(advertisements, outcomeExecutor(), advertiseReceiver);
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#advertiseDeviceDataSources} with shell permission identity
+     * and device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static void advertiseDeviceDataSources(
+            Set<DeviceDataAdvertisement> advertisement,
+            Executor executor,
+            TestOutcomeReceiver<Void, HealthConnectException> callback)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            getHealthConnectManager().advertiseDeviceDataSources(advertisement, executor, callback);
+            callback.awaitUnchecked();
+            callback.verifyNoExceptionOrThrow();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#insertDeviceRecords} with shell permission identity and
+     * device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static void insertDeviceRecords(
+            String deviceId,
+            List<Record> records,
+            Executor executor,
+            TestOutcomeReceiver<InsertRecordsResponse, HealthConnectException> callback)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            getHealthConnectManager().insertDeviceRecords(deviceId, records, executor, callback);
+            callback.awaitUnchecked();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#insertDeviceRecords} with shell permission identity and
+     * device data provider permissions in the default application context.
+     */
+    public static List<Record> insertDeviceRecords(String deviceId, List<? extends Record> records)
+            throws InterruptedException {
+        HealthConnectReceiver<InsertRecordsResponse> receiver = new HealthConnectReceiver<>();
+        insertDeviceRecords(deviceId, unmodifiableList(records), outcomeExecutor(), receiver);
+        receiver.verifyNoExceptionOrThrow();
+        List<Record> returnedRecords = receiver.getResponse().getRecords();
+        assertThat(returnedRecords).hasSize(records.size());
+        return returnedRecords;
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#updateDeviceRecords} with shell permission identity and
+     * device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static void updateDeviceRecords(
+            String deviceId,
+            List<Record> records,
+            Executor executor,
+            TestOutcomeReceiver<Void, HealthConnectException> callback)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            getHealthConnectManager().updateDeviceRecords(deviceId, records, executor, callback);
+            callback.awaitUnchecked();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#updateDeviceRecords} with shell permission identity and
+     * device data provider permissions in the default application context.
+     */
+    public static void updateDeviceRecords(String deviceId, List<? extends Record> records)
+            throws InterruptedException {
+        HealthConnectReceiver<Void> receiver = new HealthConnectReceiver<>();
+        updateDeviceRecords(deviceId, unmodifiableList(records), outcomeExecutor(), receiver);
+        receiver.verifyNoExceptionOrThrow();
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#deleteDeviceRecords} with shell permission identity and
+     * device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static void deleteDeviceRecords(
+            String deviceId,
+            Class<? extends Record> recordType,
+            TimeRangeFilter timeRangeFilter,
+            Executor executor,
+            TestOutcomeReceiver<Void, HealthConnectException> callback)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            getHealthConnectManager()
+                    .deleteDeviceRecords(deviceId, recordType, timeRangeFilter, executor, callback);
+            callback.awaitUnchecked();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#deleteDeviceRecords} with shell permission identity and
+     * device data provider permissions in the default application context.
+     */
+    public static void deleteDeviceRecords(
+            String deviceId, Class<? extends Record> recordType, TimeRangeFilter timeRangeFilter)
+            throws InterruptedException {
+        HealthConnectReceiver<Void> receiver = new HealthConnectReceiver<>();
+        deleteDeviceRecords(deviceId, recordType, timeRangeFilter, outcomeExecutor(), receiver);
+        receiver.verifyNoExceptionOrThrow();
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#deleteDeviceRecords} with shell permission identity and
+     * device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static void deleteDeviceRecords(
+            String deviceId,
+            List<RecordIdFilter> recordIds,
+            Executor executor,
+            TestOutcomeReceiver<Void, HealthConnectException> callback)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            getHealthConnectManager().deleteDeviceRecords(deviceId, recordIds, executor, callback);
+            callback.awaitUnchecked();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#deleteDeviceRecords} with shell permission identity and
+     * device data provider permissions in the default application context.
+     */
+    public static void deleteDeviceRecords(String deviceId, List<RecordIdFilter> recordIds)
+            throws InterruptedException {
+        HealthConnectReceiver<Void> receiver = new HealthConnectReceiver<>();
+        deleteDeviceRecords(deviceId, recordIds, outcomeExecutor(), receiver);
+        receiver.verifyNoExceptionOrThrow();
+    }
+
+    /**
+     * Reads a list of records for the specified request. This method utilizes the default
+     * application context to retrieve the records.
+     */
+    public static <T extends Record> List<T> readDeviceRecords(ReadRecordsRequest<T> request)
+            throws InterruptedException {
+        return getReadDeviceRecordsResponse(request).getRecords();
+    }
+
+    /**
+     * Reads a list of records for the specified request using the provided Android context. This
+     * allows for context-specific configurations when retrieving device records.
+     */
+    public static <T extends Record> List<T> readDeviceRecords(
+            ReadRecordsRequest<T> request, Context context) throws InterruptedException {
+        return getReadDeviceRecordsResponse(request, context).getRecords();
+    }
+
+    /**
+     * Retrieves the full response object containing records for the specified request. This method
+     * defaults to using the context provided by {@link
+     * ApplicationProvider#getApplicationContext()}.
+     */
+    public static <T extends Record> ReadRecordsResponse<T> getReadDeviceRecordsResponse(
+            ReadRecordsRequest<T> request) throws InterruptedException {
+        return getReadDeviceRecordsResponse(request, ApplicationProvider.getApplicationContext());
+    }
+
+    /**
+     * Retrieves the full response object containing records for the specified request. This allows
+     * for context-specific configurations when retrieving device records.
+     */
+    @SuppressLint("MissingPermission")
+    public static <T extends Record> ReadRecordsResponse<T> getReadDeviceRecordsResponse(
+            ReadRecordsRequest<T> request, Context context) throws InterruptedException {
+        assertThat(request.getRecordType()).isNotNull();
+        HealthConnectReceiver<ReadRecordsResponse<T>> receiver = new HealthConnectReceiver<>();
+
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            getHealthConnectManager(context)
+                    .readDeviceRecords(request, outcomeExecutor(), receiver);
+            receiver.awaitUnchecked();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+
+        return receiver.getResponse();
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#getDeviceDataSourceInfos} with shell permission identity
+     * and device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static List<DeviceDataSourceInfo> getDeviceDataSourceInfos()
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(MANAGE_HEALTH_DATA_PERMISSION);
+
+        try {
+            HealthConnectReceiver<List<DeviceDataSourceInfo>> receiver =
+                    new HealthConnectReceiver<>();
+            getHealthConnectManager().getDeviceDataSourceInfos(outcomeExecutor(), receiver);
+            return receiver.getResponse();
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#hasUserEnabledTracking} with shell permission identity and
+     * device data provider permissions.
+     */
+    @SuppressLint("MissingPermission")
+    public static boolean hasUserEnabledTracking(Class<? extends Record> recordType)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(getDeviceDataProviderPermissions());
+
+        try {
+            return getHealthConnectManager().hasUserEnabledTracking(recordType);
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
+    }
+
+    /** Runs the provided lambda after first adopting the specified shell permission. */
+    public static void verifyGetDeviceDataSourcesWithPermission(
+            String permission, Consumer<List<DeviceDataSource>> assertions)
+            throws InterruptedException {
+        InstrumentationRegistry.getInstrumentation()
+                .getUiAutomation()
+                .adoptShellPermissionIdentity(permission);
+        try {
+            List<DeviceDataSource> dataSources =
+                    HealthConnectReceiver.<GetDeviceDataSourcesResponse>callAndGetResponse(
+                                    (executor, resReceiver) ->
+                                            getHealthConnectManager()
+                                                    .getDeviceDataSources(executor, resReceiver))
+                            .getDeviceDataSources();
+            assertions.accept(dataSources);
+        } finally {
+            InstrumentationRegistry.getInstrumentation()
+                    .getUiAutomation()
+                    .dropShellPermissionIdentity();
+        }
+    }
+
+    /** Runs the provided lambda after first adopting the specified shell permission. */
+    public static void verifyGetCurrentDeviceDataSourceWithPermission(
+            Consumer<DeviceDataSource> assertions, String... permissions)
+            throws InterruptedException {
+        HealthConnectReceiver<DeviceDataSource> receiver = new HealthConnectReceiver<>();
+        getCurrentDeviceDataSource(outcomeExecutor(), receiver, permissions);
+        receiver.verifyNoExceptionOrThrow();
+        assertions.accept(receiver.getResponse());
+    }
+
+    /**
+     * Calls {@link HealthConnectManager#getCurrentDeviceDataSource} with shell permission identity.
+     */
+    @SuppressLint("MissingPermission")
+    public static void getCurrentDeviceDataSource(
+            Executor executor,
+            TestOutcomeReceiver<DeviceDataSource, HealthConnectException> callback,
+            String... permissions)
+            throws InterruptedException {
+        UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        uiAutomation.adoptShellPermissionIdentity(permissions);
+
+        try {
+            getHealthConnectManager().getCurrentDeviceDataSource(executor, callback);
+        } finally {
+            uiAutomation.dropShellPermissionIdentity();
+        }
     }
 
     private static Field findFieldUsingReflection(Class<?> type, String fieldName) {
@@ -1151,25 +1729,6 @@ public final class TestUtils {
 
         public ArrayList<String> getContributingPackages() {
             return mContributingPackages;
-        }
-    }
-
-    /**
-     * A {@link Consumer} that allows throwing checked exceptions from its single abstract method.
-     */
-    @FunctionalInterface
-    @SuppressWarnings("FunctionalInterfaceMethodChanged")
-    public interface ThrowingConsumer<T> extends Consumer<T> {
-        /** Implementations of this method might throw exception. */
-        void acceptOrThrow(T t) throws Exception;
-
-        @Override
-        default void accept(T t) {
-            try {
-                acceptOrThrow(t);
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
         }
     }
 }

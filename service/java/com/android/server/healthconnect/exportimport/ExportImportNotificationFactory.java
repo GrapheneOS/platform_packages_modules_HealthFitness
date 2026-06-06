@@ -25,6 +25,7 @@ import static com.android.server.healthconnect.exportimport.ExportImportNotifica
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_IMPORT_UNSUCCESSFUL_NOT_ENOUGH_SPACE;
 import static com.android.server.healthconnect.exportimport.ExportImportNotificationSender.NOTIFICATION_TYPE_IMPORT_UNSUCCESSFUL_VERSION_MISMATCH;
 
+import android.annotation.Hide;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -48,9 +49,8 @@ import java.util.Optional;
 /**
  * Export-Import specific implementation of the HealthConnectNotificationFactory for import status
  * notifications. s
- *
- * @hide
  */
+@Hide
 public class ExportImportNotificationFactory implements HealthConnectNotificationFactory {
 
     private static final String TAG = "ExportImportNotificationFactory";
@@ -109,7 +109,7 @@ public class ExportImportNotificationFactory implements HealthConnectNotificatio
     private static final String HEALTH_CONNECT_RESTART_EXPORT_SETUP =
             "android.health.connect.action.START_EXPORT_SETUP";
     private static final String HEALTH_CONNECT_UPDATE_ACTION =
-            "android.settings.SYSTEM_UPDATE_SETTINGS";
+            "android.settings.MODULE_UPDATE_SETTINGS";
     private static final Intent FALLBACK_INTENT =
             new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS);
 

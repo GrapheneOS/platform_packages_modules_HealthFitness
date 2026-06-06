@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.internal.datatypes.MenstruationPeriodRecordInternal;
@@ -131,8 +132,8 @@ public final class MenstruationPeriodRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link MenstruationPeriodRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public MenstruationPeriodRecord buildWithoutValidation() {
             return new MenstruationPeriodRecord(
@@ -147,7 +148,7 @@ public final class MenstruationPeriodRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public MenstruationPeriodRecordInternal toRecordInternal() {
         MenstruationPeriodRecordInternal recordInternal =

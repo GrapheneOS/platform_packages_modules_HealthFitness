@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getCur
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.internal.datatypes.SleepStageInternal;
@@ -44,9 +45,8 @@ import java.util.List;
 
 /**
  * Sleep stage helper
- *
- * @hide
  */
+@Hide
 public final class SleepStageRecordHelper {
     private static final String SLEEP_STAGES_RECORD_TABLE_NAME = "sleep_stages_table";
     private static final String SLEEP_STAGE_START_TIME = "stage_start_time";
@@ -59,6 +59,10 @@ public final class SleepStageRecordHelper {
 
     public static String getEndTimeColumnName() {
         return SLEEP_STAGE_END_TIME;
+    }
+
+    public static String getTableName() {
+        return SLEEP_STAGES_RECORD_TABLE_NAME;
     }
 
     /** Returns sql join needed for calculating sleep duration */

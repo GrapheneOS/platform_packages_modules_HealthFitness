@@ -20,16 +20,21 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_UNKNOWN;
 
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ACTIVITY_INTENSITY;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ALCOHOL_CONSUMPTION;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_CLOUD_BACKUP_AND_RESTORE;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ECOSYSTEM_METRICS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_EXERCISE_SEGMENT_IMPROVEMENTS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_GENERATED_LOCAL_TIME;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MENSTRUAL_CYCLE_PHASE;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MINDFULNESS_SESSION;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_NICOTINE_INTAKE;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_PERSONAL_HEALTH_RECORD;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_PLANNED_EXERCISE_SESSIONS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_SKIN_TEMPERATURE;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_SYMPTOMS;
 import static com.android.healthfitness.flags.DatabaseVersions.MIN_SUPPORTED_DB_VERSION;
 import static com.android.server.healthconnect.common.accesslog.AccessLogsHelper.getAlterTableRequestForPhrAccessLogs;
 import static com.android.server.healthconnect.fitness.recordhelpers.PlannedExerciseSessionRecordHelper.PLANNED_EXERCISE_SESSION_RECORD_TABLE_NAME;
@@ -50,21 +55,27 @@ import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataProviderMetadataHelper;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataSourcesHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.fitness.helpers.RecordDateHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.fitness.recordhelpers.ActivityIntensityRecordHelper;
+import com.android.server.healthconnect.fitness.recordhelpers.AlcoholConsumptionRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.ExerciseSegmentRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.ExerciseSessionRecordHelper;
+import com.android.server.healthconnect.fitness.recordhelpers.MenstrualCyclePhaseRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.MindfulnessSessionRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.NicotineIntakeRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.PlannedExerciseSessionRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.SkinTemperatureRecordHelper;
+import com.android.server.healthconnect.fitness.recordhelpers.SymptomRecordHelper;
 import com.android.server.healthconnect.migration.MigrationEntityHelper;
 import com.android.server.healthconnect.migration.PriorityMigrationHelper;
 import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
 import com.android.server.healthconnect.phr.storage.MedicalResourceHelper;
+import com.android.server.healthconnect.storage.request.AlterTableRequest;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.DropTableRequest;
 
@@ -111,6 +122,21 @@ final class DatabaseUpgradeHelper {
     private static final Upgrader UPGRADE_TO_NICOTINE_INTAKE =
             db -> new NicotineIntakeRecordHelper().applyNicotineIntakeUpgrade(db);
 
+    private static final Upgrader UPGRADE_TO_SYMPTOMS =
+            db -> createTable(db, new SymptomRecordHelper().getCreateTableRequest());
+
+    private static final Upgrader UPGRADE_TO_ALCOHOL_CONSUMPTION =
+            db -> createTable(db, new AlcoholConsumptionRecordHelper().getCreateTableRequest());
+
+    private static final Upgrader UPGRADE_TO_MENSTRUAL_CYCLE_PHASE =
+            db -> createTable(db, new MenstrualCyclePhaseRecordHelper().getCreateTableRequest());
+
+    private static final Upgrader UPGRADE_TO_DEVICE_DATA_PROVIDERS =
+            DatabaseUpgradeHelper::applyDeviceDataProvidersDatabaseUpgrade;
+
+    private static final Upgrader UPGRADE_TO_DEVICE_UDI =
+            DatabaseUpgradeHelper::applyDeviceUdiDatabaseUpgrade;
+
     /**
      * A list of db version -> Upgrader to upgrade the db from the previous version to the version.
      * The upgrades must be executed one by one in the numeric order of db versions, hence TreeMap.
@@ -136,7 +162,16 @@ final class DatabaseUpgradeHelper {
                                     DB_VERSION_EXERCISE_SEGMENT_IMPROVEMENTS,
                                     UPGRADE_TO_EXERCISE_SEGMENT_WEIGHT),
                             entry(DB_VERSION_PHR_CHANGE_LOGS, UPGRADE_TO_PHR_CHANGE_LOGS),
-                            entry(DB_VERSION_NICOTINE_INTAKE, UPGRADE_TO_NICOTINE_INTAKE)));
+                            entry(DB_VERSION_NICOTINE_INTAKE, UPGRADE_TO_NICOTINE_INTAKE),
+                            entry(DB_VERSION_SYMPTOMS, UPGRADE_TO_SYMPTOMS),
+                            entry(DB_VERSION_ALCOHOL_CONSUMPTION, UPGRADE_TO_ALCOHOL_CONSUMPTION),
+                            entry(
+                                    DB_VERSION_MENSTRUAL_CYCLE_PHASE,
+                                    UPGRADE_TO_MENSTRUAL_CYCLE_PHASE),
+                            entry(
+                                    DB_VERSION_DEVICE_DATA_PROVIDERS,
+                                    UPGRADE_TO_DEVICE_DATA_PROVIDERS),
+                            entry(DB_VERSION_DEVICE_UDI, UPGRADE_TO_DEVICE_UDI)));
 
     /**
      * Applies db upgrades to bring the current schema to the latest supported version.
@@ -291,6 +326,57 @@ final class DatabaseUpgradeHelper {
         executeSqlStatements(db, changeLogsRequestStatements.getAddColumnsCommands());
         var changeLogsStatements = ChangeLogsHelper.getAlterTableRequestForPhrChangeLogs();
         executeSqlStatements(db, changeLogsStatements.getAddColumnsCommands());
+    }
+
+    private static void applyDeviceDataProvidersDatabaseUpgrade(SQLiteDatabase db) {
+        if (checkColumnExists(
+                db, AppInfoHelper.TABLE_NAME, AppInfoHelper.DEVICE_INFO_ID_COLUMN_NAME)) {
+            return;
+        }
+
+        // Add the column which links app info entries to device info entries.
+        executeSqlStatements(
+                db, AppInfoHelper.getAlterTableRequestForDdpInfo().getAddColumnsCommands());
+
+        // Add display name and device ID columns to the device info table.
+        executeSqlStatements(
+                db, DeviceInfoHelper.getAlterTableRequestForDdpColumns().getAddColumnsCommands());
+
+        // Create table for storing metadata about device data providers.
+        createTable(db, DeviceDataProviderMetadataHelper.getCreateTableRequest());
+
+        final InternalHealthConnectMappings mInternalHealthConnectMappings =
+                InternalHealthConnectMappings.getInstance();
+
+        // Add the column to all record tables that stores the ID of the writing DDP.
+        for (RecordHelper<?> recordHelper : mInternalHealthConnectMappings.getRecordHelpers()) {
+            if (!checkTableExists(db, recordHelper.getMainTableName())) {
+                // Data types under development may have a record helper, but no database changes
+                // outside of the DevelopmentDatabaseHelper, so we avoid attempting to alter such
+                // tables, as they don't exist.
+                continue;
+            }
+
+            // For fresh database creation, the column may already have been added at creation time.
+            if (checkColumnExists(
+                    db, recordHelper.getMainTableName(), RecordHelper.DDP_ID_COLUMN_NAME)) {
+                continue;
+            }
+            AlterTableRequest alterRecordHelperRequest =
+                    recordHelper.getAlterTableRequestForDdpName();
+            executeSqlStatements(db, alterRecordHelperRequest.getAddColumnsCommands());
+        }
+
+        createTable(db, DeviceDataSourcesHelper.getCreateTableRequest());
+    }
+
+    private static void applyDeviceUdiDatabaseUpgrade(SQLiteDatabase db) {
+        if (checkColumnExists(db, DeviceInfoHelper.TABLE_NAME, DeviceInfoHelper.UDI_COLUMN_NAME)) {
+            // Upgrade has already been applied. Return early.
+            return;
+        }
+        executeSqlStatements(
+                db, DeviceInfoHelper.getAlterTableRequestForUdiColumn().getAddColumnsCommands());
     }
 
     /** Executes a list of SQL statements one after another, in a transaction. */

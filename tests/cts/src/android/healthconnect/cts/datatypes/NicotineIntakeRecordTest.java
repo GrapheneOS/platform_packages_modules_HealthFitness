@@ -21,9 +21,7 @@ import static android.health.connect.datatypes.NicotineIntakeRecord.NICOTINE_INT
 import static android.health.connect.datatypes.NicotineIntakeRecord.NICOTINE_INTAKE_TYPE_VAPE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_NICOTINE_INTAKE;
 
-import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_CONNECT_MAPPINGS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -52,7 +50,7 @@ import java.time.ZoneOffset;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_SMOKING, FLAG_SMOKING_DB, FLAG_HEALTH_CONNECT_MAPPINGS})
+@RequiresFlagsEnabled({FLAG_SMOKING})
 public class NicotineIntakeRecordTest {
 
     @Rule
@@ -145,6 +143,19 @@ public class NicotineIntakeRecordTest {
                         Instant.now().minusSeconds(60),
                         Instant.now(),
                         /* quantity= */ 150,
+                        NICOTINE_INTAKE_TYPE_VAPE);
+
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
+    public void nicotineIntakeRecordBuilder_invalidZeroQuantity() {
+        NicotineIntakeRecord.Builder builder =
+                new NicotineIntakeRecord.Builder(
+                        new Metadata.Builder().build(),
+                        Instant.now().minusSeconds(60),
+                        Instant.now(),
+                        /* quantity= */ 0,
                         NICOTINE_INTAKE_TYPE_VAPE);
 
         assertThrows(IllegalArgumentException.class, builder::build);

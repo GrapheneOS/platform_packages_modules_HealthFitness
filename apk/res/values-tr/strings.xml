@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"İzinler ve veriler"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Cihazınızdaki sağlık ve fitness verilerini yönetin ve hangi uygulamaların bu verilere erişebileceğini kontrol edin"</string>
     <string name="data_title" msgid="4456619761533380816">"Veriler ve erişim"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Sağlık kayıtlarına göz atın"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Sağlık kayıtlarınızı ve bu kayıtlara erişebilen uygulamaları görüntüleyin"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Tıbbi kayıtlara göz at"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Tıbbi kayıtlarınızı ve bu kayıtlara erişebilen uygulamaları görüntüleyin"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Tüm kategoriler"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Tüm kategorileri göster"</string>
     <string name="no_data" msgid="1906986019249068659">"Veri yok"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Cihazlar"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Uygulama izinleri"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Uygulamalarınızı ve izinlerinizi yönetin"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> / <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> uygulamanın erişimi var"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>/<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> uygulamanın erişimi var"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> uygulamanın erişimi var"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> uygulamanın erişimi var"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> / <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> uygulamanın erişimi var"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g>/<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> uygulamanın erişimi var"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 uygulamanın erişimi var}other{# uygulamanın erişimi var}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Yok"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Giriş ayrıntıları"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"beslenme"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Sağlıklı yaşam"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"sağlıklı yaşam"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Belirtiler"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"belirtiler"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Verilere göz atın"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Verileri yönetin"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Verileri dışa aktar"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Tüm uygulamalar"</string>
     <string name="can_read" msgid="4568261079308309564">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g> verilerini okuyabilir"</string>
     <string name="can_write" msgid="5082414937218423823">"<xliff:g id="PERMISSION_TYPE">%s</xliff:g> verilerini yazabilir"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Etkin olmayan uygulamalar"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Bu uygulamalar artık <xliff:g id="DATA_TYPE">%s</xliff:g> verilerini okuyup yazamaz ancak verileri Health Connect\'te saklanmaya devam eder"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Uygulamalar artık <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> bilgisini okuyup yazamayacak ve Health Connect\'te <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> verisi olmayacak"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Etkin olmayan veri kaynakları"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Bu veri kaynakları artık <xliff:g id="DATA_TYPE">%s</xliff:g> verilerini okuyup yazamaz ancak verileri Health Connect\'te saklanmaya devam eder"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Veri kaynakları artık <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> verilerini okuyup yazamayacak ve Health Connect\'te <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> verisi olmayacak"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Aktif olunan süre, egzersiz türü, turlar, tekrarlar, seanslar ve yüzme sırasındaki kulaçlar gibi bilgiler bu verilere dahildir"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Uyku aşamaları ve uyku seansları gibi bilgiler bu verilere dahildir"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Tüm girişleri göster"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Yakılan kaloriyi okuma"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Uygulamanın yakılan kaloriyi okumasına izin verir"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının verilere arka planda erişmesine izin verilsin mi?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"İzin verdiğiniz takdirde bu uygulama, uygulamayı kullanmadığınız zamanlarda fitness ve sağlıklı yaşam verilerinin yanı sıra sağlık kayıtlarına erişebilir."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"İzin verdiğiniz takdirde bu uygulama, uygulamayı kullanmadığınız zamanlarda sağlık kayıtlarına erişebilir."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"İzin verdiğiniz takdirde bu uygulama, uygulamayı kullanmadığınız zamanlarda fitness ve sağlıklı yaşam verilerinin yanı sıra tabbi kayıtlara erişebilir."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"İzin verdiğiniz takdirde bu uygulama, uygulamayı kullanmadığınız zamanlarda tıbbi kayıtlara erişebilir."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"İzin verdiğiniz takdirde bu uygulama, uygulamayı kullanmadığınız zamanlarda fitness ve sağlıklı yaşam verilerine erişebilir."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"İzin verdiğiniz takdirde bu uygulama, uygulamayı kullanmadığınız zamanlarda Health Connect verilerine erişebilir."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının geçmiş verilere erişmesine izin verilsin mi?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasına ek erişim verilsin mi?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g>, şu Health Connect ayarlarına da erişmek istiyor"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Tüm verilere arka planda erişim"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Arka planda sağlık kayıtlarına erişme"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Arka planda tıbbi kayıtlara erişme"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Arka planda fitness ve sağlıklı yaşam verilerine erişim"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Uygulamayı kullanmadığınız zamanlarda bu uygulamanın fitness, sağlıklı yaşam ve sağlık kayıtları verilerine erişmesine izin verir"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Uygulamayı kullanmadığınız zamanlarda bu uygulamanın fitness ve sağlıklı yaşam verileri ile tıbbi kayıtlara erişmesine izin verir"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Bu uygulamanın, uygulamayı kullanmadığınız zamanlarda bu verilere erişmesine izin verir"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Bu uygulamanın, uygulamayı kullanmadığınız zamanlarda bu verilere erişmesine izin verir"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Verilere arka planda erişim"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Geçmiş verilere erişim"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Bu uygulamanın, <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> tarihinden önce eklenen Health Connect verilerine erişmesine izin verir"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Bu uygulamanın geçmiş tüm Health Connect verilerine erişmesine izin verir"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g>, sağlık kayıtlarınızla ilgili geçmiş verilere halihazırda erişebilir"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g>, tıbbi kayıtlarınızla ilgili geçmiş verilere halihazırda erişebilir"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"İzinler hakkında daha fazla bilgi"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Tüm verilere arka planda erişim"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Arka planda sağlık kayıtlarına erişme"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Arka planda tıbbi kayıtlara erişme"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Arka planda fitness ve sağlıklı yaşam verilerine erişim"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Uygulamayı kullanmadığınız zamanlarda bu uygulamanın fitness, sağlıklı yaşam ve sağlık kayıtları verilerine erişmesine izin verir"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Uygulamayı kullanmadığınız zamanlarda bu uygulamanın fitness ve sağlıklı yaşam verileri ile tıbbi kayıtlara erişmesine izin verir"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Bu uygulamanın, uygulamayı kullanmadığınız zamanlarda bu verilere erişmesine izin verir"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Bu uygulamanın, uygulamayı kullanmadığınız zamanlarda bu verilere erişmesine izin verir"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Verilere arka planda erişim"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Bu uygulamanın, <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> tarihinden önce eklenen Health Connect verilerine erişmesine izin verir"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Bu uygulamanın, geçmiş tüm Health Connect verilerine erişmesine izin verir"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının okuma izni olmadığı için şu anda hiçbir fitness verisi okunmuyor"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g>, sağlık kayıtlarınız için geçmiş verilere halihazırda erişebilir. Bunu değiştirmek için bu uygulamanın sağlık kaydı izinlerini iptal edin."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Sağlık kaydı izinlerini yönetin"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g>, tıbbi kayıtlarınızla ilgili geçmiş verilere halihazırda erişebilir. Bunu değiştirmek için bu uygulamanın tıbbi kayıt izinlerini iptal edin."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Tıbbi kayıt izinlerini yönetin"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Bu uygulamanın arka planda veya geçmiş verilere erişimini açmak için en az bir okuma iznini etkinleştirin"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Bu uygulamanın arka planda erişimini açmak için en az bir okuma iznini etkinleştirin"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Bu uygulamanın geçmiş verilere erişimini açmak için en az bir okuma iznini etkinleştirin"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Bu uygulamanın geçmiş tüm Health Connect verilerine erişmesine izin verir"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Bu uygulamanın, uygulamayı kullanmadığınız zamanlarda Health Connect verilerine erişmesine izin verir"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Bu uygulamanın, cihaz UDI\'sini Health Connect verilerine yazmasına izin ver"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Yakılan aktif kalori"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"yakılan aktif kalori"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Yakılan aktif kaloriyi oku"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"iki âdet dönemi arası kanama"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"İki âdet dönemi arası kanama verisini oku"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"İki âdet dönemi arası kanama verisini yaz"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Âdet döngüsü evresi"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"âdet döngüsü evresi"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Âdet döngüsü evresini okuma"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Âdet döngüsü evresini yazma"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menstrüasyon"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menstrüasyon"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Menstrüasyonu oku"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"deri sıcaklığı"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Deri sıcaklığını oku"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Deri sıcaklığını yaz"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Bu işlem, Health Connect ile senkronize edilen ve Health Connect\'e eklenen tüm sağlık kayıtlarını kapsar. Bu, tıbbi kayıtlarınızın tamamı olmayabilir ve sağlık kayıtlarınızla ilgili tıbbi bir açıklama içermez."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Tüm sağlık kayıtları"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"tüm sağlık kayıtları"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Tüm sağlık kayıtlarını yaz"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Bu işlem, Health Connect ile senkronize edilen ve Health Connect\'e eklenen tüm tıbbi kayıtları kapsar. Bu, tıbbi kayıtlarınızın tamamı olmayabilir ve tıbbi kayıtlarınızla ilgili tıbbi bir açıklama içermez."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Tüm tıbbi kayıtlar"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"tüm tıbbi kayıtlar"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Tüm tıbbi kayıtları yazma"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Alerjiler"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"alerjiler"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Alerjileri oku"</string>
@@ -357,7 +362,7 @@
     <string name="procedures_uppercase_label" msgid="9176087520132593261">"Müdahaleler"</string>
     <string name="procedures_lowercase_label" msgid="5320804313946273234">"müdahaleler"</string>
     <string name="procedures_content_description" msgid="1086900373141440005">"Müdahale verilerini oku"</string>
-    <string name="social_history_uppercase_label" msgid="4119611299449533999">"Sosyal tarih"</string>
+    <string name="social_history_uppercase_label" msgid="4119611299449533999">"Sosyal geçmiş"</string>
     <string name="social_history_lowercase_label" msgid="9027541979445736412">"sosyal tarih"</string>
     <string name="social_history_content_description" msgid="7187059309389849831">"Sosyal medya geçmişini oku"</string>
     <string name="visits_uppercase_label" msgid="8532619758336375886">"Ziyaretler"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"alkol tüketimi"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Alkol tüketimini okuma"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Alkol tüketimini yazma"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Öksürme"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"öksürme"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Belirtileri oku"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Belirtileri yaz"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Bilinmiyor"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Hafif"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Orta"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Şiddetli"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"“<xliff:g id="APP_NAME">%1$s</xliff:g>” uygulamasına okuma izni ver"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"\"<xliff:g id="APP_NAME">%1$s</xliff:g>\" uygulamasına yazma izni ver"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"İzin ver"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Tümüne izin ver"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"İzin verme"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"İzin ver ve devam et"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Bu uygulamanın okumasını veya Health Connect\'e yazmasını istediğiniz verileri seçin"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Bu uygulamanın Health Connect\'ten okumasını istediğiniz verileri seçin"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Bu uygulamanın Health Connect\'e yazmasını istediğiniz verileri seçin"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Bu uygulamanın okumasını veya Health Connect\'e yazmasını istediğiniz verileri seçin"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Bu uygulamanın Health Connect\'ten okumasını istediğiniz verileri seçin"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Uygulamalar arasında veri paylaşın"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasından veriler"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının, Health Connect\'i kullanarak bu cihazda bulunan diğer uygulamalardaki verileri okumasına izin verin"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Uygulamalarınızı ve cihazlarınızı senkronize edin"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının, Health Connect\'i kullanarak bu cihazda bulunan diğer uygulamalardaki veya cihazlardaki verileri okumasına izin verin. Bu veriler, erişim izni verdiğiniz diğer uygulamalar tarafından da okunabilir."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Bu verileri senkronize edebilen uygulamalar"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının, verilerinizi nasıl kullandığını "<a href="%2$s">"gizlilik politikasından"</a>" öğrenin."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect, sağlık ve fitness verilerinizi birden fazla uygulama arasında paylaşmanıza olanak tanır. Bu sayede verilerinizin güvenliğini sağlarken analizler ve deneyimlerden faydalanabilirsiniz."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Bu verileri senkronize edebilen cihazlar"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Etkinleştirmek için cihaz tercihlerine gidin"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Tüm <xliff:g id="APP_NAME">%1$s</xliff:g> izinlerine müsaade et"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect, sağlık ve fitness verilerinizi birden fazla veri kaynağı arasında paylaşmanıza olanak tanır. Bu sayede verilerinizin güvenliğini sağlarken analizler ve deneyimlerden faydalanabilirsiniz."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect hakkında daha fazla bilgi"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"genişlet"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"daralt"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Veri okuma izni verirseniz uygulama yeni verileri ve son 30 gün içindeki verileri okuyabilir."</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Veri okuma izni verirseniz uygulama yeni ve geçmiş verileri okuyabilir"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının Health Connect\'e erişmesine izin verilsin mi?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulaması, fitness ve sağlıklı yaşam verilerine erişebilsin mi?"</string>
-    <string name="request_permissions_rationale" msgid="2642076968583316986">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının verilerinizi nasıl işlediğini <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> bağlantısından öğrenebilirsiniz"</string>
+    <string name="request_permissions_rationale" msgid="2642076968583316986">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının verilerinizi nasıl işlediğini <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> bağlantısından öğrenebilirsiniz."</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"gizlilik politikası"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının sağlık kayıtlarınıza erişmesine izin verilsin mi?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasının tıbbi kayıtlarınıza erişmesine izin verilsin mi?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Erişim izni verirseniz uygulama; alerjiler, tahlil sonuçları, aşılar gibi verileri ve daha fazlasını okuyup yazabilir\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Erişim izni verirseniz uygulama; alerjiler, tahlil sonuçları, aşılar gibi verileri ve daha fazlasını okuyabilir\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Sağlık kayıtları hakkında"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Tıbbi kayıtlar hakkında"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Paylaşılacak veriler şunları içerir:"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"İzin verirseniz <xliff:g id="APP_NAME">%1$s</xliff:g>, sağlık kayıtlarınızı Health Connect ile paylaşabilir."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Farklı uygulamalarınızdan ve kaynaklarınızdan sağlık kayıtlarınızı senkronize ederek hepsini tek bir yerde tutun"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"İzin verirseniz <xliff:g id="APP_NAME">%1$s</xliff:g>, tıbbi kayıtlarınızı Health Connect ile paylaşabilir."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Farklı uygulamalarınızdan ve kaynaklarınızdan tıbbi kayıtlarınızı senkronize ederek hepsini tek bir yerde tutun"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Tüm izinler kaldırılsın mı?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Tümünü kaldır"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık Health Connect\'teki verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"<xliff:g id="APP_NAME">%1$s</xliff:g> verilerini de Health Connect\'ten sil"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Tüm fitness ve sağlıklı yaşam izinleri kaldırılsın mı?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasındaki fitness verilerini de Health Connect\'ten sil"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Tüm sağlık kaydı izinleri kaldırılsın mı?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasındaki sağlık kayıtlarını da Health Connect\'ten sil"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Tüm tıbbi kayıt izinleri kaldırılsın mı?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasındaki tıbbi kayıtları da Health Connect\'ten sil"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık Health Connect\'teki bu verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık arka plan verileri de dahil olmak üzere Health Connect\'teki bu verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık geçmiş veriler de dahil olmak üzere Health Connect\'teki bu verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık arka plan verileri de dahil olmak üzere Health Connect\'teki verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık geçmiş veriler de dahil olmak üzere Health Connect\'teki verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> artık arka plan verileri ve geçmiş veriler de dahil olmak üzere Health Connect\'teki verileri okuyamayacak veya yazamayacak.\n\nBu durum, uygulamanın sahip olabileceği kamera, mikrofon veya konum gibi diğer izinleri etkilemez."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasındaki fitness verilerini ve sağlık kayıtlarını da Health Connect\'ten sil"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"<xliff:g id="APP_NAME">%1$s</xliff:g> uygulamasındaki fitness verilerini ve tıbbi kayıtları da Health Connect\'ten sil"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Bu uygulamanın izinleri kaldırıldı"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Ayrıca Health Connect verilerinin tamamını sil"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Sonraki gün"</string>
@@ -450,10 +472,10 @@
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"Güncellenmesi gerekiyor"</string>
     <string name="settings_and_help_header" msgid="5749710693017621168">"Ayarlar ve yardım"</string>
     <string name="disconnect_all_apps" msgid="748945115977534726">"Tüm uygulamalar için erişimi kaldır"</string>
-    <string name="manage_permissions_read_header" msgid="2031153753057983683">"Okumasına izin veriliriyor"</string>
+    <string name="manage_permissions_read_header" msgid="2031153753057983683">"Okumasına izin veriliyor"</string>
     <string name="manage_permissions_write_header" msgid="6876806848658168370">"Yazmasına izin veriliyor"</string>
     <string name="no_apps_allowed" msgid="5794833581324128108">"Hiçbir uygulamaya izin verilmedi"</string>
-    <string name="no_apps_denied" msgid="743327680286446017">"İzin verilmeyen uygulamak yok"</string>
+    <string name="no_apps_denied" msgid="743327680286446017">"İzin verilmeyen uygulama yok"</string>
     <string name="permissions_disconnect_all_dialog_title" msgid="27474286046207122">"Tüm uygulamalar için erişim kaldırılsın mı?"</string>
     <string name="permissions_disconnect_all_dialog_message" msgid="3151109627457270499">"Uygulamalarınızın hiçbiri Health Connect\'teki verilere erişemez ve Health Connect\'e yeni veri ekleyemez. Bu işlem mevcut verileri silmez.\n\nBu uygulamanın sahip olduğu diğer izinler (ör. konum, kamera, mikrofon) bu durumdan etkilenmez."</string>
     <string name="permissions_disconnect_all_dialog_disconnect" msgid="2134136493310257746">"Tümünü kaldır"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"İzinler"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Fitness ve sağlıklı yaşam"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Egzersiz, uyku, beslenme ve diğerleri"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Sağlık kayıtları"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"sağlık kayıtları"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Tıbbi kayıtlar"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"tıbbi kayıtlar"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Tahlil sonucu, ilaç, aşı ve diğerleri"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Uygulama izinleri kaldırıldı"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect, <xliff:g id="APP_DATA">%s</xliff:g> için izinleri kaldırdı"</string>
@@ -571,8 +593,8 @@
     <string name="export_import_install_apps_text" msgid="5026922993254770904">"Daha fazla seçenek için, burada görmek istediğiniz bulut depolama alanı uygulamalarını yükleyin"</string>
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Play Store\'a git"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Health Connect\'i kullanmaya başlama"</string>
-    <string name="onboarding_description" msgid="3479157507808350452">"Health Connect, sağlık ve fitness verilerinizi depolayarak cihazınızdaki farklı uygulamaları senkronize etmek için basit bir yol sunar"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect, farklı uygulamalardan sağlık ve fitness verilerinizi saklayıp senkronize eder.\n\nEgzersiz oturumu, adım sayıları, beslenme, uyku ve diğer veriler de dahil olmak üzere "<b>"fitness ve sağlıklı yaşam verileri"</b>\n\n"Aşılar, tahlil sonuçları ve diğer veriler de dahil olmak üzere "<b>"sağlık kayıtları"</b></string>
+    <string name="onboarding_description" msgid="3479157507808350452">"Health Connect sağlık ve fitness verilerinizi depolayarak cihazınızdaki farklı uygulamaları senkronize etmek için basit bir yöntem sunar."</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect, farklı uygulamalardan sağlık ve fitness verilerinizi saklayıp senkronize eder.\n\nEgzersiz oturumu, adım sayıları, beslenme, uyku ve diğer veriler de dahil olmak üzere "<b>"fitness ve sağlıklı yaşam verileri"</b>\n\n"Aşılar, tahlil sonuçları ve diğer veriler de dahil olmak üzere "<b>"tıbbi kayıtlar"</b></string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Health Connect ile şunları yapabilirsiniz:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Verileri uygulamalarınızla paylaşın"</b>\n"Her uygulamanın Health Connect\'ten okuyabileceği veya Health Connect\'e yazabileceği verileri seçin"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Ayarlarınızı ve gizliliğinizi yönetin"</b>\n"İstediğiniz zaman uygulama izinlerini değiştirin ve verilerinizi yönetin"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{Tekerlekli sandalyeyi 1 kez itme}other{Tekerlekli sandalyeyi # kez itme}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 L}other{# L}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 litre}other{# litre}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 mililitre}other{# mililitre}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 kat}other{# kat}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 metre}other{# metre}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} elektronik sigara dumanı}other{{quantity} elektronik sigara dumanı}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} sigara}other{{quantity} sigara}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} bilinmiyor"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Bilinmeyen içecek"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Bira"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Şarap"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Votka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Cin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Viski"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rom"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tekila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Lager"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Elma şarabı"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Sake"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Shochu"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Soju"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Mead"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absinthe"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brendi"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Kokteyl"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Servis Miktarı"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Alkol derecesi"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Notlar"</string>
+    <string name="details_title" msgid="8411891773854413790">"Ayrıntılar"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Foliküler"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Luteal"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Bilinmeyen evre"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>. gün"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> dk."</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> sa. <xliff:g id="MIN">%2$s</xliff:g> dk."</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> sa. <xliff:g id="MIN">%2$s</xliff:g> dk."</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> sa."</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 saat}other{# saat}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1 fut}other{# fut}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kalori}other{# kalori}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 Kal}other{# Kal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilojul}other{# kilojul}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalori}other{{formatted_count} kalori}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Cal}other{{formatted_count} Cal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojul}other{{formatted_count} kilojul}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{%1}other{%#}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{yüzde 1}other{yüzde #}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"İptal"</string>
@@ -1040,8 +1093,9 @@
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{Health Connect # aydan daha eski tüm verileri silecek. Bu değişikliklerin bağlı uygulamalarınızda görünmesi bir günü bulabilir.}other{Health Connect # aydan daha eski tüm verileri silecek. Bu değişikliklerin bağlı uygulamalarınızda görünmesi bir günü bulabilir.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"Verilerin silineceği yerler"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Bitti"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Otomatik silme özelliği açık. # aydan daha eski veriler silinecek}other{Otomatik silme özelliği açık. # aydan daha eski veriler silinecek}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Otomatik silme özelliği açık. # aydan daha eski veriler silinecek.}other{Otomatik silme özelliği açık. # aydan daha eski veriler silinecek.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Otomatik silme özelliği kapalı"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Uygulama önceliğini belirleme"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Birden fazla uygulama <xliff:g id="DATA_TYPE">%s</xliff:g> verisi ekliyorsa Health Connect bu listede en üstte yer alan uygulamaya öncelik verir. Uygulamaları sürükleyerek yeniden sıralayabilirsiniz."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Kaydet"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Health Connect geri yükleme işlemi devam ediyor"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Anladım"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Güncelleme gerekiyor"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Verilerinizi geri yüklemeye devam etmeden önce telefon sisteminizi güncelleyin."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Hemen güncelle"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Verilerinizi geri yüklemeye devam etmek için cihaz sisteminizi güncelleyin."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Güncellemeleri denetle"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Veri toplamları"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Veri kaynakları"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Veri toplamlarının nasıl değişebileceğini görmek için listeye veri kaynakları ekleyin. Bu listeden kaldırdığınız veri kaynağı artık toplamları etkilemez, ancak yazma iznine sahip olmaya devam eder."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Sağlık verilerinizin güvenliğini artırmak için bu cihazda PIN, desen veya şifre belirleyin"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Ekran kilidi ayarla"</string>
     <string name="select_all" msgid="837499881590001166">"Tümünü seç"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"seç"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Bağlı uygulamalar Health Connect\'teki bu verileri artık okuyamayacak"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"İşaretli"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"İşaretlenmedi"</string>
+    <string name="selected" msgid="2421505215017029361">"Seçili"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Seçili değil"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Egzersiz rota haritası mevcut"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Sonraki gün"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Sonraki hafta"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Yazma erişimi"</string>
     <string name="read_access" msgid="3317759826769372785">"Okuma erişimi"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>: <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g> <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="NUMBER_0">%1$d</xliff:g> / <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> uygulamaya izin veriliyor"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"İstekte bulunan uygulama yok"</string>
     <string name="allowed" msgid="4158456017482263737">"İzin veriliyor"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Mevcut cihaz"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Bilinmeyen cihaz"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Cihaz bilgileri"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Bu cihazın topladığı veriler Health Connect\'te saklanır ve bağlı uygulamalar verilere erişebilir"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Bu cihazın topladığı veriler Health Connect\'te saklanır ve bağlı uygulamalar verilere erişebilir"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Bu cihaz, adım takibini desteklemiyor ancak verileri Health Connect\'te depolanmaya devam ediyor"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Bu cihaz adım sayısını takip etmiyor"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Yazmasına izin verilir"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Cihaz verileri"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Cihazı yönet"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Cihaz verilerini göster"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Telefonunuzda takip edilen adımlar Health Connect\'te görünür"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Bu cihazın takip ettiği adımlar artık bağlı uygulamaların erişebilmesi için Health Connect\'te saklanıyor"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Health Connect ile senkronize et"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Telefonunuzda takip edilen adımlar Health Connect\'te görünür"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Bu cihazın takip ettiği adımlar artık bağlı uygulamaların erişebilmesi için Health Connect\'te saklanıyor"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Kapat"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"İncele"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Adımlar artık Health Connect\'te"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Bu cihazın takip ettiği adımlar artık bağlı uygulamaların erişebilmesi için Health Connect\'te saklanıyor"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Adımlar artık Health Connect\'te"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Bu cihazın takip ettiği adımlar artık bağlı uygulamaların erişebilmesi için Health Connect\'te saklanıyor"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Telefonunuzda takip edilen etkinlik verileri Health Connect\'te görünür"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Bu cihazın takip ettiği adımlar, mesafe ve yakılan kalori artık bağlı uygulamaların erişebilmesi için Health Connect\'te saklanıyor"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Sağlık uygulamalarınız"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Sağlık verileriniz"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Tercihler"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect, sağlık ve fitness verilerinizi birden fazla veri kaynağı arasında paylaşmanıza olanak tanır. Bu sayede verilerinizin güvenliğini sağlarken analizler ve deneyimlerden faydalanabilirsiniz."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Health Connect hakkında daha fazla bilgi"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Verileriniz ve bunlara erişebilen veri kaynakları"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Yakın zamanda verilerinizi kullanan uygulamalar"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Sağlık verilerine erişebilecek cihazları inceleyin"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Burada görmek istediğiniz Health Connect ile çalışan uygulamaları yükleyin"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Uyumlu uygulamaları görüntüleyin"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Diğer sağlık uygulamalarını göster"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Bağlı değil"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Bu uygulamayı Health Connect\'e bağlamak için tıklayın"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Hangi cihazların Health Connect ile veri senkronize edebileceğini kontrol edin"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Etkinleştirildi"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Etkinleştirilmedi"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Bu telefon"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Cihaz erişimi"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g> ayarları"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ENABLED_TYPES">%1$d</xliff:g>/<xliff:g id="ALL_TYPES">%2$d</xliff:g> etkin"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Bilinmiyor"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Kol saati"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Tartı"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Akıllı yüzük"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Başa takılan cihaz"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Fitness bandı"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Göğüs kemeri"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Akıllı ekran"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Tüketici tıbbi cihazı"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Akıllı gözlük"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Akıllı kulaklık"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Fitness aleti"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Fitness ekipmanları"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Taşınabilir bilgisayar"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Ölçüm aracı"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Şimdi değil"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Tüm belirtiler"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"Belirtiler"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Akne verilerini okuma"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Akne verilerini yazma"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Kolay kırılan tırnaklar verilerini okuma"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Kolay kırılan tırnaklar verilerini yazma"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Ağız yanması verilerini okuma"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Ağız yanması verilerini yazma"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Titreme verilerini okuma"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Titreme verilerini yazma"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Sıvı kaybı verilerini okuma"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Sıvı kaybı verilerini yazma"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Kuru cilt verilerini okuma"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Kuru cilt verilerini yazma"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Ateş verilerini okuma"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Ateş verilerini yazma"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Eklem ağrısı verilerini okuma"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Eklem ağrısı verilerini yazma"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Eklem sertliği verilerini okuma"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Eklem sertliği verilerini yazma"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Kas ağrısı verilerini okuma"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Kas ağrısı verilerini yazma"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Bilinç kaybı verilerini okuma"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Bilinç kaybı verilerini yazma"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Egzersiz kapasitesinde azalma verilerini okuma"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Egzersiz kapasitesinde azalma verilerini yazma"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Açıklanamayan kilo değişikliklerini okuma"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Açıklanamayan kilo değişikliklerini yazma"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Genel vücut ağrısı verilerini okuma"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Genel vücut ağrısı verilerini yazma"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Yorgunluk verilerini okuma"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Yorgunluk verilerini yazma"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Kabızlık verilerini okuma"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Kabızlık verilerini yazma"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"İshal verilerini okuma"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"İshal verilerini yazma"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"İştah kaybı verilerini okuma"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"İştah kaybı verilerini yazma"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Bulantı verilerini okuma"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Bulantı verilerini yazma"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Karın ağrısı verilerini okuma"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Karın ağrısı verilerini yazma"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Kusma verilerini okuma"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Kusma verilerini yazma"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Göğüs ağrısı verilerini okuma"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Göğüs ağrısı verilerini yazma"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Göğüs sıkışması verilerini okuma"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Göğüs sıkışması verilerini yazma"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Öksürük verilerini okuma"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Öksürük verilerini yazma"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Kalp çarpıntısı verilerini okuma"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Kalp çarpıntısı verilerini yazma"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Nefes darlığı verilerini okuma"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Nefes darlığı verilerini yazma"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Hırıltılı soluma verilerini okuma"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Hırıltılı soluma verilerini yazma"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Göğüste ağrılı yanma hissi verilerini okuma"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Göğüste ağrılı yanma hissi verilerini yazma"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Kalbin teklemesi verilerini okuma"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Kalbin teklemesi verilerini yazma"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Hızlı, çarpıntılı veya titrek kalp atışı verilerini okuma"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Hızlı, çarpıntılı veya titrek kalp atışı verilerini yazma"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Yutma güçlüğü verilerini okuma"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Yutma güçlüğü verilerini yazma"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Baş dönmesi verilerini okuma"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Baş dönmesi verilerini yazma"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Kulak ağrısı verilerini okuma"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Kulak ağrısı verilerini yazma"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Saç dökülmesi verilerini okuma"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Saç dökülmesi verilerini yazma"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Baş ağrısı verilerini okuma"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Baş ağrısı verilerini yazma"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Burun akması verilerini okuma"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Burun akması verilerini yazma"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Hapşırma verilerini okuma"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Hapşırma verilerini yazma"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Boğaz ağrısı verilerini okuma"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Boğaz ağrısı verilerini yazma"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Burun tıkanıklığı verilerini okuma"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Burun tıkanıklığı verilerini yazma"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Sırt ağrısı verilerini okuma"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Sırt ağrısı verilerini yazma"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Bel ağrısı verilerini okuma"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Bel ağrısı verilerini yazma"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Sıcak basması verilerini okuma"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Sıcak basması verilerini yazma"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Gece terleme verilerini okuma"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Gece terleme verilerini yazma"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Ödem verilerini okuma"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Ödem verilerini yazma"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Canınızın çektiği yiyecek verilerini okuma"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Canınızın çektiği yiyecek verilerini yazma"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Şişkinlik verilerini okuma"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Şişkinlik verilerini yazma"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Kramp verilerini okuma"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Kramp verilerini yazma"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Karın ağrısı verilerini okuma"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Karın ağrısı verilerini yazma"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Meme hassasiyeti verilerini okuma"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Meme hassasiyeti verilerini yazma"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Leğen kemiği ağrısı verilerini okuma"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Leğen kemiği ağrısı verilerini yazma"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Vajinal kuruluk verilerini okuma"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Vajinal kuruluk verilerini yazma"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Vajinal kaşıntı verilerini okuma"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Vajinal kaşıntı verilerini yazma"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Bilinç bulanıklığı verilerini okuma"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Bilinç bulanıklığı verilerini yazma"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Ruh hali değişimi verilerini okuma"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Ruh hali değişimi verilerini yazma"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Hafıza kaybı verilerini okuma"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Hafıza kaybı verilerini yazma"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Uyku halini okuma"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Uyku halini yazma"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Uyku değişiklikleri verilerini okuma"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Uyku değişiklikleri verilerini yazma"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Uykusuzluk verilerini okuma"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Uykusuzluk verilerini yazma"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Horlama verilerini okuma"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Horlama verilerini yazma"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Akne"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"akne"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Karın ağrısı"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"karın ağrısı"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Sırt ağrısı"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"sırt ağrısı"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Şişkinlik"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"şişkinlik"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Bilinç bulanıklığı"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"bilinç bulanıklığı"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Meme hassasiyeti"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"meme hassasiyeti"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Kolay kırılan tırnaklar"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"kolay kırılan tırnaklar"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Ağız yanması"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"ağız yanması"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Göğüs ağrısı"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"göğüs ağrısı"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Göğüs sıkışması"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"göğüs sıkışması"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Titreme"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"titreme"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Kabızlık"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"kabızlık"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Öksürük"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"öksürük"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Kramplar"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"kramplar"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Canınızın çektiği yiyecekler"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"canınızın çektiği yiyecekler"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Sıvı kaybı"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"sıvı kaybı"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"İshal"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"ishal"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Yutma güçlüğü"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"yutma güçlüğü"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Baş dönmesi"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"baş dönmesi"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Kuru cilt"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"kuru cilt"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Kulak ağrıları"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"kulak ağrıları"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Yorgunluk"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"yorgunluk"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Ateş"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"ateş"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Genel vücut ağrısı"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"genel vücut ağrısı"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Saç dökülmesi"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"saç dökülmesi"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Baş ağrısı"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"baş ağrısı"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Göğüste ağrılı yanma hissi"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"göğüste ağrılı yanma hissi"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Kalp çarpıntısı"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"kalp çarpıntısı"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Sıcak basması"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"sıcak basması"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Uykusuzluk"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"uykusuzluk"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Eklem ağrısı"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"eklem ağrısı"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Eklem sertliği"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"eklem sertliği"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"İştah kaybı"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"İştah kaybı"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Bilinç kaybı"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"bilinç kaybı"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Bel ağrısı"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"bel ağrısı"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Hafıza kaybı"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"hafıza kaybı"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Ruh hali değişimi"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"ruh hali değişimi"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Kas ağrısı"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"kas ağrısı"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Bulantı"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"bulantı"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Gece terlemesi"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"gece terlemesi"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Leğen kemiği ağrısı"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"leğen kemiği ağrısı"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Hızlı, çarpıntılı veya titrek kalp atışı"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"hızlı, çarpıntılı veya titrek kalp atışı"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Egzersiz kapasitesinde azalma"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"egzersiz kapasitesinde azalma"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Burun akması"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"burun akması"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Nefes darlığı"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"nefes darlığı"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Kalbin teklemesi"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"kalbin teklemesi"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Uyku değişiklikleri"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"uyku değişiklikleri"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Uyku hali"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"uyku hali"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Hapşırma"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"hapşırma"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Horlama"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"horlama"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Boğaz ağrısı"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"boğaz ağrısı"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Karın ağrısı"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"karın ağrısı"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Burun tıkanıklığı"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"burun tıkanıklığı"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Açıklanamayan kilo değişiklikleri"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"açıklanamayan kilo değişiklikleri"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Vajinal kuruluk"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"vajinal kuruluk"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Vajinal kaşıntı"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"vajinal kaşıntı"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Kusma"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"kusma"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Ödem"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"ödem"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Hırıltılı soluma"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"hırıltılı soluma"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g>/<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> seçildi"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Bu toplama kartının veri kategorisi"</string>
 </resources>

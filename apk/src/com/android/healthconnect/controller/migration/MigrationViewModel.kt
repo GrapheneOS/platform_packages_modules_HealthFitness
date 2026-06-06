@@ -19,18 +19,18 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.healthconnect.controller.migration.api.LoadMigrationRestoreStateUseCase
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 @HiltViewModel
 class MigrationViewModel
 @Inject
 constructor(
-    private val loadMigrationRestoreStateUseCase: LoadMigrationRestoreStateUseCase,
+    private val loadMigrationRestoreStateUseCase: BaseUseCase<Unit, MigrationRestoreState>
 ) : ViewModel() {
 
     private val _migrationState = MutableLiveData<MigrationFragmentState>()
@@ -41,15 +41,19 @@ constructor(
         loadHealthConnectMigrationUiState()
     }
 
-    private fun loadHealthConnectMigrationUiState() {
+    fun loadHealthConnectMigrationUiState() {
         viewModelScope.launch {
             _migrationState.postValue(
-                MigrationFragmentState.WithData(loadMigrationRestoreStateUseCase.invoke()))
+                when (val result = loadMigrationRestoreStateUseCase.invoke(Unit)) {
+                    is UseCaseResults.Success -> {
+                        MigrationFragmentState.WithData(result.data)
+                    }
+                    is UseCaseResults.Failed -> {
+                        MigrationFragmentState.Error
+                    }
+                }
+            )
         }
-    }
-
-    fun getCurrentMigrationUiState(): MigrationRestoreState {
-        return runBlocking { loadMigrationRestoreStateUseCase.invoke() }
     }
 
     sealed class MigrationFragmentState {

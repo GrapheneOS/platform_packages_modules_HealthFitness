@@ -16,8 +16,11 @@
 package com.android.healthconnect.controller.tests.permissions.api
 
 import android.health.connect.HealthConnectManager
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManagerImpl
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Before
@@ -34,6 +37,7 @@ import org.mockito.kotlin.verify
 class HealthPermissionManagerImplTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     private val healthConnectManager = Mockito.mock(HealthConnectManager::class.java)
 
@@ -67,7 +71,10 @@ class HealthPermissionManagerImplTest {
         val packageName = "package.name"
         val permissions = listOf("Permission 1", "Permission 2")
         healthPermissionManager.setHealthPermissionsUserFixedFlagValue(
-            packageName, permissions, true)
+            packageName,
+            permissions,
+            true,
+        )
 
         verify(healthConnectManager, times(1))
             .setHealthPermissionsUserFixedFlagValue(packageName, permissions, true)
@@ -83,6 +90,32 @@ class HealthPermissionManagerImplTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun grantHealthPermissions_callsHealthConnectManager() {
+        val packageName = "package.name"
+        val permissions = listOf("Permission 1", "Permission 2")
+        healthPermissionManager.grantHealthPermissions(packageName, permissions)
+
+        verify(healthConnectManager, times(1)).grantHealthPermissions(packageName, permissions)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun getHealthApps_callsHealthConnectManager() {
+        healthPermissionManager.getHealthApps()
+
+        verify(healthConnectManager).getHealthApps()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun isBodySensorSplitPermissionApp_callsHealthConnectManager() {
+        healthPermissionManager.isBodySensorSplitPermissionApp("packageName")
+
+        verify(healthConnectManager).isBodySensorSplitPermissionApp("packageName")
+    }
+
+    @Test
     fun revokeHealthPermission_callsHealthConnectManager() {
         val packageName = "package.name"
         val permission = "Permission 1"
@@ -92,6 +125,19 @@ class HealthPermissionManagerImplTest {
 
         verify(healthConnectManager, times(1))
             .revokeHealthPermission(packageName, permission, reason)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun revokeHealthPermissions_callsHealthConnectManager() {
+        val packageName = "package.name"
+        val permissions = listOf("Permission 1", "Permission 2")
+        val reason = ""
+
+        healthPermissionManager.revokeHealthPermissions(packageName, permissions)
+
+        verify(healthConnectManager, times(1))
+            .revokeHealthPermissions(packageName, permissions, reason)
     }
 
     @Test

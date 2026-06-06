@@ -28,6 +28,7 @@ import static com.android.server.healthconnect.migration.MigrationConstants.MIGR
 import static com.android.server.healthconnect.migration.MigrationConstants.MIGRATION_PAUSE_JOB_NAME;
 import static com.android.server.healthconnect.migration.MigrationConstants.MIGRATION_STATE_CHANGE_NAMESPACE;
 
+import android.annotation.Hide;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -45,9 +46,8 @@ import java.util.Objects;
 /**
  * A state-change jobs scheduler and executor. Schedules migration completion job to run daily, and
  * migration pause job to run every 4 hours
- *
- * @hide
  */
+@Hide
 public final class MigrationStateChangeJob {
     static final int MIN_JOB_ID = MigrationStateChangeJob.class.hashCode();
 

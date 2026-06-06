@@ -30,6 +30,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
+import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 import static android.permission.PermissionManager.PERMISSION_GRANTED;
 import static android.permission.PermissionManager.PERMISSION_HARD_DENIED;
 
@@ -37,10 +38,14 @@ import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentat
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.AttributionSource;
@@ -49,21 +54,30 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.health.connect.HealthPermissions;
+import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.internal.datatypes.ExerciseRouteInternal;
 import android.health.connect.internal.datatypes.ExerciseSessionRecordInternal;
+import android.health.connect.internal.datatypes.RecordInternal;
+import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Build;
 import android.os.UserHandle;
 import android.permission.PermissionManager;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
-import android.util.ArrayMap;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 
 import com.android.healthfitness.flags.Flags;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
+import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
+
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -73,7 +87,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
@@ -82,15 +95,15 @@ public class DataPermissionEnforcerTest {
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Mock private PermissionManager mPermissionManager;
     @Mock private PackageManager mPackageManager;
-
     @Mock private Context mContext;
+    @Mock private HealthConnectMappings mMockHealthConnectMappings;
+    @Mock private RecordHelper mRecordHelper;
 
-    // TODO(b/373322447): Remove the mock FirstGrantTimeManager
-    @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
-
+    private InternalHealthConnectMappings mSpyInternalHealthConnectMappings;
     private AttributionSource mAttributionSource;
 
     private DataPermissionEnforcer mDataPermissionEnforcer;
+    private HealthConnectInjector mHealthConnectInjector;
 
     @Before
     public void setUp() {
@@ -100,41 +113,60 @@ public class DataPermissionEnforcerTest {
         when(mContext.getUser()).thenReturn(UserHandle.CURRENT);
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
         when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
-        HealthConnectInjector healthConnectInjector =
+        mHealthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(getInstrumentation().getContext())
-                        .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .build();
+        mSpyInternalHealthConnectMappings =
+                spy(mHealthConnectInjector.getInternalHealthConnectMappings());
 
         mDataPermissionEnforcer =
                 new DataPermissionEnforcer(
-                        mPermissionManager,
-                        mContext,
-                        healthConnectInjector.getInternalHealthConnectMappings());
+                        mPermissionManager, mContext, mSpyInternalHealthConnectMappings);
     }
+
+    private void setUpMocksForMultiPermTests() {
+        doReturn(mMockHealthConnectMappings)
+                .when(mSpyInternalHealthConnectMappings)
+                .getExternalMappings();
+        when(mMockHealthConnectMappings.getRecordIdToExternalRecordClassMap())
+                .thenReturn(ImmutableMap.of(TEST_RECORD_TYPE, StepsRecord.class));
+
+        mDataPermissionEnforcer =
+                new DataPermissionEnforcer(
+                        mPermissionManager, mContext, mSpyInternalHealthConnectMappings);
+    }
+
+    private static final int TEST_RECORD_TYPE = -1;
+    private static final int PERMISSION_CATEGORY_1 = 1000;
+    private static final int PERMISSION_CATEGORY_2 = 1001;
+    private static final String READ_PERM_1 = "READ_PERM_1";
+    private static final String WRITE_PERM_1 = "WRITE_PERM_1";
+    private static final String READ_PERM_2 = "READ_PERM_2";
+    private static final String WRITE_PERM_2 = "WRITE_PERM_2";
 
     /** enforceRecordIdsWritePermissions */
     @Test
-    public void testEnforceRecordIdsWritePermissions_permissionGranted_doesNotThrow() {
+    public void testEnforceWritePermissions_permissionGranted_doesNotThrow() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_STEPS, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
 
-        mDataPermissionEnforcer.enforceRecordIdsWritePermissions(
+        mDataPermissionEnforcer.enforceWritePermissions(
                 List.of(RECORD_TYPE_STEPS), mAttributionSource);
     }
 
     @Test(expected = SecurityException.class)
-    public void testEnforceRecordIdsWritePermissions_permissionDenied_throwsSecurityException() {
+    public void testEnforceWritePermissions_permissionDenied_throwsSecurityException() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_STEPS, mAttributionSource, null))
                 .thenReturn(PERMISSION_HARD_DENIED);
 
-        mDataPermissionEnforcer.enforceRecordIdsWritePermissions(
+        mDataPermissionEnforcer.enforceWritePermissions(
                 List.of(RECORD_TYPE_STEPS), mAttributionSource);
     }
 
     @Test(expected = SecurityException.class)
-    public void testEnforceRecordIdsWritePermissions_onePermissionDenied_throwsSecurityException() {
+    public void testEnforceWritePermissions_onePermissionDenied_throwsSecurityException() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_STEPS, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
@@ -142,33 +174,50 @@ public class DataPermissionEnforcerTest {
                         WRITE_ACTIVE_CALORIES_BURNED, mAttributionSource, null))
                 .thenReturn(PERMISSION_HARD_DENIED);
 
-        mDataPermissionEnforcer.enforceRecordIdsWritePermissions(
+        mDataPermissionEnforcer.enforceWritePermissions(
                 List.of(RECORD_TYPE_STEPS, RECORD_TYPE_ACTIVE_CALORIES_BURNED), mAttributionSource);
+    }
+
+    @Test
+    public void testEnforceRecordIdsWritePermissions_multipleRecordTypes_oneDenied_throws() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_STEPS, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_ACTIVE_CALORIES_BURNED, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mDataPermissionEnforcer.enforceWritePermissions(
+                                List.of(RECORD_TYPE_STEPS, RECORD_TYPE_ACTIVE_CALORIES_BURNED),
+                                mAttributionSource));
     }
 
     /** enforceRecordIdsReadPermissions */
     @Test
-    public void testEnforceRecordIdsReadPermissions_permissionGranted_doesNotThrow() {
+    public void testEnforceReadPermissions_permissionGranted_doesNotThrow() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         READ_STEPS, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
 
-        mDataPermissionEnforcer.enforceRecordIdsReadPermissions(
+        mDataPermissionEnforcer.enforceReadPermissions(
                 List.of(RECORD_TYPE_STEPS), mAttributionSource);
     }
 
     @Test(expected = SecurityException.class)
-    public void testEnforceRecordIdsReadPermissions_permissionDenied_throwsSecurityException() {
+    public void testEnforceReadPermissions_permissionDenied_throwsSecurityException() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         READ_STEPS, mAttributionSource, null))
                 .thenReturn(PERMISSION_HARD_DENIED);
 
-        mDataPermissionEnforcer.enforceRecordIdsReadPermissions(
+        mDataPermissionEnforcer.enforceReadPermissions(
                 List.of(RECORD_TYPE_STEPS), mAttributionSource);
     }
 
     @Test(expected = SecurityException.class)
-    public void testEnforceRecordIdsReadPermissions_onePermissionDenied_throwsSecurityException() {
+    public void testEnforceReadPermissions_onePermissionDenied_throwsSecurityException() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         READ_STEPS, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
@@ -176,15 +225,164 @@ public class DataPermissionEnforcerTest {
                         READ_ACTIVE_CALORIES_BURNED, mAttributionSource, null))
                 .thenReturn(PERMISSION_HARD_DENIED);
 
-        mDataPermissionEnforcer.enforceRecordIdsReadPermissions(
+        mDataPermissionEnforcer.enforceReadPermissions(
                 List.of(RECORD_TYPE_STEPS, RECORD_TYPE_ACTIVE_CALORIES_BURNED), mAttributionSource);
     }
 
+    @Test
+    public void testEnforceRecordIdsReadPermissions_multipleRecordTypes_oneDenied_throws() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_STEPS, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_ACTIVE_CALORIES_BURNED, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mDataPermissionEnforcer.enforceReadPermissions(
+                                List.of(RECORD_TYPE_STEPS, RECORD_TYPE_ACTIVE_CALORIES_BURNED),
+                                mAttributionSource));
+    }
+
+    /** Tests for multi-permission logic */
+    @Test
+    public void testReadPermissions_multiplePermissions_noneGranted_throws() {
+        setUpMocksForMultiPermTests();
+        when(mMockHealthConnectMappings.getHealthPermissionCategoriesForRecordType(
+                        TEST_RECORD_TYPE))
+                .thenReturn(ImmutableSet.of(PERMISSION_CATEGORY_1, PERMISSION_CATEGORY_2));
+        when(mMockHealthConnectMappings.getHealthReadPermission(PERMISSION_CATEGORY_1))
+                .thenReturn(READ_PERM_1);
+        when(mMockHealthConnectMappings.getHealthReadPermission(PERMISSION_CATEGORY_2))
+                .thenReturn(READ_PERM_2);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_PERM_1, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_PERM_2, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mDataPermissionEnforcer.enforceReadPermissions(
+                                List.of(TEST_RECORD_TYPE), mAttributionSource));
+    }
+
+    @Test
+    public void testReadPermissions_multiplePermissions_oneGranted_doesNotThrow() {
+        setUpMocksForMultiPermTests();
+        when(mMockHealthConnectMappings.getHealthPermissionCategoriesForRecordType(
+                        TEST_RECORD_TYPE))
+                .thenReturn(ImmutableSet.of(PERMISSION_CATEGORY_1, PERMISSION_CATEGORY_2));
+        when(mMockHealthConnectMappings.getHealthReadPermission(PERMISSION_CATEGORY_1))
+                .thenReturn(READ_PERM_1);
+        when(mMockHealthConnectMappings.getHealthReadPermission(PERMISSION_CATEGORY_2))
+                .thenReturn(READ_PERM_2);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_PERM_1, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_PERM_2, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+
+        mDataPermissionEnforcer.enforceReadPermissions(
+                List.of(TEST_RECORD_TYPE), mAttributionSource); // Should not throw
+    }
+
+    @Test
+    public void testReadPermissions_multiplePermissions_allGranted_doesNotThrow() {
+        setUpMocksForMultiPermTests();
+        when(mMockHealthConnectMappings.getHealthPermissionCategoriesForRecordType(
+                        TEST_RECORD_TYPE))
+                .thenReturn(ImmutableSet.of(PERMISSION_CATEGORY_1, PERMISSION_CATEGORY_2));
+        when(mMockHealthConnectMappings.getHealthReadPermission(PERMISSION_CATEGORY_1))
+                .thenReturn(READ_PERM_1);
+        when(mMockHealthConnectMappings.getHealthReadPermission(PERMISSION_CATEGORY_2))
+                .thenReturn(READ_PERM_2);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_PERM_1, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        READ_PERM_2, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+
+        mDataPermissionEnforcer.enforceReadPermissions(
+                List.of(TEST_RECORD_TYPE), mAttributionSource); // Should not throw
+    }
+
+    @Test
+    public void testWritePermissions_multiplePermissions_noneGranted_throws() {
+        setUpMocksForMultiPermTests();
+        when(mMockHealthConnectMappings.getHealthPermissionCategoriesForRecordType(
+                        TEST_RECORD_TYPE))
+                .thenReturn(ImmutableSet.of(PERMISSION_CATEGORY_1, PERMISSION_CATEGORY_2));
+        when(mMockHealthConnectMappings.getHealthWritePermission(PERMISSION_CATEGORY_1))
+                .thenReturn(WRITE_PERM_1);
+        when(mMockHealthConnectMappings.getHealthWritePermission(PERMISSION_CATEGORY_2))
+                .thenReturn(WRITE_PERM_2);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_PERM_1, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_PERM_2, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mDataPermissionEnforcer.enforceWritePermissions(
+                                List.of(TEST_RECORD_TYPE), mAttributionSource));
+    }
+
+    @Test
+    public void testWritePermissions_multiplePermissions_oneGranted_doesNotThrow() {
+        setUpMocksForMultiPermTests();
+        when(mMockHealthConnectMappings.getHealthPermissionCategoriesForRecordType(
+                        TEST_RECORD_TYPE))
+                .thenReturn(ImmutableSet.of(PERMISSION_CATEGORY_1, PERMISSION_CATEGORY_2));
+        when(mMockHealthConnectMappings.getHealthWritePermission(PERMISSION_CATEGORY_1))
+                .thenReturn(WRITE_PERM_1);
+        when(mMockHealthConnectMappings.getHealthWritePermission(PERMISSION_CATEGORY_2))
+                .thenReturn(WRITE_PERM_2);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_PERM_1, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_PERM_2, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        mDataPermissionEnforcer.enforceWritePermissions(
+                List.of(TEST_RECORD_TYPE), mAttributionSource); // Should not throw
+    }
+
+    @Test
+    public void testWritePermissions_multiplePermissions_allGranted_doesNotThrow() {
+        setUpMocksForMultiPermTests();
+        when(mMockHealthConnectMappings.getHealthPermissionCategoriesForRecordType(
+                        TEST_RECORD_TYPE))
+                .thenReturn(ImmutableSet.of(PERMISSION_CATEGORY_1, PERMISSION_CATEGORY_2));
+        when(mMockHealthConnectMappings.getHealthWritePermission(PERMISSION_CATEGORY_1))
+                .thenReturn(WRITE_PERM_1);
+        when(mMockHealthConnectMappings.getHealthWritePermission(PERMISSION_CATEGORY_2))
+                .thenReturn(WRITE_PERM_2);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_PERM_1, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_PERM_2, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+
+        mDataPermissionEnforcer.enforceWritePermissions(
+                List.of(TEST_RECORD_TYPE), mAttributionSource); // Should not throw
+    }
+
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA, codeName = "Baklava")
-    @EnableFlags({Flags.FLAG_REPLACE_BODY_SENSOR_PERMISSION_ENABLED})
     @Test(expected = SecurityException.class)
     public void
-            testEnforceRecordIdsReadPermissions_permissionGranted_heartRateFromSplitPermission_throwsSecurityException() {
+            testEnforceReadPermissions_permissionGranted_heartRateFromSplitPermission_throwsSecurityException() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         READ_HEART_RATE, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
@@ -200,7 +398,7 @@ public class DataPermissionEnforcerTest {
                         eq(READ_HEART_RATE), eq(mAttributionSource.getPackageName()), any()))
                 .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
 
-        mDataPermissionEnforcer.enforceRecordIdsReadPermissions(
+        mDataPermissionEnforcer.enforceReadPermissions(
                 List.of(RECORD_TYPE_HEART_RATE), mAttributionSource);
     }
 
@@ -288,9 +486,68 @@ public class DataPermissionEnforcerTest {
         mDataPermissionEnforcer.enforceRecordsWritePermissions(List.of(record), mAttributionSource);
     }
 
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_UDI_DB})
+    public void testEnforceRecordsWritePermissions_deviceUdiGranted_doesNotThrow() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_STEPS, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        HealthPermissions.WRITE_DEVICE_UDI, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+
+        RecordInternal<StepsRecord> record = buildStepsRecord(1000, 2000, 123).setUdi("test_udi");
+        mDataPermissionEnforcer.enforceRecordsWritePermissions(List.of(record), mAttributionSource);
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_UDI_DB, Flags.FLAG_DEVICE_UDI})
+    public void testEnforceRecordsWritePermissions_deviceUdiDenied_throwsSecurityException() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_STEPS, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        HealthPermissions.WRITE_DEVICE_UDI, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        RecordInternal<StepsRecord> recordWithUdi =
+                buildStepsRecord(1000, 2000, 123).setUdi("test_udi");
+        RecordInternal<StepsRecord> recordWithoutUdi = buildStepsRecord(1000, 2000, 123);
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mDataPermissionEnforcer.enforceRecordsWritePermissions(
+                                List.of(recordWithUdi, recordWithoutUdi), mAttributionSource));
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_UDI_DB})
+    public void testEnforceRecordsWritePermissions_deviceUdiDenied_noUdiSet_doesNotThrow() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_STEPS, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        HealthPermissions.WRITE_DEVICE_UDI, mAttributionSource, null))
+                .thenReturn(PERMISSION_HARD_DENIED);
+
+        RecordInternal<StepsRecord> record = buildStepsRecord(1000, 2000, 123);
+        mDataPermissionEnforcer.enforceRecordsWritePermissions(List.of(record), mAttributionSource);
+    }
+
+    @Test
+    @DisableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_UDI_DB})
+    public void testEnforceRecordsWritePermissions_deviceUdiDisabled_doesNotThrow() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_STEPS, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+
+        RecordInternal<StepsRecord> record = buildStepsRecord(1000, 2000, 123);
+        mDataPermissionEnforcer.enforceRecordsWritePermissions(List.of(record), mAttributionSource);
+    }
+
     @Test(expected = SecurityException.class)
     public void
-            testEnforceRecordsWritePermissions_extraPermissionGranted_throwsSecurityException() {
+            testEnforceRecordsWritePermissions_perRecordPermissionGranted_throwsSecurityException() {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_EXERCISE, mAttributionSource, null))
                 .thenReturn(PERMISSION_HARD_DENIED);
@@ -310,9 +567,41 @@ public class DataPermissionEnforcerTest {
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_EXERCISE_ROUTE, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        eq("PER_RECORD_PERMISSION"), any(), any()))
+                .thenReturn(PERMISSION_GRANTED);
+        doReturn(mRecordHelper).when(mSpyInternalHealthConnectMappings).getRecordHelper(anyInt());
+        when(mRecordHelper.getPerRecordWritePermissions(any()))
+                .thenReturn(Set.of("PER_RECORD_PERMISSION"));
 
         ExerciseSessionRecordInternal record = new ExerciseSessionRecordInternal();
         mDataPermissionEnforcer.enforceRecordsWritePermissions(List.of(record), mAttributionSource);
+
+        verify(mRecordHelper).getPerRecordWritePermissions(record);
+    }
+
+    @Test
+    public void
+            testEnforceRecordsWritePermissions_perRecordPermissionDenied_throwsSecurityException() {
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_EXERCISE, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        WRITE_EXERCISE_ROUTE, mAttributionSource, null))
+                .thenReturn(PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(
+                        eq("PER_RECORD_PERMISSION"), any(), any()))
+                .thenReturn(PERMISSION_DENIED);
+        doReturn(mRecordHelper).when(mSpyInternalHealthConnectMappings).getRecordHelper(anyInt());
+        when(mRecordHelper.getPerRecordWritePermissions(any()))
+                .thenReturn(Set.of("PER_RECORD_PERMISSION"));
+
+        ExerciseSessionRecordInternal record = new ExerciseSessionRecordInternal();
+        assertThrows(
+                SecurityException.class,
+                () ->
+                        mDataPermissionEnforcer.enforceRecordsWritePermissions(
+                                List.of(record), mAttributionSource));
     }
 
     /** enforceAnyOfPermissions */
@@ -372,39 +661,32 @@ public class DataPermissionEnforcerTest {
         assertThat(permissions).containsExactly(READ_EXERCISE_ROUTE);
     }
 
-    /** collectExtraWritePermissionStateMapping */
     @Test
-    public void
-            testCollectExtraWritePermissionStateMapping_permissionsGranted_permissionsMarkedTrue() {
+    public void testCollectGrantedPerRecordWritePermissions_permissionsGranted() {
         ExerciseSessionRecordInternal record = new ExerciseSessionRecordInternal();
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_EXERCISE_ROUTE, mAttributionSource, null))
                 .thenReturn(PERMISSION_GRANTED);
 
-        Map<String, Boolean> permissionState =
-                mDataPermissionEnforcer.collectExtraWritePermissionStateMapping(
-                        List.of(record), mAttributionSource);
+        Set<String> permissions =
+                mDataPermissionEnforcer.collectGrantedPerRecordWritePermissions(
+                        List.of(record.getRecordType()), mAttributionSource);
 
-        Map<String, Boolean> expected = new ArrayMap<>();
-        expected.put(WRITE_EXERCISE_ROUTE, true);
-        assertThat(permissionState).containsExactlyEntriesIn(expected);
+        assertThat(permissions).containsExactly(WRITE_EXERCISE_ROUTE);
     }
 
     @Test
-    public void
-            testCollectExtraWritePermissionStateMapping_permissionDenied_permissionsMarkedFalse() {
+    public void testCollectGrantedPerRecordWritePermissions_permissionDenied() {
         ExerciseSessionRecordInternal record = new ExerciseSessionRecordInternal();
         when(mPermissionManager.checkPermissionForDataDelivery(
                         WRITE_EXERCISE_ROUTE, mAttributionSource, null))
                 .thenReturn(PERMISSION_HARD_DENIED);
 
-        Map<String, Boolean> permissionState =
-                mDataPermissionEnforcer.collectExtraWritePermissionStateMapping(
-                        List.of(record), mAttributionSource);
+        Set<String> permissions =
+                mDataPermissionEnforcer.collectGrantedPerRecordWritePermissions(
+                        List.of(record.getRecordType()), mAttributionSource);
 
-        Map<String, Boolean> expected = new ArrayMap<>();
-        expected.put(WRITE_EXERCISE_ROUTE, false);
-        assertThat(permissionState).containsExactlyEntriesIn(expected);
+        assertThat(permissions).isEmpty();
     }
 
     private static AttributionSource buildAttributionSource() {

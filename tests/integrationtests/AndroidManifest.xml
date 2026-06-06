@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
   ~ Copyright (C) 2022 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +15,7 @@
   -->
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="android.healthconnect.tests">
+    package="android.healthconnect.tests">
 
     <!-- The permissions below would be needed if tests were not using "adopt shell permissions" to
            obtain the necessary permissions. -->
@@ -25,42 +24,47 @@
     <!-- uses-permission android:name="android.permission.REVOKE_RUNTIME_PERMISSIONS" -->
 
     <queries>
-        <package android:name="android.healthconnect.test.app"/>
-        <package android:name="android.healthconnect.test.app2"/>
-        <package android:name="android.healthconnect.test.app3"/>
-        <package android:name="android.healthconnect.test.app4"/>
-        <package android:name="android.healthconnect.test.app5"/>
+        <package android:name="android.healthconnect.test.app" />
+        <package android:name="android.healthconnect.test.app2" />
+        <package android:name="android.healthconnect.test.app3" />
+        <package android:name="android.healthconnect.test.app4" />
+        <package android:name="android.healthconnect.test.app5" />
+        <package android:name="android.healthconnect.test.app6" />
+        <package android:name="android.healthconnect.test.app7" />
+        <package android:name="android.healthconnect.test.app8" />
+        <package android:name="android.healthconnect.test.app9" />
     </queries>
 
-    <uses-permission android:name="android.permission.health.READ_BODY_FAT"/>
-    <uses-permission android:name="android.permission.health.READ_HEIGHT"/>
-    <uses-permission android:name="android.permission.health.READ_STEPS"/>
-    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <uses-permission android:name="android.permission.health.READ_HEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
 
-    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED"/>
-    <uses-permission android:name="android.permission.health.WRITE_EXERCISE"/>
-    <uses-permission android:name="android.permission.health.WRITE_PLANNED_EXERCISE"/>
-    <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_PLANNED_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
 
     <application android:debuggable="true">
-        <uses-library android:name="android.test.runner"/>
-        <activity android:name=".EmptyActivity"
+        <uses-library android:name="android.test.runner" />
+        <activity
+            android:name=".EmptyActivity"
             android:label="EmptyActivity"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
-                <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
             <intent-filter>
-                <action android:name="android.health.connect.action.SHOW_MIGRATION_INFO"/>
+                <action android:name="android.health.connect.action.SHOW_MIGRATION_INFO" />
             </intent-filter>
         </activity>
     </application>
 
-    <instrumentation android:name="androidx.test.runner.AndroidJUnitRunner"
-                     android:targetPackage="android.healthconnect.tests"
-                     android:label="Integration tests for android.healthconnect.">
-    </instrumentation>
+    <instrumentation
+        android:name="androidx.test.runner.AndroidJUnitRunner"
+        android:targetPackage="android.healthconnect.tests"
+        android:label="Integration tests for android.healthconnect."></instrumentation>
 
 </manifest>
 

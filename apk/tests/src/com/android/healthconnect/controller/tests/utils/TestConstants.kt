@@ -15,16 +15,22 @@
  */
 package com.android.healthconnect.controller.tests.utils
 
+import android.health.connect.DeviceDataProviderInfo
+import android.health.connect.DeviceDataSourceInfo
 import android.health.connect.datatypes.BasalMetabolicRateRecord
 import android.health.connect.datatypes.BodyTemperatureMeasurementLocation
 import android.health.connect.datatypes.BodyTemperatureRecord
 import android.health.connect.datatypes.BodyWaterMassRecord
+import android.health.connect.datatypes.CyclingPedalingCadenceRecord
+import android.health.connect.datatypes.CyclingPedalingCadenceRecord.CyclingPedalingCadenceRecordSample
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.Device
 import android.health.connect.datatypes.DistanceRecord
 import android.health.connect.datatypes.ExerciseCompletionGoal
 import android.health.connect.datatypes.ExercisePerformanceGoal
+import android.health.connect.datatypes.ExerciseRoute
 import android.health.connect.datatypes.ExerciseSegmentType
+import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.ExerciseSessionType
 import android.health.connect.datatypes.FhirResource
 import android.health.connect.datatypes.FhirResource.FHIR_RESOURCE_TYPE_IMMUNIZATION
@@ -34,6 +40,7 @@ import android.health.connect.datatypes.HydrationRecord
 import android.health.connect.datatypes.IntermenstrualBleedingRecord
 import android.health.connect.datatypes.MedicalDataSource
 import android.health.connect.datatypes.MedicalResource
+import android.health.connect.datatypes.MenstrualCyclePhaseRecord
 import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Metadata
 import android.health.connect.datatypes.OxygenSaturationRecord
@@ -54,6 +61,7 @@ import android.health.connect.datatypes.units.Power
 import android.health.connect.datatypes.units.Temperature
 import android.health.connect.datatypes.units.Velocity
 import android.health.connect.datatypes.units.Volume
+import android.health.connect.device.DeviceDataTypeAdvertisement
 import android.net.Uri
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedMedicalDataEntry
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
@@ -64,6 +72,7 @@ import com.android.healthconnect.controller.units.PowerConverter
 import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.randomInstant
 import com.android.healthconnect.controller.utils.toInstant
+import com.android.healthconnect.controller.utils.toLocalDate
 import com.android.healthconnect.controller.utils.toLocalDateTime
 import com.google.common.truth.Truth.assertThat
 import java.time.Duration.ofDays
@@ -82,13 +91,28 @@ fun getHeartRateRecord(heartRateValues: List<Long>, startTime: Instant = NOW): H
             getMetaData(),
             startTime,
             startTime.plusSeconds(2),
-            heartRateValues.map { HeartRateRecord.HeartRateSample(it, NOW) },
+            heartRateValues.mapIndexed { index, value ->
+                HeartRateRecord.HeartRateSample(value, NOW.plusMillis(100L * index))
+            },
         )
         .build()
 }
 
 fun getStepsRecord(steps: Long, time: Instant = NOW): StepsRecord {
     return StepsRecord.Builder(getMetaData(), time, time.plusSeconds(2), steps).build()
+}
+
+fun getCyclingPedalingCadenceRecord(
+    rpm: Double,
+    time: Instant = NOW,
+): CyclingPedalingCadenceRecord {
+    return CyclingPedalingCadenceRecord.Builder(
+            getMetaData(),
+            time,
+            time.plusSeconds(2),
+            listOf(CyclingPedalingCadenceRecordSample(rpm, time.plusSeconds(1))),
+        )
+        .build()
 }
 
 fun getStepsCadenceRecord(time: Instant = NOW): StepsCadenceRecord {
@@ -106,6 +130,23 @@ fun getStepsCadenceRecord(time: Instant = NOW): StepsCadenceRecord {
 
 fun getStepsRecordWithUniqueIds(steps: Long, time: Instant = NOW): StepsRecord {
     return StepsRecord.Builder(getMetaDataWithUniqueIds(), time, time.plusSeconds(2), steps).build()
+}
+
+fun getExerciseSessionWithRouteRecord(time: Instant = NOW): ExerciseSessionRecord {
+    return ExerciseSessionRecord.Builder(
+            getMetaData(),
+            time,
+            time.plusSeconds(2),
+            ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING,
+        )
+        .setRoute(
+            ExerciseRoute(
+                listOf(
+                    ExerciseRoute.Location.Builder(time.plusSeconds(1), 52.26019, 21.02268).build()
+                )
+            )
+        )
+        .build()
 }
 
 fun getBasalMetabolicRateRecord(calories: Long): BasalMetabolicRateRecord {
@@ -141,6 +182,14 @@ fun getIntermenstrualBleedingRecord(time: Instant): IntermenstrualBleedingRecord
 
 fun getMenstruationPeriodRecord(startTime: Instant, endTime: Instant): MenstruationPeriodRecord {
     return MenstruationPeriodRecord.Builder(getMetaData(), startTime, endTime).build()
+}
+
+fun getMenstrualCyclePhaseRecord(phase: Int, dayOfCycle: Int? = null): MenstrualCyclePhaseRecord {
+    val builder = MenstrualCyclePhaseRecord.Builder(getMetaData(), NOW.toLocalDate(), phase)
+    if (dayOfCycle != null) {
+        builder.setDayOfCycle(dayOfCycle)
+    }
+    return builder.build()
 }
 
 fun getBodyTemperatureRecord(
@@ -512,6 +561,9 @@ fun Array<String>.toPermissionsList(): List<HealthPermission> {
 const val TEST_APP_PACKAGE_NAME = "android.healthconnect.controller.test.app"
 const val TEST_APP_PACKAGE_NAME_2 = "android.healthconnect.controller.test.app2"
 const val TEST_APP_PACKAGE_NAME_3 = "package.name.3"
+const val TEST_APP_PACKAGE_NAME_4 = "package.name.4"
+const val TEST_APP_PACKAGE_NAME_5 = "package.name.5"
+const val TEST_APP_PACKAGE_NAME_6 = "package.name.6"
 const val DEVICE_DATA_PROVIDER_PACKAGE_NAME = Constants.DEVICE_DATA_PROVIDER_PACKAGE
 const val UNSUPPORTED_TEST_APP_PACKAGE_NAME = "android.healthconnect.controller.test.app3"
 const val OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME = "android.healthconnect.controller.test.app4"
@@ -524,10 +576,15 @@ const val BODY_SENSORS_AND_HEALTH_TEST_APP_PACKAGE_NAME =
 const val TEST_APP_NAME = "Health Connect test app"
 const val TEST_APP_NAME_2 = "Health Connect test app 2"
 const val TEST_APP_NAME_3 = "Health Connect test app 3"
+const val TEST_APP_NAME_4 = "Health Connect test app 4"
+const val TEST_APP_NAME_5 = "Health Connect test app 5"
+const val TEST_APP_NAME_6 = "Health Connect test app 6"
 const val DEVICE_DATA_PROVIDER_APP_NAME = "Pixel 9a"
 const val OLD_APP_NAME = "Old permissions test app"
 const val MEDICAL_APP_NAME = "Medical permissions HC app"
 const val BODY_SENSORS_TEST_APP_NAME = "Body Sensors Test App"
+const val CALLING_PACKAGE_NAME = "com.example.calling.app"
+const val CALLING_APP_NAME = "Calling App"
 
 val TEST_APP =
     AppMetadata(packageName = TEST_APP_PACKAGE_NAME, appName = TEST_APP_NAME, icon = null)
@@ -535,6 +592,12 @@ val TEST_APP_2 =
     AppMetadata(packageName = TEST_APP_PACKAGE_NAME_2, appName = TEST_APP_NAME_2, icon = null)
 val TEST_APP_3 =
     AppMetadata(packageName = TEST_APP_PACKAGE_NAME_3, appName = TEST_APP_NAME_3, icon = null)
+val TEST_APP_4 =
+    AppMetadata(packageName = TEST_APP_PACKAGE_NAME_4, appName = TEST_APP_NAME_4, icon = null)
+val TEST_APP_5 =
+    AppMetadata(packageName = TEST_APP_PACKAGE_NAME_5, appName = TEST_APP_NAME_5, icon = null)
+val TEST_APP_6 =
+    AppMetadata(packageName = TEST_APP_PACKAGE_NAME_6, appName = TEST_APP_NAME_6, icon = null)
 val DEVICE_DATA_PROVIDER_APP =
     AppMetadata(
         packageName = DEVICE_DATA_PROVIDER_PACKAGE_NAME,
@@ -547,6 +610,67 @@ val OLD_TEST_APP =
         appName = OLD_APP_NAME,
         icon = null,
     )
+// endregion
+
+// region devices
+const val TEST_PHONE_SPN = "com.android.healthconnect.phone.jd5bdd37e1a8d3667a05d0abebfc4a89e"
+const val TEST_WATCH_SPN = "com.android.healthconnect.watch.jc45bd741a7123764b514e2c27df9fe41"
+const val TEST_PHONE_APP_NAME = "A phone"
+val TEST_PHONE_APP =
+    AppMetadata(packageName = TEST_PHONE_SPN, appName = TEST_PHONE_APP_NAME, icon = null)
+
+fun getDeviceDataSourcesInfo() =
+    setOf(
+        DeviceDataSourceInfo(
+            DataOrigin.Builder().setPackageName(TEST_WATCH_SPN).build(),
+            Device.Builder()
+                .setDisplayName("Some watch")
+                .setModel("Some model")
+                .setManufacturer("Some manufacturer")
+                .setType(Device.DEVICE_TYPE_WATCH)
+                .build(),
+            false,
+            listOf(
+                DeviceDataProviderInfo(
+                    "testDdp",
+                    "deviceId",
+                    "",
+                    "",
+                    setOf(
+                        DeviceDataTypeAdvertisement.Builder(SleepSessionRecord::class.java)
+                            .setAvailable(true)
+                            .setUserEnabled(true)
+                            .build()
+                    ),
+                )
+            ),
+        ),
+        DeviceDataSourceInfo(
+            DataOrigin.Builder().setPackageName(TEST_PHONE_SPN).build(),
+            Device.Builder()
+                .setDisplayName("Some phone")
+                .setModel("Some model")
+                .setManufacturer("Some manufacturer")
+                .setType(Device.DEVICE_TYPE_PHONE)
+                .build(),
+            true,
+            listOf(
+                DeviceDataProviderInfo(
+                    Constants.DEVICE_DATA_PROVIDER_PACKAGE,
+                    "phoneId",
+                    "",
+                    "",
+                    setOf(
+                        DeviceDataTypeAdvertisement.Builder(StepsRecord::class.java)
+                            .setAvailable(true)
+                            .setUserEnabled(true)
+                            .build()
+                    ),
+                )
+            ),
+        ),
+    )
+
 // endregion
 
 // PHR

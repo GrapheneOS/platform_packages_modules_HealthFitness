@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Engedélyek és adatok"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Kezelheti az egészségével és a fitnesztevékenységeivel kapcsolatos adatokat az eszközén, és szabályozhatja, hogy mely alkalmazások férhetnek hozzájuk."</string>
     <string name="data_title" msgid="4456619761533380816">"Adatok és hozzáférés"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Az egészségügyi nyilvántartás böngészése"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Megtekintheti az egészségügyi adatait és azt, hogy mely alkalmazások férhetnek hozzájuk."</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Egészségügyi dokumentáció böngészése"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Megtekintheti az egészségügyi dokumetációját és azt, hogy mely alkalmazások férhetnek hozzájuk."</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Minden kategória"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Minden kategória megtekintése"</string>
     <string name="no_data" msgid="1906986019249068659">"Nincs adat"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Eszközök"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Alkalmazásengedélyek"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Alkalmazások és engedélyek kezelése"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> alkalmazásból <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> rendelkezik hozzáféréssel"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> alkalmazásból <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> rendelkezik hozzáféréssel"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> alkalmazás rendelkezik hozzáféréssel"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> alkalmazás rendelkezik hozzáféréssel"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> alkalmazásból <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> rendelkezik hozzáféréssel"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> alkalmazásból <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> rendelkezik hozzáféréssel"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 alkalmazás rendelkezik hozzáféréssel}other{# alkalmazás rendelkezik hozzáféréssel}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Nincs"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Bejegyzés részletei"</string>
@@ -82,8 +80,10 @@
     <string name="cycle_tracking_category_lowercase" msgid="5245446435975317209">"cikluskövetés"</string>
     <string name="nutrition_category_uppercase" msgid="6665096097987741036">"Táplálkozás"</string>
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"táplálkozás"</string>
-    <string name="wellness_category_uppercase" msgid="5900304317921557780">"Wellness"</string>
+    <string name="wellness_category_uppercase" msgid="5900304317921557780">"Jóllét"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"wellness"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Tünetek"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"tünetek"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Adatok böngészése"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Adatok kezelése"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Adatok exportálása"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Összes alkalmazás"</string>
     <string name="can_read" msgid="4568261079308309564">"Olvashat <xliff:g id="PERMISSION_TYPE">%s</xliff:g> típusú adatokat"</string>
     <string name="can_write" msgid="5082414937218423823">"Írhat <xliff:g id="PERMISSION_TYPE">%s</xliff:g> típusú adatokat"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Inaktív alkalmazások"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Ezek az alkalmazások a továbbiakban nem olvashatnak be vagy írhatnak <xliff:g id="DATA_TYPE">%s</xliff:g> típusú adatokat, de továbbra is tárolhatnak adatokat a Health Connect szolgáltatásban"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Az alkalmazások többé nem olvashatnak vagy írhatnak <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> típusú adatokat, és a Health Connect a továbbiakban nem tárol <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> típusú adatokat."</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Inaktív adatforrások"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Ezek az adatforrások a továbbiakban nem olvashatnak vagy írhatnak <xliff:g id="DATA_TYPE">%s</xliff:g> típusú adatokat, de továbbra is tárolnak adatokat a Health Connect szolgáltatásban."</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Az adatforrások a továbbiakban nem olvashatnak vagy írhatnak <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> típusú adatokat, a Health Connect pedig már nem tárol <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> típusú adatokat."</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Ezek az adatok olyan információkat tartalmaznak, mint az aktív idő, a testmozgás típusa, a körök, ismétlések, edzések száma, valamint a csapásszámok"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Ezek az adatok olyan információkat tartalmaznak, mint az alvási fázisok és az alvásidőszakok"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Minden bejegyzés megtekintése"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Elégetett kalória olvasása"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Engedélyezi az alkalmazásnak az elégetett kalória olvasását"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Engedélyezi a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára, hogy hozzáférjen az adatokhoz a háttérben?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Ha engedélyezi, ez az alkalmazás hozzáférhet a fitnesz- és wellnessadatokhoz, valamint az egészségügyi nyilvántartásokhoz, amikor Ön nem használja az appot."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Ha engedélyezi, ez az alkalmazás hozzáférhet az egészségügyi nyilvántartásokhoz, amikor Ön nem használja az appot."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Ha engedélyezi, ez az alkalmazás hozzáférhet a fittségi és jólléti adatokhoz, valamint az egészségügyi dokumentációhoz, amikor Ön nem használja az alkalmazást."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Ha engedélyezi, ez az alkalmazás hozzáférhet az egészségügyi dokumentációhoz, amikor Ön nem használja az alkalmazást."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Ha engedélyezi, ez az alkalmazás hozzáférhet a fitnesz- és wellnessadatokhoz, amikor Ön nem használja az appot."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Ha engedélyezi, ez az alkalmazás hozzáférhet a Health Connect-adatokhoz, amikor Ön nem használja az appot."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Engedélyezi a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára a korábbi adatokhoz való hozzáférést?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Engedélyezi a további hozzáférést a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> ezekhez a Health Connect-beállításokhoz is hozzá kíván férni."</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Hozzáférés az összes adathoz a háttérben"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Hozzáférés az egészségügyi nyilvántartásokhoz a háttérben"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Hozzáférés az egészségügyi dokumentációhoz a háttérben"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Hozzáférés a fitnesz- és wellnessadatokhoz a háttérben"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen a fitnesz- és wellnessadatokhoz, valamint az egészségügyi nyilvántartásokhoz, amikor Ön nem használja az appot."</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen a fittségi és jólléti adatokhoz, valamint az egészségügyi dokumentációhoz, amikor Ön nem használja az alkalmazást."</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen ezekhez az adatokhoz, amikor Ön nem használja az appot."</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen ezekhez az adatokhoz, amikor Ön nem használja az appot."</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Hozzáférés az adatokhoz a háttérben"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Hozzáférés korábbi adatokhoz"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen a(z) <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> előtt hozzáadott Health Connect-adatokhoz."</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen az összes korábbi Health Connect-adathoz."</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> már hozzáférhet az Ön egészségügyi nyilvántartásának korábbi adataihoz."</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> már hozzáférhet az Ön egészségügyi dokumentációjának korábbi adataihoz."</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"További információ az engedélyekről"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Hozzáférés az összes adathoz a háttérben"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Hozzáférés az egészségügyi nyilvántartásokhoz a háttérben"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Hozzáférés az egészségügyi dokumentációhoz a háttérben"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Hozzáférés a fitnesz- és wellnessadatokhoz a háttérben"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen a fitnesz- és wellnessadatokhoz, valamint az egészségügyi nyilvántartásokhoz, amikor Ön nem használja az appot."</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen a fittségi és jólléti adatokhoz, valamint az egészségügyi dokumentációhoz, amikor Ön nem használja az alkalmazást."</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen ezekhez az adatokhoz, amikor Ön nem használja az appot."</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen ezekhez az adatokhoz, amikor Ön nem használja az appot."</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Hozzáférés az adatokhoz a háttérben"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen a(z) <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> előtt hozzáadott Health Connect-adatokhoz."</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen az összes korábbi Health Connect-adathoz."</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Jelenleg nem olvashatók fitneszadatok, mert a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára nincsenek megadva az olvasási engedélyek."</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> már hozzáférhet az Ön egészségügyi nyilvántartásának korábbi adataihoz. Ha ezt módosítani szeretné, kapcsolja ki az egészségügyi nyilvántartásra vonatkozó engedélyeket az alkalmazásnál."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Egészségügyi nyilvántartási engedélyek kezelése"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> már hozzáférhet az Ön egészségügyi dokumentációjának korábbi adataihoz. Ha ezt módosítani szeretné, kapcsolja ki az egészségügyi dokumentációra vonatkozó engedélyeket az alkalmazásnál."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Egészségügyi dokumentációra vonatkozó engedélyek kezelése"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Engedélyezzen legalább egy olvasási engedélyt az alkalmazáshoz való háttérbeli vagy korábbi adathozzáférés bekapcsolásához"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Engedélyezzen legalább egy olvasási engedélyt az alkalmazáshoz való háttérhozzáférés bekapcsolásához"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Engedélyezzen legalább egy olvasási engedélyt az alkalmazáshoz való korábbi adathozzáférés bekapcsolásához"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Engedélyezheti, hogy ez az alkalmazás hozzáférjen az összes korábbi Health Connect-adathoz."</string>
     <string name="background_read_description" msgid="3203594555849969283">"Annak engedélyezése, hogy ez az alkalmazás hozzáférjen a Health Connect-adatokhoz, amikor Ön nem használja az appot."</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Annak engedélyezése, hogy ez az alkalmazás eszköz-UDI-t írjon a Health Connect-adatokba"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Aktívan elégetett kalória"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"aktívan elégetett kalória"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Aktívan elégetett kalóriára vonatkozó adatok olvasása"</string>
@@ -246,8 +247,8 @@
     <string name="waist_circumference_lowercase_label" msgid="7389714051869012003">"derékbőség"</string>
     <string name="waist_circumference_read_content_description" msgid="7742632529989685413">"Derékbőségre vonatkozó adatok olvasása"</string>
     <string name="waist_circumference_write_content_description" msgid="6455311628964793644">"Derékbőségre vonatkozó adatok írása"</string>
-    <string name="weight_uppercase_label" msgid="2240396607601785080">"Tömeg"</string>
-    <string name="weight_lowercase_label" msgid="6592458247010013299">"tömeg"</string>
+    <string name="weight_uppercase_label" msgid="2240396607601785080">"Súly"</string>
+    <string name="weight_lowercase_label" msgid="6592458247010013299">"súly"</string>
     <string name="weight_read_content_description" msgid="3270514859844811665">"Tömegre vonatkozó adatok olvasása"</string>
     <string name="weight_write_content_description" msgid="555486014471042366">"Tömegre vonatkozó adatok írása"</string>
     <string name="cervical_mucus_uppercase_label" msgid="7479786340673820763">"Méhnyaknyák"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"két menstruáció közötti vérzés"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Két menstruáció közötti vérzéssel kapcsolatos adatok olvasása"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Két menstruáció közötti vérzéssel kapcsolatos adatok írása"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Menstruációs ciklus fázisa"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"menstruációs ciklus fázisa"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Menstruációs ciklus fázisának olvasása"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Menstruációs ciklus fázisának írása"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menstruáció"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menstruáció"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Menstruációra vonatkozó adatok olvasása"</string>
@@ -306,7 +311,7 @@
     <string name="heart_rate_lowercase_label" msgid="693492686337628283">"pulzusszám"</string>
     <string name="heart_rate_read_content_description" msgid="4165867166260001259">"Pulzusszámra vonatkozó adatok olvasása"</string>
     <string name="heart_rate_write_content_description" msgid="2876667918366409170">"Pulzusszámra vonatkozó adatok írása"</string>
-    <string name="heart_rate_variability_uppercase_label" msgid="2047887230527012536">"Pulzusszám változékonysága"</string>
+    <string name="heart_rate_variability_uppercase_label" msgid="2047887230527012536">"Szívfrekvencia-variabilitás"</string>
     <string name="heart_rate_variability_lowercase_label" msgid="2332638559415663836">"pulzusszám változékonysága"</string>
     <string name="heart_rate_variability_read_content_description" msgid="5812707457872629556">"Pulzusszám változékonyságára vonatkozó adatok olvasása"</string>
     <string name="heart_rate_variability_write_content_description" msgid="3628171603035566114">"Pulzusszám változékonyságára vonatkozó adatok írása"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"bőrhőmérséklet"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Bőrhőmérséklet olvasása"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Bőrhőmérséklet írása"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Ez magában foglalja a Health Connect szolgáltatással szinkronizált és hozzáadott összes egészségügyi nyilvántartást. Ez nem feltétlenül az Ön teljes egészségügyi nyilvántartása, és nem tartalmazza az egészségügyi nyilvántartásai egészségügyi leírását."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Teljes egészségügyi nyilvántartás"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"teljes egészségügyi nyilvántartás"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Teljes egészségügyi nyilvántartás írása"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Ez magában foglalja a Health Connect szolgáltatással szinkronizált és a szolgáltatáshoz hozzáadott teljes egészségügyi dokumentációt. Ez nem feltétlenül az Ön teljes egészségügyi dokumentációja, és nem tartalmazza az egészségügyi dokumentáció egészségügyi leírását."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Minden egészségügyi dokumentáció"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"minden egészségügyi dokumentáció"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Minden egészségügyi dokumentáció írása"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Allergia"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"allergia"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Allergiainformációk olvasása"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"alkoholfogyasztás"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Alkoholfogyasztási adatok olvasása"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Alkoholfogyasztási adatok írása"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Köhögés"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"köhögés"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Tünetek olvasása"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Tünetek írása"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Ismeretlen"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Mérsékelt"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Közepes"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Súlyos"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Olvasási jogosultság a(z) „<xliff:g id="APP_NAME">%1$s</xliff:g>” alkalmazásnak"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Írási jogosultság a(z) „<xliff:g id="APP_NAME">%1$s</xliff:g>” alkalmazásnak"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Engedélyezés"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Összes engedélyezése"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Tiltás"</string>
-    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Adja meg, hogy az alkalmazás milyen adatokat olvashasson, illetve írhasson a Health Connect számára."</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Engedélyezés és folytatás"</string>
+    <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Adja meg, hogy az alkalmazás milyen adatokat olvashat, illetve írhat a Health Connectbe."</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Adja meg, hogy az alkalmazás milyen adatokat olvashasson a Health Connectből."</string>
-    <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Adja meg, hogy az alkalmazás milyen adatokat írhasson a Health Connect számára."</string>
-    <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Adja meg, hogy az alkalmazás milyen adatokat olvashasson, illetve írhasson a Health Connect számára."</string>
+    <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Adja meg, hogy az alkalmazás milyen adatokat írhat a Health Connectbe."</string>
+    <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Adja meg, hogy az alkalmazás milyen adatokat olvashat, illetve írhat a Health Connectbe."</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Adja meg, hogy az alkalmazás milyen adatokat olvashasson a Health Connectből."</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Adatok megosztása az alkalmazások között"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Adatok forrása: <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Annak engedélyezése, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazás a Health Connect használatával beolvassa a más alkalmazásokból származó adatokat ezen az eszközön"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Alkalmazások és eszközök szinkronizálása"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Annak engedélyezése, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazás a Health Connect használatával beolvassa a más alkalmazásokból vagy eszközökről származó adatokat ezen az eszközön. Ezeket az adatokat más alkalmazások is olvashatják, amelyeknek hozzáférést ad."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Azok az alkalmazások, amelyek szinkronizálhatják ezeket az adatokat"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> "<a href="%2$s">"adatvédelmi irányelveiben"</a>" tájékozódhat arról, hogy az alkalmazás hogyan használja fel az Ön adatait."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"A Health Connect segítségével több alkalmazás között is megoszthatja egészségügyi és fitneszadatait. Ezzel statisztikákhoz és élményekhez juthat hozzá, és közben adatai is biztonságban maradnak."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Eszközök, amelyek szinkronizálhatják ezeket az adatokat"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Az engedélyezéshez lépjen az eszközbeállításokhoz"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Az összes engedély bekapcsolása a következőhöz: <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"A Health Connect segítségével több adatforrás között is megoszthatja egészségügyi és fitneszadatait. Ezzel statisztikákhoz és élményekhez juthat hozzá, és közben adatai is biztonságban maradnak."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"További információ a Health Connectről"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"kibontás"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"összecsukás"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Olvasási hozzáférés megadásával az alkalmazás olvashatja az új és az elmúlt 30 napból származó adatokat."</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Olvasási hozzáférés megadásával az alkalmazás olvashatja az új és korábbi adatokat."</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Engedélyezi, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> hozzáférjen a Health Connect szolgáltatáshoz?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Engedélyezi a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára a fittség- és jóllétadatokhoz való hozzáférést?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazás adatkezeléséről bővebben a következő oldalon tájékozódhat: <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"adatvédelmi irányelvek"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Engedélyezi a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára, hogy hozzáférjen az Ön egészségügyi adataihoz?"</string>
-    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Ha hozzáférést biztosít számára, az alkalmazás olvashatja és írhatja a különböző (például az allergiákkal, a laboratóriumi eredményekkel, az oltásokkal stb. kapcsolatos) adatokat.\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Ha hozzáférést biztosít számára, az alkalmazás olvashatja a különböző (például az allergiákkal, a laboratóriumi eredményekkel, az oltásokkal stb. kapcsolatos) adatokat.\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Az egészségügyi nyilvántartások"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Engedélyezi a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> számára, hogy hozzáférjen az Ön egészségügyi dokumentációjához?"</string>
+    <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Ha hozzáférést biztosít számára, az alkalmazás olvashatja és írhatja a különböző (például az allergiákkal, a laborvizsgálati eredményekkel, az oltásokkal stb. kapcsolatos) adatokat.\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Ha hozzáférést biztosít számára, az alkalmazás olvashatja a különböző (például az allergiákkal, a laborvizsgálati eredményekkel, az oltásokkal stb. kapcsolatos) adatokat.\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Az egészségügyi dokumentációról"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"A megosztani kívánt adatok a következőket tartalmazzák:"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Ha engedélyezi, a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> megoszthatja az egészségügyi nyilvántartásokat a Health Connect szolgáltatással."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Szinkronizálhatja a különböző alkalmazásokból és forrásokból származó egészségügyi adatait, hogy egy helyen tárolhassa őket"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Ha engedélyezi, a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> megoszthatja az Ön egészségügyi dokumentációját a Health Connect szolgáltatással."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Szinkronizálhatja a különböző alkalmazásokból és forrásokból származó egészségügyi dokumentációit, hogy egy helyen tárolhassa őket"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Az összes engedélyt megvonja?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Összes eltávolítása"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> adatai is törlődjenek a Health Connectből"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Eltávolítja az összes fitnesz- és wellnessengedélyt?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazásból származó fitneszadatok is legyenek törölve a Health Connect szolgáltatásból"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Megvonja az összes egészségügyi nyilvántartási engedélyt?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazásból származó egészségügyi nyilvántartás is legyen törölve a Health Connect szolgáltatásból"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Megvonja a minden egészségügyi dokumentáció engedélyét?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazásból származó egészségügyi dokumentáció is legyen törölve a Health Connect szolgáltatásból"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt ilyen adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt ilyen (például háttér-) adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt ilyen (például korábbi) adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt (például háttér-) adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt (például korábbi) adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> a továbbiakban nem olvashatja vagy írhatja a Health Connect szolgáltatásban tárolt (például háttér- vagy korábbi) adatokat.\n\nEz nem befolyásolja azokat az egyéb (például a kamerához, a mikrofonhoz vagy a helyadatokhoz tartozó) engedélyeket, amelyekkel ez az alkalmazás esetleg rendelkezik."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazásból származó fitneszadatok és egészségügyi nyilvántartás törlése a Health Connect szolgáltatásból"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"A(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazásból származó fitneszadatok és egészségügyi dokumentáció is legyen törölve a Health Connect szolgáltatásból"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Az alkalmazásra vonatkozó engedélyek visszavonva"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Az összes Health Connect-adat is legyen törölve"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Következő nap"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Engedélyek"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Fittség és jóllét"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Edzés, alvás, táplálkozás és egyéb"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Egészségügyi nyilvántartás"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"egészségügyi nyilvántartás"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Egészségügyi dokumentáció"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"egészségügyi dokumentáció"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Laborok, gyógyszerek, oltások stb."</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Eltávolított alkalmazásengedélyek"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"A Health Connect eltávolította a következőnek megadott engedélyeket: <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -530,7 +552,7 @@
     <string name="export_invalid_storage" msgid="1459055934301871321">"Válassza ki azt a felhőtárhely-alkalmazást, amelybe exportálni szeretné az adatait"</string>
     <string name="export_default_file_name" msgid="1146984404965754445">"Health Connect"</string>
     <string name="export_default_file_name_with_sequence" msgid="2380551038319211752">"Health Connect (<xliff:g id="EXPORT_SEQUENTIAL_NUMBER">%1$s</xliff:g>)"</string>
-    <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"Importálja a fájlt!"</string>
+    <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"Importálja a fájlt?"</string>
     <string name="import_confirmation_dialog_text" msgid="7274564242039735667">"A(z) <xliff:g id="FILE_NAME">%1$s</xliff:g> importálva lesz a Health Connect alkalmazásba"</string>
     <string name="import_confirmation_dialog_cancel_button" msgid="4323351978842360895">"Mégse"</string>
     <string name="import_confirmation_dialog_import_button" msgid="7090219024758375606">"Importálás"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"A Play Áruház megnyitása"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Kezdő lépések a Health Connect szolgáltatással"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"A Health Connect tárolja az egészségével és a fitnesztevékenységeivel kapcsolatos adatokat, így könnyedén szinkronizálhatja az eszközén lévő különböző alkalmazásokat."</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"A Health Connect tárolja és szinkronizálja az Ön különböző alkalmazásokból származó egészségügyi és fitneszadatait.\n\n"<b>"Fitnesszel és jólléttel kapcsolatos adatok,"</b>" például edzések, lépésszám, táplálkozás, alvás és egyebek\n\n"<b>"Egészségügyi nyilvántartások,"</b>" például oltások, laboratóriumi eredmények és egyebek"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"A Health Connect tárolja és szinkronizálja az Ön különböző alkalmazásokból származó egészségügyi és fitneszadatait.\n\n"<b>"Fittségi és jólléti adatok,"</b>" például edzések, lépésszám, táplálkozás, alvás és egyebek\n\n"<b>"Egészségügyi dokumentáció,"</b>" például oltások, laboratóriumi eredmények és egyebek"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"A Health Connect segítségével lehetősége van a következőkre:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Adatok megosztása az alkalmazásokkal"</b>\n"Beállíthatja, hogy az egyes alkalmazások milyen adatokat olvashatnak/írhatnak a Health Connectben."</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"A beállítások és az adatvédelem kezelése"</b>\n"Az alkalmazásengedélyek módosítása és az adatok kezelése bármikor."</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 kerekesszékes tolódzkodás}other{# kerekesszékes tolódzkodás}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 l}other{# l}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 liter}other{# liter}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 milliliter}other{# milliliter}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 emelet}other{# emelet}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 méter}other{# méter}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} vape-szívás}other{{quantity} vape-szívás}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} cigaretta}other{{quantity} cigaretta}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} ismeretlen"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Ismeretlen ital"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Sör"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Bor"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Vodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Whisky"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rum"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tequila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Lager"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Almabor"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Szaké"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Sócsú"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Szodzsu"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Mézsör"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Abszint"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brandy"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Koktél"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Adagolási mennyiség"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Térfogatszázalék"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Megjegyzések"</string>
+    <string name="details_title" msgid="8411891773854413790">"Részletek"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Follikuláris"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Luteális"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Ismeretlen fázis"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>. nap"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> p"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> ó <xliff:g id="MIN">%2$s</xliff:g> p"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> ó <xliff:g id="MIN">%2$s</xliff:g> p"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> óra"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 óra}other{# óra}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kalória}other{# kalória}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 kcal}other{# kcal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilojoule}other{# kilojoule}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalória}other{{formatted_count} kalória}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}other{{formatted_count} kcal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojoule}other{{formatted_count} kilojoule}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 százalék}other{# százalék}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Mégse"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Kész"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Automatikus törlés bekapcsolva. A(z) # hónapnál régebbi adatok törlődnek.}other{Automatikus törlés bekapcsolva. A(z) # hónapnál régebbi adatok törlődnek.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automatikus törlés kikapcsolva"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Alkalmazások elsőbbségének beállítása"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Ha egynél több alkalmazás ad hozzá <xliff:g id="DATA_TYPE">%s</xliff:g> típusú adatokat, a Health Connect a listában legelöl szereplő alkalmazást részesíti előnyben. Húzással átrendezheti az alkalmazásokat."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Mentés"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Folyamatban van a Health Connect visszaállítása"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Értem"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Frissítés szükséges"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Mielőtt folytatja az adatok visszaállítását, frissítse a telefon rendszerét."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Frissítés most"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Az adatok visszaállításának folytatásához frissítse az eszköz rendszerét."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Frissítések keresése"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Adatösszesítések"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Adatforrások"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Adjon adatforrásokat a listához annak megtekintéséhez, hogy miként változhatnak az adatösszesítések. Ha eltávolít egy adatforrást erről a listáról, akkor a továbbiakban az adott adatforrás adatai már nem szerepelnek az összesítésekben, de az adatforrás írási engedélye megmarad."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Az egészségügyi adatok fokozottabb biztonsága érdekében állítson be PIN-kódot, mintát vagy jelszót ezen az eszközön"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Képernyőzár beállítása"</string>
     <string name="select_all" msgid="837499881590001166">"Összes kijelölése"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"kiválasztás"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"A társított alkalmazások a továbbiakban nem tudják majd írni a Health Connect szolgáltatásból származó adatokat."</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Bejelölve"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nincs bejelölve"</string>
+    <string name="selected" msgid="2421505215017029361">"Kijelölve"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Nincs kijelölve"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Rendelkezésre áll edzési térképes útvonal"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Következő nap"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Következő hét"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Írási hozzáférés"</string>
     <string name="read_access" msgid="3317759826769372785">"Olvasási hozzáférés"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="OTHER_NUMBER">%2$d</xliff:g>/<xliff:g id="NUMBER_0">%1$d</xliff:g> alkalmazás kapott engedélyt"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Nincsenek kérelmező alkalmazások"</string>
     <string name="allowed" msgid="4158456017482263737">"Engedélyezve"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Jelenlegi eszköz"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Ismeretlen eszköz"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Eszközadatok"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Az eszköz által gyűjtött adatokat a Health Connect tárolja, és a társított alkalmazások itt férnek hozzájuk"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Az eszköz által gyűjtött adatokat a Health Connect tárolja, és a társított alkalmazások itt férnek hozzájuk"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Ez az eszköz nem támogatja a lépésszámlálást, de továbbra is tárol adatokat a Health Connect szolgáltatásban"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Ez az eszköz nem számolja a lépéseket"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Írhat"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Eszközadatok"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Eszköz kezelése"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Eszközadatok megtekintése"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"A telefonján nyomon követett lépések a Health Connectben jelennek meg."</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Az eszköz által nyomon követett lépéseket mostantól a Health Connect tárolja, a társított alkalmazások pedig itt férhetnek hozzájuk."</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Szinkronizálás a Health Connect szolgáltatással"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"A telefonján nyomon követett lépések a Health Connectben jelennek meg."</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Az eszköz által nyomon követett lépéseket mostantól a Health Connect tárolja, a társított alkalmazások pedig itt férhetnek hozzájuk."</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Elvetés"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Ellenőrzés"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"A lépések a Health Connectben találhatók"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Az eszköz által nyomon követett lépéseket mostantól a Health Connect tárolja, a társított alkalmazások pedig itt férhetnek hozzájuk."</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"A lépések a Health Connectben találhatók"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Az eszköz által nyomon követett lépéseket mostantól a Health Connect tárolja, a társított alkalmazások pedig itt férhetnek hozzájuk."</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"A telefonján nyomon követett tevékenységadatok a Health Connectben jelennek meg."</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Az eszköz által nyomon követett lépéseket, távolságot és kalóriákat mostantól a Health Connect tárolja, a társított alkalmazások pedig itt férhetnek hozzájuk."</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Saját egészségügyi alkalmazások"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Saját egészségügyi adatok"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Beállítások"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"A Health Connect segítségével több adatforrás között is megoszthatja egészségügyi és fitneszadatait. Ezzel statisztikákhoz és élményekhez juthat hozzá, és közben adatai is biztonságban maradnak."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"További információ a Health Connectről"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"A saját adatok és annak megtekintése, hogy mely adatforrások férhetnek hozzájuk."</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Az Ön adatait nemrég használó alkalmazások"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Az egészségügyi adatokhoz hozzáférő eszközök áttekintése"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Ha olyan appokat telepít, amelyek működnek a Health Connect szolgáltatással, azok itt fognak megjelenni"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Kompatibilis appok megtekintése"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"További egészségügyi appok"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Nincs csatlakoztatva"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Kattintson az alkalmazás Health Connecthez való csatlakoztatásához"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Szabályozhatja, hogy mely eszközök szinkronizálhatnak adatokat a Health Connect szolgáltatással"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Engedélyezett"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Nem engedélyezett"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Ez a telefon"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Eszközhozzáférés"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g> beállításai"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ALL_TYPES">%2$d</xliff:g>/<xliff:g id="ENABLED_TYPES">%1$d</xliff:g> engedélyezve"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Ismeretlen"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Óra"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Mérleg"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Gyűrű"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Fejre tehető"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Fitneszszíj"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Mellkaspánt"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Okoskijelző"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Fogyasztói orvosi eszköz"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Szemüveg"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Hallható"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Fitneszgép"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Fitneszfelszerelés"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Hordozható számítógép"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Mérőműszer"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Most nem"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Minden tünet"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"tünetek"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Pattanásokra vonatkozó adatok olvasása"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Pattanásokra vonatkozó adatok írása"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Töredező körmökre vonatkozó adatok olvasása"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Töredező körmökre vonatkozó adatok írása"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Égő száj érzésre vonatkozó adatok olvasása"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Égő száj érzésre vonatkozó adatok írása"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Hidegrázásra vonatkozó adatok olvasása"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Hidegrázásra vonatkozó adatok írása"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Kiszáradásra vonatkozó adatok olvasása"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Kiszáradásra vonatkozó adatok írása"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Száraz bőrre vonatkozó adatok olvasása"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Száraz bőrre vonatkozó adatok írása"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Lázra vonatkozó adatok olvasása"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Lázra vonatkozó adatok írása"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Ízületi fájdalomra vonatkozó adatok olvasása"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Ízületi fájdalomra vonatkozó adatok írása"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Ízületi merevségre vonatkozó adatok olvasása"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Ízületi merevségre vonatkozó adatok írása"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Izomfájdalomra vonatkozó adatok olvasása"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Izomfájdalomra vonatkozó adatok írása"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Eszméletvesztésre vonatkozó adatok olvasása"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Eszméletvesztésre vonatkozó adatok írása"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Csökkentett edzéskapacitásra vonatkozó adatok olvasása"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Csökkentett edzéskapacitásra vonatkozó adatok írása"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Megmagyarázhatatlan súlyváltozásokra vonatkozó adatok olvasása"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Megmagyarázhatatlan súlyváltozásokra vonatkozó adatok írása"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Általános testi fájdalomra vonatkozó adatok olvasása"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Általános testi fájdalomra vonatkozó adatok írása"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Fáradtságra vonatkozó adatok olvasása"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Fáradtságra vonatkozó adatok írása"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Székrekedésre vonatkozó adatok olvasása"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Székrekedésre vonatkozó adatok írása"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Hasmenésre vonatkozó adatok olvasása"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Hasmenésre vonatkozó adatok írása"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Étvágytalanságra vonatkozó adatok olvasása"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Étvágytalanságra vonatkozó adatok írása"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Émelygésre vonatkozó adatok olvasása"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Émelygésre vonatkozó adatok írása"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Gyomorfájdalomra vonatkozó adatok olvasása"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Gyomorfájdalomra vonatkozó adatok írása"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Hányásra vonatkozó adatok olvasása"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Hányásra vonatkozó adatok írása"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Mellkasi fájdalomra vonatkozó adatok olvasása"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Mellkasi fájdalomra vonatkozó adatok írása"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Mellkasi szorító érzésre vonatkozó adatok olvasása"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Mellkasi szorító érzésre vonatkozó adatok írása"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Köhögésre vonatkozó adatok olvasása"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Köhögésre vonatkozó adatok írása"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Szívdobogásérzésre vonatkozó adatok olvasása"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Szívdobogásérzésre vonatkozó adatok írása"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Légszomjra vonatkozó adatok olvasása"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Légszomjra vonatkozó adatok írása"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Zihálásra vonatkozó adatok olvasása"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Zihálásra vonatkozó adatok írása"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Gyomorégésre vonatkozó adatok olvasása"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Gyomorégésre vonatkozó adatok írása"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Kihagyott szívverésre vonatkozó adatok olvasása"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Kihagyott szívverésre vonatkozó adatok írása"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Gyors, lüktető vagy szabálytalan szívverésre vonatkozó adatok olvasása"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Gyors, lüktető vagy szabálytalan szívverésre vonatkozó adatok írása"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Nyelési nehézségre vonatkozó adatok olvasása"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Nyelési nehézségre vonatkozó adatok írása"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Szédülésre vonatkozó adatok olvasása"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Szédülésre vonatkozó adatok írása"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Fülfájásra vonatkozó adatok olvasása"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Fülfájásra vonatkozó adatok írása"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Hajhullásra vonatkozó adatok olvasása"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Hajhullásra vonatkozó adatok írása"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Fejfájásra vonatkozó adatok olvasása"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Fejfájásra vonatkozó adatok írása"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Orrfolyásra vonatkozó adatok olvasása"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Orrfolyásra vonatkozó adatok írása"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Tüsszentésre vonatkozó adatok olvasása"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Tüsszentésre vonatkozó adatok írása"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Torokfájásra vonatkozó adatok olvasása"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Torokfájásra vonatkozó adatok írása"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Orrdugulásra vonatkozó adatok olvasása"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Orrdugulásra vonatkozó adatok írása"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Hátfájásra vonatkozó adatok olvasása"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Hátfájásra vonatkozó adatok írása"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Alsó háti szakaszban érzett fájdalomra vonatkozó adatok olvasása"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Alsó háti szakaszban érzett fájdalomra vonatkozó adatok írása"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Hőhullámokra vonatkozó adatok olvasása"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Hőhullámokra vonatkozó adatok írása"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Éjszakai izzadásra vonatkozó adatok olvasása"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Éjszakai izzadásra vonatkozó adatok írása"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Vizesedésre vonatkozó adatok olvasása"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Vizesedésre vonatkozó adatok írása"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Kívánósságra vonatkozó adatok olvasása"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Kívánósságra vonatkozó adatok írása"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Puffadásra vonatkozó adatok olvasása"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Puffadásra vonatkozó adatok írása"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Görcsökre vonatkozó adatok olvasása"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Görcsökre vonatkozó adatok írása"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Hasi fájdalomra vonatkozó adatok olvasása"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Hasi fájdalomra vonatkozó adatok írása"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Mellérzékenységre vonatkozó adatok olvasása"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Mellérzékenységre vonatkozó adatok írása"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Kismedencei fájdalomra vonatkozó adatok olvasása"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Kismedencei fájdalomra vonatkozó adatok írása"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Hüvelyszárazságra vonatkozó adatok olvasása"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Hüvelyszárazságra vonatkozó adatok írása"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Hüvelyi viszketésre vonatkozó adatok olvasása"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Hüvelyi viszketésre vonatkozó adatok írása"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Agyi ködre vonatkozó adatok olvasása"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Agyi ködre vonatkozó adatok írása"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Hangulatváltozásra vonatkozó adatok felolvasása"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Hangulatváltozásra vonatkozó adatok írása"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Emlékezetkiesésre vonatkozó adatok olvasása"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Emlékezetkiesésre vonatkozó adatok írása"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Álmosságra vonatkozó adatok olvasása"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Álmosságra vonatkozó adatok írása"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Alvási változásokra vonatkozó adatok olvasása"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Alvási változásokra vonatkozó adatok írása"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Álmatlanságra vonatkozó adatok olvasása"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Álmatlanságra vonatkozó adatok írása"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Horkolásra vonatkozó adatok olvasása"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Horkolásra vonatkozó adatok írása"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Pattanások"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"pattanások"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Hasi fájdalom"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"hasi fájdalom"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Hátfájás"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"hátfájás"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Puffadás"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"puffadás"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Agyi köd"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"agyi köd"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Mellérzékenység"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"mellérzékenység"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Töredező körmök"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"töredező körmök"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Égő száj"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"égő száj"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Mellkasi fájdalom"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"mellkasi fájdalom"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Mellkasi szorítás"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"mellkasi szorítás"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Hidegrázás"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"hidegrázás"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Székrekedés"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"székrekedés"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Köhögés"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"köhögés"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Görcsök"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"görcsök"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Kívánósság"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"kívánósság"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Kiszáradás"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"kiszáradás"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Hasmenés"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"hasmenés"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Nyelési nehézség"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"nyelési nehézség"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Szédülés"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"szédülés"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Száraz bőr"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"száraz bőr"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Fülfájás"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"fülfájás"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Fáradtság"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"fáradtság"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Láz"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"láz"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Általános testi fájdalom"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"általános testi fájdalom"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Hajhullás"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"hajhullás"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Fejfájás"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"fejfájás"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Gyomorégés"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"gyomorégés"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Szívdobogásérzés"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"szívdobogásérzés"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Hőhullámok"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"hőhullámok"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Álmatlanság"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"álmatlanság"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Ízületi fájdalom"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"ízületi fájdalom"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Ízületi merevség"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"ízületi merevség"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Étvágytalanság"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"étvágytalanság"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Eszméletvesztés"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"eszméletvesztés"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Fájdalom az alsó háti szakaszban"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"fájdalom az alsó háti szakaszban"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Emlékezetkiesés"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"emlékezetkiesés"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Hangulatváltozás"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"hangulatváltozás"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Izomfájdalom"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"izomfájdalom"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Émelygés"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"émelygés"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Éjszakai izzadás"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"éjszakai izzadás"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Kismedencei fájdalom"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"kismedencei fájdalom"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Gyors, lüktető vagy szabálytalan szívverés"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"gyors, lüktető vagy szabálytalan szívverés"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Csökkent edzéskapacitás"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"csökkent edzéskapacitás"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Orrfolyás"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"orrfolyás"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Légszomj"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"légszomj"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Kihagyott szívverés"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"kihagyott szívverés"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Alvási változások"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"alvási változások"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Álmosság"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"álmosság"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Tüsszentés"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"tüsszentés"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Horkolás"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"horkolás"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Torokfájás"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"torokfájás"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Gyomorfájdalom"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"gyomorfájdalom"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Orrdugulás"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"orrdugulás"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Megmagyarázhatatlan súlyváltozások"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"megmagyarázhatatlan súlyváltozások"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Hüvelyszárazság"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"hüvelyszárazság"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Hüvelyi viszketés"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"hüvelyi viszketés"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Hányás"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"hányás"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Vizesedés"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"vizesedés"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Zihálás"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"zihálás"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>/<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> kijelölve"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Az összesítési kártya adatkategóriája"</string>
 </resources>

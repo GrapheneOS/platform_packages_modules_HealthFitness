@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.IntervalRecord;
 import android.os.Parcel;
 
@@ -25,10 +26,10 @@ import java.util.Set;
  * Parent class for all the Series type records.
  *
  * <p>U -> Sample type for series record
- *
- * @hide
  */
-public abstract class SeriesRecordInternal<T extends IntervalRecord, U>
+@Hide
+public abstract class SeriesRecordInternal<
+                T extends IntervalRecord, U extends SeriesRecordInternal.Sample>
         extends IntervalRecordInternal<T> {
     public SeriesRecordInternal() {
         super();
@@ -38,7 +39,10 @@ public abstract class SeriesRecordInternal<T extends IntervalRecord, U>
         super(parcel);
     }
 
-    public abstract Set<? extends Sample> getSamples();
+    public abstract Set<U> getSamples();
+
+    /** Add a sample to the record. */
+    public abstract void addSample(U sample);
 
     /** Base class for the series data stored in {@link SeriesRecordInternal} types */
     public interface Sample {}

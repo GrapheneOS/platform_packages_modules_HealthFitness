@@ -38,6 +38,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getDed
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.OR;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -51,24 +52,25 @@ import android.health.connect.datatypes.AggregationType;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.internal.datatypes.RecordInternal;
-import android.util.ArrayMap;
 import android.util.Pair;
 import android.util.Slog;
 
 import androidx.annotation.Nullable;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
 import com.android.server.healthconnect.fitness.RecordDeleteTableRequest;
 import com.android.server.healthconnect.fitness.RecordReadTableRequest;
-import com.android.server.healthconnect.fitness.RecordUpsertTableRequest;
 import com.android.server.healthconnect.fitness.aggregation.AggregateParams;
 import com.android.server.healthconnect.fitness.aggregation.AggregateRecordRequest;
 import com.android.server.healthconnect.fitness.aggregation.TimeSplits;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataProviderMetadataHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.storage.TransactionManager;
+import com.android.server.healthconnect.storage.request.AlterTableRequest;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.DeleteTableRequest;
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
@@ -84,6 +86,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -92,9 +95,8 @@ import java.util.UUID;
 
 /**
  * Parent class for all the helper classes for all the records
- *
- * @hide
  */
+@Hide
 public abstract class RecordHelper<T extends RecordInternal<?>> {
     public static final String PRIMARY_COLUMN_NAME = "row_id";
     public static final String UUID_COLUMN_NAME = "uuid";
@@ -103,6 +105,10 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
     public static final String LAST_MODIFIED_TIME_COLUMN_NAME = "last_modified_time";
     public static final String RECORDING_METHOD_COLUMN_NAME = "recording_method";
     public static final String DEVICE_INFO_ID_COLUMN_NAME = "device_info_id";
+
+    // This allows safe transactions size of 5MB which is the allowed limit for insertion as per
+    // RateLimiter
+    public static final int MAX_SERIES_SAMPLES_PER_READ = 250000;
     private static final String CLIENT_RECORD_VERSION_COLUMN_NAME = "client_record_version";
     private static final String DEDUPE_HASH_COLUMN_NAME = "dedupe_hash";
     private static final List<Pair<String, Integer>> UNIQUE_COLUMNS_INFO =
@@ -111,8 +117,39 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                     new Pair<>(UUID_COLUMN_NAME, UpsertTableRequest.TYPE_BLOB));
     @RecordTypeIdentifier.RecordType private final int mRecordIdentifier;
 
+    /**
+     * Public because it is used in {@link
+     * com.android.server.healthconnect.storage.DevelopmentDatabaseHelper} to check if the DDP
+     * upgrade has already been applied.
+     */
+    public static final String DDP_ID_COLUMN_NAME = "device_data_provider_id";
+
     RecordHelper(@RecordTypeIdentifier.RecordType int recordIdentifier) {
         mRecordIdentifier = recordIdentifier;
+    }
+
+    /**
+     * Returns the set of per-record permissions required to write the specified record. The default
+     * implementation returns an empty set, assuming category-level checks are sufficient.
+     */
+    public Set<String> getPerRecordWritePermissions(RecordInternal<?> record) {
+        return Collections.emptySet();
+    }
+
+    /**
+     * Returns a set of granular read permissions that apply to this record type. The default
+     * implementation returns an empty set.
+     */
+    public Set<String> getGranularReadPermissions() {
+        return Collections.emptySet();
+    }
+
+    /**
+     * Returns the set of write permissions that are checked at per-record level for this record
+     * type. The default implementation returns an empty set.
+     */
+    public Set<String> getAllPerRecordWritePermissions() {
+        return Collections.emptySet();
     }
 
     /** Database migration. Introduces automatic local time generation. */
@@ -122,6 +159,10 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
     public int getRecordIdentifier() {
         return mRecordIdentifier;
     }
+
+    /** Function to enforce any checks before the records are upserted. */
+    public void enforcePreUpsertChecks(
+            List<RecordInternal<?>> records, TransactionManager transactionManager) {}
 
     /**
      * @return {@link AggregateRecordRequest} corresponding to {@code aggregationType}
@@ -285,87 +326,87 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
      * helper
      */
     public final CreateTableRequest getCreateTableRequest() {
-        return new CreateTableRequest(getMainTableName(), getColumnInfo())
-                .addForeignKey(
-                        DeviceInfoHelper.TABLE_NAME,
-                        Collections.singletonList(DEVICE_INFO_ID_COLUMN_NAME),
-                        Collections.singletonList(PRIMARY_COLUMN_NAME))
-                .addForeignKey(
-                        AppInfoHelper.TABLE_NAME,
-                        Collections.singletonList(APP_INFO_ID_COLUMN_NAME),
-                        Collections.singletonList(PRIMARY_COLUMN_NAME))
-                .setChildTableRequests(getChildTableCreateRequests())
+        CreateTableRequest request =
+                new CreateTableRequest(getMainTableName(), getColumnInfo())
+                        .addForeignKey(
+                                DeviceInfoHelper.TABLE_NAME,
+                                Collections.singletonList(DEVICE_INFO_ID_COLUMN_NAME),
+                                Collections.singletonList(PRIMARY_COLUMN_NAME))
+                        .addForeignKey(
+                                AppInfoHelper.TABLE_NAME,
+                                Collections.singletonList(APP_INFO_ID_COLUMN_NAME),
+                                Collections.singletonList(PRIMARY_COLUMN_NAME));
+
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            request.addForeignKey(
+                    DeviceDataProviderMetadataHelper.TABLE_NAME,
+                    Collections.singletonList(DDP_ID_COLUMN_NAME),
+                    Collections.singletonList(PRIMARY_COLUMN_NAME));
+        }
+
+        request.setChildTableRequests(getChildTableCreateRequests())
                 .setGeneratedColumnInfo(getGeneratedColumnInfo());
+
+        return request;
     }
 
     /** Gets {@link UpsertTableRequest} from {@code recordInternal}. */
-    public RecordUpsertTableRequest getUpsertTableRequest(RecordInternal<?> recordInternal) {
-        return getUpsertTableRequest(recordInternal, null);
-    }
-
     @SuppressWarnings("unchecked")
-    public RecordUpsertTableRequest getUpsertTableRequest(
-            RecordInternal<?> recordInternal,
-            @Nullable ArrayMap<String, Boolean> extraWritePermissionToStateMap) {
+    public UpsertTableRequest getUpsertTableRequest(
+            RecordInternal<?> recordInternal, Set<String> grantedPerRecordWritePermissions) {
         ContentValues upsertValues = getContentValues((T) recordInternal);
-        updateUpsertValuesIfRequired(upsertValues, extraWritePermissionToStateMap);
-        UpsertTableRequest upsertTableRequest =
-                new UpsertTableRequest(getMainTableName(), upsertValues, UNIQUE_COLUMNS_INFO)
-                        .setRequiresUpdateClause(
-                                new UpsertTableRequest.IRequiresUpdate() {
-                                    @Override
-                                    public boolean requiresUpdate(
-                                            Cursor cursor,
-                                            ContentValues contentValues,
-                                            UpsertTableRequest request) {
-                                        final UUID newUUID =
-                                                StorageUtils.convertBytesToUUID(
-                                                        contentValues.getAsByteArray(
-                                                                UUID_COLUMN_NAME));
-                                        final UUID oldUUID =
-                                                StorageUtils.getCursorUUID(
-                                                        cursor, UUID_COLUMN_NAME);
+        updateUpsertValuesIfRequired(upsertValues, grantedPerRecordWritePermissions);
+        return new UpsertTableRequest(getMainTableName(), upsertValues, UNIQUE_COLUMNS_INFO)
+                .setRequiresUpdateClause(
+                        new UpsertTableRequest.IRequiresUpdate() {
+                            @Override
+                            public boolean requiresUpdate(
+                                    Cursor cursor,
+                                    ContentValues contentValues,
+                                    UpsertTableRequest request) {
+                                final UUID newUUID =
+                                        StorageUtils.convertBytesToUUID(
+                                                contentValues.getAsByteArray(UUID_COLUMN_NAME));
+                                final UUID oldUUID =
+                                        StorageUtils.getCursorUUID(cursor, UUID_COLUMN_NAME);
 
-                                        if (!Objects.equals(newUUID, oldUUID)) {
-                                            // Use old UUID in case of conflicts on de-dupe.
-                                            contentValues.put(
-                                                    UUID_COLUMN_NAME,
-                                                    StorageUtils.convertUUIDToBytes(oldUUID));
-                                            recordInternal.setUuid(oldUUID);
-                                            // This means there was a duplication conflict, we want
-                                            // to update in this case.
-                                            return true;
-                                        }
+                                if (!Objects.equals(newUUID, oldUUID)) {
+                                    // Use old UUID in case of conflicts on de-dupe.
+                                    contentValues.put(
+                                            UUID_COLUMN_NAME,
+                                            StorageUtils.convertUUIDToBytes(oldUUID));
+                                    recordInternal.setUuid(oldUUID);
+                                    // This means there was a duplication conflict, we want
+                                    // to update in this case.
+                                    return true;
+                                }
 
-                                        long clientRecordVersion =
-                                                StorageUtils.getCursorLong(
-                                                        cursor, CLIENT_RECORD_VERSION_COLUMN_NAME);
-                                        long newClientRecordVersion =
-                                                contentValues.getAsLong(
-                                                        CLIENT_RECORD_VERSION_COLUMN_NAME);
+                                long clientRecordVersion =
+                                        StorageUtils.getCursorLong(
+                                                cursor, CLIENT_RECORD_VERSION_COLUMN_NAME);
+                                long newClientRecordVersion =
+                                        contentValues.getAsLong(CLIENT_RECORD_VERSION_COLUMN_NAME);
 
-                                        return newClientRecordVersion >= clientRecordVersion;
-                                    }
-                                })
-                        .setChildTableRequests(getChildTableUpsertRequests((T) recordInternal))
-                        .setChildTablesWithRowsToBeDeletedDuringUpdate(
-                                getChildTablesWithRowsToBeDeletedDuringUpdate(
-                                        extraWritePermissionToStateMap))
-                        .setPostUpsertCommands(getPostUpsertCommands(recordInternal));
-        return new RecordUpsertTableRequest(upsertTableRequest, recordInternal);
+                                return newClientRecordVersion >= clientRecordVersion;
+                            }
+                        })
+                .setChildTableRequests(getChildTableUpsertRequests((T) recordInternal))
+                .setChildTablesWithRowsToBeDeletedDuringUpdate(
+                        getChildTablesWithRowsToBeDeletedDuringUpdate(
+                                grantedPerRecordWritePermissions))
+                .setPostUpsertCommands(getPostUpsertCommands(recordInternal));
     }
 
-    /* Updates upsert content values based on extra permissions state. */
+    /* Updates upsert content values based on per-record permissions state. */
     protected void updateUpsertValuesIfRequired(
-            ContentValues values,
-            @Nullable ArrayMap<String, Boolean> extraWritePermissionToStateMap) {}
+            ContentValues values, Set<String> grantedPerRecordWritePermissions) {}
 
     /**
      * Returns child tables and the columns within them that references their parents. This is used
      * during updates to determine which child rows should be deleted.
      */
     public List<TableColumnPair> getChildTablesWithRowsToBeDeletedDuringUpdate(
-            @Nullable ArrayMap<String, Boolean> extraWritePermissionToState) {
+            Set<String> grantedPerRecordWritePermissions) {
         return getAllChildTables().stream().map(it -> new TableColumnPair(it, PARENT_KEY)).toList();
     }
 
@@ -391,35 +432,48 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         }
     }
 
-    /** Returns ReadSingleTableRequest for {@code request} and package name {@code packageName} */
+    /**
+     * Returns RecordReadTableRequest for { @code request} and package name { @code packageName},
+     * including a DataPermissionEnforcer. This method is intended to be overridden by record
+     * helpers that require special permission handling.
+     *
+     * @param request The read request describing what to read.
+     * @param callingPackageName The package name of the app making this request.
+     * @param enforceSelfRead Whether returned data should be filtered for data written by the
+     *     calling app.
+     * @param startDateAccessMillis The earliest time this app is allowed to read from.
+     * @param grantedExtraReadPermissions List of permissions granted to this app to read associated
+     *     data.
+     * @param grantedGranularPermissions A set of granted granular permissions for the read
+     *     operation. These will be used to filter data in cases where a record type is associated
+     *     with multiple permissions, ensuring only data permitted based on these permissions is
+     *     returned.
+     * @param isInForeground If the calling app is in the foreground.
+     * @param appInfoHelper The AppInfoHelper to use.
+     */
     public RecordReadTableRequest getReadTableRequest(
             ReadRecordsRequestParcel request,
             String callingPackageName,
             boolean enforceSelfRead,
             long startDateAccessMillis,
             Set<String> grantedExtraReadPermissions,
+            Set<String> grantedGranularPermissions,
             boolean isInForeground,
             AppInfoHelper appInfoHelper) {
+        WhereClauses whereClause =
+                getReadTableWhereClause(
+                        request,
+                        callingPackageName,
+                        enforceSelfRead,
+                        startDateAccessMillis,
+                        appInfoHelper);
+        addCustomReadTableWhereClauses(whereClause, grantedGranularPermissions, enforceSelfRead);
         ReadTableRequest readTableRequest =
                 new ReadTableRequest(getMainTableName())
                         .setJoinClause(getJoinForReadRequest())
-                        .setWhereClause(
-                                getReadTableWhereClause(
-                                        request,
-                                        callingPackageName,
-                                        enforceSelfRead,
-                                        startDateAccessMillis,
-                                        appInfoHelper))
+                        .setWhereClause(whereClause)
                         .setOrderBy(getOrderByClause(request))
-                        .setLimit(getLimitSize(request))
-                        .setExtraReadRequests(
-                                getExtraDataReadRequests(
-                                        request,
-                                        callingPackageName,
-                                        startDateAccessMillis,
-                                        grantedExtraReadPermissions,
-                                        isInForeground,
-                                        appInfoHelper));
+                        .setLimit(getLimitSize(request));
         return new RecordReadTableRequest(readTableRequest, this);
     }
 
@@ -451,57 +505,28 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         // Do nothing, implement in record specific helpers
     }
 
-    /** Returns ReadTableRequest for {@code uuids} */
-    public final RecordReadTableRequest getReadTableRequest(
-            String packageName,
-            List<UUID> uuids,
-            long startDateAccess,
-            Set<String> grantedExtraReadPermissions,
-            boolean isInForeground,
-            AppInfoHelper appInfoHelper) {
-        ReadTableRequest readTableRequest =
-                new ReadTableRequest(getMainTableName())
-                        .setJoinClause(getJoinForReadRequest())
-                        .setWhereClause(
-                                new WhereClauses(AND)
-                                        .addWhereInClauseWithoutQuotes(
-                                                UUID_COLUMN_NAME,
-                                                StorageUtils.getListOfHexStrings(uuids))
-                                        .addWhereLaterThanTimeClause(
-                                                getStartTimeColumnName(), startDateAccess))
-                        .setExtraReadRequests(
-                                getExtraDataReadRequests(
-                                        packageName,
-                                        uuids,
-                                        startDateAccess,
-                                        grantedExtraReadPermissions,
-                                        isInForeground,
-                                        appInfoHelper));
-        return new RecordReadTableRequest(readTableRequest, this);
+    /**
+     * Adds custom WHERE clauses for reading records. Subclasses can override this to add their own
+     * filtering logic.
+     *
+     * @param whereClauses The WhereClauses object to add clauses to.
+     * @param grantedGranularPermissions A set of granted granular permissions for the read
+     *     operation.
+     */
+    protected void addCustomReadTableWhereClauses(
+            WhereClauses whereClauses,
+            Set<String> grantedGranularPermissions,
+            boolean enforceSelfRead) {
+        // Default is a no-op
     }
 
     /**
-     * Returns a list of ReadSingleTableRequest for {@code request} and package name {@code
-     * packageName} to populate extra data. Called in database read requests.
+     * Returns a list of ReadSingleTableRequest for {@code records} to populate extra data after the
+     * main records have been read.
      */
-    List<ReadTableRequest> getExtraDataReadRequests(
-            ReadRecordsRequestParcel request,
-            String packageName,
-            long startDateAccess,
-            Set<String> grantedExtraReadPermissions,
-            boolean isInForeground,
-            AppInfoHelper appInfoHelper) {
-        return Collections.emptyList();
-    }
-
-    /**
-     * Returns a list of ReadSingleTableRequest for {@code uuids} to populate extra data. Called in
-     * change logs read requests.
-     */
-    List<ReadTableRequest> getExtraDataReadRequests(
-            String packageName,
-            List<UUID> uuids,
-            long startDateAccess,
+    public List<ReadTableRequest> getChildDataReadRequests(
+            List<RecordInternal<?>> records,
+            String callingPackageName,
             Set<String> grantedExtraReadPermissions,
             boolean isInForeground,
             AppInfoHelper appInfoHelper) {
@@ -534,32 +559,12 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             recordInternalList.add(
                     getRecord(
                             cursor,
-                            /* packageNamesByAppIds= */ null,
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
                             deviceInfoHelper,
                             appInfoHelper));
         }
         return recordInternalList;
-    }
-
-    /**
-     * Returns a list of Internal records from the cursor up to the requested size, with pagination
-     * handled.
-     *
-     * @see #getNextInternalRecordsPageAndToken
-     */
-    public Pair<List<RecordInternal<?>>, PageTokenWrapper> getNextInternalRecordsPageAndToken(
-            DeviceInfoHelper deviceInfoHelper,
-            Cursor cursor,
-            int requestSize,
-            PageTokenWrapper pageToken,
-            AppInfoHelper appInfoHelper) {
-        return getNextInternalRecordsPageAndToken(
-                deviceInfoHelper,
-                cursor,
-                requestSize,
-                pageToken,
-                /* packageNamesByAppIds= */ null,
-                appInfoHelper);
     }
 
     /**
@@ -589,29 +594,14 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             Cursor cursor,
             int requestSize,
             PageTokenWrapper prevPageToken,
-            @Nullable Map<Long, String> packageNamesByAppIds,
+            @Nullable Map<Long, String> appIdToPackageNameMap,
+            @Nullable Map<Long, DeviceInfoHelper.DeviceInfo> deviceIdToDeviceInfoMap,
             AppInfoHelper appInfoHelper) {
         Slog.d("HealthConnectRecordHelper", "requestSize = " + requestSize);
-        // Ignore <offset> records of the same start time, because it was returned in previous
-        // page(s).
-        // If the offset is greater than number of records in the cursor, it'll move to the last
-        // index and will not enter the while loop below.
-        long prevStartTime;
-        long currentStartTime = DEFAULT_LONG;
-        for (int i = 0; i < prevPageToken.offset(); i++) {
-            if (!cursor.moveToNext()) {
-                break;
-            }
-            prevStartTime = currentStartTime;
-            currentStartTime = getCursorLong(cursor, getStartTimeColumnName());
-            if (prevStartTime != DEFAULT_LONG && prevStartTime != currentStartTime) {
-                // The current record should not be skipped
-                cursor.moveToPrevious();
-                break;
-            }
-        }
+        skipOffsetRecords(cursor, prevPageToken);
 
-        currentStartTime = DEFAULT_LONG;
+        long currentStartTime = DEFAULT_LONG;
+        long prevStartTime;
         int offset = 0;
         List<RecordInternal<?>> recordInternalList = new ArrayList<>();
         PageTokenWrapper nextPageToken = EMPTY_PAGE_TOKEN;
@@ -627,7 +617,13 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                         PageTokenWrapper.of(prevPageToken.isAscending(), currentStartTime, offset);
                 break;
             } else {
-                T record = getRecord(cursor, packageNamesByAppIds, deviceInfoHelper, appInfoHelper);
+                T record =
+                        getRecord(
+                                cursor,
+                                appIdToPackageNameMap,
+                                deviceIdToDeviceInfoMap,
+                                deviceInfoHelper,
+                                appInfoHelper);
                 recordInternalList.add(record);
                 offset++;
             }
@@ -635,9 +631,84 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         return Pair.create(recordInternalList, nextPageToken);
     }
 
+    /**
+     * Ignore offset records of the same start time, because it was returned in previous page(s). If
+     * the offset is greater than number of records in the cursor, it'll move to the last index.
+     */
+    public void skipOffsetRecords(Cursor cursor, PageTokenWrapper pageToken) {
+        long prevStartTime;
+        long currentStartTime = DEFAULT_LONG;
+        for (int i = 0; i < pageToken.offset(); i++) {
+            if (!cursor.moveToNext()) {
+                break;
+            }
+            prevStartTime = currentStartTime;
+            currentStartTime = getCursorLong(cursor, getStartTimeColumnName());
+            if (prevStartTime != DEFAULT_LONG && prevStartTime != currentStartTime) {
+                cursor.moveToPrevious();
+                break;
+            }
+        }
+    }
+
+    /**
+     * Returns a map of row ID to number of samples for the given row IDs. Subclasses should
+     * override this if they want to support sample-based pagination.
+     */
+    public Map<Integer, Integer> getSampleCounts(
+            TransactionManager transactionManager, List<Integer> rowIds) {
+        return Collections.emptyMap();
+    }
+
+    /**
+     * Returns a map of UUID to number of samples for the given UUIDs. Subclasses should override
+     * {@link #getSampleCounts(TransactionManager, List)} to support this.
+     */
+    public final Map<UUID, Integer> getSampleCountsByUuid(
+            TransactionManager transactionManager, List<UUID> uuids) {
+        if (uuids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        // Resolve UUIDs to row IDs
+        Map<Integer, UUID> rowIdToUuid = new HashMap<>();
+        ReadTableRequest request =
+                new ReadTableRequest(getMainTableName())
+                        .setColumnNames(List.of(PRIMARY_COLUMN_NAME, UUID_COLUMN_NAME))
+                        .setWhereClause(
+                                new WhereClauses(AND)
+                                        .addWhereInClauseWithoutQuotes(
+                                                UUID_COLUMN_NAME,
+                                                uuids.stream()
+                                                        .map(StorageUtils::getHexString)
+                                                        .toList()));
+        try (Cursor cursor = transactionManager.read(request)) {
+            while (cursor.moveToNext()) {
+                rowIdToUuid.put(
+                        cursor.getInt(cursor.getColumnIndexOrThrow(PRIMARY_COLUMN_NAME)),
+                        StorageUtils.getCursorUUID(cursor, UUID_COLUMN_NAME));
+            }
+        }
+
+        // Get sample counts by row IDs
+        Map<Integer, Integer> rowIdToSampleCount =
+                getSampleCounts(transactionManager, new ArrayList<>(rowIdToUuid.keySet()));
+
+        // Map back to UUIDs
+        Map<UUID, Integer> uuidToSampleCount = new HashMap<>();
+        for (Map.Entry<Integer, Integer> entry : rowIdToSampleCount.entrySet()) {
+            UUID uuid = rowIdToUuid.get(entry.getKey());
+            if (uuid != null) {
+                uuidToSampleCount.put(uuid, entry.getValue());
+            }
+        }
+        return uuidToSampleCount;
+    }
+
     private T getRecord(
             Cursor cursor,
-            @Nullable Map<Long, String> packageNamesByAppIds,
+            @Nullable Map<Long, String> appIdToPackageNameMap,
+            @Nullable Map<Long, DeviceInfoHelper.DeviceInfo> deviceIdToDeviceInfoMap,
             DeviceInfoHelper deviceInfoHelper,
             AppInfoHelper appInfoHelper) {
         T record = populateRecordValue(cursor);
@@ -648,12 +719,20 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         record.setRecordingMethod(getCursorInt(cursor, RECORDING_METHOD_COLUMN_NAME));
         record.setRowId(getCursorInt(cursor, PRIMARY_COLUMN_NAME));
         long deviceInfoId = getCursorLong(cursor, DEVICE_INFO_ID_COLUMN_NAME);
-        deviceInfoHelper.populateRecordWithValue(deviceInfoId, record);
+        record.setDeviceInfoId(deviceInfoId);
+        if (deviceIdToDeviceInfoMap != null) {
+            if (deviceIdToDeviceInfoMap.containsKey(deviceInfoId)) {
+                DeviceInfoHelper.populateRecordWithDeviceInfo(
+                        deviceIdToDeviceInfoMap.get(deviceInfoId), record);
+            }
+        } else {
+            deviceInfoHelper.populateRecordWithValue(deviceInfoId, record);
+        }
         long appInfoId = getCursorLong(cursor, APP_INFO_ID_COLUMN_NAME);
         try {
             String packageName =
-                    packageNamesByAppIds != null
-                            ? packageNamesByAppIds.get(appInfoId)
+                    appIdToPackageNameMap != null
+                            ? appIdToPackageNameMap.get(appInfoId)
                             : appInfoHelper.getPackageName(appInfoId);
             record.setPackageName(packageName);
         } catch (PackageManager.NameNotFoundException exception) {
@@ -661,6 +740,12 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             throw new IllegalArgumentException(exception);
         }
         record.setAppInfoId(appInfoId);
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            // TODO(b/459827738): Remove manual fixing when ddp caches have been properly set
+            long ddpId = getCursorLong(cursor, DDP_ID_COLUMN_NAME);
+            ddpId = (ddpId < 1L) ? DEFAULT_LONG : ddpId;
+            record.setDeviceDataProviderId(ddpId);
+        }
 
         return record;
     }
@@ -677,6 +762,8 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             long startTime,
             long endTime,
             boolean usesLocalTimeFilter,
+            long deviceDataProviderId,
+            Set<String> grantedPerRecordWritePermissions,
             AppInfoHelper appInfoHelper) {
         final String timeColumnName =
                 usesLocalTimeFilter ? getLocalStartTimeColumnName() : getStartTimeColumnName();
@@ -690,14 +777,27 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             deleteTableRequest.setPackageFilter(
                     APP_INFO_ID_COLUMN_NAME, appInfoHelper.getAppInfoIds(packageFilters));
         }
+        addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
+
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
+        }
+
         return new RecordDeleteTableRequest(deleteTableRequest, getRecordIdentifier());
     }
 
-    public RecordDeleteTableRequest getDeleteTableRequest(List<UUID> ids) {
+    public RecordDeleteTableRequest getDeleteTableRequest(
+            List<UUID> ids,
+            Set<String> grantedPerRecordWritePermissions,
+            long deviceDataProviderId) {
         DeleteTableRequest deleteTableRequest =
                 new DeleteTableRequest(getMainTableName())
                         .setPackageColumnName(APP_INFO_ID_COLUMN_NAME)
                         .setIds(UUID_COLUMN_NAME, StorageUtils.getListOfHexStrings(ids));
+        addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
+        }
         return new RecordDeleteTableRequest(deleteTableRequest, getRecordIdentifier());
     }
 
@@ -715,6 +815,12 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                         .setIdColumnName(UUID_COLUMN_NAME);
         return new RecordDeleteTableRequest(deleteTableRequest, getRecordIdentifier());
     }
+
+    /**
+     * Adds any extra filters for deletion request. Default implementation adds no extra filters.
+     */
+    void addAdditionalDeletionFilters(
+            DeleteTableRequest deleteTableRequest, Set<String> grantedPermissions) {}
 
     public abstract String getPeriodGroupByColumnName();
 
@@ -794,7 +900,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         return Collections.emptyList();
     }
 
-    @SuppressWarnings("NullAway") // TODO(b/317029272): fix this suppression
+    @Nullable
     SqlJoin getJoinForReadRequest() {
         return null;
     }
@@ -947,6 +1053,11 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         recordContentValues.put(DEVICE_INFO_ID_COLUMN_NAME, recordInternal.getDeviceInfoId());
         recordContentValues.put(APP_INFO_ID_COLUMN_NAME, recordInternal.getAppInfoId());
         recordContentValues.put(DEDUPE_HASH_COLUMN_NAME, getDedupeByteBuffer(recordInternal));
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
+                && recordInternal.getDeviceDataProviderId() > 0) {
+            // TODO(b/459827738): Remove manual extra check when ddp caches have been properly set
+            recordContentValues.put(DDP_ID_COLUMN_NAME, recordInternal.getDeviceDataProviderId());
+        }
 
         populateContentValues(recordContentValues, recordInternal);
 
@@ -973,23 +1084,27 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         columnInfo.add(new Pair<>(RECORDING_METHOD_COLUMN_NAME, INTEGER));
         columnInfo.add(new Pair<>(DEDUPE_HASH_COLUMN_NAME, BLOB_UNIQUE_NULL));
 
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            columnInfo.add(new Pair<>(DDP_ID_COLUMN_NAME, INTEGER));
+        }
+
         columnInfo.addAll(getSpecificColumnInfo());
 
         return columnInfo;
     }
 
+    /** Adds the required column to reference device data provider information */
+    public AlterTableRequest getAlterTableRequestForDdpName() {
+        var columns = List.of(new Pair<>(DDP_ID_COLUMN_NAME, INTEGER));
+        return new AlterTableRequest(getMainTableName(), columns)
+                .addForeignKeyConstraint(
+                        DDP_ID_COLUMN_NAME,
+                        DeviceDataProviderMetadataHelper.TABLE_NAME,
+                        PRIMARY_COLUMN_NAME);
+    }
+
     /** Returns permissions required to read extra record data. */
     public List<String> getExtraReadPermissions() {
-        return Collections.emptyList();
-    }
-
-    /** Returns all extra permissions associated with current record type. */
-    public List<String> getExtraWritePermissions() {
-        return Collections.emptyList();
-    }
-
-    /** Returns extra permissions required to write given record. */
-    public List<String> getRequiredExtraWritePermissions(RecordInternal<?> recordInternal) {
         return Collections.emptyList();
     }
 
@@ -1025,7 +1140,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
      * referenced it.
      */
     public List<RecordReadTableRequest> getReadRequestsForRecordsModifiedByUpsertion(
-            UUID upsertedRecordId, RecordUpsertTableRequest upsertTableRequest, long appId) {
+            RecordInternal<?> record) {
         return Collections.emptyList();
     }
 }

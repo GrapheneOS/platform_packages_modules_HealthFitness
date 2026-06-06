@@ -26,6 +26,7 @@ import static com.android.server.healthconnect.fitness.recordhelpers.WeightRecor
 import static com.android.server.healthconnect.fitness.recordhelpers.WeightRecordHelper.WEIGHT_RECORD_TABLE_NAME;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.database.Cursor;
 import android.health.connect.Constants;
 import android.health.connect.datatypes.BasalMetabolicRateRecord;
@@ -44,9 +45,8 @@ import java.util.Objects;
 
 /**
  * Helper class to Derive BasalCaloriesTotal aggregate
- *
- * @hide
  */
+@Hide
 public final class DeriveBasalCaloriesBurnedUtil {
     private static final int KCAL_TO_CAL = 1000;
     private static final double GMS_IN_KG = 1000.0;

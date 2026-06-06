@@ -23,10 +23,12 @@ import androidx.lifecycle.viewModelScope
 import com.android.healthconnect.controller.permissions.api.RevokeAllHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.connectedapps.searchapps.SearchHealthPermissionApps
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAllDataUseCase
-import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.shared.app.ConnectedAppMetadata
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.utils.isDevicePackage
 import com.android.healthconnect.controller.utils.postValueIfUpdated
+import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -69,7 +71,9 @@ constructor(
         get() = _showSystemApps
 
     init {
-        loadConnectedApps()
+        if (!AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            loadConnectedApps()
+        }
     }
 
     fun setAlertDialogStatus(isActive: Boolean) {
@@ -87,20 +91,33 @@ constructor(
 
     fun loadConnectedApps() {
         viewModelScope.launch {
-            _connectedApps.postValueIfUpdated(
-                loadHealthPermissionApps.invoke().filterUnwantedApps()
-            )
+            when (val res = loadHealthPermissionApps.invoke(Unit)) {
+                is UseCaseResults.Success -> {
+                    _connectedApps.postValueIfUpdated(res.data.filterUnwantedApps())
+                }
+                is UseCaseResults.Failed -> {
+                    Log.e(TAG, "Error loading connected apps", res.exception)
+                    _connectedApps.postValueIfUpdated(emptyList())
+                }
+            }
         }
     }
 
     fun searchConnectedApps(searchValue: String) {
         viewModelScope.launch {
-            _connectedApps.postValueIfUpdated(
-                searchHealthPermissionApps.search(
-                    loadHealthPermissionApps.invoke().filterUnwantedApps(),
-                    searchValue,
-                )
-            )
+            when (val res = loadHealthPermissionApps.invoke(Unit)) {
+                is UseCaseResults.Success -> {
+                    _connectedApps.postValueIfUpdated(
+                        searchHealthPermissionApps.search(
+                            res.data.filterUnwantedApps(),
+                            searchValue,
+                        )
+                    )
+                }
+                is UseCaseResults.Failed -> {
+                    _connectedApps.postValueIfUpdated(emptyList())
+                }
+            }
         }
     }
 
@@ -141,7 +158,7 @@ constructor(
     }
 
     private fun List<ConnectedAppMetadata>.filterDevices(): List<ConnectedAppMetadata> {
-        return this.filterNot { it.appMetadata.packageName == DEVICE_DATA_PROVIDER_PACKAGE }
+        return this.filterNot { isDevicePackage(it.appMetadata.packageName) }
     }
 
     sealed class DisconnectAllState {

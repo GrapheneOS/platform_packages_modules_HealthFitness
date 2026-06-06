@@ -18,6 +18,7 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_FLOORS_CLIMBED;
 
 import android.annotation.FloatRange;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -172,8 +173,8 @@ public final class FloorsClimbedRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link FloorsClimbedRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public FloorsClimbedRecord buildWithoutValidation() {
             return new FloorsClimbedRecord(
@@ -202,7 +203,7 @@ public final class FloorsClimbedRecord extends IntervalRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public FloorsClimbedRecordInternal toRecordInternal() {
         FloorsClimbedRecordInternal recordInternal =

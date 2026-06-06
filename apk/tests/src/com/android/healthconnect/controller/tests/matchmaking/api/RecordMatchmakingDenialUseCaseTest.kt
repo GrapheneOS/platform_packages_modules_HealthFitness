@@ -16,12 +16,15 @@
 
 package com.android.healthconnect.controller.tests.matchmaking.api
 
+import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
+import android.os.OutcomeReceiver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.matchmaking.api.RecordMatchmakingDenialUseCase
 import com.android.healthconnect.controller.matchmaking.api.RecordMatchmakingDenialUseCase.RecordMatchmakingDenialInput
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
+import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.google.common.truth.Truth
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +35,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
@@ -56,8 +60,20 @@ class RecordMatchmakingDenialUseCaseTest {
 
     @Test
     fun invoke_callsMatchmakingManager() = runTest {
+        whenever(healthConnectManager.recordMatchmakingDenial(any(), any(), any(), any())) doAnswer
+            { invocation ->
+                val receiver =
+                    invocation.getArgument<OutcomeReceiver<Void, HealthConnectException>>(3)
+                receiver.onResult(null)
+                null
+            }
         val permissions = listOf("permission1", "permission2")
-        useCase.invoke(RecordMatchmakingDenialInput(TEST_APP_PACKAGE_NAME, permissions))
+        useCase.invoke(
+            RecordMatchmakingDenialInput(
+                TEST_APP_PACKAGE_NAME,
+                mapOf(TEST_APP_PACKAGE_NAME_2 to permissions),
+            )
+        )
 
         verify(healthConnectManager).recordMatchmakingDenial(any(), any(), any(), any())
     }
@@ -69,7 +85,12 @@ class RecordMatchmakingDenialUseCaseTest {
             .doThrow(RuntimeException("test"))
 
         val result =
-            useCase.invoke(RecordMatchmakingDenialInput(TEST_APP_PACKAGE_NAME, permissions))
+            useCase.invoke(
+                RecordMatchmakingDenialInput(
+                    TEST_APP_PACKAGE_NAME,
+                    mapOf(TEST_APP_PACKAGE_NAME_2 to permissions),
+                )
+            )
 
         Truth.assertThat(result).isInstanceOf(UseCaseResults.Failed::class.java)
     }

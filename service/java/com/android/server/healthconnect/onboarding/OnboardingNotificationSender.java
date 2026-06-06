@@ -32,6 +32,7 @@ import static com.android.server.healthconnect.onboarding.HealthConnectOnboardin
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationStateManager.SHOULD_SHOW_NO_APP_CONNECTED_NOTIFICATION;
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationStateManager.SHOULD_SHOW_ONE_APP_CONNECTED_NOTIFICATION;
 
+import android.annotation.Hide;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -52,9 +53,8 @@ import java.util.Optional;
 
 /**
  * Onboarding specific implementation of the HealthConnectNotificationSender.
- *
- * @hide
  */
+@Hide
 public final class OnboardingNotificationSender {
     @VisibleForTesting
     static final String START_USING_HC_NOTIFICATION_TITLE =
@@ -142,10 +142,6 @@ public final class OnboardingNotificationSender {
             Notification notification,
             int flag,
             @HealthConnectOnboardingState.OnboardingState int onboardingState) {
-        if (!Flags.onboardingNotification()) {
-            Slog.d(TAG, "Onboarding notification flag disabled");
-            return;
-        }
         if (mHealthConnectNotificationSender.sendNotificationAsUser(notification, userHandle)) {
             mNotificationStateManager.unsetFlags(flag);
             mNotificationStatsLogger.logAction(onboardingState, ACTION_NOTIFICATION_SENT);

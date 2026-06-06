@@ -20,9 +20,9 @@ import static android.health.connect.datatypes.FhirResource.FhirResourceType;
 
 import static com.android.server.healthconnect.phr.validations.FhirSpecProvider.FHIR_TYPE_PRIMITIVE_EXTENSION;
 
+import android.annotation.Hide;
 import android.health.connect.datatypes.FhirVersion;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.proto.FhirComplexTypeConfig;
 import com.android.server.healthconnect.proto.FhirFieldConfig;
 import com.android.server.healthconnect.proto.MultiTypeFieldConfig;
@@ -42,9 +42,8 @@ import java.util.Map;
 /**
  * Performs validation on a FHIR JSON Object, either for a resource type, or FHIR complex type by
  * validating against the FhirComplexTypeConfig of that type.
- *
- * @hide
  */
+@Hide
 public class FhirObjectTypeValidator {
 
     // FHIR resources don't have a max allowed nesting level. They are however only expected to be
@@ -65,8 +64,7 @@ public class FhirObjectTypeValidator {
      * Validates the provided {@code fhirJsonObject} against the schema of the provided {@code
      * fhirResourceType}.
      *
-     * <p>If {@link Flags#FLAG_PHR_FHIR_COMPLEX_TYPE_VALIDATION} is enabled, nested types are also
-     * validated, otherwise just the top level resource fields.
+     * <p>Nested types are also validated.
      *
      * @throws IllegalArgumentException if the resource is invalid.
      */
@@ -80,10 +78,6 @@ public class FhirObjectTypeValidator {
                         mFhirSpec.getFhirResourceTypeConfig(fhirResourceType),
                         "",
                         0);
-
-        if (!Flags.phrFhirComplexTypeValidation()) {
-            return;
-        }
 
         // We use a queue to keep track of nested objects that still need to be validated instead of
         // validating recursively to prevent the risk of getting stack overflow from too many
@@ -246,7 +240,7 @@ public class FhirObjectTypeValidator {
      * and that the type of this field is as expected.
      *
      * <p>Null values are not allowed, except in the case of primitive type extension or value
-     *  arrays.
+     * arrays.
      *
      * @param fhirJsonObject The JSONObject to validate
      * @param fieldToConfig The map of allowed field to field config for this object
@@ -303,12 +297,7 @@ public class FhirObjectTypeValidator {
                     fieldIsPrimitiveType && fieldStartsWithUnderscore;
             // Primitive type extension arrays and value arrays are allowed to have
             // NULL values. See https://build.fhir.org/json.html#primitive.
-            boolean jsonNullAllowed;
-            if (Flags.phrAllowNullsInPrimitiveValueArrays()) {
-                jsonNullAllowed = fieldIsPrimitiveType && fieldConfig.getIsArray();
-            } else {
-                jsonNullAllowed = fieldIsPrimitiveTypeExtension && fieldConfig.getIsArray();
-            }
+            boolean jsonNullAllowed = fieldIsPrimitiveType && fieldConfig.getIsArray();
 
             for (Object object : objectsToValidate) {
                 if (object.equals(JSONObject.NULL) && jsonNullAllowed) {
@@ -344,7 +333,7 @@ public class FhirObjectTypeValidator {
                     "Invalid resource structure. Expected array for field: " + fullFieldName);
         }
         JSONArray jsonArray = (JSONArray) fieldObject;
-        if (Flags.phrFhirValidationDisallowEmptyObjectsArrays() && jsonArray.length() == 0) {
+        if (jsonArray.length() == 0) {
             throw new IllegalArgumentException("Found empty array in field: " + fullFieldName);
         }
         List<Object> arrayObjects = new ArrayList<>();
@@ -377,7 +366,7 @@ public class FhirObjectTypeValidator {
                     "Invalid resource structure. Expected object in field: " + fullFieldName);
         }
         JSONObject jsonObject = (JSONObject) fieldObject;
-        if (Flags.phrFhirValidationDisallowEmptyObjectsArrays() && jsonObject.length() == 0) {
+        if (jsonObject.length() == 0) {
             throw new IllegalArgumentException("Found empty object in field: " + fullFieldName);
         }
 
@@ -402,9 +391,7 @@ public class FhirObjectTypeValidator {
                             + fullFieldName);
         }
 
-        if (Flags.phrFhirPrimitiveTypeValidation()) {
-            FhirPrimitiveTypeValidator.validate(fieldObject, fullFieldName, type);
-        }
+        FhirPrimitiveTypeValidator.validate(fieldObject, fullFieldName, type);
     }
 
     private static boolean fieldIsPresent(

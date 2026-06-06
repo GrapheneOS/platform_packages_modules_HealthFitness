@@ -27,6 +27,7 @@ import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BAN
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ONE_APP_CONNECTED;
 import static android.health.connect.HealthConnectOnboardingState.ONBOARDING_BANNER_STATE_ZERO_APPS_CONNECTED;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.HealthConnectOnboardingState;
@@ -38,9 +39,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Class to log Health Connect notification stats.
- *
- * @hide
  */
+@Hide
 public final class NotificationStatsLogger {
     public static final int ACTION_NOTIFICATION_SENT =
             HEALTH_CONNECT_NOTIFICATION__NOTIFICATION_ACTION__NOTIFICATION_ACTION_SENT;
@@ -68,9 +68,8 @@ public final class NotificationStatsLogger {
 
     /**
      * Logs onboarding notification metrics.
-     *
-     * @hide
      */
+    @Hide
     public void logAction(
             @HealthConnectOnboardingState.OnboardingState int onboardingState,
             @NotificationAction int notificationAction) {
@@ -82,9 +81,8 @@ public final class NotificationStatsLogger {
 
     /**
      * Logs notification channel blocked metric.
-     *
-     * @hide
      */
+    @Hide
     public void logChannelBlocked() {
         mStatsLog.write(
                 HealthFitnessStatsLog.HEALTH_CONNECT_NOTIFICATION,

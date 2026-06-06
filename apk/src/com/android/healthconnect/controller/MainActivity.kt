@@ -24,6 +24,7 @@ import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.navigation.DestinationChangedListener
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
+import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -36,20 +37,23 @@ class MainActivity : Hilt_MainActivity() {
     private val migrationViewModel: MigrationViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (SettingsThemeHelper.isExpressiveTheme(this)) {
+            setTheme(R.style.Theme_HealthConnect_Expressive)
+        }
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
         // This flag ensures a non system app cannot show an overlay on Health Connect. b/313425281
         window.addSystemFlags(
             WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
         )
 
-        setContentView(R.layout.activity_main)
-
         setTitle(R.string.app_label)
 
-        val currentMigrationState = migrationViewModel.getCurrentMigrationUiState()
-
-        if (maybeRedirectToMigrationActivity(this, currentMigrationState)) {
-            return
+        migrationViewModel.migrationState.observe(this) { migrationState ->
+            if (migrationState is MigrationViewModel.MigrationFragmentState.WithData) {
+                maybeRedirectToMigrationActivity(this, migrationState.migrationRestoreState)
+            }
         }
     }
 
@@ -61,11 +65,7 @@ class MainActivity : Hilt_MainActivity() {
 
     override fun onResume() {
         super.onResume()
-        val currentMigrationState = migrationViewModel.getCurrentMigrationUiState()
-
-        if (maybeRedirectToMigrationActivity(this, currentMigrationState)) {
-            return
-        }
+        migrationViewModel.loadHealthConnectMigrationUiState()
     }
 
     override fun onBackPressed() {

@@ -16,7 +16,9 @@
 
 package com.android.server.healthconnect.injector;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 
 import androidx.annotation.Nullable;
@@ -37,21 +39,30 @@ import com.android.server.healthconnect.common.logging.DatabaseStatsCollector;
 import com.android.server.healthconnect.common.logging.UsageStatsCollector;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
+import com.android.server.healthconnect.common.metadata.SyntheticPackageNameCreator;
+import com.android.server.healthconnect.common.metadata.SyntheticPackageNameResolver;
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
 import com.android.server.healthconnect.common.preferences.PreferencesManager;
-import com.android.server.healthconnect.device.DeviceDataSourcesHelper;
+import com.android.server.healthconnect.device.DeviceDataProviderDebugUtil;
+import com.android.server.healthconnect.device.DeviceDataProviderManager;
+import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
+import com.android.server.healthconnect.device.NativeStepsMigration;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationSender;
 import com.android.server.healthconnect.device.notification.NativeStepsNotificationStateManager;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
+import com.android.server.healthconnect.exportimport.DatabaseMerger;
 import com.android.server.healthconnect.exportimport.ExportImportLogger;
 import com.android.server.healthconnect.exportimport.ExportImportNotificationFactory;
 import com.android.server.healthconnect.exportimport.ExportImportSettingsStorage;
 import com.android.server.healthconnect.exportimport.ExportManager;
+import com.android.server.healthconnect.exportimport.ImportManager;
 import com.android.server.healthconnect.fitness.FitnessRecordDeleteHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordReadHelper;
 import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
 import com.android.server.healthconnect.fitness.aggregation.FitnessRecordAggregateHelper;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataProviderMetadataHelper;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataSourcesHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.fitness.helpers.RecordDateHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
@@ -61,6 +72,7 @@ import com.android.server.healthconnect.migration.MigrationEntityHelper;
 import com.android.server.healthconnect.migration.MigrationStateManager;
 import com.android.server.healthconnect.migration.MigrationUiStateManager;
 import com.android.server.healthconnect.migration.PriorityMigrationHelper;
+import com.android.server.healthconnect.migration.notification.HealthConnectResourcesContext;
 import com.android.server.healthconnect.notifications.HealthConnectNotificationSender;
 import com.android.server.healthconnect.notifications.NotificationStatsLogger;
 import com.android.server.healthconnect.onboarding.OnboardingNotificationSender;
@@ -68,11 +80,13 @@ import com.android.server.healthconnect.onboarding.OnboardingNotificationStateMa
 import com.android.server.healthconnect.onboarding.OnboardingStateManager;
 import com.android.server.healthconnect.onboarding.matchmaking.MatchmakingDenialStateManager;
 import com.android.server.healthconnect.onboarding.matchmaking.MatchmakingManager;
+import com.android.server.healthconnect.permission.DataPermissionEnforcer;
 import com.android.server.healthconnect.permission.FirstGrantTimeDatastore;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
+import com.android.server.healthconnect.permission.MedicalDataPermissionEnforcer;
 import com.android.server.healthconnect.permission.PackageInfoUtils;
 import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
 import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
@@ -87,21 +101,25 @@ import com.android.server.healthconnect.telemetry.dataquality.DataGranularitySta
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsCollector;
 import com.android.server.healthconnect.telemetry.dataquality.LatencyMetricsLogger;
+import com.android.server.healthconnect.telemetry.dataquality.UdiStatsCollector;
+import com.android.server.healthconnect.telemetry.dataquality.UdiStatsLogger;
 import com.android.server.healthconnect.utils.TimeSource;
 
 import java.io.File;
 
 /**
  * Interface for Health Connect Dependency Injector.
- *
- * @hide
  */
+@Hide
 public abstract class HealthConnectInjector {
 
     @Nullable private static HealthConnectInjector sHealthConnectInjector;
 
     /** Getter for {@link PackageInfoUtils} instance initialised by the Health Connect Injector. */
     public abstract PackageInfoUtils getPackageInfoUtils();
+
+    /** Getter for {@link DeviceUtils} instance initialised by the Health Connect Injector. */
+    public abstract DeviceUtils getDeviceUtils();
 
     /**
      * Getter for {@link TransactionManager} instance initialised by the Health Connect Injector.
@@ -131,6 +149,24 @@ public abstract class HealthConnectInjector {
 
     /** Getter for {@link ExportManager} instance initialised by the Health Connect Injector. */
     public abstract ExportManager getExportManager();
+
+    /** Getter for {@link ImportManager} instance initialised by the Health Connect Injector. */
+    public abstract ImportManager getImportManager();
+
+    /** Getter for {@link DatabaseMerger} instance initialised by the Health Connect Injector. */
+    public abstract DatabaseMerger getDatabaseMerger();
+
+    /**
+     * Getter for {@link DataPermissionEnforcer} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract DataPermissionEnforcer getDataPermissionEnforcer();
+
+    /**
+     * Getter for {@link MedicalDataPermissionEnforcer} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract MedicalDataPermissionEnforcer getMedicalDataPermissionEnforcer();
 
     /**
      * Getter for {@link MigrationStateManager} instance initialised by the Health Connect Injector.
@@ -357,10 +393,10 @@ public abstract class HealthConnectInjector {
     public abstract HealthConnectThreadScheduler getThreadScheduler();
 
     /**
-     * Getter for {@link DeviceDataSourcesHelper} instance initialised by the Health Connect
+     * Getter for {@link DeviceDataSourceHelper} instance initialised by the Health Connect
      * Injector.
      */
-    public abstract DeviceDataSourcesHelper getDeviceDataSourcesHelper();
+    public abstract DeviceDataSourceHelper getDeviceDataSourceHelper();
 
     /**
      * Getter for {@link File} instance representing root directory where Health Connect data should
@@ -395,6 +431,9 @@ public abstract class HealthConnectInjector {
      */
     public abstract CompletenessStatsLogger getCompletenessStatsLogger();
 
+    /** Getter for {@link UdiStatsLogger} instance initialised by the Health Connect Injector. */
+    public abstract UdiStatsLogger getUdiStatsLogger();
+
     /**
      * Getter for {@link DataGranularityStatsLogger} instance initialised by the Health Connect
      * Injector.
@@ -418,26 +457,22 @@ public abstract class HealthConnectInjector {
     /**
      * Getter for {@link CloudBackupManager} instance initialised by the Health Connect Injector.
      */
-    @Nullable
     public abstract CloudBackupManager getCloudBackupManager();
 
     /**
      * Getter for {@link CloudRestoreManager} instance initialised by the Health Connect Injector.
      */
-    @Nullable
     public abstract CloudRestoreManager getCloudRestoreManager();
 
     /**
      * Getter for {@link MatchmakingManager} instance initialised by the Health Connect Injector.
      */
-    @Nullable
     public abstract MatchmakingManager getMatchingAppsManager();
 
     /**
      * Getter for {@link MatchmakingDenialStateManager} instance initialised by the Health Connect
      * Injector.
      */
-    @Nullable
     public abstract MatchmakingDenialStateManager getMatchmakingDenialStateManager();
 
     /**
@@ -451,6 +486,56 @@ public abstract class HealthConnectInjector {
      * Injector.
      */
     public abstract CompletenessStatsCollector getCompletenessStatsCollector();
+
+    /** Getter for {@link UdiStatsCollector} instance initialised by the Health Connect Injector. */
+    public abstract UdiStatsCollector getUdiStatsCollector();
+
+    /**
+     * Getter for {@link SyntheticPackageNameResolver} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract SyntheticPackageNameResolver getSyntheticPackageNameResolver();
+
+    /**
+     * Getter for {@link DeviceDataSourcesHelper} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract DeviceDataSourcesHelper getDeviceDataSourcesHelper();
+
+    /**
+     * Getter for {@link DeviceDataProviderManager} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract DeviceDataProviderManager getDeviceDataProviderManager();
+
+    /**
+     * Getter for {@link NativeStepsMigration} instance initialised by the Health Connect Injector.
+     */
+    public abstract NativeStepsMigration getNativeStepsMigration();
+
+    /**
+     * Getter for {@link SyntheticPackageNameCreator} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract SyntheticPackageNameCreator getSyntheticPackageNameCreator();
+
+    /**
+     * Getter for {@link DeviceDataProviderMetadataHelper} instance initialised by the Health
+     * Connect Injector.
+     */
+    public abstract DeviceDataProviderMetadataHelper getDeviceDataProviderMetadataHelper();
+
+    /**
+     * Getter for {@link HealthConnectResourcesContext} instance inialised by the Health Connect
+     * Injector.
+     */
+    public abstract HealthConnectResourcesContext getResourcesContext();
+
+    /**
+     * Getter for {@link DeviceDataProviderDebugUtil} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract DeviceDataProviderDebugUtil getDeviceDataProviderDebugUtil();
 
     /** Used to initialize the Injector. */
     public static void setInstance(HealthConnectInjector healthConnectInjector) {

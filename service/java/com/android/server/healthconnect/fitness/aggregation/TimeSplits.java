@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.fitness.aggregation;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.Constants;
 import android.health.connect.LocalTimeRangeFilter;
@@ -38,9 +39,8 @@ import java.util.List;
  *   <li>The "Splits" which are like fence posts marking the starts and ends of intervals
  *   <li>The "intervals" which are like fence panels in between two splits
  * </ul>
- *
- * @hide
  */
+@Hide
 public class TimeSplits {
     private static final int MAX_NUMBER_OF_GROUPS = Constants.MAXIMUM_PAGE_SIZE;
 

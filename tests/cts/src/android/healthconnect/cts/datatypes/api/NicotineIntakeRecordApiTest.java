@@ -29,14 +29,7 @@ import org.junit.runner.RunWith;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({
-    Flags.FLAG_SMOKING,
-    Flags.FLAG_SMOKING_DB,
-    Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB,
-    Flags.FLAG_HEALTH_CONNECT_MAPPINGS,
-    Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
-    Flags.FLAG_PHR_CHANGE_LOGS_DB
-})
+@RequiresFlagsEnabled({Flags.FLAG_SMOKING})
 public class NicotineIntakeRecordApiTest extends BaseApiTest<NicotineIntakeRecord> {
     public NicotineIntakeRecordApiTest() {
         super(

@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"ការអនុញ្ញាត និងទិន្នន័យ"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"គ្រប់គ្រងទិន្នន័យសុខភាព និងសម្បទានៅលើឧបករណ៍របស់អ្នក និងគ្រប់គ្រងថាតើកម្មវិធីណាខ្លះអាចចូលប្រើទិន្នន័យនេះបាន"</string>
     <string name="data_title" msgid="4456619761533380816">"ទិន្នន័យ និងការចូលប្រើ"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"រុករកកំណត់ត្រាសុខភាព"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"មើលកំណត់ត្រាសុខភាពរបស់អ្នក និងកម្មវិធីណាខ្លះដែលអាចចូលប្រើកំណត់ត្រាទាំងនោះបាន"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"រុករកកំណត់ត្រាវេជ្ជសាស្ត្រ"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"មើលកំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នក និងកម្មវិធីណាខ្លះដែលអាចចូលប្រើកំណត់ត្រាទាំងនោះបាន"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"គ្រប់ប្រភេទ"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"មើលប្រភេទទាំងអស់"</string>
     <string name="no_data" msgid="1906986019249068659">"គ្មាន​ទិន្នន័យទេ"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"ឧបករណ៍"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"ការអនុញ្ញាតកម្មវិធី"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"គ្រប់គ្រងកម្មវិធី និងការអនុញ្ញាតរបស់អ្នក"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"កម្មវិធី <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> នៃ <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> មានសិទ្ធិចូលប្រើ"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"កម្មវិធី <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> នៃ <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> មានសិទ្ធិចូលប្រើប្រាស់"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"កម្មវិធី <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> មានសិទ្ធិចូលប្រើប្រាស់"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"កម្មវិធី <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> មានសិទ្ធិចូលប្រើប្រាស់"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"កម្មវិធី <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> នៃ <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> មានសិទ្ធិចូលប្រើ"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"កម្មវិធី <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> នៃ <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> មានសិទ្ធិចូលប្រើប្រាស់"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{កម្មវិធី 1 មានសិទ្ធិចូលប្រើប្រាស់}other{កម្មវិធី # មានសិទ្ធិចូលប្រើប្រាស់}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"គ្មាន"</string>
     <string name="entry_details_title" msgid="590184849040247850">"ព័ត៌មានលម្អិតអំពីធាតុ"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"អាហារូបត្ថម្ភ"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"សុខុមាលភាព"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"សុខុមាលភាព"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"រោគ​សញ្ញា"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"រោគ​សញ្ញា"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"រុករកទិន្នន័យ"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"គ្រប់គ្រង​ទិន្នន័យ"</string>
     <string name="export_data_button" msgid="7783329820434117744">"នាំចេញ​ទិន្នន័យ"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"កម្មវិធី​ទាំងអស់"</string>
     <string name="can_read" msgid="4568261079308309564">"អាច​អាន \"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>\""</string>
     <string name="can_write" msgid="5082414937218423823">"អាច​សរសេរ \"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>\""</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"កម្មវិធីអសកម្ម"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"កម្មវិធីទាំងនេះលែងអាចអាន ឬសរសេរ<xliff:g id="DATA_TYPE">%s</xliff:g>បានទៀតហើយ ប៉ុន្តែនៅតែមានទិន្នន័យរក្សាទុកក្នុង Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"កម្មវិធីមិនអាចអាន ឬសរសេរ<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>បានទៀតទេ និងមិនមានទិន្នន័យ<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>ផ្ទុកនៅក្នុង Health Connect ឡើយ"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"ប្រភពទិន្នន័យអសកម្ម"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"ប្រភពទិន្នន័យទាំងនេះលែងអាចអាន ឬសរសេរ<xliff:g id="DATA_TYPE">%s</xliff:g>បានទៀតហើយ ប៉ុន្តែនៅតែមានទិន្នន័យដែលរក្សាទុកក្នុង Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"ប្រភពទិន្នន័យមិនអាចអាន ឬសរសេរ<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>បានទៀតទេ និងមិនមានទិន្នន័យ<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>ដែលរក្សាទុកនៅក្នុង Health Connect ឡើយ"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"ទិន្នន័យនេះរួមបញ្ចូលព័ត៌មាន ដូចជាពេលវេលាសកម្ម ប្រភេទលំហាត់ប្រាណ ជុំ ការធ្វើឡើងវិញ វគ្គ ឬចំនួនបោះដៃហែលទឹក"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"ទិន្នន័យនេះរួមបញ្ចូលព័ត៌មាន ដូចជាដំណាក់កាលគេង និងពេលគេង"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"មើលធាតុទាំងអស់"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"អានកាឡូរីដែលបានដុត"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"អនុញ្ញាតឱ្យកម្មវិធីអានកាឡូរីដែលបានដុត"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"អនុញ្ញាតឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចូលប្រើទិន្នន័យនៅផ្ទៃខាងក្រោយឬ?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"ប្រសិនបើអ្នកអនុញ្ញាត កម្មវិធីនេះអាចចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព ព្រមទាំងកំណត់ត្រាសុខភាព នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ។"</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"ប្រសិនបើអ្នកអនុញ្ញាត កម្មវិធីនេះអាចចូលប្រើកំណត់ត្រាសុខភាព នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ។"</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"ប្រសិនបើអ្នកអនុញ្ញាត កម្មវិធីនេះអាចចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព ព្រមទាំងកំណត់ត្រាវេជ្ជសាស្ត្រ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ។"</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"ប្រសិនបើអ្នកអនុញ្ញាត កម្មវិធីនេះអាចចូលប្រើកំណត់ត្រាវេជ្ជសាស្ត្រ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ។"</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"ប្រសិនបើអ្នកអនុញ្ញាត កម្មវិធីនេះអាចចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ។"</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"ប្រសិនបើអ្នកអនុញ្ញាត កម្មវិធីនេះអាចចូលប្រើទិន្នន័យ Health Connect នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ។"</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"អនុញ្ញាតឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចូលប្រើទិន្នន័យពីមុនឬ?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"អនុញ្ញាតសិទ្ធិចូលប្រើបន្ថែមសម្រាប់ <xliff:g id="APP_NAME">%1$s</xliff:g> ឬ?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> ក៏ចង់ចូលប្រើការកំណត់ Health Connect ទាំងនេះផងដែរ"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"ចូលប្រើទិន្នន័យទាំងអស់នៅផ្ទៃខាងក្រោយ"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"ចូលប្រើកំណត់ត្រាសុខភាពនៅផ្ទៃខាងក្រោយ"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"ចូលប្រើកំណត់ត្រាវេជ្ជសាស្ត្រនៅផ្ទៃខាងក្រោយ"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"ចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាពនៅផ្ទៃខាងក្រោយ"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព ព្រមទាំងកំណត់ត្រាសុខភាព នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព ព្រមទាំងកំណត់ត្រាវេជ្ជសាស្ត្រ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យនេះ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យនេះ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"ចូលប្រើទិន្នន័យនៅផ្ទៃខាងក្រោយ"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"ចូលប្រើទិន្នន័យពីមុន"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យ Health Connect ដែលបានបញ្ចូលមុនថ្ងៃទី <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យ Health Connect ពីមុនទាំងអស់"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> អាចចូលប្រើទិន្នន័យពីមុនស្រាប់ហើយសម្រាប់កំណត់ត្រាសុខភាពរបស់អ្នក"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> អាចចូលប្រើទិន្នន័យពីមុនស្រាប់ហើយសម្រាប់កំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នក"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"អានបន្ថែមទៀតអំពីការអនុញ្ញាត"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"ចូលប្រើទិន្នន័យទាំងអស់នៅផ្ទៃខាងក្រោយ"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"ចូលប្រើកំណត់ត្រាសុខភាពនៅផ្ទៃខាងក្រោយ"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"ចូលប្រើកំណត់ត្រាវេជ្ជសាស្ត្រនៅផ្ទៃខាងក្រោយ"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"ចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាពនៅផ្ទៃខាងក្រោយ"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព ព្រមទាំងកំណត់ត្រាសុខភាព នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាព ព្រមទាំងកំណត់ត្រាវេជ្ជសាស្ត្រ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យនេះ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យនេះ នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"ចូលប្រើទិន្នន័យនៅផ្ទៃខាងក្រោយ"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យ Health Connect ដែលបានបញ្ចូលមុនថ្ងៃទី <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យ Health Connect ពីមុនទាំងអស់"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"បច្ចុប្បន្ន មិនមានទិន្នន័យ​សម្បទាដែលត្រូវបានអានទេ ដោយសារ <xliff:g id="APP_NAME">%1$s</xliff:g> មិនត្រូវបានបើកការអនុញ្ញាតឱ្យ​អាន"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> អាចចូលប្រើទិន្នន័យពីមុនស្រាប់ហើយសម្រាប់កំណត់ត្រាសុខភាពរបស់អ្នក។ ដើម្បីផ្លាស់ប្ដូរការចូលប្រើនេះ សូមបិទការអនុញ្ញាតឱ្យប្រើកំណត់ត្រាសុខភាពសម្រាប់កម្មវិធីនេះ"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"គ្រប់គ្រងការអនុញ្ញាតឱ្យប្រើកំណត់ត្រាសុខភាព"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> អាចចូលប្រើទិន្នន័យពីមុនស្រាប់ហើយសម្រាប់កំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នក។ ដើម្បីផ្លាស់ប្ដូរការចូលប្រើនេះ សូមបិទការអនុញ្ញាតឱ្យប្រើកំណត់ត្រាវេជ្ជសាស្ត្រសម្រាប់កម្មវិធីនេះ"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"គ្រប់គ្រងការអនុញ្ញាតឱ្យប្រើកំណត់ត្រាវេជ្ជសាស្ត្រ"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"បើកការអនុញ្ញាតឱ្យ​អានយ៉ាងតិចមួយ ដើម្បីបើកការចូលប្រើទិន្នន័យពីមុន ឬផ្ទៃខាងក្រោយសម្រាប់កម្មវិធីនេះ"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"បើកការអនុញ្ញាតឱ្យ​អានយ៉ាងតិចមួយ ដើម្បីបើកការ​ចូលប្រើ​ផ្ទៃ​ខាងក្រោយសម្រាប់កម្មវិធីនេះ"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"បើកការអនុញ្ញាតឱ្យ​អានយ៉ាងតិចមួយ ដើម្បីបើកការចូលប្រើទិន្នន័យពីមុនសម្រាប់កម្មវិធីនេះ"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យ Health Connect ពីមុនទាំងអស់"</string>
     <string name="background_read_description" msgid="3203594555849969283">"អនុញ្ញាតឱ្យកម្មវិធីនេះចូលប្រើទិន្នន័យ Health Connect នៅពេលអ្នកមិនកំពុងប្រើកម្មវិធីនេះ"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"អនុញ្ញាតឱ្យកម្មវិធីនេះសរសេរ UDI ឧបករណ៍ទៅទិន្នន័យ Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"កាឡូរីសកម្មដែលបានដុត"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"កាឡូរីសកម្មដែលបានដុត"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"អានកាឡូរីសកម្មដែលបានដុត"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"ទិន្នន័យការហូរឈាមរដូវ"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"អានទិន្នន័យការហូរឈាមរដូវ"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"សរសេរទិន្នន័យការហូរឈាមរដូវ"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"ដំណាក់កាលនៃវដ្ដរដូវ"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"ដំណាក់កាលនៃវដ្ដរដូវ"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"អានដំណាក់កាលវដ្ដរដូវ"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"សរសេរដំណាក់កាលវដ្ដរដូវ"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"ការមករដូវ"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"ការមករដូវ"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"អានការមករដូវ"</string>
@@ -326,15 +331,15 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"សីតុណ្ហភាពស្បែក"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"អានសីតុណ្ហភាពស្បែក"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"សរសេរសីតុណ្ហភាពស្បែក"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"ចំណុចនេះរួមបញ្ចូលទាំងកំណត់ត្រាសុខភាពទាំងអស់ដែលបានធ្វើសមកាលកម្ម និងបញ្ចូលទៅ Health Connect។ ករណីនេះប្រហែលជាមិនមែនជាកំណត់ត្រាវេជ្ជសាស្រ្តពេញលេញរបស់អ្នកទេ និងមិនរួមបញ្ចូលការពណ៌នាផ្នែកវេជ្ជសាស្ត្រអំពីកំណត់ត្រាសុខភាពរបស់អ្នកទេ។"</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"កំណត់ត្រាសុខភាពទាំងអស់"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"កំណត់ត្រាសុខភាពទាំងអស់"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"សរសេរកំណត់ត្រាសុខភាពទាំងអស់"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"ចំណុចនេះរួមបញ្ចូលទាំងកំណត់ត្រាវេជ្ជសាស្ត្រទាំងអស់ដែលបានធ្វើសមកាលកម្ម និងបញ្ចូលទៅ Health Connect។ ករណីនេះប្រហែលជាមិនមែនជាកំណត់ត្រាវេជ្ជសាស្ត្រពេញលេញរបស់អ្នកទេ និងមិនរួមបញ្ចូលការពណ៌នាផ្នែកវេជ្ជសាស្ត្រអំពីកំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នកទេ។"</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"កំណត់ត្រាវេជ្ជសាស្ត្រទាំងអស់"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"កំណត់ត្រាវេជ្ជសាស្ត្រទាំងអស់"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"សរសេរកំណត់ត្រាវេជ្ជសាស្ត្រទាំងអស់"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"អាឡែហ្ស៊ី"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"អាឡែហ្ស៊ី"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"អាន​ទិន្នន័យ​អាឡែហ្ស៊ី"</string>
-    <string name="conditions_uppercase_label" msgid="5260404343402770877">"លក្ខខណ្ឌ"</string>
-    <string name="conditions_lowercase_label" msgid="2678248918552246997">"លក្ខខណ្ឌ"</string>
+    <string name="conditions_uppercase_label" msgid="5260404343402770877">"ស្ថានភាពសុខភាព"</string>
+    <string name="conditions_lowercase_label" msgid="2678248918552246997">"ស្ថានភាពសុខភាព"</string>
     <string name="conditions_content_description" msgid="3230552343616193829">"អានលក្ខខណ្ឌ"</string>
     <string name="vaccines_uppercase_label" msgid="1101176371071123187">"វ៉ាក់សាំង"</string>
     <string name="vaccines_lowercase_label" msgid="4991324441768127447">"វ៉ាក់សាំង"</string>
@@ -354,8 +359,8 @@
     <string name="pregnancy_uppercase_label" msgid="5979925175194337864">"ការមានគភ៌"</string>
     <string name="pregnancy_lowercase_label" msgid="810439290131044517">"ការមានគភ៌"</string>
     <string name="pregnancy_content_description" msgid="3436773729243586287">"អានការមានគភ៌"</string>
-    <string name="procedures_uppercase_label" msgid="9176087520132593261">"នីតិវិធី"</string>
-    <string name="procedures_lowercase_label" msgid="5320804313946273234">"នីតិវិធី"</string>
+    <string name="procedures_uppercase_label" msgid="9176087520132593261">"នីតិវិធីវេជ្ជសាស្ត្រ"</string>
+    <string name="procedures_lowercase_label" msgid="5320804313946273234">"នីតិវិធីវេជ្ជសាស្ត្រ"</string>
     <string name="procedures_content_description" msgid="1086900373141440005">"អាននីតិវិធី"</string>
     <string name="social_history_uppercase_label" msgid="4119611299449533999">"ប្រវត្តិបណ្ដាញ​សង្គម"</string>
     <string name="social_history_lowercase_label" msgid="9027541979445736412">"ប្រវត្តិបណ្ដាញសង្គម"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"ការផឹក​គ្រឿងស្រវឹង"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"អានការផឹក​គ្រឿងស្រវឹង"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"សរសេរការផឹក​គ្រឿងស្រវឹង"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"ក្អក"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"ក្អក"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"អានរោគសញ្ញា"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"សរសេររោគសញ្ញា"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"មិនស្គាល់"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"ស្រាល"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"មធ្យម"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"ធ្ងន់ធ្ងរ"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"អនុញ្ញាតឱ្យ “<xliff:g id="APP_NAME">%1$s</xliff:g>” អាន"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"អនុញ្ញាតឱ្យ “<xliff:g id="APP_NAME">%1$s</xliff:g>” សរសេរ"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"អនុញ្ញាត"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"អនុញ្ញាតទាំងអស់"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"កុំអនុញ្ញាត"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"អនុញ្ញាត រួចបន្ត"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"ជ្រើសរើសទិន្នន័យដែលអ្នកចង់ឱ្យកម្មវិធីនេះអាន ឬសរសេរទៅ Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"ជ្រើសរើសទិន្នន័យដែលអ្នកចង់ឱ្យកម្មវិធីនេះអានពី Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"ជ្រើសរើសទិន្នន័យដែលអ្នកចង់ឱ្យកម្មវិធីនេះសរសេរទៅ Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"ជ្រើសរើសទិន្នន័យដែលអ្នកចង់ឱ្យកម្មវិធីនេះអាន ឬសរសេរទៅ Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"ជ្រើសរើសទិន្នន័យដែលអ្នកចង់ឱ្យកម្មវិធីនេះអានពី Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"ចែករំលែកទិន្នន័យរវាងកម្មវិធី"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"ទិន្នន័យពី <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"អនុញ្ញាតឱ្យកម្មវិធី <xliff:g id="APP_NAME">%1$s</xliff:g> អានទិន្នន័យពីកម្មវិធីផ្សេងទៀតនៅលើឧបករណ៍នេះដោយប្រើ Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"ធ្វើសមកាលកម្មកម្មវិធី និងឧបករណ៍របស់អ្នក"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"អនុញ្ញាតឱ្យកម្មវិធី<xliff:g id="APP_NAME">%1$s</xliff:g>អានទិន្នន័យពីកម្មវិធី ឬឧបករណ៍ផ្សេងទៀតនៅលើឧបករណ៍នេះដោយប្រើ Health Connect។ កម្មវិធីផ្សេងទៀតដែលអ្នកផ្ដល់សិទ្ធិចូលប្រើក៏អាចអានទិន្នន័យនេះបានផងដែរ។"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"កម្មវិធីដែលអាចធ្វើ​សម​កាល​កម្មទិន្នន័យនេះ"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"ស្វែងយល់អំពីរបៀប<xliff:g id="APP_NAME">%1$s</xliff:g>ប្រើប្រាស់ទិន្នន័យរបស់អ្នកនៅក្នុង"<a href="%2$s">"គោលការណ៍​ឯកជនភាព"</a>"របស់កម្មវិធី។"</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect អនុញ្ញាតឱ្យអ្នកចែករំលែកទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នករវាងកម្មវិធីជាច្រើន។ ការធ្វើបែបនេះជួយឱ្យអ្នកទទួលបានព័ត៌មានស៊ីជម្រៅ និងបទពិសោធប្រើប្រាស់ ដោយរក្សាទិន្នន័យរបស់អ្នកឱ្យមានសុវត្ថិភាព។"</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ឧបករណ៍ដែលអាចធ្វើ​សម​កាល​កម្មទិន្នន័យនេះ"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"បន្តទៅចំណូលចិត្តឧបករណ៍ ដើម្បីបើក"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ផ្ដល់ការអនុញ្ញាតទាំងអស់ឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect អាចឱ្យអ្នកចែករំលែកទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នករវាងប្រភពទិន្នន័យជាច្រើន។ ការធ្វើបែបនេះជួយឱ្យអ្នកទទួលបានព័ត៌មានស៊ីជម្រៅ និងបទពិសោធប្រើប្រាស់ ព្រមទាំងរក្សាទិន្នន័យរបស់អ្នកឱ្យមានសុវត្ថិភាព។"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ព័ត៌មានបន្ថែម​អំពី Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ពង្រីក"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"បង្រួម"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"ប្រសិនបើអ្នកផ្ដល់សិទ្ធិចូលអាន កម្មវិធីនេះអាចអានទិន្នន័យថ្មី និងទិន្នន័យពី 30 ថ្ងៃចុងក្រោយ"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"ប្រសិនបើអ្នកផ្ដល់សិទ្ធិចូលអាន កម្មវិធីនេះអាចអានទិន្នន័យថ្មី និងពីមុន"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"អនុញ្ញាតឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចូលប្រើ Health Connect ឬ?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"អនុញ្ញាតឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចូលប្រើទិន្នន័យសម្បទា និងសុខុមាលភាពឬ?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"អ្នកអាចស្វែងយល់អំពីរបៀបដែល <xliff:g id="APP_NAME">%1$s</xliff:g> ចាត់ចែងទិន្នន័យរបស់អ្នកនៅក្នុង<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>របស់កម្មវិធីនោះ"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"គោលការណ៍ឯកជនភាព"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"អនុញ្ញាតឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចូលប្រើកំណត់ត្រាសុខភាពរបស់អ្នកឬ?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"អនុញ្ញាតឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចូលប្រើកំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នកឬ?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"ប្រសិនបើអ្នកផ្ដល់សិទ្ធិចូលប្រើ កម្មវិធីអាចអាន និងសរសេរទិន្នន័យ ដូចជាអាឡែហ្ស៊ី លទ្ធផលមន្ទីរពិសោធន៍ វ៉ាក់សាំង និងអ្វីៗជាច្រើនទៀត\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"ប្រសិនបើអ្នកផ្ដល់សិទ្ធិចូលប្រើ កម្មវិធីអាចអានទិន្នន័យ ដូចជាអាឡែហ្ស៊ី លទ្ធផលមន្ទីរពិសោធន៍ វ៉ាក់សាំង និងអ្វីៗជាច្រើនទៀត\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"អំពីកំណត់ត្រាសុខភាព"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"អំពីកំណត់ត្រាវេជ្ជសាស្ត្រ"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"ទិន្នន័យដែលត្រូវចែករំលែករួមមាន"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"ប្រសិនបើអ្នកអនុញ្ញាត <xliff:g id="APP_NAME">%1$s</xliff:g> អាចចែករំលែកកំណត់ត្រាសុខភាពរបស់អ្នកជាមួយ Health Connect។"</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"ធ្វើសមកាលកម្មកំណត់ត្រាសុខភាពរបស់អ្នកពីប្រភព និងកម្មវិធីផ្សេងៗរបស់អ្នក ដើម្បីរក្សាទុកកំណត់ត្រាទាំងនេះក្នុងកន្លែងតែមួយ"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"ប្រសិនបើអ្នកអនុញ្ញាត <xliff:g id="APP_NAME">%1$s</xliff:g> អាចចែករំលែកកំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នកជាមួយ Health Connect។"</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"ធ្វើសមកាលកម្មកំណត់ត្រាវេជ្ជសាស្ត្ររបស់អ្នកពីប្រភព និងកម្មវិធីផ្សេងៗរបស់អ្នក ដើម្បីរក្សាទុកកំណត់ត្រាទាំងនេះក្នុងកន្លែងតែមួយ"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"ដក​ការអនុញ្ញាត​ទាំងអស់​ឬ?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"ដកចេញទាំងអស់"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យពី Health Connect បានទៀតទេ។\n\nការធ្វើបែបនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងទេ។"</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"លុបទិន្នន័យ <xliff:g id="APP_NAME">%1$s</xliff:g> ចេញពី Health Connect ផងដែរ"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"ដកការអនុញ្ញាតឱ្យប្រើសុខុមាលភាព និងសម្បទាទាំងអស់ចេញឬ?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"លុបទិន្នន័យ​សម្បទាពី <xliff:g id="APP_NAME">%1$s</xliff:g> ចេញពី Health Connect ផងដែរ"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"ដកការអនុញ្ញាតឱ្យប្រើកំណត់ត្រាសុខភាពទាំងអស់ឬ?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"លុបកំណត់ត្រាសុខភាពពី <xliff:g id="APP_NAME">%1$s</xliff:g> ចេញពី Health Connect ផងដែរ"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"ដកការអនុញ្ញាតឱ្យប្រើកំណត់ត្រាវេជ្ជសាស្ត្រទាំងអស់ឬ?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"លុបកំណត់ត្រាវេជ្ជសាស្ត្រពី <xliff:g id="APP_NAME">%1$s</xliff:g> ចេញពី Health Connect ផងដែរ"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យនេះពី Health Connect បានទៀតទេ។\n\nសកម្មភាពនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងជាដើម។"</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យនេះពី Health Connect រួមទាំងទិន្នន័យ​ផ្ទៃ​ខាង​ក្រោយបានទៀតទេ។\n\nសកម្មភាពនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងជាដើម។"</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យនេះពី Health Connect រួមទាំងទិន្នន័យពីមុនបានទៀតទេ។\n\nសកម្មភាពនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងជាដើម។"</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យពី Health Connect រួមទាំងទិន្នន័យ​ផ្ទៃ​ខាង​ក្រោយបានទៀតទេ។\n\nសកម្មភាពនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងទេ។"</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យពី Health Connect រួមទាំងទិន្នន័យពីមុនបានទៀតទេ។\n\nសកម្មភាពនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងទេ។"</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> នឹងមិនអាចអាន ឬសរសេរទិន្នន័យពី Health Connect រួមទាំងទិន្នន័យពីមុន និងផ្ទៃខាងក្រោយបានទៀតទេ។\n\nសកម្មភាពនេះមិនប៉ះពាល់ដល់ការអនុញ្ញាតផ្សេងទៀត​ដែលកម្មវិធីនេះអាចមាន ដូចជាកាមេរ៉ា មីក្រូហ្វូន ឬទីតាំងទេ។"</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"លុបទិន្នន័យ​សម្បទា និងកំណត់ត្រាសុខភាពពី <xliff:g id="APP_NAME">%1$s</xliff:g> ចេញពី Health Connect ផងដែរ"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"លុបទិន្នន័យ​សម្បទា និងកំណត់ត្រាវេជ្ជសាស្ត្រពី <xliff:g id="APP_NAME">%1$s</xliff:g> ចេញពី Health Connect ផងដែរ"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"បានដកការអនុញ្ញាតចេញសម្រាប់កម្មវិធីនេះ"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"លុបទិន្នន័យ Health Connect ទាំងអស់ផងដែរ"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"ថ្ងៃ​បន្ទាប់"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"ការអនុញ្ញាត"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"សម្បទា និងសុខុមាលភាព"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"លំហាត់ប្រាណ ការគេង អាហារូបត្ថម្ភ និងផ្សេងទៀត"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"កំណត់ត្រាសុខភាព"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"កំណត់ត្រាសុខភាព"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"កំណត់ត្រាវេជ្ជសាស្ត្រ"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"កំណត់ត្រាវេជ្ជសាស្ត្រ"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"លទ្ធផលពីមន្ទីរពិសោធន៍ ថ្នាំ វ៉ាក់សាំង និងផ្សេងទៀត"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"បានដកការអនុញ្ញាតកម្មវិធី"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect បានដកការអនុញ្ញាតសម្រាប់ <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"ទៅកាន់ Play Store"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"ចាប់ផ្ដើមជាមួយ Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect រក្សាទុក​ទិន្នន័យសុខភាព និងសម្បទា​របស់អ្នក ដោយផ្តល់ឱ្យ​អ្នកនូវ​វិធីសាមញ្ញ​ក្នុងការធ្វើសមកាលកម្ម​កម្មវិធីផ្សេងៗ​នៅលើឧបករណ៍​របស់អ្នក"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect រក្សាទុក និងធ្វើសមកាលកម្មទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នកពីកម្មវិធីផ្សេងៗ។\n\n"<b>"ទិន្នន័យសម្បទា និងសុខុមាលភាព"</b>"រួមមានវគ្គហាត់ប្រាណ ជំហាន អាហារូបត្ថម្ភ ដំណេក និងអ្វីៗជាច្រើនទៀត\n\n"<b>"កំណត់ត្រាសុខភាព"</b>" រួមទាំង​វ៉ាក់សាំង លទ្ធផលពី​មន្ទីរពិសោធន៍ និង​អ្វីៗជាច្រើនទៀត"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect រក្សាទុក និងធ្វើសមកាលកម្មទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នកពីកម្មវិធីផ្សេងៗ។\n\n"<b>"ទិន្នន័យសម្បទា និងសុខុមាលភាព"</b>"រួមមានវគ្គហាត់ប្រាណ ជំហាន អាហារូបត្ថម្ភ ដំណេក និងអ្វីៗជាច្រើនទៀត\n\n"<b>"កំណត់ត្រាវេជ្ជសាស្ត្រ"</b>" រួមទាំង​វ៉ាក់សាំង លទ្ធផលពី​មន្ទីរពិសោធន៍ និង​អ្វីៗជាច្រើនទៀត"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"តាមរយៈការប្រើ Health Connect អ្នកអាច"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"ចែករំលែកទិន្នន័យជាមួយកម្មវិធីរបស់អ្នក"</b>\n"ជ្រើសរើសទិន្នន័យដែលកម្មវិធីនីមួយៗអាចអាន ឬសរសេរទៅកាន់ Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"គ្រប់គ្រងការកំណត់ និងឯកជនភាពរបស់អ្នក"</b>\n"ផ្លាស់ប្ដូរការអនុញ្ញាតកម្មវិធី និងគ្រប់គ្រងទិន្នន័យរបស់អ្នកបានគ្រប់ពេល"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{រុញរទេះរុញ 1 ដង}other{រុញរទេះរុញ # ដង}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 L}other{# L}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 លីត្រ}other{# លីត្រ}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 មិល្លីលីត្រ}other{# មិល្លីលីត្រ}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 ជាន់}other{# ជាន់}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 ន}other{# ន}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 ម៉ែត្រ}other{# ម៉ែត្រ}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{ឧបករណ៍ជក់បារីអេឡិចត្រូនិក {quantity}}other{ឧបករណ៍ជក់បារីអេឡិចត្រូនិក {quantity}}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{បារី {quantity}}other{បារី {quantity}}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} មិនស្គាល់"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"ភេសជ្ជៈដែលមិនស្គាល់"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"ស្រាបៀ"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"ស្រា"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"វូកា"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"ជីន"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"វីស្គី"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"រ៉ាំ"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"ធុឃីឡា"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"ឡាហ្កា"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"ស្រាផ្លែប៉ោម"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"សាកេ"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"សូឈូ"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"សូជូ"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"មីត"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"អាប់សិន"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"ប្រេនឌី"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"ស្រា​ក្រឡុក"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"ឈូហៃ"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"ហាយប៊ល"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"បរិមាណប្រើប្រាស់"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"ចំណុះជាតិអាល់កុល"</string>
+    <string name="notes_title" msgid="4596764711916248492">"ចំណាំ"</string>
+    <string name="details_title" msgid="8411891773854413790">"ព័ត៌មាន​លម្អិត"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"ដំណាក់កាលធ្លាក់ស៊ុតចេញពីអូវែ"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"ដំណាក់កាលលុតេអាល់"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"ដំណាក់កាលដែលមិនស្គាល់"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"ថ្ងៃទី <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g>ន"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g>ម៉ <xliff:g id="MIN">%2$s</xliff:g>ន"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g>ម៉ <xliff:g id="MIN">%2$s</xliff:g>ន"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g>ម៉"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 ម៉ោង}other{# ម៉ោង}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 កាឡូរី}other{# កាឡូរី}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 Cal}other{# Cal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 គីឡូស៊ូល}other{# គីឡូស៊ូល}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 កាឡូរី}other{{formatted_count} កាឡូរី}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Cal}other{{formatted_count} Cal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 គីឡូស៊ូល}other{{formatted_count} គីឡូស៊ូល}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 ភាគ​រយ}other{# ភាគ​រយ}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"បោះបង់"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"រួចរាល់"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{មុខងារលុបដោយស្វ័យប្រវត្តិត្រូវបានបើក។ ទិន្នន័យដែលចាស់ជាង # ខែនឹងត្រូវបានលុប}other{មុខងារលុបដោយស្វ័យប្រវត្តិត្រូវបានបើក។ ទិន្នន័យដែលចាស់ជាង # ខែនឹងត្រូវបានលុប}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"មុខងារលុបដោយស្វ័យ​ប្រវត្តិត្រូវបានបិទ"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"កំណត់អាទិភាពកម្មវិធី"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"ប្រសិនបើកម្មវិធី​ច្រើនជាងមួយ​បញ្ចូលទិន្នន័យ​<xliff:g id="DATA_TYPE">%s</xliff:g> Health Connect ផ្ដល់អាទិភាព​ដល់កម្មវិធី​ដែលស្ថិតនៅលើគេបង្អស់​នៅក្នុង​បញ្ជីនេះ។ អូស​កម្មវិធី ដើម្បី​តម្រៀបកម្មវិធី​ទាំងនោះ​ឡើងវិញ។"</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"រក្សាទុក"</string>
@@ -1133,11 +1187,11 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"ការស្ដារ Health Connect កំពុងដំណើរការ"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"យល់ហើយ"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"ចាំបាច់ត្រូវធ្វើបច្ចុប្បន្នភាព"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"មុនពេលបន្តស្ដារទិន្នន័យរបស់អ្នក សូមធ្វើបច្ចុប្បន្នភាពប្រព័ន្ធទូរសព្ទរបស់អ្នក។"</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"ធ្វើ​បច្ចុប្បន្នភាព​ឥឡូវនេះ"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"ដើម្បីបន្តស្ដារទិន្នន័យរបស់អ្នក សូមធ្វើបច្ចុប្បន្នភាពប្រព័ន្ធឧបករណ៍របស់អ្នក។"</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"រក​មើល​បច្ចុប្បន្នភាព"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"ចំនួនទិន្នន័យសរុប"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"ប្រភពទិន្នន័យ"</string>
-    <string name="data_sources_footer" msgid="2271085147058181039">"បញ្ចូល​ប្រភពទិន្នន័យ​ទៅក្នុងបញ្ជី ដើម្បីមើលឃើញរបៀបដែលចំនួនទិន្នន័យសរុប​អាចផ្លាស់ប្ដូរ។ ការដក​ប្រភពទិន្នន័យចេញពី​បញ្ជីនេះនឹង​បញ្ឈប់កម្មវិធីនេះពី​ការចូលរួមចំណែក​ដល់ចំនួនសរុប ប៉ុន្តែកម្មវិធីនេះ​នឹងនៅតែមាន​ការអនុញ្ញាតឱ្យសរសេរដដែល។"</string>
+    <string name="data_sources_footer" msgid="2271085147058181039">"បញ្ចូល​ប្រភពទិន្នន័យ​ទៅក្នុងបញ្ជី ដើម្បីមើលឃើញថាតើចំនួនទិន្នន័យសរុប​អាចផ្លាស់ប្ដូរបែបណា។ ការដក​ប្រភពទិន្នន័យណាមួយចេញពី​បញ្ជីនេះនឹង​បញ្ឈប់វាមិនឱ្យចូលរួមចំណែកក្នុងចំនួនសរុប ប៉ុន្តែវា​នឹងនៅតែមាន​ការអនុញ្ញាតឱ្យសរសេរដដែល។"</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"គ្មានប្រភពទិន្នន័យ"</string>
     <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"ពេលអ្នកផ្ដល់ការអនុញ្ញាតឱ្យសរសេរទិន្នន័យ<xliff:g id="CATEGORY_NAME">%1$s</xliff:g>សម្រាប់ប្រភពទិន្នន័យ ប្រភពនឹងបង្ហាញនៅទីនេះ។"</string>
     <string name="data_sources_help_link" msgid="7740264923634947915">"របៀបដែល​ប្រភព និងការកំណត់អាទិភាព​ដំណើរការ"</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"ដើម្បីសុវត្ថិភាពបន្ថែមសម្រាប់ទិន្នន័យសុខភាពរបស់អ្នក សូមកំណត់កូដ PIN, លំនាំ ឬពាក្យ​សម្ងាត់សម្រាប់ឧបករណ៍នេះ"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"កំណត់​ការចាក់​សោ​អេក្រង់"</string>
     <string name="select_all" msgid="837499881590001166">"ជ្រើស​រើសទាំង​អស់"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"ជ្រើសរើស"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"កម្មវិធីដែលបានភ្ជាប់នឹងមិនអាចអានទិន្នន័យនេះពី Health Connect បានទៀតទេ"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"បាន​ធីក"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"មិន​បាន​ធីក"</string>
+    <string name="selected" msgid="2421505215017029361">"បានជ្រើសរើស"</string>
+    <string name="not_selected" msgid="1743050565318342993">"មិនបាន​ជ្រើសរើស"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"មានផ្លូវលើផែនទីសម្រាប់ហាត់ប្រាណ"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"ថ្ងៃ​បន្ទាប់"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"សប្ដាហ៍​ក្រោយ"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"សិទ្ធិចូលសរសេរ"</string>
     <string name="read_access" msgid="3317759826769372785">"សិទ្ធិចូលអាន"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>។ <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>។ <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>។ <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>។ <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"បានអនុញ្ញាតកម្មវិធី <xliff:g id="NUMBER_0">%1$d</xliff:g> នៃ <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"គ្មានកម្មវិធីដែលកំពុងស្នើសុំទេ"</string>
     <string name="allowed" msgid="4158456017482263737">"បាន​អនុញ្ញាត"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"ឧបករណ៍បច្ចុប្បន្ន"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"ឧបករណ៍​ដែលមិន​ស្គាល់"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"ព័ត៌មានឧបករណ៍"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"ទិន្នន័យដែលបានប្រមូលបានដោយឧបករណ៍នេះនឹងត្រូវបានរក្សាទុកនៅក្នុង Health Connect ដែលកម្មវិធី​តភ្ជាប់នឹងចូលប្រើទិន្នន័យនោះ"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"ទិន្នន័យដែលបានប្រមូលដោយឧបករណ៍នេះនឹងត្រូវបានរក្សាទុកនៅក្នុង Health Connect ដែលជាកន្លែងដែលកម្មវិធី​តភ្ជាប់នឹងចូលប្រើទិន្នន័យនោះ"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"ឧបករណ៍នេះមិនអាចតាមដានជំហានបានទេ ប៉ុន្តែនៅតែរក្សាទុកទិន្នន័យនៅក្នុង Health Connect ដដែល"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"ឧបករណ៍នេះមិនតាមដានជំហានទេ"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"បានអនុញ្ញាតឱ្យសរសេរ"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"ទិន្នន័យឧបករណ៍"</string>
     <string name="device_data_label" msgid="2056618513138892435">"គ្រប់គ្រង​ឧបករណ៍"</string>
     <string name="device_data_button" msgid="8002406105399136401">"មើលទិន្នន័យឧបករណ៍"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"ចំនួនជំហានដែលបានតាមដានលើទូរសព្ទអ្នកនឹងបង្ហាញក្នុង Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"ឥឡូវនេះ ចំនួនជំហានដែលតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"ធ្វើសមកាលកម្មទៅ Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"ចំនួនជំហានដែលបានតាមដានលើទូរសព្ទរបស់អ្នកនឹងបង្ហាញក្នុង Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"ឥឡូវនេះ ចំនួនជំហានដែលបានតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"ច្រានចោល"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ពិនិត្យមើល"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"ឥឡូវ ចំនួនជំហានមានក្នុង Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"ឥឡូវនេះ ចំនួនជំហានដែលតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"ឥឡូវនេះ ចំនួនជំហានមានក្នុង Health Connect ហើយ"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"ឥឡូវនេះ ចំនួនជំហានដែលបានតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ទិន្នន័យសកម្មភាពដែលបានតាមដាននៅលើទូរសព្ទរបស់អ្នកនឹងបង្ហាញនៅក្នុង Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ឥឡូវនេះ ចំនួនជំហាន ចម្ងាយ និងកាឡូរីដែលបានតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"កម្មវិធីសុខភាពរបស់អ្នក"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"ទិន្នន័យសុខភាពរបស់អ្នក"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"ចំណូល​ចិត្ត"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect អាចឱ្យអ្នកចែករំលែកទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នករវាងប្រភពទិន្នន័យជាច្រើន។ ការធ្វើបែបនេះជួយឱ្យអ្នកទទួលបានព័ត៌មានស៊ីជម្រៅ និងបទពិសោធប្រើប្រាស់ ព្រមទាំងរក្សាទិន្នន័យរបស់អ្នកឱ្យមានសុវត្ថិភាព។"</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"ព័ត៌មានបន្ថែម​អំពី Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"ទិន្នន័យរបស់អ្នក និងប្រភពទិន្នន័យដែលអាចចូលប្រើទិន្នន័យនេះ"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"កម្មវិធីដែលបានប្រើទិន្នន័យរបស់អ្នកនាពេលថ្មីៗនេះ"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"ពិនិត្យមើលឧបករណ៍ដែលអាចចូលប្រើទិន្នន័យសុខភាព"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"ដំឡើងកម្មវិធីដែលដំណើរការជាមួយ Health Connect ដើម្បីមើលឃើញកម្មវិធីទាំងនោះនៅទីនេះ"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"មើលកម្មវិធីដែលត្រូវគ្នា"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"មើលកម្មវិធីសុខភាពច្រើនទៀត"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"មិន​បាន​ភ្ជាប់"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"ចុចដើម្បីភ្ជាប់កម្មវិធីនេះទៅ Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"គ្រប់គ្រងឧបករណ៍ដែលអាចធ្វើសមកាលកម្មទិន្នន័យទៅ Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"បាន​បើក"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"មិន​បាន​បើក"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"ទូរសព្ទនេះ"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"ការចូលប្រើ​ឧបករណ៍"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"ការកំណត់ <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"បានបើក <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> នៃ <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"មិនស្គាល់"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"នាឡិកា"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"ទូរសព្ទ"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"មាត្រដ្ឋាន"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"រោទ៍"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"ពាក់ជាប់ក្បាល"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"ខ្សែដៃហាត់ប្រាណ"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"ខ្សែពាក់ទ្រូង"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"អេក្រង់​ឆ្លាតវៃ"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"ឧបករណ៍វេជ្ជសាស្ត្រសម្រាប់អ្នកប្រើប្រាស់"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"វ៉ែនតា"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"ឧបករណ៍ស្ដាប់"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"ម៉ាស៊ីនហាត់ប្រាណ"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"ឧបករណ៍ហាត់ប្រាណ"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"កុំព្យូទ័រចល័ត"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"ម៉ែត្រ"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"កុំទាន់"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"រោគសញ្ញាទាំងអស់"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"រោគ​សញ្ញា"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"អានទិន្នន័យអំពីមុន"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"សរសេរទិន្នន័យអំពីមុន"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"អានទិន្នន័យអំពីក្រចកផុយ"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"សរសេរទិន្នន័យអំពីក្រចកផុយ"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"អានទិន្នន័យអំពីការឈឺមាត់"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"សរសេរទិន្នន័យអំពីការឈឺមាត់"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"អានទិន្នន័យអំពីការញ័រញាក់"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"សរសេរទិន្នន័យអំពីការញ័រញាក់"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"អានទិន្នន័យអំពីការខ្វះជាតិទឹក"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"សរសេរទិន្នន័យអំពីការខ្វះជាតិទឹក"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"អានទិន្នន័យអំពីស្បែកស្ងួត"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"សរសេរទិន្នន័យអំពីស្បែកស្ងួត"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"អានទិន្នន័យអំពីគ្រុនក្ដៅ"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"សរសេរទិន្នន័យអំពីគ្រុនក្ដៅ"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"អានទិន្នន័យអំពីការឈឺសន្លាក់"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"សរសេរទិន្នន័យអំពីការឈឺសន្លាក់"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"អានទិន្នន័យអំពីការរឹងសន្លាក់"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"សរសេរទិន្នន័យអំពីការរឹងសន្លាក់"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"អានទិន្នន័យអំពីការឈឺសាច់ដុំ"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"សរសេរទិន្នន័យអំពីការឈឺសាច់ដុំ"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"អានទិន្នន័យអំពីការបាត់បង់ស្មារតី"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"សរសេរទិន្នន័យអំពីការបាត់បង់ស្មារតី"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"អានទិន្នន័យអំពីសមត្ថភាពហាត់ប្រាណដែលថយចុះ"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"សរសេរទិន្នន័យអំពីសមត្ថភាពហាត់ប្រាណដែលថយចុះ"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"អានទិន្នន័យអំពីការប្រែប្រួលនៃទម្ងន់ដែលមិនដឹងមូលហេតុ"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"សរសេរទិន្នន័យអំពីការប្រែប្រួលនៃទម្ងន់ដែលមិនដឹងមូលហេតុ"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"អានទិន្នន័យអំពីការឈឺពេញមួយតួខ្លួន"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"សរសេរទិន្នន័យអំពីការឈឺពេញមួយតួខ្លួន"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"អានទិន្នន័យអំពីការអស់កម្លាំង"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"សរសេរទិន្នន័យអំពីការអស់កម្លាំង"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"អានទិន្នន័យអំពីការទល់លាមក"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"សរសេរទិន្នន័យអំពីការទល់លាមក"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"អានទិន្នន័យអំពីការរាក"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"សរសេរទិន្នន័យអំពីការរាក"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"អានទិន្នន័យអំពីការបាត់បង់ចំណង់អាហារ"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"សរសេរទិន្នន័យអំពីការបាត់បង់ចំណង់អាហារ"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"អានទិន្នន័យអំពីការចង់ក្អួត"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"សរសេរទិន្នន័យអំពីការចង់ក្អួត"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"អានទិន្នន័យអំពីការឈឺពោះ"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"សរសេរទិន្នន័យអំពីការឈឺពោះ"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"អានទិន្នន័យអំពីការក្អួត"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"សរសេរទិន្នន័យអំពីការក្អួត"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"អានទិន្នន័យអំពីការឈឺទ្រូង"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"សរសេរទិន្នន័យអំពីការឈឺទ្រូង"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"អានទិន្នន័យអំពីការតឹងទ្រូង"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"សរសេរទិន្នន័យអំពីការតឹងទ្រូង"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"អានទិន្នន័យអំពីការក្អក"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"សរសេរទិន្នន័យអំពីការក្អក"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"អានទិន្នន័យអំពីការញ័រទ្រូង"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"សរសេរទិន្នន័យអំពីការញ័រទ្រូង"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"អានទិន្នន័យអំពីដង្ហើមខ្លី"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"សរសេរទិន្នន័យអំពីដង្ហើមខ្លី"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"អានទិន្នន័យអំពីសំឡេងដង្ហើមតឹង"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"សរសេរទិន្នន័យអំពីសំឡេងដង្ហើមតឹង"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"អានទិន្នន័យអំពីការក្រហាយចុងដង្ហើម"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"សរសេរទិន្នន័យអំពីការក្រហាយចុងដង្ហើម"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"អានទិន្នន័យអំពីចង្វាក់បេះដូងលោតខុសប្រក្រតី"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"សរសេរទិន្នន័យអំពីចង្វាក់បេះដូងលោតខុសប្រក្រតី"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"អានទិន្នន័យអំពីចង្វាក់បេះដូងលោតញាប់ ខ្លាំង ឬមិនទៀងទាត់"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"សរសេរទិន្នន័យអំពីចង្វាក់បេះដូងលោតញាប់ ខ្លាំង ឬមិនទៀងទាត់"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"អានទិន្នន័យអំពីការពិបាកលេប"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"សរសេរទិន្នន័យអំពីការពិបាកលេប"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"អានទិន្នន័យអំពីការវិលមុខ"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"សរសេរទិន្នន័យអំពីការវិលមុខ"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"អានទិន្នន័យអំពីការឈឺត្រចៀក"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"សរសេរទិន្នន័យអំពីការឈឺត្រចៀក"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"អានទិន្នន័យអំពីការជ្រុះ​សក់"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"សរសេរទិន្នន័យអំពីការជ្រុះ​សក់"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"អានទិន្នន័យអំពីការឈឺក្បាល"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"សរសេរទិន្នន័យអំពីការឈឺក្បាល"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"អានទិន្នន័យអំពីការហៀរសម្បោរ"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"សរសេរទិន្នន័យអំពីការហៀរសម្បោរ"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"អានទិន្នន័យអំពីការកណ្ដាស់"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"សរសេរទិន្នន័យអំពីការកណ្ដាស់"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"អានទិន្នន័យអំពីការឈឺបំពង់ក"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"សរសេរទិន្នន័យអំពីការឈឺបំពង់ក"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"អានទិន្នន័យអំពីការតឹងច្រមុះ"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"សរសេរទិន្នន័យអំពីការតឹងច្រមុះ"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"អានទិន្នន័យអំពីការឈឺខ្នង"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"សរសេរទិន្នន័យអំពីការឈឺខ្នង"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"អានទិន្នន័យអំពីការឈឺចង្កេះ"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"សរសេរទិន្នន័យអំពីការឈឺចង្កេះ"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"អានទិន្នន័យអំពីការក្ដៅមុខក្ដៅមាត់"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"សរសេរទិន្នន័យអំពីការក្ដៅមុខក្ដៅមាត់"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"អានទិន្នន័យអំពីការបែកញើសពេលយប់"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"សរសេរទិន្នន័យអំពីការបែកញើសពេលយប់"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"អានទិន្នន័យអំពីការហើម"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"សរសេរទិន្នន័យអំពីការហើម"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"អានទិន្នន័យអំពីការឃ្លាន"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"សរសេរទិន្នន័យអំពីការឃ្លាន"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"អានទិន្នន័យអំពីការហើមពោះ"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"សរសេរទិន្នន័យអំពីការហើមពោះ"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"អានទិន្នន័យអំពីការរមួលក្រពើ"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"សរសេរទិន្នន័យអំពីការរមួលក្រពើ"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"អានទិន្នន័យអំពីការឈឺពោះ"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"សរសេរទិន្នន័យអំពីការឈឺពោះ"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"អានទិន្នន័យអំពីការឈឺសុដន់"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"សរសេរទិន្នន័យអំពីការឈឺសុដន់"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"អានទិន្នន័យអំពីការឈឺចាប់អាងត្រគាក"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"សរសេរទិន្នន័យអំពីការឈឺចាប់អាងត្រគាក"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"អានទិន្នន័យអំពីភាពស្ងួតនៃទ្វារមាស"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"សរសេរទិន្នន័យអំពីភាពស្ងួតនៃទ្វារមាស"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"អានទិន្នន័យអំពីការរមាស់ទ្វារមាស"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"សរសេរទិន្នន័យអំពីការរមាស់ទ្វារមាស"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"អានទិន្នន័យអំពីអ័ព្ទខួរក្បាល"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"សរសេរទិន្នន័យអំពីអ័ព្ទខួរក្បាល"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"អានទិន្នន័យអំពីការប្រែប្រួលនៃអារម្មណ៍"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"សរសេរទិន្នន័យអំពីការប្រែប្រួលនៃអារម្មណ៍"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"អានទិន្នន័យអំពីការភ្លេចភ្លាំង"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"សរសេរទិន្នន័យអំពីការភ្លេចភ្លាំង"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"អានទិន្នន័យអំពីការងងុយគេង"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"សរសេរទិន្នន័យអំពីការងងុយគេង"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"អានទិន្នន័យអំពីការប្រែប្រួលនៃដំណេក"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"សរសេរទិន្នន័យអំពីការប្រែប្រួលនៃដំណេក"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"អានទិន្នន័យអំពីការគេងមិនលក់"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"សរសេរទិន្នន័យអំពីការគេងមិនលក់"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"អានទិន្នន័យអំពីការស្រមុក"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"សរសេរទិន្នន័យអំពីការស្រមុក"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"មុន"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"មុន"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"ការឈឺពោះ"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"ការឈឺពោះ"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"ការឈឺខ្នង"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"ការឈឺខ្នង"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"ការហើមពោះ"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"ការហើមពោះ"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"អ័ព្ទខួរក្បាល"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"អ័ព្ទខួរក្បាល"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"ការឈឺសុដន់"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"ការឈឺសុដន់"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"ក្រចកផុយ"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"ក្រចកផុយ"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"ការឈឺមាត់"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"ការឈឺមាត់"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"ការឈឺទ្រូង"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"ការឈឺទ្រូង"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"ការតឹងទ្រូង"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"ការតឹងទ្រូង"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"ការញ័រញាក់"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"ការញ័រញាក់"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"ការទល់លាមក"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"ការទល់លាមក"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"ការក្អក"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"ការក្អក"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"ការរមួលក្រពើ"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"ការរមួលក្រពើ"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"ការឃ្លាន"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"ការឃ្លាន"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"ការខ្វះជាតិទឹក"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"ការខ្វះជាតិទឹក"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"ការរាក"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"ការរាក"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"ការពិបាកលេប"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"ការពិបាកលេប"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"ការវិលមុខ"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"ការវិលមុខ"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"ស្បែកស្ងួត"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"ស្បែកស្ងួត"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"ការឈឺត្រចៀក"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"ការឈឺត្រចៀក"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"ការអស់កម្លាំង"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"ការអស់កម្លាំង"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"គ្រុនក្ដៅ"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"គ្រុនក្ដៅ"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"ការឈឺពេញមួយតួខ្លួន"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"ការឈឺពេញមួយតួខ្លួន"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"ការជ្រុះ​សក់"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"ការជ្រុះ​សក់"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"ការឈឺក្បាល"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"ការឈឺក្បាល"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"ការក្រហាយចុងដង្ហើម"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"ការក្រហាយចុងដង្ហើម"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"ការញ័រទ្រូង"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"ការញ័រទ្រូង"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"ការក្ដៅមុខក្ដៅមាត់"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"ការក្ដៅមុខក្ដៅមាត់"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"ការគេងមិនលក់"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"ការគេងមិនលក់"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"ការឈឺសន្លាក់"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"ការឈឺសន្លាក់"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"ការរឹងសន្លាក់"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"ការរឹងសន្លាក់"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"ការបាត់បង់ចំណង់អាហារ"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"ការបាត់បង់ចំណង់អាហារ"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"ការបាត់បង់ស្មារតី"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"ការបាត់បង់ស្មារតី"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"ការឈឺចង្កេះ"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"ការឈឺចង្កេះ"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"ការភ្លេចភ្លាំង"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"ការភ្លេចភ្លាំង"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"ការប្រែប្រួលនៃអារម្មណ៍"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"ការប្រែប្រួលនៃអារម្មណ៍"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"ការឈឺសាច់ដុំ"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"ការឈឺសាច់ដុំ"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"ការចង់ក្អួត"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"ការចង់ក្អួត"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"ការបែកញើសពេលយប់"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"ការបែកញើសពេលយប់"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"ការឈឺចាប់អាងត្រគាក"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"ការឈឺចាប់អាងត្រគាក"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"ចង្វាក់បេះដូងលោតញាប់ ខ្លាំង ឬមិនទៀងទាត់"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"ចង្វាក់បេះដូងលោតញាប់ ខ្លាំង ឬមិនទៀងទាត់"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"សមត្ថភាពហាត់ប្រាណដែលថយចុះ"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"សមត្ថភាពហាត់ប្រាណដែលថយចុះ"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"ការហៀរសម្បោរ"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"ការហៀរសម្បោរ"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"ដង្ហើមខ្លី"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"ដង្ហើមខ្លី"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"ចង្វាក់បេះដូងលោតខុសប្រក្រតី"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"ចង្វាក់បេះដូងលោតខុសប្រក្រតី"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"ការប្រែប្រួលនៃដំណេក"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"ការប្រែប្រួលនៃដំណេក"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"ការងងុយគេង"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"ការងងុយគេង"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"ការកណ្ដាស់"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"ការកណ្ដាស់"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"ការស្រមុក"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"ការស្រមុក"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"ការឈឺបំពង់ក"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"ការឈឺបំពង់ក"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"ការឈឺពោះ"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"ការឈឺពោះ"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"ការតឹងច្រមុះ"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"ការតឹងច្រមុះ"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"ការប្រែប្រួលនៃទម្ងន់ដែលមិនដឹងមូលហេតុ"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"ការប្រែប្រួលនៃទម្ងន់ដែលមិនដឹងមូលហេតុ"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"ភាពស្ងួតនៃទ្វារមាស"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"ភាពស្ងួតនៃទ្វារមាស"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"ការរមាស់ទ្វារមាស"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"ការរមាស់ទ្វារមាស"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"ការក្អួត"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"ការក្អួត"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"ការហើម"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"ការហើម"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"សំឡេងដង្ហើមតឹង"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"សំឡេងដង្ហើមតឹង"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"បានជ្រើសរើស <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> នៃ <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"ប្រភេទទិន្នន័យសម្រាប់កាតប្រមូលផ្ដុំនេះ"</string>
 </resources>

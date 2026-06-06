@@ -16,11 +16,12 @@
 
 package com.android.server.healthconnect.storage.utils;
 
+import android.annotation.Hide;
+
 /**
  * Represents a table and a column within that table.
- *
- * @hide
  */
+@Hide
 public final class TableColumnPair {
     public TableColumnPair(String tableName, String columnName) {
         this.mTableName = tableName;

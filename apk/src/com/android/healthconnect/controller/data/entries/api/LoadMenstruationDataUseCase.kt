@@ -25,7 +25,7 @@ import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
-import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import java.time.Duration.ofDays
 import java.time.Instant
 import javax.inject.Inject
@@ -36,7 +36,7 @@ class LoadMenstruationDataUseCase
 @Inject
 constructor(
     private val loadEntriesHelper: LoadEntriesHelper,
-    @IoDispatcher private val dispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<LoadMenstruationDataInput, List<FormattedEntry>>(dispatcher),
     ILoadMenstruationDataUseCase {
@@ -55,7 +55,7 @@ constructor(
                     addAll(getMenstruationPeriodRecords(packageName, selectedDate, period))
                     addAll(getMenstruationFlowRecords(packageName, selectedDate, period))
                 }
-                .sortedBy { record ->
+                .sortedByDescending { record ->
                     when (record) {
                         is MenstruationPeriodRecord -> record.startTime
                         is MenstruationFlowRecord -> record.time
@@ -103,7 +103,7 @@ constructor(
                     .filter { menstruationPeriodRecord ->
                         menstruationPeriodRecord is MenstruationPeriodRecord &&
                             menstruationPeriodRecord.startTime.isBefore(exactEnd) &&
-                            menstruationPeriodRecord.endTime.isAfter(exactStart)
+                            menstruationPeriodRecord.endTime >= exactStart
                     }
         } else {
             records =
@@ -141,8 +141,5 @@ data class LoadMenstruationDataInput(
     val showDataOrigin: Boolean,
 )
 
-interface ILoadMenstruationDataUseCase {
-    suspend fun invoke(input: LoadMenstruationDataInput): UseCaseResults<List<FormattedEntry>>
-
-    suspend fun execute(input: LoadMenstruationDataInput): List<FormattedEntry>
-}
+interface ILoadMenstruationDataUseCase :
+    UseCaseContract<LoadMenstruationDataInput, List<FormattedEntry>>

@@ -16,6 +16,7 @@
 
 package android.health.connect.accesslog;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.internal.ParcelUtils;
 import android.os.Parcel;
@@ -25,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** @hide */
+@Hide
 public final class AccessLogsResponseParcel implements Parcelable {
     @NonNull
     public static final Creator<AccessLogsResponseParcel> CREATOR =

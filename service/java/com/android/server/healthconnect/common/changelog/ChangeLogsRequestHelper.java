@@ -25,10 +25,12 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_N
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NULL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorIntegerList;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorLong;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorStringList;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.changelog.ChangeLogTokenRequest;
@@ -58,9 +60,8 @@ import java.util.List;
  *
  * <p>This class returns the row_id of the change_log_request_table as a token, that can later be
  * used to recreate the request.
- *
- * @hide
  */
+@Hide
 public final class ChangeLogsRequestHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "change_log_request_table";
     private static final Duration DEFAULT_CHANGE_LOG_RETENTION = Duration.ofDays(32);
@@ -69,6 +70,7 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
     private static final String RECORD_TYPES_COLUMN_NAME = "record_types";
     private static final String PACKAGE_NAME_COLUMN_NAME = "package_name";
     private static final String ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME = "row_id_change_logs_table";
+    public static final String OFFSET_COLUMN_NAME = "row_offset";
 
     /**
      * Public because it is used in {@link
@@ -110,6 +112,12 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         return new AlterTableRequest(TABLE_NAME, columns);
     }
 
+    /** Adds the required columns for the change log offset feature. */
+    public static AlterTableRequest getAlterTableRequestForChangeLogOffset() {
+        var columns = List.of(new Pair<>(OFFSET_COLUMN_NAME, INTEGER));
+        return new AlterTableRequest(TABLE_NAME, columns);
+    }
+
     public static Duration getChangeLogRetentionDuration() {
         return isCloudBackupRestoreEnabled()
                 ? NEW_CHANGE_LOG_RETENTION
@@ -132,11 +140,14 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         contentValues.put(PACKAGE_NAME_COLUMN_NAME, packageName);
         contentValues.put(ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME, latestChangeLogRowId);
         contentValues.put(TIME_COLUMN_NAME, Instant.now().toEpochMilli());
-        if (AconfigFlagHelper.isPhrChangeLogsEnabled()) {
-            contentValues.put(
-                    MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
-                    StorageUtils.flattenIntCollection(request.getMedicalResourceTypes()));
+        // New token requested via getChangeLogToken will always start from the first UUID in the
+        // first Change Log row.
+        if (AconfigFlagHelper.isChangeLogRowOffsetEnabled()) {
+            contentValues.put(OFFSET_COLUMN_NAME, 0);
         }
+        contentValues.put(
+                MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
+                StorageUtils.flattenIntCollection(request.getMedicalResourceTypes()));
 
         return String.valueOf(
                 mTransactionManager.insertOrThrowOnConflict(
@@ -163,16 +174,23 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
             return new TokenRequest(
                     getCursorStringList(cursor, PACKAGES_TO_FILTER_COLUMN_NAME, DELIMITER),
                     getCursorIntegerList(cursor, RECORD_TYPES_COLUMN_NAME, DELIMITER),
-                    AconfigFlagHelper.isPhrChangeLogsEnabled()
-                            ? getCursorIntegerList(
-                                    cursor, MEDICAL_RESOURCE_TYPES_COLUMN_NAME, DELIMITER)
-                            : List.of(),
+                    getCursorIntegerList(cursor, MEDICAL_RESOURCE_TYPES_COLUMN_NAME, DELIMITER),
                     getCursorString(cursor, PACKAGE_NAME_COLUMN_NAME),
-                    getCursorInt(cursor, ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME));
+                    getCursorLong(cursor, ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME),
+                    AconfigFlagHelper.isChangeLogRowOffsetEnabled()
+                            ? getCursorInt(cursor, OFFSET_COLUMN_NAME)
+                            : 0);
         }
     }
 
+    /** Returns next page token to read the whole Change Log row from start. */
     public String getNextPageToken(TokenRequest changeLogTokenRequest, long nextRowId) {
+        return getNextPageToken(changeLogTokenRequest, nextRowId, /* nextOffset= */ 0);
+    }
+
+    /** Returns next page token with a row offset. */
+    public String getNextPageToken(
+            TokenRequest changeLogTokenRequest, long nextRowId, int nextOffset) {
         ContentValues contentValues = new ContentValues();
         contentValues.put(
                 PACKAGES_TO_FILTER_COLUMN_NAME,
@@ -183,11 +201,11 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         contentValues.put(
                 PACKAGE_NAME_COLUMN_NAME, changeLogTokenRequest.getRequestingPackageName());
         contentValues.put(ROW_ID_CHANGE_LOGS_TABLE_COLUMN_NAME, nextRowId);
-        if (AconfigFlagHelper.isPhrChangeLogsEnabled()) {
-            contentValues.put(
-                    MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
-                    StorageUtils.flattenIntCollection(
-                            changeLogTokenRequest.getMedicalResourceTypes()));
+        contentValues.put(
+                MEDICAL_RESOURCE_TYPES_COLUMN_NAME,
+                StorageUtils.flattenIntCollection(changeLogTokenRequest.getMedicalResourceTypes()));
+        if (AconfigFlagHelper.isChangeLogRowOffsetEnabled()) {
+            contentValues.put(OFFSET_COLUMN_NAME, nextOffset);
         }
 
         return String.valueOf(
@@ -210,24 +228,32 @@ public final class ChangeLogsRequestHelper extends DatabaseHelper {
         private final List<@MedicalResource.MedicalResourceType Integer> mMedicalResourceTypes;
         private final String mRequestingPackageName;
         private final long mRowIdChangeLogs;
+        private final int mOffset;
 
         /**
          * @param requestingPackageName contributing package name
          * @param packageNamesToFilter package names to filter
          * @param recordTypes records to filter
          * @param rowIdChangeLogs row id of change log table after which the logs are to be fetched
+         * @param offset offset within the row of change log table
          */
         public TokenRequest(
                 List<String> packageNamesToFilter,
                 List<@RecordTypeIdentifier.RecordType Integer> recordTypes,
                 List<@MedicalResource.MedicalResourceType Integer> medicalResourceTypes,
                 String requestingPackageName,
-                long rowIdChangeLogs) {
+                long rowIdChangeLogs,
+                int offset) {
             mPackageNamesToFilter = packageNamesToFilter;
             mRecordTypes = recordTypes;
             mMedicalResourceTypes = medicalResourceTypes;
             mRequestingPackageName = requestingPackageName;
             mRowIdChangeLogs = rowIdChangeLogs;
+            mOffset = offset;
+        }
+
+        public int getOffset() {
+            return mOffset;
         }
 
         public long getRowIdChangeLogs() {

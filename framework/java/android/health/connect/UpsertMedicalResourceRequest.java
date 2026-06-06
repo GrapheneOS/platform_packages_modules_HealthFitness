@@ -24,6 +24,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.datatypes.FhirVersion;
 import android.health.connect.datatypes.MedicalDataSource;
@@ -116,9 +117,8 @@ public final class UpsertMedicalResourceRequest implements Parcelable {
 
     /**
      * Returns the size of the parcel when the class was created from Parcel.
-     *
-     * @hide
      */
+    @Hide
     public long getDataSize() {
         return mDataSize;
     }

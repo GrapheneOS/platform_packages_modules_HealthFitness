@@ -23,11 +23,13 @@ import static android.health.connect.datatypes.AggregationType.SUM;
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AggregationType;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.ArrayMap;
+import android.util.ArraySet;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
@@ -36,13 +38,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-/** @hide */
+@Hide
 public class InternalHealthConnectMappings {
 
     private final HealthConnectMappings mExternalMappings;
     private final Map<Integer, InternalDataTypeDescriptor> mRecordTypeIdToDescriptor;
     private final List<RecordHelper<?>> mAllRecordHelpers;
+    private final Set<String> mAllPerRecordWritePermissions;
 
     @Nullable private static volatile InternalHealthConnectMappings sInternalHealthConnectMappings;
 
@@ -54,6 +58,16 @@ public class InternalHealthConnectMappings {
                     new InternalHealthConnectMappings(HealthConnectMappings.getInstance());
         }
         return sInternalHealthConnectMappings;
+    }
+
+    /**
+     * Resets the singleton instance.
+     *
+     * <p>Useful for unit tests where flag values might change between test cases.
+     */
+    @VisibleForTesting
+    public static void resetInstanceForTesting() {
+        sInternalHealthConnectMappings = null;
     }
 
     /**
@@ -73,10 +87,13 @@ public class InternalHealthConnectMappings {
         mExternalMappings = healthConnectMappings;
         mRecordTypeIdToDescriptor = new ArrayMap<>(descriptors.size());
         mAllRecordHelpers = new ArrayList<>(descriptors.size());
+        mAllPerRecordWritePermissions = new ArraySet<>();
 
         for (var descriptor : descriptors) {
             mRecordTypeIdToDescriptor.put(descriptor.getRecordTypeIdentifier(), descriptor);
             mAllRecordHelpers.add(descriptor.getRecordHelper());
+            mAllPerRecordWritePermissions.addAll(
+                    descriptor.getRecordHelper().getAllPerRecordWritePermissions());
         }
     }
 
@@ -92,6 +109,15 @@ public class InternalHealthConnectMappings {
     /** Returns a collection of all supported record helpers. */
     public Collection<RecordHelper<?>> getRecordHelpers() {
         return mAllRecordHelpers;
+    }
+
+    /**
+     * Returns all per-record write permissions.
+     *
+     * @see RecordHelper#getAllPerRecordWritePermissions()
+     */
+    public Set<String> getAllPerRecordWritePermissions() {
+        return mAllPerRecordWritePermissions;
     }
 
     /** Returns a {@link RecordHelper} for given record type id. */
@@ -126,6 +152,11 @@ public class InternalHealthConnectMappings {
     /** Returns true if given record type is derived. */
     public boolean isDerivedType(@RecordTypeIdentifier.RecordType int recordType) {
         return getDescriptorFor(recordType).isDerived();
+    }
+
+    /** Returns true if given record type supports granularity logging. */
+    public boolean supportsGranularityLogging(@RecordTypeIdentifier.RecordType int recordType) {
+        return getDescriptorFor(recordType).supportGranularityLogging();
     }
 
     private InternalDataTypeDescriptor getDescriptorFor(

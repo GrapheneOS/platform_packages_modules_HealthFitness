@@ -24,6 +24,7 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_N
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorString;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -40,9 +41,8 @@ import java.util.List;
 
 /**
  * Helper class for {@link android.health.connect.datatypes.MindfulnessSessionRecord}.
- *
- * @hide
  */
+@Hide
 public class MindfulnessSessionRecordHelper
         extends IntervalRecordHelper<MindfulnessSessionRecordInternal> {
 

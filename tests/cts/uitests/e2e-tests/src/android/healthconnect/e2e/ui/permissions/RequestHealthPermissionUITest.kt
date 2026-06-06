@@ -26,17 +26,23 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.findText
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.grantPermissionViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.revokePermissionViaPackageManager
+import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForObjectNotFound
 import android.os.Build
+import android.platform.test.flag.junit.CheckFlagsRule
+import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.filters.SdkSuppress
 import androidx.test.uiautomator.By
 import com.google.common.truth.Truth
 import java.time.Duration.ofSeconds
 import org.junit.After
+import org.junit.Rule
 import org.junit.Test
 
 class RequestHealthPermissionUITest : HealthConnectBaseTest() {
+
+    @get:Rule val mCheckFlagsRule: CheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
 
     @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     @Test
@@ -49,15 +55,20 @@ class RequestHealthPermissionUITest : HealthConnectBaseTest() {
         revokePermissionViaPackageManager(
             context,
             TEST_APP_PACKAGE_NAME,
-            HealthPermissions.WRITE_BODY_FAT,
+            HealthPermissions.WRITE_STEPS,
         )
         context.launchRequestPermissionActivity(
             packageName = TEST_APP_PACKAGE_NAME,
-            permissions = listOf(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_BODY_FAT),
+            permissions = listOf(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_STEPS),
         ) {
-            findText("Allow Health Connect cts test app to access Health Connect?")
+            findText(
+                "Allow CtsHealthConnectTestAppAWithNormalReadWritePermission to access Health Connect?"
+            )
+            // First category expanded by default
+            scrollDownToAndFindText("Activity")
+            scrollDownToAndFindText("Steps")
+            scrollDownToAndClick(By.text("Body measurements"))
             scrollDownToAndFindText("Height")
-            scrollDownToAndFindText("Body fat")
         }
     }
 
@@ -72,15 +83,20 @@ class RequestHealthPermissionUITest : HealthConnectBaseTest() {
         revokePermissionViaPackageManager(
             context,
             TEST_APP_PACKAGE_NAME,
-            HealthPermissions.WRITE_BODY_FAT,
+            HealthPermissions.WRITE_STEPS,
         )
         context.launchRequestPermissionActivity(
             packageName = TEST_APP_PACKAGE_NAME,
-            permissions = listOf(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_BODY_FAT),
+            permissions = listOf(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_STEPS),
         ) {
-            findText("Allow Health Connect cts test app to access your fitness and wellness data?")
+            findText(
+                "Allow CtsHealthConnectTestAppAWithNormalReadWritePermission to access fitness and wellness data?"
+            )
+            // First READ category expanded by default
+            scrollDownToAndFindText("Body measurements")
             scrollDownToAndFindText("Height")
-            scrollDownToAndFindText("Body fat")
+            scrollDownToAndClick(By.text("Activity"))
+            scrollDownToAndFindText("Steps")
         }
     }
 
@@ -101,6 +117,8 @@ class RequestHealthPermissionUITest : HealthConnectBaseTest() {
             packageName = TEST_APP_PACKAGE_NAME,
             permissions = listOf(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_BODY_FAT),
         ) {
+            // First category expanded by default
+            scrollDownToAndFindText("Body measurements")
             waitForObjectNotFound(By.text("Height"), timeout = ofSeconds(1))
             scrollDownToAndFindText("Body fat")
         }
@@ -122,6 +140,7 @@ class RequestHealthPermissionUITest : HealthConnectBaseTest() {
             packageName = TEST_APP_PACKAGE_NAME,
             permissions = listOf(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_BODY_FAT),
         ) {
+            // Body measurements category expanded by default
             scrollDownToAndFindText("Height")
             findTextAndClick("Height")
             clickOnTextAndWaitForNewWindow("Allow")

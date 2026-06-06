@@ -45,16 +45,19 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Icon;
+import android.health.connect.RecordIdFilter;
 import android.health.connect.datatypes.MedicalDataSource;
+import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.exportimport.ScheduledExportSettings;
 import android.health.connect.exportimport.ScheduledExportStatus;
+import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.shared.phr.PhrDataFactory;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.PhrTestUtils;
 import android.healthconnect.testing.unittest.StorageUtils;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.net.Uri;
-import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -66,7 +69,6 @@ import com.android.server.healthconnect.exportimport.ExportManager.ErrorReporter
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.notification.HealthConnectResourcesContext;
-import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.storage.HealthConnectDatabase;
 import com.android.server.healthconnect.utils.FilesUtil;
@@ -75,7 +77,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -89,7 +90,9 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
 public class ExportManagerTest {
@@ -102,7 +105,10 @@ public class ExportManagerTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDirectory = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDirectory =
+            new PersistentTemporaryFolder();
 
     private Context mContext;
     private HealthConnectInjector mHealthConnectInjector;
@@ -114,8 +120,6 @@ public class ExportManagerTest {
     private ExportImportSettingsStorage mExportImportSettingsStorage;
     private PhrTestUtils mPhrTestUtils;
 
-    // TODO(b/373322447): Remove the mock FirstGrantTimeManager
-    @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock private ExportImportLogger mExportImportLogger;
     @Mock private ErrorReporter mErrorReporter;
     @Mock private HealthConnectResourcesContext mResourcesContext;
@@ -134,7 +138,6 @@ public class ExportManagerTest {
         mHealthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setPreferenceHelper(new FakePreferenceHelper())
-                        .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
                         .setHealthConnectResourcesContext(mResourcesContext)
                         .build();
@@ -180,7 +183,6 @@ public class ExportManagerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_PERSONAL_HEALTH_RECORD_ENABLE_EXPORT_IMPORT})
     public void testWhenPhrExportImportEnableFlagIsEnabled_tableContentIsExported()
             throws Exception {
         MedicalDataSource dataSource =
@@ -199,28 +201,6 @@ public class ExportManagerTest {
             assertThat(queryNumEntries(exportedDatabase, "medical_resource_table")).isEqualTo(1);
             assertThat(queryNumEntries(exportedDatabase, "medical_resource_indices_table"))
                     .isEqualTo(1);
-        }
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_PERSONAL_HEALTH_RECORD_ENABLE_EXPORT_IMPORT})
-    public void testPhrExportImportEnableFlagIsDisabled_deletesPhrTablesContent() throws Exception {
-        MedicalDataSource dataSource =
-                mPhrTestUtils.insertR4MedicalDataSource("ds", TEST_PACKAGE_NAME);
-        mPhrTestUtils.upsertResource(PhrDataFactory::createVaccineMedicalResource, dataSource);
-        assertThat(mStorageUtils.queryNumEntries("medical_data_source_table")).isEqualTo(1);
-        assertThat(mStorageUtils.queryNumEntries("medical_resource_table")).isEqualTo(1);
-        assertThat(mStorageUtils.queryNumEntries("medical_resource_indices_table")).isEqualTo(1);
-
-        assertThat(mExportManager.runExport(mContext.getUser())).isTrue();
-
-        decompressExportedZip();
-        try (HealthConnectDatabase exportedDatabase =
-                new HealthConnectDatabase(mExportedDbContext, REMOTE_EXPORT_DATABASE_FILE_NAME)) {
-            assertThat(queryNumEntries(exportedDatabase, "medical_data_source_table")).isEqualTo(0);
-            assertThat(queryNumEntries(exportedDatabase, "medical_resource_table")).isEqualTo(0);
-            assertThat(queryNumEntries(exportedDatabase, "medical_resource_indices_table"))
-                    .isEqualTo(0);
         }
     }
 
@@ -534,6 +514,51 @@ public class ExportManagerTest {
         assertThat(mExportImportSettingsStorage.getLastExportError())
                 .isEqualTo(DATA_EXPORT_ERROR_UNSPECIFIED);
         assertThat(mExportImportSettingsStorage.getExportRepeatErrorOnRetryCount()).isEqualTo(0);
+    }
+
+    @Test
+    public void runExport_overwritesAndTruncatesFile() throws Exception {
+        // Insert many records to ensure a large initial export
+        for (int i = 0; i < 100; i++) {
+            mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, buildStepsRecord(i, i + 1, i));
+        }
+        assertThat(mStorageUtils.queryNumEntries("steps_record_table")).isEqualTo(100);
+
+        // First export to the configured URI
+        assertThat(mExportManager.runExport(mContext.getUser())).isTrue();
+        File exportedZip = mExportedDbContext.getDatabasePath(REMOTE_EXPORT_ZIP_FILE_NAME);
+        long initialSize = exportedZip.length();
+        assertThat(initialSize).isGreaterThan(0);
+
+        // Delete most records to ensure the next export is smaller
+        List<RecordInternal<?>> recordsToDelete =
+                mFitnessTestUtils.readAllRecordsOfType(TEST_PACKAGE_NAME, StepsRecord.class);
+        List<RecordIdFilter> idFilters =
+                recordsToDelete.stream()
+                        .map(
+                                (record) ->
+                                        RecordIdFilter.fromId(
+                                                StepsRecord.class, record.getUuid().toString()))
+                        .collect(Collectors.toList());
+        mFitnessTestUtils.deleteRecords(
+                TEST_PACKAGE_NAME, idFilters.toArray(new RecordIdFilter[0]));
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, buildStepsRecord(0, 1, 1));
+        assertThat(mStorageUtils.queryNumEntries("steps_record_table")).isEqualTo(1);
+
+        // Second export to the same URI
+        assertThat(mExportManager.runExport(mContext.getUser())).isTrue();
+
+        // Verify the file was truncated
+        long finalSize = exportedZip.length();
+        assertThat(finalSize).isGreaterThan(0);
+        assertThat(finalSize).isLessThan(initialSize);
+
+        // Verify the content of the final, smaller zip file
+        decompressExportedZip();
+        try (HealthConnectDatabase decompressedDatabase =
+                new HealthConnectDatabase(mExportedDbContext, REMOTE_EXPORT_DATABASE_FILE_NAME)) {
+            assertThat(queryNumEntries(decompressedDatabase, "steps_record_table")).isEqualTo(1);
+        }
     }
 
     private void configureExportUri() {

@@ -17,7 +17,6 @@ import android.health.connect.HealthDataCategory
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
-import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
@@ -29,12 +28,13 @@ import com.android.healthconnect.controller.datasources.DataSourcesViewModel.Pot
 import com.android.healthconnect.controller.datasources.DataSourcesViewModel.PriorityListState
 import com.android.healthconnect.controller.datasources.appsources.AppSourcesPreferenceCategory
 import com.android.healthconnect.controller.navigation.CATEGORY_KEY
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.fromFitnessPermissionType
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.icon
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.lowercaseTitle
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.uppercaseTitle
 import com.android.healthconnect.controller.shared.HealthDataCategoryInt
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.app.AppUtils
-import com.android.healthconnect.controller.shared.preference.CardContainerPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
 import com.android.healthconnect.controller.shared.preference.buttonPreference
 import com.android.healthconnect.controller.shared.preference.topIntroPreference
@@ -45,6 +45,7 @@ import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.logging.DataSourcesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsSpinnerAdapter
@@ -99,8 +100,6 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
     private val appSourcesCategory: AppSourcesPreferenceCategory by pref(APP_SOURCES_CATEGORY_KEY)
 
     private val nonEmptyFooterPreference: FooterPreference by pref(NON_EMPTY_FOOTER_PREFERENCE_KEY)
-
-    private var cardContainerPreference: CardContainerPreference? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
@@ -227,9 +226,10 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
                 order = 5,
                 listener = {
                     findNavController()
-                        .navigate(
+                        .navigateSafe(
+                            R.id.dataSourcesFragment,
                             R.id.action_dataSourcesFragment_to_addAnAppFragment,
-                            bundleOf(CATEGORY_KEY to currentCategorySelection),
+                            Bundle().apply { putInt(CATEGORY_KEY, currentCategorySelection) },
                         )
                     true
                 },
@@ -254,7 +254,8 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
             if (SettingsThemeHelper.isExpressiveTheme(requireContext())) {
                 addValuePreferences(cardInfos)
             } else {
-                addLegacyCardContainer(cardInfos)
+                dataTotalsPreferenceGroup.title = getString(R.string.data_totals_header)
+                addLegacyHealthPreferences(cardInfos)
             }
         }
     }
@@ -276,20 +277,38 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
             ValuePreference(requireContext()).also {
                 it.key = key
                 it.title = cardInfo.aggregation.aggregation
+                it.firstContentDescription = getAggregationA11yContentDescription(cardInfo)
                 it.summary = formatDateText(cardInfo.startDate, cardInfo.endDate)
                 it.isSelectable = false
             }
         )
     }
 
-    private fun addLegacyCardContainer(cardInfos: List<AggregationCardInfo>) {
-        cardContainerPreference =
-            CardContainerPreference(requireContext(), timeSource).also {
-                it.setAggregationCardInfo(cardInfos)
-                it.key = DATA_TOTALS_PREFERENCE_LEGACY_KEY
-            }
+    private fun addLegacyHealthPreferences(cardInfos: List<AggregationCardInfo>) {
+        if (cardInfos.isEmpty()) {
+            return
+        }
+        // We display a max of 2 cards
+        val cardsToShow = if (cardInfos.size > 2) cardInfos.subList(0, 2) else cardInfos
+
+        addLegacyHealthPreference(cardsToShow.getOrNull(0), DATA_TOTALS_PREFERENCE_ONE_KEY)
+        addLegacyHealthPreference(cardsToShow.getOrNull(1), DATA_TOTALS_PREFERENCE_TWO_KEY)
+    }
+
+    private fun addLegacyHealthPreference(cardInfo: AggregationCardInfo?, key: String) {
+        if (cardInfo == null) {
+            return
+        }
         dataTotalsPreferenceGroup.addPreference(
-            (cardContainerPreference as CardContainerPreference)
+            AggregationCardPreference(requireContext()).also {
+                it.key = key
+                it.title = cardInfo.aggregation.aggregation
+                it.icon =
+                    fromFitnessPermissionType(cardInfo.fitnessPermissionType).icon(requireContext())
+                it.logName = DataSourcesElement.DATA_TOTALS_CARD
+                it.summary = formatDateText(cardInfo.startDate, cardInfo.endDate)
+                it.isSelectable = false
+            }
         )
     }
 
@@ -298,7 +317,7 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
         if (SettingsThemeHelper.isExpressiveTheme(requireContext())) {
             updateValuePreferenceAggregations(isLoading, cardInfos)
         } else {
-            updateLegacyAggregations(isLoading, cardInfos)
+            updateLegacyHealthPreferenceAggregations(isLoading, cardInfos)
         }
     }
 
@@ -328,9 +347,15 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
             } else {
                 it.isVisible = true
                 it.title = cardInfo.aggregation.aggregation
+                it.firstContentDescription = getAggregationA11yContentDescription(cardInfo)
                 it.summary = formatDateText(cardInfo.startDate, cardInfo.endDate)
+                it.isSelectable = false
             }
         }
+    }
+
+    private fun getAggregationA11yContentDescription(cardInfo: AggregationCardInfo): String {
+        return "${cardInfo.aggregation.aggregationA11y}, ${formatDateText(cardInfo.startDate, cardInfo.endDate)}"
     }
 
     private fun updateValuePreferenceToLoading(key: String) {
@@ -341,17 +366,45 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
         }
     }
 
-    private fun updateLegacyAggregations(isLoading: Boolean, cardInfos: List<AggregationCardInfo>) {
+    private fun updateLegacyHealthPreferenceAggregations(
+        isLoading: Boolean,
+        cardInfos: List<AggregationCardInfo>,
+    ) {
         if (isLoading) {
-            cardContainerPreference?.setLoading(true)
+            updateLegacyHealthPreferenceToLoading(DATA_TOTALS_PREFERENCE_ONE_KEY)
+            updateLegacyHealthPreferenceToLoading(DATA_TOTALS_PREFERENCE_TWO_KEY)
         } else {
             if (cardInfos.isEmpty()) {
                 dataTotalsPreferenceGroup.isVisible = false
             } else {
                 dataTotalsPreferenceGroup.isVisible = true
-                cardContainerPreference?.setAggregationCardInfo(cardInfos)
-                cardContainerPreference?.setLoading(false)
+                updateLegacyHealthPreference(DATA_TOTALS_PREFERENCE_ONE_KEY, cardInfos.getOrNull(0))
+                updateLegacyHealthPreference(DATA_TOTALS_PREFERENCE_TWO_KEY, cardInfos.getOrNull(1))
             }
+        }
+    }
+
+    private fun updateLegacyHealthPreference(key: String, cardInfo: AggregationCardInfo?) {
+        val preference = dataTotalsPreferenceGroup.findPreference<AggregationCardPreference>(key)
+        preference?.also {
+            if (cardInfo == null) {
+                it.isVisible = false
+            } else {
+                it.isVisible = true
+                it.title = cardInfo.aggregation.aggregation
+                it.icon =
+                    fromFitnessPermissionType(cardInfo.fitnessPermissionType).icon(requireContext())
+                it.summary = formatDateText(cardInfo.startDate, cardInfo.endDate)
+                it.isSelectable = false
+            }
+        }
+    }
+
+    private fun updateLegacyHealthPreferenceToLoading(key: String) {
+        val preference = dataTotalsPreferenceGroup.findPreference<AggregationCardPreference>(key)
+        preference?.also {
+            it.title = getString(R.string.loading)
+            it.summary = null
         }
     }
 
@@ -377,6 +430,7 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
     }
 
     private fun removeEmptyState() {
+        zeroStatePreference.isVisible = false
         preferenceScreen.removePreferenceRecursively(EMPTY_STATE_HEADER_PREFERENCE_KEY)
         preferenceScreen.removePreferenceRecursively(EMPTY_STATE_FOOTER_PREFERENCE_KEY)
     }
@@ -430,6 +484,10 @@ class DataSourcesFragment : Hilt_DataSourcesFragment() {
 
                     val currentCategory = dataSourcesCategories[position]
                     currentCategorySelection = dataSourcesCategories[position]
+
+                    // Clear the screen before loading new data
+                    removeNonEmptyState()
+                    removeEmptyState()
 
                     // Reload the data sources information when a new category has been selected
                     dataSourcesViewModel.loadData(currentCategory)

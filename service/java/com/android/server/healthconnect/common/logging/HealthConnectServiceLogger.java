@@ -17,24 +17,34 @@
 package com.android.server.healthconnect.common.logging;
 
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__ADVERTISE_DEVICE_DATA_SOURCES;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__API_METHOD_UNKNOWN;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__CAN_CONNECT_MATCHING_APPS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__CREATE_MEDICAL_DATA_SOURCE;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_DATA;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_DEVICE_RECORDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_MEDICAL_DATA_SOURCE_WITH_DATA;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_MEDICAL_RESOURCES_BY_IDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_MEDICAL_RESOURCES_BY_REQUESTS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_CHANGES;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_CHANGES_TOKEN;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_CURRENT_DEVICE_DATA_SOURCE;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_DEVICE_DATA_SOURCES;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_DEVICE_DATA_SOURCE_CAPABILITIES;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_GRANTED_PERMISSIONS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_MEDICAL_DATA_SOURCES_BY_IDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__GET_MEDICAL_DATA_SOURCES_BY_REQUESTS;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__HAS_USER_ENABLED_TRACKING;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__INSERT_DATA;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__INSERT_DEVICE_RECORDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__READ_AGGREGATED_DATA;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__READ_DATA;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__READ_DEVICE_RECORDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__READ_MEDICAL_RESOURCES_BY_IDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__READ_MEDICAL_RESOURCES_BY_REQUESTS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__REVOKE_ALL_PERMISSIONS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__UPDATE_DATA;
+import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__UPDATE_DEVICE_RECORDS;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_METHOD__UPSERT_MEDICAL_RESOURCES;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_STATUS__ERROR;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__API_STATUS__STATUS_UNKNOWN;
@@ -67,49 +77,7 @@ import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__RA
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__RATE_LIMIT__RATE_LIMIT_FOREGROUND_24_HRS_BW_5000_TO_6000;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_CALLED__RATE_LIMIT__RATE_LIMIT_FOREGROUND_24_HRS_UNDER_2000;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__ACTIVE_CALORIES_BURNED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BASAL_BODY_TEMPERATURE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BASAL_METABOLIC_RATE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BLOOD_GLUCOSE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BLOOD_PRESSURE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BODY_FAT;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BODY_TEMPERATURE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BODY_WATER_MASS;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BONE_MASS;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CERVICAL_MUCUS;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CYCLING_PEDALING_CADENCE;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__DATA_TYPE_NOT_ASSIGNED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__DATA_TYPE_UNKNOWN;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__DISTANCE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__ELEVATION_GAINED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__EXERCISE_SESSION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__FLOORS_CLIMBED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HEART_RATE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HEART_RATE_VARIABILITY_RMSSD;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HEIGHT;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HYDRATION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__INTERMENSTRUAL_BLEEDING;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__LEAN_BODY_MASS;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__MENSTRUATION_FLOW;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__MENSTRUATION_PERIOD;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__MINDFULNESS_SESSION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__NUTRITION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__OVULATION_TEST;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__OXYGEN_SATURATION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__PLANNED_EXERCISE_SESSION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__POWER;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__RESPIRATORY_RATE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__RESTING_HEART_RATE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SEXUAL_ACTIVITY;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SKIN_TEMPERATURE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SLEEP_SESSION;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SPEED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__STEPS;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__STEPS_CADENCE;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__TOTAL_CALORIES_BURNED;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__VO2_MAX;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__WEIGHT;
-import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__WHEELCHAIR_PUSHES;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_PHR_API_INVOKED;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_PHR_API_INVOKED__MEDICAL_RESOURCE_TYPE__MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES;
 import static android.health.HealthFitnessStatsLog.HEALTH_CONNECT_PHR_API_INVOKED__MEDICAL_RESOURCE_TYPE__MEDICAL_RESOURCE_TYPE_CONDITIONS;
@@ -136,48 +104,6 @@ import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES;
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VISITS;
 import static android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VITAL_SIGNS;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BASAL_BODY_TEMPERATURE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BASAL_METABOLIC_RATE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BLOOD_GLUCOSE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BODY_FAT;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BODY_TEMPERATURE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BODY_WATER_MASS;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_BONE_MASS;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_CERVICAL_MUCUS;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_CYCLING_PEDALING_CADENCE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ELEVATION_GAINED;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_FLOORS_CLIMBED;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE_VARIABILITY_RMSSD;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEIGHT;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HYDRATION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_INTERMENSTRUAL_BLEEDING;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_LEAN_BODY_MASS;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_MENSTRUATION_FLOW;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_MENSTRUATION_PERIOD;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_MINDFULNESS_SESSION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_NUTRITION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_OVULATION_TEST;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_OXYGEN_SATURATION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_PLANNED_EXERCISE_SESSION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_POWER;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_RESPIRATORY_RATE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_RESTING_HEART_RATE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_SEXUAL_ACTIVITY;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_SKIN_TEMPERATURE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_SLEEP_SESSION;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_SPEED;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS_CADENCE;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_TOTAL_CALORIES_BURNED;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_UNKNOWN;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_VO2_MAX;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_WEIGHT;
-import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_WHEELCHAIR_PUSHES;
 import static android.health.connect.ratelimiter.RateLimiter.QuotaBucket.QUOTA_BUCKET_READS_PER_15M_BACKGROUND;
 import static android.health.connect.ratelimiter.RateLimiter.QuotaBucket.QUOTA_BUCKET_READS_PER_15M_FOREGROUND;
 import static android.health.connect.ratelimiter.RateLimiter.QuotaBucket.QUOTA_BUCKET_READS_PER_24H_BACKGROUND;
@@ -197,12 +123,15 @@ import static com.android.server.healthconnect.common.logging.HealthConnectServi
 import static com.android.server.healthconnect.common.logging.HealthConnectServiceLogger.ApiMethods.READ_MEDICAL_RESOURCES_BY_REQUESTS;
 import static com.android.server.healthconnect.common.logging.HealthConnectServiceLogger.ApiMethods.UPSERT_MEDICAL_RESOURCES;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.datatypes.MedicalResource;
+import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.ratelimiter.RateLimiter;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
@@ -220,10 +149,9 @@ import java.util.Set;
 
 /**
  * Class to log metrics from HealthConnectService
- *
- * @hide
  */
-public class HealthConnectServiceLogger {
+@Hide
+public final class HealthConnectServiceLogger {
 
     private final HealthFitnessStatsLog mStatsLog;
     private final int mHealthDataServiceApiMethod;
@@ -245,26 +173,43 @@ public class HealthConnectServiceLogger {
 
     /**
      * HealthConnectService ApiMethods supported by logging.
-     *
-     * @hide
      */
+    @Hide
     public static final class ApiMethods {
 
         public static final int API_METHOD_UNKNOWN =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__API_METHOD_UNKNOWN;
+        public static final int ADVERTISE_DEVICE_DATA_SOURCES =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__ADVERTISE_DEVICE_DATA_SOURCES;
         public static final int DELETE_DATA = HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_DATA;
+        public static final int DELETE_DEVICE_RECORDS =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_DEVICE_RECORDS;
         public static final int GET_CHANGES = HEALTH_CONNECT_API_CALLED__API_METHOD__GET_CHANGES;
         public static final int GET_CHANGES_TOKEN =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__GET_CHANGES_TOKEN;
+        public static final int GET_CURRENT_DEVICE_DATA_SOURCE =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__GET_CURRENT_DEVICE_DATA_SOURCE;
+        public static final int GET_DEVICE_DATA_SOURCES =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__GET_DEVICE_DATA_SOURCES;
+        public static final int GET_DEVICE_DATA_SOURCE_CAPABILITIES =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__GET_DEVICE_DATA_SOURCE_CAPABILITIES;
         public static final int GET_GRANTED_PERMISSIONS =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__GET_GRANTED_PERMISSIONS;
+        public static final int HAS_USER_ENABLED_TRACKING =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__HAS_USER_ENABLED_TRACKING;
         public static final int INSERT_DATA = HEALTH_CONNECT_API_CALLED__API_METHOD__INSERT_DATA;
+        public static final int INSERT_DEVICE_RECORDS =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__INSERT_DEVICE_RECORDS;
         public static final int READ_AGGREGATED_DATA =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__READ_AGGREGATED_DATA;
         public static final int READ_DATA = HEALTH_CONNECT_API_CALLED__API_METHOD__READ_DATA;
+        public static final int READ_DEVICE_RECORDS =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__READ_DEVICE_RECORDS;
         public static final int REVOKE_ALL_PERMISSIONS =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__REVOKE_ALL_PERMISSIONS;
         public static final int UPDATE_DATA = HEALTH_CONNECT_API_CALLED__API_METHOD__UPDATE_DATA;
+        public static final int UPDATE_DEVICE_RECORDS =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__UPDATE_DEVICE_RECORDS;
         // PHR data source APIs
         public static final int CREATE_MEDICAL_DATA_SOURCE =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__CREATE_MEDICAL_DATA_SOURCE;
@@ -285,18 +230,30 @@ public class HealthConnectServiceLogger {
                 HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_MEDICAL_RESOURCES_BY_IDS;
         public static final int DELETE_MEDICAL_RESOURCES_BY_REQUESTS =
                 HEALTH_CONNECT_API_CALLED__API_METHOD__DELETE_MEDICAL_RESOURCES_BY_REQUESTS;
+        // Matchmaking APIs
+        public static final int GET_MATCHING_DATA_SOURCES =
+                HEALTH_CONNECT_API_CALLED__API_METHOD__CAN_CONNECT_MATCHING_APPS;
 
         @IntDef({
             API_METHOD_UNKNOWN,
+            ADVERTISE_DEVICE_DATA_SOURCES,
             DELETE_DATA,
+            DELETE_DEVICE_RECORDS,
             GET_CHANGES,
             GET_CHANGES_TOKEN,
+            GET_CURRENT_DEVICE_DATA_SOURCE,
+            GET_DEVICE_DATA_SOURCES,
+            GET_DEVICE_DATA_SOURCE_CAPABILITIES,
             GET_GRANTED_PERMISSIONS,
+            HAS_USER_ENABLED_TRACKING,
             INSERT_DATA,
+            INSERT_DEVICE_RECORDS,
             READ_AGGREGATED_DATA,
             READ_DATA,
+            READ_DEVICE_RECORDS,
             REVOKE_ALL_PERMISSIONS,
             UPDATE_DATA,
+            UPDATE_DEVICE_RECORDS,
             // PHR data source APIs
             CREATE_MEDICAL_DATA_SOURCE,
             GET_MEDICAL_DATA_SOURCES_BY_IDS,
@@ -307,7 +264,9 @@ public class HealthConnectServiceLogger {
             READ_MEDICAL_RESOURCES_BY_IDS,
             READ_MEDICAL_RESOURCES_BY_REQUESTS,
             DELETE_MEDICAL_RESOURCES_BY_IDS,
-            DELETE_MEDICAL_RESOURCES_BY_REQUESTS
+            DELETE_MEDICAL_RESOURCES_BY_REQUESTS,
+            // Matchmaking APIs
+            GET_MATCHING_DATA_SOURCES
         })
         @Retention(RetentionPolicy.SOURCE)
         public @interface ApiMethod {}
@@ -329,9 +288,8 @@ public class HealthConnectServiceLogger {
 
     /**
      * Rate limiting ranges differentiated by Foreground/Background.
-     *
-     * @hide
      */
+    @Hide
     public static final class RateLimitingRanges {
 
         public static final int NOT_USED = HEALTH_CONNECT_API_CALLED__RATE_LIMIT__NOT_USED;
@@ -460,9 +418,8 @@ public class HealthConnectServiceLogger {
 
     /**
      * Builder for HealthConnectServiceLogger
-     *
-     * @hide
      */
+    @Hide
     public static class Builder {
 
         private final long mStartTime;
@@ -550,7 +507,9 @@ public class HealthConnectServiceLogger {
             Objects.requireNonNull(recordInternals);
             Map<Integer, Integer> recordTypeToNumberOfRecords = new HashMap<>();
             for (RecordInternal<?> recordInternal : recordInternals) {
-                int recordType = getDataTypeEnumFromRecordType(recordInternal.getRecordType());
+                int recordType =
+                        InternalHealthConnectMappings.getInstance()
+                                .getLoggingEnumForRecordTypeId(recordInternal.getRecordType());
                 int numberOfRecords = recordTypeToNumberOfRecords.getOrDefault(recordType, 0);
                 numberOfRecords++;
                 recordTypeToNumberOfRecords.put(recordType, numberOfRecords);
@@ -586,7 +545,9 @@ public class HealthConnectServiceLogger {
             }
             HashSet<Integer> recordTypes = new HashSet<>();
             for (Integer recordType : recordTypesList) {
-                recordTypes.add(getDataTypeEnumFromRecordType(recordType));
+                recordTypes.add(
+                        InternalHealthConnectMappings.getInstance()
+                                .getLoggingEnumForRecordTypeId(recordType));
             }
 
             int index = 0;
@@ -657,102 +618,6 @@ public class HealthConnectServiceLogger {
             }
             return RateLimitingRanges.NOT_DEFINED;
         }
-
-        /**
-         * Public so that it can be used by {@link InternalHealthConnectMappings}.
-         *
-         * @deprecated Use {@link InternalHealthConnectMappings#getLoggingEnumForRecordTypeId(int)}.
-         */
-        @Deprecated
-        public static int getDataTypeEnumFromRecordType(int recordType) {
-            switch (recordType) {
-                case RECORD_TYPE_STEPS:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__STEPS;
-                case RECORD_TYPE_HEART_RATE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HEART_RATE;
-                case RECORD_TYPE_BASAL_METABOLIC_RATE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BASAL_METABOLIC_RATE;
-                case RECORD_TYPE_CYCLING_PEDALING_CADENCE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CYCLING_PEDALING_CADENCE;
-                case RECORD_TYPE_POWER:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__POWER;
-                case RECORD_TYPE_SPEED:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SPEED;
-                case RECORD_TYPE_STEPS_CADENCE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__STEPS_CADENCE;
-                case RECORD_TYPE_DISTANCE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__DISTANCE;
-                case RECORD_TYPE_WHEELCHAIR_PUSHES:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__WHEELCHAIR_PUSHES;
-                case RECORD_TYPE_TOTAL_CALORIES_BURNED:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__TOTAL_CALORIES_BURNED;
-                case RECORD_TYPE_FLOORS_CLIMBED:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__FLOORS_CLIMBED;
-                case RECORD_TYPE_ELEVATION_GAINED:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__ELEVATION_GAINED;
-                case RECORD_TYPE_ACTIVE_CALORIES_BURNED:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__ACTIVE_CALORIES_BURNED;
-                case RECORD_TYPE_HYDRATION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HYDRATION;
-                case RECORD_TYPE_NUTRITION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__NUTRITION;
-                case RECORD_TYPE_RESPIRATORY_RATE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__RESPIRATORY_RATE;
-                case RECORD_TYPE_BONE_MASS:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BONE_MASS;
-                case RECORD_TYPE_RESTING_HEART_RATE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__RESTING_HEART_RATE;
-                case RECORD_TYPE_BODY_FAT:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BODY_FAT;
-                case RECORD_TYPE_VO2_MAX:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__VO2_MAX;
-                case RECORD_TYPE_CERVICAL_MUCUS:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CERVICAL_MUCUS;
-                case RECORD_TYPE_BASAL_BODY_TEMPERATURE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BASAL_BODY_TEMPERATURE;
-                case RECORD_TYPE_MENSTRUATION_FLOW:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__MENSTRUATION_FLOW;
-                case RECORD_TYPE_OXYGEN_SATURATION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__OXYGEN_SATURATION;
-                case RECORD_TYPE_BLOOD_PRESSURE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BLOOD_PRESSURE;
-                case RECORD_TYPE_HEIGHT:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HEIGHT;
-                case RECORD_TYPE_BLOOD_GLUCOSE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BLOOD_GLUCOSE;
-                case RECORD_TYPE_WEIGHT:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__WEIGHT;
-                case RECORD_TYPE_LEAN_BODY_MASS:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__LEAN_BODY_MASS;
-                case RECORD_TYPE_SEXUAL_ACTIVITY:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SEXUAL_ACTIVITY;
-                case RECORD_TYPE_BODY_TEMPERATURE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BODY_TEMPERATURE;
-                case RECORD_TYPE_OVULATION_TEST:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__OVULATION_TEST;
-                case RECORD_TYPE_EXERCISE_SESSION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__EXERCISE_SESSION;
-                case RECORD_TYPE_SKIN_TEMPERATURE:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SKIN_TEMPERATURE;
-                case RECORD_TYPE_PLANNED_EXERCISE_SESSION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__PLANNED_EXERCISE_SESSION;
-                case RECORD_TYPE_MINDFULNESS_SESSION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__MINDFULNESS_SESSION;
-                case RECORD_TYPE_BODY_WATER_MASS:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__BODY_WATER_MASS;
-                case RECORD_TYPE_HEART_RATE_VARIABILITY_RMSSD:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__HEART_RATE_VARIABILITY_RMSSD;
-                case RECORD_TYPE_INTERMENSTRUAL_BLEEDING:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__INTERMENSTRUAL_BLEEDING;
-                case RECORD_TYPE_MENSTRUATION_PERIOD:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__MENSTRUATION_PERIOD;
-                case RECORD_TYPE_SLEEP_SESSION:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__SLEEP_SESSION;
-                case RECORD_TYPE_UNKNOWN:
-                default:
-                    return HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__DATA_TYPE_UNKNOWN;
-            }
-        }
     }
 
     private HealthConnectServiceLogger(HealthConnectServiceLogger.Builder builder) {
@@ -788,7 +653,9 @@ public class HealthConnectServiceLogger {
                 mNumberOfRecords,
                 mRateLimit,
                 mCallerForegroundState,
-                mPackageName);
+                AconfigFlagHelper.isDeviceDataProvidersEnabled()
+                        ? SyntheticPackageNameMatcher.replaceAllCanonicalIn(mPackageName)
+                        : mPackageName);
 
         boolean isPhrApi = PHR_APIS.contains(mHealthDataServiceApiMethod);
         if (isPhrApi || !mMedicalResourceTypes.isEmpty()) {
@@ -803,7 +670,7 @@ public class HealthConnectServiceLogger {
                     mHealthDataServiceApiStatus,
                     mErrorCode,
                     mDuration,
-                    mPackageName,
+                    SyntheticPackageNameMatcher.replaceAllCanonicalIn(mPackageName),
                     getRecordTypeEnumToLog(mRecordTypes, 0),
                     getRecordTypeEnumToLog(mRecordTypes, 1),
                     getRecordTypeEnumToLog(mRecordTypes, 2),
@@ -829,7 +696,7 @@ public class HealthConnectServiceLogger {
                 HEALTH_CONNECT_PHR_API_INVOKED,
                 mHealthDataServiceApiMethod,
                 mHealthDataServiceApiStatus,
-                mPackageName,
+                SyntheticPackageNameMatcher.replaceAllCanonicalIn(mPackageName),
                 medicalResourceTypeLoggingEnum);
     }
 

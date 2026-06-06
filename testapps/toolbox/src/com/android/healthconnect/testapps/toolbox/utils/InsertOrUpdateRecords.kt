@@ -18,6 +18,10 @@ package com.android.healthconnect.testapps.toolbox.utils
 import android.content.Context
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord
 import android.health.connect.datatypes.ActivityIntensityRecord
+import android.health.connect.datatypes.AlcoholConsumptionRecord
+import android.health.connect.datatypes.AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_INSTANT
+import android.health.connect.datatypes.AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_INTERVAL
+import android.health.connect.datatypes.AlcoholConsumptionRecord.RECORD_TEMPORAL_TYPE_LOCAL_DATE
 import android.health.connect.datatypes.BasalBodyTemperatureRecord
 import android.health.connect.datatypes.BasalMetabolicRateRecord
 import android.health.connect.datatypes.BloodGlucoseRecord
@@ -42,6 +46,7 @@ import android.health.connect.datatypes.HeightRecord
 import android.health.connect.datatypes.HydrationRecord
 import android.health.connect.datatypes.IntermenstrualBleedingRecord
 import android.health.connect.datatypes.LeanBodyMassRecord
+import android.health.connect.datatypes.MenstrualCyclePhaseRecord
 import android.health.connect.datatypes.MenstruationFlowRecord
 import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Metadata
@@ -65,6 +70,7 @@ import android.health.connect.datatypes.SpeedRecord.SpeedRecordSample
 import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsCadenceRecord.StepsCadenceRecordSample
 import android.health.connect.datatypes.StepsRecord
+import android.health.connect.datatypes.SymptomRecord
 import android.health.connect.datatypes.TotalCaloriesBurnedRecord
 import android.health.connect.datatypes.Vo2MaxRecord
 import android.health.connect.datatypes.WeightRecord
@@ -83,6 +89,8 @@ import com.android.healthconnect.testapps.toolbox.data.ExerciseRoutesTestData.Co
 import com.android.healthconnect.testapps.toolbox.fieldviews.InputFieldView
 import com.android.healthconnect.testapps.toolbox.utils.GeneralUtils.Companion.getMetaData
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.reflect.KClass
 
 class InsertOrUpdateRecords {
@@ -156,10 +164,14 @@ class InsertOrUpdateRecords {
             context: Context,
             recordUuid: String,
         ): Record {
+            val udi =
+                mFieldNameToFieldInput["metadata_udi"]?.getFieldValue()?.toString()?.takeIf {
+                    it.isNotBlank()
+                }
             return createRecordObjectHelper(
                 recordClass,
                 mFieldNameToFieldInput,
-                getMetaData(context, recordUuid),
+                getMetaData(context, recordUuid, udi),
             )
         }
 
@@ -168,10 +180,14 @@ class InsertOrUpdateRecords {
             mFieldNameToFieldInput: HashMap<String, InputFieldView>,
             context: Context,
         ): Record {
+            val udi =
+                mFieldNameToFieldInput["metadata_udi"]?.getFieldValue()?.toString()?.takeIf {
+                    it.isNotBlank()
+                }
             return createRecordObjectHelper(
                 recordClass,
                 mFieldNameToFieldInput,
-                getMetaData(context),
+                getMetaData(context, udi),
             )
         }
 
@@ -365,6 +381,22 @@ class InsertOrUpdateRecords {
                         )
                         .build()
 
+                MenstrualCyclePhaseRecord::class ->
+                    MenstrualCyclePhaseRecord.Builder(
+                            metaData,
+                            LocalDate.ofInstant(
+                                getStartTime(mFieldNameToFieldInput),
+                                ZoneOffset.UTC,
+                            ),
+                            getIntegerValue(mFieldNameToFieldInput, "mPhase"),
+                        )
+                        .apply {
+                            mFieldNameToFieldInput["mDayOfCycle"]
+                                ?.takeIf { !it.isEmpty() }
+                                ?.let { setDayOfCycle(it.getFieldValue().toString().toInt()) }
+                        }
+                        .build()
+
                 MenstruationFlowRecord::class ->
                     MenstruationFlowRecord.Builder(
                             metaData,
@@ -552,6 +584,54 @@ class InsertOrUpdateRecords {
                                 as List<StepsCadenceRecordSample>,
                         )
                         .build()
+
+                SymptomRecord::class -> {
+                    val temporalType =
+                        mFieldNameToFieldInput["mTemporalType"]
+                            ?.getFieldValue()
+                            ?.toString()
+                            ?.toInt()
+                            ?: throw IllegalArgumentException("Temporal type not selected")
+                    val type =
+                        mFieldNameToFieldInput["mType"]?.getFieldValue()?.toString()?.toInt()
+                            ?: throw IllegalArgumentException("Symptom type not selected")
+                    val severity =
+                        mFieldNameToFieldInput["mSeverity"]?.getFieldValue()?.toString()?.toInt()
+                            ?: throw IllegalArgumentException("Symptom severity not selected")
+
+                    val builder =
+                        when (temporalType) {
+                            SymptomRecord.RECORD_TEMPORAL_TYPE_INTERVAL ->
+                                SymptomRecord.Builder(
+                                    type,
+                                    getStartTime(mFieldNameToFieldInput),
+                                    getEndTime(mFieldNameToFieldInput),
+                                    metaData,
+                                )
+                            SymptomRecord.RECORD_TEMPORAL_TYPE_INSTANT ->
+                                SymptomRecord.Builder(
+                                    type,
+                                    getStartTime(mFieldNameToFieldInput),
+                                    metaData,
+                                )
+                            SymptomRecord.RECORD_TEMPORAL_TYPE_LOCAL_DATE -> {
+                                val date =
+                                    LocalDate.ofInstant(
+                                        getStartTime(mFieldNameToFieldInput),
+                                        ZoneOffset.UTC,
+                                    )
+                                SymptomRecord.Builder(type, date, metaData)
+                            }
+                            else -> throw IllegalStateException("$temporalType Not supported!")
+                        }
+
+                    return builder
+                        .apply {
+                            setSeverity(severity)
+                            setNotes("test notes")
+                        }
+                        .build()
+                }
 
                 MenstruationPeriodRecord::class ->
                     MenstruationPeriodRecord.Builder(
@@ -834,6 +914,74 @@ class InsertOrUpdateRecords {
                             }
                         }
                         .build()
+
+                AlcoholConsumptionRecord::class -> {
+                    val temporalType =
+                        mFieldNameToFieldInput["mTemporalType"]?.getFieldValue().toString().toInt()
+
+                    val builder =
+                        when (temporalType) {
+                            RECORD_TEMPORAL_TYPE_INTERVAL ->
+                                AlcoholConsumptionRecord.Builder(
+                                    metaData,
+                                    getStartTime(mFieldNameToFieldInput),
+                                    getEndTime(mFieldNameToFieldInput),
+                                    mFieldNameToFieldInput["mBeverageType"]
+                                        ?.getFieldValue()
+                                        .toString()
+                                        .toInt(),
+                                )
+                            RECORD_TEMPORAL_TYPE_INSTANT ->
+                                AlcoholConsumptionRecord.Builder(
+                                    metaData,
+                                    getStartTime(mFieldNameToFieldInput),
+                                    mFieldNameToFieldInput["mBeverageType"]
+                                        ?.getFieldValue()
+                                        .toString()
+                                        .toInt(),
+                                )
+                            RECORD_TEMPORAL_TYPE_LOCAL_DATE -> {
+                                val date =
+                                    LocalDate.ofInstant(
+                                        getStartTime(mFieldNameToFieldInput),
+                                        ZoneOffset.UTC,
+                                    )
+                                AlcoholConsumptionRecord.Builder(
+                                    metaData,
+                                    date,
+                                    mFieldNameToFieldInput["mBeverageType"]
+                                        ?.getFieldValue()
+                                        .toString()
+                                        .toInt(),
+                                )
+                            }
+                            else -> throw IllegalStateException("$temporalType Not supported!")
+                        }
+
+                    return builder
+                        .apply {
+                            mFieldNameToFieldInput["mServingVolume"]
+                                ?.takeIf { !it.isEmpty() }
+                                ?.let {
+                                    setServingVolume(
+                                        Volume.fromLiters(it.getFieldValue().toString().toDouble())
+                                    )
+                                }
+                            mFieldNameToFieldInput["mAlcoholByVolume"]
+                                ?.takeIf { !it.isEmpty() }
+                                ?.let {
+                                    setAlcoholByVolume(
+                                        Percentage.fromValue(
+                                            it.getFieldValue().toString().toDouble()
+                                        )
+                                    )
+                                }
+                            mFieldNameToFieldInput["mNotes"]
+                                ?.takeIf { !it.isEmpty() }
+                                ?.let { setNotes(it.getFieldValue().toString()) }
+                        }
+                        .build()
+                }
 
                 else -> throw NotImplementedError("Record type not implemented")
             }

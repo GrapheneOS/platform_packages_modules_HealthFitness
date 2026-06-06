@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Уруксаттар жана маалыматтар"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Түзмөгүңүздөн ден соолук жана дене-бойду чыңдоо маалыматын тескеп, алар кайсы колдонмолорго жеткиликтүү болорун көзөмөлдөйсүз"</string>
     <string name="data_title" msgid="4456619761533380816">"Колдонмодогу нерселер жана жеткиликтүүлүк"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Ден соолук жөнүндө маалыматты карап чыгуу"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Ден соолугуңузга байланыштуу нерселерди жана алар кайсы колдонмолорго жеткиликтүү экенин көрө аласыз"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Медициналык маалыматтарды карап чыгуу"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Медициналык маалыматтарыңызга байланыштуу нерселерди жана алар кайсы колдонмолорго жеткиликтүү экенин көрө аласыз"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Бардык категориялар"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Бардык категорияларды көрүү"</string>
     <string name="no_data" msgid="1906986019249068659">"Эч нерсе жок"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Түзмөктөр"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Колдонмонун уруксаттары"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Колдонмолор менен уруксаттарды башкаруу"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> ичинен <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> колдонмо пайдалана алат"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> ичинен <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> колдонмо пайдалана алат"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> колдонмо пайдалана алат"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> колдонмо пайдалана алат"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> ичинен <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> колдонмо пайдалана алат"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> ичинен <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> колдонмо пайдалана алат"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 колдонмо пайдалана алат}other{# колдонмо пайдалана алат}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Жок"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Киргизилген нерселердин чоо-жайы"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"тамактануу"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Ден соолук"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"ден соолук"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Оорунун белгилери"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"оорунун белгилери"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Карап чыгуу"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Колдонмодогу нерселерди тескөө"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Маалыматты экспорттоо"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Бардык колдонмолор"</string>
     <string name="can_read" msgid="4568261079308309564">"Кайсы маалыматты көрө алат: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Кайсы маалыматты жаза алат: <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Иштебеген колдонмолор"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Бул колдонмолор мындан ары <xliff:g id="DATA_TYPE">%s</xliff:g> тууралуу маалыматтарды окуп же жазышпайт, бирок алардан келген маалымат Health Connect\'те сактала берет"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Колдонмолор <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> байланыштуу нерселерди мындан ары окуй да, жаза албай да калышат. Health Connect кызматында <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> байланыштуу нерселер жок"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Жигерсиз маалымат булактары"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Маалымат булактары мындан ары <xliff:g id="DATA_TYPE">%s</xliff:g> тууралуу маалыматты окуй да, жаза да албай калышат. Бирок Health Connect кызматына маалымат сактала берет"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Маалымат булактары <xliff:g id="DATA_TYPE_0">%1$s</xliff:g> тууралуу маалыматты мындан ары окуй да, жаза албай да калышат. Health Connect кызматында <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> тууралуу маалымат сакталбайт"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Канча убакыт машыкканыңыз, кандай көнүгүүлөрдү жасаганыңыз, канча жолу айланып жана кайталаганыңыз, канча ирет жасаганыңыз же канча жолу чабак урганыңыз тууралуу маалымат"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Уйку тууралуу маалымат, анын фазалары сыяктуу"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Бардык киргизилген нерселерди көрүү"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Күйгүзүлгөн калорияларды окуу"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Колдонмо күйгүзүлгөн калорияларды окуй алат"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна маалыматты фондук режимде көрүүгө уруксат бересизби?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Эгер уруксат берсеңиз, бул колдонмо иштебей турганда, дене-бойду чыңдоо жана ден соолук жөнүндө маалыматты көрө алат."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Эгер уруксат берсеңиз, бул колдонмо иштебей турганда, ден соолук жөнүндө маалыматты көрө алат."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Эгер уруксат берсеңиз, бул колдонмо иштебей турганда, дене-бойду чыңдоо жана медициналык маалыматтар жөнүндө маалыматты көрө алат."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Эгер уруксат берсеңиз, бул колдонмо иштебей турганда, медициналык маалыматтар жөнүндө маалыматты көрө алат."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Эгер уруксат берсеңиз, бул колдонмо иштебей турганда, дене-бойду чыңдоо маалыматын көрө алат."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Эгер уруксат берсеңиз, бул колдонмо иштебей турганда, Health Connect маалыматын көрө алат."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна буга чейин сакталган нерселерди көрүүгө уруксат бересизби?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна кошумча уруксат бересизби?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> төмөнкү Health Connect параметрлерин да көрүүгө уруксат сурап жатат"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Фондук режимдеги бардык нерселерди жеткиликтүү кылуу"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Фондук режимде ден соолук жөнүндө маалыматты көрүү"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Медициналык маалыматттарды фондо көрүү"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Фондук режимде дене-бойду чыңдоо маалыматын көрүү"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Колдонмо иштебей турганда, ага дене-бойду чыңдоо жана ден соолук жөнүндө нерселер жеткиликтүү болот"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Колдонмо иштебей турганда, ага дене-бойду чыңдоо жана медициналык маалыматтар жөнүндө маалыматты көрүүгө уруксат берүү"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Колдонмо иштебей турганда, ага бул нерселер жеткиликтүү болот"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Колдонмо иштебей турганда, ага бул нерселер жеткиликтүү болот"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Маалыматты фондук режимде көрүү"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Сакталган нерселерди көрүү"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Бул колдонмого Health Connect платформасына <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> чейин кошулган нерселер жеткиликтүү болот"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Бул колдонмого Health Connect платформасында буга чейин сакталган нерселердин баары жеткиликтүү болот"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> ден соолук жөнүндө мурунку маалыматты көрүүгө уруксат алган"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> мурунку медициналык маалыматтарды көрүүгө уруксат алган"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Уруксаттар тууралуу көбүрөөк окуу"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Фондук режимдеги бардык нерселерди жеткиликтүү кылуу"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Фондук режимде ден соолук жөнүндө маалыматты көрүү"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Медициналык маалыматттарды фондо көрүү"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Фондук режимде дене-бойду чыңдоо маалыматын көрүү"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Колдонмо иштебей турганда, ага дене-бойду чыңдоо жана ден соолук жөнүндө нерселер жеткиликтүү болот"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Колдонмо иштебей турганда, ага дене-бойду чыңдоо жана медициналык маалыматтар жөнүндө маалыматты көрүүгө уруксат берүү"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Колдонмо иштебей турганда, ага бул нерселер жеткиликтүү болот"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Колдонмо иштебей турганда, ага бул нерселер жеткиликтүү болот"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Маалыматты фондук режимде көрүү"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Бул колдонмого Health Connect платформасына <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> чейин кошулган нерселер жеткиликтүү болот"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Бул колдонмого Health Connect платформасында буга чейин сакталган нерселердин баары жеткиликтүү болот"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Учурда дене-бойду чыңдоо маалыматы окулбайт, анткени <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунун окууга уруксаты жок"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна ден соолук жөнүндө буга чейин сакталган нерселер жеткиликтүү. Аны өзгөртүү үчүн уруксатты артка алыңыз."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Ден соолук жөнүндө маалыматтын уруксаттарын тескөө"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна медициналык маалыматтар жөнүндө буга чейин сакталган нерселер жеткиликтүү. Аны өзгөртүү үчүн медициналык маалыматтарды колдонууга берилген уруксатты артка алыңыз."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Медициналык маалыматтын уруксаттарын тескөө"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Бул колдонмого фондогу жана буга чейин сакталган нерселерди жеткиликтүү кылгыңыз келсе, жок дегенде окуганга уруксат бериңиз"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Бул колдонмого фондогу нерселерди жеткиликтүү кылуу үчүн ага кеминде бир окуу уруксатын бериңиз"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Бул колдонмого мурунку дайындарды колдонууга уруксат берүү үчүн кеминде бир уруксатты окууну иштетиңиз"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Бул колдонмого Health Connect платформасына буга чейин сакталган бардык нерселер жеткиликтүү болот"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Уруксат берсеңиз, бул колдонмо иштебей турса да, ага Health Connect платформасындагы нерселер жеткиликтүү болот"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Бул колдонмого Health Connect маалыматына Түзмөктүн UDI кодун жазууга уруксат берүү"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Кыймылдаганда күйгөн калориялар"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"кыймылдаганда күйгөн калориялар"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Кыймылдаганда күйгөн калорияларды окуу"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"айыздардын ортосундагы кандын агышы"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Айыздардын ортосундагы кандын агышын окуу"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Айыздардын ортосундагы кандын агышын жазуу"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Айыз циклинин фазасы"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"айыз циклинин фазасы"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Айыз циклинин фазасын окуу"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Айыз циклинин фазасын жазуу"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Айыз"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"айыз"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Айызга байланыштуу нерселерди окуу"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"теринин температурасы"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Теринин температурасын окуу"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Теринин температурасын жазуу"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Буга Health Connect менен шайкештирилген жана ага кошулган ден соолугуңузга байланыштуу бардык нерселер кирет. Анда медициналык картаңыздагы маалымат жана доктурлардын айткандары болбошу мүмкүн."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Ден соолугуңузга байланыштуу бардык нерселер"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"ден соолукка байланыштуу бардык нерселер"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Ден соолук жөнүндө бардык маалыматты жазуу"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Буга Health Connect менен шайкештирилген жана ага кошулган медициналык маалыматтарга байланыштуу бардык нерселер кирет. Анда медициналык картаңыздагы маалыматтар жана доктурлардын айткандары болбошу мүмкүн."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Бардык медициналык маалыматтар"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"бардык медициналык маалыматтар"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Бардык медициналык маалыматтарды жазуу"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Аллергия"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"аллергия"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Аллергияны окуу"</string>
@@ -374,40 +379,57 @@
     <string name="nicotine_intake_lowercase_label" msgid="5551311180036082920">"никотин колдонуу"</string>
     <string name="nicotine_intake_read_content_description" msgid="959918212844960393">"Никотин колдонуу тууралуу маалыматты окуу"</string>
     <string name="nicotine_intake_write_content_description" msgid="4098088216049977997">"Никотин колдонуу тууралуу маалыматты жазуу"</string>
-    <string name="alcohol_consumption_uppercase_label" msgid="5675026820650543741">"спирт ичимдиктерин керектөө"</string>
-    <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"спирт ичимдиктерин керектөө"</string>
-    <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Спирт ичимдиктерин керектөөгө байланыштуу маалыматты окуу"</string>
+    <string name="alcohol_consumption_uppercase_label" msgid="5675026820650543741">"Спирт ичимдиктерин ичүү"</string>
+    <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"спирт ичимдиктерин ичүү"</string>
+    <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Спирт ичимдиктерин ичүүгө байланыштуу маалыматты окуу"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Спирт ичимдиктерин керектөөгө байланыштуу маалыматты жазуу"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Жөтөл"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"жөтөл"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Симптомдор тууралуу маалыматты окуу"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Симптомдор тууралуу маалыматты жазуу"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Белгисиз"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Жеңил"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Орточо"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Олуттуу"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"“<xliff:g id="APP_NAME">%1$s</xliff:g>” колдонмосуна окууга уруксат берүү"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"“<xliff:g id="APP_NAME">%1$s</xliff:g>” колдонмосуна жазууга уруксат берүү"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Уруксат берүү"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Баарына уруксат берүү"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Тыюу салуу"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Уруксат берип, улантуу"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Бул колдонмо окуп же Health Connect\'ке жаза турган нерселерди тандаңыз"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Бул колдонмо Health Connect\'тен окуй турган нерселерди тандаңыз"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Бул колдонмо Health Connect\'ке жаза турган нерселерди тандаңыз"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Бул колдонмо окуп же Health Connect\'ке жаза турган нерселерди тандаңыз"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Бул колдонмо Health Connect\'тен окуй турган нерселерди тандаңыз"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Маалыматты колдонмолордун ортосунда бөлүшүү"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунан алынган маалымат"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна Health Connect\'тин жардамы менен бул түзмөктөгү башка колдонмолордогу маалыматты окууга уруксат берүү"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Колдонмолорду жана түзмөктөрдү шайкештирүү"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна Health Connect аркылуу башка колдонмолордогу же түзмөктөрдөгү нерселерди окууга уруксат бересиз. Алар сиз уруксат берген башка колдонмолорго да жеткиликтүү болот."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Бул маалыматты шайкештире алган колдонмолор"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосу маалыматтарыңызды кантип колдонорун "<a href="%2$s">"купуялык эрежелеринен"</a>" караңыз."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect ден соолук жана спорт тууралуу маалыматты колдонмолордун ортосунда бөлүшүүгө жардам берет. Бул статистиканы көрүп жана маалыматты коопсуз сактоого көмөктөшөт."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Бул маалыматты шайкештире алган түзмөктөр"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Иштетүү үчүн түзмөктүн параметрлерине өтүңүз"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Бардык <xliff:g id="APP_NAME">%1$s</xliff:g> уруксаттарын берүү"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect платформасы аркылуу ар кайсы булактардын ортосунда ден соолук жана кыймылдуулук тууралуу маалымат алмашууга болот. Ушуну менен, пайдалуу статистикалык маалымат аласыз жана дайындарыңыз коопсуз сакталат."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect жөнүндө кеңири маалымат"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"жайып көрсөтүү"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"жыйыштыруу"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Эгер окуу мүмкүнчүлүгүн берсеңиз, бул колдонмо жаңы жана соңку 30 күндөгү маалыматтарды окуй алат"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Эгер окуу мүмкүнчүлүгүн берсеңиз, бул колдонмо жаңы жана мурунку маалыматтарды окуй алат"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна Health Connect\'ке кирүүгө уруксат бересизби?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна дене-бойду чыңдоо маалыматын көрүүгө уруксат бересизби?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосу маалыматыңызды кантип иштете турганын анын <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> купуялык эрежелеринен биле аласыз"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"купуялык эрежелери"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна ден соолук жөнүндө маалыматыңызга кирүүгө уруксат бересизби?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"<xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосуна медициналык маалыматтарыңызга кирүүгө уруксат бересизби?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Эгер уруксат берсеңиз, колдонмо аллергия, анализдериңиз, вакциналар сыяктуу маалыматтарды окуп жана жаза алат\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Эгер уруксат берсеңиз, колдонмо аллергия, анализдериңиз, вакциналар сыяктуу маалыматтарды окуй алат\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Ден соолук жөнүндө маалымат"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Медициналык маалыматтар тууралуу"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Бөлүшүлө турган маалыматка төмөнкүлөр кирет:"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Эгер уруксат берсеңиз, <xliff:g id="APP_NAME">%1$s</xliff:g> ден соолук жөнүндө маалыматыңызды Health Connect менен бөлүшө алат."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Ден соолук жөнүндө маалыматтарды ар кандай колдонмолордон жана булактардан шайкештирип, бир жерде сактаңыз"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Эгер уруксат берсеңиз, <xliff:g id="APP_NAME">%1$s</xliff:g> медициналык маалыматтарыңызды Health Connect менен бөлүшө алат."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Медициналык маалыматтарды ар кандай колдонмолордон жана булактардан шайкештирип, бир жерде сактаңыз"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Бардык уруксаттар өчүрүлсүнбү?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Баарын өчүрүү"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги эч кандай маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, камера, микрофон же жайгашкан жерге кедергисин тийгизбейт."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Health Connect\'тен алынган <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосундагы нерселер да өчүрүлсүн"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Дене бойду чыңдоо жана саламаттыкка байланыштуу уруксаттардын баарын өчүрөсүзбү?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Ошондой эле Health Connect\'теги <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунан дене-бойду чыңдоо маалыматын өчүрүңүз"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Ден соолугуңузга байланыштуу бардык нерселерди өчүрөсүзбү?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Ошондой эле Health Connect\'теги <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунан ден соолук жөнүндө маалыматты өчүрүңүз"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Медициналык маалыматтарды көрүүгө берилген бардык уруксаттар өчүрүлсүнбү?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Ошондой эле Health Connect\'теги <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунан медициналык маалыматтарды өчүрүңүз"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, камера, микрофон же жайгашкан жерге кедергисин тийгизбейт."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги эч кандай, анын ичинде фондогу маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, жайгашкан жер, камера же микрофонго кедергисин тийгизбейт."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги эч кандай, анын ичинде мурдагы маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, жайгашкан жер, камера же микрофонго кедергисин тийгизбейт."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги эч кандай, анын ичинде фондогу маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, жайгашкан жер, камера же микрофонго кедергисин тийгизбейт."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги эч кандай, анын ичинде мурдагы маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, жайгашкан жер, камера же микрофонго кедергисин тийгизбейт."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> мындан ары Health Connect\'теги эч кандай, анын ичинде фондогу маалыматты окуп же жаза албай калат.\n\nБул нерсе колдонмодогу башка уруксаттарга, мисалы, жайгашкан жер, камера же микрофонго кедергисин тийгизбейт."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Ошондой эле Health Connect\'теги <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунан дене-бойду чыңдоо маалыматы жана ден соолук жөнүндө маалыматты өчүрүңүз"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Ошондой эле Health Connect\'теги <xliff:g id="APP_NAME">%1$s</xliff:g> колдонмосунан дене-бойду чыңдоо маалыматы жана медициналык маалыматтар жөнүндө маалыматты өчүрүңүз"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Бул колдонмо үчүн уруксаттар өчүрүлдү"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Health Connect\'теги бардык маалыматтарды да өчүрүү"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Кийинки күн"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Уруксаттар"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Дене бойду чыңдоо жана саламаттык"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Көнүгүү, уйку, тамактануу жана башкалар"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Ден соолук жөнүндө маалымат"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"ден соолук жөнүндө маалымат"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Медициналык маалыматтар"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"медициналык маалыматтар"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Анализдериңиз, дарылар, эмдөөлөр жана башкалар"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Колдонмолордун өчүрүлгөн уруксаттары"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect <xliff:g id="APP_DATA">%s</xliff:g> колдонмосунун уруксаттарын өчүрдү"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Play Store\'го өтүү"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Health Connect\'ти колдонуп баштоо"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect кызматы ден соолук жана дене-бойду чыңдоо маалыматын сактап, аларды түзмөктөгү башка колдонмолор менен шайкештирет"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect платформасы ар кайсы колдонмодон ден соолугуңузга жана кыймылдуулугуңузга байланыштуу маалыматты сактап, шайкештирип турат.\n\n"<b>"Дене бойду чыңдоо жана саламаттык,"</b>" тактап айтканда, машыгууларыңыз, канча кадам басканыңыз, тамактанганыңыз, уйкуңуз ж.б. нерселер\n\n"<b>"Ден соолугуңуз"</b>" - эмдөөлөр, анализдериңиз жана башкалар"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect платформасы ар кайсы колдонмодон ден соолугуңузга жана кыймылдуулугуңузга байланыштуу маалыматты сактап, шайкештирип турат.\n\n"<b>"Дене бойду чыңдоо жана саламаттык,"</b>" тактап айтканда, машыгууларыңыз, канча кадам басканыңыз, тамактанганыңыз, уйкуңуз ж.б. нерселер\n\n"<b>"Медициналык маалыматтар"</b>" - эмдөөлөр, анализдериңиз жана башкалар"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Health Connect менен төмөнкүлөрдү аткара аласыз:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Колдонмолоруңуз менен маалымат бөлүшүңүз"</b>\n"Ар бир колдонмо Health Connect кызматында кандай маалыматты окуп, сактай ала турганын тандайсыз"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Параметрлериңизди жана купуялыгыңызды тескеңиз"</b>\n"Колдонмонун уруксаттарын каалаган убакта өзгөртүп, алардагы нерселерди тескейсиз"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 майыптар арабасын түртүү}other{# майыптар арабасын түртүү}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 л}other{# л}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 литр}other{# литр}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 мл}other{# мл}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 миллилитр}other{# миллилитр}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 кабат}other{# кабат}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 мүн.}other{# мүн.}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 метр}other{# метр}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{Вейпти {quantity} жолу тартуу}other{Вейпти {quantity} жолу тартуу}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} тамеки}other{{quantity} тамеки}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} белгисиз"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Белгисиз суусундук"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Сыра"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Шарап"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Арак"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Жин"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Виски"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Ром"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Текила"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Жеңил сыра"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Сидр"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Саке"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Шочу"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Сожу"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Бал шарабы"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Абсент"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Бренди"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Коктейль"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Чухай"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Хайбол"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Порциянын көлөмү"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Ичимдиктин күчтүүлүгү"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Кыска жазуулар"</string>
+    <string name="details_title" msgid="8411891773854413790">"Чоо-жайы"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Фолликулярдык"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Лютеиндик"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Белгисиз фаза"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>-күн"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> мүн."</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> с. <xliff:g id="MIN">%2$s</xliff:g> мүн."</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> c. <xliff:g id="MIN">%2$s</xliff:g> мүн."</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> с."</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 саат}other{# саат}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 калория}other{# калория}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 Кал.}other{# Кал.}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 кДж}other{# кДж}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 килоджоуль}other{# килоджоуль}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 калория}other{{formatted_count} калория}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 кал.}other{{formatted_count} кал.}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 кДж}other{{formatted_count} кДж}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 килоджоуль}other{{formatted_count} килоджоуль}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 пайыз}other{# пайыз}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Жокко чыгаруу"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Бүттү"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Автоматтык түрдө өчүрүү күйүк. # айдан ашуун сакталган нерселер өчүрүлөт}other{Автоматтык түрдө өчүрүү күйүк. # айдан ашуун сакталган нерселер өчүрүлөт}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Автоматтык түрдө өчүрүү өчүк"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Колдонмонун маанилүүлүгүн тууралоо"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Эгер бир нече колдонмодон <xliff:g id="DATA_TYPE">%s</xliff:g> боюнча нерселер алынса, Health Connect кызматы тизменин эң башында турган колдонмого артыкчылык берет. Колдонмолордун иретин өзгөртүү үчүн аларды керектүү жерге сүйрөп барыңыз."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Сактоо"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Health Connect калыбына келтирүүдө"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Түшүндүм"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Жаңыртуу талап кылынат"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Маалыматты калыбына келтирүүдөн мурда телефондун системасын жаңыртыңыз."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Азыр жаңыртуу"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Маалыматты андан ары да калыбына келтирүү үчүн түзмөктүн тутумун жаңыртыңыз."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Жаңыртууларды карап көрүү"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Жалпы көрсөткүчтөр"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Маалыматтын булагы"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Жалпы көрсөткүчтөр кандайча өзгөрө турганын көрүү үчүн тизмеге маалыматты кошуңуз. Бул тизмеден булакты өчүрсөңүз, ал маалымат кошо албай калат, бирок жаза берет."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Ден-соолугуңузга байланыштуу нерселерди жакшыраак коргоо үчүн бул түзмөккө PIN код, графикалык ачкыч же сырсөз коюңуз"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Экран кулпусун коюу"</string>
     <string name="select_all" msgid="837499881590001166">"Баарын тандоо"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"тандоо"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Байланышкан колдонмолорго Health Connect кызматындагы бул нерселер жеткиликсиз болуп калат"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Белгиленди"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Белгиленген жок"</string>
+    <string name="selected" msgid="2421505215017029361">"Тандалган"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Тандалган жок"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Картада машыгуу маршруту жеткиликтүү"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Кийинки күн"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Кийинки апта"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Жаза алат"</string>
     <string name="read_access" msgid="3317759826769372785">"Окуй алат"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="OTHER_NUMBER">%2$d</xliff:g> колдонмонун ичинен <xliff:g id="NUMBER_0">%1$d</xliff:g> уруксат берилген"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Уруксат сураган колдонмолор жок"</string>
     <string name="allowed" msgid="4158456017482263737">"Уруксат берилген"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Учурдагы түзмөк"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Белгисиз түзмөк"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Түзмөк тууралуу маалымат"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Бул түзмөк чогулткан маалымат Health Connect колдонмосунда сакталып, туташкан колдонмолор ага кире алышат"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Бул түзмөк чогулткан маалымат Health Connect колдонмосунда сакталып, туташкан колдонмолор ага кире алышат"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Бул түзмөктө кадамдар саналбайт, бирок анын Health Connect\'те сакталган маалыматтары бар"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Бул түзмөктө кадамдар саналбайт"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Жазууга уруксат берилген"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Түзмөктөгү дайындар"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Түзмөктү башкаруу"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Түзмөктөгү дайындарды көрүү"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Телефонуңузда катталган кадамдар Health Connect’те көрүнөт"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Эми бул түзмөктө катталган кадамдар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Health Connect менен шайкештирүү"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Телефонуңузда катталган кадамдар Health Connect’те көрүнөт"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Эми бул түзмөктө катталган кадамдар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Жабуу"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Карап чыгуу"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Кадамдар эми Health Connect’те сакталат"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Эми бул түзмөктө катталган кадамдар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Кадамдар эми Health Connect’те сакталат"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Эми бул түзмөктө катталган кадамдар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Телефонуңузда катталган аракеттер тууралуу маалымат Health Connect’те көрүнөт"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Эми бул түзмөктө катталган кадамдар, аралык жана калориялар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ден соолук колдонмолоруңуз"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Ден соолугуңуз тууралуу маалымат"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Параметрлер"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect платформасы аркылуу ар кайсы булактардын ортосунда ден соолук жана кыймылдуулук тууралуу маалымат алмашууга болот. Ушуну менен, пайдалуу статистикалык маалымат аласыз жана дайындарыңыз коопсуз сакталат."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Health Connect жөнүндө кеңири маалымат"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Маалыматтарыңыз жана алар кайсы маалымат булактарына жеткиликтүү"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Жакында маалыматтарыңызды колдонгон колдонмолор"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Ден соолукка байланыштуу маалыматты колдоно алган түзмөктөрдү карап чыгыңыз"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Бул жерде көрүү үчүн Health Connect менен иштеген колдонмолорду орнотуңуз"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Шайкеш колдонмолорду көрүңүз"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Дагы башка ден соолук колдонмолорун көрүү"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Туташкан жок"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Бул колдонмону Health Connect\'ке байланыштыруу үчүн чыкылдатыңыз"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Health Connect менен маалыматты шайкештире алган түзмөктөрдү көзөмөлдөңүз"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Иштетилди"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Иштетилген эмес"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Ушул телефон"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Түзмөктөргө кирүү мүмкүнчүлүгү"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g> параметрлери"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ALL_TYPES">%2$d</xliff:g> ичинен <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> иштетилди"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Белгисиз"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Саат"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Телефон"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Масштаб"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Шыңгыратуу"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Башка орнотулган түзмөк"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Фитнес-браслет"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Көкүрөк тасмасы"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Смарт дисплей"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Керектөөчү медициналык түзмөк"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Көз айнектер"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Угулуучу"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Фитнес машинасы"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Фитнес жабдуулары"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Көчмө компьютер"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Ченегич"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Азыр эмес"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Оорунун бардык белгилери"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"оорунун белгилери"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Безетки тууралуу маалыматты окуу"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Безетки тууралуу маалыматты жазуу"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Морт тырмактар тууралуу маалыматты окуу"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Морт тырмактар тууралуу маалыматты жазуу"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Ооздун ачышуусу тууралуу маалыматты окуу"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Ооздун ачышуусу тууралуу маалыматты жазуу"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Чыйрыгуу тууралуу маалыматты окуу"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Чыйрыгуу тууралуу маалыматты жазуу"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Организмге суунун жетишпеши тууралуу маалыматты окуу"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Организмге суунун жетишпеши тууралуу маалыматты жазуу"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Кургак тери тууралуу маалыматты окуу"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Кургак тери тууралуу маалыматты жазуу"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Калтыратма тууралуу маалыматты окуу"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Калтыратма тууралуу маалыматты жазуу"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Муундардын оорушу тууралуу маалыматты окуу"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Муундардын оорушу тууралуу маалыматты жазуу"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Муундардын кыймылынын чектелиши тууралуу маалыматты окуу"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Муундардын кыймылынын чектелиши тууралуу маалыматты жазуу"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Булчуңдардын оорушу тууралуу маалыматты окуу"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Булчуңдардын оорушу тууралуу маалыматты жазуу"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Эстен тануу тууралуу маалыматты окуу"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Эстен тануу тууралуу маалыматты жазуу"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"көнүгүү жасоо мүмкүнчүлүгүнүн төмөндөшү тууралуу маалыматты окуу"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Көнүгүү жасоо мүмкүнчүлүгүнүн төмөндөшү тууралуу маалыматты жазуу"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Салмактын белгисиз себептен өзгөрүшү тууралуу маалыматты окуу"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Салмактын белгисиз себептен өзгөрүшү тууралуу маалыматты жазуу"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Бүтүндөй дененин оорушу тууралуу маалыматты окуу"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Бүтүндөй дененин оорушу тууралуу маалыматты жазуу"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Чарчоо тууралуу маалыматты окуу"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Чарчоо тууралуу маалыматты жазуу"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Ич катуу тууралуу маалыматты окуу"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Ич катуу тууралуу маалыматты жазуу"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Ич өтүү тууралуу маалыматты окуу"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Ич өтүү тууралуу маалыматты жазуу"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Табиттин жоголушу тууралуу маалыматты окуу"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Табиттин жоголушу тууралуу маалыматты жазуу"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Жүрөктүн айланышы тууралуу маалыматты окуу"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Жүрөктүн айланышы тууралуу маалыматты жазуу"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Ашказандын оорушу тууралуу маалыматты окуу"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Ашказандын оорушу тууралуу маалыматты жазуу"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Кусуу тууралуу маалыматты окуу"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Кусуу тууралуу маалыматты жазуу"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Көкүрөктүн оорушу тууралуу маалыматты окуу"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Көкүрөктүн оорушу тууралуу маалыматты жазуу"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Көкүрөктүн кысылышы тууралуу маалыматты окуу"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Көкүрөктүн кысылышы тууралуу маалыматты жазуу"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Жөтөл тууралуу маалыматты окуу"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Жөтөл тууралуу маалыматты жазуу"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Жүрөктүн тез согушу тууралуу маалыматты окуу"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Жүрөктүн тез согушу тууралуу маалыматты жазуу"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Демигүү тууралуу маалыматты окуу"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Демигүү тууралуу маалыматты жазуу"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Кырылдоо тууралуу маалыматты окуу"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Кырылдоо тууралуу маалыматты жазуу"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Зарына тууралуу маалыматты окуу"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Зарына тууралуу маалыматты жазуу"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Жүрөктүн согушунун бузулушу тууралуу маалыматты окуу"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Жүрөктүн согушунун бузулушу тууралуу маалыматты жазуу"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Жүрөктүн тез, катуу же зырпылдап согушу тууралуу маалыматты окуу"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Жүрөктүн тез, катуу же зырпылдап согушу тууралуу маалыматты жазуу"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Жутуунун кыйындашы тууралуу маалыматты окуу"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Жутуунун кыйындашы тууралуу маалыматты жазуу"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Баш айлануу тууралуу маалыматты окуу"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Баш айлануу тууралуу маалыматты жазуу"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Кулактын оорушу тууралуу маалыматты окуу"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Кулактын оорушу тууралуу маалыматты жазуу"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Чачтын түшүүсү тууралуу маалыматты окуу"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Чачтын түшүүсү тууралуу маалыматты жазуу"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Баш оору тууралуу маалыматты окуу"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Баш оору тууралуу маалыматты жазуу"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Мурундун агышы тууралуу маалыматты окуу"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Мурундун агышы тууралуу маалыматты жазуу"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Чүчкүрүү тууралуу маалыматты окуу"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Чүчкүрүү тууралуу маалыматты жазуу"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Тамактын оорушу тууралуу маалыматты окуу"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Тамактын оорушу тууралуу маалыматты жазуу"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Мурундун бүтүшү тууралуу маалыматты окуу"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Мурундун бүтүшү тууралуу маалыматты жазуу"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Арка оорусу тууралуу маалыматты окуу"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Арка оорусу тууралуу маалыматты жазуу"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Белдин оорушу тууралуу маалыматты окуу"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Белдин оорушу тууралуу маалыматты жазуу"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Дененин ысышы тууралуу маалыматты окуу"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Дененин ысышы тууралуу маалыматты жазуу"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Түнкүсүн тердөө тууралуу маалыматты окуу"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Түнкүсүн тердөө тууралуу маалыматты жазуу"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Суунун кармалышы тууралуу маалыматты окуу"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Суунун кармалышы тууралуу маалыматты жазуу"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Тамакка тартылуу тууралуу маалыматты окуу"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Тамакка тартылуу тууралуу маалыматты жазуу"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Ичтин көбүшү тууралуу маалыматты окуу"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Ичтин көбүшү тууралуу маалыматты жазуу"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Карышуу тууралуу маалыматты окуу"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Карышуу тууралуу маалыматты жазуу"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Ичтин оорушуна байланыштуу маалыматты окуу"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Ичтин оорушуна байланыштуу маалыматты жазуу"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Көкүрөктүн сезимталдыгы тууралуу маалыматты окуу"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Көкүрөктүн сезимталдыгы тууралуу маалыматты жазуу"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Жамбаштын оорушу тууралуу маалыматты окуу"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Жамбаштын оорушу тууралуу маалыматты жазуу"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Кындын кургактыгы тууралуу маалыматты окуу"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Кындын кургактыгы тууралуу маалыматты жазуу"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Кындын кычышуусу тууралуу маалыматты окуу"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Кындын кычышуусу тууралуу маалыматты жазуу"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Аң-сезимдин чаташуусу тууралуу маалыматты окуу"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Аң-сезимдин чаташуусу тууралуу маалыматты жазуу"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Маанайдын өзгөрүшү тууралуу маалыматты окуу"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Маанайдын өзгөрүшү тууралуу маалыматты жазуу"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Эстутумдун начарлашы тууралуу маалыматты окуу"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Эстутумдун начарлашы тууралуу маалыматты жазуу"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Уйкучулдук тууралуу маалыматты окуу"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Уйкучулдук тууралуу маалыматты жазуу"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Уйкунун өзгөрүшү тууралуу маалыматты окуу"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Уйкунун өзгөрүшү тууралуу маалыматты жазуу"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Уйкусуздук тууралуу маалыматты окуу"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Уйкусуздук тууралуу маалыматты жазуу"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Коңурук тууралуу маалыматты окуу"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Коңурук тууралуу маалыматты жазуу"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Безетки"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"безетки"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Ичтин оорушу"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"ичтин оорушу"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Арка оорусу"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"арка оорусу"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Ичтин көбүшү"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"ичтин көбүшү"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Аң-сезимдин чаташуусу"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"аң-сезимдин чаташуусу"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Көкүрөктүн сезимталдыгы"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"көкүрөктүн сезимталдыгы"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Морт тырмактар"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"морт тырмактар"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Ооздун ачышуусу"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"ооздун ачышуусу"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Көкүрөктүн оорушу"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"көкүрөктүн оорушу"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Көкүрөктүн кысылышы"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"көкүрөктүн кысылышы"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Чыйрыгуу"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"чыйрыгуу"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Ич катуу"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"ич катуу"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Жөтөл"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"жөтөл"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Карышуу"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"карышуу"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Тамакка тартылуу"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"тамакка тартылуу"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Организмге суунун жетишпеши"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"организмге суунун жетишпеши"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Ич өтүү"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"Ич өтүү"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Жутуунун кыйындашы"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"жутуунун кыйындашы"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Баш айлануу"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"баш айлануу"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Кургак тери"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"кургак тери"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Кулактын оорушу"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"кулактын оорушу"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Чарчоо"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"чарчоо"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Калтыратма"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"калтыратма"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Бүтүндөй дененин оорушу"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"бүтүндөй дененин оорушу"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Чачтын түшүүсү"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"чачтын түшүүсү"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Баш оору"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"баш оору"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Зарына"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"зарына"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Жүрөктүн тез согушу"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"жүрөктүн тез согушу"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Дененин ысышы"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"дененин ысышы"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Уйкусуздук"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"уйкусуздук"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Муундардын оорушу"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"муундардын оорушу"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Муундардын кыймылынын чектелиши"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"муундардын кыймылынын чектелиши"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Табиттин жоголушу"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"табиттин жоголушу"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Эстен тануу"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"эстен тануу"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Белдин оорушу"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"белдин оорушу"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Эстутумдун начарлашы"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"эстутумдун начарлашы"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Маанайдын өзгөрүшү"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"маанайдын өзгөрүшү"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Булчуңдардын оорушу"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"булчуңдардын оорушу"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Жүрөктүн айланышы"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"жүрөктүн айланышы"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Түнкүсүн тердөө"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"түнкүсүн тердөө"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Жамбаштын оорушу"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"жамбаштын оорушу"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Жүрөктүн тез, катуу же зырпылдап согушу"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"жүрөктүн тез, катуу же зырпылдап согушу"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Көнүгүү жасоо мүмкүнчүлүгүнүн төмөндөшү"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"көнүгүү жасоо мүмкүнчүлүгүнүн төмөндөшү"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Мурундун агышы"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"мурундун агышы"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Демигүү"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"демигүү"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Жүрөктүн согушунун бузулушу"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"жүрөктүн согушунун бузулушу"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Уйкунун өзгөрүшү"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"уйкунун өзгөрүшү"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Уйкучулдук"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"уйкучулдук"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Чүчкүрүү"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"чүчкүрүү"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Коңурук"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"коңурук"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Тамактын оорушу"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"Тамактын оорушу"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Ашказандын оорушу"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"ашказандын оорушу"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Мурундун бүтүшү"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"мурундун бүтүшү"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Салмактын белгисиз себептен өзгөрүшү"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"салмактын белгисиз себептен өзгөрүшү"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Кындын кургактыгы"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"кындын кургактыгы"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Кындын кычышуусу"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"кындын кычышуусу"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Кусуу"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"кусуу"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Суунун кармалышы"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"суунун кармалышы"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Кырылдоо"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"кырылдоо"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> ичинен <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> тандалды"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Бул бириктирүү картасы үчүн маалымат категориясы"</string>
 </resources>

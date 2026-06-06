@@ -35,6 +35,7 @@ import static com.android.server.healthconnect.backuprestore.BackupRestore.Backu
 
 import static java.util.Objects.requireNonNull;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -60,15 +61,11 @@ import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
-import com.android.server.healthconnect.common.metadata.AppInfoHelper;
-import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
 import com.android.server.healthconnect.common.preferences.PreferenceHelper;
 import com.android.server.healthconnect.exportimport.DatabaseMerger;
-import com.android.server.healthconnect.fitness.FitnessRecordReadHelper;
-import com.android.server.healthconnect.fitness.FitnessRecordUpsertHelper;
-import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.migration.MigrationStateManager;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
@@ -100,9 +97,8 @@ import java.util.stream.Stream;
 
 /**
  * Class that takes up the responsibility to perform backup / restore related tasks.
- *
- * @hide
  */
+@Hide
 public final class BackupRestore {
     // Key for storing the current data download state
     @VisibleForTesting
@@ -131,15 +127,12 @@ public final class BackupRestore {
     @VisibleForTesting
     static final long DATA_MERGING_RETRY_DELAY_MILLIS = 12 * DateUtils.HOUR_IN_MILLIS;
 
-    // Used in #setOverrideDeadline to set a minimum window of 24 hours. See b/311402873,
-    // b/319721118
-    @VisibleForTesting
-    static final long MINIMUM_LATENCY_WINDOW_MILLIS = 24 * DateUtils.HOUR_IN_MILLIS;
+    @VisibleForTesting static final long DATA_MERGING_DELAY_MILLIS = 5 * DateUtils.MINUTE_IN_MILLIS;
 
     @VisibleForTesting static final String DATA_DOWNLOAD_TIMEOUT_KEY = "data_download_timeout_key";
-
     @VisibleForTesting static final String DATA_STAGING_TIMEOUT_KEY = "data_staging_timeout_key";
     @VisibleForTesting static final String DATA_MERGING_TIMEOUT_KEY = "data_merging_timeout_key";
+    @VisibleForTesting static final String DATA_MERGING_KEY = "data_merging_key";
 
     @VisibleForTesting
     static final String DATA_DOWNLOAD_TIMEOUT_CANCELLED_KEY = "data_download_timeout_cancelled_key";
@@ -150,9 +143,7 @@ public final class BackupRestore {
     @VisibleForTesting
     static final String DATA_MERGING_TIMEOUT_CANCELLED_KEY = "data_merging_timeout_cancelled_key";
 
-    @VisibleForTesting static final String DATA_MERGING_RETRY_KEY = "data_merging_retry_key";
-    private static final String DATA_MERGING_RETRY_CANCELLED_KEY =
-            "data_merging_retry_cancelled_key";
+    private static final String DATA_MERGING_CANCELLED_KEY = "data_merging_cancelled_key";
 
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
@@ -202,64 +193,45 @@ public final class BackupRestore {
     private final GrantTimeXmlHelper mGrantTimeXmlHelper;
 
     public BackupRestore(
-            AppInfoHelper appInfoHelper,
             FirstGrantTimeManager firstGrantTimeManager,
             MigrationStateManager migrationStateManager,
             PreferenceHelper preferenceHelper,
             TransactionManager transactionManager,
-            FitnessRecordUpsertHelper fitnessRecordUpsertHelper,
-            FitnessRecordReadHelper fitnessRecordReadHelper,
             Context context,
-            DeviceInfoHelper deviceInfoHelper,
-            HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
             HealthConnectThreadScheduler threadScheduler,
             File environmentDataDirectory,
-            GrantTimeXmlHelper grantTimeXmlHelper) {
+            GrantTimeXmlHelper grantTimeXmlHelper,
+            DatabaseMerger databaseMerger) {
         this(
-                appInfoHelper,
                 firstGrantTimeManager,
                 migrationStateManager,
                 preferenceHelper,
                 transactionManager,
-                fitnessRecordUpsertHelper,
-                fitnessRecordReadHelper,
                 context,
-                deviceInfoHelper,
-                healthDataCategoryPriorityHelper,
                 threadScheduler,
                 environmentDataDirectory,
                 grantTimeXmlHelper,
-                new BackupRestoreJobScheduler());
+                new BackupRestoreJobScheduler(),
+                databaseMerger);
     }
 
     @VisibleForTesting
     BackupRestore(
-            AppInfoHelper appInfoHelper,
             FirstGrantTimeManager firstGrantTimeManager,
             MigrationStateManager migrationStateManager,
             PreferenceHelper preferenceHelper,
             TransactionManager transactionManager,
-            FitnessRecordUpsertHelper fitnessRecordUpsertHelper,
-            FitnessRecordReadHelper fitnessRecordReadHelper,
             Context context,
-            DeviceInfoHelper deviceInfoHelper,
-            HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
             HealthConnectThreadScheduler threadScheduler,
             File environmentDataDirectory,
             GrantTimeXmlHelper grantTimeXmlHelper,
-            BackupRestoreJobScheduler jobScheduler) {
+            BackupRestoreJobScheduler jobScheduler,
+            DatabaseMerger databaseMerger) {
         mFirstGrantTimeManager = firstGrantTimeManager;
         mMigrationStateManager = migrationStateManager;
         mContext = context;
         mCurrentForegroundUser = mContext.getUser();
-        mDatabaseMerger =
-                new DatabaseMerger(
-                        appInfoHelper,
-                        deviceInfoHelper,
-                        healthDataCategoryPriorityHelper,
-                        transactionManager,
-                        fitnessRecordUpsertHelper,
-                        fitnessRecordReadHelper);
+        mDatabaseMerger = databaseMerger;
         mPreferenceHelper = preferenceHelper;
         mTransactionManager = transactionManager;
         mThreadScheduler = threadScheduler;
@@ -284,7 +256,9 @@ public final class BackupRestore {
         mStatesLock.writeLock().lock();
         try {
             Slog.d(TAG, "Prepping for staging.");
-            setDataDownloadState(DATA_DOWNLOAD_COMPLETE, false /* force */);
+            if (!Flags.deprecateDataDownloadFlow()) {
+                setDataDownloadState(DATA_DOWNLOAD_COMPLETE, false /* force */);
+            }
             @InternalRestoreState int curDataRestoreState = getInternalRestoreState();
             if (curDataRestoreState >= INTERNAL_RESTORE_STATE_STAGING_IN_PROGRESS) {
                 if (curDataRestoreState >= INTERNAL_RESTORE_STATE_STAGING_DONE) {
@@ -390,8 +364,8 @@ public final class BackupRestore {
                         e);
             } finally {
                 // Now that the callback for the stageAllHealthConnectRemoteData API has been called
-                // we can start the merging process.
-                merge();
+                // we can start the merging process by scheduling the merging job.
+                scheduleMergingJob(DATA_MERGING_DELAY_MILLIS);
             }
         }
     }
@@ -448,8 +422,11 @@ public final class BackupRestore {
 
     /** Updates the download state of the remote data. */
     public void updateDataDownloadState(@DataDownloadState int downloadState) {
+        if (Flags.deprecateDataDownloadFlow()) {
+            Slog.w(TAG, "updateDataDownloadState called when download flow is deprecated.");
+            return;
+        }
         setDataDownloadState(downloadState, false /* force */);
-
         if (downloadState == DATA_DOWNLOAD_COMPLETE) {
             setInternalRestoreState(INTERNAL_RESTORE_STATE_WAITING_FOR_STAGING, false /* force */);
         } else if (downloadState == DATA_DOWNLOAD_FAILED) {
@@ -469,7 +446,9 @@ public final class BackupRestore {
             dbContext.deleteDatabase(STAGED_DATABASE_NAME);
             FilesUtil.deleteDir(dbContext.getDataDir());
         }
-        setDataDownloadState(DATA_DOWNLOAD_STATE_UNKNOWN, true /* force */);
+        if (!Flags.deprecateDataDownloadFlow()) {
+            setDataDownloadState(DATA_DOWNLOAD_STATE_UNKNOWN, true /* force */);
+        }
         setInternalRestoreState(INTERNAL_RESTORE_STATE_UNKNOWN, true /* force */);
         setDataRestoreError(RESTORE_ERROR_NONE);
     }
@@ -477,12 +456,20 @@ public final class BackupRestore {
     /** Shares the {@link HealthConnectDataState} in the provided callback. */
     public @HealthConnectDataState.DataRestoreState int getDataRestoreState() {
         @InternalRestoreState int currentRestoreState = getInternalRestoreState();
-        @DataDownloadState int currentDownloadState = getDataDownloadState();
 
-        // Return IDLE if neither the download or restore has started yet.
-        if (currentRestoreState == INTERNAL_RESTORE_STATE_UNKNOWN
-                && currentDownloadState == DATA_DOWNLOAD_STATE_UNKNOWN) {
-            return RESTORE_STATE_IDLE;
+        if (Flags.deprecateDataDownloadFlow()) {
+            // Return IDLE if restore has not started yet.
+            if (currentRestoreState == INTERNAL_RESTORE_STATE_UNKNOWN) {
+                return RESTORE_STATE_IDLE;
+            }
+        } else {
+            @DataDownloadState int currentDownloadState = getDataDownloadState();
+
+            // Return IDLE if neither the download or restore has started yet.
+            if (currentRestoreState == INTERNAL_RESTORE_STATE_UNKNOWN
+                    && currentDownloadState == DATA_DOWNLOAD_STATE_UNKNOWN) {
+                return RESTORE_STATE_IDLE;
+            }
         }
 
         // Return IDLE if restore is complete.
@@ -537,26 +524,47 @@ public final class BackupRestore {
 
     /** Schedules any pending jobs. */
     public void scheduleAllJobs() {
-        scheduleDownloadStateTimeoutJob();
+        if (!Flags.deprecateDataDownloadFlow()) {
+            scheduleDownloadStateTimeoutJob();
+        }
         scheduleStagingTimeoutJob();
         scheduleMergingTimeoutJob();
 
-        // We can schedule "retry merging" only if we are in the STAGING_DONE state.  However, if we
-        // are in STAGING_DONE state, then we should definitely attempt merging now - and that's
-        // what we will do below.
-        // So, there's no point in scheduling a "retry merging" job.  If Migration is going on then
-        // the merge attempt will take care of that automatically (and schedule the retry job as
-        // needed).
-        triggerMergingIfApplicable();
+        // Clear VERSION_DIFF error early if the version diff has been resolved (e.g., after an
+        // upgrade)
+        if (getDataRestoreError() == RESTORE_ERROR_VERSION_DIFF) {
+            mThreadScheduler.scheduleInternalTask(
+                    () -> {
+                        if (!hasVersionMismatch()) {
+                            setDataRestoreError(RESTORE_ERROR_NONE);
+                        }
+                    });
+        }
+
+        // We schedule merging job to avoid strain on server on device boot.
+        // If Migration is going on then the merge attempt will take care of that automatically
+        // (and schedule the retry job if needed).
+        if (shouldAttemptMerging()) {
+            Slog.i(TAG, "Attempting merging.");
+            // Remove the timeouts from the disk to ensure we do not use a previous timer as it
+            // will begin the merge process early and increase chances of a boot loop.
+            mPreferenceHelper.insertOrReplacePreference(DATA_MERGING_KEY, "");
+            mPreferenceHelper.insertOrReplacePreference(DATA_MERGING_CANCELLED_KEY, "");
+            setInternalRestoreState(INTERNAL_RESTORE_STATE_STAGING_DONE, true);
+            scheduleMergingJob(DATA_MERGING_DELAY_MILLIS);
+        }
     }
 
     /** Cancel all the jobs and sets the cancelled time. */
     public void cancelAllJobs() {
         mJobScheduler.cancelAllJobs(mContext);
-        setJobCancelledTimeIfExists(DATA_DOWNLOAD_TIMEOUT_KEY, DATA_DOWNLOAD_TIMEOUT_CANCELLED_KEY);
+        if (!Flags.deprecateDataDownloadFlow()) {
+            setJobCancelledTimeIfExists(
+                    DATA_DOWNLOAD_TIMEOUT_KEY, DATA_DOWNLOAD_TIMEOUT_CANCELLED_KEY);
+        }
         setJobCancelledTimeIfExists(DATA_STAGING_TIMEOUT_KEY, DATA_STAGING_TIMEOUT_CANCELLED_KEY);
         setJobCancelledTimeIfExists(DATA_MERGING_TIMEOUT_KEY, DATA_MERGING_TIMEOUT_CANCELLED_KEY);
-        setJobCancelledTimeIfExists(DATA_MERGING_RETRY_KEY, DATA_MERGING_RETRY_CANCELLED_KEY);
+        setJobCancelledTimeIfExists(DATA_MERGING_KEY, DATA_MERGING_CANCELLED_KEY);
     }
 
     public UserHandle getCurrentUserHandle() {
@@ -622,10 +630,14 @@ public final class BackupRestore {
     boolean handleJob(PersistableBundle extras) {
         String jobName = extras.getString(EXTRA_JOB_NAME_KEY);
         switch (jobName) {
-            case DATA_DOWNLOAD_TIMEOUT_KEY -> executeDownloadStateTimeoutJob();
+            case DATA_DOWNLOAD_TIMEOUT_KEY -> {
+                if (!Flags.deprecateDataDownloadFlow()) {
+                    executeDownloadStateTimeoutJob();
+                }
+            }
             case DATA_STAGING_TIMEOUT_KEY -> executeStagingTimeoutJob();
             case DATA_MERGING_TIMEOUT_KEY -> executeMergingTimeoutJob();
-            case DATA_MERGING_RETRY_KEY -> executeRetryMergingJob();
+            case DATA_MERGING_KEY -> executeMergingJob();
             default -> Slog.w(TAG, "Unknown job" + jobName + " delivered.");
         }
         // None of the jobs want to reschedule.
@@ -654,50 +666,36 @@ public final class BackupRestore {
 
         if (mMigrationStateManager.isMigrationInProgress()) {
             Slog.i(TAG, "Not merging as Migration in progress.");
-            scheduleRetryMergingJob();
+            // Reschedule merging job with a delay
+            scheduleMergingJob(DATA_MERGING_RETRY_DELAY_MILLIS);
             return;
         }
 
-        int currentDbVersion = mTransactionManager.getDatabaseVersion();
+        if (hasVersionMismatch()) {
+            Slog.i(TAG, "Module needs upgrade for merging");
+            setDataRestoreError(RESTORE_ERROR_VERSION_DIFF);
+            // We don't schedule a new merging job here as it will be scheduled by
+            // scheduleAllJobs on the next device restart.
+            return;
+        }
+
+        // Reset the error in case it was due to version diff.
+        if (getDataRestoreError() == RESTORE_ERROR_VERSION_DIFF) {
+            setDataRestoreError(RESTORE_ERROR_NONE);
+        }
+
         HealthConnectContext dbContext =
                 HealthConnectContext.create(
                         mContext,
                         mCurrentForegroundUser,
                         STAGED_DATABASE_DIR,
                         mEnvironmentDataDirectory);
-        File stagedDbFile = dbContext.getDatabasePath(STAGED_DATABASE_NAME);
-        if (stagedDbFile.exists()) {
-            try (SQLiteDatabase stagedDb =
-                    SQLiteDatabase.openDatabase(
-                            stagedDbFile, new SQLiteDatabase.OpenParams.Builder().build())) {
-                int stagedDbVersion = stagedDb.getVersion();
-                Slog.i(
-                        TAG,
-                        "merging staged data, current version = "
-                                + currentDbVersion
-                                + ", staged version = "
-                                + stagedDbVersion);
-                if (currentDbVersion < stagedDbVersion) {
-                    Slog.i(TAG, "Module needs upgrade for merging to version " + stagedDbVersion);
-                    setDataRestoreError(RESTORE_ERROR_VERSION_DIFF);
-                    return;
-                }
-            }
-        } else {
-            Slog.i(TAG, "No database file found to merge.");
-        }
 
         Slog.i(TAG, "Starting the data merge.");
         setInternalRestoreState(INTERNAL_RESTORE_STATE_MERGING_IN_PROGRESS, false);
         mergeGrantTimes(dbContext);
         mergeDatabase(dbContext);
         setInternalRestoreState(INTERNAL_RESTORE_STATE_MERGING_DONE, false);
-
-        // Reset the error in case it was due to version diff.
-        // TODO(b/376085888): Should we always set it to NONE once merging is done?
-        if (getDataRestoreError() == RESTORE_ERROR_VERSION_DIFF) {
-            setDataRestoreError(RESTORE_ERROR_NONE);
-        }
     }
 
     private Map<String, File> getBackupFilesByFileNames(
@@ -805,16 +803,18 @@ public final class BackupRestore {
                                 BackupRestoreJobService.BACKUP_RESTORE_JOB_ID + userId,
                                 new ComponentName(mContext, BackupRestoreJobService.class))
                         .setExtras(extras)
-                        .setMinimumLatency(timeoutMillis)
-                        .setOverrideDeadline(timeoutMillis + MINIMUM_LATENCY_WINDOW_MILLIS);
+                        .setMinimumLatency(timeoutMillis);
         Slog.i(
                 TAG,
                 "Scheduling download state timeout job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_DOWNLOAD_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_DOWNLOAD_TIMEOUT_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_DOWNLOAD_TIMEOUT_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_DOWNLOAD_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeDownloadStateTimeoutJob() {
@@ -861,14 +861,16 @@ public final class BackupRestore {
                                 BackupRestoreJobService.BACKUP_RESTORE_JOB_ID + userId,
                                 new ComponentName(mContext, BackupRestoreJobService.class))
                         .setExtras(extras)
-                        .setMinimumLatency(timeoutMillis)
-                        .setOverrideDeadline(timeoutMillis + MINIMUM_LATENCY_WINDOW_MILLIS);
+                        .setMinimumLatency(timeoutMillis);
         Slog.i(TAG, "Scheduling staging timeout job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_STAGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_STAGING_TIMEOUT_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_STAGING_TIMEOUT_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_STAGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeStagingTimeoutJob() {
@@ -914,14 +916,16 @@ public final class BackupRestore {
                                 BackupRestoreJobService.BACKUP_RESTORE_JOB_ID + userId,
                                 new ComponentName(mContext, BackupRestoreJobService.class))
                         .setExtras(extras)
-                        .setMinimumLatency(timeoutMillis)
-                        .setOverrideDeadline(timeoutMillis + MINIMUM_LATENCY_WINDOW_MILLIS);
+                        .setMinimumLatency(timeoutMillis);
         Slog.i(TAG, "Scheduling merging timeout job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_MERGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_MERGING_TIMEOUT_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_MERGING_TIMEOUT_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_MERGING_TIMEOUT_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
     private void executeMergingTimeoutJob() {
@@ -938,7 +942,7 @@ public final class BackupRestore {
         }
     }
 
-    private void scheduleRetryMergingJob() {
+    private void scheduleMergingJob(long delayMillis) {
         @InternalRestoreState int internalRestoreState = getInternalRestoreState();
         if (internalRestoreState != INTERNAL_RESTORE_STATE_STAGING_DONE) {
             // We can do merging only if we are in the STAGING_DONE state.
@@ -951,55 +955,44 @@ public final class BackupRestore {
         int userId = mCurrentForegroundUser.getIdentifier();
         final PersistableBundle extras = new PersistableBundle();
         extras.putInt(EXTRA_USER_ID, userId);
-        extras.putString(EXTRA_JOB_NAME_KEY, DATA_MERGING_RETRY_KEY);
+        extras.putString(EXTRA_JOB_NAME_KEY, DATA_MERGING_KEY);
 
-        // We might be here because the device rebooted or the user switched. If a timer was already
-        // going on then we want to continue that timer.
+        // If a timer was already going on then we want to continue that timer. A timer will only
+        // already be going when retrying after merging fails due to a concurrent migration.
         long timeoutMillis =
                 getRemainingTimeoutMillis(
-                        DATA_MERGING_RETRY_KEY,
-                        DATA_MERGING_RETRY_CANCELLED_KEY,
-                        DATA_MERGING_RETRY_DELAY_MILLIS);
+                        DATA_MERGING_KEY, DATA_MERGING_CANCELLED_KEY, delayMillis);
         JobInfo.Builder jobInfoBuilder =
                 new JobInfo.Builder(
                                 BackupRestoreJobService.BACKUP_RESTORE_JOB_ID + userId,
                                 new ComponentName(mContext, BackupRestoreJobService.class))
                         .setExtras(extras)
-                        .setMinimumLatency(timeoutMillis)
-                        .setOverrideDeadline(timeoutMillis + MINIMUM_LATENCY_WINDOW_MILLIS);
+                        .setMinimumLatency(timeoutMillis);
         Slog.i(TAG, "Scheduling retry merging job with period: " + timeoutMillis + " millis");
         mJobScheduler.schedule(mContext, jobInfoBuilder.build(), this);
 
-        // Set the start time
-        mPreferenceHelper.insertOrReplacePreference(
-                DATA_MERGING_RETRY_KEY, Long.toString(Instant.now().toEpochMilli()));
+        // Set the start time if it is not already set
+        if (mPreferenceHelper.getPreference(DATA_MERGING_KEY) == null
+                || mPreferenceHelper.getPreference(DATA_MERGING_KEY).isEmpty()) {
+            mPreferenceHelper.insertOrReplacePreference(
+                    DATA_MERGING_KEY, Long.toString(Instant.now().toEpochMilli()));
+        }
     }
 
-    private void executeRetryMergingJob() {
+    private void executeMergingJob() {
         @InternalRestoreState int internalRestoreState = getInternalRestoreState();
         if (internalRestoreState == INTERNAL_RESTORE_STATE_STAGING_DONE) {
-            Slog.i(TAG, "Retrying merging");
+            Slog.i(TAG, "Executing merging job");
             merge();
 
             if (getInternalRestoreState() == INTERNAL_RESTORE_STATE_MERGING_DONE) {
                 // Remove the remaining timeouts from the disk
-                mPreferenceHelper.insertOrReplacePreference(DATA_MERGING_RETRY_KEY, "");
-                mPreferenceHelper.insertOrReplacePreference(DATA_MERGING_RETRY_CANCELLED_KEY, "");
+                mPreferenceHelper.insertOrReplacePreference(DATA_MERGING_KEY, "");
+                mPreferenceHelper.insertOrReplacePreference(DATA_MERGING_CANCELLED_KEY, "");
             }
         } else {
-            Slog.i(TAG, "Merging retry job fired in state: " + internalRestoreState);
+            Slog.i(TAG, "Merging job fired in state: " + internalRestoreState);
         }
-    }
-
-    private void triggerMergingIfApplicable() {
-        mThreadScheduler.scheduleInternalTask(
-                () -> {
-                    if (shouldAttemptMerging()) {
-                        Slog.i(TAG, "Attempting merging.");
-                        setInternalRestoreState(INTERNAL_RESTORE_STATE_STAGING_DONE, true);
-                        merge();
-                    }
-                });
     }
 
     private long getRemainingTimeoutMillis(
@@ -1067,6 +1060,37 @@ public final class BackupRestore {
         } finally {
             mStatesLock.readLock().unlock();
         }
+    }
+
+    private boolean hasVersionMismatch() {
+        if (mCurrentForegroundUser == null) {
+            return false;
+        }
+        int currentDbVersion = mTransactionManager.getDatabaseVersion();
+        HealthConnectContext dbContext =
+                HealthConnectContext.create(
+                        mContext,
+                        mCurrentForegroundUser,
+                        STAGED_DATABASE_DIR,
+                        mEnvironmentDataDirectory);
+        File stagedDbFile = dbContext.getDatabasePath(STAGED_DATABASE_NAME);
+        if (stagedDbFile.exists()) {
+            try (SQLiteDatabase stagedDb =
+                    SQLiteDatabase.openDatabase(
+                            stagedDbFile, new SQLiteDatabase.OpenParams.Builder().build())) {
+                int stagedDbVersion = stagedDb.getVersion();
+                Slog.i(
+                        TAG,
+                        "Checking version mismatch, current version = "
+                                + currentDbVersion
+                                + ", staged version = "
+                                + stagedDbVersion);
+                return currentDbVersion < stagedDbVersion;
+            }
+        } else {
+            Slog.i(TAG, "No staged database file found.");
+        }
+        return false;
     }
 
     /** Inner class to separate out the scheduling layer to make it more testable. */

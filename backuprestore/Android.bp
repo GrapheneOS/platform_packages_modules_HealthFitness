@@ -41,14 +41,20 @@ android_library {
     apex_available: ["com.android.healthfitness"],
     errorprone: {
         extra_check_modules: [
-           "//external/nullaway:nullaway_plugin"
+            "//external/nullaway:nullaway_plugin",
         ],
         javacflags: [
+            "-Xep:DefaultLocale:ERROR",
             "-Xep:NullAway:ERROR",
             "-XepOpt:NullAway:AnnotatedPackages=com.android.health.connect.backuprestore",
             "-XepOpt:NullAway:KnownInitializers=android.app.backup.BackupAgent.onCreate",
         ],
     },
+}
+
+filegroup {
+    name: "preinstalled-packages-com.android.health.connect.backuprestore.xml",
+    srcs: ["sysconfig/preinstalled-packages-com.android.health.connect.backuprestore.xml"],
 }
 
 android_app {
@@ -58,11 +64,12 @@ android_app {
     min_sdk_version: "34",
     updatable: true,
     certificate: ":com.android.health.connect.backuprestore.certificate",
+    preinstall_allowlist: ":preinstalled-packages-com.android.health.connect.backuprestore.xml",
     additional_manifests: [
-      "PermissionsManifest.xml"
+        "PermissionsManifest.xml",
     ],
 
-    static_libs: ["HealthConnectBackupRestoreLibrary",],
+    static_libs: ["HealthConnectBackupRestoreLibrary"],
 
     apex_available: ["com.android.healthfitness"],
 }

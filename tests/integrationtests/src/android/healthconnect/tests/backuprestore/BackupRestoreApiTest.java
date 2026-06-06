@@ -17,6 +17,7 @@
 package android.healthconnect.tests.backuprestore;
 
 import static android.healthconnect.testing.cts.TestUtils.deleteAllDataFromHealthConnect;
+import static android.healthconnect.testing.cts.TestUtils.triggerMergeAndWaitForCompletion;
 import static android.os.ParcelFileDescriptor.MODE_READ_ONLY;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -105,7 +106,8 @@ public class BackupRestoreApiTest {
 
         // Step 2: Restore the db and the grant times.
         restoreBackupData();
-        Thread.sleep(TimeUnit.SECONDS.toMillis(10)); // give some time for merge to finish.
+
+        triggerMergeAndWaitForCompletion();
 
         // Step 3: Assert that the restored db (with the service) has the records from the db with
         // the app.

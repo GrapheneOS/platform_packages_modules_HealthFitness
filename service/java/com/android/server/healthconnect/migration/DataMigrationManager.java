@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.migration;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
@@ -36,6 +37,7 @@ import com.android.server.healthconnect.common.preferences.PreferencesManager;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
 import com.android.server.healthconnect.fitness.helpers.RecordDateHelper;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
+import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -50,9 +52,8 @@ import java.util.stream.Stream;
 
 /**
  * Controls the data migration flow. Accepts and applies collections of {@link MigrationEntity}.
- *
- * @hide
  */
+@Hide
 public final class DataMigrationManager {
 
     private static final Object sLock = new Object();
@@ -157,10 +158,11 @@ public final class DataMigrationManager {
             StorageUtils.addNameBasedUUIDTo(record);
         }
 
-        return InternalHealthConnectMappings.getInstance()
-                .getRecordHelper(record.getRecordType())
-                .getUpsertTableRequest(record)
-                .getUpsertTableRequest();
+        RecordHelper<?> recordHelper =
+                InternalHealthConnectMappings.getInstance().getRecordHelper(record.getRecordType());
+        // Treat all permissions as granted to pass any per-record checks.
+        return recordHelper.getUpsertTableRequest(
+                record, recordHelper.getAllPerRecordWritePermissions());
     }
 
     @GuardedBy("sLock")

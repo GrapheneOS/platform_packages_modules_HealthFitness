@@ -22,11 +22,6 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_HEART_RATE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -35,13 +30,10 @@ import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.internal.datatypes.utils.DataTypeDescriptor;
 import android.health.connect.internal.datatypes.utils.DataTypeDescriptors;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
-import androidx.test.runner.AndroidJUnit4;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
 import org.junit.After;
@@ -62,6 +54,9 @@ import java.util.Set;
 @RunWith(AndroidJUnit4.class)
 public class CompletenessStatsLoggerTest {
     private static final String TEST_PACKAGE = "test.package";
+    private static final String TEST_SPN_PACKAGE_CANONICAL =
+            "com.android.healthconnect.phone.d59341472a9253c16b986840a324ec594";
+    private static final String TEST_SPN_PACKAGE = "com.android.healthconnect.phone";
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
@@ -82,7 +77,6 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void logRecordingMethodStats_flagEnabled_logged() {
         List<CompletenessStatsCollector.RecordingMethodStat> stats = new ArrayList<>();
         for (DataTypeDescriptor descriptor : DataTypeDescriptors.getAllDataTypeDescriptors()) {
@@ -107,23 +101,6 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void logRecordingMethodStats_flagDisabled_noOp() {
-        List<CompletenessStatsCollector.RecordingMethodStat> stats = new ArrayList<>();
-        for (int recordingMethod : Metadata.VALID_TYPES) {
-            stats.add(
-                    new CompletenessStatsCollector.RecordingMethodStat(
-                            TEST_PACKAGE, RECORD_TYPE_STEPS, recordingMethod));
-        }
-
-        mCompletenessStatsLogger.logRecordingMethodStats(stats);
-
-        verify(mHealthFitnessStatsLog, never())
-                .write(eq(HEALTH_CONNECT_RECORDING_METHOD_STATS), anyString(), anyInt(), anyInt());
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
     public void logDeviceInfoStats_flagEnabled_logged() {
         Set<CompletenessStatsCollector.DeviceInfoStat> stats = new HashSet<>();
         stats.add(
@@ -165,23 +142,57 @@ public class CompletenessStatsLoggerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_LATENCY_METRICS_FLAG)
-    public void logDeviceInfoStats_flagDisabled_noOp() {
+    public void logDeviceInfoStats_logsCanonicalSpn() {
         Set<CompletenessStatsCollector.DeviceInfoStat> stats = new HashSet<>();
         stats.add(
                 new CompletenessStatsCollector.DeviceInfoStat(
-                        TEST_PACKAGE, RECORD_TYPE_STEPS, true, true, true));
+                        TEST_PACKAGE, RECORD_TYPE_STEPS, true, true, false));
+        stats.add(
+                new CompletenessStatsCollector.DeviceInfoStat(
+                        TEST_SPN_PACKAGE_CANONICAL, RECORD_TYPE_DISTANCE, true, false, true));
 
         mCompletenessStatsLogger.logDeviceInfoStats(stats);
 
-        verify(mHealthFitnessStatsLog, never())
+        verify(mHealthFitnessStatsLog)
                 .write(
-                        eq(HEALTH_CONNECT_DEVICE_INFO_STATS),
-                        anyString(),
-                        anyInt(),
-                        anyBoolean(),
-                        anyBoolean(),
-                        anyBoolean());
+                        HEALTH_CONNECT_DEVICE_INFO_STATS,
+                        TEST_PACKAGE,
+                        getLoggedRecordTypeId(RECORD_TYPE_STEPS),
+                        true,
+                        true,
+                        false);
+        verify(mHealthFitnessStatsLog)
+                .write(
+                        HEALTH_CONNECT_DEVICE_INFO_STATS,
+                        TEST_SPN_PACKAGE,
+                        getLoggedRecordTypeId(RECORD_TYPE_DISTANCE),
+                        true,
+                        false,
+                        true);
+    }
+
+    @Test
+    public void logRecordingMethodStats_logsCanonicalSpn() {
+        List<CompletenessStatsCollector.RecordingMethodStat> stats = new ArrayList<>();
+        for (DataTypeDescriptor descriptor : DataTypeDescriptors.getAllDataTypeDescriptors()) {
+            @RecordTypeIdentifier.RecordType int recordType = descriptor.getRecordTypeIdentifier();
+            for (int recordingMethod : Metadata.VALID_TYPES) {
+                stats.add(
+                        new CompletenessStatsCollector.RecordingMethodStat(
+                                TEST_SPN_PACKAGE_CANONICAL, recordType, recordingMethod));
+            }
+        }
+
+        mCompletenessStatsLogger.logRecordingMethodStats(stats);
+
+        for (CompletenessStatsCollector.RecordingMethodStat stat : stats) {
+            verify(mHealthFitnessStatsLog)
+                    .write(
+                            HEALTH_CONNECT_RECORDING_METHOD_STATS,
+                            TEST_SPN_PACKAGE,
+                            getLoggedRecordTypeId(stat.recordTypeId()),
+                            stat.recordingMethod());
+        }
     }
 
     private int getLoggedRecordTypeId(int recordTypeId) {

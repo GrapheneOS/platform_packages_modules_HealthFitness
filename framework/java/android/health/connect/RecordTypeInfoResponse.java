@@ -16,12 +16,14 @@
 
 package android.health.connect;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Holder for the following information for each {@link RecordTypeIdentifier.RecordType}:
@@ -31,29 +33,54 @@ import java.util.List;
  *   <li>{@link HealthDataCategory} for the record type.
  *   <li>Packages using this record type.
  * </ul>
- *
- * @hide
  */
 @SystemApi
 public class RecordTypeInfoResponse {
-    @HealthPermissionCategory.Type private final int mPermissionCategory;
+    private final Set<Integer> mPermissionCategories;
     @HealthDataCategory.Type private final int mDataCategory;
     private final List<DataOrigin> mContributingPackages;
 
-    /** @hide */
+    /**
+     * @deprecated use {@link #RecordTypeInfoResponse(Set, int, List)} instead
+     */
+    @Hide
+    @Deprecated
     public RecordTypeInfoResponse(
             @NonNull @HealthPermissionCategory.Type int permissionCategory,
+            @HealthDataCategory.Type int dataCategory,
+            @NonNull List<DataOrigin> contributingPackages) {
+        this(Set.of(permissionCategory), dataCategory, contributingPackages);
+    }
+
+    @Hide
+    public RecordTypeInfoResponse(
+            @NonNull Set<Integer> permissionCategories,
             @NonNull @HealthDataCategory.Type int dataCategory,
             @NonNull List<DataOrigin> contributingPackages) {
-        this.mPermissionCategory = permissionCategory;
+        this.mPermissionCategories = permissionCategories;
         this.mDataCategory = dataCategory;
         this.mContributingPackages = contributingPackages;
     }
 
-    /** Returns {@link HealthPermissionCategory} for the {@link RecordTypeIdentifier.RecordType}. */
+    /**
+     * Returns {@link HealthPermissionCategory} for the {@link RecordTypeIdentifier.RecordType}.
+     *
+     * @deprecated use {@link #getPermissionCategories()} instead. A record can have more than one
+     *     permission category associated with it.
+     */
+    @Deprecated
     @HealthPermissionCategory.Type
     public int getPermissionCategory() {
-        return mPermissionCategory;
+        return mPermissionCategories.iterator().next();
+    }
+
+    /**
+     * Returns an array of {@link HealthPermissionCategory} for the input {@link
+     * RecordTypeIdentifier.RecordType}.
+     */
+    @NonNull
+    public @HealthPermissionCategory.Type int[] getPermissionCategories() {
+        return mPermissionCategories.stream().mapToInt(Integer::intValue).toArray();
     }
 
     /** Returns {@link HealthDataCategory} for the {@link RecordTypeIdentifier.RecordType}. */

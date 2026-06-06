@@ -105,6 +105,7 @@ import static android.health.connect.datatypes.WeightRecord.WEIGHT_MAX;
 import static android.health.connect.datatypes.WeightRecord.WEIGHT_MIN;
 import static android.health.connect.datatypes.WheelchairPushesRecord.WHEEL_CHAIR_PUSHES_COUNT_TOTAL;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.AggregationType;
@@ -120,9 +121,6 @@ import android.health.connect.datatypes.units.Velocity;
 import android.health.connect.datatypes.units.Volume;
 import android.os.Parcel;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
-
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -134,9 +132,8 @@ import java.util.Objects;
 /**
  * Creates and maintains a map of {@link AggregationType.AggregationTypeIdentifier} to {@link
  * AggregationType} and its {@link ParcelDataReader}.
- *
- * @hide
  */
+@Hide
 public final class AggregationTypeIdMapper {
     @Nullable private static volatile AggregationTypeIdMapper sAggregationTypeIdMapper;
 
@@ -166,13 +163,10 @@ public final class AggregationTypeIdMapper {
                                 MINDFULNESS_DURATION_TOTAL));
         List<AggregationType<?>> durationAggregations = new ArrayList<>();
 
-        // Redundantly explicitly checking the flag to satisfy the linter.
-        if (Flags.activityIntensity() && AconfigFlagHelper.isActivityIntensityEnabled()) {
-            durationAggregations.add(MODERATE_DURATION_TOTAL);
-            durationAggregations.add(VIGOROUS_DURATION_TOTAL);
-            durationAggregations.add(DURATION_TOTAL);
-            longAggregations.add(INTENSITY_MINUTES_TOTAL);
-        }
+        durationAggregations.add(MODERATE_DURATION_TOTAL);
+        durationAggregations.add(VIGOROUS_DURATION_TOTAL);
+        durationAggregations.add(DURATION_TOTAL);
+        longAggregations.add(INTENSITY_MINUTES_TOTAL);
 
         addLongIdsToAggregateResultMap(longAggregations);
         addDoubleIdsToAggregateResultMap(

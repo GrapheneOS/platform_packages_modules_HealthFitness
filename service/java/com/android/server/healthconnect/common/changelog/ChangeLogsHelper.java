@@ -16,7 +16,7 @@
 
 package com.android.server.healthconnect.common.changelog;
 
-import static android.health.connect.Constants.DEFAULT_LONG;
+import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.Constants.DEFAULT_PAGE_SIZE;
 
 import static com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper.getChangeLogRetentionDuration;
@@ -32,6 +32,7 @@ import static com.android.server.healthconnect.storage.utils.WhereClauses.Logica
 
 import static java.lang.Integer.min;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.MedicalResourceId;
@@ -44,8 +45,12 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.util.ArrayMap;
 import android.util.Pair;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
+import com.android.server.healthconnect.common.SampleLimiter;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
+import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.proto.serialization.MedicalResourceIdList;
 import com.android.server.healthconnect.storage.DatabaseHelper;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -71,9 +76,8 @@ import java.util.stream.Collectors;
 
 /**
  * A helper class to fetch and store the change logs.
- *
- * @hide
  */
+@Hide
 public final class ChangeLogsHelper extends DatabaseHelper {
     public static final String TABLE_NAME = "change_logs_table";
     @VisibleForTesting public static final String RECORD_TYPE_COLUMN_NAME = "record_type";
@@ -88,6 +92,11 @@ public final class ChangeLogsHelper extends DatabaseHelper {
     @VisibleForTesting public static final String UUIDS_COLUMN_NAME = "uuids";
     @VisibleForTesting public static final String OPERATION_TYPE_COLUMN_NAME = "operation_type";
     @VisibleForTesting public static final String TIME_COLUMN_NAME = "time";
+
+    @VisibleForTesting
+    public static final String PER_RECORD_PERMISSION_COLUMN_NAME = "per_record_permission";
+
+    @VisibleForTesting static int sMaxChangelogSamples = 250000;
 
     private final TransactionManager mTransactionManager;
 
@@ -175,10 +184,12 @@ public final class ChangeLogsHelper extends DatabaseHelper {
 
         WhereClauses dataTypeClauses = new WhereClauses(OR);
         if (!changeLogTokenRequest.getRecordTypes().isEmpty()) {
+            // filters by record types
             dataTypeClauses.addWhereInIntsClause(
                     RECORD_TYPE_COLUMN_NAME, changeLogTokenRequest.getRecordTypes());
         }
         if (!changeLogTokenRequest.getMedicalResourceTypes().isEmpty()) {
+            // filters by medical resource types
             dataTypeClauses.addWhereInIntsClause(
                     MEDICAL_RESOURCE_TYPE_COLUMN_NAME,
                     changeLogTokenRequest.getMedicalResourceTypes());
@@ -186,6 +197,7 @@ public final class ChangeLogsHelper extends DatabaseHelper {
         whereClause.addNestedWhereClauses(dataTypeClauses);
 
         if (!changeLogTokenRequest.getPackageNamesToFilter().isEmpty()) {
+            // filters by package names
             whereClause.addWhereInLongsClause(
                     APP_ID_COLUMN_NAME,
                     appInfoHelper.getAppInfoIds(changeLogTokenRequest.getPackageNamesToFilter()));
@@ -204,30 +216,156 @@ public final class ChangeLogsHelper extends DatabaseHelper {
                                         .addOrderByClause(
                                                 PRIMARY_COLUMN_NAME, /* isAscending= */ true));
 
-        List<ChangeLogsResponse.ChangeLogRow> changeLogRows = new ArrayList<>();
-        long nextChangesToken = DEFAULT_LONG;
-        boolean hasMoreRecords = false;
-        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
-            int count = 0;
-            while (cursor.moveToNext()) {
-                if (count >= pageSize) {
-                    hasMoreRecords = true;
-                    break;
+        List<ChangeLogsResponse.ChangeLogRow> changeLogRows;
+        long nextChangeTokenRowId;
+        int nextOffset;
+        boolean hasMoreRecords;
+
+        if (AconfigFlagHelper.isChangeLogPaginationFixEnabled()) {
+            PaginationResult result =
+                    populateChangeLogRowsWithPaginationLimit(
+                            readTableRequest, changeLogTokenRequest, pageSize);
+            changeLogRows = result.rows;
+            nextChangeTokenRowId = result.nextRowId;
+            nextOffset = result.nextOffset;
+            hasMoreRecords = result.hasMoreRecords;
+        } else {
+            changeLogRows = new ArrayList<>();
+            nextChangeTokenRowId = changeLogTokenRequest.getRowIdChangeLogs();
+            nextOffset = 0;
+            hasMoreRecords = false;
+
+            try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+                int count = 0;
+                while (cursor.moveToNext()) {
+                    if (count >= pageSize) {
+                        hasMoreRecords = true;
+                        break;
+                    }
+                    var row = ChangeLogsResponse.ChangeLogRow.readFromCursor(cursor);
+                    changeLogRows.add(row);
+                    count += row.count();
+                    nextChangeTokenRowId = getCursorInt(cursor, PRIMARY_COLUMN_NAME);
                 }
-                var row = ChangeLogsResponse.ChangeLogRow.readFromCursor(cursor);
-                changeLogRows.add(row);
-                count += row.count();
-                nextChangesToken = getCursorInt(cursor, PRIMARY_COLUMN_NAME);
             }
         }
 
+        // nextOffset will be 0 if feature is disabled so no need to add flag check here.
         String nextToken =
-                nextChangesToken != DEFAULT_LONG
-                        ? changeLogsRequestHelper.getNextPageToken(
-                                changeLogTokenRequest, nextChangesToken)
-                        : changeLogsRequest.getToken();
+                changeLogRows.isEmpty()
+                        ? changeLogsRequest.getToken()
+                        : changeLogsRequestHelper.getNextPageToken(
+                                changeLogTokenRequest, nextChangeTokenRowId, nextOffset);
 
         return new ChangeLogsResponse(changeLogRows, nextToken, hasMoreRecords);
+    }
+
+    /**
+     * Populates change log rows with pagination and sample-based limiting.
+     *
+     * <p>This method reads change log rows from the database and slices them if they exceed the
+     * requested page size or the maximum allowed samples per response.
+     */
+    private PaginationResult populateChangeLogRowsWithPaginationLimit(
+            ReadTableRequest readTableRequest,
+            ChangeLogsRequestHelper.TokenRequest tokenRequest,
+            int pageSize) {
+        List<ChangeLogsResponse.ChangeLogRow> rows = new ArrayList<>();
+        long nextRowId = tokenRequest.getRowIdChangeLogs();
+        int nextOffset = 0;
+        boolean hasMoreRecords = false;
+
+        int tokenOffset = tokenRequest.getOffset();
+        try (Cursor cursor = mTransactionManager.read(readTableRequest)) {
+            int totalCount = 0;
+            int totalSamples = 0;
+            boolean isFirstRowFromCursor = true;
+            while (cursor.moveToNext()) {
+                var row = ChangeLogsResponse.ChangeLogRow.readFromCursor(cursor);
+                long currentRowId = getCursorLong(cursor, PRIMARY_COLUMN_NAME);
+
+                int startIndex = isFirstRowFromCursor ? tokenOffset : 0;
+                isFirstRowFromCursor = false;
+
+                int availableInRow = Math.max(0, row.count() - startIndex);
+                int remainingPageSize = pageSize - totalCount;
+
+                int countToConsume = Math.max(0, min(availableInRow, remainingPageSize));
+
+                // Sample-based limiting logic
+                if (row instanceof ChangeLogsResponse.ChangeLogRecordRow recordRow
+                        && recordRow.operationType() == OperationType.OPERATION_TYPE_UPSERT) {
+                    RecordHelper<?> helper =
+                            InternalHealthConnectMappings.getInstance()
+                                    .getRecordHelper(recordRow.recordType());
+                    List<UUID> uuids =
+                            recordRow
+                                    .recordIdList()
+                                    .subList(startIndex, startIndex + countToConsume);
+                    Map<UUID, Integer> sampleCounts =
+                            helper.getSampleCountsByUuid(mTransactionManager, uuids);
+
+                    SampleLimiter.LimitResult limitResult =
+                            SampleLimiter.calculateLimit(
+                                    uuids,
+                                    uuid -> sampleCounts.getOrDefault(uuid, 0),
+                                    sMaxChangelogSamples,
+                                    totalSamples,
+                                    totalCount);
+
+                    countToConsume = limitResult.consumedCount;
+                    totalSamples += limitResult.accumulatedWeight;
+                }
+
+                if (countToConsume < availableInRow) {
+                    // Partially consume this row. We set nextRowId to currentRowId - 1 so that
+                    // the next request (which uses ROW_ID > nextRowId) includes the current row,
+                    // allowing us to resume from nextOffset.
+                    if (countToConsume > 0) {
+                        rows.add(row.slice(startIndex, countToConsume));
+                    }
+                    nextRowId = currentRowId - 1;
+                    nextOffset = startIndex + countToConsume;
+                    hasMoreRecords = true;
+                    break;
+                } else {
+                    // Fully consume this row
+                    if (availableInRow > 0) {
+                        rows.add(row.slice(startIndex, availableInRow));
+                        totalCount += availableInRow;
+                    }
+                    nextRowId = currentRowId;
+                    nextOffset = 0;
+
+                    if (totalCount == pageSize || totalSamples >= sMaxChangelogSamples) {
+                        // We might have more records in the next row or we reached a limit
+                        if (cursor.moveToNext()) {
+                            hasMoreRecords = true;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        return new PaginationResult(rows, nextRowId, nextOffset, hasMoreRecords);
+    }
+
+    private static final class PaginationResult {
+        final List<ChangeLogsResponse.ChangeLogRow> rows;
+        final long nextRowId;
+        final int nextOffset;
+        final boolean hasMoreRecords;
+
+        PaginationResult(
+                List<ChangeLogsResponse.ChangeLogRow> rows,
+                long nextRowId,
+                int nextOffset,
+                boolean hasMoreRecords) {
+            this.rows = rows;
+            this.nextRowId = nextRowId;
+            this.nextOffset = nextOffset;
+            this.hasMoreRecords = hasMoreRecords;
+        }
     }
 
     public long getLatestRowId() {
@@ -276,7 +414,16 @@ public final class ChangeLogsHelper extends DatabaseHelper {
         /** Add a record to the list of changes */
         public void addRecordInfo(
                 @RecordTypeIdentifier.RecordType int recordType, long appId, UUID uuid) {
-            var recordGrouping = new RecordGrouping(recordType, appId);
+            addRecordInfo(recordType, appId, uuid, /* perRecordPermissionCategory */ DEFAULT_INT);
+        }
+
+        /** Add a record to the list of changes with per record permission category */
+        public void addRecordInfo(
+                @RecordTypeIdentifier.RecordType int recordType,
+                long appId,
+                UUID uuid,
+                int perRecordPermissionCategory) {
+            var recordGrouping = new RecordGrouping(recordType, appId, perRecordPermissionCategory);
             mRecordGroups.computeIfAbsent(recordGrouping, k -> new ArrayList<>()).add(uuid);
         }
 
@@ -312,6 +459,13 @@ public final class ChangeLogsHelper extends DatabaseHelper {
                                     StorageUtils.getSingleByteArray(
                                             uuids.subList(
                                                     i, min(i + DEFAULT_PAGE_SIZE, uuids.size()))));
+
+                            if (AconfigFlagHelper.isChangeLogsSchemaUpdateEnabled()
+                                    && recordGrouping.perRecordPermissionCategory != DEFAULT_INT) {
+                                contentValues.put(
+                                        PER_RECORD_PERMISSION_COLUMN_NAME,
+                                        recordGrouping.perRecordPermissionCategory);
+                            }
                             requests.add(new UpsertTableRequest(TABLE_NAME, contentValues));
                         }
                     });
@@ -346,17 +500,21 @@ public final class ChangeLogsHelper extends DatabaseHelper {
         // implementations are extremely slow and are occasionally timing out some tests.
         // https://stackoverflow.com/q/77514303
 
-        private record RecordGrouping(@RecordTypeIdentifier.RecordType int recordType, long appId) {
+        public record RecordGrouping(
+                @RecordTypeIdentifier.RecordType int recordType,
+                long appId,
+                int perRecordPermissionCategory) {
             @Override
             public boolean equals(Object o) {
                 return o instanceof RecordGrouping that
                         && appId == that.appId
-                        && recordType == that.recordType;
+                        && recordType == that.recordType
+                        && perRecordPermissionCategory == that.perRecordPermissionCategory;
             }
 
             @Override
             public int hashCode() {
-                return Objects.hash(recordType, appId);
+                return Objects.hash(recordType, appId, perRecordPermissionCategory);
             }
         }
 
@@ -481,14 +639,16 @@ public final class ChangeLogsHelper extends DatabaseHelper {
             return mHasMorePages;
         }
 
-        private sealed interface ChangeLogRow {
+        private interface ChangeLogRow {
             Instant timeStamp();
 
             int operationType();
 
             int count();
 
-            private static ChangeLogRow readFromCursor(Cursor cursor) {
+            ChangeLogRow slice(int startIndex, int count);
+
+            static ChangeLogRow readFromCursor(Cursor cursor) {
                 var timeStamp = Instant.ofEpochMilli(getCursorLong(cursor, TIME_COLUMN_NAME));
                 @OperationType.OperationTypes
                 int operationType = getCursorInt(cursor, OPERATION_TYPE_COLUMN_NAME);
@@ -497,8 +657,21 @@ public final class ChangeLogsHelper extends DatabaseHelper {
                     int recordType = getCursorInt(cursor, RECORD_TYPE_COLUMN_NAME);
                     List<UUID> recordIdList =
                             StorageUtils.getCursorUUIDList(cursor, UUIDS_COLUMN_NAME);
+
+                    int perRecordPermissionCategory =
+                            AconfigFlagHelper.isChangeLogsSchemaUpdateEnabled()
+                                            && !cursor.isNull(
+                                                    cursor.getColumnIndexOrThrow(
+                                                            PER_RECORD_PERMISSION_COLUMN_NAME))
+                                    ? getCursorInt(cursor, PER_RECORD_PERMISSION_COLUMN_NAME)
+                                    : DEFAULT_INT;
+
                     return new ChangeLogRecordRow(
-                            timeStamp, operationType, recordType, recordIdList);
+                            timeStamp,
+                            operationType,
+                            recordType,
+                            recordIdList,
+                            perRecordPermissionCategory);
                 } else if (!cursor.isNull(
                         cursor.getColumnIndexOrThrow(MEDICAL_RESOURCE_TYPE_COLUMN_NAME))) {
                     @MedicalResource.MedicalResourceType
@@ -517,11 +690,22 @@ public final class ChangeLogsHelper extends DatabaseHelper {
                 Instant timeStamp,
                 int operationType,
                 @RecordTypeIdentifier.RecordType int recordType,
-                List<UUID> recordIdList)
+                List<UUID> recordIdList,
+                int perRecordPermissionCategory)
                 implements ChangeLogRow {
             @Override
             public int count() {
                 return recordIdList.size();
+            }
+
+            @Override
+            public ChangeLogRecordRow slice(int startIndex, int count) {
+                return new ChangeLogRecordRow(
+                        timeStamp,
+                        operationType,
+                        recordType,
+                        recordIdList.subList(startIndex, startIndex + count),
+                        perRecordPermissionCategory);
             }
         }
 
@@ -534,6 +718,15 @@ public final class ChangeLogsHelper extends DatabaseHelper {
             @Override
             public int count() {
                 return medicalResourceIdList.size();
+            }
+
+            @Override
+            public ChangeLogMedicalResourceRow slice(int startIndex, int count) {
+                return new ChangeLogMedicalResourceRow(
+                        timeStamp,
+                        operationType,
+                        medicalResourceType,
+                        medicalResourceIdList.subList(startIndex, startIndex + count));
             }
         }
     }
@@ -571,5 +764,11 @@ public final class ChangeLogsHelper extends DatabaseHelper {
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }
+    }
+
+    /** Returns alter table request for changelogs schema update */
+    public static AlterTableRequest getAlterTableRequestForChangeLogs() {
+        var columns = List.of(new Pair<>(PER_RECORD_PERMISSION_COLUMN_NAME, INTEGER));
+        return new AlterTableRequest(TABLE_NAME, columns);
     }
 }

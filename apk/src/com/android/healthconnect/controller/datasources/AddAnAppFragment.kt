@@ -18,27 +18,27 @@ package com.android.healthconnect.controller.datasources
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.datasources.DataSourcesViewModel.PotentialAppSourcesState
 import com.android.healthconnect.controller.datasources.DataSourcesViewModel.PriorityListState
 import com.android.healthconnect.controller.navigation.CATEGORY_KEY
 import com.android.healthconnect.controller.permissions.connectedapps.HealthAppPreference
-import com.android.healthconnect.controller.shared.Constants
+import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.shared.HealthDataCategoryInt
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
-import com.android.healthconnect.controller.utils.NavigationUtils
+import com.android.healthconnect.controller.utils.findCurrentDeviceId
 import com.android.healthconnect.controller.utils.logging.AddAnAppElement
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 @AndroidEntryPoint(HealthPreferenceFragment::class)
 class AddAnAppFragment : Hilt_AddAnAppFragment() {
 
     private val dataSourcesViewModel: DataSourcesViewModel by activityViewModels()
     @HealthDataCategoryInt private var category: Int = 0
-    @Inject lateinit var navigationUtils: NavigationUtils
 
     private var currentPriority: List<AppMetadata> = listOf()
 
@@ -73,13 +73,20 @@ class AddAnAppFragment : Hilt_AddAnAppFragment() {
                     (dataSourcesInfoState.potentialAppSourcesState
                             as PotentialAppSourcesState.WithData)
                         .appSources
+                val currentDeviceId =
+                    if (deviceDataProvidersApi())
+                        (dataSourcesInfoState.deviceDataSourcesState
+                                as DataSourcesViewModel.DeviceDataSourcesState.WithData)
+                            .deviceDataSourcesInfo
+                            .findCurrentDeviceId()
+                    else null
                 currentPriorityList.let { currentPriority = it }
-                updateAppsList(potentialAppSources)
+                updateAppsList(potentialAppSources, currentDeviceId)
             }
         }
     }
 
-    private fun updateAppsList(appSources: List<AppMetadata>) {
+    private fun updateAppsList(appSources: List<AppMetadata>, currentDeviceId: String?) {
         preferenceScreen.removeAll()
         appSources
             .sortedBy { it.appName }
@@ -98,12 +105,16 @@ class AddAnAppFragment : Hilt_AddAnAppFragment() {
                                 newPriority.map { it.packageName }.toList(),
                                 category,
                             )
-                            navigationUtils.popBackStack(this)
+                            findNavController().popBackStack()
                             true
                         }
-                        // TODO(b/433942442) Replace with actual device data source
-                        if (appMetadata.packageName == Constants.DEVICE_DATA_PROVIDER_PACKAGE) {
+                        if (appMetadata.packageName == DEVICE_DATA_PROVIDER_PACKAGE) {
                             preference.summary = getString(R.string.devices_current_device)
+                        }
+                        if (
+                            deviceDataProvidersApi() && appMetadata.packageName == currentDeviceId
+                        ) {
+                            preference.summary = getString(R.string.devices_this_phone)
                         }
                     }
                 )

@@ -23,19 +23,17 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Izin dan data"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Kelola data kesehatan dan kebugaran di perangkat, dan kontrol aplikasi yang dapat mengaksesnya"</string>
     <string name="data_title" msgid="4456619761533380816">"Data dan akses"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Cari catatan kesehatan"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Lihat catatan kesehatan Anda dan aplikasi mana yang dapat mengaksesnya"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Jelajahi rekam medis"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Lihat rekam medis Anda dan aplikasi mana yang dapat mengaksesnya"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Semua kategori"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Lihat semua kategori"</string>
     <string name="no_data" msgid="1906986019249068659">"Tidak ada data"</string>
-    <string name="devices_summary" msgid="8653563324512654292">"Mengelola perangkat terhubung"</string>
+    <string name="devices_summary" msgid="8653563324512654292">"Kelola perangkat terhubung"</string>
     <string name="devices_title" msgid="7548105261104504301">"Perangkat"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Izin aplikasi"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Kelola aplikasi dan izin Anda"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> dari <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> aplikasi memiliki akses"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> dari <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> aplikasi memiliki akses"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> aplikasi memiliki akses"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> aplikasi memiliki akses"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> dari <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> aplikasi memiliki akses"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> dari <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> aplikasi memiliki akses"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 aplikasi memiliki akses}other{# aplikasi memiliki akses}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Tidak ada"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Detail entri"</string>
@@ -50,14 +48,14 @@
     <string name="settings_medical_permissions" msgid="4621535972501674863">"Health Connect"</string>
     <string name="backup_title" msgid="211503191266235085">"Pencadangan"</string>
     <string name="data_sources_and_priority_title" msgid="2360222350913604558">"Prioritas dan sumber data"</string>
-    <string name="set_units_title" msgid="2657822539603758029">"Tetapkan satuan"</string>
+    <string name="set_units_title" msgid="2657822539603758029">"Satuan"</string>
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"Preferensi"</string>
-    <string name="manage_data_category_title" msgid="6328886061582616519">"Kelola data"</string>
+    <string name="manage_data_category_title" msgid="6328886061582616519">"Pengelolaan data"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Ekspor dan impor data"</string>
     <string name="recent_access_header" msgid="7623497371790225888">"Akses terbaru"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"Tidak ada aplikasi yang baru-baru ini mengakses Health Connect"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Lihat semua akses terbaru"</string>
-    <string name="recent_access_screen_description" msgid="331101209889185402">"Lihat aplikasi apa saja yang telah mengakses data Anda dalam 24 jam terakhir"</string>
+    <string name="recent_access_screen_description" msgid="331101209889185402">"Lihat aplikasi yang mengakses data Anda dalam 24 jam terakhir"</string>
     <string name="today_header" msgid="1006837293203834373">"Hari ini"</string>
     <string name="yesterday_header" msgid="6652176268273681505">"Kemarin"</string>
     <string name="read_data_access_label" msgid="8968758932021241976">"Membaca: <xliff:g id="DATA_TYPE">%s</xliff:g>"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"nutrisi"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Kesehatan"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"kesehatan"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Gejala"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"gejala"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Jelajahi data"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Kelola data"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Ekspor data"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Semua aplikasi"</string>
     <string name="can_read" msgid="4568261079308309564">"Dapat membaca <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Dapat menulis <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Aplikasi yang tidak aktif"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Aplikasi ini tidak dapat menulis data <xliff:g id="DATA_TYPE">%s</xliff:g> lagi, tetapi masih memiliki data yang disimpan di Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Aplikasi tidak dapat lagi membaca dan menulis <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>, dan tidak ada data <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> yang disimpan di Health Connect"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Sumber data tidak aktif"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Sumber data ini tidak dapat lagi membaca atau menulis <xliff:g id="DATA_TYPE">%s</xliff:g>, tetapi masih memiliki data yang disimpan di Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Sumber data tidak dapat lagi membaca dan menulis <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>, dan tidak ada data <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> yang disimpan di Health Connect"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Data ini termasuk informasi seperti waktu aktif, jenis olahraga, putaran, repetisi, sesi, atau gaya renang"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Data ini termasuk informasi seperti fase tidur dan sesi tidur"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Lihat semua entri"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Membaca kalori yang dibakar"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Mengizinkan aplikasi membaca kalori yang dibakar"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Izinkan <xliff:g id="APP_NAME">%1$s</xliff:g> mengakses data di latar belakang?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Jika Anda mengizinkan, aplikasi ini dapat mengakses data kebugaran dan kesehatan serta catatan kesehatan saat Anda tidak sedang menggunakan aplikasi."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Jika Anda mengizinkan, aplikasi ini dapat mengakses catatan kesehatan saat Anda tidak sedang menggunakan aplikasi."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Jika Anda mengizinkan, aplikasi ini dapat mengakses data kebugaran dan kesehatan serta rekam medis saat Anda tidak sedang menggunakan aplikasi."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Jika Anda mengizinkan, aplikasi ini dapat mengakses rekam medis saat Anda tidak sedang menggunakan aplikasi."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Jika Anda mengizinkan, aplikasi ini dapat mengakses data kebugaran dan kesehatan saat Anda tidak sedang menggunakan aplikasi."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Jika Anda mengizinkan, aplikasi ini dapat mengakses data Health Connect saat Anda tidak sedang menggunakan aplikasi."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Izinkan <xliff:g id="APP_NAME">%1$s</xliff:g> mengakses data lama?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Izinkan akses tambahan untuk <xliff:g id="APP_NAME">%1$s</xliff:g>?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> juga ingin mengakses setelan Health Connect ini"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Akses semua data di latar belakang"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Akses catatan kesehatan di latar belakang"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Akses rekam medis di latar belakang"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Akses data kebugaran dan kesehatan di latar belakang"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Izinkan aplikasi ini mengakses data kebugaran dan kesehatan serta catatan kesehatan saat Anda tidak sedang menggunakan aplikasi"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Izinkan aplikasi ini mengakses data kebugaran dan kesehatan serta rekam medis saat Anda tidak sedang menggunakan aplikasi"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Izinkan aplikasi ini mengakses data ini saat Anda tidak sedang menggunakan aplikasi"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Izinkan aplikasi ini mengakses data ini saat Anda tidak sedang menggunakan aplikasi"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Mengakses data di latar belakang"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Akses data lama"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Izinkan aplikasi ini mengakses data Health Connect yang ditambahkan sebelum <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Izinkan aplikasi ini mengakses semua data Health Connect lama"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> dapat mengakses data lama untuk catatan kesehatan Anda"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> dapat mengakses data lama untuk rekam medis Anda"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Baca selengkapnya tentang izin"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Akses semua data di latar belakang"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Akses catatan kesehatan di latar belakang"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Akses rekam medis di latar belakang"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Akses data kebugaran dan kesehatan di latar belakang"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Izinkan aplikasi ini mengakses data kebugaran dan kesehatan serta catatan kesehatan saat Anda tidak sedang menggunakan aplikasi"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Izinkan aplikasi ini mengakses data kebugaran dan kesehatan serta rekam medis saat Anda tidak sedang menggunakan aplikasi"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Izinkan aplikasi ini mengakses data ini saat Anda tidak sedang menggunakan aplikasi"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Izinkan aplikasi ini mengakses data ini saat Anda tidak sedang menggunakan aplikasi"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Akses data di latar belakang"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Izinkan aplikasi ini mengakses data Health Connect yang ditambahkan sebelum <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Izinkan aplikasi ini mengakses semua data lama Health Connect"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Saat ini tidak ada data kebugaran yang dibaca karena <xliff:g id="APP_NAME">%1$s</xliff:g> tidak memiliki izin baca"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> dapat mengakses data lama untuk catatan kesehatan Anda. Untuk mengubahnya, nonaktifkan izin catatan kesehatan untuk aplikasi ini"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Kelola izin catatan kesehatan"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> dapat mengakses data lama untuk rekam medis Anda. Untuk mengubahnya, nonaktifkan izin rekam medis untuk aplikasi ini"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Kelola izin rekam medis"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Aktifkan setidaknya satu izin baca untuk mengaktifkan akses latar belakang atau data sebelumnya untuk aplikasi ini"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Aktifkan setidaknya satu izin baca untuk mengaktifkan akses latar belakang untuk aplikasi ini"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Aktifkan setidaknya satu izin baca untuk mengaktifkan akses data sebelumnya untuk aplikasi ini"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Izinkan aplikasi ini mengakses semua data Health Connect lama"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Izinkan aplikasi ini mengakses data Health Connect saat Anda tidak menggunakan aplikasi"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Izinkan aplikasi ini menuliskan UDI Perangkat ke data Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Kalori aktif yang dibakar"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"kalori aktif yang dibakar"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Baca kalori aktif yang dibakar"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"perdarahan intermenstruasi"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Baca perdarahan intermenstruasi"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Tulis perdarahan instermenstruasi"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Fase siklus menstruasi"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"fase siklus menstruasi"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Baca fase siklus menstruasi"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Tulis fase siklus menstruasi"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menstruasi"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menstruasi"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Baca menstruasi"</string>
@@ -270,8 +275,8 @@
     <string name="sexual_activity_lowercase_label" msgid="8285364117437418834">"aktivitas seksual"</string>
     <string name="sexual_activity_read_content_description" msgid="4937721417714312007">"Baca aktivitas seksual"</string>
     <string name="sexual_activity_write_content_description" msgid="3063448245882840534">"Tulis aktivitas seksual"</string>
-    <string name="spotting_uppercase_label" msgid="5106739829390033240">"Bercak"</string>
-    <string name="spotting_lowercase_label" msgid="4361141146039580583">"bercak"</string>
+    <string name="spotting_uppercase_label" msgid="5106739829390033240">"Flek"</string>
+    <string name="spotting_lowercase_label" msgid="4361141146039580583">"flek"</string>
     <string name="spotting_read_content_description" msgid="5422420770022357631">"Baca data bercak"</string>
     <string name="spotting_write_content_description" msgid="9049462631184362964">"Tulis data bercak"</string>
     <string name="hydration_uppercase_label" msgid="1196083392597480565">"Hidrasi"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"suhu kulit"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Membaca suhu kulit"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Menulis suhu kulit"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Data ini mencakup semua catatan kesehatan yang disinkronkan dan ditambahkan ke Health Connect. Rekam medis ini mungkin tidak lengkap dan tidak menyertakan deskripsi medis dari catatan kesehatan Anda."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Semua catatan kesehatan"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"semua catatan kesehatan"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Menulis semua catatan kesehatan"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Data ini mencakup semua rekam medis yang disinkronkan dan ditambahkan ke Health Connect. Rekam medis ini mungkin tidak lengkap dan tidak menyertakan deskripsi medis dari rekam medis Anda."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Semua rekam medis"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"semua rekam medis"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Menulis semua rekam medis"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Alergi"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"alergi"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Baca alergi"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"konsumsi alkohol"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Baca konsumsi alkohol"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Tulis konsumsi alkohol"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Batuk"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"batuk"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Baca gejala"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Tulis gejala"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Tidak diketahui"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Ringan"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Sedang"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Serius"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Izinkan “<xliff:g id="APP_NAME">%1$s</xliff:g>” membaca"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Izinkan “<xliff:g id="APP_NAME">%1$s</xliff:g>” untuk menulis"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Izinkan"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Izinkan semua"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Jangan izinkan"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Izinkan dan lanjutkan"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Pilih data yang dapat dibaca atau ditulis oleh aplikasi ini ke Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Pilih data yang boleh dibaca aplikasi ini dari Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Pilih data yang dapat ditulis oleh aplikasi ini ke Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Pilih data yang dapat dibaca atau ditulis oleh aplikasi ini ke Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Pilih data yang boleh dibaca aplikasi ini dari Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Bagikan data antar-aplikasi"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Data dari <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Izinkan aplikasi <xliff:g id="APP_NAME">%1$s</xliff:g> membaca data dari aplikasi lain di perangkat ini menggunakan Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Sinkronkan aplikasi dan perangkat Anda"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Izinkan aplikasi <xliff:g id="APP_NAME">%1$s</xliff:g> membaca data dari aplikasi atau perangkat lain di perangkat ini menggunakan Health Connect. Data ini juga dapat dibaca oleh aplikasi lain yang Anda beri akses."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikasi yang dapat menyinkronkan data ini"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Pelajari cara <xliff:g id="APP_NAME">%1$s</xliff:g> menggunakan data Anda dalam "<a href="%2$s">"kebijakan privasi"</a>" mereka."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect memungkinkan Anda berbagi data kesehatan dan kebugaran antar-aplikasi. Hal ini membantu Anda mendapatkan analisis dan pengalaman baru sambil tetap menjaga keamanan data Anda."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Perangkat yang dapat menyinkronkan data ini"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Lanjutkan ke preferensi perangkat untuk mengaktifkan"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Izinkan semua izin <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect memungkinkan Anda berbagi data kesehatan dan kebugaran antar-berbagai sumber data. Hal ini membantu Anda mendapatkan analisis dan pengalaman baru sambil tetap menjaga keamanan data Anda."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Selengkapnya tentang Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"luaskan"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"ciutkan"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Jika Anda memberikan akses baca, aplikasi dapat membaca data baru dan data dari 30 hari terakhir"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Jika Anda memberikan akses baca, aplikasi dapat membaca data baru dan data lama"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Izinkan <xliff:g id="APP_NAME">%1$s</xliff:g> mengakses Health Connect?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Izinkan <xliff:g id="APP_NAME">%1$s</xliff:g> mengakses data kebugaran dan kesehatan?"</string>
-    <string name="request_permissions_rationale" msgid="2642076968583316986">"Anda dapat mempelajari cara <xliff:g id="APP_NAME">%1$s</xliff:g> menangani data Anda di <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> aplikasi tersebut"</string>
+    <string name="request_permissions_rationale" msgid="2642076968583316986">"Baca <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> <xliff:g id="APP_NAME">%1$s</xliff:g> untuk memahami caranya menangani data Anda"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"kebijakan privasi"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Izinkan <xliff:g id="APP_NAME">%1$s</xliff:g> mengakses catatan kesehatan Anda?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Izinkan <xliff:g id="APP_NAME">%1$s</xliff:g> mengakses rekam medis Anda?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Jika Anda memberikan akses, aplikasi dapat membaca dan menulis data seperti alergi, hasil lab, vaksin, dan lainnya\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Jika Anda memberikan akses, aplikasi dapat membaca data seperti alergi, hasil lab, vaksin, dan lainnya\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Tentang catatan kesehatan"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Tentang rekam medis"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Data yang akan dibagikan mencakup"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Jika Anda mengizinkan, <xliff:g id="APP_NAME">%1$s</xliff:g> dapat membagikan catatan kesehatan Anda ke Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Sinkronkan catatan kesehatan Anda dari berbagai aplikasi dan sumber untuk menyimpannya di satu tempat"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Jika Anda mengizinkan, <xliff:g id="APP_NAME">%1$s</xliff:g> dapat membagikan rekam medis Anda ke Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Sinkronkan rekam medis Anda dari berbagai aplikasi dan sumber untuk menyimpannya di satu tempat"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Hapus semua izin?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Hapus semua"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data dari Health Connect.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Hapus juga data <xliff:g id="APP_NAME">%1$s</xliff:g> dari Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Hapus semua izin kebugaran dan kesehatan?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Hapus juga data kebugaran dari <xliff:g id="APP_NAME">%1$s</xliff:g> dari Health Connect"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Hapus semua izin catatan kesehatan?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Hapus juga catatan kesehatan dari <xliff:g id="APP_NAME">%1$s</xliff:g> dari Health Connect"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Hapus semua izin rekam medis?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Hapus juga rekam medis dari <xliff:g id="APP_NAME">%1$s</xliff:g> dari Health Connect"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data ini dari Health Connect.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data ini dari Health Connect, termasuk data latar belakang.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data ini dari Health Connect, termasuk data lama.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data dari Health Connect, termasuk data latar belakang.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data dari Health Connect, termasuk data lama.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> tidak dapat lagi membaca atau menulis data dari Health Connect, termasuk data latar belakang dan data lama.\n\nHal ini tidak memengaruhi izin lain yang mungkin dimiliki aplikasi ini, seperti kamera, mikrofon, atau lokasi."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Hapus juga data kebugaran dan catatan kesehatan dari <xliff:g id="APP_NAME">%1$s</xliff:g> dari Health Connect"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Hapus juga data kebugaran dan rekam medis dari <xliff:g id="APP_NAME">%1$s</xliff:g> dari Health Connect"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Izin dihapus untuk aplikasi ini"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Hapus juga semua data Health Connect"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Hari berikutnya"</string>
@@ -444,7 +466,7 @@
     <string name="raw_fhir_content_description" msgid="1491420802097635439">"Kode sumber mendetail: <xliff:g id="SOURCE_CODE">%1$s</xliff:g>"</string>
     <string name="pretty_fhir_header_view_source_data" msgid="6928222157951266082">"Lihat data sumber"</string>
     <string name="health_permission_header_description" msgid="7497601695462373927">"Aplikasi yang memiliki izin ini dapat membaca dan menulis data kesehatan dan kebugaran Anda."</string>
-    <string name="connected_apps_text" msgid="1177626440966855831">"Kontrol aplikasi apa saja yang dapat mengakses data yang disimpan di Health Connect. Ketuk aplikasi untuk meninjau data yang dapat dibaca atau ditulis oleh aplikasi tersebut."</string>
+    <string name="connected_apps_text" msgid="1177626440966855831">"Kontrol aplikasi yang dapat mengakses data yang disimpan di Health Connect. Ketuk aplikasi untuk meninjau data yang dapat dibaca atau ditulis oleh aplikasi tersebut."</string>
     <string name="connected_apps_section_title" msgid="2415288099612126258">"Akses diizinkan"</string>
     <string name="not_connected_apps_section_title" msgid="452718769894103039">"Akses tidak diizinkan"</string>
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"Perlu diupdate"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Izin"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Kebugaran dan kesehatan"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Latihan, tidur, nutrisi, dan lainnya"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Catatan kesehatan"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"catatan kesehatan"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Rekam medis"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"rekam medis"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Hasil lab, pengobatan, vaksin, dan lainnya"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Izin aplikasi yang dihapus"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect menghapus izin untuk <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Buka Play Store"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Mulai menggunakan Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect menyimpan data kesehatan dan kebugaran Anda, yang memberi Anda cara sederhana untuk menyinkronkan berbagai aplikasi di perangkat"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect menyimpan dan menyinkronkan data kesehatan dan kebugaran Anda dari berbagai aplikasi.\n\n"<b>"Data kebugaran dan kesehatan,"</b>" termasuk sesi olahraga, langkah, nutrisi, tidur, dan lainnya\n\n"<b>"Catatan kesehatan,"</b>" termasuk vaksinasi, hasil laboratorium, dan lainnya"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect menyimpan dan menyinkronkan data kesehatan dan kebugaran Anda dari berbagai aplikasi.\n\n"<b>"Data kebugaran dan kesehatan,"</b>" termasuk sesi olahraga, langkah, nutrisi, tidur, dan lainnya\n\n"<b>"Rekam medis,"</b>" termasuk vaksinasi, hasil laboratorium, dan lainnya"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Dengan Health Connect, Anda dapat"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Berbagi data dengan aplikasi lainnya"</b>\n"Pilih data yang dapat dibaca atau ditulis ke Health Connect oleh setiap aplikasi"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Kelola setelan dan privasi Anda"</b>\n"Ubah izin aplikasi dan kelola data Anda kapan saja"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 dorongan kursi roda}other{# dorongan kursi roda}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 L}other{# L}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 liter}other{# liter}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 mililiter}other{# mililiter}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 lantai}other{# lantai}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 meter}other{# meter}}"</string>
@@ -668,8 +692,8 @@
     <string name="cycling_cadence_series_range_long" msgid="6852892013260504985">"dari <xliff:g id="MIN">%1$s</xliff:g> sampai <xliff:g id="MAX">%2$s</xliff:g>"</string>
     <string name="sexual_activity_protected" msgid="4259473257597274326">"Dengan kontrasepsi"</string>
     <string name="sexual_activity_unprotected" msgid="2250981470537379807">"Tanpa kontrasepsi"</string>
-    <string name="spotting" msgid="1637175837078770520">"Bercak"</string>
-    <string name="flow_spotting" msgid="832418664953780156">"Bercak"</string>
+    <string name="spotting" msgid="1637175837078770520">"Flek"</string>
+    <string name="flow_spotting" msgid="832418664953780156">"Flek"</string>
     <string name="flow_light" msgid="1937543318146228793">"Ringan"</string>
     <string name="flow_medium" msgid="3783688724668943154">"Sedang"</string>
     <string name="flow_heavy" msgid="8672261792750634294">"Deras"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} isapan vape}other{{quantity} isapan vape}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} batang rokok}other{{quantity} batang rokok}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} tidak diketahui"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Minuman tak dikenal"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Bir"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Anggur"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Vodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Whiskey"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rum"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tequila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Lager"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Cider"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Sake"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Shochu"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Soju"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Mead"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absinthe"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brandy"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Koktail"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Volume per Porsi"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Alkohol Menurut Volume"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Catatan"</string>
+    <string name="details_title" msgid="8411891773854413790">"Detail"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Folikuler"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Luteal"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Fase tidak diketahui"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"Hari ke-<xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> m"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> j <xliff:g id="MIN">%2$s</xliff:g> m"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g>j <xliff:g id="MIN">%2$s</xliff:g>mnt"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> j"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 jam}other{# jam}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kalori}other{# kalori}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 Kal}other{# Kal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilojoule}other{# kilojoule}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalori}other{{formatted_count} kalori}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Kal}other{{formatted_count} Kal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojoule}other{{formatted_count} kilojoule}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 persen}other{# persen}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Batal"</string>
@@ -1016,7 +1069,7 @@
     <string name="temperature_unit_kelvin_label" msgid="3786210768294615821">"Kelvin"</string>
     <string name="help_and_feedback" msgid="4772169905005369871">"Bantuan &amp; masukan"</string>
     <string name="cant_see_all_your_apps_description" msgid="7344859063463536472">"Jika Anda tidak melihat aplikasi yang sudah terinstal, aplikasi itu mungkin belum kompatibel dengan Health Connect"</string>
-    <string name="things_to_try" msgid="8200374691546152703">"Yang bisa dicoba"</string>
+    <string name="things_to_try" msgid="8200374691546152703">"Tindakan yang dapat dicoba"</string>
     <string name="check_for_updates" msgid="3841090978657783101">"Periksa update"</string>
     <string name="check_for_updates_description" msgid="1347667778199095160">"Pastikan aplikasi terinstal merupakan versi terbaru"</string>
     <string name="see_all_compatible_apps" msgid="6791146164535475726">"Lihat semua aplikasi yang kompatibel"</string>
@@ -1026,7 +1079,7 @@
     <string name="playstore_app_title" msgid="4138464328693481809">"Play Store"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Hapus otomatis"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Hapus otomatis"</string>
-    <string name="auto_delete_header" msgid="4258649705159293715">"Kontrol lama penyimpanan data Anda di Health Connect dengan menjadwalkan penghapusannya setelah waktu yang ditetapkan"</string>
+    <string name="auto_delete_header" msgid="4258649705159293715">"Kontrol durasi penyimpanan data Anda di Health Connect dengan menjadwalkan penghapusannya setelah waktu yang ditetapkan"</string>
     <string name="auto_delete_learn_more" msgid="7416469042791307994">"Pelajari hapus otomatis lebih lanjut"</string>
     <string name="auto_delete_section" msgid="7732381000331475082">"Hapus otomatis data"</string>
     <string name="range_after_x_months" msgid="3340127072680117121">"{count,plural, =1{Setelah # bulan}other{Setelah # bulan}}"</string>
@@ -1034,14 +1087,15 @@
     <string name="range_off" msgid="8178520557618184215">"Nonaktif"</string>
     <string name="auto_delete_rationale" msgid="5255442126521464878">"Jika Anda mengubah setelan ini, Health Connect akan menghapus data yang ada untuk menerapkan preferensi baru"</string>
     <string name="confirming_question_x_months" msgid="8204363800605282103">"{count,plural, =1{Hapus otomatis data setelah # bulan?}other{Hapus otomatis data setelah # bulan?}}"</string>
-    <string name="confirming_message_x_months" msgid="986840333220382321">"{count,plural, =1{Tindakan ini juga akan menghapus data yang lebih lama dari # bulan dari Health Connect.\n\nJika Anda ingin menghapus data sepenuhnya dari aplikasi yang terhubung, periksa setiap aplikasi yang mungkin menyimpan data Anda.}other{Tindakan ini juga akan menghapus data yang lebih lama dari # bulan dari Health Connect.\n\nJika Anda ingin menghapus data sepenuhnya dari aplikasi yang terhubung, periksa setiap aplikasi yang mungkin menyimpan data Anda.}}"</string>
+    <string name="confirming_message_x_months" msgid="986840333220382321">"{count,plural, =1{Tindakan ini juga akan menghapus data yang telah disimpan melebihi # bulan dari Health Connect.\n\nJika Anda ingin menghapus data sepenuhnya dari aplikasi yang terhubung, periksa setiap aplikasi yang mungkin menyimpan data Anda.}other{Tindakan ini juga akan menghapus data yang telah disimpan melebihi # bulan dari Health Connect.\n\nJika Anda ingin menghapus data sepenuhnya dari aplikasi yang terhubung, periksa setiap aplikasi yang mungkin menyimpan data Anda.}}"</string>
     <string name="set_auto_delete_button" msgid="268450418318199197">"Setel hapus otomatis"</string>
     <string name="deletion_started_title" msgid="1177766097121885025">"Data yang ada akan dihapus"</string>
     <string name="deletion_started_x_months" msgid="6567199107249615612">"{count,plural, =1{Health Connect akan menghapus semua data yang berumur lebih dari # bulan. Penerapan perubahan ini ke aplikasi yang terhubung mungkin perlu waktu sampai satu hari.}other{Health Connect akan menghapus semua data yang berumur lebih dari # bulan. Penerapan perubahan ini ke aplikasi yang terhubung mungkin perlu waktu sampai satu hari.}}"</string>
     <string name="deletion_started_category_list_section" msgid="3052940611815658991">"Data yang akan dihapus dari kategori ini"</string>
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Selesai"</string>
-    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Hapus otomatis aktif. Data yang lebih lama dari # bulan akan dihapus}other{Hapus otomatis aktif. Data yang lebih lama dari # bulan akan dihapus}}"</string>
+    <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Hapus otomatis aktif. Data yang telah disimpan melebihi # bulan akan dihapus}other{Hapus otomatis aktif. Data yang telah disimpan melebihi # bulan akan dihapus}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Hapus otomatis nonaktif"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Setel prioritas aplikasi"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Jika lebih dari satu aplikasi menambahkan data <xliff:g id="DATA_TYPE">%s</xliff:g>, Health Connect akan memprioritaskan aplikasi yang berada pada posisi teratas dalam daftar ini. Tarik aplikasi untuk mengatur ulang."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Simpan"</string>
@@ -1133,14 +1187,14 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Pemulihan Health Connect sedang dalam proses"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Oke"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Diperlukan update"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Sebelum melanjutkan pemulihan data, update sistem ponsel Anda."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Update sekarang"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Untuk melanjutkan pemulihan data, update sistem perangkat Anda."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Periksa update"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Total data"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Sumber data"</string>
-    <string name="data_sources_footer" msgid="2271085147058181039">"Tambahkan sumber data ke daftar ini untuk melihat bagaimana total data dapat berubah. Sumber data yang dihapus dari daftar ini akan berhenti berkontribusi pada total data, tetapi tetap memiliki izin tulis."</string>
+    <string name="data_sources_footer" msgid="2271085147058181039">"Tambahkan sumber data ke daftar ini untuk melihat perubahan total data. Sumber data yang dihapus dari daftar ini akan berhenti berkontribusi pada total data, tetapi tetap memiliki izin tulis."</string>
     <string name="data_sources_empty_state" msgid="478270183887252279">"Tidak ada sumber data"</string>
     <string name="data_sources_empty_state_footer" msgid="5622400014797683992">"Setelah Anda memberi sumber data izin untuk menulis data <xliff:g id="CATEGORY_NAME">%1$s</xliff:g>, sumber tersebut akan muncul di sini."</string>
-    <string name="data_sources_help_link" msgid="7740264923634947915">"Cara kerja sumber &amp; prioritas"</string>
+    <string name="data_sources_help_link" msgid="7740264923634947915">"Cara kerja prioritas &amp; sumber data"</string>
     <string name="data_sources_add_app" msgid="275066335106036460">"Tambahkan sumber data"</string>
     <string name="edit_data_sources" msgid="5389744157074260179">"Edit sumber data"</string>
     <string name="default_app_summary" msgid="6183876151011837062">"Default perangkat"</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Agar data kesehatan Anda lebih aman, setel PIN, pola, atau sandi untuk perangkat ini"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Setel kunci layar"</string>
     <string name="select_all" msgid="837499881590001166">"Pilih semua"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"pilih"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Aplikasi yang terhubung tidak dapat lagi membaca data ini dari Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Dicentang"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Tidak dicentang"</string>
+    <string name="selected" msgid="2421505215017029361">"Dipilih"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Tidak dipilih"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Rute peta olahraga tersedia"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Hari berikutnya"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Minggu berikutnya"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Akses Tulis"</string>
     <string name="read_access" msgid="3317759826769372785">"Akses Baca"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="NUMBER_0">%1$d</xliff:g> dari <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> aplikasi diizinkan"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Tidak ada aplikasi yang meminta"</string>
     <string name="allowed" msgid="4158456017482263737">"Diizinkan"</string>
@@ -1259,10 +1320,10 @@
     <string name="almost_done_connected_apps" msgid="7278779868120518202">"Aplikasi terhubung"</string>
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"Aplikasi yang tersedia untuk dihubungkan"</string>
     <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"Lihat data kesehatan Anda di berbagai aplikasi"</string>
-    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Mulai berbagi data kesehatan dan kebugaran antar-aplikasi"</string>
+    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Mulai berbagi data kebugaran kesehatan dan antar-aplikasi"</string>
     <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"Siapkan"</string>
     <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"Hubungkan aplikasi kedua"</string>
-    <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Siapkan aplikasi lain agar aplikasi dapat mulai berbagi data kesehatan dan kebugaran"</string>
+    <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Siapkan aplikasi lain agar aplikasi dapat mulai berbagi data kebugaran dan kesehatan"</string>
     <string name="one_app_onboarding_banner_button" msgid="460055569609324756">"Lanjutkan"</string>
     <string name="zero_apps_onboarding_notification_title" msgid="91273455219085200">"Lihat data kesehatan Anda di berbagai aplikasi"</string>
     <string name="zero_apps_onboarding_notification_summary" msgid="2147721012542285564">"Health Connect memungkinkan Anda berbagi data kesehatan dan kebugaran antar-aplikasi. Lihat aplikasi yang dapat Anda hubungkan sekarang."</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Perangkat saat ini"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Perangkat tidak dikenal"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Info perangkat"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Data yang dikumpulkan oleh perangkat ini akan disimpan di Health Connect, tempat aplikasi yang terhubung akan mengaksesnya"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Data yang dikumpulkan perangkat ini akan disimpan di Health Connect yang kemudian dapat diakses aplikasi yang terhubung"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Perangkat ini tidak mendukung pelacakan langkah, tetapi masih memiliki data yang disimpan di Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Perangkat ini tidak melacak langkah"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Diizinkan menulis"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Data perangkat"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Kelola perangkat"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Lihat data perangkat"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Langkah yang dilacak di ponsel Anda akan muncul di Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Langkah yang dilacak perangkat ini kini disimpan di Health Connect agar dapat diakses oleh aplikasi yang terhubung"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Sinkronkan ke Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Langkah yang dilacak di ponsel Anda akan muncul di Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Langkah yang dilacak perangkat ini kini disimpan di Health Connect agar dapat diakses oleh aplikasi yang terhubung"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Tutup"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Tinjau"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Langkah kini tersedia di Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Langkah yang dilacak perangkat ini kini disimpan di Health Connect agar dapat diakses oleh aplikasi yang terhubung"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Langkah kini tersedia di Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Langkah yang dilacak perangkat ini kini disimpan di Health Connect agar dapat diakses oleh aplikasi yang terhubung"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Data aktivitas yang dilacak di ponsel Anda akan muncul di Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Langkah, jarak, dan kalori yang dilacak perangkat ini kini disimpan di Health Connect agar dapat diakses oleh aplikasi terhubung"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Aplikasi kesehatan Anda"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Data kesehatan Anda"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Preferensi"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect memungkinkan Anda berbagi data kesehatan dan kebugaran antar-berbagai sumber data. Hal ini membantu Anda mendapatkan analisis dan pengalaman baru dengan tetap menjaga keamanan data Anda."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Selengkapnya tentang Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Data Anda dan sumber data yang dapat mengaksesnya"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Aplikasi yang baru-baru ini menggunakan data Anda"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Tinjau perangkat yang dapat mengakses data kesehatan"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Instal aplikasi yang dapat berfungsi dengan Health Connect untuk melihatnya di sini"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Lihat aplikasi yang kompatibel"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Lihat aplikasi kesehatan lainnya"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Tidak terhubung"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Klik untuk menghubungkan aplikasi ini ke Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Kontrol perangkat yang dapat menyinkronkan data ke Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Aktif"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Tidak diaktifkan"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Ponsel ini"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Akses perangkat"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Setelan <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ENABLED_TYPES">%1$d</xliff:g> dari <xliff:g id="ALL_TYPES">%2$d</xliff:g> diaktifkan"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Tidak diketahui"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Smartwatch"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telepon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Timbangan"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Cincin"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Dipasang di kepala"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Gelang kebugaran"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Strap dada"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Layar smart"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Perangkat medis konsumen"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Kacamata"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Perangkat dengar"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Mesin kebugaran"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Peralatan kebugaran"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Komputer portabel"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Alat pengukur"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Lain kali"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Semua gejala"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"gejala"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Baca jerawat"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Tulis jerawat"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Baca kuku rapuh"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Tulis kuku rapuh"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Baca data mulut terasa terbakar"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Tulis data mulut terasa terbakar"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Baca menggigil"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Tulis menggigil"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Baca dehidrasi"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Tulis dehidrasi"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Baca kulit kering"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Tulis kulit kering"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Baca demam"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Tulis demam"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Baca nyeri sendi"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Tulis nyeri sendi"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Baca sendi tegang"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Tulis sendi tegang"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Baca nyeri otot"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Tulis nyeri otot"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Baca kehilangan kesadaran"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Tulis kehilangan kesadaran"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Baca berkurangnya kapasitas untuk berolahraga"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Tulis berkurangnya kapasitas untuk berolahraga"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Baca perubahan berat badan yang tidak dapat dijelaskan"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Tulis perubahan berat badan yang tidak dapat dijelaskan"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Baca nyeri tubuh umum"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Tulis nyeri tubuh umum"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Baca kelelahan"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Tulis kelelahan"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Baca sembelit"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Tulis sembelit"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Baca diare"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Tulis diare"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Baca kehilangan nafsu makan"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Tulis kehilangan nafsu makan"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Baca mual"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Tulis mual"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Baca sakit perut"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Tulis sakit perut"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Baca muntah"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Tulis muntah"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Baca nyeri dada"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Tulis nyeri dada"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Baca dada terasa sesak"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Tulis dada terasa sesak"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Baca batuk"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Tulis batuk"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Baca palpitasi jantung"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Tulis palpitasi jantung"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Baca sesak napas"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Tulis sesak napas"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Baca sesak"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Tulis sesak"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Baca maag"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Tulis maag"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Baca detak jantung tidak teratur"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Tulis detak jantung tidak teratur"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Baca detak jantung yang cepat, berdebar, atau bergetar"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Tulis detak jantung yang cepat, berdebar, atau bergetar"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Baca kesulitan menelan"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Tulis kesulitan menelan"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Baca pusing"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Tulis pusing"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Baca sakit telinga"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Tulis sakit telinga"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Baca rambut rontok"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Tulis rambut rontok"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Baca sakit kepala"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Tulis sakit kepala"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Baca pilek"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Tulis pilek"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Baca bersin"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Tulis bersin"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Baca sakit tenggorokan"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Tulis sakit tenggorokan"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Baca hidung tersumbat"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Tulis hidung tersumbat"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Baca nyeri punggung"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Tulis nyeri punggung"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Baca nyeri otot punggung bawah"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Tulis nyeri otot punggung bawah"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Baca hot flash"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Tulis hot flash"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Baca berkeringat di malam hari"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Tulis berkeringat di malam hari"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Baca retensi air"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Tulis retensi air"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Baca ngidam"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Tulis ngidam"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Baca begah"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Tulis begah"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Baca kram"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Tulis kram"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Baca nyeri perut"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Tulis nyeri perut"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Baca nyeri pada payudara"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Tulis nyeri pada payudara"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Baca nyeri panggul"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Tulis nyeri panggul"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Baca vagina kering"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Tulis vagina kering"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Baca rasa gatal pada vagina"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Tulis rasa gatal pada vagina"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Baca kabut otak"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Tulis kabut otak"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Baca perubahan suasana hati"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Tulis perubahan suasana hati"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Baca kesulitan mengingat"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Tulis kesulitan mengingat"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Baca mengantuk"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Tulis mengantuk"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Baca perubahan tidur"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Tulis perubahan tidur"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Baca insomnia"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Tulis insomnia"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Baca dengkuran"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Tulis dengkuran"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Jerawat"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"jerawat"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Nyeri perut"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"nyeri perut"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Nyeri punggung"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"nyeri punggung"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Begah"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"begah"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Kabut otak"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"kabut otak"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Nyeri pada payudara"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"nyeri pada payudara"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Kuku rapuh"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"kuku rapuh"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Mulut terasa terbakar"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"mulut terasa terbakar"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Nyeri dada"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"nyeri dada"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Dada terasa sesak"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"dada terasa sesak"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Menggigil"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"menggigil"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Sembelit"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"sembelit"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Batuk"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"batuk"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Kram"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"kram"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Ngidam"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"ngidam"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Dehidrasi"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"dehidrasi"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Diare"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"diare"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Kesulitan menelan"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"Kesulitan menelan"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Pusing"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"pusing"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Kulit kering"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"kulit kering"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Sakit telinga"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"sakit telinga"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Kelelahan"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"kelelahan"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Demam"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"demam"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Nyeri tubuh umum"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"nyeri tubuh umum"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Rambut rontok"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"rambut rontok"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Sakit kepala"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"sakit kepala"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Maag"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"maag"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Palpitasi jantung"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"palpitasi jantung"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Hot flash"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"hot flash"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Insomnia"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"insomnia"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Nyeri sendi"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"nyeri sendi"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Sendi tegang"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"sendi tegang"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Kehilangan nafsu makan"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"kehilangan nafsu makan"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Kehilangan kesadaran"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"kehilangan kesadaran"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Nyeri otot punggung bawah"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"nyeri otot punggung bawah"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Kesulitan mengingat"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"kesulitan mengingat"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Perubahan suasana hati"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"perubahan suasana hati"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Nyeri otot"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"nyeri otot"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Mual"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"mual"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Berkeringat di malam hari"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"berkeringat di malam hari"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Nyeri panggul"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"nyeri panggul"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Detak jantung yang cepat, berdebar, atau bergetar"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"detak jantung yang cepat, berdebar, atau bergetar"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Berkurangnya kapasitas untuk berolahraga"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"berkurangnya kapasitas untuk berolahraga"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Pilek"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"pilek"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Sesak napas"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"sesak napas"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Detak jantung tidak teratur"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"detak jantung tidak teratur"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Perubahan tidur"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"perubahan tidur"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Mengantuk"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"mengantuk"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Bersin"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"bersin"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Dengkuran"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"dengkuran"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Sakit tenggorokan"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"sakit tenggorokan"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Sakit perut"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"sakit perut"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"hidung tersumbat"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"hidung tersumbat"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Perubahan berat badan yang tidak dapat dijelaskan"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"perubahan berat badan yang tidak dapat dijelaskan"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Vagina kering"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"vagina kering"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Rasa gatal pada vagina"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"rasa gatal pada vagina"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Muntah"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"muntah"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Retensi air"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"retensi air"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Sesak"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"sesak"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> dari <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> dipilih"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Kategori data untuk kartu agregasi ini"</string>
 </resources>

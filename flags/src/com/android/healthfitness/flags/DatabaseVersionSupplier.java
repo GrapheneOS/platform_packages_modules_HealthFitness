@@ -16,11 +16,13 @@
 
 package com.android.healthfitness.flags;
 
+import android.annotation.Hide;
+
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.function.BooleanSupplier;
 
-/** @hide */
+@Hide
 public final class DatabaseVersionSupplier {
 
     private final int mLastRolledOutVersion;

@@ -44,30 +44,29 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.getInt
 import static com.android.server.healthconnect.storage.utils.StorageUtils.isNullValue;
 import static com.android.server.healthconnect.storage.utils.WhereClauses.LogicalOperator.AND;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.HealthFitnessStatsLog;
-import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.datatypes.AggregationType;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.internal.datatypes.ExerciseLapInternal;
 import android.health.connect.internal.datatypes.ExerciseSegmentInternal;
 import android.health.connect.internal.datatypes.ExerciseSessionRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
-import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.logging.ExerciseRoutesLogger;
 import com.android.server.healthconnect.common.logging.ExerciseRoutesLogger.Operations;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.RecordReadTableRequest;
-import com.android.server.healthconnect.fitness.RecordUpsertTableRequest;
 import com.android.server.healthconnect.fitness.aggregation.AggregateParams;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
+import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.storage.request.AlterTableRequest;
 import com.android.server.healthconnect.storage.request.CreateTableRequest;
 import com.android.server.healthconnect.storage.request.ReadTableRequest;
@@ -82,15 +81,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
 /**
  * Helper class for ExerciseSessionRecord.
- *
- * @hide
  */
+@Hide
 public final class ExerciseSessionRecordHelper
         extends IntervalRecordHelper<ExerciseSessionRecordInternal> {
     private static final String TAG = "ExerciseSessionRecordHelper";
@@ -109,6 +108,11 @@ public final class ExerciseSessionRecordHelper
     private static final int ROUTE_READ_ACCESS_TYPE_NONE = 0;
     private static final int ROUTE_READ_ACCESS_TYPE_OWN = 1;
     private static final int ROUTE_READ_ACCESS_TYPE_ALL = 2;
+
+    // These weights are assigned based on size of individual sample for each type.
+    private static final int ROUTE_LOCATION_SAMPLE_WEIGHT = 3;
+    private static final int LAP_SAMPLE_WEIGHT = 2;
+    private static final int SEGMENT_SAMPLE_WEIGHT = 3;
 
     public ExerciseSessionRecordHelper() {
         super(RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION);
@@ -134,30 +138,31 @@ public final class ExerciseSessionRecordHelper
                     StorageUtils.getCursorUUID(cursor, PLANNED_EXERCISE_SESSION_ID_COLUMN_NAME));
         }
 
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()
-                && !isNullValue(cursor, RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME)) {
+        if (!isNullValue(cursor, RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME)) {
             exerciseSessionRecord.setRateOfPerceivedExertion(
                     (float) getCursorDouble(cursor, RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME));
         }
 
-        // The table might contain duplicates because of 2 left joins, use sets to remove them.
-        ArraySet<ExerciseLapInternal> lapsSet = new ArraySet<>();
-        ArraySet<ExerciseSegmentInternal> segmentsSet = new ArraySet<>();
-        do {
-            // Populate lap and segments from each row.
-            ExerciseLapRecordHelper.populateLapIfRecorded(cursor, lapsSet);
-            ExerciseSegmentRecordHelper.updateSetWithRecordedSegment(cursor, segmentsSet);
-        } while (cursor.moveToNext() && uuid.equals(getCursorUUID(cursor, UUID_COLUMN_NAME)));
-        // In case we hit another record, move the cursor back to read next record in outer
-        // RecordHelper#getInternalRecords loop.
-        cursor.moveToPrevious();
+        if (!Flags.optimizeChildReads()) {
+            // The table might contain duplicates because of 2 left joins, use sets to remove them.
+            ArraySet<ExerciseLapInternal> lapsSet = new ArraySet<>();
+            ArraySet<ExerciseSegmentInternal> segmentsSet = new ArraySet<>();
+            do {
+                // Populate lap and segments from each row.
+                ExerciseLapRecordHelper.populateLapIfRecorded(cursor, lapsSet);
+                ExerciseSegmentRecordHelper.updateSetWithRecordedSegment(cursor, segmentsSet);
+            } while (cursor.moveToNext() && uuid.equals(getCursorUUID(cursor, UUID_COLUMN_NAME)));
+            // In case we hit another record, move the cursor back to read next record in outer
+            // RecordHelper#getInternalRecords loop.
+            cursor.moveToPrevious();
 
-        if (!lapsSet.isEmpty()) {
-            exerciseSessionRecord.setExerciseLaps(lapsSet.stream().toList());
-        }
+            if (!lapsSet.isEmpty()) {
+                exerciseSessionRecord.setExerciseLaps(lapsSet.stream().toList());
+            }
 
-        if (!segmentsSet.isEmpty()) {
-            exerciseSessionRecord.setExerciseSegments(segmentsSet.stream().toList());
+            if (!segmentsSet.isEmpty()) {
+                exerciseSessionRecord.setExerciseSegments(segmentsSet.stream().toList());
+            }
         }
         return exerciseSessionRecord;
     }
@@ -198,11 +203,9 @@ public final class ExerciseSessionRecordHelper
         } else {
             contentValues.putNull(PLANNED_EXERCISE_SESSION_ID_COLUMN_NAME);
         }
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            contentValues.put(
-                    RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME,
-                    exerciseSessionRecord.getRateOfPerceivedExertion());
-        }
+        contentValues.put(
+                RATE_OF_PERCEIVED_EXERTION_COLUMN_NAME,
+                exerciseSessionRecord.getRateOfPerceivedExertion());
     }
 
     @Override
@@ -237,14 +240,14 @@ public final class ExerciseSessionRecordHelper
 
     @Override
     public List<TableColumnPair> getChildTablesWithRowsToBeDeletedDuringUpdate(
-            @Nullable ArrayMap<String, Boolean> extraWritePermissionToState) {
+            Set<String> grantedPerRecordWritePermissions) {
         ArrayList<TableColumnPair> childTablesToDelete = new ArrayList<>();
         childTablesToDelete.add(new TableColumnPair(EXERCISE_LAPS_RECORD_TABLE_NAME, PARENT_KEY));
         childTablesToDelete.add(
                 new TableColumnPair(EXERCISE_SEGMENT_RECORD_TABLE_NAME, PARENT_KEY));
 
         // If on session update app doesn't have granted write_route, then we leave the route as is.
-        if (canWriteExerciseRoute(extraWritePermissionToState)) {
+        if (grantedPerRecordWritePermissions.contains(WRITE_EXERCISE_ROUTE)) {
             childTablesToDelete.add(
                     new TableColumnPair(EXERCISE_ROUTE_RECORD_TABLE_NAME, PARENT_KEY));
         }
@@ -253,16 +256,10 @@ public final class ExerciseSessionRecordHelper
 
     @Override
     protected void updateUpsertValuesIfRequired(
-            ContentValues values,
-            @Nullable ArrayMap<String, Boolean> extraWritePermissionToStateMap) {
-        if (extraWritePermissionToStateMap == null || extraWritePermissionToStateMap.isEmpty()) {
-            // Use default logic for internal apis flows (apk migration and b&r)
-            return;
-        }
-
+            ContentValues values, Set<String> grantedPerRecordWritePermissions) {
         // If app doesn't have granted write_route, then we ignore input hasRoute
         // value and use current value if recorded.
-        if (!canWriteExerciseRoute(extraWritePermissionToStateMap)) {
+        if (!grantedPerRecordWritePermissions.contains(WRITE_EXERCISE_ROUTE)) {
             values.remove(HAS_ROUTE_COLUMN_NAME);
         }
     }
@@ -312,56 +309,89 @@ public final class ExerciseSessionRecordHelper
     }
 
     @Override
+    @Nullable
     SqlJoin getJoinForReadRequest() {
+        if (Flags.optimizeChildReads()) {
+            return null;
+        }
+
         return ExerciseLapRecordHelper.getJoinReadRequest(getMainTableName())
                 .attachJoin(ExerciseSegmentRecordHelper.getJoinReadRequest(getMainTableName()));
     }
 
     @Override
-    List<ReadTableRequest> getExtraDataReadRequests(
-            ReadRecordsRequestParcel request,
+    public List<ReadTableRequest> getChildDataReadRequests(
+            List<RecordInternal<?>> records,
             String callingPackageName,
-            long startDateAccessMillis,
             Set<String> grantedExtraReadPermissions,
             boolean isInForeground,
             AppInfoHelper appInfoHelper) {
+        List<ReadTableRequest> extraRequests = new ArrayList<>();
+
+        if (records.isEmpty()) {
+            return extraRequests;
+        }
+
+        List<Integer> rowIds = records.stream().map(RecordInternal::getRowId).toList();
+        WhereClauses inClause = new WhereClauses(AND);
+        inClause.addWhereInIntsClause(PARENT_KEY_COLUMN_NAME, rowIds);
+
+        if (Flags.optimizeChildReads()) {
+            ReadTableRequest lapsRequest = new ReadTableRequest(EXERCISE_LAPS_RECORD_TABLE_NAME);
+            lapsRequest.setWhereClause(inClause);
+            extraRequests.add(lapsRequest);
+
+            ReadTableRequest segmentsRequest =
+                    new ReadTableRequest(EXERCISE_SEGMENT_RECORD_TABLE_NAME);
+            segmentsRequest.setWhereClause(inClause);
+            extraRequests.add(segmentsRequest);
+        }
+
         int routeAccessType =
                 getExerciseRouteReadAccessType(grantedExtraReadPermissions, isInForeground);
 
         if (routeAccessType == ROUTE_READ_ACCESS_TYPE_NONE) {
-            return Collections.emptyList();
+            return extraRequests;
         }
 
         boolean enforceSelfRead = routeAccessType == ROUTE_READ_ACCESS_TYPE_OWN;
-        if (enforceSelfRead && appInfoHelper.getAppInfoId(callingPackageName) == DEFAULT_LONG) {
-            // Calling app hasn't written anything, so no need for additional queries.
-            return Collections.emptyList();
+        long callingAppInfoId = appInfoHelper.getAppInfoId(callingPackageName);
+
+        if (enforceSelfRead && callingAppInfoId == DEFAULT_LONG) {
+            return extraRequests;
         }
 
-        WhereClauses sessionsWithAccessibleRouteClause =
-                getReadTableWhereClause(
-                        request,
-                        callingPackageName,
-                        enforceSelfRead,
-                        startDateAccessMillis,
-                        appInfoHelper);
+        ReadTableRequest routeReadRequest = new ReadTableRequest(EXERCISE_ROUTE_RECORD_TABLE_NAME);
+        if (enforceSelfRead) {
+            // Filter session IDs to only include those created by the calling app, so that we only
+            // read routes for owned sessions.
+            List<Integer> ownSessionRowIds =
+                    records.stream()
+                            .filter(r -> r.getAppInfoId() == callingAppInfoId)
+                            .map(RecordInternal::getRowId)
+                            .toList();
+            if (!ownSessionRowIds.isEmpty()) {
+                WhereClauses ownRouteWhereClause = new WhereClauses(AND);
+                ownRouteWhereClause.addWhereInIntsClause(PARENT_KEY_COLUMN_NAME, ownSessionRowIds);
+                routeReadRequest.setWhereClause(ownRouteWhereClause);
+                extraRequests.add(routeReadRequest);
+            }
+        } else {
+            routeReadRequest.setWhereClause(inClause);
+            extraRequests.add(routeReadRequest);
+        }
 
-        ReadTableRequest sessionIdsRequest =
-                getSessionIdsRequest(sessionsWithAccessibleRouteClause)
-                        .setOrderBy(getOrderByClause(request))
-                        .setLimit(getLimitSize(request));
-
-        return List.of(getRouteReadRequest(sessionIdsRequest));
+        return extraRequests;
     }
 
     /** Returns extra permissions required to write given record. */
     @Override
-    public List<String> getRequiredExtraWritePermissions(RecordInternal<?> recordInternal) {
+    public Set<String> getPerRecordWritePermissions(RecordInternal<?> recordInternal) {
         ExerciseSessionRecordInternal session = (ExerciseSessionRecordInternal) recordInternal;
         if (session.getRoute() != null) {
-            return Collections.singletonList(WRITE_EXERCISE_ROUTE);
+            return Set.of(WRITE_EXERCISE_ROUTE);
         }
-        return Collections.emptyList();
+        return Set.of();
     }
 
     /** Returns permissions required to read extra record data. */
@@ -371,46 +401,12 @@ public final class ExerciseSessionRecordHelper
         return List.of(READ_EXERCISE_ROUTE, READ_EXERCISE_ROUTES, WRITE_EXERCISE_ROUTE);
     }
 
-    public List<String> getExtraWritePermissions() {
+    @Override
+    public Set<String> getAllPerRecordWritePermissions() {
         // If an app has write_route permission, we update existing route.
         // If app doesn't have this permission and wants to update non-route session data,
         // we don't change recorded route.
-        return List.of(WRITE_EXERCISE_ROUTE);
-    }
-
-    @Override
-    List<ReadTableRequest> getExtraDataReadRequests(
-            String callingPackageName,
-            List<UUID> uuids,
-            long startDateAccess,
-            Set<String> grantedExtraReadPermissions,
-            boolean isInForeground,
-            AppInfoHelper appInfoHelper) {
-        int routeAccessType =
-                getExerciseRouteReadAccessType(grantedExtraReadPermissions, isInForeground);
-
-        if (routeAccessType == ROUTE_READ_ACCESS_TYPE_NONE) {
-            return Collections.emptyList();
-        }
-
-        WhereClauses sessionsWithAccessibleRouteClause =
-                new WhereClauses(AND)
-                        .addWhereInClauseWithoutQuotes(
-                                UUID_COLUMN_NAME, StorageUtils.getListOfHexStrings(uuids))
-                        .addWhereLaterThanTimeClause(getStartTimeColumnName(), startDateAccess);
-
-        if (routeAccessType == ROUTE_READ_ACCESS_TYPE_OWN) {
-            long callingAppInfoId = appInfoHelper.getAppInfoId(callingPackageName);
-            if (callingAppInfoId == DEFAULT_LONG) {
-                // Calling app hasn't written anything, so no need for additional queries.
-                return Collections.emptyList();
-            }
-            sessionsWithAccessibleRouteClause.addWhereInLongsClause(
-                    APP_INFO_ID_COLUMN_NAME, List.of(callingAppInfoId));
-        }
-
-        return List.of(
-                getRouteReadRequest(getSessionIdsRequest(sessionsWithAccessibleRouteClause)));
+        return Set.of(WRITE_EXERCISE_ROUTE);
     }
 
     @Override
@@ -423,10 +419,34 @@ public final class ExerciseSessionRecordHelper
             rowIdToSessionMap.put(session.getRowId(), session);
         }
 
+        int lapTimeIndex =
+                cursorExtraData.getColumnIndex(ExerciseLapRecordHelper.getStartTimeColumnName());
+        int segmentTimeIndex =
+                cursorExtraData.getColumnIndex(
+                        ExerciseSegmentRecordHelper.getStartTimeColumnName());
+        int routeTimeIndex =
+                cursorExtraData.getColumnIndex(
+                        ExerciseRouteRecordHelper.ROUTE_LOCATION_TIME_IN_MILLIS_COLUMN_NAME);
+
         while (cursorExtraData.moveToNext()) {
             int rowId = getCursorInt(cursorExtraData, PARENT_KEY_COLUMN_NAME);
             var session = rowIdToSessionMap.get(rowId);
-            if (session != null) {
+            if (session == null) {
+                continue;
+            }
+
+            if (Flags.optimizeChildReads()) {
+                if (lapTimeIndex != -1 && !cursorExtraData.isNull(lapTimeIndex)) {
+                    session.addExerciseLap(ExerciseLapRecordHelper.populateLap(cursorExtraData));
+                }
+
+                if (segmentTimeIndex != -1 && !cursorExtraData.isNull(segmentTimeIndex)) {
+                    session.addExerciseSegment(
+                            ExerciseSegmentRecordHelper.populateSegment(cursorExtraData));
+                }
+            }
+
+            if (routeTimeIndex != -1 && !cursorExtraData.isNull(routeTimeIndex)) {
                 session.addRouteLocation(
                         ExerciseRouteRecordHelper.populateLocation(cursorExtraData));
             }
@@ -489,10 +509,9 @@ public final class ExerciseSessionRecordHelper
 
     @Override
     public List<RecordReadTableRequest> getReadRequestsForRecordsModifiedByUpsertion(
-            UUID upsertedRecordId, RecordUpsertTableRequest upsertTableRequest, long appId) {
+            RecordInternal<?> record) {
         List<RecordReadTableRequest> result = new ArrayList<>();
-        ExerciseSessionRecordInternal session =
-                (ExerciseSessionRecordInternal) upsertTableRequest.getRecordInternal();
+        ExerciseSessionRecordInternal session = (ExerciseSessionRecordInternal) record;
         RecordHelper plannedExerciseSessionRecordHelper =
                 InternalHealthConnectMappings.getInstance()
                         .getRecordHelper(RECORD_TYPE_PLANNED_EXERCISE_SESSION);
@@ -517,7 +536,8 @@ public final class ExerciseSessionRecordHelper
                                     + StorageUtils.getHexString(
                                             session.getPlannedExerciseSessionId())
                                     + ","
-                                    + appId
+                                    // TODO(b/445095507): Query the correct app id.
+                                    + session.getAppInfoId()
                                     + "))";
                         }
                     };
@@ -535,12 +555,70 @@ public final class ExerciseSessionRecordHelper
                         COMPLETED_SESSION_ID_COLUMN_NAME));
         WhereClauses whereStatement = new WhereClauses(WhereClauses.LogicalOperator.AND);
         whereStatement.addWhereEqualsClause(
-                COMPLETED_SESSION_ID_COLUMN_NAME, StorageUtils.getHexString(upsertedRecordId));
+                COMPLETED_SESSION_ID_COLUMN_NAME, StorageUtils.getHexString(session.getUuid()));
         affectedTrainingPlanReadRequest.setWhereClause(whereStatement);
         result.add(
                 new RecordReadTableRequest(
                         affectedTrainingPlanReadRequest, plannedExerciseSessionRecordHelper));
         return result;
+    }
+
+    @Override
+    public Map<Integer, Integer> getSampleCounts(
+            TransactionManager transactionManager, List<Integer> rowIds) {
+        if (rowIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<Integer, Integer> counts = new HashMap<>();
+        // Query route locations
+        updateCountsWithTable(
+                transactionManager,
+                EXERCISE_ROUTE_RECORD_TABLE_NAME,
+                rowIds,
+                counts,
+                ROUTE_LOCATION_SAMPLE_WEIGHT);
+        // Query laps
+        updateCountsWithTable(
+                transactionManager,
+                EXERCISE_LAPS_RECORD_TABLE_NAME,
+                rowIds,
+                counts,
+                LAP_SAMPLE_WEIGHT);
+        // Query segments
+        updateCountsWithTable(
+                transactionManager,
+                EXERCISE_SEGMENT_RECORD_TABLE_NAME,
+                rowIds,
+                counts,
+                SEGMENT_SAMPLE_WEIGHT);
+
+        return Collections.unmodifiableMap(counts);
+    }
+
+    private void updateCountsWithTable(
+            TransactionManager transactionManager,
+            String tableName,
+            List<Integer> rowIds,
+            Map<Integer, Integer> counts,
+            int weight) {
+        WhereClauses whereClauses = new WhereClauses(AND);
+        whereClauses.addWhereInIntsClause(PARENT_KEY_COLUMN_NAME, rowIds);
+
+        ReadTableRequest request =
+                new ReadTableRequest(tableName)
+                        .setColumnNames(List.of(PARENT_KEY_COLUMN_NAME))
+                        .setIncludeCount(true)
+                        .setWhereClause(whereClauses)
+                        .setGroupByColumns(List.of(PARENT_KEY_COLUMN_NAME));
+
+        try (Cursor cursor = transactionManager.read(request)) {
+            while (cursor.moveToNext()) {
+                int rowId = cursor.getInt(0);
+                int count = cursor.getInt(1);
+                counts.put(rowId, counts.getOrDefault(rowId, 0) + count * weight);
+            }
+        }
     }
 
     @Override
@@ -565,12 +643,6 @@ public final class ExerciseSessionRecordHelper
                         affectedTrainingPlanReadRequest, plannedExerciseSessionRecordHelper));
     }
 
-    private boolean canWriteExerciseRoute(
-            @Nullable ArrayMap<String, Boolean> extraWritePermissionToState) {
-        return extraWritePermissionToState != null
-                && Boolean.TRUE.equals(extraWritePermissionToState.get(WRITE_EXERCISE_ROUTE));
-    }
-
     private int getNumberOfRecordsWithExerciseRoutes(List<RecordInternal<?>> recordInternals) {
 
         int numberOfRecordsWithExerciseRoutes = 0;
@@ -584,22 +656,6 @@ public final class ExerciseSessionRecordHelper
             }
         }
         return numberOfRecordsWithExerciseRoutes;
-    }
-
-    /** Same as the original request but for session IDs only */
-    private ReadTableRequest getSessionIdsRequest(WhereClauses whereClauses) {
-        return new ReadTableRequest(getMainTableName())
-                .setColumnNames(List.of(PRIMARY_COLUMN_NAME))
-                .setWhereClause(whereClauses);
-    }
-
-    private ReadTableRequest getRouteReadRequest(ReadTableRequest sessionIdsRequest) {
-        ReadTableRequest routeReadRequest = new ReadTableRequest(EXERCISE_ROUTE_RECORD_TABLE_NAME);
-
-        WhereClauses inClause = new WhereClauses(AND);
-        inClause.addWhereInSQLRequestClause(PARENT_KEY_COLUMN_NAME, sessionIdsRequest);
-        routeReadRequest.setWhereClause(inClause);
-        return routeReadRequest;
     }
 
     private int getExerciseRouteReadAccessType(

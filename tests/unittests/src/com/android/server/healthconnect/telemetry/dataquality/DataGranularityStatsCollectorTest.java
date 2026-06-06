@@ -16,8 +16,6 @@
 
 package com.android.server.healthconnect.telemetry.dataquality;
 
-import static com.android.healthfitness.flags.Flags.FLAG_LATENCY_METRICS_FLAG;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
@@ -27,6 +25,7 @@ import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.ElevationGainedRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.ExerciseSessionType;
+import android.health.connect.datatypes.FloorsClimbedRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.PowerRecord;
@@ -43,8 +42,7 @@ import android.health.connect.datatypes.units.TemperatureDelta;
 import android.health.connect.datatypes.units.Velocity;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -57,13 +55,14 @@ import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,12 +72,16 @@ public class DataGranularityStatsCollectorTest {
 
     private static final String TEST_PACKAGE_NAME = "test.package.name";
     private static final String TEST_PACKAGE_NAME_TWO = "test.package.name.two";
+    private static final Instant NOW = Instant.parse("2023-01-01T12:00:00Z");
 
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
+    private final Clock mClock = Clock.fixed(NOW, ZoneOffset.UTC);
     private DataGranularityStatsCollector mDataGranularityStatsCollector;
     private FitnessTestUtils mFitnessTestUtils;
 
@@ -89,6 +92,7 @@ public class DataGranularityStatsCollectorTest {
                 HealthConnectInjectorImpl.newBuilderForTest(context)
                         .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .setClock(mClock)
                         .build();
         mDataGranularityStatsCollector = healthConnectInjector.getDataGranularityStatsCollector();
         mFitnessTestUtils = new FitnessTestUtils(healthConnectInjector);
@@ -98,32 +102,29 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_noSessions_returnsEmptyList() {
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         assertThat(stats).isEmpty();
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_noSeriesData_returnsEmptyList() {
-        Instant sessionStartTime = Instant.now().minus(1, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         assertThat(stats).hasSize(0);
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekExerciseSessionsGranularityStats_oneSeriesSample_returnsSessionDurationAsGranularity() {
-        Instant sessionStartTime = Instant.now().minus(1, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
         long sessionDuration = sessionEndTime.toEpochMilli() - sessionStartTime.toEpochMilli();
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME_TWO);
@@ -134,7 +135,7 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfSamplesToInsert= */ 1);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         assertThat(stats).hasSize(6);
         for (DataGranularityStatsCollector.GranularityStats stat : stats) {
@@ -144,10 +145,9 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekActiveDataSessionsGranularityStats_withSeriesData_calculatesGranularity() {
-        Instant sessionStartTime = Instant.now().minus(2, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
         long sessionDurationMillis =
                 sessionEndTime.toEpochMilli() - sessionStartTime.toEpochMilli();
@@ -184,7 +184,7 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfSamplesToInsert= */ 2);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         List<DataGranularityStatsCollector.GranularityStats> expectedStats =
                 List.of(
@@ -217,10 +217,9 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekExerciseSessionsGranularityStats_multipleSessions_calculatesGranularity() {
-        Instant sessionOneStartTime = Instant.now().minus(3, ChronoUnit.DAYS);
+        Instant sessionOneStartTime = NOW.minus(3, ChronoUnit.DAYS);
         Instant sessionOneEndTime = sessionOneStartTime.plus(1, ChronoUnit.HOURS);
         long sessionOneDuration =
                 sessionOneEndTime.toEpochMilli() - sessionOneStartTime.toEpochMilli();
@@ -231,7 +230,7 @@ public class DataGranularityStatsCollectorTest {
                 TEST_PACKAGE_NAME,
                 /* numberOfSamplesToInsert= */ 20);
 
-        Instant sessionTwoStartTime = Instant.now().minus(4, ChronoUnit.DAYS);
+        Instant sessionTwoStartTime = NOW.minus(4, ChronoUnit.DAYS);
         Instant sessionTwoEndTime = sessionTwoStartTime.plus(2, ChronoUnit.HOURS);
         long sessionTwoDuration =
                 sessionTwoEndTime.toEpochMilli() - sessionTwoStartTime.toEpochMilli();
@@ -243,7 +242,7 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfSamplesToInsert= */ 50);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         // 2 sessions * 6 data types = 12 stats
         assertThat(stats).hasSize(12);
@@ -269,27 +268,8 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @DisableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void flagDisabled_getLastWeekActiveDataSessionsGranularityStats_emptyListReturned() {
-        Instant sessionStartTime = Instant.now().minus(1, ChronoUnit.DAYS);
-        Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
-        insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME_TWO);
-        insertSeriesData(
-                sessionStartTime,
-                sessionEndTime,
-                TEST_PACKAGE_NAME_TWO,
-                /* numberOfSamplesToInsert= */ 1);
-
-        List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
-
-        assertThat(stats).hasSize(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_seriesOutsideSessionIsIgnored() {
-        Instant sessionStartTime = Instant.now().minus(1, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
         long sessionDuration = sessionEndTime.toEpochMilli() - sessionStartTime.toEpochMilli();
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME_TWO);
@@ -312,7 +292,7 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfSamplesToInsert= */ 2);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
         long granularity = sessionDuration / 5; // number of series inserted during session
 
         assertThat(stats).hasSize(1); // Only Heart Rate is present
@@ -326,9 +306,8 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekActiveDataSessionsGranularityStats_seriesFromOtherPackagesIsIgnored() {
-        Instant sessionStartTime = Instant.now().minus(1, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(8, ChronoUnit.HOURS);
         long sessionDuration = sessionEndTime.toEpochMilli() - sessionStartTime.toEpochMilli();
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME_TWO);
@@ -344,7 +323,7 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfSamplesToInsert= */ 5);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
         long granularity = sessionDuration / 5;
 
         assertThat(stats).hasSize(1); // Only HR data from valid package
@@ -355,9 +334,8 @@ public class DataGranularityStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void getLastWeekExercise_intervalData_calculatesGranularity() {
-        Instant sessionStartTime = Instant.now().minus(2, ChronoUnit.DAYS);
+    public void getAllGranularityStatsForLastWeek_activeIntervalData_calculatesGranularity() {
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
         insertStepsRecord(
@@ -385,9 +363,14 @@ public class DataGranularityStatsCollectorTest {
                 TEST_PACKAGE_NAME,
                 /* durationOfEachRecordInMillis= */ 5000L,
                 /* numberOfRecordsToInsert= */ 3);
+        insertFloorsClimbedRecord(
+                sessionStartTime,
+                TEST_PACKAGE_NAME,
+                /* durationOfEachRecordInMillis= */ 1000L,
+                /* numberOfRecordsToInsert= */ 9);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         List<DataGranularityStatsCollector.GranularityStats> expectedStats =
                 List.of(
@@ -410,15 +393,18 @@ public class DataGranularityStatsCollectorTest {
                         new DataGranularityStatsCollector.GranularityStats(
                                 TEST_PACKAGE_NAME,
                                 RecordTypeIdentifier.RECORD_TYPE_ELEVATION_GAINED,
-                                /* granularity= */ 5000L));
+                                /* granularity= */ 5000L),
+                        new DataGranularityStatsCollector.GranularityStats(
+                                TEST_PACKAGE_NAME,
+                                RecordTypeIdentifier.RECORD_TYPE_FLOORS_CLIMBED,
+                                /* granularity= */ 1000L));
 
         assertThat(stats).containsExactlyElementsIn(expectedStats);
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void getLastWeekExerciseSessionsGranularityStats_sessionOlderThanAWeek_isIgnored() {
-        Instant sessionStartTime = Instant.now().minus(8, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(8, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
         insertSeriesData(
@@ -428,16 +414,15 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfSamplesToInsert= */ 10);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         assertThat(stats).isEmpty();
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
             getLastWeekExerciseSessionsGranularityStats_withSeriesAndIntervalData_calculatesGranularity() {
-        Instant sessionStartTime = Instant.now().minus(2, ChronoUnit.DAYS);
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
         long sessionDurationMillis =
                 sessionEndTime.toEpochMilli() - sessionStartTime.toEpochMilli();
@@ -463,14 +448,10 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfRecordsToInsert= */ 10);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         List<DataGranularityStatsCollector.GranularityStats> expectedStats =
                 List.of(
-                        new DataGranularityStatsCollector.GranularityStats(
-                                TEST_PACKAGE_NAME,
-                                RecordTypeIdentifier.RECORD_TYPE_HEART_RATE,
-                                /* granularity= */ sessionDurationMillis / 180),
                         new DataGranularityStatsCollector.GranularityStats(
                                 TEST_PACKAGE_NAME,
                                 RecordTypeIdentifier.RECORD_TYPE_STEPS,
@@ -478,15 +459,18 @@ public class DataGranularityStatsCollectorTest {
                         new DataGranularityStatsCollector.GranularityStats(
                                 TEST_PACKAGE_NAME,
                                 RecordTypeIdentifier.RECORD_TYPE_DISTANCE,
-                                /* granularity= */ 2000L));
+                                /* granularity= */ 2000L),
+                        new DataGranularityStatsCollector.GranularityStats(
+                                TEST_PACKAGE_NAME,
+                                RecordTypeIdentifier.RECORD_TYPE_HEART_RATE,
+                                /* granularity= */ sessionDurationMillis / 180));
 
         assertThat(stats).containsExactlyElementsIn(expectedStats);
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void getLastWeekExercise_intervalDataFromOtherPackage_isIgnored() {
-        Instant sessionStartTime = Instant.now().minus(2, ChronoUnit.DAYS);
+    public void getAllGranularityStatsForLastWeek_intervalDataFromOtherPackage_isPassive() {
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
         insertStepsRecord(
@@ -500,38 +484,44 @@ public class DataGranularityStatsCollectorTest {
                 /* durationOfEachRecordInMillis= */ 2000L,
                 /* numberOfRecordsToInsert= */ 10);
 
-        List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
 
-        assertThat(stats).hasSize(1);
-        DataGranularityStatsCollector.GranularityStats stat = stats.get(0);
-        assertThat(stat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
-        assertThat(stat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_STEPS);
-        assertThat(stat.granularity()).isEqualTo(1000L);
+        assertThat(allStats.activeStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats activeStat = allStats.activeStats().get(0);
+        assertThat(activeStat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(activeStat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_STEPS);
+        assertThat(activeStat.granularity()).isEqualTo(1000L);
+
+        assertThat(allStats.passiveStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats passiveStat = allStats.passiveStats().get(0);
+        assertThat(passiveStat.packageName()).isEqualTo(TEST_PACKAGE_NAME_TWO);
+        assertThat(passiveStat.recordIdentifier())
+                .isEqualTo(RecordTypeIdentifier.RECORD_TYPE_DISTANCE);
+        assertThat(passiveStat.granularity()).isEqualTo(2000L);
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
-    public void getLastWeekExercise_intervalDataOutsideSession_isIgnored() {
-        Instant sessionStartTime = Instant.now().minus(2, ChronoUnit.DAYS);
+    public void getAllGranularityStatsForLastWeek_intervalDataOutsideSession_isPassive() {
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
         Instant sessionEndTime = sessionStartTime.plus(30, ChronoUnit.MINUTES);
         insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
 
-        // This one is inside the session
+        // This one is inside the session (active)
         insertStepsRecord(
                 sessionStartTime,
                 TEST_PACKAGE_NAME,
                 /* durationOfEachRecordInMillis= */ 1000L,
                 /* numberOfRecordsToInsert= */ 1);
 
-        // This one starts before the session
+        // This one starts before the session (passive)
         insertDistanceRecord(
                 sessionStartTime.minus(1, ChronoUnit.MINUTES),
                 TEST_PACKAGE_NAME,
                 /* durationOfEachRecordInMillis= */ 2000L,
                 /* numberOfRecordsToInsert= */ 1);
 
-        // This one starts during, but ends after
+        // This one starts during, but ends after (passive)
         insertActiveCaloriesBurnedRecord(
                 sessionEndTime.minus(1, ChronoUnit.MINUTES),
                 TEST_PACKAGE_NAME,
@@ -539,29 +529,30 @@ public class DataGranularityStatsCollectorTest {
                 // 2 minutes, so ends after session
                 /* numberOfRecordsToInsert= */ 1);
 
-        // This one starts after the session
+        // This one starts after the session (passive)
         insertTotalCaloriesBurnedRecord(
                 sessionEndTime.plus(1, ChronoUnit.MINUTES),
                 TEST_PACKAGE_NAME,
-                /* durationOfEachRecordInMillis= */ 1000L,
+                /* durationOfEachRecordInMillis= */ 1240L,
                 /* numberOfRecordsToInsert= */ 1);
 
-        List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
 
-        assertThat(stats).hasSize(1);
-        DataGranularityStatsCollector.GranularityStats stat = stats.get(0);
-        assertThat(stat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
-        assertThat(stat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_STEPS);
-        assertThat(stat.granularity()).isEqualTo(1000L);
+        assertThat(allStats.activeStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats activeStat = allStats.activeStats().get(0);
+        assertThat(activeStat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(activeStat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_STEPS);
+        assertThat(activeStat.granularity()).isEqualTo(1000L);
+
+        assertThat(allStats.passiveStats()).hasSize(3);
     }
 
     @Test
-    @EnableFlags(FLAG_LATENCY_METRICS_FLAG)
     public void
-            getLastWeekExerciseSessionsGranularityStats_multipleSessionsSamePackage_calculatesGranularity() {
+            getAllGranularityStatsForLastWeek_multipleSessionsSamePackage_calculatesGranularity() {
         // Session 1
-        Instant sessionOneStartTime = Instant.now().minus(3, ChronoUnit.DAYS);
+        Instant sessionOneStartTime = NOW.minus(3, ChronoUnit.DAYS);
         Instant sessionOneEndTime = sessionOneStartTime.plus(1, ChronoUnit.HOURS);
         long sessionOneDuration =
                 sessionOneEndTime.toEpochMilli() - sessionOneStartTime.toEpochMilli();
@@ -578,7 +569,7 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfRecordsToInsert= */ 10);
 
         // Session 2
-        Instant sessionTwoStartTime = Instant.now().minus(4, ChronoUnit.DAYS);
+        Instant sessionTwoStartTime = NOW.minus(4, ChronoUnit.DAYS);
         Instant sessionTwoEndTime = sessionTwoStartTime.plus(2, ChronoUnit.HOURS);
         long sessionTwoDuration =
                 sessionTwoEndTime.toEpochMilli() - sessionTwoStartTime.toEpochMilli();
@@ -595,31 +586,105 @@ public class DataGranularityStatsCollectorTest {
                 /* numberOfRecordsToInsert= */ 5);
 
         List<DataGranularityStatsCollector.GranularityStats> stats =
-                mDataGranularityStatsCollector.getLastWeekExerciseSessionsGranularityStats();
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek().activeStats();
 
         long sessionOneHrGranularity = sessionOneDuration / 20;
         long sessionTwoHrGranularity = sessionTwoDuration / 50;
+        long aggregatedStepsGranularity = (10 * 1000L + 5 * 2000L) / (10 + 5);
 
         List<DataGranularityStatsCollector.GranularityStats> expectedStats =
                 List.of(
                         new DataGranularityStatsCollector.GranularityStats(
                                 TEST_PACKAGE_NAME,
-                                RecordTypeIdentifier.RECORD_TYPE_HEART_RATE,
-                                /* granularity= */ sessionOneHrGranularity),
-                        new DataGranularityStatsCollector.GranularityStats(
-                                TEST_PACKAGE_NAME,
                                 RecordTypeIdentifier.RECORD_TYPE_STEPS,
-                                /* granularity= */ 1000L),
+                                aggregatedStepsGranularity),
                         new DataGranularityStatsCollector.GranularityStats(
                                 TEST_PACKAGE_NAME,
                                 RecordTypeIdentifier.RECORD_TYPE_HEART_RATE,
-                                sessionTwoHrGranularity),
+                                sessionOneHrGranularity),
                         new DataGranularityStatsCollector.GranularityStats(
                                 TEST_PACKAGE_NAME,
-                                RecordTypeIdentifier.RECORD_TYPE_STEPS,
-                                /* granularity= */ 2000L));
+                                RecordTypeIdentifier.RECORD_TYPE_HEART_RATE,
+                                sessionTwoHrGranularity));
 
         assertThat(stats).containsExactlyElementsIn(expectedStats);
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_returnsActiveAndPassiveStats() {
+        Instant sessionStartTime = NOW.minus(1, ChronoUnit.DAYS);
+        Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
+        insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
+        insertHeartRateSeriesData(
+                sessionStartTime,
+                sessionEndTime,
+                TEST_PACKAGE_NAME,
+                /* numberOfSamplesToInsert= */ 10);
+        insertStepsRecord(NOW.minus(2, ChronoUnit.DAYS), TEST_PACKAGE_NAME, 1000, 1);
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.passiveStats()).isNotEmpty();
+        assertThat(allStats.activeStats()).isNotEmpty();
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_passiveIntervalData_returnsPassiveStats() {
+        Instant recordStartTime = NOW.minus(1, ChronoUnit.DAYS);
+        insertStepsRecord(
+                recordStartTime,
+                TEST_PACKAGE_NAME,
+                /* durationOfEachRecordInMillis= */ 1000L,
+                /* numberOfRecordsToInsert= */ 10);
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.activeStats()).isEmpty();
+        assertThat(allStats.passiveStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats stat = allStats.passiveStats().get(0);
+        assertThat(stat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(stat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_STEPS);
+        assertThat(stat.granularity()).isEqualTo(1000L);
+    }
+
+    @Test
+    public void
+            getAllGranularityStatsForLastWeek_activeAndPassiveIntervalData_returnsCorrectStats() {
+        // Active data
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
+        Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
+        insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
+        insertStepsRecord(
+                sessionStartTime,
+                TEST_PACKAGE_NAME,
+                /* durationOfEachRecordInMillis= */ 1000L,
+                /* numberOfRecordsToInsert= */ 5);
+
+        // Passive data
+        Instant passiveRecordStartTime = NOW.minus(3, ChronoUnit.DAYS);
+        insertDistanceRecord(
+                passiveRecordStartTime,
+                TEST_PACKAGE_NAME,
+                /* durationOfEachRecordInMillis= */ 2000L,
+                /* numberOfRecordsToInsert= */ 10);
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.activeStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats activeStat = allStats.activeStats().get(0);
+        assertThat(activeStat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(activeStat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_STEPS);
+        assertThat(activeStat.granularity()).isEqualTo(1000L);
+
+        assertThat(allStats.passiveStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats passiveStat = allStats.passiveStats().get(0);
+        assertThat(passiveStat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(passiveStat.recordIdentifier())
+                .isEqualTo(RecordTypeIdentifier.RECORD_TYPE_DISTANCE);
+        assertThat(passiveStat.granularity()).isEqualTo(2000L);
     }
 
     private void insertExerciseSession(Instant startTime, Instant endTime, String packageName) {
@@ -851,5 +916,188 @@ public class DataGranularityStatsCollectorTest {
                             .toRecordInternal());
         }
         mFitnessTestUtils.insertRecords(packageName, records);
+    }
+
+    private void insertFloorsClimbedRecord(
+            Instant startTime,
+            String packageName,
+            long durationOfEachRecordInMillis,
+            int numberOfRecordsToInsert) {
+        List<RecordInternal<?>> records = new ArrayList<>(numberOfRecordsToInsert);
+        for (int i = 0; i < numberOfRecordsToInsert; i++) {
+            Instant intervalStartTime = startTime.plusMillis(durationOfEachRecordInMillis * i);
+            Instant intervalEndTime = intervalStartTime.plusMillis(durationOfEachRecordInMillis);
+            records.add(
+                    new FloorsClimbedRecord.Builder(
+                                    new Metadata.Builder().build(),
+                                    intervalStartTime,
+                                    intervalEndTime,
+                                    /* floors= */ 10.0)
+                            .build()
+                            .toRecordInternal());
+        }
+        mFitnessTestUtils.insertRecords(packageName, records);
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_passiveSeriesData_returnsPassiveStats() {
+        Instant now = NOW;
+        List<HeartRateRecord.HeartRateSample> heartRateSamples =
+                List.of(
+                        new HeartRateRecord.HeartRateSample(
+                                72, now.minus(2, ChronoUnit.DAYS)), // t1
+                        new HeartRateRecord.HeartRateSample(
+                                72, now.minus(2, ChronoUnit.DAYS).plusSeconds(10)), // t2, gap 10s
+                        new HeartRateRecord.HeartRateSample(
+                                72, now.minus(2, ChronoUnit.DAYS).plusSeconds(40)), // t3, gap 30s
+                        new HeartRateRecord.HeartRateSample(
+                                72, now.minus(2, ChronoUnit.DAYS).plusSeconds(60))); // t4, gap 20s
+        // Gaps in ms: 10000, 30000, 20000. Sorted: 10000, 20000, 30000. Median: 20000.
+        HeartRateRecord heartRateRecord =
+                new HeartRateRecord.Builder(
+                                new Metadata.Builder().build(),
+                                now.minus(3, ChronoUnit.DAYS),
+                                now.minus(1, ChronoUnit.DAYS),
+                                heartRateSamples)
+                        .build();
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, heartRateRecord.toRecordInternal());
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.activeStats()).isEmpty();
+        assertThat(allStats.passiveStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats stat = allStats.passiveStats().get(0);
+        assertThat(stat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(stat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_HEART_RATE);
+        assertThat(stat.granularity()).isEqualTo(20000L);
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_onePassiveSeriesDataPoint_granularityIsOneDay() {
+        Instant now = NOW;
+        List<HeartRateRecord.HeartRateSample> heartRateSamples =
+                List.of(new HeartRateRecord.HeartRateSample(72, now.minus(2, ChronoUnit.DAYS)));
+        HeartRateRecord heartRateRecord =
+                new HeartRateRecord.Builder(
+                                new Metadata.Builder().build(),
+                                now.minus(3, ChronoUnit.DAYS),
+                                now.minus(1, ChronoUnit.DAYS),
+                                heartRateSamples)
+                        .build();
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, heartRateRecord.toRecordInternal());
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.activeStats()).isEmpty();
+        assertThat(allStats.passiveStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats stat = allStats.passiveStats().get(0);
+        assertThat(stat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(stat.recordIdentifier()).isEqualTo(RecordTypeIdentifier.RECORD_TYPE_HEART_RATE);
+        assertThat(stat.granularity()).isEqualTo(24 * 60 * 60 * 1000L);
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_passiveSeriesDataOlderThanWeek_isIgnored() {
+        Instant now = NOW;
+        List<HeartRateRecord.HeartRateSample> heartRateSamples =
+                List.of(new HeartRateRecord.HeartRateSample(72, now.minus(8, ChronoUnit.DAYS)));
+        HeartRateRecord heartRateRecord =
+                new HeartRateRecord.Builder(
+                                new Metadata.Builder().build(),
+                                now.minus(9, ChronoUnit.DAYS),
+                                now.minus(8, ChronoUnit.DAYS),
+                                heartRateSamples)
+                        .build();
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, heartRateRecord.toRecordInternal());
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.passiveStats()).isEmpty();
+        assertThat(allStats.activeStats()).isEmpty();
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_activeAndPassiveSeriesData_returnsCorrectStats() {
+        // Active data
+        Instant sessionStartTime = NOW.minus(2, ChronoUnit.DAYS);
+        Instant sessionEndTime = sessionStartTime.plus(1, ChronoUnit.HOURS);
+        long sessionDuration = sessionEndTime.toEpochMilli() - sessionStartTime.toEpochMilli();
+        insertExerciseSession(sessionStartTime, sessionEndTime, TEST_PACKAGE_NAME);
+        insertHeartRateSeriesData(
+                sessionStartTime,
+                sessionEndTime,
+                TEST_PACKAGE_NAME,
+                /* numberOfSamplesToInsert= */ 10);
+
+        // Passive data
+        Instant now = NOW;
+        List<HeartRateRecord.HeartRateSample> passiveHeartRateSamples =
+                List.of(
+                        new HeartRateRecord.HeartRateSample(72, now.minus(3, ChronoUnit.DAYS)),
+                        new HeartRateRecord.HeartRateSample(
+                                72, now.minus(3, ChronoUnit.DAYS).plusSeconds(10)));
+        // 1 gap of 10s. Median is 10000.
+        HeartRateRecord heartRateRecord =
+                new HeartRateRecord.Builder(
+                                new Metadata.Builder().build(),
+                                now.minus(4, ChronoUnit.DAYS),
+                                now.minus(2, ChronoUnit.DAYS),
+                                passiveHeartRateSamples)
+                        .build();
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, heartRateRecord.toRecordInternal());
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.activeStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats activeStat = allStats.activeStats().get(0);
+        assertThat(activeStat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(activeStat.recordIdentifier())
+                .isEqualTo(RecordTypeIdentifier.RECORD_TYPE_HEART_RATE);
+        assertThat(activeStat.granularity()).isEqualTo(sessionDuration / 10);
+
+        assertThat(allStats.passiveStats()).hasSize(1);
+        DataGranularityStatsCollector.GranularityStats passiveStat = allStats.passiveStats().get(0);
+        assertThat(passiveStat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+        assertThat(passiveStat.recordIdentifier())
+                .isEqualTo(RecordTypeIdentifier.RECORD_TYPE_HEART_RATE);
+        assertThat(passiveStat.granularity()).isEqualTo(10000L);
+    }
+
+    @Test
+    public void getAllGranularityStatsForLastWeek_passiveSeriesStressTest() {
+        Instant startTime = NOW.minus(3, ChronoUnit.DAYS);
+        int numberOfSamples = 2 * 24 * 60 * 60; // 2 days worth of samples at 1 per second
+        List<HeartRateRecord.HeartRateSample> heartRateSamples = new ArrayList<>(numberOfSamples);
+        Instant sampleTime = startTime;
+        for (int i = 0; i < numberOfSamples; i++) {
+            heartRateSamples.add(
+                    new HeartRateRecord.HeartRateSample(/* beatsPerMinute= */ 72, sampleTime));
+            sampleTime = sampleTime.plusSeconds(1);
+        }
+
+        HeartRateRecord heartRateRecord =
+                new HeartRateRecord.Builder(
+                                new Metadata.Builder().build(),
+                                startTime,
+                                sampleTime, // End time is after the last sample
+                                heartRateSamples)
+                        .build();
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, heartRateRecord.toRecordInternal());
+
+        DataGranularityStatsCollector.AllGranularityStats allStats =
+                mDataGranularityStatsCollector.getAllGranularityStatsForLastWeek();
+
+        assertThat(allStats.activeStats()).isEmpty();
+        assertThat(allStats.passiveStats()).hasSize(2);
+        for (DataGranularityStatsCollector.GranularityStats stat : allStats.passiveStats()) {
+            assertThat(stat.packageName()).isEqualTo(TEST_PACKAGE_NAME);
+            assertThat(stat.recordIdentifier())
+                    .isEqualTo(RecordTypeIdentifier.RECORD_TYPE_HEART_RATE);
+            assertThat(stat.granularity()).isEqualTo(1000L);
+        }
     }
 }

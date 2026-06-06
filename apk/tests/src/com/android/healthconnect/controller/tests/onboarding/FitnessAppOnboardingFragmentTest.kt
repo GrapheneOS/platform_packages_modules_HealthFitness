@@ -17,7 +17,12 @@
 package com.android.healthconnect.controller.tests.onboarding
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
-import androidx.core.os.bundleOf
+import android.health.connect.common.DeviceUtils
+import android.healthconnect.testing.unittest.FakeDeviceUtils
+import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
@@ -46,6 +51,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.preference.HealthMainSwitchPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
 import com.android.healthconnect.controller.tests.TestActivity
+import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -58,11 +64,18 @@ import com.android.healthconnect.controller.utils.logging.FitnessAppOnboardingPa
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.UIAction
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -76,20 +89,29 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @UninstallModules(DeviceInfoUtilsModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class FitnessAppOnboardingFragmentTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val setFlagsRule = SetFlagsRule()
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     @BindValue val viewModel: FitnessAppOnboardingViewModel = mock()
     @BindValue val onboardingViewModel: OnboardingViewModel = mock()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var navHostController: TestNavHostController
 
     @Before
     fun setup() {
+        Dispatchers.setMain(testDispatcher)
+
         val context = InstrumentationRegistry.getInstrumentation().context
         hiltRule.inject()
         navHostController = TestNavHostController(context)
@@ -108,6 +130,7 @@ class FitnessAppOnboardingFragmentTest {
     @After
     fun tearDown() {
         reset(healthConnectLogger)
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -119,10 +142,10 @@ class FitnessAppOnboardingFragmentTest {
         }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scenario.onActivity { activity: TestActivity ->
@@ -133,9 +156,10 @@ class FitnessAppOnboardingFragmentTest {
                     assertThat(readCategory?.preferenceCount).isEqualTo(0)
                     assertThat(writeCategory?.preferenceCount).isEqualTo(0)
                 }
+                verify(healthConnectLogger, atLeast(1))
+                    .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
+                verify(healthConnectLogger).logPageImpression()
             }
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
     }
 
     @Test
@@ -153,10 +177,10 @@ class FitnessAppOnboardingFragmentTest {
             )
         }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scenario.onActivity { activity: TestActivity ->
@@ -172,11 +196,14 @@ class FitnessAppOnboardingFragmentTest {
                 scrollToBottomOfPreferenceScreen()
                 onView(withText("Distance")).perform(scrollTo()).check(matches(isDisplayed()))
                 onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
+                verify(healthConnectLogger, atLeast(1))
+                    .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
+                verify(healthConnectLogger).logPageImpression()
+                verify(healthConnectLogger, times(2))
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON
+                    )
             }
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger, times(2))
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON)
     }
 
     @Test
@@ -194,10 +221,10 @@ class FitnessAppOnboardingFragmentTest {
         }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scenario.onActivity { activity: TestActivity ->
@@ -213,11 +240,14 @@ class FitnessAppOnboardingFragmentTest {
                 scrollToBottomOfPreferenceScreen()
                 onView(withText("Distance")).perform(scrollTo()).check(matches(isDisplayed()))
                 onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
+                verify(healthConnectLogger, atLeast(1))
+                    .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
+                verify(healthConnectLogger).logPageImpression()
+                verify(healthConnectLogger, times(2))
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON
+                    )
             }
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger, times(2))
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON)
     }
 
     @Test
@@ -237,10 +267,10 @@ class FitnessAppOnboardingFragmentTest {
         }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scenario.onActivity { activity: TestActivity ->
@@ -256,11 +286,14 @@ class FitnessAppOnboardingFragmentTest {
                 scrollToBottomOfPreferenceScreen()
                 onView(withText("Distance")).perform(scrollTo()).check(matches(isDisplayed()))
                 onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
+                verify(healthConnectLogger, atLeast(1))
+                    .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
+                verify(healthConnectLogger).logPageImpression()
+                verify(healthConnectLogger, times(2))
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON
+                    )
             }
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger, times(2))
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON)
     }
 
     @Test
@@ -280,10 +313,10 @@ class FitnessAppOnboardingFragmentTest {
         }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scrollToBottomOfPreferenceScreen()
@@ -313,10 +346,10 @@ class FitnessAppOnboardingFragmentTest {
         }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scrollToBottomOfPreferenceScreen()
@@ -347,10 +380,10 @@ class FitnessAppOnboardingFragmentTest {
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(true) }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scenario.onActivity { activity: TestActivity ->
@@ -361,19 +394,26 @@ class FitnessAppOnboardingFragmentTest {
 
                     assertThat(mainSwitchPreference?.isChecked).isTrue()
                 }
+                verify(healthConnectLogger, atLeast(1))
+                    .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
+                verify(healthConnectLogger).logPageImpression()
+                verify(healthConnectLogger, times(2))
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_ALLOW_ALL_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_LEARN_MORE_LINK
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PRIVACY_POLICY_LINK
+                    )
             }
-        verify(healthConnectLogger, atLeast(1)).setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
-        verify(healthConnectLogger).logPageImpression()
-        verify(healthConnectLogger, times(2))
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_ALLOW_ALL_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_LEARN_MORE_LINK)
-        verify(healthConnectLogger)
-            .logImpression(
-                FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PRIVACY_POLICY_LINK
-            )
     }
 
     @Test
@@ -394,10 +434,10 @@ class FitnessAppOnboardingFragmentTest {
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
 
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 scenario.onActivity { activity: TestActivity ->
@@ -428,21 +468,20 @@ class FitnessAppOnboardingFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(true) }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 onView(withText("Allow all")).perform(click())
                 verify(viewModel).updateAllPermissions(false)
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_ALLOW_ALL_BUTTON,
+                        UIAction.ACTION_TOGGLE_OFF,
+                    )
             }
-
-        verify(healthConnectLogger)
-            .logInteraction(
-                FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_ALLOW_ALL_BUTTON,
-                UIAction.ACTION_TOGGLE_OFF,
-            )
     }
 
     @Test
@@ -462,24 +501,24 @@ class FitnessAppOnboardingFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 onView(withText("Allow all")).perform(click())
                 verify(viewModel).updateAllPermissions(true)
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_ALLOW_ALL_BUTTON,
+                        UIAction.ACTION_TOGGLE_ON,
+                    )
             }
-
-        verify(healthConnectLogger)
-            .logInteraction(
-                FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_ALLOW_ALL_BUTTON,
-                UIAction.ACTION_TOGGLE_ON,
-            )
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun backButton_doesNotGrantOrRevokePermissions() {
         whenever(viewModel.fitnessAppOnboardingFragmentState).then {
             MutableLiveData(
@@ -496,29 +535,37 @@ class FitnessAppOnboardingFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             ) {
                 navHostController.setGraph(R.navigation.onboarding_nav_graph)
                 navHostController.setCurrentDestination(R.id.fitnessAppOnboardingFragment)
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
-            .use { scenario ->
+            .use {
+                onIdle()
                 onView(withText("Back")).perform(click())
-                verify(viewModel, never()).done()
+                verify(viewModel, never()).legacyDone()
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
             }
-        verify(healthConnectLogger)
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON)
-        verify(healthConnectLogger)
-            .logInteraction(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON)
     }
 
     @Test
-    fun doneButton_grantsAndRevokesCorrectly() {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun backButton_doesNotGrantOrRevokePermissions_withReaderImprovements() = runTest {
         whenever(viewModel.fitnessAppOnboardingFragmentState).then {
             MutableLiveData(
                 FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState
@@ -534,26 +581,124 @@ class FitnessAppOnboardingFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             ) {
                 navHostController.setGraph(R.navigation.onboarding_nav_graph)
                 navHostController.setCurrentDestination(R.id.fitnessAppOnboardingFragment)
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
-            .use { scenario ->
+            .use {
+                onIdle()
+                onView(withText("Back")).perform(click())
+                verify(viewModel, never()).done()
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+            }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun legacyDoneButton_grantsAndRevokesCorrectly() {
+        whenever(viewModel.fitnessAppOnboardingFragmentState).then {
+            MutableLiveData(
+                FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState
+                    .ShowFitnessReadWrite(
+                        TEST_APP,
+                        mapOf(
+                            FitnessPermission(DISTANCE, READ) to false,
+                            FitnessPermission(EXERCISE, WRITE) to true,
+                        ),
+                        true,
+                    )
+            )
+        }
+        whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
+        launchFragment<FitnessAppOnboardingFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            ) {
+                navHostController.setGraph(R.navigation.onboarding_nav_graph)
+                navHostController.setCurrentDestination(R.id.fitnessAppOnboardingFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
+                onIdle()
+                onView(withText("Done")).perform(click())
+                verify(viewModel).legacyDone()
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun doneButton_grantsAndRevokesCorrectly() = runTest {
+        whenever(viewModel.fitnessAppOnboardingFragmentState).then {
+            MutableLiveData(
+                FitnessAppOnboardingViewModel.FitnessAppOnboardingFragmentState
+                    .ShowFitnessReadWrite(
+                        TEST_APP,
+                        mapOf(
+                            FitnessPermission(DISTANCE, READ) to false,
+                            FitnessPermission(EXERCISE, WRITE) to true,
+                        ),
+                        true,
+                    )
+            )
+        }
+        whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
+        launchFragment<FitnessAppOnboardingFragment>(
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
+            ) {
+                navHostController.setGraph(R.navigation.onboarding_nav_graph)
+                navHostController.setCurrentDestination(R.id.fitnessAppOnboardingFragment)
+                Navigation.setViewNavController(this.requireView(), navHostController)
+            }
+            .use {
                 onIdle()
                 onView(withText("Done")).perform(click())
                 verify(viewModel).done()
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logImpression(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON
+                    )
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON
+                    )
             }
-        verify(healthConnectLogger)
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON)
-        verify(healthConnectLogger)
-            .logImpression(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_BACK_BUTTON)
-        verify(healthConnectLogger)
-            .logInteraction(FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_DONE_BUTTON)
     }
 
     @Test
@@ -573,20 +718,20 @@ class FitnessAppOnboardingFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 onView(withText("Distance")).perform(scrollTo()).perform(click())
                 verify(viewModel).updatePermission(FitnessPermission(DISTANCE, READ), false)
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON,
+                        UIAction.ACTION_TOGGLE_OFF,
+                    )
             }
-        verify(healthConnectLogger)
-            .logInteraction(
-                FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON,
-                UIAction.ACTION_TOGGLE_OFF,
-            )
     }
 
     @Test
@@ -606,20 +751,20 @@ class FitnessAppOnboardingFragmentTest {
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
         launchFragment<FitnessAppOnboardingFragment>(
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to TEST_APP_PACKAGE_NAME,
-                    EXTRA_APP_NAME to TEST_APP_NAME,
-                )
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
+                    putString(EXTRA_APP_NAME, TEST_APP_NAME)
+                }
             )
             .use { scenario ->
                 onView(withText("Distance")).perform(scrollTo()).perform(click())
                 verify(viewModel).updatePermission(FitnessPermission(DISTANCE, READ), true)
+                verify(healthConnectLogger)
+                    .logInteraction(
+                        FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON,
+                        UIAction.ACTION_TOGGLE_ON,
+                    )
             }
-        verify(healthConnectLogger)
-            .logInteraction(
-                FitnessAppOnboardingPageElement.FITNESS_APP_ONBOARDING_PERMISSION_BUTTON,
-                UIAction.ACTION_TOGGLE_ON,
-            )
     }
 
     private fun getFragment(activity: TestActivity): HealthPreferenceFragment {

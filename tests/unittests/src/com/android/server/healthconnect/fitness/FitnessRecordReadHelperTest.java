@@ -25,8 +25,7 @@ import static android.healthconnect.testing.unittest.RecordInternalFactory.build
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildExerciseSessionRecordWithSegment;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ACTIVITY_INTENSITY_DB;
-import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_DB;
+import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.MAX_SERIES_SAMPLES_PER_READ;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -47,20 +46,28 @@ import android.health.connect.accesslog.AccessLog;
 import android.health.connect.aidl.ReadRecordsRequestParcel;
 import android.health.connect.datatypes.BloodPressureRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
+import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.internal.datatypes.ExerciseSessionRecordInternal;
+import android.health.connect.internal.datatypes.HeartRateRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
+import android.health.connect.internal.datatypes.SymptomRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
+import android.platform.test.flag.junit.CheckFlagsRule;
+import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.Pair;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.beta.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
@@ -77,13 +84,13 @@ import com.google.common.collect.ImmutableMap;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -94,15 +101,22 @@ import java.util.stream.Stream;
 @RunWith(AndroidJUnit4.class)
 public class FitnessRecordReadHelperTest {
 
-    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
+    @Rule
+    public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
-    @Rule public final TemporaryFolder mEnvironmentDataDir = new TemporaryFolder();
+
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
+
+    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     private static final String TEST_PACKAGE_NAME = "package.name";
     private static final String FOO_PACKAGE_NAME = "package.foo";
     private static final String BAR_PACKAGE_NAME = "package.bar";
     private static final String UNKNOWN_PACKAGE_NAME = "package.unknown";
     private static final Set<String> WRITE_EXERCISE_ROUTE_EXTRA_PERM = Set.of(WRITE_EXERCISE_ROUTE);
+    private static final Set<String> NO_GRANULAR_PERMS = Set.of();
 
     @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock private HealthPermissionIntentAppsTracker mPermissionIntentAppsTracker;
@@ -161,11 +175,11 @@ public class FitnessRecordReadHelperTest {
                                 TEST_PACKAGE_NAME,
                                 request.toReadRecordsRequestParcel(),
                                 /* grantedExtraReadPermissions= */ Set.of(),
+                                NO_GRANULAR_PERMS,
                                 /* startDateAccessMillis= */ 0,
                                 /* isInForeground= */ false,
                                 /* shouldRecordAccessLogs= */ false,
-                                /* enforceSelfRead */ false,
-                                /* packageNamesByAppIds= */ null)
+                                /* enforceSelfRead */ false)
                         .first;
         assertThat(records).hasSize(1);
         assertThat(records.get(0).getUuid()).isEqualTo(UUID.fromString(uuid));
@@ -193,11 +207,11 @@ public class FitnessRecordReadHelperTest {
                                 TEST_PACKAGE_NAME,
                                 request.toReadRecordsRequestParcel(),
                                 /* grantedExtraReadPermissions= */ Set.of(),
+                                NO_GRANULAR_PERMS,
                                 /* startDateAccessMillis= */ 0,
                                 /* isInForeground= */ false,
                                 /* shouldRecordAccessLogs= */ false,
-                                /* enforceSelfRead */ false,
-                                /* packageNamesByAppIds= */ null)
+                                /* enforceSelfRead */ false)
                         .first;
         assertThat(records).hasSize(1);
         ExerciseSessionRecordInternal readRecord = (ExerciseSessionRecordInternal) records.get(0);
@@ -228,18 +242,17 @@ public class FitnessRecordReadHelperTest {
                                 TEST_PACKAGE_NAME,
                                 request.toReadRecordsRequestParcel(),
                                 /* grantedExtraReadPermissions= */ Set.of(),
+                                NO_GRANULAR_PERMS,
                                 /* startDateAccessMillis= */ 0,
                                 /* isInForeground= */ false,
                                 /* shouldRecordAccessLogs= */ false,
-                                /* enforceSelfRead */ false,
-                                /* packageNamesByAppIds= */ null)
+                                /* enforceSelfRead */ false)
                         .first;
         assertThat(records).hasSize(1);
         assertThat(records.get(0).getUuid()).isEqualTo(UUID.fromString(uuid));
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ADD_MISSING_ACCESS_LOGS)
     public void readRecordsByIdRequest_accessLogged() {
         ReadRecordsRequestUsingIds<BloodPressureRecord> request =
                 new ReadRecordsRequestUsingIds.Builder<>(BloodPressureRecord.class)
@@ -250,11 +263,11 @@ public class FitnessRecordReadHelperTest {
                 TEST_PACKAGE_NAME,
                 request.toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ false,
                 /* shouldRecordAccessLogs= */ true,
-                /* enforceSelfRead */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead */ false);
 
         List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
         assertThat(result).hasSize(1);
@@ -291,11 +304,11 @@ public class FitnessRecordReadHelperTest {
                         TEST_PACKAGE_NAME,
                         request.toReadRecordsRequestParcel(),
                         /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ false,
                         /* shouldRecordAccessLogs= */ true,
-                        /* enforceSelfRead */ false,
-                        /* packageNamesByAppIds= */ null);
+                        /* enforceSelfRead */ false);
 
         List<RecordInternal<?>> records = result.first;
         assertThat(records).hasSize(1);
@@ -304,7 +317,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ADD_MISSING_ACCESS_LOGS)
     public void readRecordsByFilterRequest_shouldRecordAccessLogs_accessLogRecorded() {
         ReadRecordsRequestUsingFilters<StepsRecord> request =
                 new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class).build();
@@ -314,11 +326,11 @@ public class FitnessRecordReadHelperTest {
                 TEST_PACKAGE_NAME,
                 request.toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ false,
                 /* shouldRecordAccessLogs= */ true,
-                /* enforceSelfRead */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead */ false);
 
         List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
         assertThat(result).hasSize(1);
@@ -329,7 +341,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_ADD_MISSING_ACCESS_LOGS)
     public void readRecordsByFilterRequest_filterForSelf_accessLogRecorded() {
         ReadRecordsRequestUsingFilters<StepsRecord> request =
                 new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
@@ -341,11 +352,11 @@ public class FitnessRecordReadHelperTest {
                 TEST_PACKAGE_NAME,
                 request.toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ false,
                 /* shouldRecordAccessLogs= */ true,
-                /* enforceSelfRead */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead */ false);
 
         List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
         assertThat(result).hasSize(1);
@@ -377,6 +388,7 @@ public class FitnessRecordReadHelperTest {
                                 RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE,
                                 bloodPressureUuids),
                         /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ false,
                         /* shouldRecordAccessLogs= */ false);
@@ -410,6 +422,7 @@ public class FitnessRecordReadHelperTest {
                                 RecordTypeIdentifier.RECORD_TYPE_BLOOD_PRESSURE,
                                 bloodPressureUuids),
                         /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ false,
                         /* shouldRecordAccessLogs= */ false);
@@ -420,7 +433,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ACTIVITY_INTENSITY_DB})
     public void flagsEnabled_readRecordsById_addReadAccessLog() {
         String readerPackage = "reader.package";
         mFitnessTestUtils.insertApp(readerPackage);
@@ -440,6 +452,7 @@ public class FitnessRecordReadHelperTest {
                 readerPackage,
                 ImmutableMap.of(RECORD_TYPE_STEPS, ImmutableList.of(UUID.fromString(uuid))),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 /* shouldRecordAccessLogs */ true);
@@ -455,7 +468,7 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ACTIVITY_INTENSITY_DB, FLAG_CLOUD_BACKUP_AND_RESTORE_DB})
+
     // TODO(b/366149374): Fix this test to start recording read access log.
     public void flagsEnabled_readRecordsByIdRequest_shouldRecordAccessLogs_doNotAddReadAccessLog() {
         String readerPackage = "reader.package";
@@ -476,11 +489,11 @@ public class FitnessRecordReadHelperTest {
                         .build()
                         .toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 /* shouldRecordAccessLogs */ true,
-                /* enforceSelfRead= */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead= */ false);
 
         verify(mReadAccessLogsHelper, times(0))
                 .recordAccessLogForNonAggregationReads(any(), any(), anyLong(), any());
@@ -490,7 +503,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ACTIVITY_INTENSITY_DB})
     public void flagsEnabled_readRecordsById_shouldNotRecordAccessLogs_doNotAddReadAccessLog() {
         String readerPackage = "reader.package";
         mFitnessTestUtils.insertApp(readerPackage);
@@ -510,6 +522,7 @@ public class FitnessRecordReadHelperTest {
                 readerPackage,
                 ImmutableMap.of(RECORD_TYPE_STEPS, ImmutableList.of(UUID.fromString(uuid))),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 /* shouldRecordAccessLogs */ false);
@@ -522,7 +535,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ACTIVITY_INTENSITY_DB})
     public void flagsEnabled_readRecordsAndPageToken_addReadAccessLog() {
         String readerPackage = "reader.package";
         mFitnessTestUtils.insertApp(readerPackage);
@@ -547,11 +559,11 @@ public class FitnessRecordReadHelperTest {
                 readerPackage,
                 request.toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 /* shouldRecordAccessLogs */ true,
-                /* enforceSelfRead= */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead= */ false);
 
         List<ReadAccessLogsHelper.ReadAccessLog> readAccessLogs =
                 mReadAccessLogsHelper.queryReadAccessLogs(0).getReadAccessLogs();
@@ -564,7 +576,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ACTIVITY_INTENSITY_DB})
     public void flagsEnabled_doNotRecordAccessLogs_readRecordsAndPageToken_doNotReadAccessLog() {
         String readerPackage = "reader.package";
         mFitnessTestUtils.insertApp(readerPackage);
@@ -589,11 +600,11 @@ public class FitnessRecordReadHelperTest {
                 readerPackage,
                 request.toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 /* shouldRecordAccessLogs */ false,
-                /* enforceSelfRead= */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead= */ false);
 
         verify(mReadAccessLogsHelper, times(0))
                 .recordAccessLogForNonAggregationReads(any(), any(), anyLong(), any());
@@ -603,7 +614,6 @@ public class FitnessRecordReadHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ACTIVITY_INTENSITY_DB})
     public void flagsEnabled_readSelfData_readRecordsAndPageToken_doNotAddReadAccessLog() {
         mFitnessTestUtils.insertRecords(
                 TEST_PACKAGE_NAME,
@@ -622,11 +632,11 @@ public class FitnessRecordReadHelperTest {
                 TEST_PACKAGE_NAME,
                 request.toReadRecordsRequestParcel(),
                 /* grantedExtraReadPermissions= */ Set.of(),
+                NO_GRANULAR_PERMS,
                 /* startDateAccessMillis= */ 0,
                 /* isInForeground= */ true,
                 /* shouldRecordAccessLogs */ true,
-                /* enforceSelfRead= */ false,
-                /* packageNamesByAppIds= */ null);
+                /* enforceSelfRead= */ false);
 
         verify(mReadAccessLogsHelper, times(0))
                 .recordAccessLogForNonAggregationReads(any(), any(), anyLong(), any());
@@ -647,6 +657,7 @@ public class FitnessRecordReadHelperTest {
                                 RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION,
                                 ImmutableList.of()),
                         WRITE_EXERCISE_ROUTE_EXTRA_PERM,
+                        NO_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ true,
                         /* shouldRecordAccessLogs= */ false);
@@ -674,6 +685,7 @@ public class FitnessRecordReadHelperTest {
                         ImmutableMap.of(
                                 RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION, allUuids),
                         WRITE_EXERCISE_ROUTE_EXTRA_PERM,
+                        NO_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ true,
                         /* shouldRecordAccessLogs= */ false);
@@ -705,7 +717,8 @@ public class FitnessRecordReadHelperTest {
                         UNKNOWN_PACKAGE_NAME,
                         ImmutableMap.of(
                                 RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION, List.of(uuid)),
-                        /* startDateAccessMillis= */ WRITE_EXERCISE_ROUTE_EXTRA_PERM,
+                        /* grantedExtraReadPermissions= */ WRITE_EXERCISE_ROUTE_EXTRA_PERM,
+                        NO_GRANULAR_PERMS,
                         0,
                         /* isInForeground= */ true,
                         /* shouldRecordAccessLogs= */ false);
@@ -730,6 +743,7 @@ public class FitnessRecordReadHelperTest {
                         ImmutableMap.of(
                                 RecordTypeIdentifier.RECORD_TYPE_EXERCISE_SESSION, List.of(uuid)),
                         Set.of(HealthPermissions.READ_EXERCISE_ROUTE),
+                        NO_GRANULAR_PERMS,
                         /* startDateAccessMillis= */ 0,
                         /* isInForeground= */ true,
                         /* shouldRecordAccessLogs= */ false);
@@ -768,11 +782,11 @@ public class FitnessRecordReadHelperTest {
                                 TEST_PACKAGE_NAME,
                                 request,
                                 WRITE_EXERCISE_ROUTE_EXTRA_PERM,
+                                NO_GRANULAR_PERMS,
                                 /* startDateAccessMillis= */ 0,
                                 /* isInForeground= */ true,
                                 /* shouldRecordAccessLogs */ false,
-                                /* enforceSelfRead= */ false,
-                                /* packageNamesByAppIds= */ null)
+                                /* enforceSelfRead= */ false)
                         .first;
 
         Map<String, ExerciseSessionRecordInternal> idToSessionMap =
@@ -811,11 +825,11 @@ public class FitnessRecordReadHelperTest {
                                 TEST_PACKAGE_NAME,
                                 request,
                                 Set.of(HealthPermissions.READ_EXERCISE_ROUTE),
+                                NO_GRANULAR_PERMS,
                                 /* startDateAccessMillis= */ 0,
                                 /* isInForeground= */ true,
                                 /* shouldRecordAccessLogs */ false,
-                                /* enforceSelfRead= */ false,
-                                /* packageNamesByAppIds= */ null)
+                                /* enforceSelfRead= */ false)
                         .first;
 
         assertThat(returnedRecords).hasSize(1);
@@ -846,11 +860,11 @@ public class FitnessRecordReadHelperTest {
                                 UNKNOWN_PACKAGE_NAME,
                                 request,
                                 WRITE_EXERCISE_ROUTE_EXTRA_PERM,
+                                NO_GRANULAR_PERMS,
                                 /* startDateAccessMillis= */ 0,
                                 /* isInForeground= */ false,
                                 /* shouldRecordAccessLogs */ false,
-                                /* enforceSelfRead= */ false,
-                                /* packageNamesByAppIds= */ null)
+                                /* enforceSelfRead= */ false)
                         .first;
 
         assertThat(returnedRecords).hasSize(1);
@@ -858,5 +872,211 @@ public class FitnessRecordReadHelperTest {
                 (ExerciseSessionRecordInternal) returnedRecords.get(0);
         assertThat(returnedRecord.hasRoute()).isTrue();
         assertThat(returnedRecord.getRoute()).isNull();
+    }
+
+    @Test
+    public void readRecords_withGranularPermissions_filtersCorrectly() {
+        mFitnessTestUtils.insertRecords(
+                TEST_PACKAGE_NAME,
+                new SymptomRecordInternal()
+                        .setSymptomType(SymptomRecord.SYMPTOM_TYPE_COUGH)
+                        .setStartTime(1000L)
+                        .setEndTime(2000L),
+                new SymptomRecordInternal()
+                        .setSymptomType(SymptomRecord.SYMPTOM_TYPE_FEVER)
+                        .setStartTime(3000L)
+                        .setEndTime(4000L));
+        ReadRecordsRequestParcel request =
+                new ReadRecordsRequestUsingFilters.Builder<>(SymptomRecord.class)
+                        .setTimeRangeFilter(
+                                new TimeInstantRangeFilter.Builder()
+                                        .setStartTime(Instant.EPOCH)
+                                        .setEndTime(Instant.now())
+                                        .build())
+                        .build()
+                        .toReadRecordsRequestParcel();
+
+        Pair<List<RecordInternal<?>>, PageTokenWrapper> result =
+                mFitnessRecordReadHelper.readRecords(
+                        mTransactionManager,
+                        TEST_PACKAGE_NAME,
+                        request,
+                        /* grantedExtraReadPermissions= */ Set.of(),
+                        /* grantedGranularPermissions= */ Set.of(
+                                HealthPermissions.READ_SYMPTOM_COUGH),
+                        /* startDateAccessMillis= */ 0,
+                        /* isInForeground= */ true,
+                        /* shouldRecordAccessLogs */ false,
+                        /* enforceSelfRead= */ false);
+
+        assertThat(result.first).hasSize(1);
+        SymptomRecordInternal returnedRecord = (SymptomRecordInternal) result.first.get(0);
+        assertThat(returnedRecord.getSymptomType()).isEqualTo(SymptomRecord.SYMPTOM_TYPE_COUGH);
+    }
+
+    @Test
+    public void readRecordsUnrestrictedByDataType_returnsAllRecords() {
+        List<String> ids =
+                mFitnessTestUtils.insertRecords(
+                        TEST_PACKAGE_NAME,
+                        new SymptomRecordInternal()
+                                .setSymptomType(SymptomRecord.SYMPTOM_TYPE_COUGH)
+                                .setStartTime(1000L)
+                                .setEndTime(2000L),
+                        new SymptomRecordInternal()
+                                .setSymptomType(SymptomRecord.SYMPTOM_TYPE_FEVER)
+                                .setStartTime(3000L)
+                                .setEndTime(4000L));
+
+        List<UUID> uuids = ids.stream().map(UUID::fromString).toList();
+
+        ReadRecordsRequestUsingFilters<SymptomRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(SymptomRecord.class).build();
+
+        List<RecordInternal<?>> result =
+                mFitnessRecordReadHelper.readRecordsUnrestricted(
+                                mTransactionManager,
+                                request.toReadRecordsRequestParcel(),
+                                /* appIdToPackageNameMap= */ null,
+                                /* deviceIdToDeviceInfoMap= */ null)
+                        .first;
+
+        assertThat(result).hasSize(2);
+        assertThat(result.stream().map(RecordInternal::getUuid).toList())
+                .containsExactlyElementsIn(uuids);
+    }
+
+    @Test
+    public void readRecordsUnrestrictedById_returnsAllRecords() {
+        List<String> symptomsIds =
+                mFitnessTestUtils.insertRecords(
+                        TEST_PACKAGE_NAME,
+                        new SymptomRecordInternal()
+                                .setSymptomType(SymptomRecord.SYMPTOM_TYPE_COUGH)
+                                .setStartTime(1000L)
+                                .setEndTime(2000L),
+                        new SymptomRecordInternal()
+                                .setSymptomType(SymptomRecord.SYMPTOM_TYPE_FEVER)
+                                .setStartTime(3000L)
+                                .setEndTime(4000L));
+        List<String> stepsIds =
+                mFitnessTestUtils.insertRecords(
+                        TEST_PACKAGE_NAME,
+                        buildStepsRecord(400, 500, 100),
+                        buildStepsRecord(700, 800, 100));
+
+        List<UUID> symptomsUuids = symptomsIds.stream().map(UUID::fromString).toList();
+        List<UUID> stepsUuids = stepsIds.stream().map(UUID::fromString).toList();
+        List<UUID> allUuids = Stream.concat(symptomsUuids.stream(), stepsUuids.stream()).toList();
+
+        List<RecordInternal<?>> result =
+                mFitnessRecordReadHelper.readRecordsUnrestricted(
+                        mTransactionManager,
+                        Map.of(
+                                RecordTypeIdentifier.RECORD_TYPE_SYMPTOM,
+                                symptomsUuids,
+                                RECORD_TYPE_STEPS,
+                                stepsUuids));
+
+        assertThat(result).hasSize(4);
+        assertThat(result.stream().map(RecordInternal::getUuid).toList())
+                .containsExactlyElementsIn(allUuids);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_dynamicReadsEnabled_manySamples_adjustsPageSize() {
+        int samplesPerRecord = MAX_SERIES_SAMPLES_PER_READ / 2 + 1;
+        // Two records with this many samples will exceed MAX_SERIES_SAMPLES_PER_READ
+
+        Set<HeartRateRecordInternal.HeartRateSample> samples1 = new HashSet<>();
+        Set<HeartRateRecordInternal.HeartRateSample> samples2 = new HashSet<>();
+        for (int i = 0; i < samplesPerRecord; i++) {
+            samples1.add(new HeartRateRecordInternal.HeartRateSample(70, 1000L + i));
+            samples2.add(new HeartRateRecordInternal.HeartRateSample(80, 3000L + i));
+        }
+
+        HeartRateRecordInternal record1 = new HeartRateRecordInternal(samples1);
+        record1.setStartTime(1000L);
+        record1.setEndTime(2000L);
+        record1.setPackageName(TEST_PACKAGE_NAME);
+
+        HeartRateRecordInternal record2 = new HeartRateRecordInternal(samples2);
+        record2.setStartTime(3000L);
+        record2.setEndTime(4000L);
+        record2.setPackageName(TEST_PACKAGE_NAME);
+
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, List.of(record1, record2));
+
+        ReadRecordsRequestParcel request =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(10)
+                        .build()
+                        .toReadRecordsRequestParcel();
+
+        Pair<List<RecordInternal<?>>, PageTokenWrapper> result =
+                mFitnessRecordReadHelper.readRecords(
+                        mTransactionManager,
+                        TEST_PACKAGE_NAME,
+                        request,
+                        /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
+                        /* startDateAccessMillis= */ 0,
+                        /* isInForeground= */ true,
+                        /* shouldRecordAccessLogs= */ false,
+                        /* enforceSelfRead */ false);
+
+        // Should only return 1 record because adding the second would exceed
+        // MAX_SERIES_SAMPLES_PER_READ
+        assertThat(result.first).hasSize(1);
+        assertThat(result.second).isNotEqualTo(PageTokenWrapper.EMPTY_PAGE_TOKEN);
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_dynamicReadsDisabled_manySamples_doesNotAdjustPageSize() {
+        int samplesPerRecord = MAX_SERIES_SAMPLES_PER_READ / 2 + 1;
+
+        Set<HeartRateRecordInternal.HeartRateSample> samples1 = new HashSet<>();
+        Set<HeartRateRecordInternal.HeartRateSample> samples2 = new HashSet<>();
+        for (int i = 0; i < samplesPerRecord; i++) {
+            samples1.add(new HeartRateRecordInternal.HeartRateSample(70, 1000L + i));
+            samples2.add(new HeartRateRecordInternal.HeartRateSample(80, 3000L + i));
+        }
+
+        HeartRateRecordInternal record1 = new HeartRateRecordInternal(samples1);
+        record1.setStartTime(1000L);
+        record1.setEndTime(2000L);
+        record1.setPackageName(TEST_PACKAGE_NAME);
+
+        HeartRateRecordInternal record2 = new HeartRateRecordInternal(samples2);
+        record2.setStartTime(3000L);
+        record2.setEndTime(4000L);
+        record2.setPackageName(TEST_PACKAGE_NAME);
+
+        mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, List.of(record1, record2));
+
+        ReadRecordsRequestParcel request =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(10)
+                        .build()
+                        .toReadRecordsRequestParcel();
+
+        Pair<List<RecordInternal<?>>, PageTokenWrapper> result =
+                mFitnessRecordReadHelper.readRecords(
+                        mTransactionManager,
+                        TEST_PACKAGE_NAME,
+                        request,
+                        /* grantedExtraReadPermissions= */ Set.of(),
+                        NO_GRANULAR_PERMS,
+                        /* startDateAccessMillis= */ 0,
+                        /* isInForeground= */ true,
+                        /* shouldRecordAccessLogs= */ false,
+                        /* enforceSelfRead */ false);
+
+        // Should return both records if dynamicReadsV2 is disabled
+        if (!Flags.dynamicReadsV2()) {
+            assertThat(result.first).hasSize(2);
+        }
     }
 }

@@ -18,13 +18,13 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_label" msgid="4768580772453324183">"Health Connect"</string>
-    <string name="health_connect_summary" msgid="6401520186678972547">"Upravljajte dostop aplikacij do podatkov o zdravju."</string>
+    <string name="health_connect_summary" msgid="6401520186678972547">"Upravljanje dostopa aplikacij do podatkov o zdravju."</string>
     <string name="health_connect_notification_channel_name" msgid="5189243942800749782">"Obvestila in opozorila"</string>
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Dovoljenja in podatki"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Upravljajte podatke o zdravju in telesni pripravljenosti v napravi ter nadzirajte, katere aplikacije lahko dostopajo do njih"</string>
     <string name="data_title" msgid="4456619761533380816">"Podatki in dostop"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Brskanje po zdravstvenih evidencah"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Ogled zdravstvenih evidenc in seznama aplikacij, ki lahko dostopajo do njih"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Brskanje po zdravstvenih evidencah"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Ogled zdravstvenih evidenc in seznama aplikacij, ki lahko dostopajo do njih"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Vse kategorije"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Pokaži vse kategorije"</string>
     <string name="no_data" msgid="1906986019249068659">"Ni podatkov"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Naprave"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Dovoljenja za aplikacije"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Upravljanje aplikacij in dovoljenj"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Dostop ima <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> od <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> aplikacij"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Dostop ima toliko aplikacij: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> od <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>."</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Dostop ima toliko aplikacij: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>."</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"Dostop ima <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> aplikacija."</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Dostop ima <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> od <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> aplikacij"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Dostop ima toliko aplikacij: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> od <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>."</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{Dostop ima 1 aplikacija}one{Dostop ima # aplikacija}two{Dostop imata # aplikaciji}few{Dostop imajo # aplikacije}other{Dostop ima # aplikacij}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Brez"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Podrobnosti vnosa"</string>
@@ -76,14 +74,16 @@
     <string name="body_measurements_category_lowercase" msgid="2259696274629666992">"telesne meritve"</string>
     <string name="sleep_category_uppercase" msgid="3422452674899706786">"Spanje"</string>
     <string name="sleep_category_lowercase" msgid="842609634386839011">"spanje"</string>
-    <string name="vitals_category_uppercase" msgid="8982333138032938623">"Osnovni podatki"</string>
-    <string name="vitals_category_lowercase" msgid="4664457787866407963">"osnovni podatki"</string>
+    <string name="vitals_category_uppercase" msgid="8982333138032938623">"Vitalni znaki"</string>
+    <string name="vitals_category_lowercase" msgid="4664457787866407963">"vitalni znaki"</string>
     <string name="cycle_tracking_category_uppercase" msgid="4723200714782660489">"Spremljanje cikla"</string>
     <string name="cycle_tracking_category_lowercase" msgid="5245446435975317209">"spremljanje cikla"</string>
     <string name="nutrition_category_uppercase" msgid="6665096097987741036">"Prehrana"</string>
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"prehrana"</string>
-    <string name="wellness_category_uppercase" msgid="5900304317921557780">"Dobrobit"</string>
-    <string name="wellness_category_lowercase" msgid="1327642415424743588">"dobrobit"</string>
+    <string name="wellness_category_uppercase" msgid="5900304317921557780">"Počutje"</string>
+    <string name="wellness_category_lowercase" msgid="1327642415424743588">"počutje"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Simptomi"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"simptomi"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Brskanje po podatkih"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Upravljanje podatkov"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Izvoz podatkov"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Vse aplikacije"</string>
     <string name="can_read" msgid="4568261079308309564">"Lahko berejo vrsto podatkov »<xliff:g id="PERMISSION_TYPE">%s</xliff:g>«"</string>
     <string name="can_write" msgid="5082414937218423823">"Lahko zapisujejo vrsto podatkov »<xliff:g id="PERMISSION_TYPE">%s</xliff:g>«"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Neaktivne aplikacije"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Te aplikacije ne morejo več brati ali zapisovati vrste podatkov »<xliff:g id="DATA_TYPE">%s</xliff:g>«, njihovi podatki pa so še vedno shranjeni v storitvi Health Connect."</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Aplikacije ne morejo več brati ali zapisovati vrste podatkov »<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>« in v storitvi Health Connect ni shranjenih podatkov vrste »<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>«."</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Neaktivni podatkovni viri"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Ti podatkovni viri ne morejo več brati ali zapisovati vrste podatkov »<xliff:g id="DATA_TYPE">%s</xliff:g>«, njihovi podatki pa so še vedno shranjeni v storitvi Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Podatkovni viri ne morejo več brati ali zapisovati vrste podatkov »<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>« in v storitvi Health Connect ni shranjenih podatkov vrste »<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>«"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Ti podatki vključujejo informacije, kot so čas dejavnosti, vrsta vadbe, število krogov, ponovitev, sej ali plavalnih zamahov."</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Ti podatki vključujejo informacije, kot so faze in seje spanja."</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Ogled vseh vnosov"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Branje porabljenih kalorij"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Aplikaciji omogoča branje porabljenih kalorij"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Želite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovoliti dostop do podatkov v ozadju?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Če to dovolite, lahko ta aplikacija dostopa do podatkov o telesni pripravljenosti in počutju ter do zdravstvenih evidenc, ko ne uporabljate te aplikacije."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Če to dovolite, lahko ta aplikacija dostopa do zdravstvenih evidenc, ko ne uporabljate te aplikacije."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Če to dovolite, lahko ta aplikacija dostopa do podatkov o telesni pripravljenosti in počutju ter do zdravstvenih evidenc, ko ne uporabljate te aplikacije."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Če to dovolite, lahko ta aplikacija dostopa do zdravstvenih evidenc, ko ne uporabljate te aplikacije."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Če to dovolite, lahko ta aplikacija dostopa do podatkov o telesni pripravljenosti in počutju, ko ne uporabljate te aplikacije."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Če to dovolite, lahko ta aplikacija dostopa do podatkov storitve Health Connect, ko ne uporabljate te aplikacije."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Želite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovoliti dostop do preteklih podatkov?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Želite dovoliti dodaten dostop za aplikacijo <xliff:g id="APP_NAME">%1$s</xliff:g>?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> želi dostopati tudi do teh nastavitev za Health Connect"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Dostop do vseh podatkov v ozadju"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Dostop do zdravstvenih evidenc v ozadju"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Dostop do zdravstvenih evidenc v ozadju"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Dostop do podatkov o telesni pripravljenosti in počutju v ozadju"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Tej aplikaciji dovolite dostop do podatkov o telesni pripravljenosti in počutju ter do zdravstvenih evidenc, ko ne uporabljate te aplikacije"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Tej aplikaciji dovolite dostop do podatkov o telesni pripravljenosti in počutju ter do zdravstvenih evidenc, ko ne uporabljate te aplikacije"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Tej aplikaciji dovolite dostop do teh podatkov, ko ne uporabljate te aplikacije"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Tej aplikaciji dovolite dostop do teh podatkov, ko ne uporabljate te aplikacije"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Dostop do podatkov v ozadju"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Dostop do preteklih podatkov"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Tej aplikaciji dovolite dostop do podatkov storitve Health Connect, ki so bili dodani pred dnem <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Tej aplikaciji dovolite dostop do vseh preteklih podatkov storitve Health Connect"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> že lahko dostopa do preteklih podatkov zdravstvenih evidenc"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> že lahko dostopa do preteklih podatkov zdravstvenih evidenc"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Preberite več o dovoljenjih"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Dostop do vseh podatkov v ozadju"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Dostop do zdravstvenih evidenc v ozadju"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Dostop do zdravstvenih evidenc v ozadju"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Dostop do podatkov o telesni pripravljenosti in počutju v ozadju"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Tej aplikaciji dovolite dostop do podatkov o telesni pripravljenosti in počutju ter do zdravstvenih evidenc, ko ne uporabljate te aplikacije"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Tej aplikaciji dovolite dostop do podatkov o telesni pripravljenosti in počutju ter do zdravstvenih evidenc, ko ne uporabljate te aplikacije"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Tej aplikaciji dovolite dostop do teh podatkov, ko ne uporabljate te aplikacije"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Tej aplikaciji dovolite dostop do teh podatkov, ko ne uporabljate te aplikacije"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Dostop do podatkov v ozadju"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Tej aplikaciji dovolite dostop do podatkov storitve Health Connect, ki so bili dodani pred dnem <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Tej aplikaciji dovolite dostop do vseh preteklih podatkov storitve Health Connect"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Trenutno se ne berejo nobeni podatki o telesni pripravljenosti, ker aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> nima vklopljenih dovoljenj za branje"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> že lahko dostopa do preteklih podatkov zdravstvenih evidenc. Če želite to spremeniti, izklopite dovoljenja za zdravstveno evidenco za to aplikacijo."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Upravljanje dovoljenj za zdravstveno evidenco"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> že lahko dostopa do preteklih podatkov zdravstvenih evidenc. Če želite to spremeniti, izklopite dovoljenja za zdravstvene evidence za to aplikacijo."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Upravljanje dovoljenj za zdravstvene evidence"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Omogočite vsaj eno dovoljenje za branje, če želite za to aplikacijo vklopiti dostop iz ozadja ali dostop do preteklih podatkov"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Omogočite vsaj eno dovoljenje za branje, če želite za to aplikacijo vklopiti dostop iz ozadja"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Omogočite vsaj eno dovoljenje za branje, če želite za to aplikacijo vklopiti dostop do preteklih podatkov"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Tej aplikaciji dovolite dostop do vseh preteklih podatkov storitve Health Connect"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Tej aplikaciji dovolite dostop do podatkov storitve Health Connect, ko ne uporabljate te aplikacije"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Tej aplikaciji dovolite zapisovanje identifikatorja UDI naprave v podatke storitve Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Porabljene kalorije med dejavnostjo"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"porabljene kalorije med dejavnostjo"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Branje porabljenih kalorij med dejavnostjo"</string>
@@ -203,7 +204,7 @@
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"Branje skupaj porabljenih kalorij"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"Zapisovanje skupaj porabljenih kalorij"</string>
     <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"Najvišji VO2"</string>
-    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"Najvišji VO2"</string>
+    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"najvišji VO2"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Branje najvišjega VO2"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Zapisovanje najvišjega VO2"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Število potiskov invalidskega vozička"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"krvavenje med menstruacijskim ciklusom"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Branje krvavenja med menstruacijskim ciklusom"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Zapisovanje krvavenja med menstruacijskim ciklusom"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Faza menstrualnega cikla"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"faza menstrualnega cikla"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Branje faze menstrualnega cikla"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Zapisovanje faze menstrualnega cikla"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menstruacija"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menstruacija"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Branje menstruacije"</string>
@@ -270,8 +275,8 @@
     <string name="sexual_activity_lowercase_label" msgid="8285364117437418834">"spolna dejavnost"</string>
     <string name="sexual_activity_read_content_description" msgid="4937721417714312007">"Branje spolne dejavnosti"</string>
     <string name="sexual_activity_write_content_description" msgid="3063448245882840534">"Zapisovanje spolne dejavnosti"</string>
-    <string name="spotting_uppercase_label" msgid="5106739829390033240">"Krvavenje"</string>
-    <string name="spotting_lowercase_label" msgid="4361141146039580583">"krvavenje"</string>
+    <string name="spotting_uppercase_label" msgid="5106739829390033240">"Krvavitev"</string>
+    <string name="spotting_lowercase_label" msgid="4361141146039580583">"krvavitev"</string>
     <string name="spotting_read_content_description" msgid="5422420770022357631">"Branje podatkov o krvavenju"</string>
     <string name="spotting_write_content_description" msgid="9049462631184362964">"Zapisovanje podatkov o krvavenju"</string>
     <string name="hydration_uppercase_label" msgid="1196083392597480565">"Hidracija"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"temperatura kože"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Branje temperature kože"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Zapisovanje temperature kože"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"To vključuje vse zdravstvene evidence, sinhronizirane s storitvijo Health Connect in dodane vanjo. To morda ne obsega vaše celotne zdravstvene kartoteke in ne vključuje medicinskega opisa vaših zdravstvenih evidenc."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Vse zdravstvene evidence"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"vse zdravstvene evidence"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Zapisovanje vseh zdravstvenih evidenc"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"To vključuje vse zdravstvene evidence, sinhronizirane s storitvijo Health Connect in dodane vanjo. To morda ne obsega vaše celotne zdravstvene kartoteke in ne vključuje medicinskega opisa vaših zdravstvenih evidenc."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Vse zdravstvene evidence"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"vse zdravstvene evidence"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Zapisovanje vseh zdravstvenih evidenc"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Alergije"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"alergije"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Branje podatkov o alergijah"</string>
@@ -357,9 +362,9 @@
     <string name="procedures_uppercase_label" msgid="9176087520132593261">"Posegi"</string>
     <string name="procedures_lowercase_label" msgid="5320804313946273234">"posegi"</string>
     <string name="procedures_content_description" msgid="1086900373141440005">"Branje podatkov o posegih"</string>
-    <string name="social_history_uppercase_label" msgid="4119611299449533999">"Zgodovina o družabnem življenju"</string>
-    <string name="social_history_lowercase_label" msgid="9027541979445736412">"zgodovina družabnih stikov"</string>
-    <string name="social_history_content_description" msgid="7187059309389849831">"Branje zgodovine družabnih stikov"</string>
+    <string name="social_history_uppercase_label" msgid="4119611299449533999">"Socialna anamneza"</string>
+    <string name="social_history_lowercase_label" msgid="9027541979445736412">"socialna anamneza"</string>
+    <string name="social_history_content_description" msgid="7187059309389849831">"Branje socialne anamneze"</string>
     <string name="visits_uppercase_label" msgid="8532619758336375886">"Obiski"</string>
     <string name="visits_lowercase_label" msgid="2545887061364564151">"obiski"</string>
     <string name="visits_content_description" msgid="6336796415049565697">"Branje podatkov o obiskih"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"uživanje alkohola"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Branje podatkov o uživanju alkohola"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Zapisovanje podatkov o uživanju alkohola"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Kašljanje"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"kašljanje"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Branje simptomov"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Zapisovanje simptomov"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Neznano"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Blaga"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Zmerna"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Huda"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Dovoljevanje branja aplikaciji »<xliff:g id="APP_NAME">%1$s</xliff:g>«"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Dovoljevanje pisanja aplikaciji »<xliff:g id="APP_NAME">%1$s</xliff:g>«"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Dovoli"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Dovoli vse"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Ne dovoli"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Dovoli in nadaljuj"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Izberite, katere podatke lahko ta aplikacija bere ali zapisuje v storitvi Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Izberite, katere podatke lahko ta aplikacija bere v storitvi Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Izberite, katere podatke lahko ta aplikacija zapisuje v storitvi Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Izberite, katere podatke lahko ta aplikacija bere ali zapisuje v storitvi Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Izberite, katere podatke lahko ta aplikacija bere v storitvi Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Deljenje podatkov med aplikacijami"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Podatki iz aplikacije <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovolite branje podatkov iz drugih aplikacij v tej napravi s storitvijo Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Sinhronizacija aplikacij in naprav"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovolite branje podatkov iz drugih aplikacij ali naprav v tej napravi s storitvijo Health Connect. Te podatke lahko berejo tudi druge aplikacije, ki jim odobrite dostop."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikacije, ki lahko sinhronizirajo te podatke"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"V "<a href="%2$s">"pravilniku o zasebnosti"</a>" preberite, kako <xliff:g id="APP_NAME">%1$s</xliff:g> uporablja vaše podatke."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect vam omogoča deljenje podatkov o zdravju in telesni pripravljenosti med več aplikacijami. S tem imate dostop do vpogledov in izkušenj ter hkrati poskrbite za varnost podatkov."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Naprave, ki lahko sinhronizirajo te podatke"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Če želite omogočiti, nadaljujte na nastavitve naprave"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Odobritev vseh dovoljenj za aplikacijo <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect vam omogoča deljenje podatkov o zdravju in telesni pripravljenosti med več podatkovnimi viri. S tem imate dostop do vpogledov in izkušenj ter hkrati poskrbite za varnost podatkov."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Več o storitvi Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"razširitev"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"strnitev"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Če odobrite dostop za branje, lahko aplikacija bere nove podatke in podatke za zadnjih 30 dni"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Če odobrite dostop za branje, lahko aplikacija bere nove in pretekle podatke"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Želite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovoliti, da dostopa do storitve Health Connect?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Želite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovoliti dostop do podatkov o telesni pripravljenosti in počutju?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"Preberete lahko <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> aplikacije <xliff:g id="APP_NAME">%1$s</xliff:g>, da ugotovite, kako ravna z vašimi podatki"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"pravilnik o zasebnosti"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Želite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovoliti dostop do zdravstvenih evidenc?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Želite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovoliti dostop do zdravstvenih evidenc?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Če odobrite dostop, lahko aplikacija bere in zapisuje podatke, kot so alergije, laboratorijski izvidi, cepiva in drugo\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Če odobrite dostop, lahko aplikacija bere podatke, kot so alergije, laboratorijski izvidi, cepiva in drugo\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"O zdravstvenih evidencah"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"O zdravstvenih evidencah"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Podatki za deljenje vključujejo naslednje"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Če to dovolite, lahko aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> deli vaše zdravstvene evidence s storitvijo Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Sinhronizirajte zdravstvene podatke iz različnih aplikacij in virov, da bodo na enem mestu"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Če to dovolite, lahko aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> deli vaše zdravstvene evidence s storitvijo Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Sinhronizirajte zdravstvene evidence iz različnih aplikacij in virov, da bodo na enem mestu"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Želite odstraniti vsa dovoljenja?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Odstrani vse"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati podatkov storitve Health Connect.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Iz storitve Health Connect izbriši tudi podatke aplikacije <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Želite odstraniti vsa dovoljenja za telesno pripravljenost in dobro počutje?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Iz storitve Health Connect izbriši tudi podatke o telesni pripravljenosti v aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Želite odstraniti vsa dovoljenja za zdravstveno evidenco?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Iz storitve Health Connect izbriši tudi zdravstvene evidence v aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Želite odstraniti vsa dovoljenja za zdravstvene evidence?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Iz storitve Health Connect izbriši tudi zdravstvene evidence v aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati teh podatkov storitve Health Connect.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati teh podatkov storitve Health Connect, vključno s prenosom podatkov v ozadju.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati teh podatkov storitve Health Connect, vključno s preteklimi podatki.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati podatkov storitve Health Connect, vključno s prenosom podatkov v ozadju.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati podatkov storitve Health Connect, vključno s preteklimi podatki.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"Aplikacija <xliff:g id="APP_NAME">%1$s</xliff:g> ne bo več mogla brati ali zapisovati podatkov storitve Health Connect, vključno s prenosom podatkov v ozadju in preteklimi podatki.\n\nTo ne vpliva na druga dovoljenja, ki jih morda ima ta aplikacija, na primer za fotoaparat, mikrofon ali lokacijo."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Iz storitve Health Connect izbriši tudi podatke o telesni pripravljenosti in zdravstvene evidence v aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Iz storitve Health Connect izbriši tudi podatke o telesni pripravljenosti in zdravstvene evidence v aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Dovoljenja za to aplikacijo so bila odstranjena"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Izbriši tudi vse podatke storitve Health Connect"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Naslednji dan"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Dovoljenja"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Telesna pripravljenost in dobro počutje"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Vadba, spanje, prehrana in drugo"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Zdravstvene evidence"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"zdravstvene evidence"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Zdravstvene evidence"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"zdravstvene evidence"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Laboratorijski Izvidi, zdravila, cepiva in drugo"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Odstranjena dovoljenja za aplikacije"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Storitev Health Connect je odstranila dovoljenja za aplikacijo <xliff:g id="APP_DATA">%s</xliff:g>."</string>
@@ -512,7 +534,7 @@
     <string name="import_version_mismatch_error_banner_summary" msgid="6165550114170534795">"Posodobite sistem, da bo Health Connect lahko obnovil vaše podatke, in nato poskusite znova."</string>
     <string name="import_other_error_banner_button" msgid="8006947649520909176">"Poskusi znova"</string>
     <string name="import_other_error_banner_summary" msgid="4378957063605649197">"Prišlo je do težave pri obnavljanju podatkov iz izvoza."</string>
-    <string name="backup_and_restore_footer_body_text" msgid="4854718727539851909">"Izvoz vam omogoča, da shranite podatke in jih prenesete v novi telefon"</string>
+    <string name="backup_and_restore_footer_body_text" msgid="4854718727539851909">"Izvoz vam omogoča, da shranite podatke in jih prenesete v novi telefon."</string>
     <string name="backup_and_restore_footer_link_text" msgid="9075133737244288876">"O varnostnem kopiranju in obnovitvi"</string>
     <string name="automatic_export_status" msgid="4407131306281440230">"<xliff:g id="EXPORT_ON_OR_OFF">%1$s</xliff:g> • <xliff:g id="EXPORT_FREQUENCY">%2$s</xliff:g>"</string>
     <string name="automatic_export_on" msgid="6972389773963624315">"Vklopljeno"</string>
@@ -531,7 +553,7 @@
     <string name="export_default_file_name" msgid="1146984404965754445">"Health Connect"</string>
     <string name="export_default_file_name_with_sequence" msgid="2380551038319211752">"Health Connect (<xliff:g id="EXPORT_SEQUENTIAL_NUMBER">%1$s</xliff:g>)"</string>
     <string name="import_confirmation_dialog_title" msgid="1218478436676890997">"Želite uvoziti to datoteko?"</string>
-    <string name="import_confirmation_dialog_text" msgid="7274564242039735667">"Datoteka <xliff:g id="FILE_NAME">%1$s</xliff:g> bo uvožena v Health Connect"</string>
+    <string name="import_confirmation_dialog_text" msgid="7274564242039735667">"Datoteka <xliff:g id="FILE_NAME">%1$s</xliff:g> bo uvožena v Health Connect."</string>
     <string name="import_confirmation_dialog_cancel_button" msgid="4323351978842360895">"Prekliči"</string>
     <string name="import_confirmation_dialog_import_button" msgid="7090219024758375606">"Uvozi"</string>
     <string name="import_notification_import_in_progress_title" msgid="4657602436278942808">"Poteka obnavljanje v aplikaciji Health Connect"</string>
@@ -568,11 +590,11 @@
     <string name="export_import_choose_account_cancel_button" msgid="7975616126298263479">"Prekliči"</string>
     <string name="export_import_choose_account_done_button" msgid="8450305343787469429">"Končano"</string>
     <string name="export_import_no_apps_text" msgid="6403119325024893690">"Na voljo ni nobene aplikacije. Namestite aplikacije za shrambo v oblaku, da bodo prikazane tu"</string>
-    <string name="export_import_install_apps_text" msgid="5026922993254770904">"Za več možnosti namestite aplikacije za shrambo v oblaku, da bodo prikazane tu"</string>
+    <string name="export_import_install_apps_text" msgid="5026922993254770904">"Za več možnosti namestite aplikacije za shrambo v oblaku, da bodo prikazane tu."</string>
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Odpri Trgovino Play"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Začetek uporabe storitve Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect shranjuje vaše podatke o zdravju in telesni pripravljenosti ter vam omogoča, da na preprost način sinhronizirate različne aplikacije v napravi."</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect shranjuje in sinhronizira podatke o zdravju in telesni pripravljenosti iz različnih aplikacij.\n\n"<b>"Podatke o telesni pripravljenosti in počutju,"</b>" vključno s treningi, koraki, prehrano, spanjem in drugimi podatki.\n\n"<b>"Zdravstvene evidence,"</b>" vključno s cepivi, laboratorijskimi izvidi in drugimi podatki."</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect shranjuje in sinhronizira podatke o zdravju in telesni pripravljenosti iz različnih aplikacij.\n\n"<b>"Podatke o telesni pripravljenosti in počutju,"</b>" vključno s treningi, koraki, prehrano, spanjem in drugimi podatki.\n\n"<b>"Zdravstvene evidence,"</b>" vključno s cepljenji, laboratorijskimi izvidi in drugimi podatki."</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Health Connect vam omogoča naslednje:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Deljenje podatkov z aplikacijami"</b>\n"Izberite, katere podatke lahko aplikacije berejo ali zapisujejo v storitvi Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Upravljanje nastavitev in zasebnosti"</b>\n"Kadar koli spremenite dovoljenja za aplikacije in upravljajte svoje podatke"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 potisk invalidskega vozička}one{# potisk invalidskega vozička}two{# potiska invalidskega vozička}few{# potiski invalidskega vozička}other{# potiskov invalidskega vozička}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 l}one{# l}two{# l}few{# l}other{# l}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 liter}one{# liter}two{# litra}few{# litri}other{# litrov}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}one{# ml}two{# ml}few{# ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 mililiter}one{# mililiter}two{# mililitra}few{# mililitri}other{# mililitrov}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 nadstropje}one{# nadstropje}two{# nadstropji}few{# nadstropja}other{# nadstropij}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}one{# m}two{# m}few{# m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 meter}one{# meter}two{# metra}few{# metri}other{# metrov}}"</string>
@@ -668,8 +692,8 @@
     <string name="cycling_cadence_series_range_long" msgid="6852892013260504985">"od <xliff:g id="MIN">%1$s</xliff:g> do <xliff:g id="MAX">%2$s</xliff:g>"</string>
     <string name="sexual_activity_protected" msgid="4259473257597274326">"Z zaščito"</string>
     <string name="sexual_activity_unprotected" msgid="2250981470537379807">"Brez zaščite"</string>
-    <string name="spotting" msgid="1637175837078770520">"Krvavenje"</string>
-    <string name="flow_spotting" msgid="832418664953780156">"Krvavenje"</string>
+    <string name="spotting" msgid="1637175837078770520">"Krvavitev"</string>
+    <string name="flow_spotting" msgid="832418664953780156">"Krvavitev"</string>
     <string name="flow_light" msgid="1937543318146228793">"Šibka krvavitev"</string>
     <string name="flow_medium" msgid="3783688724668943154">"Srednja krvavitev"</string>
     <string name="flow_heavy" msgid="8672261792750634294">"Močna krvavitev"</string>
@@ -782,7 +806,7 @@
     <string name="tennis" msgid="6627063985750125504">"Tenis"</string>
     <string name="upper_twist" msgid="3382862516792841928">"Sukanje trupa"</string>
     <string name="volleyball" msgid="7469885673961163729">"Odbojka"</string>
-    <string name="walking" msgid="4782496160454621769">"Hodi"</string>
+    <string name="walking" msgid="4782496160454621769">"Hoja"</string>
     <string name="water_polo" msgid="2527119748097860708">"Vaterpolo"</string>
     <string name="weightlifting" msgid="7586735291662318085">"Dviganje uteži"</string>
     <string name="wheelchair" msgid="2226734836271500057">"Invalidski voziček"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} vdih iz vejpa}one{{quantity} vdih iz vejpa}two{{quantity} vdiha iz vejpa}few{{quantity} vdihi iz vejpa}other{{quantity} vdihov iz vejpa}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} cigareta}one{{quantity} cigareta}two{{quantity} cigareti}few{{quantity} cigarete}other{{quantity} cigaret}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} neznano"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Neznana pijača"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Pivo"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Vino"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Vodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Viski"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rum"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tekila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Ležak"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Jabolčnik"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Riževo žganje"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Šoču"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Sodžu"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Medica"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absint"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Žganje"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Koktajl"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Čuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Žganje s sodo"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Enota pijače"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Volumenski odstotek alkohola"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Opombe"</string>
+    <string name="details_title" msgid="8411891773854413790">"Podrobnosti"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Folikularna"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Lutealna"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Neznana faza"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"<xliff:g id="DAY">%1$d</xliff:g>. dan"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> m"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> h <xliff:g id="MIN">%2$s</xliff:g> min"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> h <xliff:g id="MIN">%2$s</xliff:g> min"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> h"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>⁠"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 ura}one{# ura}two{# uri}few{# ure}other{# ur}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}one{#′}two{#′}few{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kalorija}one{# kalorija}two{# kaloriji}few{# kalorije}other{# kalorij}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 kcal}one{# kcal}two{# kcal}few{# kcal}other{# kcal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}one{# kJ}two{# kJ}few{# kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilodžul}one{# kilodžul}two{# kilodžula}few{# kilodžuli}other{# kilodžulov}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalorija}one{{formatted_count} kalorija}two{{formatted_count} kaloriji}few{{formatted_count} kalorije}other{{formatted_count} kalorij}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kal.}one{{formatted_count} kal.}two{{formatted_count} kal.}few{{formatted_count} kal.}other{{formatted_count} kal.}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}one{{formatted_count} kJ}two{{formatted_count} kJ}few{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilodžul}one{{formatted_count} kilodžul}two{{formatted_count} kilodžula}few{{formatted_count} kilodžule}other{{formatted_count} kilodžulov}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1 %}one{# %}two{# %}few{# %}other{# %}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 odstotek}one{# odstotek}two{# odstotka}few{# odstotki}other{# odstotkov}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Prekliči"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Končano"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Samodejni izbris je vklopljen. Podatki, starejši od # meseca, bodo izbrisani.}one{Samodejni izbris je vklopljen. Podatki, starejši od # meseca, bodo izbrisani.}two{Samodejni izbris je vklopljen. Podatki, starejši od # mesecev, bodo izbrisani.}few{Samodejni izbris je vklopljen. Podatki, starejši od # mesecev, bodo izbrisani.}other{Samodejni izbris je vklopljen. Podatki, starejši od # mesecev, bodo izbrisani.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Samodejni izbris je izklopljen"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Nastavitev prednosti aplikacij"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Če podatke vrste »<xliff:g id="DATA_TYPE">%s</xliff:g>« dodaja več aplikacij, bo storitev Health Connect dala prednost tisti aplikaciji, ki je najviše na tem seznamu. Povlecite aplikacije, da jih prerazporedite."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Shrani"</string>
@@ -1056,7 +1110,7 @@
     <string name="priority_list_item_content_description" msgid="8792727829749801217">"<xliff:g id="POSITION">%1$s</xliff:g>. mesto na seznamu – <xliff:g id="SELECTED_APP">%2$s</xliff:g>"</string>
     <string name="search_keywords_home" msgid="5386515593026555327">"telesna pripravljenost, dobro počutje"</string>
     <string name="search_keywords_permissions" msgid="7821010295153350533">"dovoljenja"</string>
-    <string name="search_keywords_data" msgid="5359602744325490523">"health connect, podatki o zdravju, kategorije zdravja, dostop do podatkov, dejavnost, telesne meritve, spremljanje cikla, prehrana, spanje, spanec, osnovni podatki"</string>
+    <string name="search_keywords_data" msgid="5359602744325490523">"health connect, podatki o zdravju, kategorije zdravja, dostop do podatkov, dejavnost, telesne meritve, spremljanje cikla, prehrana, spanje, spanec, vitalni znaki"</string>
     <string name="search_breadcrumbs_permissions" msgid="2667471090347475796">"Health Connect &gt; Dovoljenja za aplikacije"</string>
     <string name="search_breadcrumbs_data" msgid="6635428480372024040">"Health Connect &gt; Podatki in dostop"</string>
     <string name="search_connected_apps" msgid="8180770761876928851">"Iskanje aplikacij"</string>
@@ -1106,7 +1160,7 @@
     <string name="migration_paused_notification_content" msgid="1950511270109811771">"Aplikacijo Health Connect bomo integrirali s sistemom Android. Dotaknite se, če želite nadaljevati."</string>
     <string name="resume_migration_banner_title" msgid="4443957114824045317">"Nadaljujte integracijo"</string>
     <string name="resume_migration_banner_description" msgid="6236230413670826036">"Dotaknite se za nadaljevanje integracije aplikacije Health Connect s sistemom Android. Če želite obdržati podatke, to dokončajte v tem času: <xliff:g id="TIME_NEEDED">%1$s</xliff:g>."</string>
-    <string name="resume_migration_banner_description_fallback" msgid="6060444898839211883">"Dotaknite se za nadaljevanje integracije aplikacije Health Connect s sistemom Android."</string>
+    <string name="resume_migration_banner_description_fallback" msgid="6060444898839211883">"Dotaknite se za nadaljevanje integracije storitve Health Connect s sistemom Android."</string>
     <string name="resume_migration_banner_button" msgid="2112318760107756469">"Nadaljuj"</string>
     <string name="app_update_needed_banner_title" msgid="4724335956851853802">"Posodobiti morate aplikacijo"</string>
     <string name="app_update_needed_banner_description_single" msgid="8220676317438592573">"Aplikacijo <xliff:g id="APP_NAME">%1$s</xliff:g> je treba posodobiti, da se bo še naprej sinhronizirala s storitvijo Health Connect. Posodobitve morda niso na voljo za vse aplikacije."</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Poteka obnavljanje aplikacije Health Connect"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Razumem"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Potrebna je posodobitev"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Pred nadaljevanjem obnavljanja podatkov posodobite sistem telefona."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Posodobi zdaj"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Če želite nadaljevati obnavljanje podatkov, posodobite sistem v napravi."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Preverite, ali so na voljo posodobitve"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Skupne količine podatkov"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Podatkovni viri"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Dodajte podatkovne vire na seznam, da boste videli, kako se skupne količine podatkov lahko spreminjajo. Če podatkovni vir odstranite s seznama, ne bo več prispeval k skupnim količinam podatkov, vendar bo še naprej imel dovoljenja za zapisovanje."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Za večjo varnost zdravstvenih podatkov nastavite kodo PIN, vzorec ali geslo za to napravo."</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Nastavite zaklepanje zaslona"</string>
     <string name="select_all" msgid="837499881590001166">"Izberi vse"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"izbira"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Povezane aplikacije ne bodo več mogle brati teh podatkov v storitvi Health Connect."</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Potrjeno"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Nepotrjeno"</string>
+    <string name="selected" msgid="2421505215017029361">"Izbrano"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Ni izbrano"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Na voljo je vadbena pot na zemljevidu"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Naslednji dan"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Naslednji teden"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Dostop za pisanje"</string>
     <string name="read_access" msgid="3317759826769372785">"Dostop za branje"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Dovoljene aplikacije: <xliff:g id="NUMBER_0">%1$d</xliff:g> od <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Nobena aplikacija ne zahteva"</string>
     <string name="allowed" msgid="4158456017482263737">"Dovoljeno"</string>
@@ -1260,9 +1321,9 @@
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"Razpoložljive aplikacije za povezavo"</string>
     <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"Oglejte si podatke o zdravju v različnih aplikacijah"</string>
     <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Začnite deliti podatke o telesni pripravljenosti in počutju med aplikacijami"</string>
-    <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"Nastavi"</string>
+    <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"Nastavitev"</string>
     <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"Povezava druge aplikacije"</string>
-    <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Nastavite drugo aplikacijo, da bo lahko začela deliti podatke o telesni pripravljenosti in počutju"</string>
+    <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Nastavite še eno aplikacijo, da bo lahko začela deliti podatke o telesni pripravljenosti in počutju"</string>
     <string name="one_app_onboarding_banner_button" msgid="460055569609324756">"Naprej"</string>
     <string name="zero_apps_onboarding_notification_title" msgid="91273455219085200">"Oglejte si podatke o zdravju v različnih aplikacijah"</string>
     <string name="zero_apps_onboarding_notification_summary" msgid="2147721012542285564">"Health Connect vam omogoča deljenje podatkov o telesni pripravljenosti in počutju med aplikacijami. Oglejte si, katere aplikacije lahko povežete v tem trenutku."</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Trenutna naprava"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Neznana naprava"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Podatki o napravi"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Podatki, ki jih zbere ta naprava, bodo shranjeni v storitvi Health Connect, kjer bodo do njih dostopale povezane aplikacije"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Podatki, ki jih zbere ta naprava, bodo shranjeni v storitvi Health Connect, kjer bodo do njih dostopale povezane aplikacije"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Ta naprava ne podpira spremljanja korakov, vendar so njeni podatki še vedno shranjeni v storitvi Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Ta naprava ne spremlja korakov"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Dovoljeno zapisovanje"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Podatki v napravi"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Upravljanje naprave"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Ogled podatkov v napravi"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Koraki v telefonu bodo prikazani v storitvi Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Koraki, ki jih spremlja ta naprava, so zdaj shranjeni v storitvi Health Connect, da lahko do njih dostopajo povezane aplikacije"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Sinhronizacija s storitvijo Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Koraki v telefonu bodo prikazani v storitvi Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Koraki, ki jih spremlja ta naprava, so zdaj shranjeni v storitvi Health Connect, da lahko do njih dostopajo povezane aplikacije"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Opusti"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Pregled"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Koraki so zdaj v storitvi Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Koraki, ki jih spremlja ta naprava, so zdaj shranjeni v storitvi Health Connect, da lahko do njih dostopajo povezane aplikacije"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Koraki so zdaj v storitvi Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Koraki, ki jih spremlja ta naprava, so zdaj shranjeni v storitvi Health Connect, da lahko do njih dostopajo povezane aplikacije"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Podatki o dejavnosti, ki jih spremlja telefon, bodo prikazani v storitvi Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Koraki, razdalja in kalorije, ki jih spremlja ta naprava, so zdaj shranjeni v storitvi Health Connect, da lahko do njih dostopajo povezane aplikacije"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vaše zdravstvene aplikacije"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Vaši podatki o zdravju"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Nastavitve"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect vam omogoča deljenje podatkov o zdravju in telesni pripravljenosti med več podatkovnimi viri. S tem imate dostop do vpogledov in izkušenj ter hkrati poskrbite za varnost podatkov."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Več o storitvi Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Vaši podatki in podatkovni viri, ki lahko dostopajo do njih"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Aplikacije, ki so nedavno uporabljale vaše podatke"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Pregled naprav, ki lahko dostopajo do podatkov o zdravju"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Namestite aplikacije, ki delujejo s storitvijo Health Connect, da bodo prikazane tukaj"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Oglejte si združljive aplikacije"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Oglejte si več zdravstvenih aplikacij"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Ni povezana"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Kliknite, če želite to aplikacijo povezati s storitvijo Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Nadzirajte, katere naprave lahko sinhronizirajo podatke s storitvijo Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Omogočeno"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Ni omogočeno"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Ta telefon"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Dostop do naprav"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Nastavitve za: <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Št. omogočenih: <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> od <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Neznano"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Ura"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Tehtnica"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Prstan"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Naglavno nošenje"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Vadbeni pašček"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Trak za prsni koš"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Pametni zaslon"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Potrošniški zdravstveni pripomoček"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Očala"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Slušni pripomoček"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Vadbena naprava"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Vadbena oprema"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Prenosni računalnik"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Merilnik"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Ne zdaj"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Vsi simptomi"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"simptomi"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Branje podatkov o aknah"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Zapisovanje podatkov o aknah"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Branje podatkov o krhkih nohtih"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Zapisovanje podatkov o krhkih nohtih"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Branje podatkov o pekoči bolečini v ustih"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Zapisovanje podatkov o pekoči bolečini v ustih"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Branje podatkov o mrzlici"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Zapisovanje podatkov o mrzlici"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Branje podatkov o dehidraciji"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Zapisovanje podatkov o dehidraciji"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Branje podatkov o suhi koži"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Zapisovanje podatkov o suhi koži"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Branje podatkov o vročini"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Zapisovanje podatkov o vročini"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Branje podatkov o bolečini v sklepih"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Zapisovanje podatkov o bolečini v sklepih"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Branje podatkov o okorelosti sklepov"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Zapisovanje podatkov o okorelosti sklepov"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Branje podatkov o bolečini v mišicah"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Zapisovanje podatkov o bolečini v mišicah"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Branje podatkov o izgubi zavesti"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Zapisovanje podatkov o izgubi zavesti"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Branje podatkov o zmanjšani zmogljivosti za vadbo"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Zapisovanje podatkov o zmanjšani zmogljivosti za vadbo"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Branje podatkov o nepojasnjenih spremembah teže"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Zapisovanje podatkov o nepojasnjenih spremembah teže"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Branje podatkov o bolečini po vsem telesu"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Zapisovanje podatkov o bolečini po vsem telesu"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Branje podatkov o utrujenosti"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Zapisovanje podatkov o utrujenosti"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Branje podatkov o zaprtju"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Zapisovanje podatkov o zaprtju"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Branje podatkov o diareji"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Zapisovanje podatkov o diareji"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Branje podatkov o izgubi apetita"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Zapisovanje podatkov o izgubi apetita"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Branje podatkov o slabosti"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Zapisovanje podatkov o slabosti"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Branje podatkov o bolečini v želodcu"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Zapisovanje podatkov o bolečini v želodcu"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Branje podatkov o bruhanju"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Zapisovanje podatkov o bruhanju"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Branje podatkov o bolečini v prsnem košu"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Zapisovanje podatkov o bolečini v prsnem košu"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Branje podatkov o tiščanju v prsih"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Zapisovanje podatkov o tiščanju v prsih"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Branje podatkov o kašljanju"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Zapisovanje podatkov o kašljanju"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Branje podatkov o palpitacijah srca"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Zapisovanje podatkov o palpitacijah srca"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Branje podatkov o zadihanosti"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Zapisovanje podatkov o zadihanosti"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Branje podatkov o sopenju"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Zapisovanje podatkov o sopenju"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Branje podatkov o zgagi"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Zapisovanje podatkov o zgagi"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Branje podatkov o preskakovanju srca"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Zapisovanje podatkov o preskakovanju srca"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Branje podatkov o hitrem, močnem ali nemirnem bitju srca"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Zapisovanje podatkov o hitrem, močnem ali nemirnem bitju srca"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Branje podatkov o težavah pri požiranju"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Zapisovanje podatkov o težavah pri požiranju"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Branje podatkov o omotičnosti"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Zapisovanje podatkov o omotičnosti"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Branje podatkov o bolečinah v ušesih"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Zapisovanje podatkov o bolečinah v ušesih"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Branje podatkov o izpadanju las"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Zapisovanje podatkov o izpadanju las"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Branje podatkov o glavobolu"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Zapisovanje podatkov o glavobolu"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Branje podatkov o izcedku iz nosu"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Zapisovanje podatkov o izcedku iz nosu"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Branje podatkov o kihanju"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Zapisovanje podatkov o kihanju"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Branje podatkov o bolečem grlu"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Zapisovanje podatkov o bolečem grlu"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Branje podatkov o zamašenem nosu"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Zapisovanje podatkov o zamašenem nosu"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Branje podatkov o bolečini v hrbtu"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Zapisovanje podatkov o bolečini v hrbtu"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Branje podatkov o bolečini v spodnjem delu hrbta"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Zapisovanje podatkov o bolečini v spodnjem delu hrbta"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Branje podatkov o vročinskih oblivih"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Zapisovanje podatkov o vročinskih oblivih"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Branje podatkov o nočnem potenju"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Zapisovanje podatkov o nočnem potenju"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Branje podatkov o zadrževanju vode"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Zapisovanje podatkov o zadrževanju vode"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Branje podatkov o hrepenenju po hrani"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Zapisovanje podatkov o hrepenenju po hrani"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Branje podatkov o napihnjenosti"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Zapisovanje podatkov o napihnjenosti"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Branje podatkov o krčih"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Zapisovanje podatkov o krčih"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Branje podatkov o bolečini v trebuhu"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Zapisovanje podatkov o bolečini v trebuhu"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Branje podatkov o občutljivosti dojk"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Zapisovanje podatkov o občutljivosti dojk"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Branje podatkov o bolečini v medenici"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Zapisovanje podatkov o bolečini v medenici"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Branje podatkov o suhosti nožnice"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Zapisovanje podatkov o suhosti nožnice"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Branje podatkov o srbenju nožnice"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Zapisovanje podatkov o srbenju nožnice"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Branje podatkov o miselni zamegljenosti"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Zapisovanje podatkov o miselni zamegljenosti"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Branje podatkov o spremembi razpoloženja"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Zapisovanje podatkov o spremembi razpoloženja"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Branje podatkov o izgubi spomina"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Zapisovanje podatkov o izgubi spomina"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Branje podatkov o zaspanosti"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Zapisovanje podatkov o zaspanosti"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Branje podatkov o spremembah spanca"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Zapisovanje podatkov o spremembah spanca"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Branje podatkov o nespečnosti"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Zapisovanje podatkov o nespečnosti"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Branje podatkov o smrčanju"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Zapisovanje podatkov o smrčanju"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Akne"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"akne"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Bolečina v trebuhu"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"bolečina v trebuhu"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Bolečina v hrbtu"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"bolečina v hrbtu"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Napihnjenost"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"napihnjenost"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Miselna zamegljenost"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"miselna zamegljenost"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Občutljivost dojk"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"občutljivost dojk"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Krhki nohti"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"krhki nohti"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Pekoča bolečina v ustih"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"pekoča bolečina v ustih"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Bolečina v prsnem košu"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"bolečina v prsnem košu"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Tiščanje v prsih"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"tiščanje v prsih"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Mrzlica"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"mrzlica"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Zaprtje"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"zaprtje"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Kašljanje"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"kašljanje"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Krči"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"krči"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Hrepenenje po hrani"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"hrepenenje po hrani"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Dehidracija"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"dehidracija"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Diareja"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"diareja"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Težave pri požiranju"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"težave pri požiranju"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Omotičnost"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"omotičnost"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Suha koža"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"suha koža"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Bolečine v ušesih"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"bolečine v ušesih"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Utrujenost"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"utrujenost"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Vročina"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"vročina"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Bolečina po vsem telesu"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"bolečina po vsem telesu"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Izpadanje las"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"izpadanje las"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Glavobol"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"glavobol"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Zgaga"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"zgaga"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Palpitacije srca"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"palpitacije srca"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Vročinski oblivi"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"vročinski oblivi"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Nespečnost"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"nespečnost"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Bolečina v sklepih"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"bolečina v sklepih"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Okorelost sklepov"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"okorelost sklepov"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Izguba apetita"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"izguba apetita"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Izguba zavesti"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"izguba zavesti"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Bolečina v spodnjem delu hrbta"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"bolečina v spodnjem delu hrbta"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Izguba spomina"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"izguba spomina"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Sprememba razpoloženja"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"sprememba razpoloženja"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Bolečina v mišicah"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"bolečina v mišicah"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Slabost"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"slabost"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Nočno potenje"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"nočno potenje"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Bolečina v medenici"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"bolečina v medenici"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Hitro, močno ali nemirno bitje srca"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"hitro, močno ali nemirno bitje srca"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Zmanjšana zmogljivost za vadbo"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"zmanjšana zmogljivost za vadbo"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Izcedek iz nosu"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"izcedek iz nosu"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Zadihanost"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"zadihanost"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Preskakovanje srca"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"preskakovanje srca"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Spremembe spanca"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"spremembe spanca"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Zaspanost"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"zaspanost"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Kihanje"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"kihanje"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Smrčanje"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"smrčanje"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Boleče grlo"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"boleče grlo"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Bolečina v želodcu"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"bolečina v želodcu"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Zamašen nos"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"zamašen nos"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Nepojasnjene spremembe teže"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"nepojasnjene spremembe teže"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Suhost nožnice"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"suhost nožnice"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Srbenje nožnice"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"srbenje nožnice"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Bruhanje"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"bruhanje"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Zadrževanje vode"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"zadrževanje vode"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Sopenje"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"sopenje"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Izbrano: <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> od <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Kategorija podatkov za to kartico združevanja"</string>
 </resources>

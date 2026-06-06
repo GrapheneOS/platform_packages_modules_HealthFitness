@@ -15,35 +15,35 @@
  */
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
-import android.graphics.Bitmap;
 import android.health.connect.datatypes.AppInfo;
 
 import java.util.Set;
 
 /**
- * @hide
  * @see AppInfo
  */
+@Hide
 public final class AppInfoInternal {
     private long mId;
     private final String mPackageName;
     @Nullable private final String mName;
-    @Nullable private final Bitmap mIcon;
     @Nullable private Set<Integer> mRecordTypesUsed;
+    @Nullable private final Long mDeviceInfoId;
 
     public AppInfoInternal(
             long id,
             String packageName,
             @Nullable String name,
-            @Nullable Bitmap icon,
-            @Nullable Set<Integer> recordTypesUsed) {
+            @Nullable Set<Integer> recordTypesUsed,
+            @Nullable Long deviceInfoId) {
         mId = id;
         mPackageName = packageName;
         mName = name;
-        mIcon = icon;
         mRecordTypesUsed = recordTypesUsed;
+        mDeviceInfoId = deviceInfoId;
     }
 
     @NonNull
@@ -74,18 +74,18 @@ public final class AppInfoInternal {
     }
 
     @Nullable
-    public Bitmap getIcon() {
-        return mIcon;
-    }
-
-    @Nullable
     public Set<Integer> getRecordTypesUsed() {
         return mRecordTypesUsed;
     }
 
+    @Nullable
+    public Long getDeviceInfoId() {
+        return mDeviceInfoId;
+    }
+
     /** returns a new {@link AppInfo} object from this object */
     @NonNull
-    public AppInfo toExternal() {
-        return new AppInfo.Builder(getPackageName(), getName(), getIcon()).build();
+    public AppInfo toExternal(@Nullable byte[] icon) {
+        return new AppInfo.Builder(getPackageName()).setName(getName()).setIcon(icon).build();
     }
 }

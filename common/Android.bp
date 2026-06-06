@@ -1,0 +1,5 @@
+package {
+    default_visibility: ["//packages/modules/HealthFitness:__subpackages__"],
+    default_applicable_licenses: ["packages_modules_HealthFitness_license"],
+    default_team: "trendy_team_android_health",
+}

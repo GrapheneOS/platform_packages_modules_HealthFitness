@@ -22,7 +22,6 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.widget.SearchView
-import androidx.core.os.bundleOf
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
@@ -49,6 +48,7 @@ import com.android.healthconnect.controller.shared.preference.HealthPreferenceFr
 import com.android.healthconnect.controller.utils.logging.AppPermissionsElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.pref
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.android.settingslib.widget.TopIntroPreference
@@ -213,7 +213,7 @@ class SearchAppsFragment : Hilt_SearchAppsFragment() {
 
     private fun deleteData(packageName: String, appName: String) {
         deletionViewModel.setDeletionType(DeleteAppData(packageName, appName))
-        childFragmentManager.setFragmentResult(START_DELETION_KEY, bundleOf())
+        childFragmentManager.setFragmentResult(START_DELETION_KEY, Bundle())
     }
 
     private fun updateAllowedApps(appsList: List<ConnectedAppMetadata>) {
@@ -257,12 +257,13 @@ class SearchAppsFragment : Hilt_SearchAppsFragment() {
                     R.id.action_searchApps_to_combinedPermissions
             }
         findNavController()
-            .navigate(
+            .navigateSafe(
+                R.id.searchConnectedApps,
                 navigationId,
-                bundleOf(
-                    EXTRA_PACKAGE_NAME to app.appMetadata.packageName,
-                    EXTRA_APP_NAME to app.appMetadata.appName,
-                ),
+                Bundle().apply {
+                    putString(EXTRA_PACKAGE_NAME, app.appMetadata.packageName)
+                    putString(EXTRA_APP_NAME, app.appMetadata.appName)
+                },
             )
     }
 

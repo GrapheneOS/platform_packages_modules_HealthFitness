@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.onboarding;
 
+import android.annotation.Hide;
 import android.health.connect.Constants;
 import android.os.UserHandle;
 import android.util.Slog;
@@ -29,9 +30,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 /**
  * Maintains the states of each onboarding notification, and decide whether it should be sent to the
  * user again.
- *
- * @hide
  */
+@Hide
 public final class OnboardingNotificationStateManager {
     private static final String TAG = OnboardingStateManager.class.getSimpleName();
     private static final int NUM_OF_NOTIFICATIONS = 2;

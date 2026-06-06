@@ -15,6 +15,7 @@
  */
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -147,8 +148,8 @@ public final class CyclingPedalingCadenceRecord extends IntervalRecord {
          * @param revolutionsPerMinute Cycling revolutions per minute.
          * @param time The point in time when the measurement was taken.
          * @param skipValidation Boolean flag to skip validation of record values.
-         * @hide
          */
+        @Hide
         public CyclingPedalingCadenceRecordSample(
                 double revolutionsPerMinute, @NonNull Instant time, boolean skipValidation) {
             Objects.requireNonNull(time);
@@ -288,8 +289,8 @@ public final class CyclingPedalingCadenceRecord extends IntervalRecord {
 
         /**
          * @return Object of {@link CyclingPedalingCadenceRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public CyclingPedalingCadenceRecord buildWithoutValidation() {
             return new CyclingPedalingCadenceRecord(
@@ -352,7 +353,7 @@ public final class CyclingPedalingCadenceRecord extends IntervalRecord {
         return Objects.hash(super.hashCode(), getSamples());
     }
 
-    /** @hide */
+    @Hide
     @Override
     public CyclingPedalingCadenceRecordInternal toRecordInternal() {
         Set<CyclingPedalingCadenceRecordInternal.CyclingPedalingCadenceRecordSample> samples =

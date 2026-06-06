@@ -21,6 +21,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.AggregateResult;
@@ -45,9 +46,8 @@ import java.util.Set;
 
 /**
  * Helper class for BasalMetabolicRateRecord.
- *
- * @hide
  */
+@Hide
 public final class BasalMetabolicRateRecordHelper
         extends InstantRecordHelper<BasalMetabolicRateRecordInternal> {
     public static final String BASAL_METABOLIC_RATE_RECORD_TABLE_NAME =

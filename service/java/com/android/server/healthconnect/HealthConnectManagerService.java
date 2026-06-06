@@ -16,14 +16,19 @@
 
 package com.android.server.healthconnect;
 
+import static java.util.Objects.requireNonNull;
+
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
+import android.health.connect.common.DeviceUtils;
 import android.health.connect.ratelimiter.RateLimiter;
 import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.SystemService;
@@ -34,23 +39,24 @@ import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigratorPackageChangesReceiver;
 import com.android.server.healthconnect.onboarding.HealthConnectOnboardingReceiver;
 import com.android.server.healthconnect.onboarding.OnboardingNotificationJob;
+import com.android.server.healthconnect.permission.HealthConnectPermissionsChangedListener;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.telemetry.TelemetryJobService;
 
-import java.util.Objects;
-
 /**
  * HealthConnect system service scaffold.
- *
- * @hide
  */
+@Hide
 public class HealthConnectManagerService extends SystemService {
     private static final String TAG = "HealthConnectManagerService";
+    private final boolean mSkipServiceInitialization;
     private final Context mContext;
     private final HealthConnectServiceImpl mHealthConnectService;
     private final UserManager mUserManager;
     private final HealthConnectInjector mHealthConnectInjector;
+    private final DeviceUtils mDeviceUtils;
     private final RateLimiter mRateLimiter;
+    private final HealthConnectPermissionsChangedListener mHealthConnectPermissionsChangedListener;
 
     private UserHandle mCurrentForegroundUser;
 
@@ -63,11 +69,12 @@ public class HealthConnectManagerService extends SystemService {
         super(context);
         mRateLimiter = new RateLimiter();
         mContext = context;
-        mCurrentForegroundUser = context.getUser();
-        mUserManager = context.getSystemService(UserManager.class);
-
         HealthConnectInjector.setInstance(healthConnectInjector);
         mHealthConnectInjector = HealthConnectInjector.getInstance();
+        mDeviceUtils = mHealthConnectInjector.getDeviceUtils();
+        mSkipServiceInitialization = shouldSkipServiceInitialization(context, mDeviceUtils);
+        mCurrentForegroundUser = context.getUser();
+        mUserManager = context.getSystemService(UserManager.class);
         mHealthConnectService =
                 new HealthConnectServiceImpl(
                         mContext,
@@ -89,7 +96,6 @@ public class HealthConnectManagerService extends SystemService {
                         mHealthConnectInjector.getMedicalDataSourceHelper(),
                         mHealthConnectInjector.getExportManager(),
                         mHealthConnectInjector.getExportImportSettingsStorage(),
-                        mHealthConnectInjector.getExportImportNotificationSender(),
                         mHealthConnectInjector.getBackupRestore(),
                         mHealthConnectInjector.getAccessLogsHelper(),
                         mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
@@ -105,19 +111,46 @@ public class HealthConnectManagerService extends SystemService {
                         mHealthConnectInjector.getAppOpsManagerLocal(),
                         mHealthConnectInjector.getThreadScheduler(),
                         mRateLimiter,
-                        mHealthConnectInjector.getEnvironmentDataDirectory(),
-                        mHealthConnectInjector.getExportImportLogger(),
                         mHealthConnectInjector.getHealthFitnessStatsLog(),
                         mHealthConnectInjector.getBackupRestoreLogger(),
-                        mHealthConnectInjector.getExportImportNotificationFactory(),
                         mHealthConnectInjector.getTrackerManager(),
                         mHealthConnectInjector.getCloudBackupManager(),
                         mHealthConnectInjector.getCloudRestoreManager(),
-                        mHealthConnectInjector.getMatchingAppsManager());
+                        mHealthConnectInjector.getMatchingAppsManager(),
+                        mHealthConnectInjector.getSyntheticPackageNameResolver(),
+                        mHealthConnectInjector.getDeviceDataSourcesHelper(),
+                        mHealthConnectInjector.getDeviceDataProviderManager(),
+                        mHealthConnectInjector.getDeviceDataProviderMetadataHelper(),
+                        mHealthConnectInjector.getSyntheticPackageNameCreator(),
+                        mHealthConnectInjector.getImportManager(),
+                        mHealthConnectInjector.getDataPermissionEnforcer(),
+                        mHealthConnectInjector.getMedicalDataPermissionEnforcer(),
+                        mHealthConnectInjector.getDeviceDataProviderDebugUtil());
+        mHealthConnectPermissionsChangedListener =
+                new HealthConnectPermissionsChangedListener(
+                        mContext,
+                        healthConnectInjector.getFirstGrantTimeManager(),
+                        healthConnectInjector.getThreadScheduler());
     }
 
     @Override
     public void onStart() {
+        if (mSkipServiceInitialization) {
+            Slog.w(TAG, "Health Connect is not supported on this device.");
+        } else {
+            registerEventListeners();
+            publishService(Context.HEALTHCONNECT_SERVICE, mHealthConnectService);
+        }
+    }
+
+    @VisibleForTesting
+    protected void publishService(String name, android.os.IBinder service) {
+        publishBinderService(name, service);
+    }
+
+    @VisibleForTesting
+    void registerEventListeners() {
+        mHealthConnectPermissionsChangedListener.registerPermissionsChangeListener();
         mHealthConnectInjector
                 .getPermissionPackageChangesOrchestrator()
                 .registerBroadcastReceiver(mContext);
@@ -125,8 +158,6 @@ public class HealthConnectManagerService extends SystemService {
                 .registerBroadcastReceiver(mContext);
         new HealthConnectOnboardingReceiver(mHealthConnectInjector.getNotificationStatsLogger())
                 .registerBroadcastReceiver(mContext);
-
-        publishBinderService(Context.HEALTHCONNECT_SERVICE, mHealthConnectService);
     }
 
     /**
@@ -135,6 +166,10 @@ public class HealthConnectManagerService extends SystemService {
      */
     @Override
     public void onUserSwitching(@Nullable TargetUser from, TargetUser to) {
+        if (mSkipServiceInitialization) {
+            return;
+        }
+
         if (from != null && mUserManager.isUserUnlocked(from.getUserHandle())) {
             // We need to cancel any pending timers for the foreground user before it goes into the
             // background.
@@ -146,12 +181,8 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.shutdownThreadPools();
         mRateLimiter.clearCache();
         HealthConnectDailyJobs.cancelAllJobs(mContext);
-        if (Flags.onboarding()) {
-            OnboardingNotificationJob.cancelAllJobs(mContext);
-        }
-        if (Flags.latencyMetricsFlag()) {
-            mHealthConnectInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
-        }
+        OnboardingNotificationJob.cancelAllJobs(mContext);
+        mHealthConnectInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
         mHealthConnectInjector.getDatabaseHelpers().clearAllCache();
         mHealthConnectInjector.getTransactionManager().shutDownCurrentUser();
         mHealthConnectInjector.getMigrationStateManager().shutDownCurrentUser(mContext);
@@ -173,7 +204,10 @@ public class HealthConnectManagerService extends SystemService {
     // triggered then.
     @Override
     public void onUserUnlocked(TargetUser user) {
-        Objects.requireNonNull(user);
+        requireNonNull(user);
+        if (mSkipServiceInitialization) {
+            return;
+        }
         if (!user.getUserHandle().equals(mCurrentForegroundUser)) {
             // Ignore unlocking requests for non-foreground users
             return;
@@ -184,12 +218,14 @@ public class HealthConnectManagerService extends SystemService {
 
     @Override
     public boolean isUserSupported(TargetUser user) {
-        UserManager userManager =
-                getUserContext(mContext, user.getUserHandle()).getSystemService(UserManager.class);
-        return !(Objects.requireNonNull(userManager).isProfile());
+        Context userContext = getUserContext(mContext, user.getUserHandle());
+        return !mDeviceUtils.isProfile(userContext);
     }
 
     private void setupForCurrentForegroundUser() {
+        if (mSkipServiceInitialization) {
+            return;
+        }
         Slog.d(TAG, "setupForCurrentForegroundUser: " + mCurrentForegroundUser);
         HealthConnectContext hcContext =
                 HealthConnectContext.create(
@@ -225,14 +261,13 @@ public class HealthConnectManagerService extends SystemService {
         if (mHealthConnectInjector.getMatchmakingDenialStateManager() != null) {
             mHealthConnectInjector.getMatchmakingDenialStateManager().setupForUser(hcContext);
         }
-
-        if (Flags.clearCachesAfterSwitchingUser()) {
-            // Clear preferences cache again after the user switching is done as there's a race
-            // condition with tasks re-populating the preferences cache between clearing the cache
-            // and TransactionManager switching user, see b/355426144.
-            mHealthConnectInjector.getPreferenceHelper().clearCache();
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
+            mHealthConnectInjector.getDeviceDataProviderManager().setupForUser(hcContext);
         }
-
+        // Clear preferences cache again after the user switching is done as there's a race
+        // condition with tasks re-populating the preferences cache between clearing the cache
+        // and TransactionManager switching user, see b/355426144.
+        mHealthConnectInjector.getPreferenceHelper().clearCache();
         HealthConnectThreadScheduler threadScheduler = mHealthConnectInjector.getThreadScheduler();
         threadScheduler.scheduleInternalTask(
                 () -> {
@@ -297,7 +332,7 @@ public class HealthConnectManagerService extends SystemService {
                     }
                 });
 
-        if (Flags.stepTrackingEnabled()) {
+        if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
             threadScheduler.scheduleInternalTask(
                     () -> {
                         try {
@@ -307,17 +342,62 @@ public class HealthConnectManagerService extends SystemService {
                         }
                     });
         }
-        if (Flags.onboarding()) {
+        threadScheduler.scheduleInternalTask(
+                () -> {
+                    try {
+                        OnboardingNotificationJob.scheduleJobIfNotScheduled(
+                                mContext,
+                                mCurrentForegroundUser,
+                                mHealthConnectInjector.getResourcesContext());
+                    } catch (Exception e) {
+                        Slog.e(TAG, "Failed to schedule onboarding notification job.", e);
+                    }
+                });
+
+        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
             threadScheduler.scheduleInternalTask(
                     () -> {
                         try {
-                            OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                                    mContext, mCurrentForegroundUser);
+                            mHealthConnectInjector
+                                    .getSyntheticPackageNameCreator()
+                                    .initializeOrGetSalt();
                         } catch (Exception e) {
-                            Slog.e(TAG, "Failed to schedule onboarding notification job.", e);
+                            Slog.e(TAG, "Failed to initialize salt for synthetic package names", e);
+                        }
+
+                        try {
+                            mHealthConnectInjector
+                                    .getDeviceDataProviderManager()
+                                    .initializeOrRefreshCurrentDeviceIds();
+                        } catch (Exception e) {
+                            Slog.e(TAG, "Failed to initialize current device IDs", e);
+                        }
+
+                        try {
+                            mHealthConnectInjector
+                                    .getDeviceDataProviderManager()
+                                    .advertiseCurrentDeviceNativeCapabilities();
+                        } catch (Exception e) {
+                            Slog.e(TAG, "Failed to advertise current device capabilities.", e);
+                        }
+
+                        // The steps tracker may want to write steps at startup for which it
+                        // requires the current device to have been advertised beforehand.
+                        try {
+                            mHealthConnectInjector.getTrackerManager().initializeOrRefresh();
+                        } catch (Exception e) {
+                            Slog.e(TAG, "Failed to initialize steps tracker.", e);
                         }
                     });
         }
+    }
+
+    private static boolean shouldSkipServiceInitialization(
+            Context context, DeviceUtils deviceUtils) {
+        if (!Flags.enableHardwareSupportCheck()) {
+            return false;
+        }
+        return !deviceUtils.areHealthPermissionsAvailable(context);
     }
 
     private static Context getUserContext(Context context, UserHandle user) {

@@ -105,10 +105,18 @@ abstract class HealthPreferenceFragment : SettingsBasePreferenceFragment() {
         return adapter
     }
 
+    /**
+     * Sets the loading state. This method also updates the error state visibility. Only use this or
+     * [setError] when updating the state.
+     */
     protected fun setLoading(isLoading: Boolean, animate: Boolean = true) {
         setLoading(isLoading, animate, false)
     }
 
+    /**
+     * Sets the error state. This method also updates the loading state visibility. Only use this or
+     * [setLoading] when updating the state.
+     */
     protected fun setError(hasError: Boolean, @StringRes errorText: Int = R.string.default_error) {
         if (this.hasError != hasError) {
             this.hasError = hasError
@@ -124,6 +132,7 @@ abstract class HealthPreferenceFragment : SettingsBasePreferenceFragment() {
     private fun setLoading(loading: Boolean, animate: Boolean, force: Boolean) {
         if (isLoading != loading || force) {
             isLoading = loading
+            hasError = false
             // If there is no created view, there is no reason to animate.
             val canAnimate = animate && view != null
             setViewShown(preferenceContainer, !loading, canAnimate)

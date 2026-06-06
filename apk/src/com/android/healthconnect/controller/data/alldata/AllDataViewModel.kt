@@ -17,12 +17,17 @@
  */
 package com.android.healthconnect.controller.data.alldata
 
+import android.health.connect.HealthDataCategory
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.android.healthconnect.controller.data.appdata.AllDataUseCase
-import com.android.healthconnect.controller.data.appdata.PermissionTypesPerCategory
+import com.android.healthconnect.controller.data.alldata.api.IGetFitnessPermissionTypesWithDataUseCase
+import com.android.healthconnect.controller.data.alldata.api.IGetMedicalPermissionTypesWithDataUseCase
+import com.android.healthconnect.controller.data.api.PermissionTypesPerCategory
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.getAllSymptomPermissionTypes
 import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewModel
+import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,12 +35,12 @@ import kotlinx.coroutines.launch
 
 /** View model for the [AllDataFragment] . */
 @HiltViewModel
-class AllDataViewModel @Inject constructor(private val loadAllDataUseCase: AllDataUseCase) :
-    DeletionDataViewModel() {
-
-    companion object {
-        private const val TAG = "AllDataViewModel"
-    }
+class AllDataViewModel
+@Inject
+constructor(
+    private val getFitnessPermissionTypesWithDataUseCase: IGetFitnessPermissionTypesWithDataUseCase,
+    private val getMedicalPermissionTypesWithDataUseCase: IGetMedicalPermissionTypesWithDataUseCase,
+) : DeletionDataViewModel() {
 
     private val _allData = MutableLiveData<AllDataState>()
 
@@ -43,13 +48,35 @@ class AllDataViewModel @Inject constructor(private val loadAllDataUseCase: AllDa
     val allData: LiveData<AllDataState>
         get() = _allData
 
+    fun prepareDeletionType(): DeletionType.DeleteHealthPermissionTypes {
+        val typesToDelete = setOfPermissionTypesToBeDeleted.value.orEmpty().toMutableSet()
+        // We use SYMPTOM_ABDOMINAL_PAIN as the "representative" symptom type for all symptoms,
+        // which unlike other permission types are grouped together in the UI. That means that if we
+        // see this in the list we should delete all symptom records regardless of type.
+        if (typesToDelete.contains(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)) {
+            typesToDelete.remove(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
+            typesToDelete.addAll(getAllSymptomPermissionTypes())
+        }
+        return DeletionType.DeleteHealthPermissionTypes(typesToDelete, numOfPermissionTypes)
+    }
+
     fun loadAllFitnessData() {
         _allData.postValue(AllDataState.Loading)
         viewModelScope.launch {
-            when (val result = loadAllDataUseCase.loadAllFitnessData()) {
+            when (val result = getFitnessPermissionTypesWithDataUseCase.invoke(Unit)) {
                 is UseCaseResults.Success -> {
                     _allData.postValue(AllDataState.WithData(result.data))
                     numOfPermissionTypes = result.data.sumOf { it.data.size }
+                    // If Symptoms is part of the categories loaded, we must manually add
+                    // the number of permission types
+                    if (
+                        result.data.any { permTypesPerCat ->
+                            permTypesPerCat.category == HealthDataCategory.SYMPTOMS &&
+                                permTypesPerCat.data.isNotEmpty()
+                        }
+                    ) {
+                        numOfPermissionTypes += getAllSymptomPermissionTypes().size - 1
+                    }
                 }
                 is UseCaseResults.Failed -> {
                     _allData.postValue(AllDataState.Error)
@@ -61,7 +88,7 @@ class AllDataViewModel @Inject constructor(private val loadAllDataUseCase: AllDa
     fun loadAllMedicalData() {
         _allData.postValue(AllDataState.Loading)
         viewModelScope.launch {
-            when (val result = loadAllDataUseCase.loadAllMedicalData()) {
+            when (val result = getMedicalPermissionTypesWithDataUseCase.invoke(Unit)) {
                 is UseCaseResults.Success -> {
                     _allData.postValue(AllDataState.WithData(result.data))
                     numOfPermissionTypes = result.data.sumOf { it.data.size }
@@ -69,6 +96,34 @@ class AllDataViewModel @Inject constructor(private val loadAllDataUseCase: AllDa
                 is UseCaseResults.Failed -> {
                     _allData.postValue(AllDataState.Error)
                 }
+            }
+        }
+    }
+
+    fun loadAllFitnessAndMedicalData() {
+        _allData.postValue(AllDataState.Loading)
+        viewModelScope.launch {
+            val fitnessResult = getFitnessPermissionTypesWithDataUseCase.invoke(Unit)
+            val medicalResult = getMedicalPermissionTypesWithDataUseCase.invoke(Unit)
+
+            if (
+                fitnessResult is UseCaseResults.Success && medicalResult is UseCaseResults.Success
+            ) {
+                val combinedData = fitnessResult.data + medicalResult.data
+                _allData.postValue(AllDataState.WithData(combinedData))
+                numOfPermissionTypes = combinedData.sumOf { it.data.size }
+                // If Symptoms is part of the categories loaded, we must manually add
+                // the number of permission types
+                if (
+                    fitnessResult.data.any { permTypesPerCat ->
+                        permTypesPerCat.category == HealthDataCategory.SYMPTOMS &&
+                            permTypesPerCat.data.isNotEmpty()
+                    }
+                ) {
+                    numOfPermissionTypes += getAllSymptomPermissionTypes().size - 1
+                }
+            } else {
+                _allData.postValue(AllDataState.Error)
             }
         }
     }

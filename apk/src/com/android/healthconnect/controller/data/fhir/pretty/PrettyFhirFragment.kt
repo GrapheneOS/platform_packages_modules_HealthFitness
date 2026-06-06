@@ -21,7 +21,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -33,12 +32,13 @@ import com.android.healthconnect.controller.data.entries.EntriesAdapter
 import com.android.healthconnect.controller.data.entries.ExpressiveEntriesAdapter
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedMedicalDataEntry
-import com.android.healthconnect.controller.data.entries.MarginItemDecoration
+import com.android.healthconnect.controller.data.entries.views.MarginItemDecoration
 import com.android.healthconnect.controller.data.entrydetails.ItemDataEntrySeparatorViewBinder
 import com.android.healthconnect.controller.data.fhir.raw.RawFhirFragment
 import com.android.healthconnect.controller.shared.recyclerview.RecyclerViewAdapter
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -80,13 +80,13 @@ class PrettyFhirFragment : Hilt_PrettyFhirFragment() {
             title: String,
             titleA11y: String,
         ): Bundle {
-            return bundleOf(
-                MEDICAL_RESOURCE_ID_KEY to medicalResourceId,
-                HEADER_KEY to header,
-                HEADER_A11Y_KEY to headerA11y,
-                TITLE_KEY to title,
-                TITLE_A11Y_KEY to titleA11y,
-            )
+            return Bundle().apply {
+                putParcelable(MEDICAL_RESOURCE_ID_KEY, medicalResourceId)
+                putString(HEADER_KEY, header)
+                putString(HEADER_A11Y_KEY, headerA11y)
+                putString(TITLE_KEY, title)
+                putString(TITLE_A11Y_KEY, titleA11y)
+            }
         }
     }
 
@@ -198,9 +198,12 @@ class PrettyFhirFragment : Hilt_PrettyFhirFragment() {
 
     private fun onClickViewSourceDataListener() {
         findNavController()
-            .navigate(
+            .navigateSafe(
+                R.id.prettyFhirFragment,
                 R.id.action_prettyFhirFragment_to_rawFhirFragment,
-                bundleOf(RawFhirFragment.MEDICAL_RESOURCE_ID_KEY to medicalResourceId),
+                Bundle().apply {
+                    putParcelable(RawFhirFragment.MEDICAL_RESOURCE_ID_KEY, medicalResourceId)
+                },
             )
     }
 

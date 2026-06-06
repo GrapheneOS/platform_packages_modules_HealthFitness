@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.validation.ValidationUtils;
@@ -121,8 +122,8 @@ public final class HeartRateVariabilityRmssdRecord extends InstantRecord {
 
         /**
          * @return Object of {@link HeartRateVariabilityRmssdRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public HeartRateVariabilityRmssdRecord buildWithoutValidation() {
             return new HeartRateVariabilityRmssdRecord(
@@ -137,7 +138,7 @@ public final class HeartRateVariabilityRmssdRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public HeartRateVariabilityRmssdRecordInternal toRecordInternal() {
         HeartRateVariabilityRmssdRecordInternal recordInternal =

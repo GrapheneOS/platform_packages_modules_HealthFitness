@@ -22,9 +22,9 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AlertDialog
-import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.dialog.AlertDialogBuilder
@@ -33,8 +33,10 @@ import com.android.healthconnect.controller.utils.logging.AdditionalAccessElemen
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement.ENABLE_EXERCISE_PERMISSION_DIALOG_POSITIVE_BUTTON
 import com.android.healthconnect.controller.utils.logging.ErrorPageElement.UNKNOWN_ELEMENT
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Dialog to ask user to enable [READ_EXERCISE] permission when enabling [READ_EXERCISE_ROUTES] */
 @AndroidEntryPoint(DialogFragment::class)
@@ -71,7 +73,12 @@ class EnableExercisePermissionDialog : Hilt_EnableExercisePermissionDialog() {
                     R.string.exercise_permission_dialog_positive_button,
                     ENABLE_EXERCISE_PERMISSION_DIALOG_POSITIVE_BUTTON,
                 ) { _, _ ->
-                    viewModel.enableExercisePermission(packageName)
+                    if (Flags.healthPermissionReaderImprovements()) {
+                        lifecycleScope.launch { viewModel.enableExercisePermissions(packageName) }
+                    } else {
+                        viewModel.enableExercisePermission(packageName)
+                    }
+
                     dismiss()
                 }
                 .setNegativeButton(
@@ -96,7 +103,11 @@ class EnableExercisePermissionDialog : Hilt_EnableExercisePermissionDialog() {
 
         fun createDialog(packageName: String, appName: String): EnableExercisePermissionDialog {
             return EnableExercisePermissionDialog().apply {
-                arguments = bundleOf(EXTRA_PACKAGE_NAME to packageName, EXTRA_APP_NAME to appName)
+                arguments =
+                    Bundle().apply {
+                        putString(EXTRA_PACKAGE_NAME, packageName)
+                        putString(EXTRA_APP_NAME, appName)
+                    }
             }
         }
     }

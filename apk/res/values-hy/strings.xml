@@ -23,21 +23,19 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Թույլտվություններ և տվյալներ"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Կառավարեք առողջության և ֆիզիկական ակտիվության տվյալները ձեր սարքում և ընտրեք, թե որ հավելվածներին կարող են դրանք հասանելի լինել"</string>
     <string name="data_title" msgid="4456619761533380816">"Տվյալներ և հասանելիություն"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Դիտել առողջության մասին տեղեկությունները"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Դիտել առողջության մասին տեղեկությունները և հավելվածները, որոնց հասանելի են այդ տվյալները"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Դիտել բժշկական տվյալները"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Դիտել բժշկական տվյալները և հավելվածները, որոնց հասանելի են դրանք"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Բոլոր կատեգորիաները"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Տեսնել բոլոր կատեգորիաները"</string>
     <string name="no_data" msgid="1906986019249068659">"Տվյալներ չկան"</string>
-    <string name="devices_summary" msgid="8653563324512654292">"Միացված սարքերի կառավարում"</string>
+    <string name="devices_summary" msgid="8653563324512654292">"Կապակցված սարքերի կառավարում"</string>
     <string name="devices_title" msgid="7548105261104504301">"Սարքեր"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Հավելվածների թույլտվություններ"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Կառավարեք ձեր հավելվածները և թույլտվությունները"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Հասանելի է <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> հավելվածից <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>-ին"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Հասանելի են <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> հավելվածից <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>-ին"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Հասանելի են <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> հավելվածի"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"Հասանելի են <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> հավելվածի"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"Հասանելի է <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> հավելվածից <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g>-ին"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Հասանելի են <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> հավելվածից <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g>-ին"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{Հասանելի է 1 հավելվածի}one{Հասանելի է # հավելվածի}other{Հասանելի է # հավելվածի}}"</string>
-    <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Ընտրված տարրեր չկան"</string>
+    <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Ընտրված տարր չկա"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Գրառման մանրամասները"</string>
     <string name="browse_data_title" msgid="5232691805953326097">"Դիտել տվյալները"</string>
     <string name="browse_data_subtitle" msgid="7025164374898103993">"Տեսեք տվյալները, և թե որ հավելվածներին կարող են դրանք հասանելի լինել"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"սնունդ"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Առողջություն"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"առողջություն"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Ախտանիշներ"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"ախտանիշներ"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Տվյալների դիտում"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Տվյալների կառավարում"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Արտահանել տվյալները"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Բոլոր հավելվածները"</string>
     <string name="can_read" msgid="4568261079308309564">"Կարող է կարդալ «<xliff:g id="PERMISSION_TYPE">%s</xliff:g>» տեսակի տվյալները"</string>
     <string name="can_write" msgid="5082414937218423823">"Կարող է գրանցել «<xliff:g id="PERMISSION_TYPE">%s</xliff:g>» տեսակի տվյալներ"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Անգործուն հավելվածներ"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Այս հավելվածներն այլևս չեն կարող կարդալ կամ գրանցել «<xliff:g id="DATA_TYPE">%s</xliff:g>» տեսակի տվյալներ, բայց նախկինի պես կարող են ունենալ Health Connect-ում պահված տվյալներ։"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Հավելվածներն այլևս չեն կարող կարդալ և գրանցել «<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>» տեսակի տվյալները, և Health Connect-ում պահված «<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>» տեսակի տվյալներ չկան"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Տվյալների ոչ ակտիվ աղբյուրներ"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Այս տվյալների աղբյուրներն այլևս չեն կարող կարդալ կամ գրանցել «<xliff:g id="DATA_TYPE">%s</xliff:g>» տեսակի տվյալներ, բայց նախկինի պես կարող են ունենալ Health Connect-ում պահված տվյալներ"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Տվյալների աղբյուրներն այլևս չեն կարող կարդալ և գրանցել «<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>» տեսակի տվյալներ, և Health Connect-ում պահված «<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>» տեսակի տվյալներ չկան"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Այս տվյալները ներառում են տեղեկություններ, օրինակ, ակտիվ ժամանակի, վարժության տեսակի, պտույտների, կրկնությունների, ժամանակահատվածների և լողալու ընթացքում թիահարվածների մասին"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Այս տվյալները ներառում են տեղեկություններ, օրինակ, քնի փուլերի և քնի ժամանակահատվածների մասին"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Տեսնել բոլոր տվյալները"</string>
@@ -108,55 +108,56 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Կարդալ՝ որքան կալորիա է այրվել"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Թույլ է տալիս հավելվածին կարդալ այրված կալորիաների մասին տվյալները"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Թույլատրե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին օգտագործել տվյալները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Թույլատրել այս հավելվածին օգտագործել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները և առողջության մասին տեղեկությունները, երբ չեք օգտագործում այս հավելվածը։"</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել առողջության մասին տեղեկությունները, երբ չեք օգտագործի հավելվածը։"</string>
-    <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները, երբ չեք օգտագործի հավելվածը։"</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության և բժշկական տվյալները, երբ չեք օգտագործում այս հավելվածը։"</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել բժշկական տվյալները, երբ չեք օգտագործի հավելվածը։"</string>
+    <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության տվյալները, երբ չեք օգտագործի հավելվածը։"</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել Health Connect-ի տվյալները, երբ չեք օգտագործի հավելվածը։"</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Թույլատրե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին օգտագործել պահված տվյալները"</string>
-    <string name="history_read_medical_single_request_description" msgid="6408051015819625330">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>։"</string>
-    <string name="history_read_medical_single_request_description_fallback" msgid="6685832866184737207">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ բոլոր պահված տվյալները։"</string>
+    <string name="history_read_medical_single_request_description" msgid="6408051015819625330">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>։"</string>
+    <string name="history_read_medical_single_request_description_fallback" msgid="6685832866184737207">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության բոլոր պահված տվյալները։"</string>
     <string name="history_read_single_request_description" msgid="9140843675330318112">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել Health Connect-ի տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>։"</string>
     <string name="history_read_single_request_description_fallback" msgid="7685531357676523654">"Եթե թույլատրեք, այս հավելվածը կկարողանա օգտագործել Health Connect-ի բոլոր պահված տվյալները։"</string>
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Ընդլայնված հասանելիություն տա՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածը նաև հայցում է Health Connect-ի այս կարգավորումների օգտագործման թույլտվություն"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Հասանելի դարձնել բոլոր տվյալները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Հասանելի դարձնել առողջության մասին տեղեկությունները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Հասանելի դարձնել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Թույլատրել այս հավելվածին օգտագործել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները և առողջության մասին տեղեկությունները, երբ չեք օգտագործում հավելվածը"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Բժշկական տվյալների հասանելիություն ֆոնային ռեժիմում"</string>
+    <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Հասանելի դարձնել ֆիզիկական ակտիվության և ինքնազգացողության տվյալները ֆոնային ռեժիմում"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Թույլատրել այս հավելվածին օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության և բժշկական տվյալները, երբ չեք օգտագործում հավելվածը"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Թույլատրել այս հավելվածին օգտագործել այս տվյալները, երբ չեք օգտագործում հավելվածը"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Թույլատրել այս հավելվածին օգտագործել այս տվյալները, երբ չեք օգտագործում հավելվածը"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Թույլատրել տվյալների օգտագործումը ֆոնային ռեժիմում"</string>
     <string name="background_read_combined_request_description" msgid="2423480522986545286">"Թույլատրեք այս հավելվածին օգտագործել Health Connect-ի տվյալները, երբ չեք օգտագործում հավելվածը"</string>
-    <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"Հասանելի դարձնել ֆիզիկական ակտիվության և ապրելակերպի մասին պահված տվյալները"</string>
+    <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"Հասանելի դարձնել ֆիզիկական ակտիվության և ինքնազգացողության մասին պահված տվյալները"</string>
     <string name="history_read_medical_combined_request_description" msgid="7550922315652791771">"Թույլատրել այս հավելվածին օգտագործել տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_medical_combined_request_description_fallback" msgid="3567968660826834911">"Թույլատրել այս հավելվածին օգտագործել բոլոր պահված տվյալները"</string>
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Հասանելի դարձնել պահված տվյալները"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Թույլատրել այս հավելվածին օգտագործել Health Connect-ի տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Թույլատրել այս հավելվածին օգտագործել Health Connect-ի բոլոր նախկին տվյալները"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին արդեն հասանելի են ձեր առողջության մասին պահված տեղեկությունները"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին արդեն հասանելի են ձեր նախկինում պահված բժշկական տվյալները"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Կարդալ ավելին թույլտվությունների մասին"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Հասանելի դարձնել բոլոր տվյալները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Հասանելի դարձնել առողջության մասին տեղեկությունները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Հասանելի դարձնել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները ֆոնային ռեժիմում"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Թույլատրել այս հավելվածին օգտագործել ֆիզիկական ակտիվության և ապրելակերպի վերաբերյալ տվյալները և առողջության մասին տեղեկությունները, երբ չեք օգտագործում հավելվածը"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Բժշկական տվյալների հասանելիություն ֆոնային ռեժիմում"</string>
+    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Հասանելի դարձնել ֆիզիկական ակտիվության և ինքնազգացողության տվյալները ֆոնային ռեժիմում"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Թույլատրել այս հավելվածին օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության և բժշկական տվյալները, երբ չեք օգտագործում հավելվածը"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Թույլատրել այս հավելվածին օգտագործել այս տվյալները, երբ չեք օգտագործում հավելվածը"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Թույլատրել այս հավելվածին օգտագործել այս տվյալները, երբ չեք օգտագործում հավելվածը"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Թույլատրել տվյալների օգտագործումը ֆոնային ռեժիմում"</string>
     <string name="background_read_access_description" msgid="2360433029368320323">"Թույլատրեք այս հավելվածին օգտագործել Health Connect-ի տվյալները, երբ չեք օգտագործում հավելվածը"</string>
-    <string name="history_read_medical_access_title" msgid="1375462150672418692">"Հասանելի դարձնել ֆիզիկական ակտիվության և ապրելակերպի մասին պահված տվյալները"</string>
+    <string name="history_read_medical_access_title" msgid="1375462150672418692">"Հասանելի դարձնել ֆիզիկական ակտիվության և ինքնազգացողության մասին պահված տվյալները"</string>
     <string name="history_read_medical_access_description" msgid="5615959269427106141">"Թույլատրել այս հավելվածին օգտագործել տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_medical_access_description_fallback" msgid="3888547064992673535">"Թույլատրել այս հավելվածին օգտագործել բոլոր պահված տվյալները"</string>
     <string name="history_read_access_title" msgid="870048398702887144">"Հասանելի դարձնել պահված տվյալները"</string>
     <string name="history_read_access_description" msgid="800722432229526128">"Թույլատրել այս հավելվածին օգտագործել Health Connect-ի տվյալները, որոնք ավելացվել են մինչև <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Թույլատրել այս հավելվածին օգտագործել Health Connect-ի բոլոր պահված տվյալները"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Ֆիզիկական ակտիվության տվյալները ներկայումս չեն ընթերցվում, քանի որ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածը կարդալու թույլտվություններ չունի"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին արդեն հասանելի են առողջության մասին գրանցված ձեր նախկին տվյալները։ Սա փոխելու համար անջատեք առողջության մասին տեղեկությունների օգտագործման թույլտվությունները այս հավելվածի համար"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Կառավարել առողջության մասին տեղեկությունների օգտագործման թույլտվությունները"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին արդեն հասանելի են ձեր նախկինում պահված բժշկական տվյալները։ Սա փոխելու համար անջատեք բժշկական տվյալների օգտագործման թույլտվությունները այս հավելվածի համար"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Կառավարել բժշկական տվյալների օգտագործման թույլտվությունները"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Տրամադրեք կարդալու նվազագույնը մեկ թույլտվություն, որպեսզի այս հավելվածը ստանա ֆոնային ռեժիմում կամ պահված տվյալների հասանելիություն"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Տրամադրեք կարդալու նվազագույնը մեկ թույլտվություն, որպեսզի այս հավելվածը ստանա ֆոնային ռեժիմում հասանելիություն"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Տրամադրեք կարդալու նվազագույնը մեկ թույլտվություն, որպեսզի այս հավելվածը ստանա պահված տվյալների հասանելիություն"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Թույլատրել այս հավելվածին օգտագործել Health Connect-ի բոլոր նախկին տվյալները"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Թույլատրեք այս հավելվածին օգտագործել Health Connect-ի տվյալները, երբ չեք օգտագործում հավելվածը"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Թույլատրել այս հավելվածին գրանցել սարքի UDI-ը Health Connect-ի տվյալներում"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Ակտիվ գործողությունների ժամանակ այրված կալորիաներ"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"ակտիվ գործողությունների ժամանակ այրված կալորիաներ"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Կարդալ ակտիվ գործողությունների ժամանակ այրված կալորիաների մասին տվյալները"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"միջդաշտանային արյունահոսություն"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Կարդալ միջդաշտանային արյունահոսությունների մասին տվյալները"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Գրանցել միջդաշտանային արյունահոսությունների մասին տվյալները"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Դաշտանային ցիկլի փուլ"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"դաշտանային ցիկլի փուլ"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Կարդալ դաշտանային ցիկլի փուլի մասին տվյալները"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Գրանցել դաշտանային ցիկլի փուլի մասին տվյալները"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Դաշտան"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"դաշտան"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Կարդալ դաշտանի մասին տվյալները"</string>
@@ -326,15 +331,15 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"մաշկի ջերմաստիճան"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Կարդալ մարմնի ջերմաստիճանի տվյալները"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Գրել մարմնի ջերմաստիճանի տվյալները"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Ներառում է առողջության մասին տեղեկությունները, որոնք համաժամացված են և ավելացված են Health Connect-ում։ Այն կարող է չներառել ձեր առողջության մասին ամբողջական տեղեկությունները և չի ներառում ձեր առողջության մասին տեղեկությունների նկարագրությունը։"</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Առողջության մասին բոլոր տեղեկությունները"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"առողջության մասին բոլոր տեղեկությունները"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Գրանցել առողջության մասին բոլոր տեղեկությունները"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Ներառում է բժշկական տվյալները, որոնք համաժամացված են և ավելացված են Health Connect-ում։ Այն կարող է չներառել ձեր ամբողջական բժշկական տվյալները և չի ներառում դրանց նկարագրությունը։"</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Բոլոր բժշկական տվյալները"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"բոլոր բժշկական տվյալները"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Բոլոր բժշկական տվյալների գրանցում"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Ալերգիաներ"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"ալերգիաներ"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Կարդալ ալերգիաների մասին տվյալները"</string>
-    <string name="conditions_uppercase_label" msgid="5260404343402770877">"Ախտաբանական վիճակներ"</string>
-    <string name="conditions_lowercase_label" msgid="2678248918552246997">"ախտաբանական վիճակներ"</string>
+    <string name="conditions_uppercase_label" msgid="5260404343402770877">"Հիվանդություններ"</string>
+    <string name="conditions_lowercase_label" msgid="2678248918552246997">"հիվանդություններ"</string>
     <string name="conditions_content_description" msgid="3230552343616193829">"Կարդալ ախտաբանական վիճակների տվյալները"</string>
     <string name="vaccines_uppercase_label" msgid="1101176371071123187">"Պատվաստանյութեր"</string>
     <string name="vaccines_lowercase_label" msgid="4991324441768127447">"պատվաստանյութեր"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"ալկոհոլի օգտագործում"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Կարդալ ալկոհոլի օգտագործման տվյալները"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Գրանցել ալկոհոլի օգտագործման տվյալները"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Հազ"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"հազ"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Կարդալ ախտանիշները"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Գրանցել ախտանիշները"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Անհայտ"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Մեղմ"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Չափավոր"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Լուրջ"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Թույլատրել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին կարդալ"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Թույլատրել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին գրանցել"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Թույլատրել"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Թույլատրել բոլորը"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Չթույլատրել"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Թույլատրել և շարունակել"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Ընտրեք, թե ինչ տվյալներ այս հավելվածը կարդա կամ գրանցի Health Connect-ում"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Ընտրեք, թե ինչ տվյալներ այս հավելվածը կարդա Health Connect-ից"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Ընտրեք, թե ինչ տվյալներ այս հավելվածը գրանցի Health Connect-ում"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Ընտրեք, թե ինչ տվյալներ այս հավելվածը կարդա կամ գրանցի Health Connect-ում"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Ընտրեք, թե ինչ տվյալներ այս հավելվածը կարդա Health Connect-ից"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Տվյալների փոխանակում հավելվածների միջև"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Տվյալների աղբյուրը՝ <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Թույլատրեք <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին այս սարքում Health Connect-ի միջոցով կարդալ տվյալներ այլ հավելվածներից"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Համաժամացրեք ձեր հավելվածներն ու սարքերը"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Թույլատրեք <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին Health Connect-ի միջոցով կարդալ տվյալներ այլ հավելվածներից կամ սարքերից այս սարքում։ Այս տվյալները կարող են նաև կարդացվել այլ հավելվածների կողմից, որոնց հասանելիություն եք տրամադրել։"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Հավելվածներ, որոնք կարող են համաժամացնել այս տվյալները"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052"><a href="%2$s">"Գաղտնիության քաղաքականությունում"</a>" իմացեք, թե ինչպես է <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն օգտագործում ձեր տվյալները։"</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Health Connect-ը թույլ է տալիս փոխանակել առողջության և ֆիզիկական ակտիվության մասին տվյալները մի քանի հավելվածների միջև։ Դրա շնորհիվ դուք ստանում եք օգտակար տեղեկություններ և նոր հնարավորություններ՝ առանց անհանգստանալու ձեր տվյալների պաշտպանության համար։"</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Սարքեր, որոնք կարող են համաժամացնել այս տվյալները"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Միացնելու համար անցեք ձեր սարքի կարգավորումներ"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Թույլատրել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի բոլոր թույլտվությունները"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect-ը թույլ է տալիս փոխանակել առողջության և ֆիզիկական ակտիվության տվյալները մի քանի աղբյուրների միջև։ Դրա շնորհիվ դուք ստանում եք օգտակար տեղեկություններ և նոր հնարավորություններ՝ առանց անհանգստանալու ձեր տվյալների պաշտպանության համար։"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Ավելին Health Connect-ի մասին"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ծավալել"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"ծալել"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Եթե տրամադրեք կարդալու թույլտվություն, այս հավելվածը կկարողանա կարդալ նոր և նախորդ 30 օրվա տվյալները"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Եթե տրամադրեք կարդալու թույլտվություն, հավելվածը կկարողանա կարդալ նոր և հին տվյալները"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Հասանելի դարձնե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին Health Connect-ը"</string>
-    <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Թույլատրե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին օգտագործել ֆիզիկական ակտիվության և ապրելակերպի մասին պահված տվյալները"</string>
+    <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Թույլատրե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության մասին պահված տվյալները"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"Կարդացեք մշակողի <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>ը՝ տեղեկանալու, թե ինչպես է <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածը մշակում ձեր տվյալները"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"գաղտնիության քաղաքականություն"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Հասանելի դարձնե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին ձեր առողջության մասին տեղեկությունները"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Հասանելի դարձնե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին ձեր բժշկական տվյալները"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Եթե տրամադրեք հասանելիություն, հավելվածը կկարողանա կարդալ և գրանցել տվյալներ, օրինակ՝ ալերգիաների, լաբորատոր արդյունքների, պատվաստանյութերի մասին և ոչ միայն\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Եթե տրամադրեք հասանելիություն, հավելվածը կկարողանա կարդալ տվյալները, օրինակ՝ ալերգիաների, լաբորատոր արդյունքների, պատվաստանյութերի մասին և ոչ միայն\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Առողջության մասին տեղեկությունների վերաբերյալ"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Բժշկական տվյալների մասին"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Փոխանցվող տվյալները ներառում են"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Եթե թույլատրեք, <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածը կկարողանա ձեր առողջության մասին տեղեկությունները փոխանցել Health Connect-ին։"</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Համաժամացրեք ձեր առողջության մասին տեղեկությունները տարբեր հավելվածներից և աղբյուրներից և պահեք դրանք մեկ տեղում"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Եթե թույլատրեք, <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածը կկարողանա ձեր բժշկական տվյալները փոխանցել Health Connect-ին։"</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Համաժամացրեք ձեր բժշկական տվյալները տարբեր հավելվածներից և աղբյուրներից և պահեք դրանք մեկ տեղում"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Հեռացնե՞լ բոլոր թույլտվությունները"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Հեռացնել բոլորը"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա որևէ տվյալ կարդալ կամ գրանցել Health Connect-ում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեսախցիկի, խոսափողի կամ տեղորոշման։"</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Health Connect-ից ջնջել նաև <xliff:g id="APP_NAME">%1$s</xliff:g>-ի տվյալները"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Հեռացնե՞լ ֆիթնեսին/առողջությանը վերաբերող թույլտվությունները"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Health Connect-ից նաև ջնջել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի գրանցած՝ ֆիզիկական ակտիվության տվյալները"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Հեռացնե՞լ առողջության մասին տվյալների թույլտվությունները"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Health Connect-ից նաև ջնջել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի գրանցած՝ ֆիզիկական ակտիվության տվյալները"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Հեռացնե՞լ բժշկական տվյալների օգտագործման թույլտվությունները"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Health Connect-ից նաև ջնջել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի գրանցած բժշկական տվյալները"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա այս տվյալները կարդալ կամ գրանցել Health Connect-ում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեսախցիկի, խոսափողի կամ տեղորոշման։"</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա այս տվյալները կարդալ կամ գրանցել Health Connect-ում, այդ թվում՝ տվյալներ փոխանակել ֆոնային ռեժիմում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեսախցիկի, խոսափողի կամ տեղորոշման։"</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա այս տվյալները կարդալ կամ գրանցել Health Connect-ում, այդ թվում՝ տվյալներ փոխանակել ֆոնային ռեժիմում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեսախցիկի, խոսափողի կամ տեղորոշման։"</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա տվյալներ կարդալ կամ գրանցել Health Connect-ում, այդ թվում՝ տվյալներ փոխանակել ֆոնային ռեժիմում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեսախցիկի, խոսափողի կամ տեղորոշման։"</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա տվյալներ կարդալ կամ գրանցել Health Connect-ում, այդ թվում՝ տվյալներ փոխանակել ֆոնային ռեժիմում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեսախցիկի, խոսափողի կամ տեղորոշման։"</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն այլևս չի կարողանա տվյալներ կարդալ կամ գրանցել Health Connect-ում, այդ թվում՝ տվյալներ փոխանակել ֆոնային ռեժիմում։\n\nՍա չի ազդի այս հավելվածի մյուս թույլտվությունների վրա, օրինակ՝ տեղորոշման, տեսախցիկի կամ խոսափողի։"</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Health Connect-ից նաև ջնջել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի գրանցած՝ ֆիզիկական ակտիվության տվյալները և առողջության մասին տեղեկությունները։"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Health Connect-ից նաև ջնջել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի գրանցած՝ ֆիզիկական ակտիվության տվյալները և բժշկական տվյալները"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Այս հավելվածի թույլտվությունները հեռացվեցին"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Նաև ջնջել Health Connect-ի բոլոր տվյալները"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Հաջորդ օրը"</string>
@@ -445,7 +467,7 @@
     <string name="pretty_fhir_header_view_source_data" msgid="6928222157951266082">"Դիտել աղբյուրի տվյալները"</string>
     <string name="health_permission_header_description" msgid="7497601695462373927">"Այս թույլտվությունն ունեցող հավելվածները կարող են կարդալ և գրանցել ձեր առողջության և ֆիզիկական ակտիվության վերաբերյալ տվյալները"</string>
     <string name="connected_apps_text" msgid="1177626440966855831">"Ընտրեք, թե որ հավելվածներին կարող են հասանելի լինել Health Connect-ում պահվող տվյալները։ Հպեք հավելվածին՝ դիտելու տվյալները, որոնք այն կարող է կարդալ կամ գրանցել։"</string>
-    <string name="connected_apps_section_title" msgid="2415288099612126258">"Թույլատրված մուտք"</string>
+    <string name="connected_apps_section_title" msgid="2415288099612126258">"Թույլատրված հասանելիություն"</string>
     <string name="not_connected_apps_section_title" msgid="452718769894103039">"Արգելված հասանելիություն"</string>
     <string name="needs_updating_apps_section_title" msgid="8561510523049921199">"Անհրաժեշտ է թարմացնել"</string>
     <string name="settings_and_help_header" msgid="5749710693017621168">"Կարգավորումներ և օգնություն"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Թույլտվություններ"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Ֆիթնես և առողջություն"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Վարժություններ, քուն, սննդակարգ և այլն"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Առողջության մասին տեղեկություններ"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"առողջության մասին տեղեկություններ"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Բժշկական տվյալներ"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"բժշկական տվյալներ"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Լաբ․ արդյունքներ, դեղորայք, պատվաստանյութեր և այլն"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Հավելվածների թույլտվությունները հեռացված են"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect-ը հեռացրել է <xliff:g id="APP_DATA">%s</xliff:g> հավելվածի թույլտվությունները"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Անցնել Play Խանութ"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Ներկայացնում ենք Health Connect-ը"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect-ը պահում է ձեր առողջության և ֆիզիկական ակտիվության տվյալները և համաժամացնում տարբեր հավելվածների աշխատանքը ձեր սարքում"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect-ը տարբեր հավելվածներից պահում և համաժամացնում է ձեր առողջության և ֆիզիկական ակտիվության տվյալները։\n\n"<b>"Ֆիթնեսի և առողջության տվյալներ"</b>", այդ թվում՝ մարզումների, քայլերի, սննդի, քնի և այլ բաների մասին\n\n"<b>"Առողջության մասին տեղեկություններ"</b>", այդ թվում՝ պատվաստանյութերի, լաբորատոր արդյունքների և այլ բաների մասին"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect-ը տարբեր հավելվածներից պահում և համաժամացնում է ձեր առողջության և ֆիզիկական ակտիվության տվյալները։\n\n"<b>"Ֆիթնեսի և առողջության տվյալներ"</b>", այդ թվում՝ մարզումների, քայլերի, սննդի, քնի և այլ բաների մասին\n\n"<b>"Բժշկական տվյալներ"</b>", այդ թվում՝ պատվաստանյութերի, լաբորատոր արդյունքների և այլ բաների մասին"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Health Connect-ի միջոցով՝"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Կիսվեք տվյալներով հավելվածների հետ"</b>\n"Ընտրեք տվյալները, որոնք յուրաքանչյուր հավելված կարող է կարդալ և գրանցել Health Connect-ում"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Կառավարեք կարգավորումները և գաղտնիությունը"</b>\n"Փոխեք հավելվածի թույլտվությունները և կառավարեք ձեր տվյալները"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 հրում անվասայլակով}one{# հրում անվասայլակով}other{# հրում անվասայլակով}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 լ}one{# լ}other{# լ}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 լիտր}one{# լիտր}other{# լիտր}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 մլ}one{# մլ}other{# մլ}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 միլիլիտր}one{# միլիլիտր}other{# միլիլիտր}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 հարկ}one{# հարկ}other{# հարկ}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 ր}one{# ր}other{# ր}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 մետր}one{# մետր}other{# մետր}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} շունչ վեյփից}one{{quantity} շունչ վեյփից}other{{quantity} շունչ վեյփից}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} ծխախոտ}one{{quantity} ծխախոտ}other{{quantity} ծխախոտ}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} անհայտ"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Անհայտ ըմպելիք"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Գարեջուր"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Գինի"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Օղի"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Ջին"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Վիսկի"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Ռոմ"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Տեկիլա"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Լագեր"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Սիդր"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Սակե"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Շոչու"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Սոջու"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Միդ"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Աբսենտ"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Բրենդի"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Կոկտեյլ"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Չուհայ"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Հայբոլ"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Մատուցվող չափաքանակը"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Ալկոհոլի տոկոսը"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Նշումներ"</string>
+    <string name="details_title" msgid="8411891773854413790">"Մանրամասներ"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Ֆոլիկուլյար"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Լյուտեինային"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Անհայտ փուլ"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"Օր <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> ր"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> ժ <xliff:g id="MIN">%2$s</xliff:g> ր"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> ժ <xliff:g id="MIN">%2$s</xliff:g> ր"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> ժ"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 ժամ}one{# ժամ}other{# ժամ}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1 ֆտ}one{# ֆտ}other{# ֆտ}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 կալորիա}one{# կալորիա}other{# կալորիա}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 կալ}one{# կալ}other{# կալ}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 կՋ}one{# կՋ}other{# կՋ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 կիլոջոուլ}one{# կիլոջոուլ}other{# կիլոջոուլ}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 կալորիա}one{{formatted_count} կալորիա}other{{formatted_count} կալորիա}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 կալ}one{{formatted_count} կալ}other{{formatted_count} կալ}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 կՋ}one{{formatted_count} կՋ}other{{formatted_count} կՋ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 կիլոջոուլ}one{{formatted_count} կիլոջոուլ}other{{formatted_count} կիլոջոուլ}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 տոկոս}one{# տոկոս}other{# տոկոս}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Չեղարկել"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Պատրաստ է"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Ավտոմատ ջնջումը միացված է։ # ամսից հին տվյալները կջնջվեն}one{Ավտոմատ ջնջումը միացված է։ # ամսից հին տվյալները կջնջվեն}other{Ավտոմատ ջնջումը միացված է։ # ամսից հին տվյալները կջնջվեն}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Ավտոմատ ջնջումն անջատված է"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Սահմանեք հավելվածների առաջնահերթություն"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Եթե մի քանի հավելվածներ «<xliff:g id="DATA_TYPE">%s</xliff:g>» տեսակի տվյալներ ավելացնեն, Health Connect-ը առաջնահերթությունը կտա այս ցանկի ավելի բարձր դիրքում գտնվող հավելվածին։ Վերադասավորելու համար քաշեք հավելվածները ձեր ուզած դիրք։"</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Պահել"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Health Connect-ի վերականգնումն ընթացքում է"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Եղավ"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Անհրաժեշտ է թարմացում"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Նախքան տվյալների վերականգնման գործողությունը շարունակելը, թարմացրեք ձեր հեռախոսի համակարգը։"</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Թարմացնել"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Ձեր տվյալների վերականգնումը շարունակելու համար թարմացրեք ձեր սարքի համակարգը։"</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Ստուգել թարմացումների առկայությունը"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Ամփոփիչ ցուցանիշներ"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Տվյալների աղբյուրներ"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Տվյալների աղբյուրներ ավելացրեք ցանկում՝ տեսնելու, թե ինչպես կփոխվեն ամփոփիչ ցուցանիշները։ Տվյալների որևէ աղբյուր ջնջելու դեպքում այդ աղբյուրից ստացված տվյալներն ամփոփիչ ցուցանիշներում հաշվի չեն առնվի։ Ընդ որում՝ գրելու թույլտվությունները չեն չեղարկվի։"</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"Ձեր առողջական տվյալների լրացուցիչ պաշտպանության համար օգտագործեք PIN կոդ, նախշ կամ գաղտնաբառ այս սարքում։"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Օգտագործել էկրանի կողպում"</string>
     <string name="select_all" msgid="837499881590001166">"Ընտրել բոլորը"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"ընտրել"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Կապված հավելվածներն այլևս չեն կարողանա կարդալ Health Connect-ի այս տվյալները"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Նշված է"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Նշված չէ"</string>
+    <string name="selected" msgid="2421505215017029361">"Ընտրված է"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Ընտրված չէ"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Մարզումների երթուղին հասանելի է քարտեզի վրա"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Հաջորդ օրը"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Հաջորդ շաբաթ"</string>
@@ -1214,7 +1272,7 @@
     <string name="request_permissions_allow_selected" msgid="218527615680495438">"Թույլատրել ընտրվածը"</string>
     <string name="request_permissions_while_using_the_app" msgid="5155929974398889727">"Հավելվածի օգտագործման ժամանակ"</string>
     <string name="request_permissions_deny_all" msgid="4123735770293545320">"Մերժել բոլորը"</string>
-    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Թույլատրե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին օգտագործել ֆիզիկական ակտիվության և ապրելակերպի մասին պահված տվյալները"</string>
+    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Թույլատրե՞լ <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին օգտագործել ֆիզիկական ակտիվության ու ինքնազգացողության մասին պահված տվյալները"</string>
     <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին անհրաժեշտ է հետևյալ տվյալների հասանելիություն՝ <xliff:g id="DATA_TYPES">%2$s</xliff:g>։\n\nՏրամադրեք բոլոր թույլտվությունները կամ կառավարեք դրանք առանձին-առանձին։"</string>
     <string name="wear_request_single_data_type_permission" msgid="4479262151480683518">"<xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածին հասանելի դարձնե՞լ այս տվյալները՝ <xliff:g id="DATA_TYPE">%2$s</xliff:g>"</string>
     <string name="fitness_and_wellness" msgid="2002316898861559748">"Ֆիթնես և առողջություն"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Գրելու թույլտվություն"</string>
     <string name="read_access" msgid="3317759826769372785">"Կարդալու թույլտվություն"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>։ <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>։ <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>։ <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>։ <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Թույլատրված է <xliff:g id="NUMBER_0">%1$d</xliff:g> հավելված՝ <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>-ից"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Հավելվածներից հարցումներ չկան"</string>
     <string name="allowed" msgid="4158456017482263737">"Թույլատրված է"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Ընթացիկ սարք"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Անհայտ սարք"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Տեղեկություններ սարքի մասին"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Այս սարքի հավաքած տվյալները կպահվեն Health Connect-ում, որտեղ դրանք հասանելի կլինեն կապված հավելվածներին"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Այս սարքի հավաքած տվյալները կպահվեն Health Connect-ում, որտեղ դրանք հասանելի կլինեն կապված հավելվածներին"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Այս սարքը չի աջակցում քայլերի հետագծումը, սակայն սարքի տվյալները նախկինի պես պահվում են Health Connect-ում"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Սարքը չի հետագծում քայլերը"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Խմբագրելու թույլտվություն"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Սարքի տվյալներ"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Սարքի կառավարում"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Տեսնել սարքի տվյալները"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Ձեր հեռախոսի հետագծած քայլերը կհայտնվեն Health Connect-ում"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Այս սարքի հետագծած քայլերի քանակն այժմ պահվում է Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Համաժամացնել Health Connect-ի հետ"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Ձեր հեռախոսի հետագծած քայլերը կհայտնվեն Health Connect-ում"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Այս սարքի հետագծած քայլերի քանակն այժմ պահվում է Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Փակել"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Դիտել"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Քայլերն այժմ Health Connect-ում են"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Այս սարքի հետագծած քայլերի քանակն այժմ պահվում է Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Քայլերն այժմ Health Connect-ում են"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Այս սարքի հետագծած քայլերի քանակն այժմ պահվում է Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Ձեր հեռախոսի հետագծած ակտիվության տվյալները կհայտնվեն Health Connect-ում"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Այս սարքի հետագծած քայլերի քանակը, հեռավորությունը և կալորիաներն այժմ պահվում են Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Առողջությանը հետևելու ձեր հավելվածները"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Ձեր առողջության մասին տվյալներ"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Կարգավորումներ"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect-ը թույլ է տալիս փոխանակել առողջության և ֆիզիկական ակտիվության տվյալները մի քանի աղբյուրների միջև։ Դրա շնորհիվ դուք ստանում եք օգտակար տեղեկություններ և նոր հնարավորություններ՝ առանց անհանգստանալու ձեր տվյալների պաշտպանության համար։"</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Ավելին Health Connect-ի մասին"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Ձեր տվյալները, և թե որ աղբյուրներին կարող են դրանք հասանելի լինել"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Հավելվածներ, որոնք վերջերս օգտագործել են ձեր տվյալները"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Դիտեք հավելվածները, որոնց հասանելի են առողջության մասին տվյալները"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Տեղադրեք Health Connect-ի հետ աշխատող հավելվածներ՝ դրանք այստեղ տեսնելու համար"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Տեսնել համատեղելի հավելվածները"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Առողջությանը հետևելու այլ հավելվածներ"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Միացված չէ"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Սեղմեք՝ այս հավելվածը Health Connect-ի հետ միացնելու համար"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Ընտրեք, թե որ սարքերը կարող են տվյալներ համաժամացնել Health Connect-ի հետ"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Միացված"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Չմիացված"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Այս հեռախոսը"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Սարքերի հասանելիություն"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g>-ի կարգավորումներ"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Միացված է <xliff:g id="ENABLED_TYPES">%1$d</xliff:g>/<xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Անհայտ"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Ժամացույց"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Հեռախոս"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Կշեռք"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Օղակ"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Գլխադիր"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Ֆիթնես թևնոց"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Կրծքային գոտի"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Խելացի էկրան"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Կենցաղային բժշկական սարք"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Ակնոց"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Աուդիո սարք"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Ֆիթնես մարզասարք"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Ֆիթնես սարքավորում"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Դյուրակիր համակարգիչ"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Երկարաչափ"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Ոչ հիմա"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Բոլոր ախտանիշները"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"ախտանիշներ"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Կարդալ ակնեի մասին տվյալները"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Գրանցել ակնեի մասին տվյալները"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Կարդալ եղունգների փխրունության մասին տվյալները"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Գրանցել եղունգների փխրունության մասին տվյալները"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Կարդալ բերանի խոռոչի այրոցի մասին տվյալները"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Գրանցել բերանի խոռոչի այրոցի մասին տվյալները"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Կարդալ դողի մասին տվյալները"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Գրանցել դողի մասին տվյալները"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Կարդալ ջրազրկման մասին տվյալները"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Գրանցել ջրազրկման մասին տվյալները"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Կարդալ չոր մաշկի մասին տվյալները"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Գրանցել չոր մաշկի մասին տվյալները"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Կարդալ ջերմության մասին տվյալները"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Գրանցել ջերմության մասին տվյալները"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Կարդալ հոդացավի մասին տվյալները"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Գրանցել հոդացավի մասին տվյալները"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Կարդալ հոդերի կոշտության մասին տվյալները"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Գրանցել հոդերի կոշտության մասին տվյալները"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Կարդալ մկանային ցավի մասին տվյալները"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Գրանցել մկանային ցավի մասին տվյալները"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Կարդալ գիտակցության կորստի մասին տվյալները"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Գրանցել գիտակցության կորստի մասին տվյալները"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Կարդալ ֆիզիկական վարժությունների սահմանափակ կարողության մասին տվյալները"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Գրանցել ֆիզիկական վարժությունների սահմանափակ կարողության մասին տվյալները"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Կարդալ քաշի անբացատրելի փոփոխությունների մասին տվյալները"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Գրանցել քաշի անբացատրելի փոփոխությունների մասին տվյալները"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Կարդալ մարմնի ընդհանուր ցավի մասին տվյալները"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Գրանցել մարմնի ընդհանուր ցավի մասին տվյալները"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Կարդալ հոգնածության մասին տվյալները"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Գրանցել հոգնածության մասին տվյալները"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Կարդալ փորկապության մասին տվյալները"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Գրանցել փորկապության մասին տվյալները"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Կարդալ փորլուծության մասին տվյալները"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Գրանցել փորլուծության մասին տվյալները"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Կարդալ ախորժակի կորստի մասին տվյալները"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Գրանցել ախորժակի կորստի մասին տվյալները"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Կարդալ սրտխառնոցի մասին տվյալները"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Գրանցել սրտխառնոցի մասին տվյալները"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Կարդալ ստամոքսի ցավի մասին տվյալները"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Գրանցել ստամոքսի ցավի մասին տվյալները"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Կարդալ փսխման մասին տվյալները"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Գրանցել փսխման մասին տվյալները"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Կարդալ կրծքավանդակի ցավի մասին տվյալները"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Գրանցել կրծքավանդակի ցավի մասին տվյալները"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Կարդալ կրծքավանդակում ճնշման մասին տվյալները"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Գրանցել կրծքավանդակում ճնշման մասին տվյալները"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Կարդալ հազի մասին տվյալները"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Գրանցել հազի մասին տվյալները"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Կարդալ սրտխփոցի մասին տվյալները"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Գրանցել սրտխփոցի մասին տվյալները"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Կարդալ հևոցի մասին տվյալները"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Գրանցել հևոցի մասին տվյալները"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Կարդալ շնչառական խզզոցների մասին տվյալները"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Գրանցել շնչառական խզզոցների մասին տվյալները"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Կարդալ այրոցի մասին տվյալները"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Գրանցել այրոցի մասին տվյալները"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Կարդալ էքստրասիստոլայի մասին տվյալները"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Գրանցել էքստրասիստոլայի մասին տվյալները"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Կարդալ արագ, բաբախող կամ թրթռացող սրտի զարկերի մասին տվյալները"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Գրանցել արագ, բաբախող կամ թրթռացող սրտի զարկերի մասին տվյալները"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Կարդալ կլման խանգարման մասին տվյալները"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Գրանցել կլման խանգարման մասին տվյալները"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Կարդալ գլխապտույտի մասին տվյալները"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Գրանցել գլխապտույտի մասին տվյալները"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Կարդալ ականջի ցավի մասին տվյալները"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Գրանցել ականջի ցավի մասին տվյալները"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Կարդալ մազաթափության մասին տվյալները"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Գրանցել մազաթափության մասին տվյալները"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Կարդալ գլխացավի մասին տվյալները"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Գրանցել գլխացավի մասին տվյալները"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Կարդալ քթահոսության մասին տվյալները"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Գրանցել քթահոսության մասին տվյալները"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Կարդալ փռշտոցի մասին տվյալները"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Գրանցել փռշտոցի մասին տվյալները"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Կարդալ կոկորդի ցավի մասին տվյալները"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Գրանցել կոկորդի ցավի մասին տվյալները"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Կարդալ քթի փակվածության մասին տվյալները"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Գրանցել քթի փակվածության մասին տվյալները"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Կարդալ մեջքի ցավի մասին տվյալները"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Գրանցել մեջքի ցավի մասին տվյալները"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Կարդալ գոտկատեղի ցավի մասին տվյալները"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Գրանցել գոտկատեղի ցավի մասին տվյալները"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Կարդալ ջերմահորդանքների մասին տվյալները"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Գրանցել ջերմահորդանքների մասին տվյալները"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Կարդալ գիշերային քրտնարտադրության մասին տվյալները"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Գրանցել գիշերային քրտնարտադրության մասին տվյալները"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Կարդալ հեղուկի կուտակման մասին տվյալները"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Գրանցել հեղուկի կուտակման մասին տվյալները"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Կարդալ որոշակի սննդի նկատմամբ հակումների մասին տվյալները"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Գրանցել որոշակի սննդի նկատմամբ հակումների մասին տվյալները"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Կարդալ փքվածության մասին տվյալները"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Գրանցել փքվածության մասին տվյալները"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Կարդալ մկանների ջղաձգումների մասին տվյալները"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Գրանցել մկանների ջղաձգումների մասին տվյալները"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Կարդալ որովայնի ցավի մասին տվյալները"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Գրանցել որովայնի ցավի մասին տվյալները"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Կարդալ կրծքագեղձի ցավի մասին տվյալները"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Գրանցել կրծքագեղձի ցավի մասին տվյալները"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Կարդալ կոնքի ցավի մասին տվյալները"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Գրանցել կոնքի ցավի մասին տվյալները"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Կարդալ հեշտոցի չորության մասին տվյալները"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Գրանցել հեշտոցի չորության մասին տվյալները"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Կարդալ հեշտոցում քորի մասին տվյալները"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Գրանցել հեշտոցում քորի մասին տվյալները"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Կարդալ ուղեղի մշուշի մասին տվյալները"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Գրանցել ուղեղի մշուշի մասին տվյալները"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Կարդալ տրամադրության փոփոխության մասին տվյալները"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Գրանցել տրամադրության փոփոխության մասին տվյալները"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Կարդալ հիշողության կորստի մասին տվյալները"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Գրանցել հիշողության կորստի մասին տվյալները"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Կարդալ քնկոտության մասին տվյալները"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Գրանցել քնկոտության մասին տվյալները"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Կարդալ քնի փոփոխությունների մասին տվյալները"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Գրանցել քնի փոփոխությունների մասին տվյալները"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Կարդալ անքնության մասին տվյալները"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Գրանցել անքնության մասին տվյալները"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Կարդալ խռմփոցի մասին տվյալները"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Գրանցել խռմփոցի մասին տվյալները"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Ակնե"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"ակնե"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Որովայնի ցավ"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"որովայնի ցավ"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Մեջքի ցավ"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"մեջքի ցավ"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Փքվածություն"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"փքվածություն"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Ուղեղի մշուշ"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"ուղեղի մշուշ"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Կրծքագեղձի ցավ"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"կրծքագեղձի ցավ"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Եղունգների փխրունություն"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"եղունգների փխրունություն"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Բերանի խոռոչի այրոց"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"բերանի խոռոչի այրոց"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Կրծքավանդակի ցավ"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"կրծքավանդակի ցավ"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Կրծքավանդակում ճնշում"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"կրծքավանդակում ճնշում"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Դող"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"դող"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Փորկապություն"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"փորկապություն"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Հազ"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"հազ"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Մկանների ջղաձգումներ"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"մկանների ջղաձգումներ"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Որոշակի սննդի նկատմամբ հակումներ"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"որոշակի սննդի նկատմամբ հակումներ"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Ջրազրկում"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"ջրազրկում"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Փորլուծություն"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"փորլուծություն"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Կլման խանգարում"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"կլման խանգարում"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Գլխապտույտ"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"գլխապտույտ"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Չոր մաշկ"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"չոր մաշկ"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Ականջի ցավ"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"ականջի ցավ"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Հոգնածություն"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"հոգնածություն"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Ջերմություն"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"ջերմություն"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Մարմնի ընդհանուր ցավ"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"մարմնի ընդհանուր ցավ"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Մազաթափություն"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"մազաթափություն"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Գլխացավ"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"գլխացավ"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Այրոց"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"այրոց"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Սրտխփոց"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"սրտխփոց"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Ջերմահորդանքներ"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"ջերմահորդանքներ"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Անքնություն"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"անքնություն"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Հոդացավ"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"հոդացավ"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Հոդերի կոշտություն"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"հոդերի կոշտություն"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Ախորժակի կորուստ"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"ախորժակի կորուստ"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Գիտակցության կորուստ"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"գիտակցության կորուստ"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Գոտկատեղի ցավ"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"գոտկատեղի ցավ"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Հիշողության կորուստ"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"հիշողության կորուստ"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Տրամադրության փոփոխություն"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"տրամադրության փոփոխություն"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Մկանային ցավ"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"մկանային ցավ"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Սրտխառնոց"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"սրտխառնոց"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Գիշերային քրտնարտադրություն"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"գիշերային քրտնարտադրություն"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Կոնքի ցավ"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"կոնքի ցավ"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Արագ, բաբախող կամ թրթռացող սրտի զարկեր"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"արագ, բաբախող կամ թրթռացող սրտի զարկեր"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Ֆիզիկական վարժությունների սահմանափակ կարողություն"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"ֆիզիկական վարժությունների սահմանափակ կարողություն"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Քթահոսություն"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"քթահոսություն"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Հևոց"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"հևոց"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Էքստրասիստոլա"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"էքստրասիստոլա"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Քնի փոփոխություններ"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"քնի փոփոխություններ"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Քնկոտություն"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"քնկոտություն"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Փռշտոց"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"փռշտոց"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Խռմփոց"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"խռմփոց"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Կոկորդի ցավ"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"կոկորդի ցավ"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Ստամոքսի ցավ"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"ստամոքսի ցավ"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Քթի փակվածություն"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"քթի փակվածություն"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Քաշի անբացատրելի փոփոխություններ"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"քաշի անբացատրելի փոփոխություններ"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Հեշտոցի չորություն"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"հեշտոցի չորություն"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Քոր հեշտոցում"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"քոր հեշտոցում"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Փսխում"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"փսխում"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Հեղուկի կուտակում"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"հեղուկի կուտակում"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Շնչառական խզզոցներ"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"շնչառական խզզոցներ"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Ընտրված է՝ <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g>/<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Ագրեգացման այս քարտի տվյալների կատեգորիան"</string>
 </resources>

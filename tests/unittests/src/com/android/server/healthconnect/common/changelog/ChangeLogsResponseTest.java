@@ -19,18 +19,16 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.DATA_SOURC
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.createDifferentVaccineMedicalResource;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.createVaccineMedicalResource;
 
-import static com.android.healthfitness.flags.Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import android.health.connect.MedicalResourceId;
-import android.health.connect.aidl.RecordsParcel;
 import android.health.connect.changelog.ChangeLogsResponse;
 import android.health.connect.datatypes.MedicalResource;
-import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.internal.datatypes.RecordInternal;
+import android.health.connect.internal.datatypes.utils.InternalExternalRecordConverter;
 import android.healthconnect.testing.shared.recordfactory.RecordFactory;
 import android.os.Parcel;
 import android.platform.test.annotations.RequiresFlagsDisabled;
@@ -60,8 +58,8 @@ public class ChangeLogsResponseTest {
 
     @Test
     public void testConstructor_primary() {
-        List<Record> upsertedRecords =
-                List.of(RecordFactory.newFullRecordForType(StepsRecord.class));
+        List<RecordInternal<?>> upsertedRecordInternals =
+                List.of(RecordFactory.newFullRecordForType(StepsRecord.class).toRecordInternal());
         List<ChangeLogsResponse.DeletedLog> deletedLogs =
                 List.of(new ChangeLogsResponse.DeletedLog(TEST_RECORD_ID, Instant.now()));
         List<MedicalResource> upsertedMedicalResources =
@@ -74,14 +72,17 @@ public class ChangeLogsResponseTest {
 
         ChangeLogsResponse response =
                 new ChangeLogsResponse(
-                        upsertedRecords,
+                        upsertedRecordInternals,
                         deletedLogs,
                         upsertedMedicalResources,
                         deletedMedicalResources,
                         TEST_TOKEN,
                         true);
 
-        assertThat(response.getUpsertedRecords()).isEqualTo(upsertedRecords);
+        assertThat(response.getUpsertedRecords())
+                .isEqualTo(
+                        InternalExternalRecordConverter.getInstance()
+                                .getExternalRecords(upsertedRecordInternals));
         assertThat(response.getDeletedLogs()).isEqualTo(deletedLogs);
         assertThat(response.getUpsertedMedicalResources()).isEqualTo(upsertedMedicalResources);
         assertThat(response.getDeletedMedicalResources()).isEqualTo(deletedMedicalResources);
@@ -90,34 +91,12 @@ public class ChangeLogsResponseTest {
     }
 
     @Test
-    @SuppressWarnings("deprecation") // Testing deprecated constructor
-    public void testConstructor_deprecated() {
-        Record record = RecordFactory.newFullRecordForType(StepsRecord.class);
-        RecordsParcel recordsParcel = new RecordsParcel(List.of(record.toRecordInternal()));
-        List<ChangeLogsResponse.DeletedLog> deletedLogs =
-                List.of(new ChangeLogsResponse.DeletedLog(TEST_RECORD_ID, DELETION_TIME));
-
-        ChangeLogsResponse response =
-                new ChangeLogsResponse(recordsParcel, deletedLogs, TEST_TOKEN, false);
-
-        assertThat(response.getUpsertedRecords()).containsExactly(record);
-        assertThat(response.getDeletedLogs()).isEqualTo(deletedLogs);
-        assertThat(response.getUpsertedMedicalResources())
-                .isEmpty(); // Deprecated constructor doesn't handle these
-        assertThat(response.getDeletedMedicalResources())
-                .isEmpty(); // Deprecated constructor doesn't handle these
-        assertThat(response.getNextChangesToken()).isEqualTo(TEST_TOKEN);
-        assertThat(response.hasMorePages()).isFalse();
-    }
-
-    @Test
     @RequiresFlagsEnabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void testParceling_flagEnabled() {
-        Record upsertedRecord = RecordFactory.newFullRecordForType(StepsRecord.class);
+        RecordInternal<?> upsertedRecordInternal =
+                RecordFactory.newFullRecordForType(StepsRecord.class).toRecordInternal();
         ChangeLogsResponse.DeletedLog deletedLog =
                 new ChangeLogsResponse.DeletedLog(TEST_RECORD_ID, DELETION_TIME);
         MedicalResource upsertedMedicalResource = createVaccineMedicalResource(DATA_SOURCE_ID);
@@ -128,7 +107,7 @@ public class ChangeLogsResponseTest {
 
         ChangeLogsResponse originalResponse =
                 new ChangeLogsResponse(
-                        List.of(upsertedRecord),
+                        List.of(upsertedRecordInternal),
                         List.of(deletedLog),
                         List.of(upsertedMedicalResource),
                         List.of(deletedMedicalResource),
@@ -148,11 +127,10 @@ public class ChangeLogsResponseTest {
     @Test
     @RequiresFlagsDisabled({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void testParceling_flagDisabled() {
-        Record upsertedRecord = RecordFactory.newFullRecordForType(StepsRecord.class);
+        RecordInternal<?> upsertedRecordInternal =
+                RecordFactory.newFullRecordForType(StepsRecord.class).toRecordInternal();
         ChangeLogsResponse.DeletedLog deletedLog =
                 new ChangeLogsResponse.DeletedLog(TEST_RECORD_ID, DELETION_TIME);
         MedicalResource upsertedMedicalResource =
@@ -164,7 +142,7 @@ public class ChangeLogsResponseTest {
 
         ChangeLogsResponse originalResponse =
                 new ChangeLogsResponse(
-                        List.of(upsertedRecord),
+                        List.of(upsertedRecordInternal),
                         List.of(deletedLog),
                         List.of(upsertedMedicalResource), // Included for constructor
                         List.of(deletedMedicalResource), // Included for constructor

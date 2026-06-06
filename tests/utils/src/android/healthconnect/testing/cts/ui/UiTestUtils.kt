@@ -66,15 +66,15 @@ object UiTestUtils {
 
     private val PACKAGE_NAME = "android.healthconnect.cts.ui"
 
-    const val TEST_APP_PACKAGE_NAME = "android.healthconnect.cts.app"
+    const val TEST_APP_PACKAGE_NAME = "android.healthconnect.cts.testapp.readWritePerms.A"
 
-    const val TEST_APP_2_PACKAGE_NAME = "android.healthconnect.cts.app2"
+    const val TEST_APP_2_PACKAGE_NAME = "android.healthconnect.cts.testapp.readWritePerms.B"
 
     const val SYSTEM_TEST_APP_PACKAGE_NAME = "android.healthconnect.cts.systemtestapp"
 
-    const val TEST_APP_NAME = "Health Connect cts test app"
+    const val TEST_APP_NAME = "CtsHealthConnectTestAppAWithNormalReadWritePermission"
 
-    const val TEST_APP_2_NAME = "Health Connect cts test app 2"
+    const val TEST_APP_2_NAME = "CtsHealthConnectTestAppBWithNormalReadWritePermission"
 
     const val SYSTEM_TEST_APP_NAME = "Health Connect cts system test app"
 
@@ -100,6 +100,29 @@ object UiTestUtils {
             uiObjectAction(UiAutomatorUtils2.waitFindObject(selector, it.toMillis()))
             true
         }
+    }
+
+    fun waitHomeScreenDisplayed(waitTimeout: Duration = WAIT_TIMEOUT) {
+        waitDisplayed(selector = By.text("Your health apps"), waitTimeout = waitTimeout)
+    }
+
+    fun waitDataActivityDisplayed(waitTimeout: Duration = WAIT_TIMEOUT) {
+        waitDisplayed(selector = By.desc("Data sources and priority"), waitTimeout = waitTimeout)
+    }
+
+    fun waitRequestPermissionsDisplayed(waitTimeout: Duration = WAIT_TIMEOUT) {
+        waitDisplayed(selector = By.textContains("to access"), waitTimeout = waitTimeout)
+    }
+
+    fun waitManageHealthPermissionActivityDisplayed(waitTimeout: Duration = WAIT_TIMEOUT) {
+        waitDisplayed(selector = By.textContains("Allowed access"), waitTimeout = waitTimeout)
+    }
+
+    fun waitMatchmakingActivityDisplayed(waitTimeout: Duration = WAIT_TIMEOUT) {
+        waitDisplayed(
+            selector = By.textContains("Sync your apps and devices"),
+            waitTimeout = waitTimeout,
+        )
     }
 
     /**
@@ -148,13 +171,22 @@ object UiTestUtils {
     }
 
     fun navigateToSeeAppData(appName: String) {
-        navigateToAppPermissions(appName)
+        navigateToManagePermissionsForApp(appName)
         navigateToNewPage("See app data")
     }
 
-    fun navigateToAppPermissions(appName: String) {
-        navigateToNewPage("App permissions")
+    fun navigateToAppPermissions() {
+        navigateToNewPage("See more health apps")
+        scrollDownToAndFindText("Allowed access")
+    }
+
+    fun navigateToManagePermissionsForApp(appName: String) {
+        navigateToAppPermissions()
         navigateToNewPage(appName)
+    }
+
+    fun navigateToMedicalRecords() {
+        navigateToNewPage("Data and access")
     }
 
     /**
@@ -312,24 +344,6 @@ object UiTestUtils {
         findTextContains(text)
     }
 
-    fun skipOnboardingIfAppears() {
-        UiAutomatorUtils2.getUiDevice().waitForIdle()
-
-        val getStartedButton =
-            findObjectWithRetry({ _ -> findObjectOrNull(By.text("Get started")) })
-        if (getStartedButton != null) {
-            clickOnTextAndWaitForNewWindow("Get started")
-        } else {
-            val getStartedButton2 =
-                findObjectWithRetry({ _ -> findObjectOrNull(By.text("GET STARTED")) })
-            if (getStartedButton2 != null) {
-                clickOnTextAndWaitForNewWindow("GET STARTED")
-            } else {
-                Log.i(TAG, "No onboarding button found!")
-            }
-        }
-    }
-
     /** Clicks on [UiObject2] with given [text]. */
     fun clickOnText(string: String) {
         waitDisplayed(By.text(string)) { it.click() }
@@ -376,6 +390,14 @@ object UiTestUtils {
         }
         freezeRotation()
         waitForIdle()
+    }
+
+    fun waitForIdle() {
+        UiAutomatorUtils2.getUiDevice().waitForIdle()
+    }
+
+    fun pressBack() {
+        UiAutomatorUtils2.getUiDevice().pressBack()
     }
 
     private fun findObjectWithRetry(

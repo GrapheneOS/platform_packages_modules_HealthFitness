@@ -19,7 +19,19 @@ package com.android.healthconnect.controller.tests.onboarding
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.health.connect.HealthApp
+import android.health.connect.HealthApp.HealthPermissionStatus
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
+import android.health.connect.HealthPermissions
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_GRANTED_NOT_DECLARED
+import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
+import android.health.connect.HealthPermissions.READ_MEDICAL_DATA_CONDITIONS
+import android.health.connect.HealthPermissions.READ_STEPS
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.onboarding.ConnectedFitnessAppMetadata
@@ -28,6 +40,7 @@ import com.android.healthconnect.controller.permissions.api.GetHealthPermissions
 import com.android.healthconnect.controller.permissions.app.LoadAppPermissionsStatusUseCase
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
+import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission.Companion.READ_HEALTH_DATA_HISTORY
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
@@ -36,8 +49,18 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.tests.permissions.api.FakeGetHealthAppsUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
+import com.android.healthconnect.controller.tests.utils.OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME
+import com.android.healthconnect.controller.tests.utils.TEST_APP
+import com.android.healthconnect.controller.tests.utils.TEST_APP_2
+import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
+import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
+import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_3
+import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
 import com.android.healthconnect.controller.tests.utils.di.FakeGetGrantedHealthPermissionsUseCase
+import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -63,6 +86,9 @@ import org.mockito.kotlin.whenever
 @RunWith(AndroidJUnit4::class)
 class LoadFitnessPermissionAppsUseCaseTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
+    @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
+
     private val healthPermissionReader: HealthPermissionReader = mock()
 
     private lateinit var context: Context
@@ -71,6 +97,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     private lateinit var useCase: LoadFitnessPermissionAppsUseCase
     private var appInfoReader: AppInfoReader = mock()
     private val getHealthPermissionsFlagsUseCase: GetHealthPermissionsFlagsUseCase = mock()
+    private val getHealthAppsUseCase = fakeUseCaseRule.watch(FakeGetHealthAppsUseCase())
 
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
     private val testDispatcher = UnconfinedTestDispatcher()
@@ -98,7 +125,8 @@ class LoadFitnessPermissionAppsUseCaseTest {
     private val systemApp = AppMetadata(systemAppPackageName, "SystemApp", null)
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
+        appInfoReader = createFakeAppInfoReader()
         hiltRule.inject()
         Dispatchers.setMain(testDispatcher)
         context = InstrumentationRegistry.getInstrumentation().context
@@ -115,6 +143,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
                 loadAppPermissionsStatusUseCase,
                 appInfoReader,
                 getHealthPermissionsFlagsUseCase,
+                getHealthAppsUseCase,
                 Dispatchers.Main,
             )
 
@@ -178,6 +207,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun filtersOutAppsWithNoFitnessPermissions() = runTest {
         mockAppMetadata()
 
@@ -213,6 +243,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun appsWithNoFitnessPermissionsGranted_areNotConnected() = runTest {
         mockAppMetadata()
 
@@ -244,6 +275,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun appsWithAtLeastOneFitnessPermissionGranted_areConnected() = runTest {
         mockAppMetadata()
 
@@ -279,6 +311,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun appsWithDeniedPermissionsUserSet_areNotIncluded() = runTest {
         mockAppMetadata()
 
@@ -314,6 +347,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun appsWithDeniedPermissionsUserFixed_areNotIncluded() = runTest {
         mockAppMetadata()
 
@@ -349,6 +383,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun appsWithSomeGranted_someDeniedPermissionsUserFixed_areConnected() = runTest {
         mockAppMetadata()
 
@@ -388,6 +423,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun appsWithOnlyMedicalPermissionsGranted_areNotConnected() = runTest {
         mockAppMetadata()
 
@@ -419,6 +455,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun filtersOutSystemApps() = runTest {
         mockAppMetadata()
         getGrantedHealthPermissionsUseCase.updateData(
@@ -449,6 +486,7 @@ class LoadFitnessPermissionAppsUseCaseTest {
     }
 
     @Test
+    @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun returnsCorrectAppsWithOnboarding() = runTest {
         mockAppMetadata()
         val testIntent = Intent(ACTION_SHOW_ONBOARDING)
@@ -505,5 +543,336 @@ class LoadFitnessPermissionAppsUseCaseTest {
         whenever(appInfoReader.getAppMetadata(fitnessAppPackageName2)).thenReturn(fitnessApp2)
         whenever(appInfoReader.getAppMetadata(combinedAppPackageName)).thenReturn(combinedApp)
         whenever(appInfoReader.getAppMetadata(eq(systemAppPackageName))).thenReturn(systemApp)
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_getHealthAppFails_loadFitnessPermissionAppsFails() = runTest {
+        getHealthAppsUseCase.setForceFail(true)
+        val connectedAppsList = useCase.invoke(Unit)
+        assertThat(connectedAppsList is UseCaseResults.Failed).isTrue()
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_getPermissionFlagsFails_loadFitnessPermissionAppsFails() = runTest {
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED)
+            )
+        getHealthAppsUseCase.updateHealthApps(healthApps)
+
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any()))
+            .thenThrow(RuntimeException())
+
+        val connectedAppsList = useCase.invoke(Unit)
+        assertThat(connectedAppsList is UseCaseResults.Failed).isTrue()
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withOnlyMedicalPermissions_filteredOut() = runTest {
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, medicalStatus = PERMISSION_STATUS_NONE),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_2,
+                    medicalStatus = PERMISSION_STATUS_DECLARED,
+                ),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_3,
+                    medicalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                createHealthApp(
+                    OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME,
+                    medicalStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                ),
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(healthApps, listOf())
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withOnlyAdditionalPermissions_filteredOut() = runTest {
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, additionalStatus = PERMISSION_STATUS_NONE),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_2,
+                    additionalStatus = PERMISSION_STATUS_DECLARED,
+                ),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_3,
+                    additionalStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                createHealthApp(
+                    OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME,
+                    additionalStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                ),
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(healthApps, listOf())
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withOnlyLegacyPermissions_filteredOut() = runTest {
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, legacyStatus = PERMISSION_STATUS_NONE),
+                createHealthApp(TEST_APP_PACKAGE_NAME_2, legacyStatus = PERMISSION_STATUS_DECLARED),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_3,
+                    legacyStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                createHealthApp(
+                    OLD_PERMISSIONS_TEST_APP_PACKAGE_NAME,
+                    legacyStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                ),
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(healthApps, listOf())
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withFitnessGranted_included() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).thenReturn(mapOf())
+        val healthApps =
+            listOf(
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_2,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                ),
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(
+                ConnectedFitnessAppMetadata(appMetadata = TEST_APP, isConnected = true),
+                ConnectedFitnessAppMetadata(appMetadata = TEST_APP_2, isConnected = true),
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withFitnessDeclared_excludedIfAFitnessPermissionUserSet() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).then {
+            mapOf(READ_STEPS to PackageManager.FLAG_PERMISSION_USER_SET)
+        }
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED)
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(healthApps, listOf())
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withFitnessDeclared_excludedIfAFitnessPermissionUserFixed() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).then {
+            mapOf(READ_STEPS to PackageManager.FLAG_PERMISSION_USER_FIXED)
+        }
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED)
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(healthApps, listOf())
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withFitnessDeclared_included_ignoresNonFitnessPermissionsDenied() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).then {
+            mapOf(
+                READ_MEDICAL_DATA_CONDITIONS to PackageManager.FLAG_PERMISSION_USER_FIXED,
+                READ_HEALTH_DATA_HISTORY to PackageManager.FLAG_PERMISSION_USER_SET,
+            )
+        }
+        whenever(
+                getHealthPermissionsFlagsUseCase.invoke(
+                    eq(TEST_APP_PACKAGE_NAME),
+                    eq(HealthPermissions.getAllFitnessPermissions().toList()),
+                )
+            )
+            .then { mapOf<String, Int>() }
+
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED)
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(ConnectedFitnessAppMetadata(appMetadata = TEST_APP, isConnected = false)),
+        )
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withFitnessDeclared_noFlagsSet_included() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).thenReturn(mapOf())
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED)
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(ConnectedFitnessAppMetadata(appMetadata = TEST_APP, isConnected = false)),
+        )
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withIsSystem_filteredOut() = runTest {
+        val healthApps =
+            listOf(
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    isSystem = true,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                )
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(healthApps, listOf())
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withGrantedFitness_isConnected() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).thenReturn(mapOf())
+        val healthApps =
+            listOf(
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_2,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_NOT_DECLARED,
+                ),
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(
+                ConnectedFitnessAppMetadata(appMetadata = TEST_APP, isConnected = true),
+                ConnectedFitnessAppMetadata(appMetadata = TEST_APP_2, isConnected = true),
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withDeclaredFitnessNoFlags_isNotConnected() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).thenReturn(mapOf())
+        val healthApps =
+            listOf(
+                createHealthApp(TEST_APP_PACKAGE_NAME, fitnessStatus = PERMISSION_STATUS_DECLARED)
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(ConnectedFitnessAppMetadata(appMetadata = TEST_APP, isConnected = false)),
+        )
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withGrantedFitness_withSomeDeniedPermission_isIncluded() = runTest {
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any()))
+            .thenReturn(mapOf(READ_STEPS to PackageManager.FLAG_PERMISSION_USER_FIXED))
+        val healthApps =
+            listOf(
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                )
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(ConnectedFitnessAppMetadata(TEST_APP, isConnected = true)),
+        )
+    }
+
+    @Test
+    @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withDifferentOnboarding_returnsOnboardingState() = runTest {
+        val testIntent = Intent(ACTION_SHOW_ONBOARDING)
+        testIntent.setPackage(TEST_APP_PACKAGE_NAME_2)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(
+                    any(),
+                    eq(TEST_APP_PACKAGE_NAME_2),
+                )
+            )
+            .thenReturn(testIntent)
+        whenever(getHealthPermissionsFlagsUseCase.invoke(any(), any())).thenReturn(mapOf())
+
+        val healthApps =
+            listOf(
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+                createHealthApp(
+                    TEST_APP_PACKAGE_NAME_2,
+                    fitnessStatus = PERMISSION_STATUS_GRANTED_AND_DECLARED,
+                ),
+            )
+
+        assertHealthAppsToConnectedFitnessAppMetadata(
+            healthApps,
+            listOf(
+                ConnectedFitnessAppMetadata(
+                    appMetadata = TEST_APP,
+                    isConnected = true,
+                    hasOnboarding = false,
+                ),
+                ConnectedFitnessAppMetadata(
+                    appMetadata = TEST_APP_2,
+                    isConnected = true,
+                    hasOnboarding = true,
+                ),
+            ),
+        )
+    }
+
+    private fun createHealthApp(
+        packageName: String,
+        isSystem: Boolean = false,
+        fitnessStatus: Int = PERMISSION_STATUS_NONE,
+        medicalStatus: Int = PERMISSION_STATUS_NONE,
+        additionalStatus: Int = PERMISSION_STATUS_NONE,
+        legacyStatus: Int = PERMISSION_STATUS_NONE,
+    ): HealthApp {
+        return HealthApp(
+            packageName,
+            isSystem,
+            false,
+            HealthPermissionStatus(fitnessStatus, medicalStatus, additionalStatus, legacyStatus),
+        )
+    }
+
+    private suspend fun assertHealthAppsToConnectedFitnessAppMetadata(
+        healthApps: List<HealthApp>,
+        expectedResult: List<ConnectedFitnessAppMetadata>,
+    ) {
+        getHealthAppsUseCase.updateHealthApps(healthApps)
+        val actual = useCase.invoke(Unit)
+
+        assertThat(actual is UseCaseResults.Success).isTrue()
+        assertThat((actual as UseCaseResults.Success).data)
+            .containsExactlyElementsIn(expectedResult)
     }
 }

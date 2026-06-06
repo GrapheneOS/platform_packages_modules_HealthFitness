@@ -41,6 +41,17 @@ import com.android.healthconnect.controller.data.entries.EntriesViewModel.Entrie
 import com.android.healthconnect.controller.data.entries.EntriesViewModel.EntriesFragmentState.With
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationView
+import com.android.healthconnect.controller.data.entries.views.AggregationViewBinder
+import com.android.healthconnect.controller.data.entries.views.EntryItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.ExerciseSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.MarginItemDecoration
+import com.android.healthconnect.controller.data.entries.views.MedicalEntryItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.PlannedExerciseSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SectionTitleViewBinder
+import com.android.healthconnect.controller.data.entries.views.SelectAllViewBinder
+import com.android.healthconnect.controller.data.entries.views.SeriesDataItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SleepSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SymptomItemViewBinder
 import com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsFragment
 import com.android.healthconnect.controller.data.fhir.pretty.PrettyFhirFragment
 import com.android.healthconnect.controller.data.fhir.raw.RawFhirFragment.Companion.MEDICAL_RESOURCE_ID_KEY
@@ -48,6 +59,7 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.fromPermissionTypeName
+import com.android.healthconnect.controller.permissions.data.isSymptom
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionViewModel
 import com.android.healthconnect.controller.shared.DataType
@@ -55,6 +67,7 @@ import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.ToolbarElement
+import com.android.healthconnect.controller.utils.navigateSafe
 import com.android.healthconnect.controller.utils.setTitle
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.setupSharedMenu
@@ -94,7 +107,8 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
         object : OnClickEntryListener {
             override fun onItemClicked(id: String, index: Int) {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.entriesAndAccessFragment,
                         R.id.action_entriesAndAccessFragment_to_dataEntryDetailsFragment,
                         DataEntryDetailsFragment.createBundle(
                             permissionType as FitnessPermissionType,
@@ -112,7 +126,8 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
 
             override fun onItemClicked(id: MedicalResourceId, index: Int) {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.entriesAndAccessFragment,
                         R.id.action_entriesAndAccessFragment_to_rawFhirFragment,
                         bundleOf(MEDICAL_RESOURCE_ID_KEY to id),
                     )
@@ -123,7 +138,8 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
                 index: Int,
             ) {
                 findNavController()
-                    .navigate(
+                    .navigateSafe(
+                        R.id.entriesAndAccessFragment,
                         R.id.action_entriesAndAccessFragment_to_prettyFhirFragment,
                         PrettyFhirFragment.createBundle(
                             header = dataEntry.header,
@@ -195,6 +211,9 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
             onSelectEntryListener = onSelectEntryListener,
         )
     }
+    private val symptomItemViewBinder by lazy {
+        SymptomItemViewBinder(onSelectEntryListener = onSelectEntryListener)
+    }
     private val seriesDataItemViewBinder by lazy {
         SeriesDataItemViewBinder(
             onItemClickedListener = onClickEntryListener,
@@ -221,7 +240,11 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
             }
             R.id.menu_open_units -> {
                 logger.logInteraction(ToolbarElement.TOOLBAR_UNITS_BUTTON)
-                findNavController().navigate(R.id.action_entriesAndAccess_to_setUnitsFragment)
+                findNavController()
+                    .navigateSafe(
+                        R.id.entriesAndAccessFragment,
+                        R.id.action_entriesAndAccess_to_setUnitsFragment,
+                    )
                 true
             }
             else -> false
@@ -259,19 +282,23 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
         savedInstanceState: Bundle?,
     ): View? {
         val view = inflater.inflate(R.layout.fragment_entries, container, false)
-        if (requireArguments().containsKey(PERMISSION_TYPE_NAME_KEY)) {
-            val permissionTypeName =
-                arguments?.getString(PERMISSION_TYPE_NAME_KEY)
-                    ?: throw IllegalArgumentException("PERMISSION_TYPE_NAME_KEY can't be null!")
-            permissionType = fromPermissionTypeName(permissionTypeName)
+        val permissionTypeName =
+            arguments?.getString(PERMISSION_TYPE_NAME_KEY)
+                ?: throw IllegalArgumentException("PERMISSION_TYPE_NAME_KEY can't be null!")
+        permissionType = fromPermissionTypeName(permissionTypeName)
+        val isSymptomType = permissionType.isSymptom()
+        if (isSymptomType) {
+            setTitle(R.string.all_symptoms_uppercase_label)
+        } else {
+            setTitle(permissionType.upperCaseLabel())
         }
-        setLoggerPageId()
-        setTitle(permissionType.upperCaseLabel())
         logger.logImpression(ToolbarElement.TOOLBAR_SETTINGS_BUTTON)
 
         dateNavigationView = view.findViewById(R.id.date_navigation_view)
         setDateNavigationViewMaxDate()
-        if (permissionType is MedicalPermissionType) {
+        if (permissionType is MedicalPermissionType || isSymptomType) {
+            dateNavigationView.isVisible = true
+        } else {
             dateNavigationView.isVisible = false
         }
         val isExpressiveThemeEnabled = SettingsThemeHelper.isExpressiveTheme(requireContext())
@@ -314,6 +341,7 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
                 FormattedEntry.ExerciseSessionEntry::class.java,
                 exerciseSessionItemViewBinder,
             )
+            .setViewBinder(FormattedEntry.SymptomEntry::class.java, symptomItemViewBinder)
             .setViewBinder(FormattedEntry.SeriesDataEntry::class.java, seriesDataItemViewBinder)
             .setViewBinder(FormattedEntry.FormattedAggregation::class.java, aggregationViewBinder)
             .setViewBinder(
@@ -341,6 +369,7 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
                 FormattedEntry.ExerciseSessionEntry::class.java,
                 exerciseSessionItemViewBinder,
             )
+            .setViewBinder(FormattedEntry.SymptomEntry::class.java, symptomItemViewBinder)
             .setViewBinder(FormattedEntry.SeriesDataEntry::class.java, seriesDataItemViewBinder)
             .setViewBinder(FormattedEntry.FormattedAggregation::class.java, aggregationViewBinder)
             .setViewBinder(
@@ -379,8 +408,15 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
 
     override fun onResume() {
         super.onResume()
-        setTitle(permissionType.upperCaseLabel())
-        reloadEntries()
+        if (permissionType.isSymptom()) {
+            setTitle(R.string.all_symptoms_uppercase_label)
+        } else {
+            setTitle(permissionType.upperCaseLabel())
+        }
+        if (entriesViewModel.shouldReloadEntries) {
+            reloadEntries()
+            entriesViewModel.shouldReloadEntries = false
+        }
         setLoggerPageId()
         logger.logPageImpression()
         dateNavigationView.setDateChangedListener(
@@ -389,7 +425,7 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
                     displayedStartDate: Instant,
                     period: DateNavigationPeriod,
                 ) {
-                    entriesViewModel.loadEntries(permissionType, displayedStartDate, period)
+                    entriesViewModel.loadEntries(displayedStartDate, period, permissionType)
                 }
             }
         )
@@ -409,17 +445,17 @@ class AllEntriesFragment : Hilt_AllEntriesFragment() {
             val selectedPeriod = entriesViewModel.period.value!!
             dateNavigationView.setDate(date)
             dateNavigationView.setPeriod(selectedPeriod)
-            entriesViewModel.loadEntries(permissionType, date, selectedPeriod)
+            entriesViewModel.loadEntries(date, selectedPeriod, permissionType)
         } else {
             entriesViewModel.loadLatestRecordDate(
-                permissionType,
                 timeSource.currentTimeMillis().toInstant(),
+                permissionType,
             )
 
             entriesViewModel.loadEntries(
-                permissionType,
                 dateNavigationView.getDate(),
                 dateNavigationView.getPeriod(),
+                permissionType,
             )
         }
     }

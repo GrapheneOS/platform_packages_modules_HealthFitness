@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.util.ArrayMap;
 import android.util.AtomicFile;
@@ -39,9 +40,8 @@ import java.util.Map;
 
 /**
  * Helper class for serialisation / parsing grant time xml file.
- *
- * @hide
  */
+@Hide
 public final class GrantTimeXmlHelper {
     private static final String TAG = "GrantTimeSerializer";
     private static final String TAG_FIRST_GRANT_TIMES = "first-grant-times";

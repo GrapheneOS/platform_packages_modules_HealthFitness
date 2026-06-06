@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Identifier;
@@ -37,11 +38,11 @@ import java.util.TreeSet;
 
 /**
  * @see SpeedRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_SPEED)
 public class SpeedRecordInternal
-        extends SeriesRecordInternal<SpeedRecord, SpeedRecord.SpeedRecordSample> {
+        extends SeriesRecordInternal<SpeedRecord, SpeedRecordInternal.SpeedRecordSample> {
     private Set<SpeedRecordSample> mSpeedRecordSamples =
             new TreeSet<>(Comparator.comparingLong(SpeedRecordSample::getEpochMillis));
 
@@ -67,6 +68,11 @@ public class SpeedRecordInternal
     @NonNull
     public Set<SpeedRecordSample> getSamples() {
         return mSpeedRecordSamples;
+    }
+
+    @Override
+    public void addSample(SpeedRecordSample sample) {
+        mSpeedRecordSamples.add(sample);
     }
 
     @Override

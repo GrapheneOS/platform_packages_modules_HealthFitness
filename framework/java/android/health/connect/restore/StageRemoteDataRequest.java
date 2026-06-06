@@ -16,6 +16,7 @@
 
 package android.health.connect.restore;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.HealthConnectManager;
 import android.os.Parcel;
@@ -29,9 +30,8 @@ import java.util.Objects;
 /**
  * Parcelable for passing the request for the {@link
  * HealthConnectManager#stageAllHealthConnectRemoteData} call.
- *
- * @hide
  */
+@Hide
 public final class StageRemoteDataRequest implements Parcelable {
     private final Map<String, ParcelFileDescriptor> mPfdsByFileName;
 

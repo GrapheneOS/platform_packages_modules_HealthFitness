@@ -22,18 +22,25 @@ import static android.healthconnect.testing.unittest.StorageUtils.assertTablesEx
 import static android.healthconnect.testing.unittest.StorageUtils.clearDatabase;
 import static android.healthconnect.testing.unittest.StorageUtils.createEmptyDatabase;
 
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ALCOHOL_CONSUMPTION;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_EXERCISE_SEGMENT_IMPROVEMENTS;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MENSTRUAL_CYCLE_PHASE;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_MINDFULNESS_SESSION;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_NICOTINE_INTAKE;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_PHR_CHANGE_LOGS;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_SYMPTOMS;
 import static com.android.healthfitness.flags.DatabaseVersions.MIN_SUPPORTED_DB_VERSION;
-import static com.android.healthfitness.flags.Flags.FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
-import static com.android.healthfitness.flags.Flags.FLAG_SMOKING_DB;
+import static com.android.server.healthconnect.fitness.recordhelpers.AlcoholConsumptionRecordHelper.ALCOHOL_CONSUMPTION_RECORD_TABLE_NAME;
 import static com.android.server.healthconnect.storage.DatabaseUpgradeHelper.onUpgrade;
 
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -44,9 +51,18 @@ import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
+import com.android.server.healthconnect.common.metadata.AppInfoHelper;
+import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataProviderMetadataHelper;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataSourcesHelper;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
+import com.android.server.healthconnect.fitness.recordhelpers.AlcoholConsumptionRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.ExerciseSegmentRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.ExerciseSessionRecordHelper;
+import com.android.server.healthconnect.fitness.recordhelpers.MenstrualCyclePhaseRecordHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.NicotineIntakeRecordHelper;
+import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
+import com.android.server.healthconnect.fitness.recordhelpers.SymptomRecordHelper;
 import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
 import com.android.server.healthconnect.phr.storage.MedicalResourceHelper;
 import com.android.server.healthconnect.phr.storage.MedicalResourceIndicesHelper;
@@ -65,8 +81,12 @@ public class DatabaseUpgradeHelperTest {
     private static final int NUM_OF_TABLES_AT_MINDFULNESS_VERSION = 64;
     private static final int NUM_OF_TABLES_AT_EXERCISE_SEGMENT_IMPROVEMENTS_VERSION = 70;
     private static final int NUM_OF_TABLES_AT_NICOTINE_INTAKE_VERSION = 71;
-    private static final int NUM_OF_TABLES_IN_STAGING = NUM_OF_TABLES_AT_NICOTINE_INTAKE_VERSION;
-    private static final int LATEST_DB_VERSION_IN_STAGING = DB_VERSION_NICOTINE_INTAKE;
+    private static final int NUM_OF_TABLES_AT_SYMPTOMS_VERSION = 72;
+    private static final int NUM_OF_TABLES_AT_ALCOHOL_CONSUMPTION_VERSION = 73;
+    private static final int NUM_OF_TABLES_AT_MENSTRUAL_CYCLE_PHASE = 74;
+    private static final int NUM_OF_TABLES_AT_DEVICE_DATA_PROVIDERS = 76;
+    private static final int NUM_OF_TABLES_IN_STAGING = NUM_OF_TABLES_AT_DEVICE_DATA_PROVIDERS;
+    private static final int LATEST_DB_VERSION_IN_STAGING = DB_VERSION_DEVICE_UDI;
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
@@ -89,6 +109,7 @@ public class DatabaseUpgradeHelperTest {
      * specifying e.g. 'IF NOT EXISTS'.
      */
     @Test
+    @EnableFlags({FLAG_CYCLE_PHASES_DB, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void onUpgrade_calledMultipleTimes_eachOneIsIdempotent() {
         onUpgrade(mSQLiteDatabase, 0, LATEST_DB_VERSION_IN_STAGING);
 
@@ -107,6 +128,7 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
+    @EnableFlags({FLAG_CYCLE_PHASES_DB, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void onUpgrade_newVersionGreaterThanMaxSupportedVersion_upgradeToMaxSupportedVersion() {
         onUpgrade(mSQLiteDatabase, 0, Integer.MAX_VALUE);
         assertNumberOfTables(mSQLiteDatabase, NUM_OF_TABLES_IN_STAGING);
@@ -119,9 +141,6 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
-    })
     public void onUpgrade_addingNewColumn_calledMultipleTimes() {
         onUpgrade(mSQLiteDatabase, 0, DB_VERSION_EXERCISE_SEGMENT_IMPROVEMENTS);
         assertColumnsExist(
@@ -155,8 +174,6 @@ public class DatabaseUpgradeHelperTest {
     @Test
     @EnableFlags({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void onUpgrade_phrChangeLogs_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
@@ -180,8 +197,6 @@ public class DatabaseUpgradeHelperTest {
     @Test
     @EnableFlags({
         FLAG_PHR_CHANGE_LOGS,
-        FLAG_PHR_CHANGE_LOGS_DB,
-        FLAG_EXERCISE_SEGMENT_IMPROVEMENTS_DB,
     })
     public void onUpgrade_phrChangeLogs_idempotent() {
         try (var db = createEmptyDatabase()) {
@@ -204,10 +219,7 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        FLAG_SMOKING,
-        FLAG_SMOKING_DB,
-    })
+    @EnableFlags({FLAG_SMOKING})
     public void onUpgrade_nicotineIntake_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
             onUpgrade(db, 0, DB_VERSION_NICOTINE_INTAKE);
@@ -220,6 +232,126 @@ public class DatabaseUpgradeHelperTest {
                             NicotineIntakeRecordHelper.NICOTINE_INTAKE_TYPE_COLUMN_NAME,
                             NicotineIntakeRecordHelper.QUANTITY_COLUMN_NAME,
                             NicotineIntakeRecordHelper.QUANTITY_COLUMN_NAME));
+        }
+    }
+
+    @Test
+    public void onUpgrade_symptoms_schemaUpToDate() {
+        try (var db = createEmptyDatabase()) {
+            onUpgrade(db, 0, DB_VERSION_SYMPTOMS);
+
+            assertNumberOfTables(db, NUM_OF_TABLES_AT_SYMPTOMS_VERSION);
+            assertColumnsExist(
+                    db,
+                    SymptomRecordHelper.TABLE_NAME,
+                    List.of(
+                            SymptomRecordHelper.SYMPTOM_TYPE_COLUMN_NAME,
+                            SymptomRecordHelper.NOTES_COLUMN_NAME,
+                            SymptomRecordHelper.SEVERITY_COLUMN_NAME,
+                            SymptomRecordHelper.COUNT_COLUMN_NAME,
+                            SymptomRecordHelper.TEMPORAL_TYPE_COLUMN_NAME));
+        }
+    }
+
+    @Test
+    public void onUpgrade_alcohol_consumption_schemaUpToDate() {
+        try (var db = createEmptyDatabase()) {
+            onUpgrade(db, 0, DB_VERSION_ALCOHOL_CONSUMPTION);
+
+            assertNumberOfTables(db, NUM_OF_TABLES_AT_ALCOHOL_CONSUMPTION_VERSION);
+            assertColumnsExist(
+                    db,
+                    ALCOHOL_CONSUMPTION_RECORD_TABLE_NAME,
+                    List.of(
+                            AlcoholConsumptionRecordHelper.TEMPORAL_TYPE_COLUMN_NAME,
+                            AlcoholConsumptionRecordHelper.SERVING_COUNT_COLUMN_NAME,
+                            AlcoholConsumptionRecordHelper.BEVERAGE_TYPE_COLUMN_NAME,
+                            AlcoholConsumptionRecordHelper.SERVING_SIZE_COLUMN_NAME,
+                            AlcoholConsumptionRecordHelper.SERVING_VOLUME_LITERS_COLUMN_NAME,
+                            AlcoholConsumptionRecordHelper.ALCOHOL_BY_VOLUME_COLUMN_NAME,
+                            AlcoholConsumptionRecordHelper.NOTE_COLUMN_NAME));
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_CYCLE_PHASES_DB)
+    public void onUpgrade_cycle_phases_schemaUpToDate() {
+        try (var db = createEmptyDatabase()) {
+            onUpgrade(db, 0, DB_VERSION_MENSTRUAL_CYCLE_PHASE);
+
+            assertNumberOfTables(db, NUM_OF_TABLES_AT_MENSTRUAL_CYCLE_PHASE);
+            assertColumnsExist(
+                    db,
+                    MenstrualCyclePhaseRecordHelper.TABLE_NAME,
+                    List.of(
+                            MenstrualCyclePhaseRecordHelper.PHASE_COLUMN_NAME,
+                            MenstrualCyclePhaseRecordHelper.DAY_OF_CYCLE_COLUMN_NAME));
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_DEVICE_DATA_PROVIDERS_DB)
+    public void onUpgrade_deviceDataProviders_schemaUpToDate() {
+        try (var db = createEmptyDatabase()) {
+            onUpgrade(db, 0, DB_VERSION_DEVICE_DATA_PROVIDERS);
+
+            assertNumberOfTables(db, NUM_OF_TABLES_AT_DEVICE_DATA_PROVIDERS);
+
+            assertColumnsExist(
+                    db,
+                    AppInfoHelper.TABLE_NAME,
+                    List.of(AppInfoHelper.DEVICE_INFO_ID_COLUMN_NAME));
+
+            assertColumnsExist(
+                    db,
+                    DeviceInfoHelper.TABLE_NAME,
+                    List.of(
+                            DeviceInfoHelper.DEVICE_ID_COLUMN_NAME,
+                            DeviceInfoHelper.DISPLAY_NAME_COLUMN_NAME));
+
+            assertTablesExists(db, List.of(DeviceDataSourcesHelper.TABLE_NAME));
+            assertColumnsExist(
+                    db,
+                    DeviceDataSourcesHelper.TABLE_NAME,
+                    List.of(DeviceDataSourcesHelper.DATA_SUBTYPE));
+
+            assertTablesExists(db, List.of(DeviceDataProviderMetadataHelper.TABLE_NAME));
+
+            final InternalHealthConnectMappings mInternalHealthConnectMappings =
+                    InternalHealthConnectMappings.getInstance();
+
+            for (RecordHelper<?> recordHelper : mInternalHealthConnectMappings.getRecordHelpers()) {
+                // Some record helpers may have database changes in development and thus the tables
+                // may not exist.
+                boolean tablesExists =
+                        DatabaseUtils.queryNumEntries(
+                                        db,
+                                        "sqlite_master",
+                                        /* selection= */ "type = 'table' AND name == '"
+                                                + recordHelper.getMainTableName()
+                                                + "'",
+                                        /* selectionArgs= */ null)
+                                > 0;
+                if (tablesExists) {
+                    assertColumnsExist(
+                            db,
+                            recordHelper.getMainTableName(),
+                            List.of(RecordHelper.DDP_ID_COLUMN_NAME));
+                }
+            }
+        }
+    }
+
+    @Test
+    @EnableFlags({FLAG_DEVICE_DATA_PROVIDERS_DB, FLAG_DEVICE_UDI_DB})
+    public void onUpgrade_udiColumn_schemaUpToDate() {
+        try (var db = createEmptyDatabase()) {
+            onUpgrade(db, 0, DB_VERSION_DEVICE_UDI);
+
+            assertNumberOfTables(db, NUM_OF_TABLES_IN_STAGING);
+
+            assertColumnsExist(
+                    db, DeviceInfoHelper.TABLE_NAME, List.of(DeviceInfoHelper.UDI_COLUMN_NAME));
         }
     }
 

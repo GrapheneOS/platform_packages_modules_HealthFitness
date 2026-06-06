@@ -24,13 +24,19 @@ java_library {
         "src/android/healthconnect/testing/shared/**/*.java",
     ],
     static_libs: [
+        "modules-utils-build",
         "androidx.test.ext.junit",
         "androidx.test.ext.truth",
         "androidx.test.rules",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
     ],
     sdk_version: "test_current",
     jarjar_rules: ":health-cts-jarjar-rules",
+    visibility: [
+        "//vendor:__subpackages__",
+        "//packages/modules/HealthFitness:__subpackages__",
+    ],
 }
 
 // Library for testing helpers that can only be used in unittests.
@@ -42,6 +48,7 @@ android_library {
         "src/android/healthconnect/testing/unittest/**/*.java",
     ],
     static_libs: [
+        "androidx.test.core",
         "androidx.test.ext.junit",
         "androidx.test.ext.truth",
         "androidx.test.rules",
@@ -64,14 +71,48 @@ android_library {
         "src/android/healthconnect/testing/cts/**/*.kt",
     ],
     static_libs: [
+        "modules-utils-build",
         "androidx.test.ext.junit",
         "androidx.test.ext.truth",
         "androidx.test.rules",
         "compatibility-device-util-axt",
         "healthfitness-aconfig-flags-lib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "healthfitness-aconfig-flags-helper",
         "healthfitness-testing-shared",
     ],
     min_sdk_version: "34",
     sdk_version: "test_current",
+    visibility: [
+        "//vendor:__subpackages__",
+        "//packages/modules/HealthFitness:__subpackages__",
+    ],
+}
+
+// Library for testing APIs which are hidden, only meant for integration tests and not cts tests
+android_library {
+    name: "healthfitness-testing-integration",
+    manifest: "AndroidManifest_integration.xml",
+    srcs: [
+        "src/android/healthconnect/testing/integration/**/*.java",
+        "src/android/healthconnect/testing/integration/**/*.kt",
+    ],
+    static_libs: [
+        "compatibility-device-util-axt",
+        "androidx.test.ext.junit",
+        "androidx.test.ext.truth",
+        "androidx.test.rules",
+        "healthfitness-testing-shared",
+    ],
+    libs: [
+        "framework-healthfitness.impl",
+        "android_test_stubs_current",
+    ],
+    sdk_version: "core_platform",
+
+    min_sdk_version: "34",
+    visibility: [
+        "//vendor:__subpackages__",
+        "//packages/modules/HealthFitness:__subpackages__",
+    ],
 }

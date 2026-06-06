@@ -26,18 +26,27 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.ALWAYS_ALLOW
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.ASK_EVERY_TIME
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.NEVER_ALLOW
-import com.android.healthconnect.controller.permissions.additionalaccess.PermissionUiState.NOT_DECLARED
+import com.android.healthconnect.controller.permissions.additionalaccess.api.IGetAdditionalPermissionUseCase
+import com.android.healthconnect.controller.permissions.additionalaccess.api.ILoadDeclaredHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.additionalaccess.api.ILoadExerciseRoutePermissionUseCase
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.ALWAYS_ALLOW
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.ASK_EVERY_TIME
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.NEVER_ALLOW
+import com.android.healthconnect.controller.permissions.additionalaccess.api.PermissionUiState.NOT_DECLARED
 import com.android.healthconnect.controller.permissions.api.GetGrantedHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.GrantHealthPermissionsInput
+import com.android.healthconnect.controller.permissions.api.IGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.permissions.api.IRevokeHealthPermissionsUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionsInput
 import com.android.healthconnect.controller.permissions.api.SetHealthPermissionsUserFixedFlagValueUseCase
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isFitnessReadPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isMedicalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isMedicalReadPermission
+import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
@@ -51,15 +60,18 @@ class AdditionalAccessViewModel
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val loadExerciseRoutePermissionUseCase: LoadExerciseRoutePermissionUseCase,
+    private val healthPermissionReader: HealthPermissionReader,
+    private val loadExerciseRoutePermissionUseCase: ILoadExerciseRoutePermissionUseCase,
     private val grantHealthPermissionUseCase: GrantHealthPermissionUseCase,
     private val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase,
+    private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
+    private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
     private val setHealthPermissionsUserFixedFlagValueUseCase:
         SetHealthPermissionsUserFixedFlagValueUseCase,
-    private val getAdditionalPermissionUseCase: GetAdditionalPermissionUseCase,
+    private val getAdditionalPermissionUseCase: IGetAdditionalPermissionUseCase,
     private val getGrantedHealthPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
-    private val loadDeclaredHealthPermissionUseCase: LoadDeclaredHealthPermissionUseCase,
+    private val loadDeclaredHealthPermissionUseCase: ILoadDeclaredHealthPermissionUseCase,
 ) : ViewModel() {
 
     private val _additionalAccessState = MutableLiveData<State>()
@@ -117,9 +129,22 @@ constructor(
                     }
                 }
 
-            val additionalPermissions = getAdditionalPermissionUseCase(packageName)
-            val grantedPermissions = getGrantedHealthPermissionsUseCase.invoke(packageName)
-            val declaredPermissions = loadDeclaredHealthPermissionUseCase.invoke(packageName)
+            val additionalPermissions =
+                when (val result = getAdditionalPermissionUseCase(packageName)) {
+                    is UseCaseResults.Success -> result.data
+                    // TODO (b/485810177) handle error state
+                    else -> emptyList()
+                }
+            val grantedPermissions =
+                getGrantedHealthPermissionsUseCase.invoke(packageName).filter {
+                    !healthPermissionReader.shouldHidePermission(it)
+                }
+            val declaredPermissions =
+                when (val result = loadDeclaredHealthPermissionUseCase(packageName)) {
+                    is UseCaseResults.Success -> result.data
+                    // TODO (b/485810177) handle error state
+                    else -> emptyList()
+                }
 
             val isAnyHealthReadPermissionGranted =
                 grantedPermissions.any {
@@ -220,6 +245,61 @@ constructor(
         loadAdditionalAccessPreferences(packageName)
     }
 
+    suspend fun updateExerciseRouteStateAndRefreshUi(
+        packageName: String,
+        exerciseRouteNewState: PermissionUiState,
+    ) {
+        val screenState = _additionalAccessState.value
+        if (
+            screenState == null ||
+                screenState.exerciseRoutePermissionUIState == exerciseRouteNewState
+        )
+            return
+
+        val exerciseRouteOldState = screenState.exerciseRoutePermissionUIState
+
+        when (exerciseRouteNewState) {
+            ALWAYS_ALLOW -> {
+                // apps who are granted [READ_EXERCISE_ROUTES] should also be granted
+                // [READ_EXERCISE]
+                if (canEnableExercisePermission(screenState)) {
+                    _showEnableExerciseEvent.postValue(true)
+                } else {
+                    grantHealthPermissionsUseCase(
+                        GrantHealthPermissionsInput(packageName, listOf(READ_EXERCISE_ROUTES))
+                    )
+                }
+            }
+            ASK_EVERY_TIME -> {
+                if (exerciseRouteOldState == ALWAYS_ALLOW) {
+                    revokeHealthPermissionsUseCase(
+                        RevokeHealthPermissionsInput(packageName, listOf(READ_EXERCISE_ROUTES))
+                    )
+                } else if (exerciseRouteOldState == NEVER_ALLOW) {
+                    setHealthPermissionsUserFixedFlagValueUseCase(
+                        packageName,
+                        listOf(READ_EXERCISE_ROUTES),
+                        false,
+                    )
+                }
+            }
+            else -> {
+                if (exerciseRouteOldState == ALWAYS_ALLOW) {
+                    revokeHealthPermissionsUseCase(
+                        RevokeHealthPermissionsInput(packageName, listOf(READ_EXERCISE_ROUTES))
+                    )
+                }
+                setHealthPermissionsUserFixedFlagValueUseCase(
+                    packageName,
+                    listOf(READ_EXERCISE_ROUTES),
+                    true,
+                )
+            }
+        }
+
+        loadAdditionalAccessPreferences(packageName)
+    }
+
     private fun canEnableExercisePermission(screenState: State): Boolean {
         return screenState.exercisePermissionUIState == ASK_EVERY_TIME ||
             screenState.exercisePermissionUIState == NEVER_ALLOW
@@ -228,6 +308,13 @@ constructor(
     fun enableExercisePermission(packageName: String) {
         grantHealthPermissionUseCase(packageName, READ_EXERCISE_ROUTES)
         grantHealthPermissionUseCase(packageName, READ_EXERCISE)
+        loadAdditionalAccessPreferences(packageName)
+    }
+
+    suspend fun enableExercisePermissions(packageName: String) {
+        grantHealthPermissionsUseCase.invoke(
+            GrantHealthPermissionsInput(packageName, listOf(READ_EXERCISE_ROUTES, READ_EXERCISE))
+        )
         loadAdditionalAccessPreferences(packageName)
     }
 
@@ -240,6 +327,18 @@ constructor(
             grantHealthPermissionUseCase.invoke(packageName, permission)
         } else {
             revokeHealthPermissionUseCase.invoke(packageName, permission)
+        }
+    }
+
+    suspend fun updatePermissions(packageName: String, permissions: List<String>, grant: Boolean) {
+        if (grant) {
+            grantHealthPermissionsUseCase.invoke(
+                GrantHealthPermissionsInput(packageName, permissions)
+            )
+        } else {
+            revokeHealthPermissionsUseCase.invoke(
+                RevokeHealthPermissionsInput(packageName, permissions)
+            )
         }
     }
 

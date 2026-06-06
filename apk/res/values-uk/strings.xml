@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Дозволи й дані"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Керуйте даними про здоров’я і фізичну активність на пристрої, а також визначайте додатки, які матимуть доступ до цих даних"</string>
     <string name="data_title" msgid="4456619761533380816">"Дані й доступ"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Перегляд медичних даних"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Переглядайте свої медичні дані й додатки, які мають до них доступ"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Переглянути медичні дані"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Переглядайте свої медичні дані й додатки, які мають до них доступ"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Усі категорії"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Переглянути всі категорії"</string>
     <string name="no_data" msgid="1906986019249068659">"Немає даних"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Пристрої"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Дозволи для додатків"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Керуйте своїми додатками та дозволами"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> додаток із <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> має доступ"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Додатки, що мають доступ: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> з <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g>"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"Додатки, що мають доступ: <xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g>"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> додаток має доступ"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> додаток із <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> має доступ"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"Додатки, що мають доступ: <xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> з <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g>"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 додаток має доступ}one{# додаток має доступ}few{# додатки мають доступ}many{# додатків мають доступ}other{# додатка мають доступ}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Немає"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Деталі запису"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"харчування"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Добре самопочуття"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"добре самопочуття"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Симптоми"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"симптоми"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Перегляд даних"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Керування даними"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Експортувати дані"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Усі додатки"</string>
     <string name="can_read" msgid="4568261079308309564">"Можуть переглядати дані типу \"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>\""</string>
     <string name="can_write" msgid="5082414937218423823">"Можуть записувати дані типу \"<xliff:g id="PERMISSION_TYPE">%s</xliff:g>\""</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Неактивні додатки"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Ці додатки більше не можуть переглядати або записувати дані типу \"<xliff:g id="DATA_TYPE">%s</xliff:g>\", однак їх дані досі зберігаються в Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Додатки більше не можуть читати чи записувати дані типу \"<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>\", і в Health Connect немає збережених даних типу \"<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>\""</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Неактивні джерела даних"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Ці джерела даних більше не можуть переглядати або записувати дані типу \"<xliff:g id="DATA_TYPE">%s</xliff:g>\", однак їх дані досі зберігаються в Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Джерела даних більше не можуть читати чи записувати дані типу \"<xliff:g id="DATA_TYPE_0">%1$s</xliff:g>\", і в Health Connect немає збережених даних типу \"<xliff:g id="DATA_TYPE_2">%2$s</xliff:g>\""</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Це дані про тривалість активності, тип вправ, кількість сеансів, кіл, повторів, гребків тощо"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Це дані про фази та сеанси сну тощо"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Переглянути всі записи"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Зчитувати спалені калорії"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Дозволяє додатку зчитувати дані про спалені калорії"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до даних у фоновому режимі?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Якщо надати цей дозвіл, додаток матиме доступ до даних про фізичну активність і здоров’я, а також до медичних даних, коли ви не користуєтеся ним."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Якщо надати цей дозвіл, додаток матиме доступ до медичних даних, коли ви не користуєтеся ним."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Якщо надати цей дозвіл, додаток матиме доступ до даних про фізичну активність і здоров’я, а також до медичних даних, коли ви не користуєтеся ним."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Якщо надати цей дозвіл, додаток матиме доступ до медичних даних, коли ви не користуєтеся ним."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Якщо надати цей дозвіл, додаток матиме доступ до даних про фізичну активність і здоров’я, коли ви не користуєтеся ним."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Якщо надати дозвіл, цей додаток матиме доступ до даних Health Connect, коли ви не користуєтеся ним."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до минулих даних?"</string>
@@ -120,9 +120,9 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> розширений доступ?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> також запитує доступ до налаштувань Health Connect"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"Доступ до всіх даних у фоновому режимі"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"Доступ до медичних даних у фоновому режимі"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"Доступ до медичних даних у фоновому режимі"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"Доступ до даних про фізичну активність і здоров’я у фоновому режимі"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Дозволити цьому додатку доступ до даних про фізичну активність і здоров’я, а також до медичних даних, коли ви не користуєтеся ним"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"Дозволити цьому додатку доступ до даних про фізичну активність і самопочуття, а також до медичних даних, коли ви не користуєтеся ним"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Дозволити цьому додатку доступ до цих даних, коли ви не користуєтеся ним"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Дозволити цьому додатку доступ до цих даних, коли ви не користуєтеся ним"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"Доступ до даних у фоновому режимі"</string>
@@ -133,12 +133,12 @@
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"Доступ до минулих даних"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"Дозволити цьому додатку доступ до даних Health Connect, збережених до <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"Дозволити цьому додатку доступ до всіх минулих даних Health Connect"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> уже має доступ до ваших минулих медичних даних"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> уже має доступ до ваших минулих медичних даних"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Докладніше про дозволи"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"Доступ до всіх даних у фоновому режимі"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"Доступ до медичних даних у фоновому режимі"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"Доступ до медичних даних у фоновому режимі"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Доступ до даних про фізичну активність і здоров’я у фоновому режимі"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Дозволити цьому додатку доступ до даних про фізичну активність і здоров’я, а також до медичних даних, коли ви не користуєтеся ним"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"Дозволити цьому додатку доступ до даних про фізичну активність і самопочуття, а також до медичних даних, коли ви не користуєтеся ним"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Дозволити цьому додатку доступ до цих даних, коли ви не користуєтеся ним"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Дозволити цьому додатку доступ до цих даних, коли ви не користуєтеся ним"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"Доступ до даних у фоновому режимі"</string>
@@ -150,13 +150,14 @@
     <string name="history_read_access_description" msgid="800722432229526128">"Дозволити цьому додатку доступ до даних Health Connect, збережених до <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Дозволити цьому додатку доступ до всіх минулих даних Health Connect"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Зараз дані про фізичну активність не переглядаються, оскільки для додатка <xliff:g id="APP_NAME">%1$s</xliff:g> не ввімкнено дозвіл на перегляд"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> уже має доступ до ваших минулих медичних даних. Щоб це змінити, вимкніть для цього додатка дозволи для медичних даних."</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Керувати дозволами для медичних даних"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> уже має доступ до ваших минулих медичних даних. Щоб це змінити, вимкніть для цього додатка дозволи для медичних даних."</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Керувати дозволами для медичних даних"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Надайте принаймні один дозвіл на перегляд, щоб увімкнути для цього додатка доступ у фоновому режимі або до минулих даних"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Надайте принаймні один дозвіл на перегляд, щоб увімкнути для цього додатка доступ у фоновому режимі"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Надайте принаймні один дозвіл на перегляд, щоб увімкнути для цього додатка доступ до минулих даних"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"Дозволити цьому додатку доступ до всіх минулих даних Health Connect"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Дозволити цьому додатку доступ до даних Health Connect, коли ви не користуєтеся ним"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"Дозволити цьому додатку записувати ідентифікатор UDI пристрою в дані Health Connect"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Спалені калорії під час активності"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"кількість спалених активних калорій"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Зчитувати кількість спалених активних калорій"</string>
@@ -206,8 +207,8 @@
     <string name="vo2_max_lowercase_label" msgid="824972630000900033">"Максимальне споживання кисню (VO2 max)"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Зчитувати максимальне споживання кисню (VO2 max)"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Записувати максимальне споживання кисню (VO2 max)"</string>
-    <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Поштовхи інвалідного візка"</string>
-    <string name="wheelchair_pushes_lowercase_label" msgid="8919337990806379687">"поштовхи інвалідного візка"</string>
+    <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Поштовхи колісного крісла"</string>
+    <string name="wheelchair_pushes_lowercase_label" msgid="8919337990806379687">"поштовхи колісного крісла"</string>
     <string name="wheelchair_pushes_read_content_description" msgid="157304610943976471">"Зчитувати кількість поштовхів інвалідного візка"</string>
     <string name="wheelchair_pushes_write_content_description" msgid="2745600707106818641">"Записувати кількість поштовхів інвалідного візка"</string>
     <string name="activity_intensity_uppercase_label" msgid="8718366426053335611">"Інтенсивність дій"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"кровотечі між менструаціями"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"Зчитувати дані про кровотечі між менструаціями"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"Записувати дані про кровотечі між менструаціями"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Фаза менструального циклу"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"фаза менструального циклу"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Переглядати дані про фазу менструального циклу"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Записувати дані про фазу менструального циклу"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Менструація"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"менструація"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Зчитувати дані про менструацію"</string>
@@ -326,16 +331,16 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"температура шкіри"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Переглядати температуру шкіри"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Записувати температуру шкіри"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Це стосується всієї інформації про здоров’я, синхронізованої з Health Connect і доданої в цей сервіс. Це не обов’язково має бути ваша повна медична карта й медичний опис інформації про здоров’я."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Усі медичні дані"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"усі медичні дані"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Записувати всі медичні дані"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Це стосується всіх медичних даних, синхронізованих із Health Connect і доданих у цей сервіс. Це не обов’язково має бути ваша повна медична карта й медичний опис інформації про здоров’я."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Усі медичні дані"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"усі медичні дані"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Записувати всі медичні дані"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Алергії"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"алергії"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Переглядати дані про алергії"</string>
-    <string name="conditions_uppercase_label" msgid="5260404343402770877">"Стан здоров’я"</string>
-    <string name="conditions_lowercase_label" msgid="2678248918552246997">"стан здоров’я"</string>
-    <string name="conditions_content_description" msgid="3230552343616193829">"Переглядати дані про стан здоров’я"</string>
+    <string name="conditions_uppercase_label" msgid="5260404343402770877">"Захворювання"</string>
+    <string name="conditions_lowercase_label" msgid="2678248918552246997">"захворювання"</string>
+    <string name="conditions_content_description" msgid="3230552343616193829">"Переглядати дані про захворювання"</string>
     <string name="vaccines_uppercase_label" msgid="1101176371071123187">"Вакцини"</string>
     <string name="vaccines_lowercase_label" msgid="4991324441768127447">"вакцини"</string>
     <string name="vaccines_content_description" msgid="7152741514791951684">"Переглядати дані про вакцини"</string>
@@ -348,9 +353,9 @@
     <string name="personal_details_uppercase_label" msgid="7241635933310394120">"Особисті дані"</string>
     <string name="personal_details_lowercase_label" msgid="1907848447611775151">"особисті дані"</string>
     <string name="personal_details_content_description" msgid="3191211304673909831">"Переглядати особисті дані"</string>
-    <string name="practitioner_details_uppercase_label" msgid="2940667649808082510">"Відомості про медичних працівників"</string>
-    <string name="practitioner_details_lowercase_label" msgid="8195591077717971542">"відомості про медичних працівників"</string>
-    <string name="practitioner_details_content_description" msgid="8775396516928504185">"Переглядати відомості про медичних працівників"</string>
+    <string name="practitioner_details_uppercase_label" msgid="2940667649808082510">"Інформація про спеціалістів"</string>
+    <string name="practitioner_details_lowercase_label" msgid="8195591077717971542">"інформація про спеціалістів"</string>
+    <string name="practitioner_details_content_description" msgid="8775396516928504185">"Переглядати інформацію про спеціалістів"</string>
     <string name="pregnancy_uppercase_label" msgid="5979925175194337864">"Вагітність"</string>
     <string name="pregnancy_lowercase_label" msgid="810439290131044517">"вагітність"</string>
     <string name="pregnancy_content_description" msgid="3436773729243586287">"Переглядати дані про вагітність"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"вживання алкоголю"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Переглядати дані про вживання алкоголю"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Записувати дані про вживання алкоголю"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Кашель"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"кашель"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Переглядати симптоми"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Записувати симптоми"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Невідомо"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Легкий"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Помірн."</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Сильн."</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> зчитувати дані"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> записувати дані"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Дозволити"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Дозволити всі"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Не дозволяти"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Дозволити й продовжити"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Виберіть дані, які цей додаток зможе переглядати або записувати в Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Виберіть дані, які цей додаток зможе переглядати в Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Виберіть дані, які цей додаток зможе записувати в Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Виберіть дані, які цей додаток зможе переглядати або записувати в Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Виберіть дані, які цей додаток зможе переглядати в Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Обмін даними між додатками"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Джерело даних: <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"Дозвольте додатку <xliff:g id="APP_NAME">%1$s</xliff:g> зчитувати дані з інших додатків на цьому пристрої за допомогою Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Синхронізуйте додатки й пристрої"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"Дозвольте додатку <xliff:g id="APP_NAME">%1$s</xliff:g> переглядати дані з інших пристроїв і додатків на цьому пристрої за допомогою Health Connect. Їх також можуть переглядати інші додатки, яким ви надали доступ."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Додатки, які можуть синхронізувати ці дані"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Ознайомтеся з інформацією про те, як додаток <xliff:g id="APP_NAME">%1$s</xliff:g> використовує ваші дані, у його "<a href="%2$s">"політиці конфіденційності"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"За допомогою сервісу Health Connect ви можете обмінюватися даними про стан здоров’я і фізичну активність між кількома додатками. Це допоможе вам отримувати статистику й користуватися різними функціями, не турбуючись про безпеку своїх даних."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Пристрої, які можуть синхронізувати ці дані"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Щоб надати доступ, перейдіть до параметрів пристрою"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Надайте додатку <xliff:g id="APP_NAME">%1$s</xliff:g> всі дозволи"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"За допомогою сервісу Health Connect ви можете обмінюватися даними про стан здоров’я і фізичну активність між кількома джерелами даних. Це допоможе вам отримувати статистику й користуватися різними функціями, не турбуючись про безпеку своїх даних."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Докладніше про Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"розгорнути"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"згорнути"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Якщо ви дозволите доступ для перегляду, додаток зможе переглядати нові дані, а також дані за останні 30 днів"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Якщо ви дозволите доступ для перегляду, додаток зможе переглядати нові й минулі дані"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до Health Connect?"</string>
-    <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до даних про фізичну активність і здоров’я?"</string>
-    <string name="request_permissions_rationale" msgid="2642076968583316986">"Щоб дізнатися, як додаток <xliff:g id="APP_NAME">%1$s</xliff:g> обробляє ваші дані, перегляньте його <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
-    <string name="request_permissions_privacy_policy" msgid="228503452643555737">"політиці конфіденційності"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до ваших медичних даних?"</string>
+    <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до даних про фізичну активність і самопочуття?"</string>
+    <string name="request_permissions_rationale" msgid="2642076968583316986">"Інформацію про те, як додаток <xliff:g id="APP_NAME">%1$s</xliff:g> обробляє ваші дані, можна знайти в його <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
+    <string name="request_permissions_privacy_policy" msgid="228503452643555737">"політику конфіденційності"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до ваших медичних даних?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Якщо ви надасте доступ, додаток зможе переглядати й записувати такі дані, як відомості про алергії, результати аналізів, щеплення тощо\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Якщо ви надасте доступ, додаток зможе переглядати такі дані, як відомості про алергії, результати аналізів, щеплення тощо\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Про медичні дані"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Про медичні дані"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Приклади даних, що передаватимуться"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Якщо ви надасте дозвіл, додаток <xliff:g id="APP_NAME">%1$s</xliff:g> зможе надсилати медичні дані в Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Синхронізуйте медичні дані з різних додатків і джерел, щоб централізовано зберігати їх"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Якщо ви надасте дозвіл, додаток <xliff:g id="APP_NAME">%1$s</xliff:g> зможе надсилати медичні дані в Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Синхронізуйте медичні дані з різних додатків і джерел, щоб централізовано зберігати їх"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Вилучити всі дозволи?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Вилучити всі"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати будь-які дані з Health Connect.\n\nЦе не вплине на інші дозволи, надані цьому додатку (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Також видалити дані додатка <xliff:g id="APP_NAME">%1$s</xliff:g> з Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Вилучити всі дозволи для даних про активність і здоров’я?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Також видалити дані про фізичну активність із додатка <xliff:g id="APP_NAME">%1$s</xliff:g> із Health Connect"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Вилучити всі дозволи для медичних даних?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Також видалити медичні дані з додатка <xliff:g id="APP_NAME">%1$s</xliff:g> із Health Connect"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Вилучити всі дозволи для медичних даних?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Також видалити медичні дані з додатка <xliff:g id="APP_NAME">%1$s</xliff:g> із Health Connect"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати ці дані з Health Connect.\n\nЦе не вплине на інші дозволи цього додатка (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати ці дані з Health Connect, зокрема у фоновому режимі.\n\nЦе не вплине на інші дозволи цього додатка (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати ці дані з Health Connect, зокрема минулі дані.\n\nЦе не вплине на інші дозволи цього додатка (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати дані з Health Connect, зокрема у фоновому режимі.\n\nЦе не вплине на інші дозволи цього додатка (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати дані з Health Connect, зокрема минулі дані.\n\nЦе не вплине на інші дозволи цього додатка (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> більше не зможе переглядати або записувати дані з Health Connect, зокрема минулі дані чи дані у фоновому режимі.\n\nЦе не вплине на інші дозволи цього додатка (наприклад, на доступ до камери, мікрофона чи геоданих)."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Також видалити дані про фізичну активність і медичні дані з додатка <xliff:g id="APP_NAME">%1$s</xliff:g> із Health Connect"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Також видалити дані про фізичну активність і медичні дані з додатка <xliff:g id="APP_NAME">%1$s</xliff:g> із Health Connect"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Дозволи для цього додатка вилучено"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Також видалити всі дані Health Connect"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Наступний день"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Дозволи"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Фізична активність і здоров’я"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Тренування, сон, харчування тощо"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Медичні дані"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"медичні дані"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Медичні дані"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"медичні дані"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Результати аналізів, ліки, вакцини тощо"</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Вилучені дозволи для додатків"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Сервіс Health Connect вилучив дозволи для додатка <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -491,7 +513,7 @@
     <string name="denied_apps_dialog_got_it_button" msgid="4698003516923683959">"OK"</string>
     <string name="export_file_access_error_banner_button" msgid="6336949702329425932">"Налаштувати"</string>
     <string name="export_file_access_error_banner_title" msgid="8290988049467813322">"Не вдалось експортувати дані"</string>
-    <string name="export_file_access_error_banner_summary" msgid="1226999878868505503">"Виникла проблема з експортом <xliff:g id="DATE">%1$s</xliff:g>. Налаштуйте новий запланований експорт і повторіть спробу."</string>
+    <string name="export_file_access_error_banner_summary" msgid="1226999878868505503">"Виникла проблема з експортом <xliff:g id="DATE">%1$s</xliff:g> Налаштуйте новий запланований експорт і повторіть спробу."</string>
     <string name="next_export_time" msgid="3138247220014510213">"Наступний експорт: <xliff:g id="DATE">%1$s</xliff:g>"</string>
     <string name="next_export_text" msgid="6726252793571403846">"Незабаром почнеться наступний експорт"</string>
     <string name="cloud_backup_option" msgid="2602990573804189525">"Резервне копіювання"</string>
@@ -552,7 +574,7 @@
     <string name="scheduled_export_on_toast_text" msgid="945186472588537310">"Запланований експорт увімкнено"</string>
     <string name="export_notification_error_generic_error_title" msgid="7940091379629095465">"Health Connect: помилка експорту даних"</string>
     <string name="export_notification_error_more_space_needed_title" msgid="5089783781556500431">"Потрібно більше пам’яті"</string>
-    <string name="export_notification_error_generic_error_body_text" msgid="4161925150551602640">"Виникла проблема з експортом на <xliff:g id="DATE">%1$s</xliff:g>. Налаштуйте новий запланований експорт і повторіть спробу."</string>
+    <string name="export_notification_error_generic_error_body_text" msgid="4161925150551602640">"Виникла проблема з експортом на <xliff:g id="DATE">%1$s</xliff:g> Налаштуйте новий запланований експорт і повторіть спробу."</string>
     <string name="export_notification_error_more_space_needed_body_text" msgid="5519192430780383427">"Щоб продовжити запланований експорт, Health Connect потрібно <xliff:g id="SPACE_NEEDED">%1$s</xliff:g> вільної пам’яті на вашому телефоні."</string>
     <string name="export_notification_set_up_intent_button" msgid="1484836974815713693">"Налаштувати"</string>
     <string name="export_notification_free_up_space_intent_button" msgid="2902823222861202203">"Звільнити місце"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Перейти в Google Play"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Початок роботи з Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Сервіс Health Connect зберігає ваші дані про здоров’я і фізичну активність, а також дає змогу легко синхронізувати їх із різними додатками на вашому пристрої"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect зберігає і синхронізує дані про здоров’я та фізичну активність із різних додатків.\n\n"<b>"Дані про здоров’я і фізичну активність,"</b>" зокрема про тренування, кількість кроків, харчування, сон тощо\n\n"<b>"Медичні дані,"</b>" зокрема відомості про вакцини, результати аналізів тощо"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect зберігає і синхронізує дані про здоров’я та фізичну активність із різних додатків.\n\n"<b>"Дані про здоров’я і фізичну активність,"</b>" зокрема про тренування, кількість кроків, харчування, сон тощо\n\n"<b>"Медичні дані,"</b>" зокрема відомості про вакцини, результати аналізів тощо"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Сервіс Health Connect надає вам перелічені нижче можливості"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Діліться даними з додатками"</b>\n"Виберіть дані, які кожен додаток зможе переглядати або записувати в Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Керуйте налаштуваннями й конфіденційністю"</b>\n"Змінюйте дозволи для додатків і керуйте даними будь-коли"</string>
@@ -657,9 +679,11 @@
     <string name="velocity_minute_per_one_hundred_meters_long" msgid="6806485527680697198">"<xliff:g id="MINUTE">%1$s</xliff:g> хв на 100 метрів"</string>
     <string name="time_range_long" msgid="5067423945245490288">"від <xliff:g id="START_TIME">%1$s</xliff:g> до <xliff:g id="END_TIME">%2$s</xliff:g>"</string>
     <string name="date_range_long" msgid="6022190423982451176">"від <xliff:g id="START_TIME">%1$s</xliff:g> до <xliff:g id="END_TIME">%2$s</xliff:g>"</string>
-    <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 поштовх інвалідного візка}one{# поштовх інвалідного візка}few{# поштовхи інвалідного візка}many{# поштовхів інвалідного візка}other{# поштовху інвалідного візка}}"</string>
+    <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 поштовх колісного крісла}one{# поштовх колісного крісла}few{# поштовхи колісного крісла}many{# поштовхів колісного крісла}other{# поштовху колісного крісла}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 л}one{# л}few{# л}many{# л}other{# л}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 літр}one{# літр}few{# літри}many{# літрів}other{# літра}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 мл}one{# мл}few{# мл}many{# мл}other{# мл}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 мілілітр}one{# мілілітр}few{# мілілітри}many{# мілілітрів}other{# мілілітра}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 поверх}one{# поверх}few{# поверхи}many{# поверхів}other{# поверху}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 м}one{# м}few{# м}many{# м}other{# м}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 метр}one{# метр}few{# метри}many{# метрів}other{# метра}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} затяжка вейпа}one{{quantity} затяжка вейпа}few{{quantity} затяжки вейпа}many{{quantity} затяжок вейпа}other{{quantity} затяжки вейпа}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} сигарета}one{{quantity} сигарета}few{{quantity} сигарети}many{{quantity} сигарет}other{{quantity} сигарети}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} невідомо"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Невідомий напій"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Пиво"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Вино"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Горілка"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Джин"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Віскі"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Ром"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Текіла"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Лагер"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Сидр"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Саке"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Шьочю"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Соджу"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Мед"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Абсент"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Бренді"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Коктейль"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Чугай"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Гайбол"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Розмір порції"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Міцність"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Примітки"</string>
+    <string name="details_title" msgid="8411891773854413790">"Деталі"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Фолікулярна"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Лютеїнова"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Невідома фаза"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"День <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> хв"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> год <xliff:g id="MIN">%2$s</xliff:g> хв"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> год <xliff:g id="MIN">%2$s</xliff:g> хв"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> год"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 година}one{# година}few{# години}many{# годин}other{# години}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}one{#′}few{#′}many{#′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 калорія}one{# калорія}few{# калорії}many{# калорій}other{# калорії}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 кал.}one{# кал.}few{# кал.}many{# кал.}other{# кал.}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 кДж}one{# кДж}few{# кДж}many{# кДж}other{# кДж}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 кілоджоуль}one{# кілоджоуль}few{# кілоджоулі}many{# кілоджоулів}other{# кілоджоуля}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 калорія}one{{formatted_count} калорія}few{{formatted_count} калорії}many{{formatted_count} калорій}other{{formatted_count} калорії}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 кал.}one{{formatted_count} кал.}few{{formatted_count} кал.}many{{formatted_count} кал.}other{{formatted_count} кал.}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 кДж}one{{formatted_count} кДж}few{{formatted_count} кДж}many{{formatted_count} кДж}other{{formatted_count} кДж}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 кілоджоуль}one{{formatted_count} кілоджоуль}few{{formatted_count} кілоджоулі}many{{formatted_count} кілоджоулів}other{{formatted_count} кілоджоуля}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}few{#%}many{#%}other{#%}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 відсоток}one{# відсоток}few{# відсотки}many{# відсотків}other{# відсотка}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Скасувати"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Готово"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Автоматичне видалення ввімкнено. Дані, старіші за # місяць, буде видалено.}one{Автоматичне видалення ввімкнено. Дані, старіші за # місяць, буде видалено.}few{Автоматичне видалення ввімкнено. Дані, старіші за # місяці, буде видалено.}many{Автоматичне видалення ввімкнено. Дані, старіші за # місяців, буде видалено.}other{Автоматичне видалення ввімкнено. Дані, старіші за # місяця, буде видалено.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Автоматичне видалення вимкнено"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Налаштувати пріоритет додатків"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Якщо дані типу \"<xliff:g id="DATA_TYPE">%s</xliff:g>\" надходять від кількох додатків, Health Connect надає пріоритет тому з них, який очолює список. Перетягніть додатки, щоб змінити їх порядок."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Зберегти"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"Триває відновлення даних Health Connect"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"OK"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"Потрібне оновлення"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Перш ніж продовжити відновлення даних, оновіть систему телефона."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Оновити"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Щоб продовжити відновлення даних, оновіть систему пристрою."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Перевірити наявність оновлень"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Підсумок даних"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Джерела даних"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Включіть до списку джерела даних, щоб побачити, як це вплине на підсумкові дані. Якщо видалити джерело даних із цього списку, його дані більше не включатимуться до підсумку, однак він і надалі матиме дозвіл на запис."</string>
@@ -1169,12 +1223,16 @@
     <string name="see_compatible_apps_banner_content" msgid="1940786301699569588">"Знайдіть більше додатків для синхронізації з додатком <xliff:g id="APP_NAME">%s</xliff:g> через Health Connect"</string>
     <string name="see_compatible_apps_set_up_button" msgid="8260738204782792905">"Переглянути в магазині додатків"</string>
     <string name="lock_screen_banner_title" msgid="5384381892985739755">"Налаштуйте блокування екрана"</string>
-    <string name="lock_screen_banner_content" msgid="3392527073622152481">"Для додаткового захисту даних про здоров’я установіть PIN-код, ключ або пароль на цьому пристрої"</string>
+    <string name="lock_screen_banner_content" msgid="3392527073622152481">"Для додаткового захисту даних про здоров’я налаштуйте PIN-код, ключ або пароль на цьому пристрої"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Налаштувати блокування екрана"</string>
     <string name="select_all" msgid="837499881590001166">"Вибрати всі"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"вибрати"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Підключені додатки більше не зможуть переглядати ці дані з Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Вибрано"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Не вибрано"</string>
+    <string name="selected" msgid="2421505215017029361">"Вибрано"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Не вибрано"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Доступний маршрут тренування на карті"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Наступний день"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Наступний тиждень"</string>
@@ -1214,7 +1272,7 @@
     <string name="request_permissions_allow_selected" msgid="218527615680495438">"Дозволити вибрані"</string>
     <string name="request_permissions_while_using_the_app" msgid="5155929974398889727">"Під час використання додатка"</string>
     <string name="request_permissions_deny_all" msgid="4123735770293545320">"Відхилити всі"</string>
-    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до даних про фізичну активність і здоров’я?"</string>
+    <string name="wear_allow_app_access_fitness_and_wellness_data" msgid="7914569541993476826">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до даних про фізичну активність і самопочуття?"</string>
     <string name="wear_request_multiple_data_type_permissions" msgid="5348997693739610876">"Додаток <xliff:g id="APP_NAME">%1$s</xliff:g> запитує доступ до таких даних: <xliff:g id="DATA_TYPES">%2$s</xliff:g>.\n\nНадайте доступ до всіх типів даних або керуйте кожним із них окремо."</string>
     <string name="wear_request_single_data_type_permission" msgid="4479262151480683518">"Дозволити додатку <xliff:g id="APP_NAME">%1$s</xliff:g> доступ до даних типу \"<xliff:g id="DATA_TYPE">%2$s</xliff:g>\"?"</string>
     <string name="fitness_and_wellness" msgid="2002316898861559748">"Фізична активність і здоров’я"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Доступ для записування"</string>
     <string name="read_access" msgid="3317759826769372785">"Доступ для перегляду"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"Додатки з дозволом: <xliff:g id="NUMBER_0">%1$d</xliff:g> з <xliff:g id="OTHER_NUMBER">%2$d</xliff:g>"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Жоден додаток не запитує дозвіл"</string>
     <string name="allowed" msgid="4158456017482263737">"Дозволено"</string>
@@ -1259,7 +1320,7 @@
     <string name="almost_done_connected_apps" msgid="7278779868120518202">"Підключені додатки"</string>
     <string name="almost_done_available_to_connect" msgid="8127248100268494160">"Доступні додатки для підключення"</string>
     <string name="zero_apps_onboarding_banner_title" msgid="280885921481737546">"Переглядайте дані про здоров’я в різних додатках"</string>
-    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Почніть обмінюватися даними про фізичну активність і самопочуття між додатками"</string>
+    <string name="zero_apps_onboarding_banner_summary" msgid="5058666025564192436">"Почніть обмін даними про фізичну активність і самопочуття між додатками"</string>
     <string name="zero_apps_onboarding_banner_button" msgid="126646934243245089">"Налаштувати"</string>
     <string name="one_app_onboarding_banner_title" msgid="8807871827449709985">"Підключіть другий додаток"</string>
     <string name="one_app_onboarding_banner_summary" msgid="6536124569531567081">"Налаштуйте інший додаток, щоб він міг передавати дані про фізичну активність і самопочуття"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Цей пристрій"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Невідомий пристрій"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Інформація про пристрій"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Дані, зібрані цим пристроєм, зберігатимуться в Health Connect, де підключені додатки матимуть до них доступ"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Дані, зібрані цим пристроєм, зберігатимуться в Health Connect, де підключені додатки матимуть до них доступ"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Цей пристрій не підтримує відстеження кроків, однак його дані досі зберігаються в Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Цей пристрій не відстежує кроки"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Дозволено доступ із правом запису"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Дані на пристрої"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Керування пристроєм"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Переглянути дані на пристрої"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Кроки з телефона відображатимуться в Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Кількість пройдених кроків, яку відстежує цей пристрій, тепер зберігається в Health Connect, щоб підключені додатки мали доступ до неї"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Синхронізувати з Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Дані про кількість кроків із телефона відображатимуться в Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Дані про кількість пройдених кроків, які відстежує цей пристрій, тепер зберігаються в Health Connect, щоб підключені додатки мали до них доступ"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Закрити"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Переглянути"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Кількість кроків тепер у Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Кількість пройдених кроків, яку відстежує цей пристрій, тепер зберігається в Health Connect, щоб підключені додатки мали доступ до неї"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Кількість кроків тепер у Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Дані про кількість пройдених кроків, які відстежує цей пристрій, тепер зберігаються в Health Connect, щоб підключені додатки мали до них доступ"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Дані про активність із телефона відображатимуться в Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Дані про кількість пройдених кроків, відстань і калорії, які відстежує цей пристрій, тепер зберігаються в Health Connect, щоб підключені додатки мали до них доступ"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ваші додатки для здоров’я"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Ваші дані про здоров’я"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Параметри"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"За допомогою сервісу Health Connect ви можете обмінюватися даними про стан здоров’я і фізичну активність між кількома джерелами даних. Це допоможе вам отримувати статистику й користуватися різними функціями, не турбуючись про безпеку своїх даних."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Докладніше про Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Ваші дані й джерела даних, які мають доступ до них"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Додатки, які нещодавно використовували ваші дані"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Перегляньте пристрої, які можуть отримувати доступ до даних про здоров’я"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Коли ви встановите додатки, сумісні з Health Connect, вони відображатимуться тут"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Переглянути сумісні додатки"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Інші додатки для здоров’я"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Не підключено"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Натисніть, щоб підключити цей додаток до Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Виберіть пристрої, які можуть синхронізувати дані з Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Увімкнено"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Не ввімкнено"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Цей телефон"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Доступ до пристрою"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"Налаштування (<xliff:g id="DDP_NAME">%1$s</xliff:g>)"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Увімкнено <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> з <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Невідомо"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Годинник"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Телефон"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Ваги"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Кільце"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Пристрій, що кріпиться на голові"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Фітнес-браслет"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Нагрудний ремінь"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Розумний екран"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Медичний пристрій для споживачів"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Окуляри"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Аудіопристрій"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Фітнес-тренажер"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Обладнання для фітнесу"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Портативний комп’ютер"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Вимірювальний пристрій"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Не зараз"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Усі симптоми"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"симптоми"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Переглядати дані про вугрову хворобу"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Записувати дані про вугрову хворобу"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Переглядати дані про ламкість нігтів"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Записувати дані про ламкість нігтів"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Переглядайте дані про печіння в роті"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Записуйте дані про печіння в роті"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Переглядати дані про озноб"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Записувати дані про озноб"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Переглядати дані про зневоднення"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Записувати дані про зневоднення"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Переглядати дані про сухість шкіри"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Записувати дані про сухість шкіри"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Переглядати дані про підвищену температуру"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Записувати дані про підвищену температуру"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Переглядати дані про біль у суглобах"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Записувати дані про біль у суглобах"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Переглядати дані про скутість суглобів"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Записувати дані про скутість суглобів"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Переглядати дані про біль у м’язах"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Записувати дані про біль у м’язах"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Переглядати дані про втрату свідомості"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Записувати дані про втрату свідомості"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Переглядати дані про зниження фізичної витривалості"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Записувати дані про зниження фізичної витривалості"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Переглядати дані про незрозумілі зміни ваги"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Записувати дані про незрозумілі зміни ваги"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Переглядати дані про загальний біль у тілі"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Записувати дані про загальний біль у тілі"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Переглядати дані про втому"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Записувати дані про втому"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Переглядати дані про запор"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Записувати дані про запор"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Переглядати дані про діарею"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Записувати дані про діарею"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Переглядати дані про втрату апетиту"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Записувати дані про втрату апетиту"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Переглядати дані про нудоту"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Записувати дані про нудоту"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Переглядати дані про біль у шлунку"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Записувати дані про біль у шлунку"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Переглядати дані про блювоту"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Записувати дані про блювоту"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Переглядати дані про біль у грудях"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Записувати дані про біль у грудях"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Переглядати дані про відчуття стиснення в грудях"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Записувати дані про відчуття стиснення в грудях"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Переглядати дані про кашель"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Записувати дані про кашель"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Переглядати дані про прискорене серцебиття"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Записувати дані про прискорене серцебиття"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Переглядати дані про задишку"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Записувати дані про задишку"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Переглядати дані про хрипи"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Записувати дані про хрипи"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Переглядати дані про печію"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Записувати дані про печію"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Переглядати дані про пропущені удари серця"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Записувати дані про пропущені удари серця"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Переглядати дані про швидке, сильне або нерівне серцебиття"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Записувати дані про швидке, сильне або нерівне серцебиття"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Переглядати дані про проблеми з ковтанням"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Записувати дані про проблеми з ковтанням"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Переглядати дані про запаморочення"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Записувати дані про запаморочення"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Переглядати дані про біль у вусі"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Записувати дані про біль у вусі"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Переглядати дані про випадіння волосся"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Записувати дані про випадіння волосся"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Переглядати дані про головний біль"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Записувати дані про головний біль"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Переглядати дані про нежить"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Записувати дані про нежить"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Переглядати дані про чхання"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Записувати дані про чхання"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Переглядати дані про біль у горлі"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Записувати дані про біль у горлі"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Переглядати дані про закладений ніс"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Записувати дані про закладений ніс"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Переглядати дані про біль у спині"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Записувати дані про біль у спині"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Переглядати дані про біль у попереку"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Записувати дані про біль у попереку"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Переглядати дані про припливи жару"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Записувати дані про припливи жару"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Переглядати дані про нічну пітливість"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Записувати дані про нічну пітливість"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Переглядати дані про затримку води в організмі"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Записувати дані про затримку води в організмі"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Переглядати дані про потяг до їжі"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Записувати дані про потяг до їжі"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Переглядати дані про здуття живота"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Записувати дані про здуття живота"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Переглядати дані про судоми"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Записувати дані про судоми"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Переглядати дані про біль у животі"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Записувати дані про біль у животі"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Переглядати дані про біль у молочних залозах"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Записувати дані про біль у молочних залозах"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Переглядати дані про тазовий біль"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Записувати дані про тазовий біль"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Переглядати дані про вагінальну сухість"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Записувати дані про вагінальну сухість"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Переглядати дані про свербіж у піхві"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Записувати дані про свербіж у піхві"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Переглядати дані про когнітивні порушення"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Записувати дані про когнітивні порушення"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Переглядати дані про перепади настрою"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Записувати дані про перепади настрою"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Переглядати дані про провали в пам’яті"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Записувати дані про провали в пам’яті"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Переглядати дані про сонливість"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Записувати дані про сонливість"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Переглядати дані про зміни в режимі сну"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Записувати дані про зміни в режимі сну"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Переглядати дані про безсоння"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Записувати дані про безсоння"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Переглядати дані про хропіння"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Записувати дані про хропіння"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Вугрова хвороба"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"вугрова хвороба"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Біль у животі"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"біль у животі"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Біль у спині"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"біль у спині"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Здуття живота"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"здуття живота"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Когнітивні порушення"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"когнітивні порушення"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Біль у молочних залозах"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"біль у молочних залозах"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Ламкість нігтів"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"ламкість нігтів"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Печіння в роті"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"печіння в роті"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Біль у грудях"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"біль у грудях"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Відчуття стиснення в грудях"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"відчуття стиснення в грудях"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Озноб"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"озноб"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Запор"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"запор"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Кашель"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"кашель"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Судоми"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"судоми"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Потяг до їжі"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"потяг до їжі"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Зневоднення"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"зневоднення"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Діарея"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"діарея"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Проблеми з ковтанням"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"проблеми з ковтанням"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Запаморочення"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"запаморочення"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Сухість шкіри"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"сухість шкіри"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Біль у вусі"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"біль у вусі"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Утома"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"утома"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Підвищена температура"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"підвищена температура"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Загальний біль у тілі"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"загальний біль у тілі"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Випадіння волосся"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"випадіння волосся"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Головний біль"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"головний біль"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Печія"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"печія"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Прискорене серцебиття"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"прискорене серцебиття"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Припливи жару"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"припливи жару"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Безсоння"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"безсоння"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Біль у суглобах"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"біль у суглобах"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Скутість суглобів"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"скутість суглобів"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Утрата апетиту"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"утрата апетиту"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Утрата свідомості"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"утрата свідомості"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Біль у попереку"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"біль у попереку"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Провали в пам’яті"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"провали в пам’яті"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Перепади настрою"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"перепади настрою"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Біль у м’язах"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"біль у м’язах"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Нудота"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"нудота"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Пітливість уночі"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"пітливість уночі"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Тазовий біль"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"тазовий біль"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Швидке, сильне або нерівне серцебиття"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"швидке, сильне або нерівне серцебиття"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Зниження фізичної витривалості"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"зниження фізичної витривалості"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Нежить"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"нежить"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Задишка"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"задишка"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Пропущені удари серця"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"пропущені удари серця"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Зміни в режимі сну"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"зміни в режимі сну"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Сонливість"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"сонливість"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Чхання"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"чхання"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Хропіння"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"хропіння"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Біль у горлі"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"біль у горлі"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Біль у шлунку"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"біль у шлунку"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Закладений ніс"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"закладений ніс"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Незрозумілі зміни ваги"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"незрозумілі зміни ваги"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Вагінальна сухість"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"вагінальна сухість"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Свербіж у піхві"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"свербіж у піхві"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Блювота"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"блювота"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Затримка води"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"затримка води"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Хрипи"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"хрипи"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Вибрано <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> з <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Категорія даних для цієї картки зі зведеними даними"</string>
 </resources>

@@ -20,6 +20,7 @@ import static android.health.connect.datatypes.AggregationType.AggregationTypeId
 import static com.android.server.healthconnect.storage.utils.StorageUtils.REAL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorDouble;
 
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.health.connect.datatypes.AggregationType;
@@ -38,9 +39,8 @@ import java.util.List;
 
 /**
  * Helper class for DistanceRecord.
- *
- * @hide
  */
+@Hide
 public final class DistanceRecordHelper extends IntervalRecordHelper<DistanceRecordInternal> {
     public static final String DISTANCE_RECORD_TABLE_NAME = "distance_record_table";
     private static final String DISTANCE_COLUMN_NAME = "distance";

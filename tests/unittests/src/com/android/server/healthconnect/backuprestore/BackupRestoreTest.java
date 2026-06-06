@@ -24,15 +24,18 @@ import static android.health.connect.HealthConnectDataState.RESTORE_STATE_IDLE;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_FAILED;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_RETRY;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_STARTED;
+import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 
+import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.EXTRA_JOB_NAME_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_STATE_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_TIMEOUT_CANCELLED_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_TIMEOUT_INTERVAL_MILLIS;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_TIMEOUT_KEY;
+import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_DELAY_MILLIS;
+import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_RETRY_DELAY_MILLIS;
-import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_RETRY_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_TIMEOUT_CANCELLED_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_TIMEOUT_INTERVAL_MILLIS;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_MERGING_TIMEOUT_KEY;
@@ -47,7 +50,6 @@ import static com.android.server.healthconnect.backuprestore.BackupRestore.INTER
 import static com.android.server.healthconnect.backuprestore.BackupRestore.INTERNAL_RESTORE_STATE_STAGING_DONE;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.INTERNAL_RESTORE_STATE_STAGING_IN_PROGRESS;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.INTERNAL_RESTORE_STATE_WAITING_FOR_STAGING;
-import static com.android.server.healthconnect.backuprestore.BackupRestore.MINIMUM_LATENCY_WINDOW_MILLIS;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.STAGED_DATABASE_DIR;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.STAGED_DATABASE_NAME;
 
@@ -69,26 +71,35 @@ import android.app.job.JobScheduler;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.restore.BackupFileNamesSet;
 import android.health.connect.restore.StageRemoteDataRequest;
 import android.healthconnect.testing.unittest.fakes.FakePreferenceHelper;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.ParcelFileDescriptor;
 import android.os.PersistableBundle;
 import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.ArrayMap;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.healthfitness.flags.Flags;
+import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
+import com.android.server.healthconnect.device.DeviceDataProviderManager;
+import com.android.server.healthconnect.device.FakeSerialDeviceDataProviderManager;
+import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigrationStateManager;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.UserGrantTimeState;
+import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.utils.FilesUtil;
 
@@ -96,7 +107,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -111,7 +121,6 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /** Unit test for class {@link BackupRestore} */
 @RunWith(AndroidJUnit4.class)
@@ -124,7 +133,9 @@ public class BackupRestoreTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
-    @Rule public final TemporaryFolder mEnvironmentDataDirectory = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mEnvironmentDataDirectory =
+            new PersistentTemporaryFolder();
 
     @Mock Context mServiceContext;
     @Mock private TransactionManager mTransactionManager;
@@ -135,6 +146,7 @@ public class BackupRestoreTest {
     @Mock private JobScheduler mJobScheduler;
     @Mock private AppInfoHelper mAppInfoHelper;
     @Mock private BackupRestore.BackupRestoreJobScheduler mBackupRestoreJobScheduler;
+    private HealthConnectThreadScheduler mThreadScheduler;
     @Spy private GrantTimeXmlHelper mGrantTimeXmlHelper = new GrantTimeXmlHelper();
     @Captor ArgumentCaptor<JobInfo> mJobInfoArgumentCaptor;
     private BackupRestore mBackupRestore;
@@ -155,31 +167,69 @@ public class BackupRestoreTest {
         when(mServiceContext.getPackageName()).thenReturn("packageName");
         when(mTransactionManager.read(any(), any())).thenReturn(mCursor);
         when(mTransactionManager.read(any())).thenReturn(mCursor);
-        HealthConnectInjector healthConnectInjector =
+
+        HealthConnectInjector healthConnectInjector = createHealthConnectInjector();
+        mThreadScheduler = healthConnectInjector.getThreadScheduler();
+
+        if (isDeviceDataProvidersEnabled()) {
+            healthConnectInjector
+                    .getDeviceDataProviderManager()
+                    .initializeOrRefreshCurrentDeviceIds();
+        }
+
+        mBackupRestore =
+                new BackupRestore(
+                        mFirstGrantTimeManager,
+                        healthConnectInjector.getMigrationStateManager(),
+                        healthConnectInjector.getPreferenceHelper(),
+                        healthConnectInjector.getTransactionManager(),
+                        mServiceContext,
+                        healthConnectInjector.getThreadScheduler(),
+                        healthConnectInjector.getEnvironmentDataDirectory(),
+                        mGrantTimeXmlHelper,
+                        mBackupRestoreJobScheduler,
+                        healthConnectInjector.getDatabaseMerger());
+    }
+
+    private HealthConnectInjector createHealthConnectInjector() {
+        HealthConnectInjector injectorTemp =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setPreferenceHelper(mFakePreferenceHelper)
                         .setMigrationStateManager(mMockMigrationStateManager)
                         .setFirstGrantTimeManager(mFirstGrantTimeManager)
                         .setTransactionManager(mTransactionManager)
                         .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
+                        .setAppInfoHelper(mAppInfoHelper)
                         .build();
+        HealthConnectContext hcContext =
+                HealthConnectContext.create(
+                        mContext, mUserHandle, null, mEnvironmentDataDirectory.getRoot());
+        DeviceDataProviderManager fakeDeviceDataProviderManager =
+                new FakeSerialDeviceDataProviderManager(
+                        hcContext,
+                        injectorTemp.getDeviceInfoHelper(),
+                        injectorTemp.getAppInfoHelper(),
+                        injectorTemp.getDeviceDataSourceHelper(),
+                        injectorTemp.getDeviceDataSourcesHelper(),
+                        injectorTemp.getDeviceDataProviderMetadataHelper(),
+                        injectorTemp.getFitnessRecordUpsertHelper(),
+                        injectorTemp.getFitnessRecordReadHelper(),
+                        injectorTemp.getFitnessRecordDeleteHelper(),
+                        injectorTemp.getSyntheticPackageNameCreator(),
+                        injectorTemp.getPreferenceHelper(),
+                        injectorTemp.getHealthDataCategoryPriorityHelper(),
+                        InternalHealthConnectMappings.getInstance(),
+                        true);
 
-        mBackupRestore =
-                new BackupRestore(
-                        mAppInfoHelper,
-                        mFirstGrantTimeManager,
-                        healthConnectInjector.getMigrationStateManager(),
-                        healthConnectInjector.getPreferenceHelper(),
-                        healthConnectInjector.getTransactionManager(),
-                        healthConnectInjector.getFitnessRecordUpsertHelper(),
-                        healthConnectInjector.getFitnessRecordReadHelper(),
-                        mServiceContext,
-                        healthConnectInjector.getDeviceInfoHelper(),
-                        healthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                        healthConnectInjector.getThreadScheduler(),
-                        healthConnectInjector.getEnvironmentDataDirectory(),
-                        mGrantTimeXmlHelper,
-                        mBackupRestoreJobScheduler);
+        return HealthConnectInjectorImpl.newBuilderForTest(mContext)
+                .setPreferenceHelper(mFakePreferenceHelper)
+                .setMigrationStateManager(mMockMigrationStateManager)
+                .setFirstGrantTimeManager(mFirstGrantTimeManager)
+                .setTransactionManager(mTransactionManager)
+                .setEnvironmentDataDirectory(mEnvironmentDataDirectory.getRoot())
+                .setAppInfoHelper(mAppInfoHelper)
+                .setDeviceDataProviderManager(fakeDeviceDataProviderManager)
+                .build();
     }
 
     @After
@@ -240,17 +290,16 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testSetDataDownloadState_downloadStarted_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_STARTED;
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(testDownloadStateSet));
 
         mBackupRestore.updateDataDownloadState(testDownloadStateSet);
-
         verify(mBackupRestoreJobScheduler)
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
-
         assertThat(mFakePreferenceHelper.getPreference(DATA_DOWNLOAD_STATE_KEY))
                 .isEqualTo(String.valueOf(testDownloadStateSet));
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
@@ -259,6 +308,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testSetDataDownloadState_downloadRetry_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_RETRY;
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -327,6 +377,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testScheduleAllPendingJobs_downloadStarted_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_STARTED;
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -342,6 +393,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testScheduleAllPendingJobs_downloadRetry_schedulesDownloadTimeoutJob() {
         @HealthConnectManager.DataDownloadState int testDownloadStateSet = DATA_DOWNLOAD_RETRY;
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -357,6 +409,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testDownloadTimeoutJob_downloadLatencyNotElapsed_usesDefaultLatency() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_STARTED));
@@ -368,13 +421,12 @@ public class BackupRestoreTest {
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
 
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(DATA_DOWNLOAD_TIMEOUT_INTERVAL_MILLIS);
-        assertThat(jobInfo.getMaxExecutionDelayMillis())
-                .isEqualTo(DATA_DOWNLOAD_TIMEOUT_INTERVAL_MILLIS + MINIMUM_LATENCY_WINDOW_MILLIS);
         assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
                 .isEqualTo(DATA_DOWNLOAD_TIMEOUT_KEY);
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testDownloadTimeoutJob_downloadLatencyElapsed_usesMinimumLatency() {
         Instant now = Instant.now();
         mFakePreferenceHelper.insertOrReplacePreference(
@@ -391,9 +443,23 @@ public class BackupRestoreTest {
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
 
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(0);
-        assertThat(jobInfo.getMaxExecutionDelayMillis()).isEqualTo(MINIMUM_LATENCY_WINDOW_MILLIS);
         assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
                 .isEqualTo(DATA_DOWNLOAD_TIMEOUT_KEY);
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
+    public void testScheduleAllJobs_doesNotResetTimeoutStartTime() {
+        long oldStartTime = Instant.now().minusSeconds(100).toEpochMilli();
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_STARTED));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_DOWNLOAD_TIMEOUT_KEY, String.valueOf(oldStartTime));
+
+        mBackupRestore.scheduleAllJobs();
+
+        assertThat(mFakePreferenceHelper.getPreference(DATA_DOWNLOAD_TIMEOUT_KEY))
+                .isEqualTo(String.valueOf(oldStartTime));
     }
 
     @Test
@@ -436,8 +502,6 @@ public class BackupRestoreTest {
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
 
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(DATA_STAGING_TIMEOUT_INTERVAL_MILLIS);
-        assertThat(jobInfo.getMaxExecutionDelayMillis())
-                .isEqualTo(DATA_STAGING_TIMEOUT_INTERVAL_MILLIS + MINIMUM_LATENCY_WINDOW_MILLIS);
         assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
                 .isEqualTo(DATA_STAGING_TIMEOUT_KEY);
     }
@@ -459,7 +523,6 @@ public class BackupRestoreTest {
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
 
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(0);
-        assertThat(jobInfo.getMaxExecutionDelayMillis()).isEqualTo(MINIMUM_LATENCY_WINDOW_MILLIS);
         assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
                 .isEqualTo(DATA_STAGING_TIMEOUT_KEY);
     }
@@ -474,12 +537,12 @@ public class BackupRestoreTest {
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
 
-        JobInfo jobInfo = findMergeTimeoutJob(mJobInfoArgumentCaptor.getAllValues());
+        JobInfo jobInfo = findJob(mJobInfoArgumentCaptor.getAllValues(), DATA_MERGING_TIMEOUT_KEY);
         assertWithMessage("Merging timeout job not found").that(jobInfo).isNotNull();
     }
 
     @Test
-    public void testScheduleAllTimeoutJobs_stagingDone_triggersMergingJob() throws Exception {
+    public void testScheduleAllTimeoutJobs_stagingDone_schedulesMergingJob() throws Exception {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
 
@@ -489,13 +552,13 @@ public class BackupRestoreTest {
 
         mBackupRestore.scheduleAllJobs();
 
-        assertThat(
-                        mFakePreferenceHelper.await(
-                                DATA_RESTORE_STATE_KEY,
-                                String.valueOf(INTERNAL_RESTORE_STATE_MERGING_DONE),
-                                10,
-                                TimeUnit.SECONDS))
-                .isTrue();
+        mBackupRestore.scheduleAllJobs();
+        verify(mBackupRestoreJobScheduler, atLeastOnce())
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+
+        JobInfo jobInfo = findJob(mJobInfoArgumentCaptor.getAllValues(), DATA_MERGING_KEY);
+        assertWithMessage("Merging timeout job not found").that(jobInfo).isNotNull();
     }
 
     @Test
@@ -508,11 +571,9 @@ public class BackupRestoreTest {
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
 
-        JobInfo jobInfo = findMergeTimeoutJob(mJobInfoArgumentCaptor.getAllValues());
+        JobInfo jobInfo = findJob(mJobInfoArgumentCaptor.getAllValues(), DATA_MERGING_TIMEOUT_KEY);
         assertWithMessage("Merging timeout job not found").that(jobInfo).isNotNull();
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(DATA_MERGING_TIMEOUT_INTERVAL_MILLIS);
-        assertThat(jobInfo.getMaxExecutionDelayMillis())
-                .isEqualTo(DATA_MERGING_TIMEOUT_INTERVAL_MILLIS + MINIMUM_LATENCY_WINDOW_MILLIS);
     }
 
     @Test
@@ -530,10 +591,9 @@ public class BackupRestoreTest {
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
 
-        JobInfo jobInfo = findMergeTimeoutJob(mJobInfoArgumentCaptor.getAllValues());
+        JobInfo jobInfo = findJob(mJobInfoArgumentCaptor.getAllValues(), DATA_MERGING_TIMEOUT_KEY);
         assertWithMessage("Merging timeout job not found").that(jobInfo).isNotNull();
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(0);
-        assertThat(jobInfo.getMaxExecutionDelayMillis()).isEqualTo(MINIMUM_LATENCY_WINDOW_MILLIS);
     }
 
     @Test
@@ -543,13 +603,22 @@ public class BackupRestoreTest {
 
         when(mMockMigrationStateManager.isMigrationInProgress()).thenReturn(true);
 
+        // Schedule the first merge job (with 5 min delay)
         mBackupRestore.scheduleAllJobs();
         verify(mBackupRestoreJobScheduler, timeout(2000))
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
-        JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
-        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
-                .isEqualTo(DATA_MERGING_RETRY_KEY);
+        JobInfo firstJobInfo = mJobInfoArgumentCaptor.getValue();
+
+        // Run the first job, which will schedule the second one i.e. when migration in progress
+        mBackupRestore.handleJob(firstJobInfo.getExtras());
+        verify(mBackupRestoreJobScheduler, timeout(2000).times(2))
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+        JobInfo secondJobInfo = mJobInfoArgumentCaptor.getAllValues().get(1);
+
+        assertThat(secondJobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
+                .isEqualTo(DATA_MERGING_KEY);
     }
 
     @Test
@@ -560,57 +629,98 @@ public class BackupRestoreTest {
 
         when(mMockMigrationStateManager.isMigrationInProgress()).thenReturn(true);
 
+        // Schedule the first merge job (with 5 min delay)
         mBackupRestore.scheduleAllJobs();
         verify(mBackupRestoreJobScheduler, timeout(2000))
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
-        JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
-        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
-                .isEqualTo(DATA_MERGING_RETRY_KEY);
+        JobInfo firstJobInfo = mJobInfoArgumentCaptor.getValue();
+
+        // Run the first job, which will schedule the second one i.e. when migration in progress
+        mBackupRestore.handleJob(firstJobInfo.getExtras());
+        verify(mBackupRestoreJobScheduler, timeout(2000).times(2))
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+        JobInfo secondJobInfo = mJobInfoArgumentCaptor.getAllValues().get(1);
+
+        assertThat(secondJobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
+                .isEqualTo(DATA_MERGING_KEY);
     }
 
     @Test
-    public void testRetryMergingTimeoutJob_retryLatencyElapsed_usesRetryLatency() {
+    public void testRetryMergingJob_alwaysUsesRetryMergeLatency() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
 
         when(mMockMigrationStateManager.isMigrationInProgress()).thenReturn(true);
 
+        // Schedule the first merge job (with 5 min delay)
+        mBackupRestore.scheduleAllJobs();
+        verify(mBackupRestoreJobScheduler, timeout(2000))
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+        JobInfo firstJobInfo = mJobInfoArgumentCaptor.getValue();
+
+        // Run the first job, which will schedule the second one i.e. when migration in progress
+        mBackupRestore.handleJob(firstJobInfo.getExtras());
+        verify(mBackupRestoreJobScheduler, timeout(2000).times(2))
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+        JobInfo secondJobInfo = mJobInfoArgumentCaptor.getAllValues().get(1);
+
+        // Assert the retry job has the latency is bit below default retry latency
+        // The difference between DATA_MERGING_RETRY_DELAY_MILLIS and min latency would be the time
+        // taken by the merge job to schedule the retry (ideally couple of milliseconds)
+        // Merge and retry are part of same job so it is merge itself is responsible for scheduling
+        // a merge job when migration is in progress.
+        assertThat(secondJobInfo.getMinLatencyMillis()).isLessThan(DATA_MERGING_RETRY_DELAY_MILLIS);
+        assertThat(secondJobInfo.getMinLatencyMillis()).isGreaterThan(0);
+        assertThat(secondJobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
+                .isEqualTo(DATA_MERGING_KEY);
+    }
+
+    @Test
+    public void testMergingJob_usesDefaultLatency() {
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_MERGING_KEY, String.valueOf(Instant.now()));
+
+        when(mMockMigrationStateManager.isMigrationInProgress()).thenReturn(true);
+
+        // Schedule the first merge job (with 5 min delay)
         mBackupRestore.scheduleAllJobs();
         verify(mBackupRestoreJobScheduler, timeout(2000))
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
 
-        assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(DATA_MERGING_RETRY_DELAY_MILLIS);
-        assertThat(jobInfo.getMaxExecutionDelayMillis())
-                .isEqualTo(DATA_MERGING_RETRY_DELAY_MILLIS + MINIMUM_LATENCY_WINDOW_MILLIS);
-        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
-                .isEqualTo(DATA_MERGING_RETRY_KEY);
+        assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(DATA_MERGING_DELAY_MILLIS);
+        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY)).isEqualTo(DATA_MERGING_KEY);
     }
 
     @Test
-    public void testRetryMergingTimeoutJob_retryLatencyElapsed_usesMinimumLatency() {
+    public void testRetryMergingJob_retryLatencyElapsed_usesMinimumLatency() {
         Instant now = Instant.now();
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
         mFakePreferenceHelper.insertOrReplacePreference(
-                DATA_MERGING_RETRY_KEY,
+                DATA_MERGING_KEY,
                 String.valueOf(
                         now.minusMillis(DATA_MERGING_TIMEOUT_INTERVAL_MILLIS).toEpochMilli()));
 
         when(mMockMigrationStateManager.isMigrationInProgress()).thenReturn(true);
 
-        mBackupRestore.scheduleAllJobs();
-        verify(mBackupRestoreJobScheduler, timeout(2000))
+        // Call merge directly to avoid reset of merge delay clock and ensure that the retry latency
+        // has elapsed. Scheduling merge again would reset the merge latency.
+        mBackupRestore.merge();
+        verify(mBackupRestoreJobScheduler, timeout(2000).times(1))
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
 
         assertThat(jobInfo.getMinLatencyMillis()).isEqualTo(0);
-        assertThat(jobInfo.getMaxExecutionDelayMillis()).isEqualTo(MINIMUM_LATENCY_WINDOW_MILLIS);
-        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
-                .isEqualTo(DATA_MERGING_RETRY_KEY);
+        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY)).isEqualTo(DATA_MERGING_KEY);
     }
 
     @Test
@@ -620,6 +730,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testOnStartJob_forDownloadStartedJob_executesDownloadJob() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_STARTED));
@@ -640,6 +751,7 @@ public class BackupRestoreTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_DEPRECATE_DATA_DOWNLOAD_FLOW)
     public void testOnStartJob_forDownloadRetryJob_executesDownloadJob() {
         mFakePreferenceHelper.insertOrReplacePreference(
                 DATA_DOWNLOAD_STATE_KEY, String.valueOf(DATA_DOWNLOAD_RETRY));
@@ -795,8 +907,7 @@ public class BackupRestoreTest {
                 .schedule(
                         eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
-        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))
-                .isEqualTo(DATA_MERGING_RETRY_KEY);
+        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY)).isEqualTo(DATA_MERGING_KEY);
         verify(mFirstGrantTimeManager, never())
                 .applyAndStageGrantTimeStateForUser(eq(mUserHandle), any());
     }
@@ -847,11 +958,42 @@ public class BackupRestoreTest {
         assertThat(result).isFalse();
     }
 
+    @Test
+    public void testScheduleAllJobs_whenVersionDiffResolved_clearsError() throws Exception {
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_ERROR_KEY, String.valueOf(RESTORE_ERROR_VERSION_DIFF));
+
+        when(mTransactionManager.getDatabaseVersion()).thenReturn(2);
+        createStagedDb(/* version= */ 2);
+
+        mBackupRestore.scheduleAllJobs();
+        waitForAllScheduledTasksToComplete(mThreadScheduler);
+
+        assertThat(mBackupRestore.getDataRestoreError()).isEqualTo(RESTORE_ERROR_NONE);
+    }
+
+    @Test
+    public void testScheduleAllJobs_whenVersionDiffNotResolved_keepsError() throws Exception {
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_STATE_KEY, String.valueOf(INTERNAL_RESTORE_STATE_STAGING_DONE));
+        mFakePreferenceHelper.insertOrReplacePreference(
+                DATA_RESTORE_ERROR_KEY, String.valueOf(RESTORE_ERROR_VERSION_DIFF));
+
+        when(mTransactionManager.getDatabaseVersion()).thenReturn(1);
+        createStagedDb(/* version= */ 2);
+
+        mBackupRestore.scheduleAllJobs();
+        waitForAllScheduledTasksToComplete(mThreadScheduler);
+
+        assertThat(mBackupRestore.getDataRestoreError()).isEqualTo(RESTORE_ERROR_VERSION_DIFF);
+    }
+
     @Nullable
-    private static JobInfo findMergeTimeoutJob(List<JobInfo> jobInfos) {
+    private static JobInfo findJob(List<JobInfo> jobInfos, String jobKey) {
         for (JobInfo jobInfo : jobInfos) {
-            if (DATA_MERGING_TIMEOUT_KEY.equals(
-                    jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))) {
+            if (jobKey.equals(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY))) {
                 return jobInfo;
             }
         }
@@ -884,5 +1026,29 @@ public class BackupRestoreTest {
             db.setVersion(version);
         }
         return dbFile;
+    }
+
+    @Test
+    public void testStageAllHealthConnectRemoteData_schedulesMergingJob() {
+        Map<String, ParcelFileDescriptor> pfdsByFileName = new ArrayMap<>();
+        Map<String, HealthConnectException> exceptionsByFileName = new ArrayMap<>();
+        android.health.connect.aidl.IDataStagingFinishedCallback callback =
+                new android.health.connect.aidl.IDataStagingFinishedCallback.Stub() {
+                    @Override
+                    public void onResult() {}
+
+                    @Override
+                    public void onError(
+                            android.health.connect.restore.StageRemoteDataException e) {}
+                };
+
+        mBackupRestore.stageAllHealthConnectRemoteData(
+                pfdsByFileName, exceptionsByFileName, mUserHandle, callback);
+
+        verify(mBackupRestoreJobScheduler)
+                .schedule(
+                        eq(mServiceContext), mJobInfoArgumentCaptor.capture(), eq(mBackupRestore));
+        JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
+        assertThat(jobInfo.getExtras().getString(EXTRA_JOB_NAME_KEY)).isEqualTo(DATA_MERGING_KEY);
     }
 }

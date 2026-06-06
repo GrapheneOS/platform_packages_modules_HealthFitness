@@ -16,6 +16,7 @@
 
 package android.health.connect.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import java.time.Instant;
@@ -25,9 +26,8 @@ import java.util.Objects;
  * Represents time interval.
  *
  * <p>Each object has start time and end time. End time must be after start time.
- *
- * @hide
  */
+@Hide
 public final class TimeInterval implements Comparable<TimeInterval> {
 
     @Override
@@ -40,9 +40,8 @@ public final class TimeInterval implements Comparable<TimeInterval> {
 
     /**
      * Interface of the class which holds TimeInterval
-     *
-     * @hide
      */
+    @Hide
     public interface TimeIntervalHolder {
         /** Returns time interval. */
         TimeInterval getInterval();

@@ -23,6 +23,7 @@ import static android.health.connect.datatypes.units.Temperature.fromCelsius;
 
 import static java.util.stream.Collectors.toSet;
 
+import android.annotation.Hide;
 import android.annotation.SuppressLint;
 import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.units.Energy;
@@ -32,6 +33,7 @@ import android.health.connect.datatypes.units.Power;
 import android.health.connect.datatypes.units.Velocity;
 import android.health.connect.internal.datatypes.ActiveCaloriesBurnedRecordInternal;
 import android.health.connect.internal.datatypes.ActivityIntensityRecordInternal;
+import android.health.connect.internal.datatypes.AlcoholConsumptionRecordInternal;
 import android.health.connect.internal.datatypes.BasalBodyTemperatureRecordInternal;
 import android.health.connect.internal.datatypes.BasalMetabolicRateRecordInternal;
 import android.health.connect.internal.datatypes.BloodGlucoseRecordInternal;
@@ -60,6 +62,7 @@ import android.health.connect.internal.datatypes.InstantRecordInternal;
 import android.health.connect.internal.datatypes.IntermenstrualBleedingRecordInternal;
 import android.health.connect.internal.datatypes.IntervalRecordInternal;
 import android.health.connect.internal.datatypes.LeanBodyMassRecordInternal;
+import android.health.connect.internal.datatypes.MenstrualCyclePhaseRecordInternal;
 import android.health.connect.internal.datatypes.MenstruationFlowRecordInternal;
 import android.health.connect.internal.datatypes.MenstruationPeriodRecordInternal;
 import android.health.connect.internal.datatypes.MindfulnessSessionRecordInternal;
@@ -81,15 +84,16 @@ import android.health.connect.internal.datatypes.SleepStageInternal;
 import android.health.connect.internal.datatypes.SpeedRecordInternal;
 import android.health.connect.internal.datatypes.StepsCadenceRecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
+import android.health.connect.internal.datatypes.SymptomRecordInternal;
 import android.health.connect.internal.datatypes.TotalCaloriesBurnedRecordInternal;
 import android.health.connect.internal.datatypes.Vo2MaxRecordInternal;
 import android.health.connect.internal.datatypes.WeightRecordInternal;
 import android.health.connect.internal.datatypes.WheelchairPushesRecordInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActiveCaloriesBurned;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.ActivityIntensity;
+import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.AlcoholConsumption;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BasalBodyTemperature;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BasalMetabolicRate;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BloodGlucose;
@@ -117,6 +121,7 @@ import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.I
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.IntermenstrualBleeding;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.IntervalRecord;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.LeanBodyMass;
+import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MenstrualCyclePhase;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MenstruationFlow;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MenstruationPeriod;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.MindfulnessSession;
@@ -140,6 +145,7 @@ import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.S
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Speed.SpeedSample;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Steps;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.StepsCadence;
+import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Symptoms;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.TotalCaloriesBurned;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Vo2Max;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Weight;
@@ -154,12 +160,11 @@ import java.util.UUID;
 
 /**
  * A helper class used to create {@link RecordInternal} objects using its proto.
- *
- * @hide
  */
+@Hide
 public final class RecordProtoConverter {
 
-    public static final int PROTO_VERSION = 2;
+    public static final int PROTO_VERSION = 4;
 
     private final Map<Integer, Class<? extends RecordInternal<?>>> mDataTypeClassMap =
             HealthConnectMappings.getInstance().getRecordIdToInternalRecordClassMap();
@@ -226,6 +231,14 @@ public final class RecordProtoConverter {
                 instanceof ActivityIntensityRecordInternal activityIntensityRecordInternal) {
             builder.setActivityIntensity(toActivityIntensityProto(activityIntensityRecordInternal));
         } else if (intervalRecordInternal
+                instanceof AlcoholConsumptionRecordInternal alcoholConsumptionRecordInternal) {
+            builder.setAlcoholConsumption(
+                    toAlcoholConsumptionProto(alcoholConsumptionRecordInternal));
+        } else if (intervalRecordInternal
+                instanceof MenstrualCyclePhaseRecordInternal menstrualCyclePhaseRecordInternal) {
+            builder.setMenstrualCyclePhase(
+                    toMenstrualCyclePhaseProto(menstrualCyclePhaseRecordInternal));
+        } else if (intervalRecordInternal
                 instanceof
                 CyclingPedalingCadenceRecordInternal cyclingPedalingCadenceRecordInternal) {
             builder.setCyclingPedalingCadence(
@@ -287,6 +300,8 @@ public final class RecordProtoConverter {
         } else if (intervalRecordInternal
                 instanceof WheelchairPushesRecordInternal wheelchairPushesRecordInternal) {
             builder.setWheelchairPushes(toWheelchairPushesProto(wheelchairPushesRecordInternal));
+        } else if (intervalRecordInternal instanceof SymptomRecordInternal symptomRecordInternal) {
+            builder.setSymptoms(toSymptomsProto(symptomRecordInternal));
         } else {
             throw new IllegalArgumentException(
                     "Unknown interval record type "
@@ -375,8 +390,7 @@ public final class RecordProtoConverter {
                     exerciseSessionRecordInternal.getPlannedExerciseSessionId().toString());
         }
 
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()
-                && exerciseSessionRecordInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
+        if (exerciseSessionRecordInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
             builder.setSessionRateOfPerceivedExertion(
                     exerciseSessionRecordInternal.getRateOfPerceivedExertion());
         }
@@ -410,16 +424,14 @@ public final class RecordProtoConverter {
                 .setEndTime(segmentInternal.getEndTime())
                 .setSegmentType(segmentInternal.getSegmentType())
                 .setRepetitionsCount(segmentInternal.getRepetitionsCount());
-        if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-            if (segmentInternal.getWeightGrams() != null) {
-                builder.setWeight(segmentInternal.getWeightGrams());
-            }
-            if (segmentInternal.getSetIndex() != DEFAULT_INT) {
-                builder.setSetIndex(segmentInternal.getSetIndex());
-            }
-            if (segmentInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
-                builder.setRateOfPerceivedExertion(segmentInternal.getRateOfPerceivedExertion());
-            }
+        if (segmentInternal.getWeightGrams() != null) {
+            builder.setWeight(segmentInternal.getWeightGrams());
+        }
+        if (segmentInternal.getSetIndex() != DEFAULT_INT) {
+            builder.setSetIndex(segmentInternal.getSetIndex());
+        }
+        if (segmentInternal.getRateOfPerceivedExertion() != DEFAULT_FLOAT) {
+            builder.setRateOfPerceivedExertion(segmentInternal.getRateOfPerceivedExertion());
         }
         return builder.build();
     }
@@ -640,7 +652,7 @@ public final class RecordProtoConverter {
         } else if (performanceGoalInternal
                 instanceof
                 ExercisePerformanceGoalInternal.RateOfPerceivedExertionGoalInternal
-                                rateOfPerceivedExertionGoalInternal) {
+                        rateOfPerceivedExertionGoalInternal) {
             return ExercisePerformanceGoal.newBuilder()
                     .setRateOfPerceivedExertionGoal(
                             ExercisePerformanceGoal.RateOfPerceivedExertionGoal.newBuilder()
@@ -699,7 +711,7 @@ public final class RecordProtoConverter {
         } else if (completionGoalInternal
                 instanceof
                 ExerciseCompletionGoalInternal.TotalCaloriesBurnedGoalInternal
-                                totalCaloriesBurnedGoalInternal) {
+                        totalCaloriesBurnedGoalInternal) {
             return ExerciseCompletionGoal.newBuilder()
                     .setTotalCaloriesBurnedGoal(
                             ExerciseCompletionGoal.TotalCaloriesBurnedGoal.newBuilder()
@@ -711,7 +723,7 @@ public final class RecordProtoConverter {
         } else if (completionGoalInternal
                 instanceof
                 ExerciseCompletionGoalInternal.ActiveCaloriesBurnedGoalInternal
-                                activeCaloriesBurnedGoalInternal) {
+                        activeCaloriesBurnedGoalInternal) {
             return ExerciseCompletionGoal.newBuilder()
                     .setActiveCaloriesBurnedGoal(
                             ExerciseCompletionGoal.ActiveCaloriesBurnedGoal.newBuilder()
@@ -723,7 +735,7 @@ public final class RecordProtoConverter {
         } else if (completionGoalInternal
                 instanceof
                 ExerciseCompletionGoalInternal.DistanceWithVariableRestGoalInternal
-                                distanceWithVariableRestGoalInternal) {
+                        distanceWithVariableRestGoalInternal) {
             return ExerciseCompletionGoal.newBuilder()
                     .setDistanceWithVariableRestGoal(
                             ExerciseCompletionGoal.DistanceWithVariableRestGoal.newBuilder()
@@ -872,6 +884,19 @@ public final class RecordProtoConverter {
                 .build();
     }
 
+    private static Symptoms toSymptomsProto(SymptomRecordInternal symptomRecordInternal) {
+        Symptoms.Builder builder =
+                Symptoms.newBuilder()
+                        .setSymptomType(symptomRecordInternal.getSymptomType())
+                        .setSeverity(symptomRecordInternal.getSeverity())
+                        .setCount(symptomRecordInternal.getCount())
+                        .setTemporalType(symptomRecordInternal.getTemporalType());
+        if (symptomRecordInternal.getNotes() != null) {
+            builder.setNotes(symptomRecordInternal.getNotes());
+        }
+        return builder.build();
+    }
+
     private InstantRecord toInstantRecordProto(InstantRecordInternal<?> instantRecordInternal) {
         InstantRecord.Builder builder =
                 InstantRecord.newBuilder()
@@ -905,6 +930,7 @@ public final class RecordProtoConverter {
         } else if (instantRecordInternal
                 instanceof CervicalMucusRecordInternal cervicalMucusRecordInternal) {
             builder.setCervicalMucus(toCervicalMucusProto(cervicalMucusRecordInternal));
+
         } else if (instantRecordInternal
                 instanceof
                 HeartRateVariabilityRmssdRecordInternal heartRateVariabilityRmssdRecordInternal) {
@@ -945,6 +971,20 @@ public final class RecordProtoConverter {
                             + instantRecordInternal.getClass().getSimpleName());
         }
 
+        return builder.build();
+    }
+
+    private static AlcoholConsumption toAlcoholConsumptionProto(
+            AlcoholConsumptionRecordInternal alcoholConsumptionRecordInternal) {
+        AlcoholConsumption.Builder builder =
+                AlcoholConsumption.newBuilder()
+                        .setBeverageType(alcoholConsumptionRecordInternal.getBeverageType())
+                        .setServingVolume(alcoholConsumptionRecordInternal.getServingVolumeLiters())
+                        .setAlcoholByVolume(alcoholConsumptionRecordInternal.getAlcoholByVolume())
+                        .setTemporalType(alcoholConsumptionRecordInternal.getTemporalType());
+        if (alcoholConsumptionRecordInternal.getNotes() != null) {
+            builder.setNotes(alcoholConsumptionRecordInternal.getNotes().toString());
+        }
         return builder.build();
     }
 
@@ -1012,6 +1052,16 @@ public final class RecordProtoConverter {
                 .setSensation(cervicalMucusRecordInternal.getSensation())
                 .setAppearance(cervicalMucusRecordInternal.getAppearance())
                 .build();
+    }
+
+    private static MenstrualCyclePhase toMenstrualCyclePhaseProto(
+            MenstrualCyclePhaseRecordInternal menstrualCyclePhaseInternal) {
+        MenstrualCyclePhase.Builder builder =
+                MenstrualCyclePhase.newBuilder().setPhase(menstrualCyclePhaseInternal.getPhase());
+        if (menstrualCyclePhaseInternal.getDayOfCycle() != DEFAULT_INT) {
+            builder.setDayOfCycle(menstrualCyclePhaseInternal.getDayOfCycle());
+        }
+        return builder.build();
     }
 
     private static HeartRateVariabilityRmssd toHeartRateVariabilityRmssdProto(
@@ -1145,10 +1195,18 @@ public final class RecordProtoConverter {
                     intervalRecordInternal =
                             populateActivityIntensityRecordInternal(
                                     intervalRecordProto.getActivityIntensity());
+            case ALCOHOL_CONSUMPTION ->
+                    intervalRecordInternal =
+                            populateAlcoholConsumptionRecordInternal(
+                                    intervalRecordProto.getAlcoholConsumption());
             case CYCLING_PEDALING_CADENCE ->
                     intervalRecordInternal =
                             populateCyclingPedalingCadenceRecordInternal(
                                     intervalRecordProto.getCyclingPedalingCadence());
+            case MENSTRUAL_CYCLE_PHASE ->
+                    intervalRecordInternal =
+                            populateMenstrualCyclePhaseRecordInternal(
+                                    intervalRecordProto.getMenstrualCyclePhase());
             case DISTANCE ->
                     intervalRecordInternal =
                             populateDistanceRecordInternal(intervalRecordProto.getDistance());
@@ -1217,6 +1275,9 @@ public final class RecordProtoConverter {
                     intervalRecordInternal =
                             populateWheelchairPushesRecordInternal(
                                     intervalRecordProto.getWheelchairPushes());
+            case SYMPTOMS ->
+                    intervalRecordInternal =
+                            populateSymptomRecordInternal(intervalRecordProto.getSymptoms());
             default ->
                     throw new IllegalArgumentException(
                             "Unknown record type " + intervalRecordProto.getDataCase());
@@ -1241,6 +1302,24 @@ public final class RecordProtoConverter {
                 .setActivityIntensityType(activityIntensityProto.getActivityIntensityType());
     }
 
+    private static AlcoholConsumptionRecordInternal populateAlcoholConsumptionRecordInternal(
+            AlcoholConsumption alcoholConsumptionProto) {
+        AlcoholConsumptionRecordInternal record =
+                new AlcoholConsumptionRecordInternal()
+                        .setTemporalType(alcoholConsumptionProto.getTemporalType())
+                        .setBeverageType(alcoholConsumptionProto.getBeverageType());
+        if (alcoholConsumptionProto.hasAlcoholByVolume()) {
+            record.setAlcoholByVolume(alcoholConsumptionProto.getAlcoholByVolume());
+        }
+        if (alcoholConsumptionProto.hasServingVolume()) {
+            record.setServingVolumeLiters(alcoholConsumptionProto.getServingVolume());
+        }
+        if (alcoholConsumptionProto.hasNotes()) {
+            record.setNotes(alcoholConsumptionProto.getNotes());
+        }
+        return record;
+    }
+
     private static CyclingPedalingCadenceRecordInternal
             populateCyclingPedalingCadenceRecordInternal(
                     CyclingPedalingCadence cyclingPedalingCadenceProto) {
@@ -1253,6 +1332,16 @@ public final class RecordProtoConverter {
                                                 sample.getRevolutionsPerMinute(),
                                                 sample.getEpochMillis()))
                         .collect(toSet()));
+    }
+
+    private static MenstrualCyclePhaseRecordInternal populateMenstrualCyclePhaseRecordInternal(
+            MenstrualCyclePhase menstrualCyclePhaseProto) {
+        MenstrualCyclePhaseRecordInternal record = new MenstrualCyclePhaseRecordInternal();
+        record.setPhase(menstrualCyclePhaseProto.getPhase());
+        if (menstrualCyclePhaseProto.hasDayOfCycle()) {
+            record.setDayOfCycle(menstrualCyclePhaseProto.getDayOfCycle());
+        }
+        return record;
     }
 
     private static DistanceRecordInternal populateDistanceRecordInternal(Distance distanceProto) {
@@ -1314,17 +1403,15 @@ public final class RecordProtoConverter {
                                             .setEndTime(segment.getEndTime())
                                             .setSegmentType(segment.getSegmentType())
                                             .setRepetitionsCount(segment.getRepetitionsCount());
-                                    if (AconfigFlagHelper.isExerciseSegmentImprovementsEnabled()) {
-                                        if (segment.hasWeight()) {
-                                            segmentInternal.setWeightGrams(segment.getWeight());
-                                        }
-                                        if (segment.hasSetIndex()) {
-                                            segmentInternal.setSetIndex(segment.getSetIndex());
-                                        }
-                                        if (segment.hasRateOfPerceivedExertion()) {
-                                            segmentInternal.setRateOfPerceivedExertion(
-                                                    segment.getRateOfPerceivedExertion());
-                                        }
+                                    if (segment.hasWeight()) {
+                                        segmentInternal.setWeightGrams(segment.getWeight());
+                                    }
+                                    if (segment.hasSetIndex()) {
+                                        segmentInternal.setSetIndex(segment.getSetIndex());
+                                    }
+                                    if (segment.hasRateOfPerceivedExertion()) {
+                                        segmentInternal.setRateOfPerceivedExertion(
+                                                segment.getRateOfPerceivedExertion());
                                     }
                                     return segmentInternal;
                                 })
@@ -1668,6 +1755,19 @@ public final class RecordProtoConverter {
         return new WheelchairPushesRecordInternal().setCount(wheelchairPushesProto.getCount());
     }
 
+    private static SymptomRecordInternal populateSymptomRecordInternal(Symptoms symptomsProto) {
+        SymptomRecordInternal record =
+                new SymptomRecordInternal()
+                        .setSymptomType(symptomsProto.getSymptomType())
+                        .setSeverity(symptomsProto.getSeverity())
+                        .setCount(symptomsProto.getCount())
+                        .setTemporalType(symptomsProto.getTemporalType());
+        if (symptomsProto.hasNotes()) {
+            record.setNotes(symptomsProto.getNotes());
+        }
+        return record;
+    }
+
     private static void populateInstantRecordInternal(
             InstantRecord instantRecordProto, InstantRecordInternal<?> instantRecordInternal) {
         instantRecordInternal
@@ -1912,6 +2012,8 @@ public final class RecordProtoConverter {
         return switch (protoRecord.getDataCase()) {
             case ACTIVE_CALORIES_BURNED -> RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
             case ACTIVITY_INTENSITY -> RecordTypeIdentifier.RECORD_TYPE_ACTIVITY_INTENSITY;
+            case ALCOHOL_CONSUMPTION -> RecordTypeIdentifier.RECORD_TYPE_ALCOHOL_CONSUMPTION;
+            case MENSTRUAL_CYCLE_PHASE -> RecordTypeIdentifier.RECORD_TYPE_MENSTRUAL_CYCLE_PHASE;
             case CYCLING_PEDALING_CADENCE ->
                     RecordTypeIdentifier.RECORD_TYPE_CYCLING_PEDALING_CADENCE;
             case DISTANCE -> RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
@@ -1934,6 +2036,7 @@ public final class RecordProtoConverter {
             case STEPS_CADENCE -> RecordTypeIdentifier.RECORD_TYPE_STEPS_CADENCE;
             case TOTAL_CALORIES_BURNED -> RecordTypeIdentifier.RECORD_TYPE_TOTAL_CALORIES_BURNED;
             case WHEELCHAIR_PUSHES -> RecordTypeIdentifier.RECORD_TYPE_WHEELCHAIR_PUSHES;
+            case SYMPTOMS -> RecordTypeIdentifier.RECORD_TYPE_SYMPTOM;
             case DATA_NOT_SET -> throw new IllegalArgumentException("Interval record not set");
         };
     }

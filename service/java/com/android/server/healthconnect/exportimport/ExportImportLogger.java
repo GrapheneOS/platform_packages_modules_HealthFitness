@@ -37,14 +37,14 @@ import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXP
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_LOST_FILE_ACCESS;
 import static android.health.connect.exportimport.ScheduledExportStatus.DATA_EXPORT_STARTED;
 
+import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.util.SparseIntArray;
 
 /**
  * Class to log metrics for Export Import
- *
- * @hide
  */
+@Hide
 public class ExportImportLogger {
 
     // Proto values are set to 0 by default, log -1 to distinguish fields that no value was logged

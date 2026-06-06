@@ -16,6 +16,7 @@
 
 package android.health.connect.internal.datatypes;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.datatypes.Identifier;
@@ -25,8 +26,8 @@ import android.os.Parcel;
 
 /**
  * @see MindfulnessSessionRecord
- * @hide
  */
+@Hide
 @Identifier(recordIdentifier = RecordTypeIdentifier.RECORD_TYPE_MINDFULNESS_SESSION)
 public final class MindfulnessSessionRecordInternal
         extends IntervalRecordInternal<MindfulnessSessionRecord> {

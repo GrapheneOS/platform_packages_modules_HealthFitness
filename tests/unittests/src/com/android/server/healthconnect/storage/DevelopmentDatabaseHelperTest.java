@@ -19,13 +19,17 @@ package com.android.server.healthconnect.storage;
 import static android.healthconnect.testing.unittest.StorageUtils.createEmptyDatabase;
 
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE;
+import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING;
+import static com.android.healthfitness.flags.Flags.FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.server.healthconnect.storage.DatabaseUpgradeHelper.onUpgrade;
+import static com.android.server.healthconnect.storage.utils.StorageUtils.checkColumnExists;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
+import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -33,12 +37,13 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
+
 import com.google.common.base.Preconditions;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 
 import java.io.File;
@@ -56,7 +61,9 @@ public class DevelopmentDatabaseHelperTest {
     @Rule(order = 0)
     public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
-    @Rule public final TemporaryFolder mTemporaryFolder = new TemporaryFolder();
+    @Rule
+    public final PersistentTemporaryFolder mPersistentTemporaryFolder =
+            new PersistentTemporaryFolder();
 
     @Before
     public void setup() {
@@ -66,11 +73,11 @@ public class DevelopmentDatabaseHelperTest {
                         context,
                         context.getUser(),
                         /* databaseDirName= */ null,
-                        mTemporaryFolder.getRoot());
+                        mPersistentTemporaryFolder.getRoot());
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testChangesIdempotent() {
         // Database changes should be idempotent so you don't leave a teammate on a development
         // database that can't be fixed after switching the flag on or off.
@@ -87,7 +94,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testOnOpen_readOnlyDatabase_successful() {
         // GIVEN we have a guaranteed read only database.
         File databaseFile;
@@ -111,7 +118,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testGetOldVersionIfExists_nonExistent() {
         try (SQLiteDatabase db = createEmptyDatabase()) {
 
@@ -122,7 +129,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testDropAndCreateDevelopmentSettings_nonExistent_creates() {
         try (SQLiteDatabase db = createEmptyDatabase()) {
             int version = 26;
@@ -134,7 +141,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testDropAndCreateDevelopmentSettings_existent_overwrites() {
         try (HealthConnectDatabase helper = new HealthConnectDatabase(mHcContext)) {
             // getWriteableDatabase() triggers onOpen(), so the dev database with
@@ -149,7 +156,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @DisableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testOnOpen_notDevelopment_deletesDevelopmentTables() {
         try (HealthConnectDatabase helper = new HealthConnectDatabase(mHcContext)) {
             // Calling getWritableDatabase() triggers onOpen(). With the flag off,
@@ -171,7 +178,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testOnOpen_isDevelopmentHasDevelopmentTables_noChange() {
         // GIVEN we have some current development database settings, and the flags are enabled
         try (SQLiteDatabase db = createEmptyDatabase()) {
@@ -191,7 +198,7 @@ public class DevelopmentDatabaseHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVELOPMENT_DATABASE)
+    @EnableFlags(FLAG_DEVELOPMENT_DATABASE_RW)
     public void testOnOpen_oldDevelopmentSettingsTable_createsNew() {
         try (SQLiteDatabase db = createEmptyDatabase()) {
             // Apply production upgrades first
@@ -204,6 +211,45 @@ public class DevelopmentDatabaseHelperTest {
 
             assertThat(DevelopmentDatabaseHelper.getOldVersionIfExists(db))
                     .isEqualTo(DevelopmentDatabaseHelper.CURRENT_VERSION);
+        }
+    }
+
+    @Test
+    @EnableFlags({
+        FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING_DB,
+        FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING,
+        FLAG_DEVELOPMENT_DATABASE_RW
+    })
+    public void onUpgrade_perRecordPermissionColumn_flagEnabled_columnAdded() {
+        try (HealthConnectDatabase helper = new HealthConnectDatabase(mHcContext)) {
+            SQLiteDatabase db = helper.getWritableDatabase();
+
+            DevelopmentDatabaseHelper.onOpen(db);
+
+            assertThat(
+                            checkColumnExists(
+                                    db,
+                                    ChangeLogsHelper.TABLE_NAME,
+                                    ChangeLogsHelper.PER_RECORD_PERMISSION_COLUMN_NAME))
+                    .isTrue();
+        }
+    }
+
+    @Test
+    @EnableFlags({FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING, FLAG_DEVELOPMENT_DATABASE_RW})
+    @DisableFlags(FLAG_CHANGE_LOGS_GRANULAR_PERMISSIONS_HANDLING_DB)
+    public void onUpgrade_perRecordPermissionColumn_flagDisabled_columnNotAdded() {
+        try (HealthConnectDatabase helper = new HealthConnectDatabase(mHcContext)) {
+            SQLiteDatabase db = helper.getWritableDatabase();
+
+            DevelopmentDatabaseHelper.onOpen(db);
+
+            assertThat(
+                            checkColumnExists(
+                                    db,
+                                    ChangeLogsHelper.TABLE_NAME,
+                                    ChangeLogsHelper.PER_RECORD_PERMISSION_COLUMN_NAME))
+                    .isFalse();
         }
     }
 }

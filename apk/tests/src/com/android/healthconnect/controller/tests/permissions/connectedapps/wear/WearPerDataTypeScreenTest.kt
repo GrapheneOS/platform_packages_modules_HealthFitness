@@ -22,14 +22,10 @@ import android.health.connect.HealthPermissions.READ_OXYGEN_SATURATION
 import android.health.connect.HealthPermissions.READ_SKIN_TEMPERATURE
 import android.health.connect.accesslog.AccessLog
 import android.health.connect.datatypes.RecordTypeIdentifier
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -42,13 +38,15 @@ import com.android.healthconnect.controller.permissions.app.ILoadAppPermissionsS
 import com.android.healthconnect.controller.permissions.connectedapps.ILoadHealthPermissionApps
 import com.android.healthconnect.controller.permissions.connectedapps.wear.PerDataTypeScreen
 import com.android.healthconnect.controller.permissions.connectedapps.wear.WearConnectedAppsViewModel
-import com.android.healthconnect.controller.recentaccess.ILoadRecentAccessUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
+import com.android.healthconnect.controller.tests.permissions.api.FakeGrantHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.permissions.api.FakeRevokeHealthPermissionsUseCase
+import com.android.healthconnect.controller.tests.recentaccess.api.FakeRecentAccessUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TestComposeActivity
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthPermissionAppsUseCase
 import com.android.healthconnect.controller.tests.utils.di.FakeLoadAppPermissionsStatusUseCase
-import com.android.healthconnect.controller.tests.utils.di.FakeRecentAccessUseCase
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -73,13 +71,18 @@ class WearPerDataTypeScreenTest {
     @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1) val composeTestRule = createAndroidComposeRule<TestComposeActivity>()
+    @get:Rule(order = 2) val fakeUseCaseRule = FakeUseCaseRule()
 
     private lateinit var wearConnectedAppsViewModel: WearConnectedAppsViewModel
     private val loadHealthPermissionApps: ILoadHealthPermissionApps =
         FakeHealthPermissionAppsUseCase()
     private val loadAppPermissionsStatusUseCase: ILoadAppPermissionsStatusUseCase =
         FakeLoadAppPermissionsStatusUseCase()
-    private val loadRecentAccessUseCase: ILoadRecentAccessUseCase = FakeRecentAccessUseCase()
+    private val loadRecentAccessUseCase = fakeUseCaseRule.watch(FakeRecentAccessUseCase())
+    private val grantHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeGrantHealthPermissionsUseCase())
+    private val revokeHealthPermissionsUseCase =
+        fakeUseCaseRule.watch(FakeRevokeHealthPermissionsUseCase())
 
     @BindValue val grantPermissionsStatusUseCase: GrantHealthPermissionUseCase = mock()
     @BindValue val revokeHealthPermissionUseCase: RevokeHealthPermissionUseCase = mock()
@@ -105,6 +108,8 @@ class WearPerDataTypeScreenTest {
                 loadAppPermissionsStatusUseCase,
                 grantPermissionsStatusUseCase,
                 revokeHealthPermissionUseCase,
+                grantHealthPermissionsUseCase,
+                revokeHealthPermissionsUseCase,
                 loadRecentAccessUseCase,
                 healthPermissionReader,
             )
@@ -114,7 +119,6 @@ class WearPerDataTypeScreenTest {
     fun tearDown() {
         (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).reset()
         (loadAppPermissionsStatusUseCase as FakeLoadAppPermissionsStatusUseCase).reset()
-        (loadRecentAccessUseCase as FakeRecentAccessUseCase).reset()
         wearConnectedAppsViewModel.updateShowSystem(false)
     }
 
@@ -127,11 +131,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_SKIN_TEMPERATURE",
-                dataTypeStr = "Skin temperature",
+                fitnessPermission = READ_SKIN_TEMPERATURE_PERMISSION,
                 showRecentAccess = false,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -140,21 +143,18 @@ class WearPerDataTypeScreenTest {
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
 
-        val listChildren =
-            composeTestRule.onNodeWithText("Skin temperature").onParent().onChildren()
-        listChildren[0].assert(hasText("Skin temperature"))
-        listChildren[1].performScrollTo().assert(hasText("Allowed"))
-        listChildren[2].performScrollTo().assert(hasText("AppName3"))
-        listChildren[3]
-            .performScrollTo()
-            .assert(
-                hasText(
-                    "Apps with this permission can access skin temperature data from your device sensors."
-                )
+        composeTestRule.onNodeWithText("Skin temperature").assertExists()
+        composeTestRule.onNodeWithText("Allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName3").performScrollTo().assertExists()
+        composeTestRule
+            .onNodeWithText(
+                "Apps with this permission can access skin temperature data from your device sensors."
             )
-        listChildren[4].performScrollTo().assert(hasText("Not allowed"))
-        listChildren[5].performScrollTo().assert(hasText("AppName1"))
-        listChildren[6].performScrollTo().assert(hasText("Show system"))
+            .performScrollTo()
+            .assertExists()
+        composeTestRule.onNodeWithText("Not allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("Show system").performScrollTo().assertExists()
     }
 
     @Test
@@ -167,11 +167,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_OXYGEN_SATURATION",
-                dataTypeStr = "Oxygen saturation",
+                fitnessPermission = READ_OXYGEN_SATURATION_PERMISSION,
                 showRecentAccess = false,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -179,22 +178,19 @@ class WearPerDataTypeScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
-        val systemListChildren =
-            composeTestRule.onNodeWithText("Oxygen saturation").onParent().onChildren()
-        systemListChildren[0].assert(hasText("Oxygen saturation"))
-        systemListChildren[1].performScrollTo().assert(hasText("Allowed"))
-        systemListChildren[2].performScrollTo().assert(hasText("SystemAppName1"))
-        systemListChildren[3]
-            .performScrollTo()
-            .assert(
-                hasText(
-                    "Apps with this permission can access oxygen saturation data from your device sensors."
-                )
+        composeTestRule.onNodeWithText("Oxygen saturation").assertExists()
+        composeTestRule.onNodeWithText("Allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("SystemAppName1").performScrollTo().assertExists()
+        composeTestRule
+            .onNodeWithText(
+                "Apps with this permission can access oxygen saturation data from your device sensors."
             )
-        systemListChildren[4].performScrollTo().assert(hasText("Not allowed"))
-        systemListChildren[5].performScrollTo().assert(hasText("AppName1"))
-        systemListChildren[6].performScrollTo().assert(hasText("SystemAppName2"))
-        systemListChildren[7].performScrollTo().assert(hasText("Hide system"))
+            .performScrollTo()
+            .assertExists()
+        composeTestRule.onNodeWithText("Not allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("SystemAppName2").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("Hide system").performScrollTo().assertExists()
     }
 
     @Test
@@ -252,11 +248,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_HEART_RATE",
-                dataTypeStr = "Heart rate",
+                fitnessPermission = READ_HEART_RATE_PERMISSION,
                 showRecentAccess = true,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -264,13 +259,11 @@ class WearPerDataTypeScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
-        val systemListChildren =
-            composeTestRule.onNodeWithText("Heart rate").onParent().onChildren()
-        systemListChildren[0].assert(hasText("Heart rate"))
-        systemListChildren[1].performScrollTo().assert(hasText("Allowed"))
-        systemListChildren[2].performScrollTo().assert(hasText("AppName1"))
+        composeTestRule.onNodeWithText("Heart rate").assertExists()
+        composeTestRule.onNodeWithText("Allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
         assertTitleAndSummary(composeTestRule, "AppName1", "Accessed 07:06")
-        systemListChildren[3].performScrollTo().assert(hasText("AppName2"))
+        composeTestRule.onNodeWithText("AppName2").performScrollTo().assertExists()
         assertTitleAndSummary(composeTestRule, "AppName2", "Accessed 07:08")
     }
 
@@ -313,11 +306,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_HEART_RATE",
-                dataTypeStr = "Heart rate",
+                fitnessPermission = READ_HEART_RATE_PERMISSION,
                 showRecentAccess = true,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -325,11 +317,9 @@ class WearPerDataTypeScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
-        val systemListChildren =
-            composeTestRule.onNodeWithText("Heart rate").onParent().onChildren()
-        systemListChildren[0].assert(hasText("Heart rate"))
-        systemListChildren[1].performScrollTo().assert(hasText("Allowed"))
-        systemListChildren[2].performScrollTo().assert(hasText("AppName1"))
+        composeTestRule.onNodeWithText("Heart rate").assertExists()
+        composeTestRule.onNodeWithText("Allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
         assertTitleOnly(composeTestRule, "AppName1")
         assertTitleOnly(composeTestRule, "AppName2")
     }
@@ -361,11 +351,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_HEART_RATE",
-                dataTypeStr = "Heart rate",
+                fitnessPermission = READ_HEART_RATE_PERMISSION,
                 showRecentAccess = false,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -374,19 +363,17 @@ class WearPerDataTypeScreenTest {
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
 
-        val listChildren = composeTestRule.onNodeWithText("Heart rate").onParent().onChildren()
-        listChildren[0].assert(hasText("Heart rate"))
+        composeTestRule.onNodeWithText("Heart rate").assertExists()
         composeTestRule.onNodeWithText("Allowed").assertDoesNotExist()
-        listChildren[1]
-            .performScrollTo()
-            .assert(
-                hasText(
-                    "Apps with this permission can access heart rate data from your device sensors."
-                )
+        composeTestRule
+            .onNodeWithText(
+                "Apps with this permission can access heart rate data from your device sensors."
             )
-        listChildren[2].performScrollTo().assert(hasText("Not allowed"))
-        listChildren[3].performScrollTo().assert(hasText("AppName1"))
-        listChildren[4].performScrollTo().assert(hasText("Show system"))
+            .performScrollTo()
+            .assertExists()
+        composeTestRule.onNodeWithText("Not allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("Show system").performScrollTo().assertExists()
     }
 
     @Test
@@ -416,11 +403,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_HEART_RATE",
-                dataTypeStr = "Heart rate",
+                fitnessPermission = READ_HEART_RATE_PERMISSION,
                 showRecentAccess = false,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -429,19 +415,17 @@ class WearPerDataTypeScreenTest {
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
 
-        val listChildren = composeTestRule.onNodeWithText("Heart rate").onParent().onChildren()
-        listChildren[0].assert(hasText("Heart rate"))
-        listChildren[1].performScrollTo().assert(hasText("Allowed"))
-        listChildren[2].performScrollTo().assert(hasText("AppName1"))
-        listChildren[3]
-            .performScrollTo()
-            .assert(
-                hasText(
-                    "Apps with this permission can access heart rate data from your device sensors."
-                )
+        composeTestRule.onNodeWithText("Heart rate").assertExists()
+        composeTestRule.onNodeWithText("Allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
+        composeTestRule
+            .onNodeWithText(
+                "Apps with this permission can access heart rate data from your device sensors."
             )
+            .performScrollTo()
+            .assertExists()
         composeTestRule.onNodeWithText("Not allowed").assertDoesNotExist()
-        listChildren[4].performScrollTo().assert(hasText("Show system"))
+        composeTestRule.onNodeWithText("Show system").performScrollTo().assertExists()
     }
 
     @Test
@@ -450,16 +434,15 @@ class WearPerDataTypeScreenTest {
         wearConnectedAppsViewModel.loadConnectedApps()
         composeTestRule.waitForIdle()
 
-        val mockOnAppChipClick = mock<(String, String, String) -> Unit>()
+        val mockOnAppChipClick = mock<(String, String) -> Unit>()
 
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_HEART_RATE",
-                dataTypeStr = "Heart rate",
+                fitnessPermission = READ_HEART_RATE_PERMISSION,
                 showRecentAccess = true,
                 onAppChipClick = mockOnAppChipClick,
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = { _ -> },
             )
         }
@@ -467,20 +450,19 @@ class WearPerDataTypeScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onRoot().printToLog("PerDataTypeScreenTest")
-        val listChildren = composeTestRule.onNodeWithText("Heart rate").onParent().onChildren()
-        listChildren[0].assert(hasText("Heart rate"))
-        listChildren[1].performScrollTo().assert(hasText("Allowed"))
-        listChildren[2].performScrollTo().assert(hasText("AppName1"))
-        listChildren[3].performScrollTo().assert(hasText("AppName2"))
+        composeTestRule.onNodeWithText("Heart rate").assertExists()
+        composeTestRule.onNodeWithText("Allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName1").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName2").performScrollTo().assertExists()
         composeTestRule.onNodeWithTag("AppName1").performClick()
         verify(mockOnAppChipClick)
-            .invoke("android.permission.health.READ_HEART_RATE", "Heart rate", "packageName1")
+            .invoke("android.permission.health.READ_HEART_RATE", "packageName1")
 
-        listChildren[5].performScrollTo().assert(hasText("Not allowed"))
-        listChildren[6].performScrollTo().assert(hasText("AppName3"))
+        composeTestRule.onNodeWithText("Not allowed").performScrollTo().assertExists()
+        composeTestRule.onNodeWithText("AppName3").performScrollTo().assertExists()
         composeTestRule.onNodeWithTag("AppName3").performClick()
         verify(mockOnAppChipClick)
-            .invoke("android.permission.health.READ_HEART_RATE", "Heart rate", "packageName3")
+            .invoke("android.permission.health.READ_HEART_RATE", "packageName3")
     }
 
     @Test
@@ -500,11 +482,10 @@ class WearPerDataTypeScreenTest {
         composeTestRule.setContent {
             PerDataTypeScreen(
                 viewModel = wearConnectedAppsViewModel,
-                permissionStr = "android.permission.health.READ_HEART_RATE",
-                dataTypeStr = "Heart rate",
+                fitnessPermission = READ_HEART_RATE_PERMISSION,
                 showRecentAccess = true,
-                onAppChipClick = { _, _, _ -> },
-                onRemoveAllAppAccessButtonClick = { _, _ -> },
+                onAppChipClick = { _, _ -> },
+                onRemoveAllAppAccessButtonClick = { _ -> },
                 onShowSystemClick = onShowSystemClick,
             )
         }

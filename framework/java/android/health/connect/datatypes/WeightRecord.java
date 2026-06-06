@@ -17,6 +17,7 @@ package android.health.connect.datatypes;
 
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_WEIGHT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.health.connect.HealthConnectManager;
@@ -158,8 +159,8 @@ public final class WeightRecord extends InstantRecord {
 
         /**
          * @return Object of {@link WeightRecord} without validating the values.
-         * @hide
          */
+        @Hide
         @NonNull
         public WeightRecord buildWithoutValidation() {
             return new WeightRecord(mMetadata, mTime, mZoneOffset, mWeight, true);
@@ -174,7 +175,7 @@ public final class WeightRecord extends InstantRecord {
         }
     }
 
-    /** @hide */
+    @Hide
     @Override
     public WeightRecordInternal toRecordInternal() {
         WeightRecordInternal recordInternal =

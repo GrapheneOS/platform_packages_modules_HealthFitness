@@ -23,8 +23,8 @@
     <string name="permissions_and_data_header" msgid="4406105506837487805">"Tillatelser og data"</string>
     <string name="home_subtitle" msgid="2154213430054477787">"Administrer helse- og treningsdata på enheten, og kontroller hvilke apper som har tilgang til dem"</string>
     <string name="data_title" msgid="4456619761533380816">"Data og tilgang"</string>
-    <string name="browse_medical_data" msgid="6963802956096683273">"Bla gjennom helsejournaler"</string>
-    <string name="browse_medical_data_subtitle" msgid="4115165261000205538">"Se helsejournalene dine og hvilke apper som kan bruke dem"</string>
+    <string name="browse_medical_data" msgid="6492659245149862639">"Bla gjennom medisinske journaler"</string>
+    <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"Se den medisinske journalen din og hvilke apper som kan bruke den"</string>
     <string name="all_categories_title" msgid="1446410643217937926">"Alle kategorier"</string>
     <string name="see_all_categories" msgid="5599882403901010434">"Se alle kategoriene"</string>
     <string name="no_data" msgid="1906986019249068659">"Ingen data"</string>
@@ -32,10 +32,8 @@
     <string name="devices_title" msgid="7548105261104504301">"Enheter"</string>
     <string name="connected_apps_title" msgid="279942692804743223">"Apptillatelser"</string>
     <string name="connected_apps_subtitle" msgid="8464462995533399175">"Administrer appene og tillatelsene dine"</string>
-    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> av <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> apper har tilgang"</string>
-    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> av <xliff:g id="NUM_POSSIBLE_APPS">%2$s</xliff:g> apper har tilgang"</string>
-    <string name="connected_apps_all_apps_connected_subtitle" msgid="3432698291862059492">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> apper har tilgang"</string>
-    <string name="connected_apps_one_app_connected_subtitle" msgid="9095815882509754340">"<xliff:g id="NUM_APPS_CONNECTED">%1$s</xliff:g> app har tilgang"</string>
+    <string name="only_one_connected_app_button_subtitle" msgid="1429452274331178121">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> av <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> apper har tilgang"</string>
+    <string name="connected_apps_button_subtitle" msgid="8855528937028500370">"<xliff:g id="NUM_APPS_CONNECTED">%1$d</xliff:g> av <xliff:g id="NUM_POSSIBLE_APPS">%2$d</xliff:g> apper har tilgang"</string>
     <string name="connected_apps_connected_subtitle" msgid="7412413366085718583">"{count,plural, =1{1 app har tilgang}other{# apper har tilgang}}"</string>
     <string name="connected_apps_button_no_permissions_subtitle" msgid="1651994862419752908">"Ingen"</string>
     <string name="entry_details_title" msgid="590184849040247850">"Oppføringsdetaljer"</string>
@@ -84,6 +82,8 @@
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"ernæring"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"Velvære"</string>
     <string name="wellness_category_lowercase" msgid="1327642415424743588">"velvære"</string>
+    <string name="symptoms_category_uppercase" msgid="1357167834284360975">"Symptomer"</string>
+    <string name="symptoms_category_lowercase" msgid="2298815597177353672">"symptomer"</string>
     <string name="browse_data_category" msgid="4813955610391357638">"Bla gjennom data"</string>
     <string name="manage_data_section" msgid="5859629270946511903">"Administrer data"</string>
     <string name="export_data_button" msgid="7783329820434117744">"Eksporter data"</string>
@@ -95,9 +95,9 @@
     <string name="select_all_apps_title" msgid="884487568464305913">"Alle apper"</string>
     <string name="can_read" msgid="4568261079308309564">"Kan lese <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
     <string name="can_write" msgid="5082414937218423823">"Kan skrive <xliff:g id="PERMISSION_TYPE">%s</xliff:g>"</string>
-    <string name="inactive_apps" msgid="8956546286760797760">"Inaktive apper"</string>
-    <string name="inactive_apps_message" msgid="8335803540719022910">"Disse appene kan ikke lese eller skrive <xliff:g id="DATA_TYPE">%s</xliff:g> lenger, men de har fortsatt data lagret i Health Connect"</string>
-    <string name="data_access_empty_message" msgid="9084350402254264452">"Apper kan ikke lenger lese eller skrive <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>, og ingen data om <xliff:g id="DATA_TYPE_2">%2$s</xliff:g> er lagret i Health Connect"</string>
+    <string name="inactive_apps" msgid="1413060306609966606">"Inaktive datakilder"</string>
+    <string name="inactive_apps_message" msgid="3499586995328856202">"Disse datakildene kan ikke lese eller skrive <xliff:g id="DATA_TYPE">%s</xliff:g> lenger, men de har fortsatt data lagret i Health Connect"</string>
+    <string name="data_access_empty_message" msgid="323965759318632888">"Datakilder kan ikke lenger lese eller skrive <xliff:g id="DATA_TYPE_0">%1$s</xliff:g>, og ingen <xliff:g id="DATA_TYPE_2">%2$s</xliff:g>-data er lagret i Health Connect"</string>
     <string name="data_access_exercise_description" msgid="6868583522699443570">"Disse dataene inkluderer informasjon som aktivitetstid, treningstype, runder, repetisjoner, økter eller svømmetak"</string>
     <string name="data_access_sleep_description" msgid="74293126050011153">"Disse dataene inkluderer informasjon som søvnstadier og søvnøkter"</string>
     <string name="all_entries_button" msgid="5109091107239135235">"Se alle oppføringer"</string>
@@ -108,8 +108,8 @@
     <string name="permlab_readCaloriesBurned" msgid="8998140381590624692">"Les forbrente kalorier"</string>
     <string name="permdesc_readCaloriesBurned" msgid="9012595355389868570">"Gir appen tillatelse til å lese forbrente kalorier"</string>
     <string name="background_read_single_request_title" msgid="4903874755139858906">"Vil du la <xliff:g id="APP_NAME">%1$s</xliff:g> bruke data i bakgrunnen?"</string>
-    <string name="background_read_medical_single_request_description_both_types_granted" msgid="7716161960428574364">"Hvis du tillater det, har denne appen tilgang til trenings- og velværedata og helsejournaldata når du ikke bruker appen."</string>
-    <string name="background_read_medical_single_request_description_medical_granted" msgid="5162456401369633859">"Hvis du tillater det, kan denne appen bruke helsejournaldata når du ikke bruker appen."</string>
+    <string name="background_read_medical_single_request_description_both_types_granted" msgid="8946727351576582341">"Hvis du tillater det, har denne appen tilgang til trenings- og velværedata og data fra den medisinske journalen din når du ikke bruker appen."</string>
+    <string name="background_read_medical_single_request_description_medical_granted" msgid="5319661973410930922">"Hvis du tillater det, kan denne appen bruke data fra den medisinske journalen din når du ikke bruker appen."</string>
     <string name="background_read_medical_single_request_description_fitness_granted" msgid="6850185345786666516">"Hvis du tillater det, har denne appen tilgang til trenings- og velværedata når du ikke bruker appen."</string>
     <string name="background_read_single_request_description" msgid="2679634929322639576">"Hvis du tillater det, kan denne appen bruke Health Connect-data når du ikke bruker appen."</string>
     <string name="history_read_single_request_title" msgid="6848027207063414793">"Vil du la <xliff:g id="APP_NAME">%1$s</xliff:g> bruke tidligere data?"</string>
@@ -120,43 +120,44 @@
     <string name="additional_permissions_combined_request_title" msgid="5509177449679251301">"Vil du tillate mer tilgang for <xliff:g id="APP_NAME">%1$s</xliff:g>?"</string>
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> vil også bruke disse Health Connect-innstillingene"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"bruke alle data i bakgrunnen"</string>
-    <string name="background_read_medical_combined_request_title_medical_granted" msgid="7245376864667067106">"bruke helsejournaldata i bakgrunnen"</string>
+    <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"bruke medisinske journaler i bakgrunnen"</string>
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"bruke trenings- og velværedata i bakgrunnen"</string>
-    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="8812552783934180223">"Gi denne appen tilgang til trenings- og velværedata og helsejournaldata når du ikke bruker appen"</string>
+    <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"gi denne appen tilgang til trenings- og velværedata og data fra den medisinske journalen din når du ikke bruker appen"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"Gi denne appen tilgang til disse dataene når du ikke bruker appen"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"Gi denne appen tilgang til disse dataene når du ikke bruker appen"</string>
-    <string name="background_read_combined_request_title" msgid="4184649296697480520">"bruke data i bakgrunnen"</string>
+    <string name="background_read_combined_request_title" msgid="4184649296697480520">"Bruk data i bakgrunnen"</string>
     <string name="background_read_combined_request_description" msgid="2423480522986545286">"Gi denne appen tilgang til Health Connect-data når du ikke bruker appen"</string>
     <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"bruke tidligere trenings- og velværedata"</string>
     <string name="history_read_medical_combined_request_description" msgid="7550922315652791771">"Gi denne appen tilgang til data som ble lagt til før <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_medical_combined_request_description_fallback" msgid="3567968660826834911">"Gi denne appen tilgang til alle tidligere data"</string>
-    <string name="history_read_combined_request_title" msgid="9023811767370482028">"bruke tidligere data"</string>
+    <string name="history_read_combined_request_title" msgid="9023811767370482028">"Bruk tidligere data"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"La denne appen bruke Health Connect-data som ble lagt til før <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_combined_request_description_fallback" msgid="4974756796396067521">"La denne appen bruke alle tidligere Health Connect-data"</string>
-    <string name="history_read_medical_combined_request_footer" msgid="5301940225768076844">"<xliff:g id="APP_NAME">%1$s</xliff:g> har allerede tilgang til tidligere helsejournaldata"</string>
+    <string name="history_read_medical_combined_request_footer" msgid="7502989222215080491">"<xliff:g id="APP_NAME">%1$s</xliff:g> har allerede tilgang til tidligere data fra den medisinske journalen din"</string>
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Les mer om tillatelser"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"bruke alle data i bakgrunnen"</string>
-    <string name="background_read_medical_access_title_medical_granted" msgid="7852915238347056139">"bruke helsejournaldata i bakgrunnen"</string>
+    <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"bruke medisinske journaler i bakgrunnen"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"bruke trenings- og velværedata i bakgrunnen"</string>
-    <string name="background_read_medical_access_description_both_types_granted" msgid="7193350031798606366">"Gi denne appen tilgang til trenings- og velværedata og helsejournaldata når du ikke bruker appen"</string>
+    <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"gi denne appen tilgang til trenings- og velværedata og data fra den medisinske journalen din når du ikke bruker appen"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Gi denne appen tilgang til disse dataene når du ikke bruker appen"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Gi denne appen tilgang til disse dataene når du ikke bruker appen"</string>
-    <string name="background_read_access_title" msgid="4184498185599147117">"bruke data i bakgrunnen"</string>
+    <string name="background_read_access_title" msgid="4184498185599147117">"Bruk data i bakgrunnen"</string>
     <string name="background_read_access_description" msgid="2360433029368320323">"Gi denne appen tilgang til Health Connect-data når du ikke bruker appen"</string>
     <string name="history_read_medical_access_title" msgid="1375462150672418692">"bruke tidligere trenings- og velværedata"</string>
     <string name="history_read_medical_access_description" msgid="5615959269427106141">"Gi denne appen tilgang til data som ble lagt til før <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_medical_access_description_fallback" msgid="3888547064992673535">"Gi denne appen tilgang til alle tidligere data"</string>
-    <string name="history_read_access_title" msgid="870048398702887144">"bruke tidligere data"</string>
+    <string name="history_read_access_title" msgid="870048398702887144">"Bruk tidligere data"</string>
     <string name="history_read_access_description" msgid="800722432229526128">"La denne appen bruke Health Connect-data som ble lagt til før <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>"</string>
     <string name="history_read_access_description_fallback" msgid="4151538305657852010">"Gi denne appen tilgang til alle tidligere Health Connect-data"</string>
     <string name="history_read_medical_access_read_warning" msgid="8878271647163400440">"Ingen treningsdata leses for øyeblikket, fordi <xliff:g id="APP_NAME">%1$s</xliff:g> ikke har lesetillatelser"</string>
-    <string name="additional_access_medical_read_footer" msgid="4640796038121080343">"<xliff:g id="APP_NAME">%1$s</xliff:g> har allerede tilgang til tidligere data for helsejournalen din. For å endre dette, slå av helsejournal-tillatelser for denne appen"</string>
-    <string name="additional_access_medical_read_footer_link" msgid="2797623091827504856">"Administrer helsejournal-tillatelser"</string>
+    <string name="additional_access_medical_read_footer" msgid="9192699163914919234">"<xliff:g id="APP_NAME">%1$s</xliff:g> har allerede tilgang til tidligere data i den medisinske journalen din. For å endre dette, slå av tillatelser for medisinsk journal for denne appen"</string>
+    <string name="additional_access_medical_read_footer_link" msgid="9186216799532408259">"Administrer tillatelser for medisinsk journal"</string>
     <string name="additional_access_combined_footer" msgid="5967785355544362840">"Gi minst én lesetillatelse for å slå på tilgang i bakgrunnen eller tilgang til tidligere data for denne appen"</string>
     <string name="additional_access_background_footer" msgid="1638739578431818525">"Gi minst én lesetillatelse for å slå på tilgang i bakgrunnen for denne appen"</string>
     <string name="additional_access_history_footer" msgid="5326814559930548467">"Gi minst én lesetillatelse for å slå på tilgang til tidligere data for denne appen"</string>
     <string name="historic_access_description" msgid="3309195636349468633">"La denne appen bruke alle tidligere Health Connect-data"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Gi denne appen tilgang til Health Connect-data når du ikke bruker appen"</string>
+    <string name="write_device_udi_content_description" msgid="3345237277637293502">"La denne appen skrive UDI for enheten til Health Connect-data"</string>
     <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Aktive forbrente kalorier"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"aktive forbrente kalorier"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Les aktive forbrente kalorier"</string>
@@ -202,8 +203,8 @@
     <string name="total_calories_burned_lowercase_label" msgid="3185370725975873922">"sum forbrente kalorier"</string>
     <string name="total_calories_burned_read_content_description" msgid="1569722345910293531">"Les totalt antall forbrente kalorier"</string>
     <string name="total_calories_burned_write_content_description" msgid="2727752180681851608">"Skriv totalt antall forbrente kalorier"</string>
-    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"Maksimalt oksygenopptak"</string>
-    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"Maksimalt oksygenopptak"</string>
+    <string name="vo2_max_uppercase_label" msgid="6614391499711390476">"VO2-maks"</string>
+    <string name="vo2_max_lowercase_label" msgid="824972630000900033">"VO2-maks"</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Les maksimalt oksygenopptak"</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Skriv maksimalt oksygenopptak"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Rullestoldytt"</string>
@@ -258,6 +259,10 @@
     <string name="intermenstrual_bleeding_lowercase_label" msgid="5284781275147619132">"blødning utenfor normal menstruasjon"</string>
     <string name="intermenstrual_bleeding_read_content_description" msgid="5970939335115119015">"lese blødning utenfor normal menstruasjon"</string>
     <string name="intermenstrual_bleeding_write_content_description" msgid="1377719923165234099">"skrive blødning utenfor normal menstruasjon"</string>
+    <string name="menstrual_cycle_phase_uppercase_label" msgid="5030753898761492690">"Fase i menstruasjonssyklusen"</string>
+    <string name="menstrual_cycle_phase_lowercase_label" msgid="4400175522136299478">"fase i menstruasjonssyklusen"</string>
+    <string name="menstrual_cycle_phase_read_content_description" msgid="579636561137547897">"Les fasen i menstruasjonssyklusen"</string>
+    <string name="menstrual_cycle_phase_write_content_description" msgid="5631263314813590544">"Skriv fase i menstruasjonssyklusen"</string>
     <string name="menstruation_uppercase_label" msgid="9119506748428874832">"Menstruasjon"</string>
     <string name="menstruation_lowercase_label" msgid="8098816978006207242">"menstruasjon"</string>
     <string name="menstruation_read_content_description" msgid="7710047469771882021">"Les menstruasjon"</string>
@@ -286,10 +291,10 @@
     <string name="sleep_lowercase_label" msgid="7795584924503475035">"søvn"</string>
     <string name="sleep_read_content_description" msgid="7064608272681424436">"Les søvn"</string>
     <string name="sleep_write_content_description" msgid="2259414465110376554">"Skriv søvn"</string>
-    <string name="basal_body_temperature_uppercase_label" msgid="4571393253935677019">"Grunnleggende kroppstemperatur"</string>
-    <string name="basal_body_temperature_lowercase_label" msgid="3363829208971016662">"grunnleggende kroppstemperatur"</string>
-    <string name="basal_body_temperature_read_content_description" msgid="3342604362011725500">"Les grunnleggende kroppstemperatur"</string>
-    <string name="basal_body_temperature_write_content_description" msgid="1081636817359407622">"Skriv grunnleggende kroppstemperatur"</string>
+    <string name="basal_body_temperature_uppercase_label" msgid="4571393253935677019">"Basal kroppstemperatur"</string>
+    <string name="basal_body_temperature_lowercase_label" msgid="3363829208971016662">"basal kroppstemperatur"</string>
+    <string name="basal_body_temperature_read_content_description" msgid="3342604362011725500">"Les basal kroppstemperatur"</string>
+    <string name="basal_body_temperature_write_content_description" msgid="1081636817359407622">"Skriv basal kroppstemperatur"</string>
     <string name="blood_glucose_uppercase_label" msgid="7462421849184720721">"Blodsukker"</string>
     <string name="blood_glucose_lowercase_label" msgid="5036157221577793772">"blodsukker"</string>
     <string name="blood_glucose_read_content_description" msgid="563393834563809318">"Les blodsukker"</string>
@@ -326,10 +331,10 @@
     <string name="skin_temperature_lowercase_label" msgid="7456421703641980581">"hudtemperatur"</string>
     <string name="skin_temperature_read_content_description" msgid="1896127631429717621">"Les hudtemperatur"</string>
     <string name="skin_temperature_write_content_description" msgid="6448587289116206085">"Skriv hudtemperatur"</string>
-    <string name="browse_health_records_intro" msgid="1611488691642390523">"Dette inkluderer alle helsejournalene som er synkronisert med og lagt til i Health Connect. Dette er kanskje ikke den fullstendige medisinske journalen din, og det inkluderer ikke noen medisinsk beskrivelse av helsejournalene dine."</string>
-    <string name="all_medical_data_uppercase_label" msgid="2380759160541898783">"Alle helsejournaler"</string>
-    <string name="all_medical_data_lowercase_label" msgid="6293814928992081842">"alle helsejournaler"</string>
-    <string name="all_medical_data_content_description" msgid="4846586780533295022">"Skriv alle helsejournaler"</string>
+    <string name="browse_health_records_intro" msgid="6883015193140441521">"Dette inkluderer alle de medisinske journalene som er synkronisert med og lagt til i Health Connect. Dette er kanskje ikke den fullstendige medisinske journalen din, og det inkluderer ikke noen medisinsk beskrivelse av den medisinske journalen din."</string>
+    <string name="all_medical_data_uppercase_label" msgid="3200909722486081065">"Alle medisinske journaler"</string>
+    <string name="all_medical_data_lowercase_label" msgid="2978144821592851080">"alle medisinske journaler"</string>
+    <string name="all_medical_data_content_description" msgid="3454355551506537094">"Skriv alle medisinske journaler"</string>
     <string name="allergies_intolerances_uppercase_label" msgid="2458552115947636884">"Allergier"</string>
     <string name="allergies_intolerances_lowercase_label" msgid="5066782073511167288">"allergier"</string>
     <string name="allergies_intolerances_content_description" msgid="7954532940667325068">"Lesing av allergier"</string>
@@ -341,7 +346,7 @@
     <string name="vaccines_content_description" msgid="7152741514791951684">"Lesing av vaksiner"</string>
     <string name="laboratory_results_uppercase_label" msgid="3400725778254150910">"Labresultater"</string>
     <string name="laboratory_results_lowercase_label" msgid="7647457227104919126">"labresultater"</string>
-    <string name="laboratory_results_content_description" msgid="7888886103734085841">"Lesing av laboratorieresultater"</string>
+    <string name="laboratory_results_content_description" msgid="7888886103734085841">"Lesing av labresultater"</string>
     <string name="medications_uppercase_label" msgid="4783281053427990225">"Medisiner"</string>
     <string name="medications_lowercase_label" msgid="7808038774503092207">"medisiner"</string>
     <string name="medications_content_description" msgid="6165382876281780190">"Les medisiner"</string>
@@ -378,36 +383,53 @@
     <string name="alcohol_consumption_lowercase_label" msgid="3956015726333214503">"alkoholinntak"</string>
     <string name="alcohol_consumption_read_content_description" msgid="2130228931470781094">"Lesing av alkoholinntak"</string>
     <string name="alcohol_consumption_write_content_description" msgid="766171743899162838">"Skriving av alkoholinntak"</string>
+    <string name="symptom_cough_uppercase_label" msgid="3600429984629423943">"Hosting"</string>
+    <string name="symptom_cough_lowercase_label" msgid="3028827340410016573">"hosting"</string>
+    <string name="symptom_cough_read_content_description" msgid="398516421189288025">"Les symptomer"</string>
+    <string name="symptom_cough_write_content_description" msgid="8535398571528036989">"Skriv symptomer"</string>
+    <string name="symptom_unknown" msgid="5796719193136239306">"Ukjent"</string>
+    <string name="symptom_severity_mild" msgid="2689415474774489874">"Mild"</string>
+    <string name="symptom_severity_moderate" msgid="8388787027751900668">"Moderat"</string>
+    <string name="symptom_severity_severe" msgid="4675732713898596705">"Alvorlig"</string>
+    <string name="symptom_entry_title" msgid="3927744074055963604">"<xliff:g id="SEVERITY">%1$s</xliff:g> <xliff:g id="TYPE">%2$s</xliff:g>⁠"</string>
     <string name="read_permission_category" msgid="6002099618259628632">"La «<xliff:g id="APP_NAME">%1$s</xliff:g>» lese"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"La «<xliff:g id="APP_NAME">%1$s</xliff:g>» skrive"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Tillat"</string>
     <string name="request_permissions_allow_all" msgid="3419414351406638770">"Tillat alle"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Ikke tillat"</string>
+    <string name="allow_and_continue" msgid="4523565115589395706">"Tillat og fortsett"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Velg dataene du vil gi denne appen tillatelse til å lese eller skrive til Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_read" msgid="1936040466183377312">"Velg dataene du vil gi denne appen tillatelse til å lese fra Health Connect"</string>
     <string name="request_fitness_permissions_data_access_type_write" msgid="953067161810334338">"Velg dataene du vil gi denne appen tillatelse til å skrive til Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read_write" msgid="3777178665662806833">"Velg dataene du vil gi denne appen tillatelse til å lese eller skrive til Health Connect"</string>
     <string name="request_medical_permissions_data_access_type_read" msgid="2155961852937520094">"Velg dataene du vil gi denne appen tillatelse til å lese fra Health Connect"</string>
-    <string name="matchmaking_screen_title" msgid="7839701301617377279">"Del data mellom apper"</string>
-    <string name="matchmaking_screen_data_from_app" msgid="8220118846137120239">"Data fra <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="matchmaking_screen_summary" msgid="1721713270456993279">"La <xliff:g id="APP_NAME">%1$s</xliff:g>-appen lese data fra andre apper på denne enheten via Health Connect"</string>
+    <string name="matchmaking_screen_title" msgid="2245143614291907682">"Synkroniser appene og enhetene dine"</string>
+    <!-- no translation found for matchmaking_screen_data_from_data_source (1358295537060886465) -->
+    <skip />
+    <string name="matchmaking_screen_summary" msgid="252103453254608305">"La appen <xliff:g id="APP_NAME">%1$s</xliff:g> lese data fra andre apper eller enheter på denne enheten via Health Connect. Disse dataene kan også leses av andre apper du gir tilgang."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Apper som kan synkronisere disse dataene"</string>
-    <string name="app_privacy_policy_footer" msgid="5133438020093531052">"Finn ut hvordan <xliff:g id="APP_NAME">%1$s</xliff:g> bruker dataene dine, i "<a href="%2$s">"personvernreglene deres"</a>"."</string>
-    <string name="matchmaking_screen_footer" msgid="128363859074109442">"Med Health Connect kan du dele helse- og treningsdata mellom flere apper. Dette hjelper deg med å få innsikt og opplevelser samtidig som dataene dine holdes sikre."</string>
+    <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Enheter som kan synkronisere disse dataene"</string>
+    <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Gå til enhetinnstillinger for å slå på"</string>
+    <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Gi alle <xliff:g id="APP_NAME">%1$s</xliff:g>-tillatelser"</string>
+    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
+    <skip />
+    <string name="matchmaking_screen_footer" msgid="986685221263640285">"Med Health Connect kan du dele helse- og treningsdata mellom flere datakilder. Dette hjelper deg med å få innsikt og opplevelser samtidig som dataene dine holdes sikre."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Mer om Health Connect"</string>
+    <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"vis"</string>
+    <string name="expandable_preference_collapse_talkback_description" msgid="6402120808562232474">"skjul"</string>
     <string name="request_permissions_header_time_frame_desc" msgid="3023660534681391973">"Hvis du gir lesetilgang, kan appen lese nye data og data fra de siste 30 dagene"</string>
     <string name="request_permissions_header_time_frame_history_desc" msgid="3792732353571153175">"Hvis du gir lesetilgang, kan appen lese nye og tidligere data"</string>
     <string name="request_fitness_permissions_header_title" msgid="5330395074131008360">"Vil du gi <xliff:g id="APP_NAME">%1$s</xliff:g> tilgang til Health Connect?"</string>
     <string name="request_permissions_with_medical_header_title" msgid="6269944931319362595">"Vil du la <xliff:g id="APP_NAME">%1$s</xliff:g> bruke trenings- og velværedata?"</string>
     <string name="request_permissions_rationale" msgid="2642076968583316986">"Se hvordan <xliff:g id="APP_NAME">%1$s</xliff:g> håndterer dataene dine, i deres <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>"</string>
     <string name="request_permissions_privacy_policy" msgid="228503452643555737">"personvernregler"</string>
-    <string name="medical_request_header" msgid="2300521519021510027">"Vil du gi <xliff:g id="APP_NAME">%1$s</xliff:g> tilgang til helsejournalene dine?"</string>
+    <string name="medical_request_header" msgid="5701693055388739014">"Vil du gi <xliff:g id="APP_NAME">%1$s</xliff:g> tilgang til de medisinske journalene dine?"</string>
     <string name="medical_request_header_access_info_read_write" msgid="221400464566148357">"Hvis du gir tilgang, kan appen lese og skrive data som allergier, labresultater, vaksiner med mer\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
     <string name="medical_request_header_access_info_read" msgid="7817630833626125558">"Hvis du gir tilgang, kan appen lese data som allergier, labresultater, vaksiner med mer\n<xliff:g id="ABOUT_HEALTH_RECORDS_LINK">%1$s</xliff:g>"</string>
-    <string name="medical_request_about_health_records" msgid="7204918218748362687">"Om helsejournaler"</string>
+    <string name="medical_request_about_health_records" msgid="4569605370685007268">"Om medisinske journaler"</string>
     <string name="medical_request_data_to_share" msgid="6778034304921873317">"Data som kan deles, inkluderer"</string>
-    <string name="medical_request_summary" msgid="7281321524805015510">"Hvis du tillater det, kan <xliff:g id="APP_NAME">%1$s</xliff:g> dele helsejournaldataene dine med Health Connect."</string>
-    <string name="medical_request_footer" msgid="6533749932770903089">"Synkroniser helsejournalene fra de ulike appene og kildene dine for å holde dem på ett sted"</string>
+    <string name="medical_request_summary" msgid="553735170968628758">"Hvis du tillater det, kan <xliff:g id="APP_NAME">%1$s</xliff:g> dele de medisinske journalene dine med Health Connect."</string>
+    <string name="medical_request_footer" msgid="157243861031258933">"Synkroniser de medisinske journalene dine fra de ulike appene og kildene dine for å holde dem på ett sted"</string>
     <string name="permissions_disconnect_dialog_title" msgid="7355211540619034695">"Vil du fjerne alle tillatelsene?"</string>
     <string name="permissions_disconnect_dialog_disconnect" msgid="8854787587948224752">"Fjern alle"</string>
     <string name="permissions_disconnect_dialog_message" msgid="7961269838207365478">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive data fra Health Connect.\n\nDette påvirker ikke andre tillatelser appen har, for eksempel kamera, mikrofon eller posisjon."</string>
@@ -417,8 +439,8 @@
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Slett også <xliff:g id="APP_NAME">%1$s</xliff:g>-data fra Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Vil du fjerne alle tillatelser for trening og velvære?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Slett også treningsdata fra <xliff:g id="APP_NAME">%1$s</xliff:g> fra Health Connect"</string>
-    <string name="disconnect_all_medical_permissions_title" msgid="735315242997370168">"Vil du fjerne alle tillatelser til helsejournalen?"</string>
-    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="7782158941871987263">"Slett også helsejournalen fra <xliff:g id="APP_NAME">%1$s</xliff:g> fra Health Connect"</string>
+    <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Vil du fjerne alle tillatelser for medisinske journaler?"</string>
+    <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Slett også den medisinske journalen fra <xliff:g id="APP_NAME">%1$s</xliff:g> fra Health Connect"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive disse dataene fra Health Connect.\n\nDette påvirker ikke andre tillatelser appen kanskje har, for eksempel kamera, mikrofon eller posisjon."</string>
     <string name="disconnect_all_fitness_or_medical_and_background_permissions_dialog_message" msgid="7138878481421234556">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive disse dataene fra Health Connect, inkludert bakgrunnsdata.\n\nDette påvirker ikke andre tillatelser appen kanskje har, for eksempel kamera, mikrofon eller posisjon."</string>
     <string name="disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message" msgid="1519496566456028625">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive disse dataene fra Health Connect, inkludert tidligere data.\n\nDette påvirker ikke andre tillatelser appen kanskje har, for eksempel kamera, mikrofon eller posisjon."</string>
@@ -428,7 +450,7 @@
     <string name="disconnect_all_health_and_background_permissions_dialog_message" msgid="654533675296670869">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive data fra Health Connect, inkludert bakgrunnsdata.\n\nDette påvirker ikke andre tillatelser appen kanskje har, for eksempel kamera, mikrofon eller posisjon."</string>
     <string name="disconnect_all_health_and_historical_permissions_dialog_message" msgid="6743215620789357899">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive data fra Health Connect, inkludert tidligere data.\n\nDette påvirker ikke andre tillatelser appen kanskje har, for eksempel kamera, mikrofon eller posisjon."</string>
     <string name="disconnect_all_health_and_additional_permissions_dialog_message" msgid="6062891741278986209">"<xliff:g id="APP_NAME">%1$s</xliff:g> kan ikke lenger lese eller skrive data fra Health Connect, inkludert bakgrunnsdata og tidligere data.\n\nDette påvirker ikke andre tillatelser appen kanskje har, for eksempel kamera, mikrofon eller posisjon."</string>
-    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="762880061016391846">"Slett også treningsdata og helsejournalen fra <xliff:g id="APP_NAME">%1$s</xliff:g> fra Health Connect"</string>
+    <string name="disconnect_all_health_permissions_dialog_checkbox" msgid="2513272828668015419">"Slett også treningsdata og den medisinske journalen fra <xliff:g id="APP_NAME">%1$s</xliff:g> fra Health Connect"</string>
     <string name="disconnect_all_health_permissions_success_toast" msgid="9010063821116197894">"Fjernet tillatelsene for denne appen"</string>
     <string name="disconnect_all_app_permissions_dialog_checkbox" msgid="2927403999111348272">"Slett også alle Health Connect-data"</string>
     <string name="navigation_next_day" msgid="8853443471183944219">"Neste dag"</string>
@@ -477,8 +499,8 @@
     <string name="permissions_header" msgid="6519976063360071569">"Tillatelser"</string>
     <string name="fitness_permissions" msgid="586264186537460254">"Trening og velvære"</string>
     <string name="fitness_permissions_summary" msgid="6476469281589015459">"Trening, søvn, ernæring og annet"</string>
-    <string name="medical_permissions" msgid="1224097151249321566">"Helsejournaler"</string>
-    <string name="medical_permissions_lowercase" msgid="3969792205103436491">"helsejournaler"</string>
+    <string name="medical_permissions" msgid="1066296298908103091">"Medisinsk journal"</string>
+    <string name="medical_permissions_lowercase" msgid="5825812584960807537">"medisinsk journal"</string>
     <string name="medical_permissions_summary" msgid="5526004634109548577">"Labresultater, medisiner, vaksiner m.m."</string>
     <string name="denied_apps_banner_title" msgid="1997745063608657965">"Fjernet apptillatelser"</string>
     <string name="denied_apps_banner_message_one_app" msgid="17659513485678315">"Health Connect fjernet tillatelser for <xliff:g id="APP_DATA">%s</xliff:g>"</string>
@@ -572,7 +594,7 @@
     <string name="export_import_go_to_play_store_text" msgid="3210733429377429794">"Gå til Play Butikk"</string>
     <string name="onboarding_title" msgid="8550656211291180188">"Kom i gang med Health Connect"</string>
     <string name="onboarding_description" msgid="3479157507808350452">"Health Connect lagrer helse- og treningsdataene dine, slik at du enkelt kan synkronisere de forskjellige appene på enheten"</string>
-    <string name="onboarding_description_health_records" msgid="6586657048844511252">"Health Connect lagrer og synkroniserer helse- og treningsdataene dine fra forskjellige apper.\n\n"<b>"Trenings- og velværedata,"</b>" inkludert treningsøkter, skritt, ernæring, søvn med mer\n\n"<b>"Helsejournaler,"</b>" inkludert vaksiner, laboratorieresultater med mer"</string>
+    <string name="onboarding_description_health_records" msgid="4356538767594073978">"Health Connect lagrer og synkroniserer helse- og treningsdataene dine fra forskjellige apper.\n\n"<b>"Trenings- og velværedata,"</b>" inkludert treningsøkter, skritt, ernæring, søvn med mer\n\n"<b>"Medisinske journaler,"</b>" inkludert vaksiner, labresultater med mer"</string>
     <string name="onboarding_description_with_health_connect" msgid="8751881078749676542">"Med Health Connect kan du gjøre dette:"</string>
     <string name="share_data_text" msgid="6898398345784931678"><b>"Del data med appene dine"</b>\n"Velg dataene hver app kan lese eller skrive til Health Connect"</string>
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"Administrer innstillingene dine og personvernet ditt"</b>\n"Endre apptillatelser og administrer dataene dine når som helst"</string>
@@ -660,6 +682,8 @@
     <string name="wheelchair_pushes" msgid="5807293867148465190">"{count,plural, =1{1 rullestoldytt}other{# rullestoldytt}}"</string>
     <string name="liter" msgid="8276522589564337053">"{count,plural, =1{1 l}other{# l}}"</string>
     <string name="liter_long" msgid="7094280457555707835">"{count,plural, =1{1 liter}other{# liter}}"</string>
+    <string name="milliliter" msgid="7730118351176678375">"{count,plural, =1{1 ml}other{# ml}}"</string>
+    <string name="milliliter_long" msgid="6431396151823725792">"{count,plural, =1{1 milliliter}other{# milliliter}}"</string>
     <string name="floors_climbed" msgid="7483572478744998930">"{count,plural, =1{1 etasje}other{# etasjer}}"</string>
     <string name="elevation_meters" msgid="5099783382361572761">"{count,plural, =1{1 m}other{# m}}"</string>
     <string name="elevation_meters_long" msgid="3163136353148567981">"{count,plural, =1{1 meter}other{# meter}}"</string>
@@ -835,8 +859,37 @@
     <string name="nicotine_intake_type_vape" msgid="8910534364762591958">"{quantity,plural, =1{{quantity} trekk fra elektroniske sigaretter}other{{quantity} trekk fra elektroniske sigaretter}}"</string>
     <string name="nicotine_intake_type_cigarette" msgid="306427848597435195">"{quantity,plural, =1{{quantity} sigarett}other{{quantity} sigaretter}}"</string>
     <string name="nicotine_intake_type_unknown" msgid="2096300681393598647">"{quantity, number} ukjent"</string>
+    <!-- no translation found for alcohol_consumption_title (729645829048393177) -->
+    <skip />
+    <string name="alcohol_consumption_beverage_type_other" msgid="7936472575378572286">"Ukjent drikkevare"</string>
+    <string name="alcohol_consumption_beverage_type_beer" msgid="1753954064025455693">"Øl"</string>
+    <string name="alcohol_consumption_beverage_type_wine" msgid="539865325714724419">"Vin"</string>
+    <string name="alcohol_consumption_beverage_type_vodka" msgid="8617871659386650818">"Vodka"</string>
+    <string name="alcohol_consumption_beverage_type_gin" msgid="5945396443339874907">"Gin"</string>
+    <string name="alcohol_consumption_beverage_type_whiskey" msgid="1085904168947658887">"Whiskey"</string>
+    <string name="alcohol_consumption_beverage_type_rum" msgid="5230691377430212826">"Rom"</string>
+    <string name="alcohol_consumption_beverage_type_tequila" msgid="9074751455065347442">"Tequila"</string>
+    <string name="alcohol_consumption_beverage_type_lager" msgid="1490153167547219382">"Lager"</string>
+    <string name="alcohol_consumption_beverage_type_cider" msgid="3348115754435446544">"Sider"</string>
+    <string name="alcohol_consumption_beverage_type_sake" msgid="2773512901340614154">"Sake"</string>
+    <string name="alcohol_consumption_beverage_type_shochu" msgid="3491300198222489324">"Shochu"</string>
+    <string name="alcohol_consumption_beverage_type_soju" msgid="113120387013483711">"Soju"</string>
+    <string name="alcohol_consumption_beverage_type_mead" msgid="1673063923088962681">"Mjød"</string>
+    <string name="alcohol_consumption_beverage_type_absinthe" msgid="3972259596196421914">"Absint"</string>
+    <string name="alcohol_consumption_beverage_type_brandy" msgid="3782444367994599131">"Brandy"</string>
+    <string name="alcohol_consumption_beverage_type_cocktail" msgid="4711099215987668649">"Cocktail"</string>
+    <string name="alcohol_consumption_beverage_type_chuhai" msgid="4727177353197748690">"Chuhai"</string>
+    <string name="alcohol_consumption_beverage_type_highball" msgid="8694072892834520500">"Highball"</string>
+    <string name="serving_volume_title" msgid="4727986574534974167">"Serveringsvolum"</string>
+    <string name="alcohol_by_volume_title" msgid="6942673552238435422">"Alkoholprosent"</string>
+    <string name="notes_title" msgid="4596764711916248492">"Merknader"</string>
+    <string name="details_title" msgid="8411891773854413790">"Detaljer"</string>
+    <string name="menstrual_cycle_phase_follicular" msgid="4515498093841723331">"Follikulær"</string>
+    <string name="menstrual_cycle_phase_luteal" msgid="2369477800443212440">"Luteal"</string>
+    <string name="menstrual_cycle_phase_unknown" msgid="1126074973862101221">"Ukjent fase"</string>
+    <string name="menstrual_cycle_phase_day_of_cycle" msgid="5910349012626523530">"Dag <xliff:g id="DAY">%1$d</xliff:g>"</string>
     <string name="minute_duration" msgid="9035288227090160206">"<xliff:g id="MINUTE">%1$s</xliff:g> m"</string>
-    <string name="hour_minute_duration_short" msgid="6862483734123680444">"<xliff:g id="HOUR">%1$s</xliff:g> t <xliff:g id="MIN">%2$s</xliff:g> m"</string>
+    <string name="hour_minute_duration_short" msgid="1754616782635510999">"<xliff:g id="HOUR">%1$s</xliff:g> t <xliff:g id="MIN">%2$s</xliff:g> m"</string>
     <string name="hour_duration" msgid="3472489613837138711">"<xliff:g id="HOUR">%1$s</xliff:g> t"</string>
     <string name="hour_minute_duration_accessibility" msgid="1863356122145811614">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="MINUTES">%2$s</xliff:g>"</string>
     <string name="hour_duration_accessibility" msgid="4944782597053107276">"{count,plural, =1{1 time}other{# timer}}"</string>
@@ -989,10 +1042,10 @@
     <string name="height_ft_compacted" msgid="1024585112134314039">"{height,plural, =1{1′}other{#′}}"</string>
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
-    <string name="calories_long" msgid="7225535148232419419">"{count,plural, =1{1 kalori}other{# kalorier}}"</string>
-    <string name="calories" msgid="320906359079319632">"{count,plural, =1{1 kcal}other{# kcal}}"</string>
-    <string name="kj" msgid="2742876437259085714">"{count,plural, =1{1 kJ}other{# kJ}}"</string>
-    <string name="kj_long" msgid="1837278261960345400">"{count,plural, =1{1 kilojoule}other{# kilojoule}}"</string>
+    <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalori}other{{formatted_count} kalorier}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}other{{formatted_count} kcal}}"</string>
+    <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
+    <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojoule}other{{formatted_count} kilojoule}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1 %}other{# %}}"</string>
     <string name="percent_long" msgid="2201022757867534235">"{value,plural, =1{1 prosent}other{# prosent}}"</string>
     <string name="units_cancel" msgid="5947097690625771995">"Avbryt"</string>
@@ -1042,6 +1095,7 @@
     <string name="deletion_started_done_button" msgid="1232018689825054257">"Ferdig"</string>
     <string name="auto_delete_confirmation_toast" msgid="7161651426400701306">"{count,plural, =1{Automatisk sletting er på. Data som er eldre enn # måned, slettes.}other{Automatisk sletting er på. Data som er eldre enn # måneder, slettes.}}"</string>
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automatisk sletting er av"</string>
+    <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"Angi apprioritet"</string>
     <string name="priority_dialog_message" msgid="6971250365335018184">"Hvis mer enn én app legger til <xliff:g id="DATA_TYPE">%s</xliff:g>-data, prioriterer Health Connect appen som er øverst i denne listen. Dra apper for å endre rekkefølgen."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Lagre"</string>
@@ -1133,8 +1187,8 @@
     <string name="data_restore_in_progress_dialog_title" msgid="9097805833675345598">"En Health Connect-gjenoppretting pågår"</string>
     <string name="data_restore_in_progress_dialog_button" msgid="2096525382430589845">"Greit"</string>
     <string name="data_restore_pending_banner_title" msgid="6792157138348551175">"En oppdatering er nødvendig"</string>
-    <string name="data_restore_pending_banner_content" msgid="7631240781262092142">"Du bør oppdatere telefonsystemet før du fortsetter med å gjenopprette dataene dine."</string>
-    <string name="data_restore_pending_banner_button" msgid="2150345659341456815">"Oppdater nå"</string>
+    <string name="data_restore_pending_banner_content" msgid="2464779762242296738">"Oppdater enhetssystemet for å fortsette å gjenopprette dataene."</string>
+    <string name="data_restore_pending_banner_button" msgid="3726053567182194123">"Se etter oppdateringer"</string>
     <string name="data_totals_header" msgid="8316977153276216025">"Totale dataverdier"</string>
     <string name="app_sources_header" msgid="3776247928235433963">"Datakilder"</string>
     <string name="data_sources_footer" msgid="2271085147058181039">"Legg til datakilder på listen for å se hvordan de totale dataverdiene kan endres. Hvis du fjerner en datakilde fra denne listen, telles den ikke med i totalverdiene lenger, men den har fortsatt skrivetillatelse."</string>
@@ -1172,9 +1226,13 @@
     <string name="lock_screen_banner_content" msgid="3392527073622152481">"For å øke sikkerheten for helsedataene dine bør du angi en PIN-kode, et mønster eller et passord for denne enheten"</string>
     <string name="lock_screen_banner_button" msgid="2537090011380728122">"Angi skjermlås"</string>
     <string name="select_all" msgid="837499881590001166">"Merk alt"</string>
+    <string name="a11y_action_select" msgid="8149815243533964711">"velg"</string>
     <string name="deletion_confirmation_dialog_body" msgid="7643182907084645805">"Tilknyttede apper mister muligheten til å lese disse dataene fra Health Connect"</string>
     <string name="a11y_checked" msgid="3685413382346589880">"Avmerket"</string>
     <string name="a11y_unchecked" msgid="6258943223981886207">"Ikke avmerket"</string>
+    <string name="selected" msgid="2421505215017029361">"Valgt"</string>
+    <string name="not_selected" msgid="1743050565318342993">"Ikke valgt"</string>
+    <string name="a11y_checkbox_description" msgid="2261163129728710986">"<xliff:g id="HEADER">%1$s</xliff:g>, <xliff:g id="TITLE">%2$s</xliff:g>"</string>
     <string name="a11y_map_description" msgid="4992907698581164434">"Rute på treningskart er tilgjengelig"</string>
     <string name="a11y_next_day" msgid="7298174378837366410">"Neste dag"</string>
     <string name="a11y_next_week" msgid="6692230156318350735">"Neste uke"</string>
@@ -1228,6 +1286,9 @@
     <string name="write_access" msgid="571547306854732263">"Skrivetilgang"</string>
     <string name="read_access" msgid="3317759826769372785">"Lesetilgang"</string>
     <string name="health_switch_content_description" msgid="1297823949479201621">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%2$s</xliff:g>. <xliff:g id="SWITCH_STATE">%3$s</xliff:g>"</string>
+    <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
+    <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
+    <skip />
     <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="NUMBER_0">%1$d</xliff:g> av <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> apper har denne tillatelsen"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Ingen apper ber om dette"</string>
     <string name="allowed" msgid="4158456017482263737">"Tillatt"</string>
@@ -1271,22 +1332,297 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Gjeldende enhet"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Ukjent enhet"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Enhetsinformasjon"</string>
-    <string name="device_management_screen_footer" msgid="1787611015335737167">"Data som samles inn av denne enheten, lagres i Health Connect, der tilknyttede apper bruker dem"</string>
-    <!-- no translation found for device_management_screen_no_step_sensor_footer (4919722476738792627) -->
-    <skip />
-    <!-- no translation found for device_management_screen_no_step_sensor_header (7517509284321019072) -->
-    <skip />
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Data som samles inn av denne enheten, lagres i Health Connect, der tilknyttede apper bruker dem"</string>
+    <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Denne enheten støtter ikke sporing av skritt, men har fortsatt data lagret i Health Connect"</string>
+    <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Denne enheten sporer ikke skritt"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Kan skrive"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Enhetsdata"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Administrer enheten"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Se enhetsdata"</string>
-    <string name="native_steps_banner_title" msgid="7668164332675458871">"Skritt telefonen sporer, vises i Health Connect"</string>
-    <string name="native_steps_banner_summary" msgid="7109953051996114646">"Nå lagres skritt som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
-    <!-- no translation found for native_steps_banner_dismiss_button (6585196620402280635) -->
-    <skip />
+    <string name="device_sync_button" msgid="2075007109033449483">"Synkroniser med Health Connect"</string>
+    <string name="native_steps_banner_title" msgid="8990874387340782536">"Skritt telefonen sporer, vises i Health Connect"</string>
+    <string name="native_steps_banner_summary" msgid="8255767487167444809">"Nå lagres skritt som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
+    <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"Lukk"</string>
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Gjennomgå"</string>
-    <string name="native_steps_notification_title" msgid="4059138095111818516">"Nå er skritt i Health Connect"</string>
-    <string name="native_steps_notification_content" msgid="6606582041727891093">"Nå lagres skritt som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
-    <!-- no translation found for banner_default_dismiss_button (3193723491836994371) -->
-    <skip />
+    <string name="native_steps_notification_title" msgid="9173169256837064455">"Nå er skritt i Health Connect"</string>
+    <string name="native_steps_notification_content" msgid="7752396476899221256">"Nå lagres skritt som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
+    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Aktivitetsdata som telefonen sporer, vises i Health Connect"</string>
+    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Nå lagres skritt, distanse og kalorier som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Dine helseapper"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Dine helsedata"</string>
+    <string name="preferences_category_title" msgid="8799354266901230310">"Innstillinger"</string>
+    <string name="home_screen_footer" msgid="3704528068051346905">"Med Health Connect kan du dele helse- og treningsdata mellom flere datakilder. Dette hjelper deg med å få innsikt og opplevelser samtidig som dataene dine holdes sikre."</string>
+    <string name="home_screen_footer_link" msgid="3276430842054286014">"Mer om Health Connect"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"Dataene dine og hvilke datakilder som har tilgang til dem"</string>
+    <string name="recent_access_summary" msgid="3933708982145999939">"Apper som nylig har brukt dataene dine"</string>
+    <string name="home_devices_summary" msgid="6056984338393523399">"Gjennomgå enheter som kan lese helsedata"</string>
+    <string name="empty_apps_section_title" msgid="1808646811838427261">"Installer apper som fungerer med Health Connect, for å se dem her"</string>
+    <string name="empty_apps_section_link" msgid="5227373618435407625">"Se kompatible apper"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Se flere helseapper"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"Ikke tilkoblet"</string>
+    <string name="connect_app_button_content_description" msgid="8652692724367722351">"Klikk for å koble denne appen til Health Connect"</string>
+    <string name="devices_screen_description" msgid="5009317766902606842">"Kontroller hvilke enheter som kan synkronisere data med Health Connect"</string>
+    <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Slått på"</string>
+    <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Ikke slått på"</string>
+    <string name="devices_this_phone" msgid="2739727630674436885">"Denne telefonen"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Enhetstilgang"</string>
+    <string name="manage_device_settings" msgid="5021760675216854323">"<xliff:g id="DDP_NAME">%1$s</xliff:g>-innstillinger"</string>
+    <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"<xliff:g id="ENABLED_TYPES">%1$d</xliff:g> av <xliff:g id="ALL_TYPES">%2$d</xliff:g> er aktivert"</string>
+    <string name="device_type_unknown" msgid="3897304904166713087">"Ukjent"</string>
+    <string name="device_type_watch" msgid="8118463935553631704">"Klokke"</string>
+    <string name="device_type_phone" msgid="7916371544302291906">"Telefon"</string>
+    <string name="device_type_scale" msgid="7764152136397378795">"Vekt"</string>
+    <string name="device_type_ring" msgid="2528444249876048468">"Ring"</string>
+    <string name="device_type_head_mounted" msgid="3968068420976829123">"Hodeenhet"</string>
+    <string name="device_type_fitness_band" msgid="6516937392955240647">"Treningsbånd"</string>
+    <string name="device_type_chest_strap" msgid="7278831272805269282">"Brystrem"</string>
+    <string name="device_type_smart_display" msgid="1675362583797329596">"Smartskjerm"</string>
+    <string name="device_type_consumer_medical_device" msgid="935607930814394009">"Medisinsk utstyr for forbrukere"</string>
+    <string name="device_type_glasses" msgid="8479316844380873535">"Briller"</string>
+    <string name="device_type_hearable" msgid="9068385110951052438">"Høreenhet"</string>
+    <string name="device_type_fitness_machine" msgid="5005606659749314561">"Treningsmaskin"</string>
+    <string name="device_type_fitness_equipment" msgid="4702700814093068235">"Treningsutstyr"</string>
+    <string name="device_type_portable_computer" msgid="9003721967778945730">"Bærbar datamaskin"</string>
+    <string name="device_type_meter" msgid="3409050593674148325">"Måleenhet"</string>
+    <string name="banner_default_dismiss_button" msgid="3193723491836994371">"Ikke nå"</string>
+    <string name="all_symptoms_uppercase_label" msgid="8536062555780157046">"Alle symptomer"</string>
+    <string name="symptoms_lowercase_label" msgid="767123038349492995">"symptomer"</string>
+    <string name="acne_read_content_description" msgid="1176708404029936065">"Lesing av akne"</string>
+    <string name="acne_write_content_description" msgid="9221785868351412493">"Skriving av akne"</string>
+    <string name="brittle_nails_read_content_description" msgid="423745726647038216">"Lesing av skjøre negler"</string>
+    <string name="brittle_nails_write_content_description" msgid="1804481735143147688">"Skriving av skjøre negler"</string>
+    <string name="burning_mouth_read_content_description" msgid="2781812616518222842">"Lesing av svie i munnen"</string>
+    <string name="burning_mouth_write_content_description" msgid="2855865249662942197">"Skriving av svie i munnen"</string>
+    <string name="chills_read_content_description" msgid="7244946135559432433">"Lesing av frysninger"</string>
+    <string name="chills_write_content_description" msgid="6478646233405107436">"Skriving av frysninger"</string>
+    <string name="dehydration_read_content_description" msgid="7633935838518756206">"Lesing av dehydrering"</string>
+    <string name="dehydration_write_content_description" msgid="541514183036921571">"Skriving av dehydrering"</string>
+    <string name="dry_skin_read_content_description" msgid="6798683159412202977">"Lesing av tørr hud"</string>
+    <string name="dry_skin_write_content_description" msgid="1312998001092991619">"Skriving av tørr hud"</string>
+    <string name="fever_read_content_description" msgid="3385209639730909489">"Lesing av feber"</string>
+    <string name="fever_write_content_description" msgid="8440573327719878961">"Skriving av feber"</string>
+    <string name="joint_pain_read_content_description" msgid="2932523124488927967">"Lesing av leddsmerter"</string>
+    <string name="joint_pain_write_content_description" msgid="7405551860978844535">"Skriving av leddsmerter"</string>
+    <string name="joint_stiffness_read_content_description" msgid="2132696730582070534">"Lesing av stive ledd"</string>
+    <string name="joint_stiffness_write_content_description" msgid="7556318646656369856">"Skriving av stive ledd"</string>
+    <string name="muscle_pain_read_content_description" msgid="3116385630330673084">"Lesing av muskelsmerter"</string>
+    <string name="muscle_pain_write_content_description" msgid="2544204740665773272">"Skriving av muskelsmerter"</string>
+    <string name="loss_of_consciousness_read_content_description" msgid="8346630124770268372">"Lesing av tap av bevissthet"</string>
+    <string name="loss_of_consciousness_write_content_description" msgid="1959348657257573252">"Skriving av tap av bevissthet"</string>
+    <string name="reduced_capacity_for_exercise_read_content_description" msgid="2246901110448734533">"Lesing av redusert treningskapasitet"</string>
+    <string name="reduced_capacity_for_exercise_write_content_description" msgid="8119106053737965766">"Skriving av redusert treningskapasitet"</string>
+    <string name="unexplained_weight_changes_read_content_description" msgid="7644187172731376645">"Lesing av uforklarte vektendringer"</string>
+    <string name="unexplained_weight_changes_write_content_description" msgid="8744350844236958279">"Skriving av inn uforklarte vektendringer"</string>
+    <string name="generalized_body_ache_read_content_description" msgid="3132494584303814009">"Lesing av generelt vondt i kroppen"</string>
+    <string name="generalized_body_ache_write_content_description" msgid="4282920161878530009">"Skriving av generelt vondt i kroppen"</string>
+    <string name="fatigue_read_content_description" msgid="8447413794808220408">"Lesing av utmattelse"</string>
+    <string name="fatigue_write_content_description" msgid="3000326883358951973">"Skriving av utmattelse"</string>
+    <string name="constipation_read_content_description" msgid="4024154136010015370">"Lesing av forstoppelse"</string>
+    <string name="constipation_write_content_description" msgid="9059835998017996999">"Skriving av forstoppelse"</string>
+    <string name="diarrhea_read_content_description" msgid="6643311788778713543">"Lesing av diaré"</string>
+    <string name="diarrhea_write_content_description" msgid="2525160401458506448">"Skriving av diaré"</string>
+    <string name="loss_of_appetite_read_content_description" msgid="5825568361431664706">"Lesing av apetittap"</string>
+    <string name="loss_of_appetite_write_content_description" msgid="7370817778828856877">"Skriving av apetittap"</string>
+    <string name="nausea_read_content_description" msgid="7696809485706809234">"Lesing av kvalme"</string>
+    <string name="nausea_write_content_description" msgid="7956853318058549079">"Skriving av kvalme"</string>
+    <string name="stomach_ache_read_content_description" msgid="6960461949095524373">"Lesing av magesmerter"</string>
+    <string name="stomach_ache_write_content_description" msgid="4822349196740130790">"Skriving av magesmerter"</string>
+    <string name="vomiting_read_content_description" msgid="6425637340168306118">"Lesing av oppkast"</string>
+    <string name="vomiting_write_content_description" msgid="2768436321239967229">"Skriving av oppkast"</string>
+    <string name="chest_pain_read_content_description" msgid="5388099127082653993">"Lesing av brystsmerter"</string>
+    <string name="chest_pain_write_content_description" msgid="7570421665813979598">"Skriving av brystsmerter"</string>
+    <string name="chest_tightness_read_content_description" msgid="3234587929340517638">"Lesing av tetthet i brystet"</string>
+    <string name="chest_tightness_write_content_description" msgid="3365518444505217882">"Skriving av tetthet i brystet"</string>
+    <string name="cough_read_content_description" msgid="4834360757270578547">"Lesing av hosting"</string>
+    <string name="cough_write_content_description" msgid="2927943192149715422">"Skriving av hosting"</string>
+    <string name="heart_palpitations_read_content_description" msgid="5830132363981902576">"Lesing av hjertebank"</string>
+    <string name="heart_palpitations_write_content_description" msgid="6195434828951874561">"Skriving av hjertebank"</string>
+    <string name="shortness_of_breath_read_content_description" msgid="5285037217314042125">"Lesing av kortpustethet"</string>
+    <string name="shortness_of_breath_write_content_description" msgid="1812050225998794712">"Skriving av kortpustethet"</string>
+    <string name="wheezing_read_content_description" msgid="3698103133045395859">"Lesing av gisping"</string>
+    <string name="wheezing_write_content_description" msgid="3555234332119025686">"Skriving av gisping"</string>
+    <string name="heartburn_read_content_description" msgid="4650825508743336439">"Lesing av halsbrann"</string>
+    <string name="heartburn_write_content_description" msgid="1857706822547818187">"Skriving av halsbrann"</string>
+    <string name="skipped_heartbeat_read_content_description" msgid="4732209374634649857">"Lesing av hjerteslag som hoppes over"</string>
+    <string name="skipped_heartbeat_write_content_description" msgid="834686289232563614">"Skriving av hjerteslag som hoppes over"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_read_content_description" msgid="7616019217735602113">"Lesing av raske, dunkende eller flimrende hjerteslag"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_write_content_description" msgid="271585170557004393">"Skriving av raske, dunkende eller flimrende hjerteslag"</string>
+    <string name="difficulty_swallowing_read_content_description" msgid="3506995529886706872">"Lesing av svelgevansker"</string>
+    <string name="difficulty_swallowing_write_content_description" msgid="4087127686579577768">"Skriving av inn svelgevansker"</string>
+    <string name="dizziness_read_content_description" msgid="2525565486057144416">"Lesing av svimmelhet"</string>
+    <string name="dizziness_write_content_description" msgid="1875365619054873732">"Skriving av svimmelhet"</string>
+    <string name="earaches_read_content_description" msgid="4643142391473401154">"Lesing av øreverk"</string>
+    <string name="earaches_write_content_description" msgid="3551386029980258801">"Skriving av øreverk"</string>
+    <string name="hair_loss_read_content_description" msgid="4057044821025872986">"Lesing av hårtap"</string>
+    <string name="hair_loss_write_content_description" msgid="7387442867237711823">"Skriving av hårtap"</string>
+    <string name="headache_read_content_description" msgid="7485283472508878298">"Lesing av hodepine"</string>
+    <string name="headache_write_content_description" msgid="720183844750746485">"Skriving av hodepine"</string>
+    <string name="runny_nose_read_content_description" msgid="443700998701222852">"Lesing av rennende nese"</string>
+    <string name="runny_nose_write_content_description" msgid="6210009950948827090">"Skriving av rennende nese"</string>
+    <string name="sneezing_read_content_description" msgid="1825781985598094799">"Lesing av nysing"</string>
+    <string name="sneezing_write_content_description" msgid="8125072216406958337">"Skriving av nysing"</string>
+    <string name="sore_throat_read_content_description" msgid="7798247670004858562">"Lesing av sår hals"</string>
+    <string name="sore_throat_write_content_description" msgid="6058043292544091397">"Skriving av sår hals"</string>
+    <string name="stuffy_nose_read_content_description" msgid="6604212451531546331">"Lesing av tett nese"</string>
+    <string name="stuffy_nose_write_content_description" msgid="6950875986047625521">"Skriving av tett nese"</string>
+    <string name="back_pain_read_content_description" msgid="1176155927269014089">"Lesing av ryggsmerter"</string>
+    <string name="back_pain_write_content_description" msgid="6282959987099901645">"Skriving av ryggsmerter"</string>
+    <string name="lower_back_pain_read_content_description" msgid="1437405008757136462">"Lesing av smerter i korsryggen"</string>
+    <string name="lower_back_pain_write_content_description" msgid="3519700764000282215">"Skriving av smerter i korsryggen"</string>
+    <string name="hot_flashes_read_content_description" msgid="2229463748079331513">"Lesing av hetetokter"</string>
+    <string name="hot_flashes_write_content_description" msgid="441093768815039294">"Skriving av hetetokter"</string>
+    <string name="night_sweats_read_content_description" msgid="7644094250441074129">"Lesing av nattesvette"</string>
+    <string name="night_sweats_write_content_description" msgid="7501357533280452509">"Skriving av nattesvette"</string>
+    <string name="water_retention_read_content_description" msgid="211789030125880649">"Lesing av vannretensjon"</string>
+    <string name="water_retention_write_content_description" msgid="7109328727506593781">"Skriving av vannretensjon"</string>
+    <string name="cravings_read_content_description" msgid="9098905292448612603">"Lesing av matsug"</string>
+    <string name="cravings_write_content_description" msgid="7932335159387976333">"Skriving av matsug"</string>
+    <string name="bloating_read_content_description" msgid="8942780558464500997">"Lesing av oppblåsthet"</string>
+    <string name="bloating_write_content_description" msgid="5014366726518564943">"Skriving av oppblåsthet"</string>
+    <string name="cramps_read_content_description" msgid="5853663240074256855">"Lesing av kramper"</string>
+    <string name="cramps_write_content_description" msgid="6777230560926849939">"Skriving av kramper"</string>
+    <string name="abdominal_pain_read_content_description" msgid="6331928351160142817">"Lesing av magesmerter"</string>
+    <string name="abdominal_pain_write_content_description" msgid="9213133328064016367">"Skriving av magesmerter"</string>
+    <string name="breast_tenderness_read_content_description" msgid="1556133668276886256">"Lesing av ømme bryster"</string>
+    <string name="breast_tenderness_write_content_description" msgid="5405234499024881940">"Skriving av ømme bryster"</string>
+    <string name="pelvic_pain_read_content_description" msgid="8872893212311881743">"Lesing av bekkensmerter"</string>
+    <string name="pelvic_pain_write_content_description" msgid="8482016412474126674">"Skriving av bekkensmerter"</string>
+    <string name="vaginal_dryness_read_content_description" msgid="21587787265978758">"Lesing av tørrhet i skjeden"</string>
+    <string name="vaginal_dryness_write_content_description" msgid="7639415261021656468">"Skriving av tørrhet i skjeden"</string>
+    <string name="vaginal_itchiness_read_content_description" msgid="6027886706003079912">"Lesing av kløe i skjeden"</string>
+    <string name="vaginal_itchiness_write_content_description" msgid="6833099607694941406">"Skriving av kløe i skjeden"</string>
+    <string name="brain_fog_read_content_description" msgid="4240133221789017568">"Lesing av hjernetåke"</string>
+    <string name="brain_fog_write_content_description" msgid="354508934978268288">"Skriving av hjernetåke"</string>
+    <string name="mood_change_read_content_description" msgid="5114563193264125173">"Lesing av humørendringer"</string>
+    <string name="mood_change_write_content_description" msgid="7613564641235985120">"Skriving av humørendringer"</string>
+    <string name="memory_lapse_read_content_description" msgid="3639865098888366357">"Lesing av hukommelsessvikt"</string>
+    <string name="memory_lapse_write_content_description" msgid="211569063190179476">"Skriving av hukommelsessvikt"</string>
+    <string name="sleepiness_read_content_description" msgid="797381777988304669">"Lesing av søvnighet"</string>
+    <string name="sleepiness_write_content_description" msgid="888236364245216476">"Skriving av søvnighet"</string>
+    <string name="sleep_changes_read_content_description" msgid="277237231470749744">"Lesing av søvnendringer"</string>
+    <string name="sleep_changes_write_content_description" msgid="9078270254664653838">"Skriving av søvnendringer"</string>
+    <string name="insomnia_read_content_description" msgid="5225449618972721129">"Lesing av søvnløshet"</string>
+    <string name="insomnia_write_content_description" msgid="4237153589826489083">"Skriving av søvnløshet"</string>
+    <string name="snore_read_content_description" msgid="3447953925696237628">"Lesing av snorking"</string>
+    <string name="snore_write_content_description" msgid="959354771204900433">"Skriving av snorking"</string>
+    <string name="acne_uppercase_label" msgid="60568062993817483">"Akne"</string>
+    <string name="acne_lowercase_label" msgid="5301949536428255159">"akne"</string>
+    <string name="abdominal_pain_uppercase_label" msgid="442393846492385702">"Magesmerter"</string>
+    <string name="abdominal_pain_lowercase_label" msgid="4136643670361233063">"magesmerter"</string>
+    <string name="back_pain_uppercase_label" msgid="6034795846635350255">"Ryggsmerter"</string>
+    <string name="back_pain_lowercase_label" msgid="7487168354843582888">"ryggsmerter"</string>
+    <string name="bloating_uppercase_label" msgid="2827024204358491650">"Oppblåsthet"</string>
+    <string name="bloating_lowercase_label" msgid="4108236897678347488">"oppblåsthet"</string>
+    <string name="brain_fog_uppercase_label" msgid="3782508630097437711">"Hjernetåke"</string>
+    <string name="brain_fog_lowercase_label" msgid="8018499987092429724">"hjernetåke"</string>
+    <string name="breast_tenderness_uppercase_label" msgid="3633574517042452397">"Ømme bryster"</string>
+    <string name="breast_tenderness_lowercase_label" msgid="3745105353936751222">"ømme bryster"</string>
+    <string name="brittle_nails_uppercase_label" msgid="7290899807816681152">"Skjøre negler"</string>
+    <string name="brittle_nails_lowercase_label" msgid="43861645923597496">"skjøre negler"</string>
+    <string name="burning_mouth_uppercase_label" msgid="8975226712238467359">"Svie i munnen"</string>
+    <string name="burning_mouth_lowercase_label" msgid="3378970972990933484">"svie i munnen"</string>
+    <string name="chest_pain_uppercase_label" msgid="8091501402224214622">"Brystsmerter"</string>
+    <string name="chest_pain_lowercase_label" msgid="8817807562310689177">"brystsmerter"</string>
+    <string name="chest_tightness_uppercase_label" msgid="8988021502622503503">"Tetthet i brystet"</string>
+    <string name="chest_tightness_lowercase_label" msgid="1770063390635610292">"tetthet i brystet"</string>
+    <string name="chills_uppercase_label" msgid="4320786490882838834">"Frysninger"</string>
+    <string name="chills_lowercase_label" msgid="1306612496314055832">"frysninger"</string>
+    <string name="constipation_uppercase_label" msgid="7245001778443725742">"Forstoppelse"</string>
+    <string name="constipation_lowercase_label" msgid="6217542866033766747">"forstoppelse"</string>
+    <string name="cough_uppercase_label" msgid="5570609736970603012">"Hosting"</string>
+    <string name="cough_lowercase_label" msgid="459638956679172779">"hosting"</string>
+    <string name="cramps_uppercase_label" msgid="5162905309136173937">"Kramper"</string>
+    <string name="cramps_lowercase_label" msgid="4644485808002493449">"kramper"</string>
+    <string name="cravings_uppercase_label" msgid="4754194354806284307">"Matsug"</string>
+    <string name="cravings_lowercase_label" msgid="5836041614136287213">"matsug"</string>
+    <string name="dehydration_uppercase_label" msgid="10278239942824711">"Dehydrering"</string>
+    <string name="dehydration_lowercase_label" msgid="8692632632276643276">"dehydrering"</string>
+    <string name="diarrhea_uppercase_label" msgid="6310170127529968752">"Diaré"</string>
+    <string name="diarrhea_lowercase_label" msgid="5938774694742839016">"diaré"</string>
+    <string name="difficulty_swallowing_uppercase_label" msgid="3546617155300878657">"Svelgevansker"</string>
+    <string name="difficulty_swallowing_lowercase_label" msgid="4980631237611433200">"svelgevansker"</string>
+    <string name="dizziness_uppercase_label" msgid="8129950094459563983">"Svimmelhet"</string>
+    <string name="dizziness_lowercase_label" msgid="3462347558609662379">"svimmelhet"</string>
+    <string name="dry_skin_uppercase_label" msgid="4542430684082075550">"Tørr hud"</string>
+    <string name="dry_skin_lowercase_label" msgid="6892264917735291961">"tørr hud"</string>
+    <string name="earaches_uppercase_label" msgid="107701950625572701">"Øreverk"</string>
+    <string name="earaches_lowercase_label" msgid="6240790850403958317">"øreverk"</string>
+    <string name="fatigue_uppercase_label" msgid="7514286788083426578">"Utmattelse"</string>
+    <string name="fatigue_lowercase_label" msgid="2669560685808367387">"utmattelse"</string>
+    <string name="fever_uppercase_label" msgid="6889273008212535253">"Feber"</string>
+    <string name="fever_lowercase_label" msgid="3634400562894397159">"feber"</string>
+    <string name="generalized_body_ache_uppercase_label" msgid="2171378172300618053">"Generelt vondt i kroppen"</string>
+    <string name="generalized_body_ache_lowercase_label" msgid="1725534000111875030">"generelt vondt i kroppen"</string>
+    <string name="hair_loss_uppercase_label" msgid="6359351347019795813">"Hårtap"</string>
+    <string name="hair_loss_lowercase_label" msgid="2764498189966225461">"hårtap"</string>
+    <string name="headache_uppercase_label" msgid="863800537735413054">"Hodepine"</string>
+    <string name="headache_lowercase_label" msgid="6564231905087583135">"hodepine"</string>
+    <string name="heartburn_uppercase_label" msgid="1170571383460859644">"Halsbrann"</string>
+    <string name="heartburn_lowercase_label" msgid="6235983036978705474">"halsbrann"</string>
+    <string name="heart_palpitations_uppercase_label" msgid="2026400872833911547">"Hjertebank"</string>
+    <string name="heart_palpitations_lowercase_label" msgid="1468243523322721340">"hjertebank"</string>
+    <string name="hot_flashes_uppercase_label" msgid="2410116266729711836">"Hetetokter"</string>
+    <string name="hot_flashes_lowercase_label" msgid="6485269554856410007">"hetetokter"</string>
+    <string name="insomnia_uppercase_label" msgid="4946197328995261738">"Søvnløshet"</string>
+    <string name="insomnia_lowercase_label" msgid="3742025423716451058">"søvnløshet"</string>
+    <string name="joint_pain_uppercase_label" msgid="7693454621285586935">"Leddsmerter"</string>
+    <string name="joint_pain_lowercase_label" msgid="1877680075365305488">"leddsmerter"</string>
+    <string name="joint_stiffness_uppercase_label" msgid="5230114867081881444">"Stive ledd"</string>
+    <string name="joint_stiffness_lowercase_label" msgid="8766445235392409480">"stive ledd"</string>
+    <string name="loss_of_appetite_uppercase_label" msgid="4023141061302523950">"Appetittap"</string>
+    <string name="loss_of_appetite_lowercase_label" msgid="7558077308061468558">"apetittap"</string>
+    <string name="loss_of_consciousness_uppercase_label" msgid="4195502722277905266">"Tap av bevissthet"</string>
+    <string name="loss_of_consciousness_lowercase_label" msgid="4822860811117141611">"tap av bevissthet"</string>
+    <string name="lower_back_pain_uppercase_label" msgid="2307572603791750654">"Smerter i korsryggen"</string>
+    <string name="lower_back_pain_lowercase_label" msgid="940765534682997044">"smerter i korsryggen"</string>
+    <string name="memory_lapse_uppercase_label" msgid="241393771674969441">"Hukommelsessvikt"</string>
+    <string name="memory_lapse_lowercase_label" msgid="5590619293782264318">"hukommelsessvikt"</string>
+    <string name="mood_change_uppercase_label" msgid="6591596468077187132">"Humørendringer"</string>
+    <string name="mood_change_lowercase_label" msgid="5154765930188874067">"humørendringer"</string>
+    <string name="muscle_pain_uppercase_label" msgid="2470771124188001900">"Muskelsmerter"</string>
+    <string name="muscle_pain_lowercase_label" msgid="7842677871351347822">"muskelsmerter"</string>
+    <string name="nausea_uppercase_label" msgid="8384006696113532259">"Kvalme"</string>
+    <string name="nausea_lowercase_label" msgid="8182471893071968504">"kvalme"</string>
+    <string name="night_sweats_uppercase_label" msgid="6177687233700001658">"Nattesvette"</string>
+    <string name="night_sweats_lowercase_label" msgid="5041101323453286082">"nattesvette"</string>
+    <string name="pelvic_pain_uppercase_label" msgid="9057761232218571640">"Bekkensmerter"</string>
+    <string name="pelvic_pain_lowercase_label" msgid="8993103170034473121">"bekkensmerter"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_uppercase_label" msgid="2029088854167004239">"Raske, dunkende eller flimrende hjerteslag"</string>
+    <string name="rapid_pounding_or_fluttering_heartbeat_lowercase_label" msgid="5744229600679518473">"raske, dunkende eller flimrende hjerteslag"</string>
+    <string name="reduced_capacity_for_exercise_uppercase_label" msgid="7471254320615756463">"Redusert treningskapasitet"</string>
+    <string name="reduced_capacity_for_exercise_lowercase_label" msgid="3820574649548616546">"redusert treningskapasitet"</string>
+    <string name="runny_nose_uppercase_label" msgid="6561156187042071551">"Rennende nese"</string>
+    <string name="runny_nose_lowercase_label" msgid="2214697492382685914">"rennende nese"</string>
+    <string name="shortness_of_breath_uppercase_label" msgid="3747502224212110471">"Kortpustethet"</string>
+    <string name="shortness_of_breath_lowercase_label" msgid="3970444639088619346">"kortpustethet"</string>
+    <string name="skipped_heartbeat_uppercase_label" msgid="1004040920818222022">"Hjerteslag som hoppes over"</string>
+    <string name="skipped_heartbeat_lowercase_label" msgid="2446049805930852514">"hjerteslag som hoppes over"</string>
+    <string name="sleep_changes_uppercase_label" msgid="817870703301327111">"Søvnendringer"</string>
+    <string name="sleep_changes_lowercase_label" msgid="8606593835222848643">"søvnendringer"</string>
+    <string name="sleepiness_uppercase_label" msgid="8292543897598171825">"Søvnighet"</string>
+    <string name="sleepiness_lowercase_label" msgid="7563434619994665081">"søvnighet"</string>
+    <string name="sneezing_uppercase_label" msgid="3559089195823390830">"Nysing"</string>
+    <string name="sneezing_lowercase_label" msgid="4614496100578986753">"nysing"</string>
+    <string name="snore_uppercase_label" msgid="5408933698329003980">"Snorking"</string>
+    <string name="snore_lowercase_label" msgid="4813706716393000341">"snorking"</string>
+    <string name="sore_throat_uppercase_label" msgid="7652461264264564339">"Sår hals"</string>
+    <string name="sore_throat_lowercase_label" msgid="2671417552726018944">"sår hals"</string>
+    <string name="stomach_ache_uppercase_label" msgid="8450868632465837793">"Magesmerter"</string>
+    <string name="stomach_ache_lowercase_label" msgid="3263518334946627327">"magesmerter"</string>
+    <string name="stuffy_nose_uppercase_label" msgid="4216439398397550673">"Tett nese"</string>
+    <string name="stuffy_nose_lowercase_label" msgid="346310767340271161">"tett nese"</string>
+    <string name="unexplained_weight_changes_uppercase_label" msgid="1882204558194305221">"Uforklarte vektendringer"</string>
+    <string name="unexplained_weight_changes_lowercase_label" msgid="8433998024876395101">"uforklarte vektendringer"</string>
+    <string name="vaginal_dryness_uppercase_label" msgid="4256721076420375400">"Tørrhet i skjeden"</string>
+    <string name="vaginal_dryness_lowercase_label" msgid="1329282833647595593">"tørrhet i skjeden"</string>
+    <string name="vaginal_itchiness_uppercase_label" msgid="2843508264503404145">"Kløe i skjeden"</string>
+    <string name="vaginal_itchiness_lowercase_label" msgid="4569019157289060524">"kløe i skjeden"</string>
+    <string name="vomiting_uppercase_label" msgid="258794137964470267">"Oppkast"</string>
+    <string name="vomiting_lowercase_label" msgid="2520559377010270583">"oppkast"</string>
+    <string name="water_retention_uppercase_label" msgid="4748866467103152119">"Vannretensjon"</string>
+    <string name="water_retention_lowercase_label" msgid="3738721149186742861">"vannretensjon"</string>
+    <string name="wheezing_uppercase_label" msgid="2837114949197811787">"Gisping"</string>
+    <string name="wheezing_lowercase_label" msgid="1278548371813007771">"gisping"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> av <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> er valgt"</string>
+    <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Datakategori for dette aggregeringskortet"</string>
 </resources>

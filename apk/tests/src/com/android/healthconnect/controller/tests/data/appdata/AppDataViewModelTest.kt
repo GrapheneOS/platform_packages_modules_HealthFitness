@@ -16,36 +16,30 @@
 package com.android.healthconnect.controller.tests.data.appdata
 
 import android.content.Context
-import android.health.connect.HealthConnectManager
 import android.health.connect.HealthDataCategory
-import android.health.connect.HealthPermissionCategory
-import android.health.connect.MedicalResourceTypeInfo
-import android.health.connect.RecordTypeInfoResponse
-import android.health.connect.datatypes.HeartRateRecord
-import android.health.connect.datatypes.MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES
-import android.health.connect.datatypes.Record
-import android.health.connect.datatypes.StepsRecord
-import android.health.connect.datatypes.WeightRecord
-import android.os.OutcomeReceiver
+import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.android.healthconnect.controller.data.appdata.AllDataUseCase
+import com.android.healthconnect.controller.data.api.PermissionTypesPerCategory
 import com.android.healthconnect.controller.data.appdata.AppDataViewModel
-import com.android.healthconnect.controller.data.appdata.PermissionTypesPerCategory
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType.VACCINES
+import com.android.healthconnect.controller.permissions.data.getAllSymptomPermissionTypes
 import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewModel.DeletionScreenState.DELETE
 import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewModel.DeletionScreenState.VIEW
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.MEDICAL
 import com.android.healthconnect.controller.shared.app.AppInfoReader
+import com.android.healthconnect.controller.tests.data.appdata.api.FakeGetAppFitnessPermissionTypesUseCase
+import com.android.healthconnect.controller.tests.data.appdata.api.FakeGetAppMedicalPermissionTypesUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
+import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE_DIFFERENT_APP
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
-import com.android.healthconnect.controller.tests.utils.getDataOrigin
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
@@ -64,11 +58,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.doAnswer
-import org.mockito.Mockito.mock
-import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
@@ -77,25 +66,35 @@ class AppDataViewModelTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
 
+    @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
+
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
+    @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
+
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @BindValue lateinit var appInfoReader: AppInfoReader
 
-    var manager: HealthConnectManager = mock(HealthConnectManager::class.java)
-
+    private val getAppFitnessPermissionTypesWithDataUseCase =
+        fakeUseCaseRule.watch(FakeGetAppFitnessPermissionTypesUseCase())
+    private val getAppMedicalPermissionTypesWithDataUseCase =
+        fakeUseCaseRule.watch(FakeGetAppMedicalPermissionTypesUseCase())
     private lateinit var viewModel: AppDataViewModel
     private lateinit var context: Context
 
     @Before
     fun setup() = runTest {
-        MockitoAnnotations.initMocks(this)
         context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         appInfoReader = createFakeAppInfoReader()
         hiltRule.inject()
         Dispatchers.setMain(testDispatcher)
-        viewModel = AppDataViewModel(appInfoReader, AllDataUseCase(manager, Dispatchers.Main))
+        viewModel =
+            AppDataViewModel(
+                appInfoReader,
+                getAppFitnessPermissionTypesWithDataUseCase,
+                getAppMedicalPermissionTypesWithDataUseCase,
+            )
     }
 
     @After
@@ -104,57 +103,62 @@ class AppDataViewModelTest {
     }
 
     @Test
-    fun noData_returnsEmptyList() = runTest {
-        doAnswer(prepareAnswer(mapOf())).`when`(manager).queryAllRecordTypesInfo(any(), any())
+    fun noData_symptomsFlagEnabled_returnsEmptyList() = runTest {
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            listOf(),
+        )
 
         val testObserver = TestObserver<AppDataViewModel.AppDataState>()
         viewModel.appFitnessData.observeForever(testObserver)
         viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
         advanceUntilIdle()
 
-        val expected =
-            listOf(
-                PermissionTypesPerCategory(HealthDataCategory.ACTIVITY, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.BODY_MEASUREMENTS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.CYCLE_TRACKING, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.NUTRITION, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.SLEEP, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.VITALS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.WELLNESS, listOf()),
-            )
         assertThat(testObserver.getLastValue())
-            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+            .isEqualTo(AppDataViewModel.AppDataState.WithData(listOf()))
     }
 
     @Test
-    fun fitnessData_returnsDataWrittenByGivenApp() = runTest {
-        val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
-            mapOf(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.STEPS,
-                        HealthDataCategory.ACTIVITY,
-                        listOf(
-                            getDataOrigin(TEST_APP_PACKAGE_NAME),
-                            getDataOrigin(TEST_APP_PACKAGE_NAME_2),
-                        ),
-                    ),
-                WeightRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.WEIGHT,
-                        HealthDataCategory.BODY_MEASUREMENTS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME_2))),
-                    ),
-                HeartRateRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.HEART_RATE,
-                        HealthDataCategory.VITALS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME))),
-                    ),
+    fun fitnessData_symptomsFlagEnabled_returnsDataWrittenByGivenApp() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
             )
-        doAnswer(prepareAnswer(recordTypeInfoMap))
-            .`when`(manager)
-            .queryAllRecordTypesInfo(any(), any())
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
 
         val testObserver = TestObserver<AppDataViewModel.AppDataState>()
         viewModel.appFitnessData.observeForever(testObserver)
@@ -167,59 +171,67 @@ class AppDataViewModelTest {
                     HealthDataCategory.ACTIVITY,
                     listOf(FitnessPermissionType.STEPS),
                 ),
-                PermissionTypesPerCategory(HealthDataCategory.BODY_MEASUREMENTS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.CYCLE_TRACKING, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.NUTRITION, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.SLEEP, listOf()),
                 PermissionTypesPerCategory(
                     HealthDataCategory.VITALS,
                     listOf(FitnessPermissionType.HEART_RATE),
                 ),
-                PermissionTypesPerCategory(HealthDataCategory.WELLNESS, listOf()),
+                // Special case for symptoms since we show "All symptoms" on the screen
+                PermissionTypesPerCategory(
+                    HealthDataCategory.SYMPTOMS,
+                    listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
             )
         assertThat(testObserver.getLastValue())
             .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes())
+            .isEqualTo(2 + getAllSymptomPermissionTypes().size)
     }
 
     @Test
-    fun fitnessAndMedicalData_returnsDataWrittenByGivenApp() = runTest {
-        val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
-            mapOf(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.STEPS,
-                        HealthDataCategory.ACTIVITY,
-                        listOf(
-                            getDataOrigin(TEST_APP_PACKAGE_NAME),
-                            getDataOrigin(TEST_APP_PACKAGE_NAME_2),
-                        ),
-                    ),
-                WeightRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.WEIGHT,
-                        HealthDataCategory.BODY_MEASUREMENTS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME_2))),
-                    ),
-                HeartRateRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.HEART_RATE,
-                        HealthDataCategory.VITALS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME))),
-                    ),
-            )
-        val medicalResourceTypeResources: List<MedicalResourceTypeInfo> =
+    fun fitnessAndMedicalData_symptomsFlagEnabled_returnsDataWrittenByGivenApp() = runTest {
+        val permissionTypesPerCategoryForTestApp =
             listOf(
-                MedicalResourceTypeInfo(
-                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                    setOf(TEST_MEDICAL_DATA_SOURCE),
-                )
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
             )
-        doAnswer(prepareAnswer(recordTypeInfoMap))
-            .`when`(manager)
-            .queryAllRecordTypesInfo(any(), any())
-        doAnswer(prepareAnswer(medicalResourceTypeResources))
-            .`when`(manager)
-            .queryAllMedicalResourceTypeInfos(any(), any())
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
+        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_MEDICAL_DATA_SOURCE.packageName,
+            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
+        )
 
         val testObserver = TestObserver<AppDataViewModel.AppDataState>()
         viewModel.fitnessAndMedicalData.observeForever(testObserver)
@@ -232,86 +244,57 @@ class AppDataViewModelTest {
                     HealthDataCategory.ACTIVITY,
                     listOf(FitnessPermissionType.STEPS),
                 ),
-                PermissionTypesPerCategory(HealthDataCategory.BODY_MEASUREMENTS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.CYCLE_TRACKING, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.NUTRITION, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.SLEEP, listOf()),
                 PermissionTypesPerCategory(
                     HealthDataCategory.VITALS,
                     listOf(FitnessPermissionType.HEART_RATE),
                 ),
-                PermissionTypesPerCategory(HealthDataCategory.WELLNESS, listOf()),
+                // Special case for symptoms since we show "All symptoms" on the screen
+                PermissionTypesPerCategory(
+                    HealthDataCategory.SYMPTOMS,
+                    listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
                 PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)),
             )
         assertThat(testObserver.getLastValue())
             .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes())
+            .isEqualTo(3 + getAllSymptomPermissionTypes().size)
     }
 
     @Test
-    fun medicalDataOnly_returnsDataWrittenByGivenApp() = runTest {
-        doAnswer(prepareAnswer(mapOf())).`when`(manager).queryAllRecordTypesInfo(any(), any())
-        val medicalResourceTypeResources: List<MedicalResourceTypeInfo> =
-            listOf(
-                MedicalResourceTypeInfo(
-                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                    setOf(TEST_MEDICAL_DATA_SOURCE),
-                )
-            )
-        doAnswer(prepareAnswer(medicalResourceTypeResources))
-            .`when`(manager)
-            .queryAllMedicalResourceTypeInfos(any(), any())
+    fun medicalDataOnly_symptomsFlagEnabled_returnsDataWrittenByGivenApp() = runTest {
+        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_MEDICAL_DATA_SOURCE.packageName,
+            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
+        )
 
         val testObserver = TestObserver<AppDataViewModel.AppDataState>()
         viewModel.fitnessAndMedicalData.observeForever(testObserver)
         viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
         advanceUntilIdle()
 
-        val expected =
-            listOfNotNull(
-                PermissionTypesPerCategory(HealthDataCategory.ACTIVITY, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.BODY_MEASUREMENTS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.CYCLE_TRACKING, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.NUTRITION, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.SLEEP, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.VITALS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.WELLNESS, listOf()),
-                PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)),
-            )
+        val expected = listOf(PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)))
         assertThat(testObserver.getLastValue())
             .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(1)
     }
 
     @Test
-    fun medicalDataFromDifferentAppOnly_returnsNoMedicalData() = runTest {
-        doAnswer(prepareAnswer(mapOf())).`when`(manager).queryAllRecordTypesInfo(any(), any())
-        val medicalResourceTypeResources: List<MedicalResourceTypeInfo> =
-            listOf(
-                MedicalResourceTypeInfo(
-                    MEDICAL_RESOURCE_TYPE_VACCINES,
-                    setOf(TEST_MEDICAL_DATA_SOURCE_DIFFERENT_APP),
-                )
-            )
-        doAnswer(prepareAnswer(medicalResourceTypeResources))
-            .`when`(manager)
-            .queryAllMedicalResourceTypeInfos(any(), any())
+    fun medicalDataFromDifferentAppOnly_symptomsFlagEnabled_returnsNoMedicalData() = runTest {
+        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_MEDICAL_DATA_SOURCE_DIFFERENT_APP.packageName,
+            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
+        )
 
         val testObserver = TestObserver<AppDataViewModel.AppDataState>()
         viewModel.fitnessAndMedicalData.observeForever(testObserver)
         viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
         advanceUntilIdle()
 
-        val expected =
-            listOf(
-                PermissionTypesPerCategory(HealthDataCategory.ACTIVITY, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.BODY_MEASUREMENTS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.CYCLE_TRACKING, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.NUTRITION, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.SLEEP, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.VITALS, listOf()),
-                PermissionTypesPerCategory(HealthDataCategory.WELLNESS, listOf()),
-            )
+        val expected = listOf<PermissionTypesPerCategory>()
         assertThat(testObserver.getLastValue())
             .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(0)
     }
 
     @Test
@@ -359,27 +342,33 @@ class AppDataViewModelTest {
 
     @Test
     fun addToDeleteSet_allPermissionTypesSelected_valueUpdatedToTrue() = runTest {
-        val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
-            mapOf(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.STEPS,
-                        HealthDataCategory.ACTIVITY,
-                        listOf(
-                            getDataOrigin(TEST_APP_PACKAGE_NAME),
-                            getDataOrigin(TEST_APP_PACKAGE_NAME_2),
-                        ),
-                    ),
-                HeartRateRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.HEART_RATE,
-                        HealthDataCategory.VITALS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME))),
-                    ),
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
             )
-        doAnswer(prepareAnswer(recordTypeInfoMap))
-            .`when`(manager)
-            .queryAllRecordTypesInfo(any(), any())
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                )
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
 
         viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
         viewModel.addToDeletionSet(FitnessPermissionType.STEPS)
@@ -391,27 +380,33 @@ class AppDataViewModelTest {
 
     @Test
     fun removeFromDeleteSet_allPermissionTypesSelected_valueUpdatedToFalse() = runTest {
-        val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
-            mapOf(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.STEPS,
-                        HealthDataCategory.ACTIVITY,
-                        listOf(
-                            getDataOrigin(TEST_APP_PACKAGE_NAME),
-                            getDataOrigin(TEST_APP_PACKAGE_NAME_2),
-                        ),
-                    ),
-                HeartRateRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.HEART_RATE,
-                        HealthDataCategory.VITALS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME))),
-                    ),
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
             )
-        doAnswer(prepareAnswer(recordTypeInfoMap))
-            .`when`(manager)
-            .queryAllRecordTypesInfo(any(), any())
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                )
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
 
         viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
         viewModel.addToDeletionSet(FitnessPermissionType.STEPS)
@@ -426,34 +421,38 @@ class AppDataViewModelTest {
     }
 
     @Test
-    fun getNumOfPermissionTypes_returnsCorrect() = runTest {
-        val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
-            mapOf(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.STEPS,
-                        HealthDataCategory.ACTIVITY,
-                        listOf(
-                            getDataOrigin(TEST_APP_PACKAGE_NAME),
-                            getDataOrigin(TEST_APP_PACKAGE_NAME_2),
-                        ),
-                    ),
-                WeightRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.WEIGHT,
-                        HealthDataCategory.BODY_MEASUREMENTS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME))),
-                    ),
-                HeartRateRecord::class.java to
-                    RecordTypeInfoResponse(
-                        HealthPermissionCategory.HEART_RATE,
-                        HealthDataCategory.VITALS,
-                        listOf((getDataOrigin(TEST_APP_PACKAGE_NAME))),
-                    ),
+    fun getNumOfPermissionTypes_withoutSymptoms_returnsCorrect() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
             )
-        doAnswer(prepareAnswer(recordTypeInfoMap))
-            .`when`(manager)
-            .queryAllRecordTypesInfo(any(), any())
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                )
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
 
         viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
         advanceUntilIdle()
@@ -461,25 +460,374 @@ class AppDataViewModelTest {
         assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(3)
     }
 
-    private fun prepareAnswer(
-        recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse>
-    ): (InvocationOnMock) -> Map<Class<out Record>, RecordTypeInfoResponse> {
-        val answer = { args: InvocationOnMock ->
-            val receiver = args.arguments[1] as OutcomeReceiver<Any?, *>
-            receiver.onResult(recordTypeInfoMap)
-            recordTypeInfoMap
-        }
-        return answer
+    @Test
+    fun getNumOfPermissionTypes_withSymptoms_returnsCorrect() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
+
+        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        assertThat(viewModel.getTheNumOfPermissionTypes())
+            .isEqualTo(3 + getAllSymptomPermissionTypes().size)
     }
 
-    private fun prepareAnswer(
-        MedicalResourceTypeInfo: List<MedicalResourceTypeInfo>
-    ): (InvocationOnMock) -> List<MedicalResourceTypeInfo> {
-        val answer = { args: InvocationOnMock ->
-            val receiver = args.arguments[1] as OutcomeReceiver<Any?, *>
-            receiver.onResult(MedicalResourceTypeInfo)
-            MedicalResourceTypeInfo
-        }
-        return answer
+    @Test
+    fun prepareDeletionType_withAllSymptoms_returnsAllSymptomTypes() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
+
+        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
+        viewModel.fitnessAndMedicalData.observeForever(testObserver)
+        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val expected =
+            listOf(
+                PermissionTypesPerCategory(
+                    HealthDataCategory.ACTIVITY,
+                    listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    HealthDataCategory.VITALS,
+                    listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                // Special case for symptoms since we show "All symptoms" on the screen
+                PermissionTypesPerCategory(
+                    HealthDataCategory.SYMPTOMS,
+                    listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        assertThat(testObserver.getLastValue())
+            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes())
+            .isEqualTo(2 + getAllSymptomPermissionTypes().size)
+        viewModel.loadAppInfo(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+        viewModel.addToDeletionSet(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
+        val deletionType = viewModel.prepareDeletionType()
+        val expectedSymptomTypes = getAllSymptomPermissionTypes()
+        assertThat(deletionType).isNotNull()
+        assertThat(deletionType!!.healthPermissionTypes)
+            .containsExactlyElementsIn(expectedSymptomTypes)
+        assertThat(deletionType.totalPermissionTypes)
+            .isEqualTo(2 + getAllSymptomPermissionTypes().size)
+        assertThat(deletionType.packageName).isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(deletionType.appName).isEqualTo(TEST_APP_NAME)
+    }
+
+    @Test
+    fun prepareDeletionType_withoutSymptoms_returnsSelectedTypes() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
+
+        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
+        viewModel.fitnessAndMedicalData.observeForever(testObserver)
+        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val expected =
+            listOf(
+                PermissionTypesPerCategory(
+                    HealthDataCategory.ACTIVITY,
+                    listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    HealthDataCategory.VITALS,
+                    listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                // Special case for symptoms since we show "All symptoms" on the screen
+                PermissionTypesPerCategory(
+                    HealthDataCategory.SYMPTOMS,
+                    listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        assertThat(testObserver.getLastValue())
+            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes())
+            .isEqualTo(2 + getAllSymptomPermissionTypes().size)
+        viewModel.loadAppInfo(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        viewModel.addToDeletionSet(FitnessPermissionType.STEPS)
+        viewModel.addToDeletionSet(FitnessPermissionType.HEART_RATE)
+        val deletionType = viewModel.prepareDeletionType()
+        assertThat(deletionType).isNotNull()
+        assertThat(deletionType!!.healthPermissionTypes)
+            .containsExactly(FitnessPermissionType.STEPS, FitnessPermissionType.HEART_RATE)
+        assertThat(deletionType.totalPermissionTypes)
+            .isEqualTo(2 + getAllSymptomPermissionTypes().size)
+        assertThat(deletionType.packageName).isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(deletionType.appName).isEqualTo(TEST_APP_NAME)
+    }
+
+    @Test
+    fun prepareDeletionType_medicalAndFitness_setsCorrectly() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+            )
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
+        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_MEDICAL_DATA_SOURCE.packageName,
+            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
+        )
+
+        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
+        viewModel.fitnessAndMedicalData.observeForever(testObserver)
+        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val expected =
+            listOf(
+                PermissionTypesPerCategory(
+                    HealthDataCategory.ACTIVITY,
+                    listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    HealthDataCategory.VITALS,
+                    listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                // Special case for symptoms since we show "All symptoms" on the screen
+                PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)),
+            )
+        assertThat(testObserver.getLastValue())
+            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes()).isEqualTo(3)
+        viewModel.loadAppInfo(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+        // Now add to deletion set
+        viewModel.addToDeletionSet(FitnessPermissionType.STEPS)
+        viewModel.addToDeletionSet(VACCINES)
+        val deletionType = viewModel.prepareDeletionType()
+        assertThat(deletionType).isNotNull()
+        assertThat(deletionType!!.healthPermissionTypes)
+            .containsExactly(FitnessPermissionType.STEPS, VACCINES)
+        assertThat(deletionType.totalPermissionTypes).isEqualTo(3)
+        assertThat(deletionType.packageName).isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(deletionType.appName).isEqualTo(TEST_APP_NAME)
+    }
+
+    @Test
+    fun prepareDeletionType_symptomsOnly_setsCorrectly() = runTest {
+        val permissionTypesPerCategoryForTestApp =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.VITALS,
+                    data = listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+
+        val permissionTypesPerCategoryForTestApp2 =
+            listOf(
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.ACTIVITY,
+                    data = listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.BODY_MEASUREMENTS,
+                    data = listOf(FitnessPermissionType.WEIGHT),
+                ),
+                PermissionTypesPerCategory(
+                    category = HealthDataCategory.SYMPTOMS,
+                    data = listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+            )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME,
+            permissionTypesPerCategoryForTestApp,
+        )
+        getAppFitnessPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_APP_PACKAGE_NAME_2,
+            permissionTypesPerCategoryForTestApp2,
+        )
+        getAppMedicalPermissionTypesWithDataUseCase.setPermissionTypesForApp(
+            TEST_MEDICAL_DATA_SOURCE.packageName,
+            listOf(PermissionTypesPerCategory(category = MEDICAL, data = listOf(VACCINES))),
+        )
+
+        val testObserver = TestObserver<AppDataViewModel.AppDataState>()
+        viewModel.fitnessAndMedicalData.observeForever(testObserver)
+        viewModel.loadAppData(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val expected =
+            listOf(
+                PermissionTypesPerCategory(
+                    HealthDataCategory.ACTIVITY,
+                    listOf(FitnessPermissionType.STEPS),
+                ),
+                PermissionTypesPerCategory(
+                    HealthDataCategory.VITALS,
+                    listOf(FitnessPermissionType.HEART_RATE),
+                ),
+                // Special case for symptoms since we show "All symptoms" on the screen
+                PermissionTypesPerCategory(
+                    HealthDataCategory.SYMPTOMS,
+                    listOf(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN),
+                ),
+                PermissionTypesPerCategory(MEDICAL, listOf(VACCINES)),
+            )
+        assertThat(testObserver.getLastValue())
+            .isEqualTo(AppDataViewModel.AppDataState.WithData(expected))
+        assertThat(viewModel.getTheNumOfPermissionTypes())
+            .isEqualTo(3 + getAllSymptomPermissionTypes().size)
+        viewModel.loadAppInfo(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+        // Now add to deletion set
+        viewModel.addToDeletionSet(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
+        val deletionType = viewModel.prepareDeletionType()
+        assertThat(deletionType).isNotNull()
+        assertThat(deletionType!!.healthPermissionTypes)
+            .containsExactlyElementsIn(getAllSymptomPermissionTypes())
+        assertThat(deletionType.totalPermissionTypes)
+            .isEqualTo(3 + getAllSymptomPermissionTypes().size)
+        assertThat(deletionType.packageName).isEqualTo(TEST_APP_PACKAGE_NAME)
+        assertThat(deletionType.appName).isEqualTo(TEST_APP_NAME)
     }
 }

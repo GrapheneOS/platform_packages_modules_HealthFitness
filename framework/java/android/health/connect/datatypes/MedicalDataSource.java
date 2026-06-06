@@ -22,6 +22,7 @@ import static java.util.Objects.hash;
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -168,9 +169,8 @@ public final class MedicalDataSource implements Parcelable {
      * Validates all of the provided {@code ids} are valid.
      *
      * <p>Throws {@link IllegalArgumentException} with all invalid IDs if not.
-     *
-     * @hide
      */
+    @Hide
     public static Set<UUID> validateMedicalDataSourceIds(@NonNull Set<String> ids) {
         Set<String> invalidIds = new HashSet<>();
         Set<UUID> uuids = new HashSet<>();
