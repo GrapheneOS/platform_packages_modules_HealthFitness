@@ -29,15 +29,25 @@ import android.util.Log;
 public class TestAppActivity extends Activity {
     private static final String TAG = TestAppActivity.class.getSimpleName();
 
+    private boolean mFinishCalled = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Intent intent = getIntent();
-        Log.d(TAG, TAG + " onCreate(): " + intent + " - extra: " + intent.getExtras());
-        Intent returnIntent =
-                TestAppHelper.handleRequest(getApplicationContext(), intent.getExtras());
-        // Return the result to the test.
-        setResult(RESULT_OK, returnIntent);
-        finish();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!mFinishCalled) {
+            mFinishCalled = true;
+            Intent intent = getIntent();
+            Log.d(TAG, TAG + " onCreate(): " + intent + " - extra: " + intent.getExtras());
+            Intent returnIntent =
+                    TestAppHelper.handleRequest(getApplicationContext(), intent.getExtras());
+            // Return the result to the test.
+            setResult(RESULT_OK, returnIntent);
+            finish();
+        }
     }
 }
