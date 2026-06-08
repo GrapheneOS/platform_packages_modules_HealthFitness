@@ -165,16 +165,20 @@ public class UpsertMedicalResourcesCtsTest {
 
         // Exceed the quota by using up any remaining quota that accumulated during the previous
         // calls and make one additional call.
-        HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
         UpsertMedicalResourceRequest request =
                 new UpsertMedicalResourceRequest.Builder(
                                 dataSource.getId(), FHIR_VERSION_R4, FHIR_DATA_IMMUNIZATION)
                         .build();
-        int additionalCalls = (int) Math.ceil(remainingQuota) + 1;
+        int additionalCalls = (int) Math.ceil(remainingQuota);
         for (int i = 0; i < additionalCalls; i++) {
+            HealthConnectReceiver<List<MedicalResource>> tempReceiver =
+                    new HealthConnectReceiver<>();
             mManager.upsertMedicalResources(
-                    List.of(request), Executors.newSingleThreadExecutor(), receiver);
+                    List.of(request), Executors.newSingleThreadExecutor(), tempReceiver);
         }
+        HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
+        mManager.upsertMedicalResources(
+                List.of(request), Executors.newSingleThreadExecutor(), receiver);
 
         HealthConnectException exception = receiver.assertAndGetException();
         assertThat(exception.getErrorCode())

@@ -139,12 +139,17 @@ public class DeleteMedicalResourcesByIdsCtsTest {
 
         // Exceed the quota by using up any remaining quota that accumulated during the previous
         // calls and make one additional call.
-        HealthConnectReceiver<Void> callback = new HealthConnectReceiver<>();
-        int additionalCalls = (int) Math.ceil(remainingQuota) + 1;
+        int additionalCalls = (int) Math.ceil(remainingQuota);
         for (int i = 0; i < additionalCalls; i++) {
+            HealthConnectReceiver<Void> tempReceiver = new HealthConnectReceiver<>();
             mManager.deleteMedicalResources(
-                    List.of(getMedicalResourceId()), Executors.newSingleThreadExecutor(), callback);
+                    List.of(getMedicalResourceId()),
+                    Executors.newSingleThreadExecutor(),
+                    tempReceiver);
         }
+        HealthConnectReceiver<Void> callback = new HealthConnectReceiver<>();
+        mManager.deleteMedicalResources(
+                List.of(getMedicalResourceId()), Executors.newSingleThreadExecutor(), callback);
 
         HealthConnectException exception = callback.assertAndGetException();
         assertThat(exception.getErrorCode())
