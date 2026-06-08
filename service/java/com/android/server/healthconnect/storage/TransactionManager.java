@@ -71,8 +71,9 @@ public final class TransactionManager {
         mHealthConnectDatabase.close();
     }
 
-    /** Setup the transaction manager for the new user. */
+    /** Sets up the transaction manager for a new user. */
     public void setupForUser(HealthConnectContext hcContext) {
+        shutDownCurrentUser();
         mHealthConnectDatabase = new HealthConnectDatabase(hcContext);
     }
 
