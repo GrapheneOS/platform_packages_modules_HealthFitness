@@ -18,6 +18,7 @@ package android.healthconnect.testing.shared;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Process;
+import android.os.UserManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -34,6 +35,17 @@ public class DeviceSupportUtils {
         return Process.myUserHandle().isSystem();
     }
 
+    /** Returns true if the current user is a managed profile (work profile). */
+    public static boolean isWorkProfile() {
+        return isWorkProfile(ApplicationProvider.getApplicationContext());
+    }
+
+    /** Returns true if the current user is a managed profile (work profile). */
+    public static boolean isWorkProfile(Context context) {
+        UserManager userManager = context.getSystemService(UserManager.class);
+        return userManager != null && userManager.isManagedProfile();
+    }
+
     /** Returns true if HealthConnect is fully supported on this device. */
     public static boolean isHealthConnectFullySupported() {
         return isHealthConnectFullySupported(ApplicationProvider.getApplicationContext());
@@ -41,7 +53,13 @@ public class DeviceSupportUtils {
 
     /** Returns true if HealthConnect is fully supported using information from this context. */
     public static boolean isHealthConnectFullySupported(Context context) {
-        return isHardwareSupported(context) && !isWatch(context);
+        return isHardwareSupported(context) && !isWatch(context) && !isProfile(context);
+    }
+
+    /** Returns true if the current user is a profile. */
+    public static boolean isProfile(Context context) {
+        UserManager userManager = context.getSystemService(UserManager.class);
+        return userManager != null && userManager.isProfile();
     }
 
     /** Returns true if health permissions are available on this device. */
@@ -63,7 +81,13 @@ public class DeviceSupportUtils {
                 && !pm.hasSystemFeature(PackageManager.FEATURE_PC);
     }
 
-    private static boolean isWatch(Context context) {
+    /** Returns true if this device is a watch. */
+    public static boolean isWatch() {
+        return isWatch(ApplicationProvider.getApplicationContext());
+    }
+
+    /** Returns true if this device is a watch. */
+    public static boolean isWatch(Context context) {
         return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
     }
 }

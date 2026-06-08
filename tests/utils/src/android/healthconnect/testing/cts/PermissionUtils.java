@@ -334,4 +334,31 @@ public final class PermissionUtils {
             throw new RuntimeException(e);
         }
     }
+
+    /** Resets the USER_SET and USER_FIXED permission flags for the given package and permission. */
+    public static void resetPermissionFlags(String packageName, String permission) {
+        Context context = ApplicationProvider.getApplicationContext();
+        PackageManager packageManager = context.getPackageManager();
+        int flags =
+                PackageManager.FLAG_PERMISSION_USER_SET | PackageManager.FLAG_PERMISSION_USER_FIXED;
+        runWithShellPermissionIdentity(
+                () ->
+                        packageManager.updatePermissionFlags(
+                                permission, packageName, flags, 0, context.getUser()),
+                GRANT_RUNTIME_PERMISSIONS);
+    }
+
+    /** Asserts that the specified permission is granted to the package. */
+    public static void assertPermissionGranted(String packageName, String permission) {
+        Context context = ApplicationProvider.getApplicationContext();
+        assertThat(context.getPackageManager().checkPermission(permission, packageName))
+                .isEqualTo(PackageManager.PERMISSION_GRANTED);
+    }
+
+    /** Asserts that the specified permission is not granted to the package. */
+    public static void assertPermissionDenied(String packageName, String permission) {
+        Context context = ApplicationProvider.getApplicationContext();
+        assertThat(context.getPackageManager().checkPermission(permission, packageName))
+                .isEqualTo(PackageManager.PERMISSION_DENIED);
+    }
 }

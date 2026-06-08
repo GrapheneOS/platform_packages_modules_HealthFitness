@@ -103,6 +103,7 @@ android_library {
         "androidx.test.ext.truth",
         "androidx.test.rules",
         "healthfitness-testing-shared",
+        "healthfitness-testing-cts",
     ],
     libs: [
         "framework-healthfitness.impl",
