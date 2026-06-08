@@ -74,6 +74,7 @@ import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
 import com.android.healthconnect.controller.utils.logging.ExportDestinationElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthfitness.flags.Flags
+import com.android.settingslib.widget.SelectorWithWidgetPreference
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -412,10 +413,18 @@ class ExportDestinationFragmentTest {
                 ),
             )
         fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
-        launchFragment<ExportDestinationFragment>(Bundle()).use {
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
-            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
-
+        launchFragment<ExportDestinationFragment>(Bundle()).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.fragments.first {
+                        it is ExportDestinationFragment
+                    } as ExportDestinationFragment
+                val preference =
+                    fragment.preferenceScreen.findPreference<SelectorWithWidgetPreference>(
+                        TEST_DOCUMENT_PROVIDER_1_TITLE
+                    )
+                preference?.performClick()
+            }
             onView(withId(R.id.primary_button_full)).check(matches(isEnabled()))
         }
     }

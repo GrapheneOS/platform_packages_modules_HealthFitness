@@ -97,6 +97,7 @@ java_defaults {
         "SettingsLibHelpUtils",
         "SettingsLibTopIntroPreference",
         "SettingsLibFooterPreference",
+        "SettingsLibSelectorWithWidgetPreference",
         "androidx.annotation_annotation",
         "hilt_android_testing",
         "kotlinx_coroutines_test",
@@ -585,6 +586,7 @@ android_robolectric_test {
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui-test-junit4",
         "androidx.compose.ui_ui-test-manifest",
+        "SettingsLibSelectorWithWidgetPreference",
     ],
     libs: [
         "Robolectric_all-target",
