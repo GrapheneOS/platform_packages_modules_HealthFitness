@@ -106,7 +106,8 @@ class HomeFragment : Hilt_HomeFragment() {
             is BannerAction.StartActivity -> startActivity(action.intent)
             is BannerAction.Dismiss -> homeViewModel.onDismissBanner(action.banner)
             is BannerAction.NavigateAndDismiss -> {
-                findNavController().navigateSafe(R.id.newHomeFragment, action.destinationId)
+                findNavController()
+                    .navigateSafe(R.id.newHomeFragment, action.destinationId, action.args)
                 homeViewModel.onDismissBanner(action.banner)
             }
             is BannerAction.StartActivityAndDismiss -> {

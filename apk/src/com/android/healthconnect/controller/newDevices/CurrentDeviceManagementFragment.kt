@@ -86,18 +86,13 @@ class CurrentDeviceManagementFragment : Hilt_CurrentDeviceManagementFragment() {
     private val deviceSyncCategory: HealthMainSwitchPreference by pref(DEVICE_SYNC_PREF)
     private val connectedAppFooter: FooterPreference by pref(FOOTER_KEY)
 
-    private var packageName: String = ""
+    private var packageName: String? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
         setPreferencesFromResource(R.xml.current_device_management_screen, rootKey)
 
-        if (
-            requireArguments().containsKey(EXTRA_PACKAGE_NAME) &&
-                requireArguments().getString(EXTRA_PACKAGE_NAME) != null
-        ) {
-            packageName = requireArguments().getString(EXTRA_PACKAGE_NAME)!!
-        }
+        packageName = requireArguments().getString(EXTRA_PACKAGE_NAME)
     }
 
     override fun onResume() {
