@@ -23,12 +23,10 @@ import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.os.Process;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
@@ -179,7 +177,6 @@ public class DailyCleanupJobTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testStartDailyCleanup_appIconsResizeNotCompleted_callsResize() {
         when(mPreferenceHelper.getPreference(PreferencesManager.APP_ICONS_RESIZE_COMPLETED_KEY))
                 .thenReturn("false");
@@ -194,7 +191,6 @@ public class DailyCleanupJobTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testStartDailyCleanup_appIconsResizeFailed_doesNotUpdatePreference() {
         when(mPreferenceHelper.getPreference(PreferencesManager.APP_ICONS_RESIZE_COMPLETED_KEY))
                 .thenReturn("false");
@@ -209,7 +205,6 @@ public class DailyCleanupJobTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testStartDailyCleanup_appIconsResizeCompleted_doesNotCallResize() {
         when(mPreferenceHelper.getPreference(PreferencesManager.APP_ICONS_RESIZE_COMPLETED_KEY))
                 .thenReturn("true");

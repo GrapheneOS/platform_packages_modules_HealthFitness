@@ -58,7 +58,6 @@ import android.util.Pair;
 import android.util.Slog;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
@@ -696,10 +695,6 @@ public final class AppInfoHelper extends DatabaseHelper {
      * {@link android.database.sqlite.SQLiteBlobTooBigException} crash loop.
      */
     public boolean resizeLargeAppIcons() {
-        if (!Flags.resizeLargeAppIcons()) {
-            return false;
-        }
-
         try (Cursor cursor =
                 mTransactionManager.rawQuery(
                         "SELECT "
@@ -1126,11 +1121,7 @@ public final class AppInfoHelper extends DatabaseHelper {
         drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
         drawable.draw(canvas);
 
-        if (Flags.resizeLargeAppIcons()) {
-            return resizeBitmap(bmp);
-        }
-
-        return bmp;
+        return resizeBitmap(bmp);
     }
 
     /**
