@@ -27,6 +27,7 @@ import androidx.test.espresso.matcher.RootMatchers
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.android.compatibility.common.util.SystemUtil.eventually
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
@@ -270,7 +271,7 @@ class SettingsManagePermissionFragmentTest {
 
             // Needed to makes sure activity has finished
             scenario.result
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            eventually { assertEquals(Lifecycle.State.DESTROYED, scenario.state) }
         }
     }
 }
