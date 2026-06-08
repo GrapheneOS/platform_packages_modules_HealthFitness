@@ -31,6 +31,7 @@ import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.asAppPermissionsType
+import com.android.healthconnect.controller.utils.declaresAnyPermission
 import com.android.healthfitness.flags.AconfigFlagHelper
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -152,8 +153,8 @@ constructor(
 
             status.legacyStatus() != PERMISSION_STATUS_NONE -> ConnectedAppStatus.NEEDS_UPDATE
 
-            // If it has data but no permissions, it's inactive
-            isHealthDataContributor -> ConnectedAppStatus.INACTIVE
+            // If it has data but declares no permissions, it's inactive
+            isHealthDataContributor && !declaresAnyPermission() -> ConnectedAppStatus.INACTIVE
 
             // Otherwise, it's an app that exists but has no access granted
             else -> ConnectedAppStatus.DENIED

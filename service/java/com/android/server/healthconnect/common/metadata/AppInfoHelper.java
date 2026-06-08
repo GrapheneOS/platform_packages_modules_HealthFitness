@@ -440,13 +440,7 @@ public final class AppInfoHelper extends DatabaseHelper {
      */
     public List<AppInfo> getApplicationInfosWithRecordTypesOrInIdsList(Set<Long> appInfoIds) {
         List<AppInfoInternal> appInfoInternals =
-                getAppInfoMap().values().stream()
-                        .filter(
-                                (appInfo) ->
-                                        (appInfo.getRecordTypesUsed() != null
-                                                        && !appInfo.getRecordTypesUsed().isEmpty())
-                                                || appInfoIds.contains(appInfo.getId()))
-                        .collect(Collectors.toList());
+                getAppInfoInternalsWithRecordTypesOrInIdsList(appInfoIds);
 
         List<String> packageNames =
                 appInfoInternals.stream()
@@ -460,6 +454,16 @@ public final class AppInfoHelper extends DatabaseHelper {
                                 appInfo.toExternal(
                                         appIcons.getOrDefault(appInfo.getPackageName(), null)))
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns a list of packageNames which are contributing data to some recordType, or belongs to
+     * the provided {@code appInfoIds}.
+     */
+    public Set<String> getPackagesWithRecordTypesOrInIds(Set<Long> appInfoIds) {
+        return getAppInfoInternalsWithRecordTypesOrInIdsList(appInfoIds).stream()
+                .map(AppInfoInternal::getPackageName)
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -505,6 +509,21 @@ public final class AppInfoHelper extends DatabaseHelper {
         } catch (NameNotFoundException e) {
             return DEFAULT_LONG;
         }
+    }
+
+    /**
+     * Returns a list of packageNames which are contributing data to some recordType, or belongs to
+     * the provided {@code appInfoIds}.
+     */
+    private List<AppInfoInternal> getAppInfoInternalsWithRecordTypesOrInIdsList(
+            Set<Long> appInfoIds) {
+        return getAppInfoMap().values().stream()
+                .filter(
+                        (appInfo) ->
+                                (appInfo.getRecordTypesUsed() != null
+                                                && !appInfo.getRecordTypesUsed().isEmpty())
+                                        || appInfoIds.contains(appInfo.getId()))
+                .collect(Collectors.toList());
     }
 
     /**

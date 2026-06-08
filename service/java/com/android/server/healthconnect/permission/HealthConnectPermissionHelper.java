@@ -40,7 +40,7 @@ import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.common.PermissionUtils;
-import android.health.connect.internal.datatypes.AppInfoInternal;
+import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Binder;
 import android.os.Build;
@@ -53,6 +53,7 @@ import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
+import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
 
 import java.time.Instant;
 import java.time.Period;
@@ -94,6 +95,7 @@ public final class HealthConnectPermissionHelper {
     private final HealthConnectMappings mHealthConnectMappings;
     private final PackageInfoUtils mPackageInfoUtils;
     private final DeviceUtils mDeviceUtils;
+    private final MedicalDataSourceHelper mMedicalDataSourceHelper;
 
     /**
      * Constructs a {@link HealthConnectPermissionHelper}.
@@ -113,7 +115,8 @@ public final class HealthConnectPermissionHelper {
             AppInfoHelper appInfoHelper,
             HealthConnectMappings healthConnectMappings,
             PackageInfoUtils packageInfoUtils,
-            DeviceUtils deviceUtils) {
+            DeviceUtils deviceUtils,
+            MedicalDataSourceHelper medicalDataSourceHelper) {
         mContext = context;
         mPackageManager = packageManager;
         mPermissionIntentAppsTracker = permissionIntentTracker;
@@ -123,6 +126,7 @@ public final class HealthConnectPermissionHelper {
         mHealthConnectMappings = healthConnectMappings;
         mPackageInfoUtils = packageInfoUtils;
         mDeviceUtils = deviceUtils;
+        mMedicalDataSourceHelper = medicalDataSourceHelper;
     }
 
     /**
@@ -510,6 +514,7 @@ public final class HealthConnectPermissionHelper {
      *       permissions implicitly as a result of a platform migration (e.g. the body sensors split
      *       permission) are exempted from this requirement until they explicitly request a health
      *       permission.
+     *   <li>The app has data in Health Connect.
      * </ul>
      *
      * <p>The returned {@link HealthApp} objects contain metadata such as whether the app is a
@@ -537,71 +542,25 @@ public final class HealthConnectPermissionHelper {
                             ? Collections.emptySet()
                             : PackageInfoUtils.getPackagesWithLegacyIntent(mContext, user);
 
-            List<PackageInfo> compatiblePackages =
-                    getCompatiblePackagesIncludingLegacy(
+            List<PackageInfo> packagesWithPermissions =
+                    getPackagesWithPermissions(
                             packagesWithLegacyIntent, isWearPermissionMode, user);
 
-            Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
-            Set<String> additionalPermissions = HealthPermissions.getAllAdditionalPermissions();
+            Set<Long> appIdsWithPhrData = mMedicalDataSourceHelper.getAllContributorAppInfoIds();
+            Set<String> appsWithData =
+                    mAppInfoHelper.getPackagesWithRecordTypesOrInIds(appIdsWithPhrData);
 
-            Map<String, AppInfoInternal> appInfoMap = mAppInfoHelper.getAppInfoMap();
-            Map<Integer, Map<String, Integer>> uidToPackageFlags =
-                    computeUidToPackageFlags(compatiblePackages);
+            addCompatiblePackages(
+                    user,
+                    packagesWithPermissions,
+                    packagesWithLegacyIntent,
+                    appsWithData,
+                    isWearPermissionMode,
+                    validPackages);
 
-            for (PackageInfo packageInfo : compatiblePackages) {
-                Set<String> validPermissions;
-                Map<String, Integer> packageFlags = Collections.emptyMap();
-                if (AconfigFlagHelper.isSharedUidSupportEnabled()
-                        && packageInfo.applicationInfo != null) {
-                    // For Shared UID, we use the union of all valid health permissions in the UID
-                    // group to determine if an app has a valid permissions' composition. This
-                    // ensures partner apps that inherit access via the shared UID remain visible in
-                    // the UI for transparency, even if their individual manifest declarations would
-                    // otherwise be filtered out as invalid.
-                    validPermissions =
-                            PermissionUtils.getValidRequestedHealthPermissionsForUid(
-                                    mPackageManager, packageInfo.packageName, mContext);
-                    packageFlags =
-                            uidToPackageFlags.getOrDefault(
-                                    packageInfo.applicationInfo.uid, Collections.emptyMap());
-                } else {
-                    validPermissions =
-                            PermissionUtils.getValidRequestedHealthPermissions(
-                                    mContext, packageInfo, /* includeImplicit */ true);
-                }
-
-                boolean isLegacyPackage = false;
-                for (PackageInfo legacyPackage : packagesWithLegacyIntent) {
-                    if (packageInfo.packageName.equals(legacyPackage.packageName)) {
-                        isLegacyPackage = true;
-                        break;
-                    }
-                }
-
-                // While simply requesting any system permissions suffices for apps to be
-                // displayed on Wear, all other devices checking health permissions
-                // might encounter compatible apps that don't make sense to display in
-                // Health Connect - e.g. a package requesting READ_HEALTH_DATA_IN_BACKGROUND
-                // without a single READ permission - which we need to filter out.
-                // Legacy apps are an exception to this validation as the old permission system
-                // checks for the androidx intent rather than declared permissions.
-                if (!isWearPermissionMode
-                        && !isLegacyPackage
-                        && !hasValidPermissionsComposition(packageInfo, user, validPermissions)) {
-                    continue;
-                }
-
-                validPackages.add(
-                        getHealthApp(
-                                packageInfo,
-                                user,
-                                validPermissions,
-                                medicalPermissions,
-                                additionalPermissions,
-                                hasContributedData(packageInfo, appInfoMap),
-                                isLegacyPackage,
-                                packageFlags));
-            }
+            // Also add packages that have contributed data to Health Connect but no longer declare
+            // permissions nor an intent, or were uninstalled
+            addDisconnectedPackagesWithData(appsWithData, validPackages);
         } finally {
             Binder.restoreCallingIdentity(token);
         }
@@ -609,7 +568,101 @@ public final class HealthConnectPermissionHelper {
         return validPackages;
     }
 
-    private List<PackageInfo> getCompatiblePackagesIncludingLegacy(
+    private void addDisconnectedPackagesWithData(
+            Collection<String> appsWithData, Collection<HealthApp> validPackages) {
+        Set<String> processedPackages =
+                validPackages.stream().map(HealthApp::packageName).collect(Collectors.toSet());
+
+        for (String appWithData : appsWithData) {
+            if (processedPackages.contains(appWithData)) {
+                continue;
+            }
+            if (SyntheticPackageNameMatcher.matches(appWithData)) {
+                continue;
+            }
+
+            validPackages.add(
+                    new HealthApp(
+                            appWithData,
+                            false, /* irrelevant for uninstalled apps */
+                            /* isHealthDataContributor= */ true,
+                            new HealthApp.HealthPermissionStatus(
+                                    HealthPermissions.PERMISSION_STATUS_NONE,
+                                    HealthPermissions.PERMISSION_STATUS_NONE,
+                                    HealthPermissions.PERMISSION_STATUS_NONE,
+                                    HealthPermissions.PERMISSION_STATUS_NONE)));
+        }
+    }
+
+    private void addCompatiblePackages(
+            UserHandle user,
+            List<PackageInfo> packagesWithPermissions,
+            Set<PackageInfo> packagesWithLegacyIntent,
+            Collection<String> appsWithData,
+            boolean isWearPermissionMode,
+            List<HealthApp> validPackages) {
+        Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
+        Set<String> additionalPermissions = HealthPermissions.getAllAdditionalPermissions();
+        Map<Integer, Map<String, Integer>> uidToPackageFlags =
+                computeUidToPackageFlags(packagesWithPermissions);
+
+        for (PackageInfo packageInfo : packagesWithPermissions) {
+            Set<String> validPermissions;
+            Map<String, Integer> packageFlags = Collections.emptyMap();
+            if (AconfigFlagHelper.isSharedUidSupportEnabled()
+                    && packageInfo.applicationInfo != null) {
+                // For Shared UID, we use the union of all valid health permissions in the UID
+                // group to determine if an app has a valid permissions' composition. This
+                // ensures partner apps that inherit access via the shared UID remain visible in
+                // the UI for transparency, even if their individual manifest declarations would
+                // otherwise be filtered out as invalid.
+                validPermissions =
+                        PermissionUtils.getValidRequestedHealthPermissionsForUid(
+                                mPackageManager, packageInfo.packageName, mContext);
+                packageFlags =
+                        uidToPackageFlags.getOrDefault(
+                                packageInfo.applicationInfo.uid, Collections.emptyMap());
+            } else {
+                validPermissions =
+                        PermissionUtils.getValidRequestedHealthPermissions(
+                                mContext, packageInfo, /* includeImplicit */ true);
+            }
+
+            boolean isLegacyPackage = false;
+            for (PackageInfo legacyPackage : packagesWithLegacyIntent) {
+                if (packageInfo.packageName.equals(legacyPackage.packageName)) {
+                    isLegacyPackage = true;
+                    break;
+                }
+            }
+
+            // While simply requesting any system permissions suffices for apps to be
+            // displayed on Wear, all other devices checking health permissions
+            // might encounter compatible apps that don't make sense to display in
+            // Health Connect - e.g. a package requesting READ_HEALTH_DATA_IN_BACKGROUND
+            // without a single READ permission - which we need to filter out.
+            // Legacy apps are an exception to this validation as the old permission system
+            // checks for the androidx intent rather than declared permissions.
+            if (!isWearPermissionMode
+                    && !isLegacyPackage
+                    && !hasValidPermissionsComposition(packageInfo, user, validPermissions)) {
+                continue;
+            }
+
+            validPackages.add(
+                    getHealthApp(
+                            packageInfo,
+                            user,
+                            validPermissions,
+                            medicalPermissions,
+                            additionalPermissions,
+                            appsWithData.contains(packageInfo.packageName),
+                            isLegacyPackage,
+                            packageFlags));
+        }
+    }
+
+    private List<PackageInfo> getPackagesWithPermissions(
             Collection<PackageInfo> packagesWithLegacyIntent,
             boolean isWearPermissionMode,
             UserHandle user) {
@@ -620,7 +673,7 @@ public final class HealthConnectPermissionHelper {
         } else {
             compatiblePackages =
                     mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(
-                            mContext, user, /* includeImplicitPermissions */ true);
+                            mContext, user, /* includeImplicitPermissions= */ true);
 
             if (!packagesWithLegacyIntent.isEmpty()) {
                 // Add all legacy packages, ensuring there are no duplications for hybrid cases
@@ -961,14 +1014,6 @@ public final class HealthConnectPermissionHelper {
                 hasContributedData,
                 new HealthApp.HealthPermissionStatus(
                         fitnessStatus, medicalStatus, additionalStatus, legacyStatus));
-    }
-
-    private boolean hasContributedData(
-            PackageInfo packageInfo, Map<String, AppInfoInternal> appInfoMap) {
-        AppInfoInternal appInfo = appInfoMap.get(packageInfo.packageName);
-        return appInfo != null
-                && appInfo.getRecordTypesUsed() != null
-                && !appInfo.getRecordTypesUsed().isEmpty();
     }
 
     /**
