@@ -20,7 +20,6 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 
-import static java.util.concurrent.TimeUnit.MINUTES;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
 import android.annotation.Hide;
@@ -62,7 +61,8 @@ class StepSensorEventListener implements SensorEventListener {
 
     private static final String TAG = "HealthConnectStepSensorEventListener";
     private static final long BATCHING_DURATION_MILLIS = SECONDS.toMillis(60);
-    @VisibleForTesting static final double MIN_STEPS_PER_MINUTE = 30;
+    @VisibleForTesting static final double MIN_STEPS_PER_SECOND = 0.5;
+    private static final double KCAL_TO_CAL = 1000.0;
 
     private final Context mContext;
     private final HealthConnectThreadScheduler mThreadScheduler;
@@ -278,14 +278,15 @@ class StepSensorEventListener implements SensorEventListener {
                     getStepsRecordInternal(stepDelta, realStartTimestamp, realEndTimestamp));
         }
 
-        float cadence =
-                getCadence(
+        float cadenceStepsPerSecond =
+                getCadenceStepsPerSecond(
                         stepDelta,
                         mLastSavedData.sensorTimestampNanos,
                         mPendingData.sensorTimestampNanos);
 
         double distanceMeters =
-                DeriveHealthDataFromStepsUtil.calculateDistanceMeters(stepDelta, cadence);
+                DeriveHealthDataFromStepsUtil.calculateDistanceMeters(
+                        stepDelta, cadenceStepsPerSecond);
 
         if (mActiveRecordTypes.contains(RECORD_TYPE_DISTANCE)) {
             recordsToWrite.add(
@@ -294,14 +295,14 @@ class StepSensorEventListener implements SensorEventListener {
         }
 
         if (mActiveRecordTypes.contains(RECORD_TYPE_ACTIVE_CALORIES_BURNED)) {
+            double activeKCalories =
+                    DeriveHealthDataFromStepsUtil.calculateMaxActiveKCalories(
+                            distanceMeters,
+                            Duration.between(realStartTimestamp, realEndTimestamp),
+                            DeriveHealthDataFromStepsUtil.DEFAULT_WEIGHT_KG);
             recordsToWrite.add(
                     getActiveCaloriesBurnedRecordInternal(
-                            DeriveHealthDataFromStepsUtil.calculateMaxActiveCalories(
-                                    distanceMeters,
-                                    Duration.between(realStartTimestamp, realEndTimestamp),
-                                    DeriveHealthDataFromStepsUtil.DEFAULT_WEIGHT_KG),
-                            realStartTimestamp,
-                            realEndTimestamp));
+                            activeKCalories * KCAL_TO_CAL, realStartTimestamp, realEndTimestamp));
         }
 
         if (!recordsToWrite.isEmpty()) {
@@ -338,10 +339,12 @@ class StepSensorEventListener implements SensorEventListener {
         long startTimestampNanos = endOfLastDataPointNanos;
 
         // Check if the interval is too large, and trim it down to avoid large deltas with few steps
-        float cadence = getCadence(stepDelta, startTimestampNanos, endOfCurrentDataPointNanos);
-        if (cadence < MIN_STEPS_PER_MINUTE) {
-            double estimatedDurationMinutes = stepDelta / MIN_STEPS_PER_MINUTE;
-            long estimatedDurationNanos = (long) (estimatedDurationMinutes * MINUTES.toNanos(1));
+        float cadenceStepsPerSecond =
+                getCadenceStepsPerSecond(
+                        stepDelta, startTimestampNanos, endOfCurrentDataPointNanos);
+        if (cadenceStepsPerSecond < MIN_STEPS_PER_SECOND) {
+            double estimatedDurationSeconds = stepDelta / MIN_STEPS_PER_SECOND;
+            long estimatedDurationNanos = (long) (estimatedDurationSeconds * SECONDS.toNanos(1));
 
             // Ensure the trimmed start time is not earlier than the end of the last data point
             startTimestampNanos =
@@ -354,19 +357,19 @@ class StepSensorEventListener implements SensorEventListener {
     }
 
     /**
-     * Returns the cadence in steps/minute.
+     * Returns the cadence in steps/second.
      *
      * @return the cadence as a float, or a negative value if start is not before end.
      */
-    private static float getCadence(int delta, long startNanos, long endNanos) {
+    private static float getCadenceStepsPerSecond(int delta, long startNanos, long endNanos) {
         long duration = endNanos - startNanos;
         if (duration <= 0) {
             Slog.e(TAG, "Invalid start and end timestamps");
             return -1;
         }
 
-        float durationMinutes = (float) duration / MINUTES.toNanos(1);
-        return delta / durationMinutes;
+        float durationSeconds = (float) duration / SECONDS.toNanos(1);
+        return delta / durationSeconds;
     }
 
     @VisibleForTesting
@@ -391,9 +394,9 @@ class StepSensorEventListener implements SensorEventListener {
     }
 
     private ActiveCaloriesBurnedRecordInternal getActiveCaloriesBurnedRecordInternal(
-            double activeCaloriesKcal, Instant eventStartTimestamp, Instant eventEndTimestamp) {
+            double activeSmallCalories, Instant eventStartTimestamp, Instant eventEndTimestamp) {
         ActiveCaloriesBurnedRecordInternal record = new ActiveCaloriesBurnedRecordInternal();
-        record.setEnergy(activeCaloriesKcal);
+        record.setEnergy(activeSmallCalories);
         populateCommonFields(record, eventStartTimestamp, eventEndTimestamp);
         return record;
     }

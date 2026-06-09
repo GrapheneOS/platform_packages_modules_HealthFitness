@@ -22,7 +22,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_STEPS;
 import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 
-import static com.android.server.healthconnect.device.tracker.StepSensorEventListener.MIN_STEPS_PER_MINUTE;
+import static com.android.server.healthconnect.device.tracker.StepSensorEventListener.MIN_STEPS_PER_SECOND;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -42,6 +42,8 @@ import android.hardware.SensorManager;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.internal.datatypes.ActiveCaloriesBurnedRecordInternal;
+import android.health.connect.internal.datatypes.DistanceRecordInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
@@ -762,6 +764,8 @@ public class StepSensorEventListenerTest {
                 .isEqualTo(mDeviceDataProviderManager.getStableCurrentDeviceId());
         assertThat(records.get(0).getDeviceType()).isEqualTo(DEVICE_TYPE_PHONE);
         assertThat(records.get(0).getDeviceDataProviderId()).isEqualTo(1L);
+        DistanceRecordInternal distanceRecord = (DistanceRecordInternal) records.get(0);
+        assertThat(distanceRecord.getDistance()).isWithin(0.01).of(62.765);
     }
 
     @Test
@@ -794,6 +798,9 @@ public class StepSensorEventListenerTest {
                 .isEqualTo(mDeviceDataProviderManager.getStableCurrentDeviceId());
         assertThat(records.get(0).getDeviceType()).isEqualTo(DEVICE_TYPE_PHONE);
         assertThat(records.get(0).getDeviceDataProviderId()).isEqualTo(1L);
+        ActiveCaloriesBurnedRecordInternal caloriesRecord =
+                (ActiveCaloriesBurnedRecordInternal) records.get(0);
+        assertThat(caloriesRecord.getEnergy()).isWithin(1.0).of(6083.33);
     }
 
     @Test
@@ -929,8 +936,8 @@ public class StepSensorEventListenerTest {
      * cadence.
      */
     private long getDurationNanosForSteps(int stepCount) {
-        double minutesPerStep = (1 / MIN_STEPS_PER_MINUTE);
-        return (long) (stepCount * minutesPerStep * MINUTES.toNanos(1));
+        double secondsPerStep = (1 / MIN_STEPS_PER_SECOND);
+        return (long) (stepCount * secondsPerStep * SECONDS.toNanos(1));
     }
 
     private void latchCountDown() {
