@@ -69,6 +69,7 @@ filegroup {
 
 java_library {
     name: "HealthConnectUseCase",
+    enable_ksp: true,
     srcs: [":healthConnectController-useCase"],
     sdk_version: "module_current",
     min_sdk_version: "34",
@@ -84,6 +85,7 @@ java_library {
 
 java_library {
     name: "HealthConnectPermissionsApis",
+    enable_ksp: true,
     srcs: [":healthconnectController-permissions-apis"],
     sdk_version: "module_current",
     min_sdk_version: "34",
@@ -103,6 +105,7 @@ java_library {
 
 java_library {
     name: "HealthConnectMigrationApis",
+    enable_ksp: true,
     srcs: [":healthconnectController-migration-apis"],
     sdk_version: "module_current",
     min_sdk_version: "34",
@@ -122,6 +125,7 @@ java_library {
 
 java_library {
     name: "HealthConnectExportApis",
+    enable_ksp: true,
     srcs: [":healthconnectController-exportimport-apis"],
     sdk_version: "module_current",
     min_sdk_version: "34",
@@ -142,6 +146,7 @@ java_library {
 
 java_library {
     name: "HealthConnectOnboardingApis",
+    enable_ksp: true,
     srcs: [":healthconnectController-onboarding-apis"],
     sdk_version: "module_current",
     min_sdk_version: "34",
@@ -195,6 +200,7 @@ android_app_certificate {
 
 android_library {
     name: "HealthConnectLibrary",
+    enable_ksp: true,
     srcs: [":healthConnectController-sources"],
     visibility: [
         ":__subpackages__",
@@ -312,6 +318,7 @@ filegroup {
 
 android_app {
     name: "HealthConnectController",
+    enable_ksp: true,
     defaults: [
         "HealthConnectController_optimized_defaults",
     ],
@@ -355,6 +362,7 @@ android_app {
 
 android_library {
     name: "HealthConnectLibraryAndApplication",
+    enable_ksp: true,
     srcs: ["src/**/HealthConnectApplication.kt"],
     static_libs: [
         "HealthConnectLibrary",
