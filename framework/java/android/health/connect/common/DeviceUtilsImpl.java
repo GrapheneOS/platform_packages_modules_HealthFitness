@@ -23,9 +23,7 @@ import android.os.UserManager;
 
 import com.android.modules.utils.build.SdkLevel;
 
-/**
- * Implementation of {@link DeviceUtils}.
- */
+/** Implementation of {@link DeviceUtils}. */
 @Hide
 public class DeviceUtilsImpl implements DeviceUtils {
 
@@ -38,6 +36,11 @@ public class DeviceUtilsImpl implements DeviceUtils {
     public boolean areHealthPermissionsAvailable(Context context) {
         return isHealthConnectFullyAvailable(context)
                 || (isHardwareSupported(context) && SdkLevel.isAtLeastB());
+    }
+
+    @Override
+    public boolean areOnlyHealthPermissionsAvailable(Context context) {
+        return areHealthPermissionsAvailable(context) && !isHealthConnectFullyAvailable(context);
     }
 
     @Override
