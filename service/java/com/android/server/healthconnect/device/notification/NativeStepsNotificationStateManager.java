@@ -30,8 +30,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 /**
  * Maintains the state of the native steps/metrics notifications, and decides whether they should be
  * sent to the user again.
- *
- * @hide
  */
 @Hide
 // TODO(b/506959863): Rename this file to NativeDataNotificationStateManager
