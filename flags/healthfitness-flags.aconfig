@@ -355,15 +355,6 @@ flag {
     bug: "408987104"
 }
 
-flag {
-    name: "resize_large_app_icons"
-    namespace: "health_fitness_aconfig"
-    description: "Enables resizing of large app icons to prevent SQLiteBlobTooBigException."
-    bug: "484258712"
-    metadata {
-        purpose: PURPOSE_BUGFIX
-    }
-}
 
 flag {
     name: "health_permission_reader_improvements"

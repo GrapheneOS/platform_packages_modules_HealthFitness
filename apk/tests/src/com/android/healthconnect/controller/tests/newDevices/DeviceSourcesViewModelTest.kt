@@ -117,6 +117,15 @@ class DeviceSourcesViewModelTest {
     }
 
     @Test
+    fun loadSelectedDeviceSourceInfo_nullPackageName_fallsBackToCurrentDevice() = runTest {
+        val state = loadSelectedDeviceSourceInfoState(getDeviceDataSourcesInfo(), null)
+        assertThat(state).isInstanceOf(SelectedDeviceSourceInfoState.WithData::class.java)
+        val dataState = state as SelectedDeviceSourceInfoState.WithData
+        assertThat(dataState.selectedDeviceSourceInfo)
+            .isEqualTo(getDeviceDataSourcesInfo().find { it.isCurrentDevice })
+    }
+
+    @Test
     fun loadSelectedDeviceSourceInfo_noMatchingDevice_updatesState() = runTest {
         val state = loadSelectedDeviceSourceInfoState(getDeviceDataSourcesInfo(), "some.package")
         assertThat(state).isEqualTo(SelectedDeviceSourceInfoState.Error)
@@ -254,7 +263,7 @@ class DeviceSourcesViewModelTest {
 
     private fun TestScope.loadSelectedDeviceSourceInfoState(
         expectedInfos: Set<DeviceDataSourceInfo> = setOf(),
-        selectedPackageName: String = "",
+        selectedPackageName: String? = null,
     ): SelectedDeviceSourceInfoState {
         stubGetDeviceDataSourcesInfoUseCase(expectedInfos)
 
@@ -289,7 +298,7 @@ class DeviceSourcesViewModelTest {
     }
 
     private fun TestScope.getSelectedDeviceSourceState(
-        selectedPackageName: String = ""
+        selectedPackageName: String? = null
     ): SelectedDeviceSourceInfoState {
         val actualState = mutableListOf<SelectedDeviceSourceInfoState>()
         val stateCollectJob = launch {

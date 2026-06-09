@@ -39,6 +39,7 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_DATA_
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.MEDICAL_DATA_SOURCE_EQUIVALENCE;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getCreateMedicalDataSourceRequest;
 
+import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -421,12 +422,17 @@ public class GetMedicalDataSourcesByRequestCtsTest {
         // The app's package name is included in the list of packages.
         // App can read dataSources they wrote themselves and dataSources belonging to
         // vaccine resource types written by any of the given packages.
-        List<MedicalDataSource> result = PHR_FOREGROUND_APP.getMedicalDataSources(request);
-
-        assertThat(result)
-                .comparingElementsUsing(MEDICAL_DATA_SOURCE_EQUIVALENCE)
-                .containsExactly(
-                        dataSource1Foreground, dataSource2Foreground, dataSource1Background);
+        eventually(
+                () -> {
+                    List<MedicalDataSource> result =
+                            PHR_FOREGROUND_APP.getMedicalDataSources(request);
+                    assertThat(result)
+                            .comparingElementsUsing(MEDICAL_DATA_SOURCE_EQUIVALENCE)
+                            .containsExactly(
+                                    dataSource1Foreground,
+                                    dataSource2Foreground,
+                                    dataSource1Background);
+                });
     }
 
     @Test

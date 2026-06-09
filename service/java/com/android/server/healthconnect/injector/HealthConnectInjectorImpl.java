@@ -424,6 +424,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mMigrationStateManager,
                                 mThreadScheduler)
                         : builder.mFirstGrantTimeManager;
+        mMedicalDataSourceHelper =
+                builder.mMedicalDataSourceHelper == null
+                        ? new MedicalDataSourceHelper(
+                                mTransactionManager, mAppInfoHelper, mTimeSource, mAccessLogsHelper)
+                        : builder.mMedicalDataSourceHelper;
         mHealthConnectPermissionHelper =
                 builder.mHealthConnectPermissionHelper == null
                         ? new HealthConnectPermissionHelper(
@@ -435,7 +440,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mAppInfoHelper,
                                 mHealthConnectMappings,
                                 mPackageInfoUtils,
-                                mDeviceUtils)
+                                mDeviceUtils,
+                                mMedicalDataSourceHelper)
                         : builder.mHealthConnectPermissionHelper;
         mMigrationCleaner =
                 builder.mMigrationCleaner == null
@@ -484,11 +490,6 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mReadAccessLogsHelper,
                                 mInternalHealthConnectMappings)
                         : builder.mFitnessRecordAggregateHelper;
-        mMedicalDataSourceHelper =
-                builder.mMedicalDataSourceHelper == null
-                        ? new MedicalDataSourceHelper(
-                                mTransactionManager, mAppInfoHelper, mTimeSource, mAccessLogsHelper)
-                        : builder.mMedicalDataSourceHelper;
         mMedicalResourceHelper =
                 builder.mMedicalResourceHelper == null
                         ? new MedicalResourceHelper(

@@ -40,6 +40,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.android.compatibility.common.util.SystemUtil.eventually
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
@@ -58,6 +59,7 @@ import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchFragment
+import com.android.healthconnect.controller.tests.utils.scrollToBottomOfPreferenceScreen
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.logging.DataRestoreElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
@@ -388,7 +390,7 @@ class SettingsMedicalAppFragmentTest {
         whenever(viewModel.grantedMedicalPermissions).then {
             MutableLiveData(setOf(writePermission))
         }
-        whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { true }
+        whenever(viewModel.isPackageSupported(any())).then { true }
 
         launchFragment<SettingsMedicalAppFragment>(
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
@@ -398,6 +400,7 @@ class SettingsMedicalAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
+                scrollToBottomOfPreferenceScreen()
                 onView(
                         withText(
                             "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
@@ -421,7 +424,7 @@ class SettingsMedicalAppFragmentTest {
         whenever(viewModel.grantedMedicalPermissions).then {
             MutableLiveData(setOf(writePermission))
         }
-        whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { true }
+        whenever(viewModel.isPackageSupported(any())).then { true }
 
         launchFragment<SettingsMedicalAppFragment>(
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
@@ -431,6 +434,7 @@ class SettingsMedicalAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
+                scrollToBottomOfPreferenceScreen()
                 onView(
                         withText(
                             "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
@@ -671,7 +675,7 @@ class SettingsMedicalAppFragmentTest {
 
                 // Makes sure activity has finished
                 scenario.result
-                assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+                eventually { assertEquals(Lifecycle.State.DESTROYED, scenario.state) }
             }
     }
 
@@ -724,7 +728,7 @@ class SettingsMedicalAppFragmentTest {
 
                 // Makes sure activity has finished
                 scenario.result
-                assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+                eventually { assertEquals(Lifecycle.State.DESTROYED, scenario.state) }
             }
     }
 }

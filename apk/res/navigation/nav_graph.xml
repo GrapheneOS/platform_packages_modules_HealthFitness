@@ -26,6 +26,7 @@
     <include app:graph="@navigation/connected_apps_nav_graph" />
     <include app:graph="@navigation/devices_nav_graph" />
     <include app:graph="@navigation/device_management_nav_graph" />
+    <include app:graph="@navigation/current_device_management_nav_graph" />
 
     <fragment
         android:id="@+id/recentAccessFragment"
@@ -86,6 +87,9 @@
         <action
             android:id="@+id/action_newHomeFragment_to_migrationActivity"
             app:destination="@id/migrationActivity" />
+        <action
+            android:id="@+id/action_newHomeFragment_to_currentDeviceManagementFragment"
+            app:destination="@id/current_device_management_nav_graph" />
     </fragment>
 
     <activity

@@ -147,7 +147,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testInsertAppInfo_iconIsTooLarge_resizesIcon() throws Exception {
         setAppAsInstalled();
         int width = 2000;
@@ -166,7 +165,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testResizeLargeAppIcons_installedAppWithLargeIcon_updatesFromPackage()
             throws Exception {
         // Insert large icon into db via a path that doesn't resize.
@@ -193,7 +191,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testResizeLargeAppIcons_uninstalledAppWithLargeIcon_replacesWithDefaultIcon()
             throws Exception {
         // Insert large icon into db via a path that doesn't resize.
@@ -215,7 +212,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_RESIZE_LARGE_APP_ICONS)
     public void testResizeLargeAppIcons_uninstalledAppWithSmallIcon_noChange() throws Exception {
         // Insert small icon into db via a path that doesn't resize.
         setAppAsNotInstalled(TEST_PACKAGE_NAME);

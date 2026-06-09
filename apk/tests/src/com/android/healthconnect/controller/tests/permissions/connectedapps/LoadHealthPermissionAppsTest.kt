@@ -488,7 +488,7 @@ class LoadHealthPermissionAppsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun execute_withNeitherFitnessOrMedical_withData_inactive_fitnessOnly() = runTest {
+    fun execute_withNeitherStatus_withData_inactive_fitnessOnly() = runTest {
         assertHealthAppsToConnectedAppMetadata(
             listOf(
                 HealthApp(
@@ -508,6 +508,93 @@ class LoadHealthPermissionAppsTest {
                     appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
                     status = ConnectedAppStatus.INACTIVE,
                     permissionsType = FITNESS_PERMISSIONS_ONLY,
+                    healthUsageLastAccess = null,
+                    isSystem = false,
+                )
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withData_additionalStatusDeclared_othersNone_denied() = runTest {
+        assertHealthAppsToConnectedAppMetadata(
+            listOf(
+                HealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    /* isSystem = */ false,
+                    /* isHealthDataContributor = */ true,
+                    HealthPermissionStatus(
+                        /* fitnessStatus= */ PERMISSION_STATUS_NONE,
+                        /* medicalStatus= */ PERMISSION_STATUS_NONE,
+                        /* additionalStatus= */ PERMISSION_STATUS_DECLARED,
+                        /* legacyStatus= */ PERMISSION_STATUS_NONE,
+                    ),
+                )
+            ),
+            listOf(
+                ConnectedAppMetadata(
+                    appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
+                    status = ConnectedAppStatus.DENIED,
+                    permissionsType = FITNESS_PERMISSIONS_ONLY,
+                    healthUsageLastAccess = null,
+                    isSystem = false,
+                )
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withData_fitnessStatusDeclared_othersNone_denied() = runTest {
+        assertHealthAppsToConnectedAppMetadata(
+            listOf(
+                HealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    /* isSystem = */ false,
+                    /* isHealthDataContributor = */ true,
+                    HealthPermissionStatus(
+                        /* fitnessStatus= */ PERMISSION_STATUS_DECLARED,
+                        /* medicalStatus= */ PERMISSION_STATUS_NONE,
+                        /* additionalStatus= */ PERMISSION_STATUS_NONE,
+                        /* legacyStatus= */ PERMISSION_STATUS_NONE,
+                    ),
+                )
+            ),
+            listOf(
+                ConnectedAppMetadata(
+                    appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
+                    status = ConnectedAppStatus.DENIED,
+                    permissionsType = FITNESS_PERMISSIONS_ONLY,
+                    healthUsageLastAccess = null,
+                    isSystem = false,
+                )
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withData_medicalStatusDeclared_othersNone_denied() = runTest {
+        assertHealthAppsToConnectedAppMetadata(
+            listOf(
+                HealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    /* isSystem = */ false,
+                    /* isHealthDataContributor = */ true,
+                    HealthPermissionStatus(
+                        /* fitnessStatus= */ PERMISSION_STATUS_NONE,
+                        /* medicalStatus= */ PERMISSION_STATUS_DECLARED,
+                        /* additionalStatus= */ PERMISSION_STATUS_NONE,
+                        /* legacyStatus= */ PERMISSION_STATUS_NONE,
+                    ),
+                )
+            ),
+            listOf(
+                ConnectedAppMetadata(
+                    appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
+                    status = ConnectedAppStatus.DENIED,
+                    permissionsType = MEDICAL_PERMISSIONS_ONLY,
                     healthUsageLastAccess = null,
                     isSystem = false,
                 )
