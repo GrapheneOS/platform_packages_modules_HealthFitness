@@ -58,6 +58,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.health.connect.DeviceDataProviderInfo;
 import android.health.connect.DeviceDataSourceInfo;
+import android.health.connect.HealthApp;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.DistanceRecord;
@@ -72,6 +73,7 @@ import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
+import android.os.UserHandle;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.InstrumentationRegistry;
@@ -110,6 +112,9 @@ public class MatchmakingManagerTest {
     @Mock private HealthConnectPermissionHelper mHealthConnectPermissionHelper;
     @Mock private PackageInfoUtils mPackageInfoUtils;
     @Mock private MatchmakingDenialStateManager mMatchmakingDenialStateManager;
+    @Mock private Context mMockContext;
+    @Mock private Context mMockBaseContext;
+    @Mock private PackageManager mMockPackageManager;
 
     private final HealthConnectMappings mHealthConnectMappings = new HealthConnectMappings();
 
@@ -135,8 +140,13 @@ public class MatchmakingManagerTest {
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
         Context context = InstrumentationRegistry.getTargetContext();
+        when(mMockContext.createContextAsUser(any(UserHandle.class), anyInt()))
+                .thenReturn(mMockBaseContext);
+        when(mMockBaseContext.getPackageManager()).thenReturn(mMockPackageManager);
+        when(mMockBaseContext.getUser()).thenReturn(context.getUser());
+
         HealthConnectContext userContext =
-                HealthConnectContext.create(context, context.getUser(), null, null);
+                HealthConnectContext.create(mMockContext, context.getUser(), null, null);
         mMatchmakingManager =
                 new MatchmakingManager(
                         userContext,
@@ -147,6 +157,10 @@ public class MatchmakingManagerTest {
                         mDeviceDataProviderManager);
         when(mMatchmakingDenialStateManager.isMatchmakingPaused(anyString(), anyString(), anyInt()))
                 .thenReturn(false);
+
+        when(mMockPackageManager.getPackageUid(anyString(), any()))
+                .thenAnswer(invocation -> Math.abs(invocation.getArgument(0).hashCode()));
+        when(mMockPackageManager.getPackagesForUid(anyInt())).thenReturn(null);
     }
 
     @After
@@ -2079,6 +2093,58 @@ public class MatchmakingManagerTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void fetchMatchingApps_sharedUid_candidateExcludesNonDeclaringPartner() {
+        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+
+        PackageInfo candidate1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
+        PackageInfo candidate2 = createPackageInfo(PACKAGE_NAME_3, new String[] {});
+
+        mockCompatibleHealthConnectApps(ImmutableList.of(candidate1, candidate2));
+
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, WRITE_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, WRITE_STEPS, 0);
+
+        mockAppSystemStatus(PACKAGE_NAME_3, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_3, WRITE_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_3, WRITE_STEPS, 0);
+
+        mockSharedUidGroup(PACKAGE_NAME_2, PACKAGE_NAME_3);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
+
+        assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(WRITE_STEPS));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void fetchMatchingApps_sharedUid_callerPartnersFilteredOut() {
+        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+
+        PackageInfo candidate = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
+        PackageInfo callerPartner = createPackageInfo(PACKAGE_NAME_3, new String[] {WRITE_STEPS});
+
+        mockCompatibleHealthConnectApps(ImmutableList.of(candidate, callerPartner));
+
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, WRITE_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, WRITE_STEPS, 0);
+
+        mockAppSystemStatus(PACKAGE_NAME_3, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_3, WRITE_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_3, WRITE_STEPS, 0);
+
+        mockSharedUidGroup(PACKAGE_NAME, PACKAGE_NAME_3);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
+
+        assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(WRITE_STEPS));
+    }
+
+    @Test
     public void fetchMatchingApps_readingPackageFilteredOut() {
         mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME, new String[] {WRITE_STEPS});
@@ -2086,6 +2152,29 @@ public class MatchmakingManagerTest {
         mockAppSystemStatus(PACKAGE_NAME, /* isSystemApp= */ false);
         mockPermissionCheckResult(PACKAGE_NAME, WRITE_STEPS, PERMISSION_DENIED);
         mockHealthPermissionFlags(PACKAGE_NAME, WRITE_STEPS, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void fetchMatchingApps_nonCompliantAppFilteredOut() {
+        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
+
+        // Mock compatible apps to include it
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any()))
+                .thenReturn(List.of(matchingApp));
+
+        // Mock valid health apps to NOT include it (simulating non-compliance)
+        when(mHealthConnectPermissionHelper.getHealthAppsWithoutPermissionCheck(any()))
+                .thenReturn(Collections.emptyList());
+
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, WRITE_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, WRITE_STEPS, 0);
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
@@ -2101,6 +2190,25 @@ public class MatchmakingManagerTest {
     private void mockCompatibleHealthConnectApps(List<PackageInfo> apps) {
         when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any()))
                 .thenReturn(apps);
+        apps.forEach(
+                app ->
+                        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(
+                                        eq(app.packageName), any(), any()))
+                                .thenReturn(app));
+
+        List<HealthApp> healthApps =
+                apps.stream()
+                        .map(
+                                pkg ->
+                                        new HealthApp(
+                                                pkg.packageName,
+                                                false,
+                                                false,
+                                                new HealthApp.HealthPermissionStatus(0, 0, 0, 0)))
+                        .toList();
+        when(mHealthConnectPermissionHelper.getHealthAppsWithoutPermissionCheck(any()))
+                .thenReturn(healthApps);
+
         apps.forEach(
                 app ->
                         when(mHealthConnectPermissionHelper.isRequestingFitnessPermission(app))
@@ -2141,5 +2249,19 @@ public class MatchmakingManagerTest {
         pkgInfo.firstInstallTime = 0;
         pkgInfo.requestedPermissions = requestedPermissions;
         return pkgInfo;
+    }
+
+    private void mockSharedUidGroup(String... packageNames) {
+        try {
+            int uid = Math.abs(packageNames[0].hashCode());
+            for (String pkg : packageNames) {
+                when(mMockPackageManager.getPackageUid(
+                                eq(pkg), any(PackageManager.PackageInfoFlags.class)))
+                        .thenReturn(uid);
+            }
+            when(mMockPackageManager.getPackagesForUid(uid)).thenReturn(packageNames);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

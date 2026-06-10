@@ -22,12 +22,16 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.health.connect.DeviceDataProviderInfo;
 import android.health.connect.DeviceDataSourceInfo;
+import android.health.connect.HealthApp;
+import android.health.connect.HealthConnectManager;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.health.connect.internal.datatypes.utils.SymptomTypePermissionMapper;
+
+import android.health.connect.common.PermissionUtils;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.GuardedBy;
@@ -36,6 +40,7 @@ import com.android.server.healthconnect.permission.HealthConnectPermissionHelper
 import com.android.server.healthconnect.permission.PackageInfoUtils;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -284,11 +289,14 @@ public final class MatchmakingManager {
             return Map.of();
         }
 
-        return getCompatibleApps().stream()
-                .filter(
-                        packageInfo ->
-                                !packageInfo.packageName.equals(readingAppPackageName)
-                                        && packageInfo.requestedPermissions != null)
+        List<String> callerUidPackagesList = AconfigFlagHelper.isSharedUidSupportEnabled()
+                ? Arrays.asList(
+                        PermissionUtils.getPackagesWithSharedUid(
+                                mUserContext.getPackageManager(), readingAppPackageName))
+                : List.of(readingAppPackageName);
+
+        return getCompatibleApps(writePermissions).stream()
+                .filter(packageInfo -> !callerUidPackagesList.contains(packageInfo.packageName))
                 .filter(includeExcludeFilter(includeDataSources, excludeDataSources))
                 .map(
                         packageInfo -> {
@@ -552,7 +560,10 @@ public final class MatchmakingManager {
 
     private Set<String> allGrantableWritePermission(
             Set<String> writePermissions, PackageInfo packageInfo) {
-        return Arrays.stream(packageInfo.requestedPermissions)
+        Set<String> permissionsToCheck = packageInfo.requestedPermissions != null
+                ? new HashSet<>(Arrays.asList(packageInfo.requestedPermissions))
+                : Set.of();
+        return permissionsToCheck.stream()
                 .filter(writePermissionFilter(writePermissions, packageInfo))
                 .collect(Collectors.toSet());
     }
@@ -565,25 +576,51 @@ public final class MatchmakingManager {
                         && !isUserFixed(packageInfo, permission);
     }
 
-    private boolean isDenied(PackageInfo packageInfo, String permission) {
+    private synchronized boolean isDenied(PackageInfo packageInfo, String permission) {
         return mPackageInfoUtils.checkPermission(
                         mUserContext, mUserContext.getUser(), permission, packageInfo.packageName)
                 == PERMISSION_DENIED;
     }
 
-    private boolean isUserFixed(PackageInfo packageInfo, String permission) {
+    private synchronized boolean isUserFixed(PackageInfo packageInfo, String permission) {
         int flags =
                 mHealthConnectPermissionHelper.getHealthPermissionFlags(
                         packageInfo.packageName, mUserContext.getUser(), permission);
         return (flags & PackageManager.FLAG_PERMISSION_USER_FIXED) != 0;
     }
 
-    private synchronized List<PackageInfo> getCompatibleApps() {
-        return mPackageInfoUtils
-                .getPackagesCompatibleWithHealthConnect(mUserContext, mUserContext.getUser())
-                .stream()
-                .filter(info -> !isSystemApp(info.packageName))
-                .toList();
+    private boolean hasDeclaredAnyOfPermissions(
+            PackageInfo packageInfo, Set<String> permissions) {
+        if (packageInfo.requestedPermissions == null) {
+            return false;
+        }
+        for (String perm : packageInfo.requestedPermissions) {
+            if (permissions.contains(perm)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private synchronized List<PackageInfo> getCompatibleApps(Set<String> writePermissions) {
+        Set<String> validPackageNames =
+                mHealthConnectPermissionHelper
+                        .getHealthAppsWithoutPermissionCheck(mUserContext.getUser())
+                        .stream()
+                        .map(HealthApp::packageName)
+                        .collect(Collectors.toSet());
+
+        List<PackageInfo> result = new ArrayList<>();
+        for (String packageName : validPackageNames) {
+            PackageInfo info = mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(
+                    packageName, mUserContext.getUser(), mUserContext);
+            if (info != null
+                    && !isSystemApp(info.packageName)
+                    && hasDeclaredAnyOfPermissions(info, writePermissions)) {
+                result.add(info);
+            }
+        }
+        return result;
     }
 
     private synchronized boolean isSystemApp(String packageName) {
