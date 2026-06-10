@@ -32,9 +32,10 @@ public class DeriveHealthDataFromStepsUtilTest {
     @Test
     public void testCalculateDistanceMeters_normalCadence() {
         int steps = 1000;
-        double cadence = 1.8;
+        double cadenceStepsPerSecond = 1.8;
 
-        double distance = DeriveHealthDataFromStepsUtil.calculateDistanceMeters(steps, cadence);
+        double distance =
+                DeriveHealthDataFromStepsUtil.calculateDistanceMeters(steps, cadenceStepsPerSecond);
 
         assertThat(distance).isWithin(0.01).of(699.52);
     }
@@ -42,9 +43,10 @@ public class DeriveHealthDataFromStepsUtilTest {
     @Test
     public void testCalculateDistanceMeters_clampedCadenceHigh() {
         int steps = 1000;
-        double cadence = 10.0; // Above 2.8
+        double cadenceStepsPerSecond = 10.0; // Above 2.8
 
-        double distance = DeriveHealthDataFromStepsUtil.calculateDistanceMeters(steps, cadence);
+        double distance =
+                DeriveHealthDataFromStepsUtil.calculateDistanceMeters(steps, cadenceStepsPerSecond);
 
         assertThat(distance).isWithin(0.01).of(879.21);
     }
@@ -52,9 +54,10 @@ public class DeriveHealthDataFromStepsUtilTest {
     @Test
     public void testCalculateDistanceMeters_clampedCadenceLow() {
         int steps = 1000;
-        double cadence = 0.5; // Below 1.4
+        double cadenceStepsPerSecond = 0.5; // Below 1.4
 
-        double distance = DeriveHealthDataFromStepsUtil.calculateDistanceMeters(steps, cadence);
+        double distance =
+                DeriveHealthDataFromStepsUtil.calculateDistanceMeters(steps, cadenceStepsPerSecond);
 
         assertThat(distance).isWithin(0.01).of(627.65);
     }
@@ -70,7 +73,7 @@ public class DeriveHealthDataFromStepsUtilTest {
         double metValue = 3.5;
 
         double calories =
-                DeriveHealthDataFromStepsUtil.calculateMetActiveCalories(
+                DeriveHealthDataFromStepsUtil.calculateMetActiveKCalories(
                         duration, metValue, DEFAULT_WEIGHT_KG);
 
         assertThat(calories).isWithin(0.01).of(182.5);
@@ -79,7 +82,7 @@ public class DeriveHealthDataFromStepsUtilTest {
     @Test
     public void testCalculateMetActiveCalories_zeroDuration_returnsZero() {
         assertThat(
-                        DeriveHealthDataFromStepsUtil.calculateMetActiveCalories(
+                        DeriveHealthDataFromStepsUtil.calculateMetActiveKCalories(
                                 Duration.ZERO, 3.5, DEFAULT_WEIGHT_KG))
                 .isEqualTo(0.0);
     }
@@ -88,7 +91,7 @@ public class DeriveHealthDataFromStepsUtilTest {
     public void testCalculateMetActiveCalories_restingMet_returnsZero() {
         // MET = 1.0 -> Active = 0
         assertThat(
-                        DeriveHealthDataFromStepsUtil.calculateMetActiveCalories(
+                        DeriveHealthDataFromStepsUtil.calculateMetActiveKCalories(
                                 Duration.ofMinutes(60), 1.0, DEFAULT_WEIGHT_KG))
                 .isEqualTo(0.0);
     }
@@ -99,7 +102,7 @@ public class DeriveHealthDataFromStepsUtilTest {
         Duration duration = Duration.ofMinutes(60);
 
         double calories =
-                DeriveHealthDataFromStepsUtil.calculateAcsmActiveCalories(
+                DeriveHealthDataFromStepsUtil.calculateAcsmActiveKCalories(
                         distanceMeters, duration, DEFAULT_WEIGHT_KG);
 
         // VO2 = 5000/60 * 0.1 = 8.33
@@ -110,7 +113,7 @@ public class DeriveHealthDataFromStepsUtilTest {
     @Test
     public void testCalculateAcsmActiveCalories_zeroDuration_returnsZero() {
         assertThat(
-                        DeriveHealthDataFromStepsUtil.calculateAcsmActiveCalories(
+                        DeriveHealthDataFromStepsUtil.calculateAcsmActiveKCalories(
                                 100.0, Duration.ZERO, DEFAULT_WEIGHT_KG))
                 .isEqualTo(0.0);
     }
@@ -121,7 +124,7 @@ public class DeriveHealthDataFromStepsUtilTest {
         Duration duration = Duration.ofMinutes(60);
 
         double maxCalories =
-                DeriveHealthDataFromStepsUtil.calculateMaxActiveCalories(
+                DeriveHealthDataFromStepsUtil.calculateMaxActiveKCalories(
                         distance, duration, DEFAULT_WEIGHT_KG);
 
         assertThat(maxCalories).isWithin(0.1).of(182.5);
@@ -135,7 +138,7 @@ public class DeriveHealthDataFromStepsUtilTest {
         // MET: 73kg * 0.5h * (3.5 - 1) = 91.25
         // ACSM: 5000m / 30min * 0.1 * 30min * 73kg * (5.01 / 1000) = 182.865
         double maxCalories =
-                DeriveHealthDataFromStepsUtil.calculateMaxActiveCalories(
+                DeriveHealthDataFromStepsUtil.calculateMaxActiveKCalories(
                         distance, duration, DEFAULT_WEIGHT_KG);
 
         assertThat(maxCalories).isWithin(0.01).of(182.865);

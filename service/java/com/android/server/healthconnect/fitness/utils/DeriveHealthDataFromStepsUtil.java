@@ -47,25 +47,25 @@ public final class DeriveHealthDataFromStepsUtil {
     private static final double KCAL_PER_MILLILITER_OXYGEN = 0.00501;
 
     /** Calculates the estimated distance in meters from steps and cadence, using default height. */
-    public static double calculateDistanceMeters(int steps, double cadence) {
-        return steps * estimateStride(cadence, DEFAULT_HEIGHT_METERS);
+    public static double calculateDistanceMeters(int steps, double cadenceStepsPerSecond) {
+        return steps * estimateStride(cadenceStepsPerSecond, DEFAULT_HEIGHT_METERS);
     }
 
     /** Calculates active calories using both MET and ACSM formulas and returns the maximum. */
-    public static double calculateMaxActiveCalories(
+    public static double calculateMaxActiveKCalories(
             double distanceMeters, Duration duration, double weightKg) {
         // Calculate MET-based calories
-        double metCalories = calculateMetActiveCalories(duration, WALKING_MET, weightKg);
+        double metCalories = calculateMetActiveKCalories(duration, WALKING_MET, weightKg);
 
         // Calculate ACSM-based calories
-        double acsmCalories = calculateAcsmActiveCalories(distanceMeters, duration, weightKg);
+        double acsmCalories = calculateAcsmActiveKCalories(distanceMeters, duration, weightKg);
 
         return Math.max(metCalories, acsmCalories);
     }
 
-    private static double estimateStride(double cadence, double height) {
+    private static double estimateStride(double cadenceStepsPerSecond, double height) {
         double clampedCadence =
-                Math.max(MIN_WALKING_CADENCE, Math.min(cadence, MAX_WALKING_CADENCE));
+                Math.max(MIN_WALKING_CADENCE, Math.min(cadenceStepsPerSecond, MAX_WALKING_CADENCE));
         double clampedHeight = Math.max(MIN_HEIGHT_METERS, Math.min(height, MAX_HEIGHT_METERS));
 
         return STRIDE_WALKING_A2 * clampedHeight * clampedCadence
@@ -86,7 +86,7 @@ public final class DeriveHealthDataFromStepsUtil {
      * calories, we subtract 1 (the BMR_MET_COST) from the MET_VALUE constant.
      */
     @VisibleForTesting
-    static double calculateMetActiveCalories(Duration duration, double metValue, double weightKg) {
+    static double calculateMetActiveKCalories(Duration duration, double metValue, double weightKg) {
         double durationHours = (double) duration.toMillis() / TimeUnit.HOURS.toMillis(1);
         return weightKg * durationHours * (metValue - BMR_MET_COST);
     }
@@ -110,7 +110,7 @@ public final class DeriveHealthDataFromStepsUtil {
      * the resting component (+ 3.5) in the VO2 calculation.
      */
     @VisibleForTesting
-    static double calculateAcsmActiveCalories(
+    static double calculateAcsmActiveKCalories(
             double distanceMeters, Duration duration, double weightKg) {
         double durationMinutes = (double) duration.toMillis() / TimeUnit.MINUTES.toMillis(1);
         if (durationMinutes <= 0) {
