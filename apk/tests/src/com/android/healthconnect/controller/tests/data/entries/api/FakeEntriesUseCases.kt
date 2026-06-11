@@ -16,6 +16,7 @@
 
 package com.android.healthconnect.controller.tests.data.entries.api
 
+import androidx.paging.PagingData
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.api.ILoadDataAggregationsUseCase
 import com.android.healthconnect.controller.data.entries.api.ILoadDataEntriesUseCase
@@ -31,10 +32,14 @@ import com.android.healthconnect.controller.data.entries.api.LoadLatestSymptomEn
 import com.android.healthconnect.controller.data.entries.api.LoadMedicalEntriesInput
 import com.android.healthconnect.controller.data.entries.api.LoadMenstruationDataInput
 import com.android.healthconnect.controller.data.entries.api.LoadSymptomDataEntriesInput
+import com.android.healthconnect.controller.data.entries.paging.ILoadPagingEntriesUseCase
+import com.android.healthconnect.controller.data.entries.paging.LoadPagingEntriesInput
 import com.android.healthconnect.controller.tests.utils.di.FakeUseCase
 import com.android.healthconnect.controller.utils.toInstant
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 class FakeLoadDataEntriesUseCase :
     FakeUseCase<LoadDataEntriesInput, List<FormattedEntry>>(dispatcher = Dispatchers.Unconfined),
@@ -179,5 +184,28 @@ class FakeLoadLatestEntryDateUseCase :
 
     override suspend fun successValue(input: LoadLatestEntryDateInput): Instant {
         return instant
+    }
+}
+
+class FakeLoadPagingEntriesUseCase :
+    FakeUseCase<LoadPagingEntriesInput, Flow<PagingData<FormattedEntry>>>(
+        dispatcher = Dispatchers.Unconfined
+    ),
+    ILoadPagingEntriesUseCase {
+    private var pagingDataFlow: Flow<PagingData<FormattedEntry>> = flowOf(PagingData.empty())
+
+    fun updateData(pagingData: PagingData<FormattedEntry>) {
+        pagingDataFlow = flowOf(pagingData)
+    }
+
+    override suspend fun successValue(
+        input: LoadPagingEntriesInput
+    ): Flow<PagingData<FormattedEntry>> {
+        return pagingDataFlow
+    }
+
+    override fun reset() {
+        super.reset()
+        pagingDataFlow = flowOf(PagingData.empty())
     }
 }

@@ -307,7 +307,7 @@ constructor(
                 if (record is MenstruationPeriodRecord) {
                     menstruationPeriodFormatter.format(startTime, record, period, showDataOrigin)
                 } else {
-                    getFormatterRecord(record, showDataOrigin)
+                    getFormattedRecord(record, showDataOrigin)
                 }
             }
         }
@@ -328,7 +328,7 @@ constructor(
                     entriesWithSectionHeaders.add(formattedRecord)
                 }
             } else if (it is MenstruationFlowRecord) {
-                getFormatterRecord(it, showDataOrigin)?.let { formattedRecord ->
+                getFormattedRecord(it, showDataOrigin)?.let { formattedRecord ->
                     entriesWithSectionHeaders.add(formattedRecord)
                 }
             }
@@ -349,7 +349,7 @@ constructor(
             return listOf()
         }
         if (period == DateNavigationPeriod.PERIOD_DAY) {
-            return entries.mapNotNull { record -> getFormatterRecord(record, showDataOrigin) }
+            return entries.mapNotNull { record -> getFormattedRecord(record, showDataOrigin) }
         }
 
         val entriesWithSectionHeaders: MutableList<FormattedEntry> = mutableListOf()
@@ -362,14 +362,18 @@ constructor(
                 val sectionTitle = getSectionTitle(lastHeaderDate)
                 entriesWithSectionHeaders.add(FormattedEntry.EntryDateSectionHeader(sectionTitle))
             }
-            getFormatterRecord(it, showDataOrigin)?.let { formattedRecord ->
+            getFormattedRecord(it, showDataOrigin)?.let { formattedRecord ->
                 entriesWithSectionHeaders.add(formattedRecord)
             }
         }
         return entriesWithSectionHeaders.toList()
     }
 
-    private fun getSectionTitle(date: Instant): String {
+    /**
+     * Returns the section title for [date] in relation to the current day ("today", "yesterday",
+     * localized date)
+     */
+    fun getSectionTitle(date: Instant): String {
         val today =
             Instant.ofEpochMilli(timeSource.currentTimeMillis())
                 .toLocalDate()
@@ -391,10 +395,19 @@ constructor(
         }
     }
 
-    private fun areOnSameDay(instant1: Instant, instant2: Instant): Boolean {
+    fun areOnSameDay(instant1: Instant, instant2: Instant): Boolean {
         val localDate1 = instant1.atZone(timeSource.deviceZoneOffset()).toLocalDate()
         val localDate2 = instant2.atZone(timeSource.deviceZoneOffset()).toLocalDate()
         return localDate1 == localDate2
+    }
+
+    suspend fun getFormattedRecord(record: Record, showDataOrigin: Boolean): FormattedEntry? {
+        return try {
+            healthDataEntryFormatter.format(record, showDataOrigin)
+        } catch (ex: Exception) {
+            Log.i(TAG, "Failed to format record!", ex)
+            null
+        }
     }
 
     fun getStartTime(record: Record): Instant {
@@ -411,24 +424,11 @@ constructor(
         }
     }
 
-    private suspend fun getFormatterRecord(
-        record: Record,
-        showDataOrigin: Boolean,
-    ): FormattedEntry? {
-        return try {
-            healthDataEntryFormatter.format(record, showDataOrigin)
-        } catch (ex: Exception) {
-            Log.i(TAG, "Failed to format record!", ex)
-            null
-        }
-    }
-
     fun getTimeFilter(
         startTime: Instant,
         period: DateNavigationPeriod,
         endTimeExclusive: Boolean,
     ): TimeInstantRangeFilter {
-
         val start =
             startTime
                 .atZone(ZoneId.systemDefault())
