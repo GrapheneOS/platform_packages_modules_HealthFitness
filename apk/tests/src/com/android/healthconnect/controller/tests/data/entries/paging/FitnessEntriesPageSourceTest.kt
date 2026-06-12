@@ -21,6 +21,7 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
 import android.health.connect.TimeInstantRangeFilter
+import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsRecord
@@ -35,6 +36,7 @@ import com.android.healthconnect.controller.tests.utils.getMetaDataWithUniqueIds
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import java.time.Duration.ofDays
 import java.time.Instant
 import java.util.concurrent.Executor
 import kotlinx.coroutines.Dispatchers
@@ -504,6 +506,132 @@ class FitnessEntriesPageSourceTest {
         assertThat(pagePrepended.data).containsExactly(r1, r2, rNew, r3, r4, r5).inOrder()
         assertThat(pagePrepended.prevKey).isNull()
         assertThat(pagePrepended.nextKey).isEqualTo(key2)
+    }
+
+    @Test
+    fun load_menstruationPeriodRecords_sortsByStartTimeInsteadOfDisplayTime() = runTest {
+        val t1 = Instant.parse("2026-06-05T10:00:00Z")
+        val t2 = Instant.parse("2026-06-05T12:00:00Z")
+
+        val record1 =
+            MenstruationPeriodRecord.Builder(getMetaDataWithUniqueIds(), t1, t1.plus(ofDays(5)))
+                .build()
+
+        val record2 =
+            MenstruationPeriodRecord.Builder(getMetaDataWithUniqueIds(), t2, t2.plus(ofDays(1)))
+                .build()
+
+        val menstruationPageSource =
+            FitnessEntriesPageSource(
+                healthConnectManager = healthConnectManager,
+                recordTypes = setOf(MenstruationPeriodRecord::class.java),
+                filter =
+                    TimeInstantRangeFilter.Builder()
+                        .setStartTime(t1.minus(ofDays(1)))
+                        .setEndTime(t1.plus(ofDays(10)))
+                        .build(),
+                packageName = null,
+                dispatcher = Dispatchers.Main,
+            )
+
+        stubHealthConnectManager(listOf(record1, record2))
+
+        val result =
+            menstruationPageSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 10,
+                    placeholdersEnabled = false,
+                )
+            ) as PagingSource.LoadResult.Page
+
+        assertThat(result.data).containsExactly(record2, record1).inOrder()
+    }
+
+    @Test
+    fun load_isDayViewTrue_extendsQueryForMenstruationPeriodRecord() = runTest {
+        val menstruationPageSource =
+            FitnessEntriesPageSource(
+                healthConnectManager = healthConnectManager,
+                recordTypes = setOf(MenstruationPeriodRecord::class.java),
+                filter = dayFilter, // filterStart = June 4 23:00, filterEnd = June 5 22:59:59.999
+                packageName = null,
+                isDayView = true,
+                dispatcher = Dispatchers.Main,
+            )
+
+        stubHealthConnectManager(emptyList())
+
+        menstruationPageSource.load(
+            PagingSource.LoadParams.Refresh(key = null, loadSize = 10, placeholdersEnabled = false)
+        )
+
+        val requestCaptor = argumentCaptor<ReadRecordsRequestUsingFilters<Record>>()
+        verify(healthConnectManager, times(1)).readRecords(requestCaptor.capture(), any(), any())
+
+        val capturedRequest = requestCaptor.firstValue
+        assertThat(capturedRequest.recordType).isEqualTo(MenstruationPeriodRecord::class.java)
+
+        val timeFilter = capturedRequest.timeRangeFilter as TimeInstantRangeFilter
+        // filterEnd = June 5 22:59:59.999.
+        // queryEnd = filterEnd + 1ms = June 5 23:00:00Z.
+        // queryStart = queryEnd - 30 days = May 6 23:00:00Z.
+        assertThat(timeFilter.endTime).isEqualTo(Instant.parse("2026-06-05T23:00:00Z"))
+        assertThat(timeFilter.startTime).isEqualTo(Instant.parse("2026-05-06T23:00:00Z"))
+    }
+
+    @Test
+    fun load_isDayViewTrue_filtersOutNonOverlappingRecords() = runTest {
+        val displayedDateStart = Instant.parse("2026-06-05T00:00:00Z")
+        val displayedDateEnd = Instant.parse("2026-06-05T23:59:59.999Z")
+
+        val customFilter =
+            TimeInstantRangeFilter.Builder()
+                .setStartTime(displayedDateStart)
+                .setEndTime(displayedDateEnd.plusMillis(1))
+                .build()
+
+        val menstruationPageSource =
+            FitnessEntriesPageSource(
+                healthConnectManager = healthConnectManager,
+                recordTypes = setOf(MenstruationPeriodRecord::class.java),
+                filter = customFilter,
+                packageName = null,
+                isDayView = true,
+                dispatcher = Dispatchers.Main,
+            )
+
+        // Record 1: starts June 1, ends June 6 (overlaps with June 5 (up to - 30 days))
+        val overlappingPeriodRecord =
+            MenstruationPeriodRecord.Builder(
+                    getMetaDataWithUniqueIds(),
+                    Instant.parse("2026-06-01T00:00:00Z"),
+                    Instant.parse("2026-06-06T00:00:00Z"),
+                )
+                .build()
+
+        // Record 2: starts May 1, ends May 5 (does not overlap with June 5 (up to - 30 days))
+        val nonOverlappingPeriodRecord =
+            MenstruationPeriodRecord.Builder(
+                    getMetaDataWithUniqueIds(),
+                    Instant.parse("2026-05-01T00:00:00Z"),
+                    Instant.parse("2026-05-05T00:00:00Z"),
+                )
+                .build()
+
+        stubHealthConnectManager(listOf(overlappingPeriodRecord, nonOverlappingPeriodRecord))
+
+        val result =
+            menstruationPageSource.load(
+                PagingSource.LoadParams.Refresh(
+                    key = null,
+                    loadSize = 10,
+                    placeholdersEnabled = false,
+                )
+            ) as PagingSource.LoadResult.Page
+
+        // Should filter out nonOverlappingPeriodRecord
+        assertThat(result.data).containsExactly(overlappingPeriodRecord)
     }
 
     private fun stubHealthConnectManager(records: List<Record>) {

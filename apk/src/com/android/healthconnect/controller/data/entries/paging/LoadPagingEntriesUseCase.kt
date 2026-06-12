@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.data.entries.paging
 
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.MedicalResource
+import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Record
 import android.util.Log
 import androidx.paging.Pager
@@ -29,8 +30,9 @@ import androidx.paging.map
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.api.LoadEntriesHelper
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
+import com.android.healthconnect.controller.data.formatters.MenstruationPeriodFormatter
 import com.android.healthconnect.controller.data.formatters.medical.MedicalEntryFormatter
-import com.android.healthconnect.controller.data.shared.displayTime
+import com.android.healthconnect.controller.data.shared.startTime
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
@@ -57,6 +59,7 @@ constructor(
     private val healthConnectManager: HealthConnectManager,
     private val medicalEntryFormatter: MedicalEntryFormatter,
     private val dataSourceReader: MedicalDataSourceReader,
+    private val menstruationPeriodFormatter: MenstruationPeriodFormatter,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<LoadPagingEntriesInput, Flow<PagingData<FormattedEntry>>>(dispatcher),
@@ -89,7 +92,13 @@ constructor(
                 input.period,
             )
             .flow
-            .map { it.asFormattedFitnessPagingData(input.period, showDataOrigin) }
+            .map {
+                it.asFormattedFitnessPagingData(
+                    input.displayedStartTime,
+                    input.period,
+                    showDataOrigin,
+                )
+            }
     }
 
     private suspend fun loadMedicalEntries(
@@ -110,6 +119,7 @@ constructor(
     }
 
     private fun PagingData<Record>.asFormattedFitnessPagingData(
+        displayedStartTime: Instant,
         period: DateNavigationPeriod,
         showDataOrigin: Boolean,
     ): PagingData<FormattedEntry> {
@@ -125,13 +135,13 @@ constructor(
 
                 if (recordBefore == null) {
                     return@insertSeparators FormattedEntry.EntryDateSectionHeader(
-                        loadEntriesHelper.getSectionTitle(recordAfter.displayTime())
+                        loadEntriesHelper.getSectionTitle(recordAfter.startTime())
                     )
                 }
 
                 if (!areDisplayedOnSameDay(recordBefore, recordAfter)) {
                     return@insertSeparators FormattedEntry.EntryDateSectionHeader(
-                        loadEntriesHelper.getSectionTitle(recordAfter.displayTime())
+                        loadEntriesHelper.getSectionTitle(recordAfter.startTime())
                     )
                 }
 
@@ -139,19 +149,43 @@ constructor(
             }
             // Paging 3 requires strict non-null data in PagingData, so having the
             // wrapper and then filtering for null is a workaround
-            .map {
-                when (it) {
-                    is FormattedEntry -> FormattedEntryWrapper(it)
+            .map { item ->
+                when (item) {
+                    is FormattedEntry -> FormattedEntryWrapper(item)
                     is Record ->
-                        FormattedEntryWrapper(
-                            loadEntriesHelper.getFormattedRecord(it, showDataOrigin)
-                        )
-                    else ->
-                        throw IllegalArgumentException("Unsupported type ${(it as Any).javaClass}")
+                        formatFitnessRecord(item, displayedStartTime, period, showDataOrigin)
+                    else -> {
+                        throw IllegalArgumentException("Unsupported type ${item.javaClass}")
+                    }
                 }
             }
             .filter { it.entry != null }
             .map { it.entry!! }
+    }
+
+    private suspend fun formatFitnessRecord(
+        record: Record,
+        displayedStartTime: Instant,
+        period: DateNavigationPeriod,
+        showDataOrigin: Boolean,
+    ): FormattedEntryWrapper {
+        val formatted =
+            if (record is MenstruationPeriodRecord) {
+                try {
+                    menstruationPeriodFormatter.format(
+                        displayedStartTime,
+                        record,
+                        period,
+                        showDataOrigin,
+                    )
+                } catch (ex: Exception) {
+                    Log.e(TAG, "Failed to format menstruation period record!", ex)
+                    null
+                }
+            } else {
+                loadEntriesHelper.getFormattedRecord(record, showDataOrigin)
+            }
+        return FormattedEntryWrapper(formatted)
     }
 
     private fun PagingData<MedicalResource>.asFormattedMedicalPagingData(
@@ -161,8 +195,8 @@ constructor(
     }
 
     private fun areDisplayedOnSameDay(recordA: Record, recordB: Record): Boolean {
-        val instant1 = recordA.displayTime()
-        val instant2 = recordB.displayTime()
+        val instant1 = recordA.startTime()
+        val instant2 = recordB.startTime()
         return loadEntriesHelper.areOnSameDay(instant1, instant2)
     }
 
@@ -182,6 +216,7 @@ constructor(
                 recordTypes = recordTypes,
                 filter = timeFilter,
                 packageName = packageName,
+                isDayView = (period == DateNavigationPeriod.PERIOD_DAY),
                 dispatcher = dispatcher,
             )
         }

@@ -41,6 +41,7 @@ import com.android.healthconnect.controller.data.entries.datenavigation.toPeriod
 import com.android.healthconnect.controller.data.formatters.MenstruationPeriodFormatter
 import com.android.healthconnect.controller.data.formatters.shared.HealthDataEntryFormatter
 import com.android.healthconnect.controller.data.shared.displayTime
+import com.android.healthconnect.controller.data.shared.startTime
 import com.android.healthconnect.controller.devices.api.IGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.permissions.data.toMedicalResourceType
 import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
@@ -196,7 +197,7 @@ constructor(
                     )
                 }
                 .records
-                .sortedByDescending { record -> getStartTime(record) }
+                .sortedByDescending { it.startTime() }
         return records
     }
 
@@ -316,7 +317,7 @@ constructor(
         var lastHeaderDate = Instant.EPOCH
 
         entries.forEach {
-            val possibleNextHeaderDate = getStartTime(it)
+            val possibleNextHeaderDate = it.startTime()
             if (!areOnSameDay(lastHeaderDate, possibleNextHeaderDate)) {
                 lastHeaderDate = possibleNextHeaderDate
                 val sectionTitle = getSectionTitle(lastHeaderDate)
@@ -356,7 +357,7 @@ constructor(
         var lastHeaderDate = Instant.EPOCH
 
         entries.forEach {
-            val possibleNextHeaderDate = getStartTime(it)
+            val possibleNextHeaderDate = it.startTime()
             if (!areOnSameDay(lastHeaderDate, possibleNextHeaderDate)) {
                 lastHeaderDate = possibleNextHeaderDate
                 val sectionTitle = getSectionTitle(lastHeaderDate)
@@ -407,20 +408,6 @@ constructor(
         } catch (ex: Exception) {
             Log.i(TAG, "Failed to format record!", ex)
             null
-        }
-    }
-
-    fun getStartTime(record: Record): Instant {
-        return when (record) {
-            is InstantRecord -> {
-                record.time
-            }
-            is IntervalRecord -> {
-                record.startTime
-            }
-            else -> {
-                throw IllegalArgumentException("unsupported record type!")
-            }
         }
     }
 

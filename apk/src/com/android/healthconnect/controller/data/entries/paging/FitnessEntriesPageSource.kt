@@ -20,14 +20,16 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
 import android.health.connect.TimeInstantRangeFilter
+import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Record
 import android.util.Log
 import androidx.core.os.asOutcomeReceiver
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.android.healthconnect.controller.data.entries.api.LoadEntriesHelper
-import com.android.healthconnect.controller.data.shared.displayTime
+import com.android.healthconnect.controller.data.shared.startTime
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import java.time.Duration.ofDays
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.distinctBy
@@ -73,18 +75,24 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  *      Page 2:            Query [cutoffInstant_2, cutoffInstant - 1ms]
  *      Page 3:            Query [cutoffInstant_3, cutoffInstant_2 - 1ms]
  * ```
+ *
+ * Note that we extend the time window for [MenstruationPeriodRecord] by
+ * [MENSTRUATION_PERIOD_SEARCH_RANGE_DAYS] backwards as they span multiple days and should be
+ * included on all days they were ongoing.
  */
 class FitnessEntriesPageSource(
     private val healthConnectManager: HealthConnectManager,
     private val recordTypes: Collection<Class<out Record>>,
     private val filter: TimeInstantRangeFilter,
     private val packageName: String? = null,
+    private val isDayView: Boolean = false,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : PagingSource<TimeBasedPagingKey, Record>() {
 
     companion object {
         private const val TAG = "FitnessEntriesPageSource"
         const val MAX_REQUEST_SIZE = 1000
+        const val MENSTRUATION_PERIOD_SEARCH_RANGE_DAYS = 30L
     }
 
     private val executor = dispatcher.asExecutor()
@@ -168,7 +176,7 @@ class FitnessEntriesPageSource(
         var pageRecords = queryResults.flatMap { it.records }
 
         if (cutoffInstant == null) {
-            pageRecords = pageRecords.sortedByDescending { it.displayTime() }
+            pageRecords = pageRecords.sortedByDescending { it.startTime() }
             return PagedData(pageRecords, null)
         }
 
@@ -178,9 +186,9 @@ class FitnessEntriesPageSource(
 
         pageRecords =
             (pageRecords + recordsAtCutoff)
-                .filter { it.displayTime() >= cutoffInstant }
+                .filter { it.startTime() >= cutoffInstant }
                 .distinctBy { it.metadata.id }
-                .sortedByDescending { it.displayTime() }
+                .sortedByDescending { it.startTime() }
 
         return PagedData(pageRecords, cutoffInstant)
     }
@@ -191,8 +199,7 @@ class FitnessEntriesPageSource(
     ): PagedData {
         val queryResults = queryRecordsForTypes(forcedCutoff, key.endTime, MAX_REQUEST_SIZE)
 
-        val pageRecords =
-            queryResults.flatMap { it.records }.sortedByDescending { it.displayTime() }
+        val pageRecords = queryResults.flatMap { it.records }.sortedByDescending { it.startTime() }
 
         return PagedData(pageRecords, forcedCutoff)
     }
@@ -200,7 +207,7 @@ class FitnessEntriesPageSource(
     private fun determineCutoff(queryResults: List<ReadRecordsResponse<out Record>>): Instant? {
         val recordTypesWithMoreData = queryResults.filter { it.nextPageToken != -1L }
         return recordTypesWithMoreData
-            .mapNotNull { response -> response.records.lastOrNull()?.displayTime() }
+            .mapNotNull { response -> response.records.lastOrNull()?.startTime() }
             .maxOrNull()
     }
 
@@ -209,9 +216,8 @@ class FitnessEntriesPageSource(
         endTime: Instant,
         pageSize: Int,
     ): List<ReadRecordsResponse<out Record>> = coroutineScope {
-        val timeRangeFilter = buildInclusiveTimeRangeFilter(startTime, endTime)
-
         val requests = recordTypes.map { recordType ->
+            val timeRangeFilter = buildTimeFilterForType(recordType, startTime, endTime)
             LoadEntriesHelper.buildReadRecordsRequestUsingFilters(
                 recordType = recordType,
                 timeFilterRange = timeRangeFilter,
@@ -222,14 +228,14 @@ class FitnessEntriesPageSource(
             )
         }
 
-        requests.map { request -> async { queryForDataType(request) } }.awaitAll()
+        requests.map { request -> async { queryAndFilterExcessForDataType(request) } }.awaitAll()
     }
 
     private suspend fun queryRecordsAtCutoff(cutoffInstant: Instant): List<Record> =
         coroutineScope {
-            val timeRangeFilter = buildInclusiveTimeRangeFilter(cutoffInstant, cutoffInstant)
-
             val requests = recordTypes.map { recordType ->
+                val timeRangeFilter =
+                    buildTimeFilterForType(recordType, cutoffInstant, cutoffInstant)
                 LoadEntriesHelper.buildReadRecordsRequestUsingFilters(
                     recordType = recordType,
                     timeFilterRange = timeRangeFilter,
@@ -241,29 +247,58 @@ class FitnessEntriesPageSource(
             }
 
             requests
-                .map { request -> async { queryForDataType(request).records } }
+                .map { request -> async { queryAndFilterExcessForDataType(request).records } }
                 .awaitAll()
                 .flatten()
         }
 
-    private fun buildInclusiveTimeRangeFilter(
+    private suspend fun queryAndFilterExcessForDataType(
+        request: ReadRecordsRequestUsingFilters<out Record>
+    ): ReadRecordsResponse<out Record> {
+        val response =
+            suspendCancellableCoroutine<ReadRecordsResponse<*>> { continuation ->
+                healthConnectManager.readRecords(
+                    request,
+                    executor,
+                    continuation.asOutcomeReceiver(),
+                )
+            }
+
+        val filteredExcessMenstruationRecords =
+            ReadRecordsResponse(
+                response.records.filter { it.isWithinFilterRange() },
+                response.nextPageToken,
+            )
+
+        return filteredExcessMenstruationRecords
+    }
+
+    private fun buildTimeFilterForType(
+        recordType: Class<out Record>,
         startTime: Instant,
         endTime: Instant,
     ): TimeInstantRangeFilter {
         val endTimeInclusive = endTime.plusMillis(1)
+        // Special-casing MenstruationPeriod as it spans multiple days and we show it on all these
+        // days in the UI (not just the first day).
+        val extendedStartTime =
+            if (isDayView && recordType == MenstruationPeriodRecord::class.java)
+                endTimeInclusive.minus(ofDays(MENSTRUATION_PERIOD_SEARCH_RANGE_DAYS))
+            else startTime
 
         return TimeInstantRangeFilter.Builder()
-            .setStartTime(startTime)
+            .setStartTime(extendedStartTime)
             .setEndTime(endTimeInclusive)
             .build()
     }
 
-    private suspend fun queryForDataType(
-        request: ReadRecordsRequestUsingFilters<out Record>
-    ): ReadRecordsResponse<out Record> {
-        return suspendCancellableCoroutine<ReadRecordsResponse<*>> { continuation ->
-            healthConnectManager.readRecords(request, executor, continuation.asOutcomeReceiver())
+    private fun Record.isWithinFilterRange(): Boolean {
+        if (this !is MenstruationPeriodRecord) {
+            return true
         }
+        val exactStart = filter.startTime ?: Instant.EPOCH
+        val exactEnd = filter.endTime ?: Instant.MAX
+        return this.startTime.isBefore(exactEnd) && this.endTime >= exactStart
     }
 
     override fun getRefreshKey(
