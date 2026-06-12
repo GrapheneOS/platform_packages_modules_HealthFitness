@@ -18,6 +18,8 @@ package com.android.healthconnect.controller.data.entries.api
 import android.content.Context
 import android.health.connect.HealthConnectManager
 import android.health.connect.ReadMedicalResourcesInitialRequest
+import android.health.connect.ReadMedicalResourcesPageRequest
+import android.health.connect.ReadMedicalResourcesRequest
 import android.health.connect.ReadMedicalResourcesResponse
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
@@ -31,7 +33,6 @@ import android.health.connect.datatypes.MenstruationFlowRecord
 import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Record
 import android.util.Log
-import androidx.annotation.VisibleForTesting
 import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.entries.FormattedEntry
@@ -39,6 +40,7 @@ import com.android.healthconnect.controller.data.entries.datenavigation.DateNavi
 import com.android.healthconnect.controller.data.entries.datenavigation.toPeriod
 import com.android.healthconnect.controller.data.formatters.MenstruationPeriodFormatter
 import com.android.healthconnect.controller.data.formatters.shared.HealthDataEntryFormatter
+import com.android.healthconnect.controller.data.shared.displayTime
 import com.android.healthconnect.controller.devices.api.IGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.permissions.data.toMedicalResourceType
 import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
@@ -82,13 +84,91 @@ constructor(
 
     companion object {
         private const val TAG = "LoadDataUseCaseHelper"
+
+        fun buildReadRecordsRequestUsingFilters(
+            recordType: Class<out Record>,
+            timeFilterRange: TimeInstantRangeFilter,
+            packageName: String?,
+            ascending: Boolean = true,
+            pageSize: Int = 1000,
+            pageToken: Long? = null,
+            currentDeviceId: String?,
+        ): ReadRecordsRequestUsingFilters<out Record> {
+            val filter =
+                ReadRecordsRequestUsingFilters.Builder(recordType)
+                    .setPageSize(pageSize)
+                    .setTimeRangeFilter(timeFilterRange)
+            if (packageName != null) {
+                filter.addDataOrigins(DataOrigin.Builder().setPackageName(packageName).build())
+            }
+            if (pageToken != null) {
+                filter.setPageToken(pageToken)
+            } else {
+                filter.setAscending(ascending)
+            }
+            if (
+                deviceDataProvidersApi() &&
+                    currentDeviceId != null &&
+                    packageName == currentDeviceId
+            ) {
+                filter.addDataOrigins(
+                    DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build()
+                )
+            }
+            if (
+                deviceDataProvidersApi() &&
+                    currentDeviceId != null &&
+                    packageName == DEVICE_DATA_PROVIDER_PACKAGE
+            ) {
+                filter.addDataOrigins(DataOrigin.Builder().setPackageName(currentDeviceId).build())
+            }
+            return filter.build()
+        }
+
+        fun buildMedicalResourceRequest(
+            medicalResourceType: Int,
+            dataSourceIds: Collection<String> = emptySet(),
+            pageSize: Int = 1000,
+            pageToken: String? = null,
+        ): ReadMedicalResourcesRequest {
+            return if (pageToken == null) {
+                val requestBuilder =
+                    ReadMedicalResourcesInitialRequest.Builder(medicalResourceType)
+                        .setPageSize(pageSize)
+                dataSourceIds.forEach { requestBuilder.addDataSourceId(it) }
+                requestBuilder.build()
+            } else {
+                ReadMedicalResourcesPageRequest.Builder(pageToken).setPageSize(pageSize).build()
+            }
+        }
+
+        fun buildMedicalResourceRequest(
+            medicalResourceType: Int,
+            dataSources: List<MedicalDataSource>,
+            pageSize: Int = 1000,
+            pageToken: String? = null,
+        ): ReadMedicalResourcesRequest {
+            return buildMedicalResourceRequest(
+                medicalResourceType,
+                dataSources.map { it.id },
+                pageSize,
+                pageToken,
+            )
+        }
+
+        fun buildMedicalResourceRequest(
+            medicalResourceType: Int
+        ): ReadMedicalResourcesInitialRequest {
+            val filter = ReadMedicalResourcesInitialRequest.Builder(medicalResourceType)
+            return filter.build()
+        }
     }
 
     /**
      * Returns a list of records from a data type sorted in descending order of their start time.
      */
     suspend fun readDataType(
-        data: Class<out Record>,
+        recordType: Class<out Record>,
         timeFilterRange: TimeInstantRangeFilter,
         packageName: String?,
         ascending: Boolean = false,
@@ -99,11 +179,12 @@ constructor(
 
         val filter =
             buildReadRecordsRequestUsingFilters(
-                data,
+                recordType,
                 timeFilterRange,
                 packageName,
                 ascending,
                 pageSize,
+                /* pageToken = */ null,
                 currentDeviceId,
             )
         val records =
@@ -175,7 +256,7 @@ constructor(
                 }
                 .flatten()
 
-        return records.maxOfOrNull { getRelevantDisplayTime(it) }
+        return records.maxOfOrNull { it.displayTime() }
     }
 
     /** Returns a list of records from a MedicalPermissionType. */
@@ -330,28 +411,6 @@ constructor(
         }
     }
 
-    /**
-     * Return the time of a record that will show up in the UI. For example, a sleep record ending
-     * at the next day will not display on that day but on the previous day. For menstruation
-     * periods however, the end time should be used.
-     */
-    private fun getRelevantDisplayTime(record: Record): Instant {
-        return when (record) {
-            is InstantRecord -> {
-                record.time
-            }
-            is MenstruationPeriodRecord -> {
-                record.endTime
-            }
-            is IntervalRecord -> {
-                record.startTime
-            }
-            else -> {
-                throw IllegalArgumentException("unsupported record type!")
-            }
-        }
-    }
-
     private suspend fun getFormatterRecord(
         record: Record,
         showDataOrigin: Boolean,
@@ -386,53 +445,5 @@ constructor(
 
     fun getTimeFilter(startTime: Instant, endTime: Instant): TimeInstantRangeFilter {
         return TimeInstantRangeFilter.Builder().setStartTime(startTime).setEndTime(endTime).build()
-    }
-
-    @VisibleForTesting
-    fun buildReadRecordsRequestUsingFilters(
-        data: Class<out Record>,
-        timeFilterRange: TimeInstantRangeFilter,
-        packageName: String?,
-        ascending: Boolean = true,
-        pageSize: Int = 1000,
-        currentDeviceId: String?,
-    ): ReadRecordsRequestUsingFilters<out Record> {
-        val filter =
-            ReadRecordsRequestUsingFilters.Builder(data)
-                .setAscending(ascending)
-                .setPageSize(pageSize)
-                .setTimeRangeFilter(timeFilterRange)
-        if (packageName != null) {
-            filter.addDataOrigins(DataOrigin.Builder().setPackageName(packageName).build()).build()
-        }
-        if (deviceDataProvidersApi() && currentDeviceId != null && packageName == currentDeviceId) {
-            filter.addDataOrigins(
-                DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build()
-            )
-        }
-        if (
-            deviceDataProvidersApi() &&
-                currentDeviceId != null &&
-                packageName == DEVICE_DATA_PROVIDER_PACKAGE
-        ) {
-            filter.addDataOrigins(DataOrigin.Builder().setPackageName(currentDeviceId).build())
-        }
-        return filter.build()
-    }
-
-    @VisibleForTesting
-    fun buildMedicalResourceRequest(
-        medicalResourceType: Int,
-        dataSources: List<MedicalDataSource>,
-    ): ReadMedicalResourcesInitialRequest {
-        val filter = ReadMedicalResourcesInitialRequest.Builder(medicalResourceType)
-        dataSources.map { it.id }.forEach { filter.addDataSourceId(it) }
-        return filter.build()
-    }
-
-    @VisibleForTesting
-    fun buildMedicalResourceRequest(medicalResourceType: Int): ReadMedicalResourcesInitialRequest {
-        val filter = ReadMedicalResourcesInitialRequest.Builder(medicalResourceType)
-        return filter.build()
     }
 }
