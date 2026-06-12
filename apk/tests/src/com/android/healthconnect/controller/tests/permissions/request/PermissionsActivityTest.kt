@@ -395,6 +395,7 @@ class PermissionsActivityTest {
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
                 .perform(click())
+            onIdle()
             onView(withText("Allow"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))

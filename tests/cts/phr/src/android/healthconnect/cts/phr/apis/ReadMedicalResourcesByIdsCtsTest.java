@@ -172,15 +172,19 @@ public class ReadMedicalResourcesByIdsCtsTest {
 
         // Exceed the quota by using up any remaining quota that accumulated during the previous
         // calls and make one additional call.
-        HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
-        int additionalCalls = (int) Math.ceil(remainingQuota) + 1;
+        int additionalCalls = (int) Math.ceil(remainingQuota);
         for (int i = 0; i < additionalCalls; i++) {
+            HealthConnectReceiver<List<MedicalResource>> tempReceiver =
+                    new HealthConnectReceiver<>();
             mManager.readMedicalResources(
-                    List.of(resource.getId()), Executors.newSingleThreadExecutor(), receiver);
+                    List.of(resource.getId()), Executors.newSingleThreadExecutor(), tempReceiver);
         }
+        HealthConnectReceiver<List<MedicalResource>> receiver = new HealthConnectReceiver<>();
+        mManager.readMedicalResources(
+                List.of(resource.getId()), Executors.newSingleThreadExecutor(), receiver);
 
         HealthConnectException exception = receiver.assertAndGetException();
-        assertThat(receiver.assertAndGetException().getErrorCode())
+        assertThat(exception.getErrorCode())
                 .isEqualTo(HealthConnectException.ERROR_RATE_LIMIT_EXCEEDED);
         assertThat(exception.getMessage()).contains("API call quota exceeded");
     }
