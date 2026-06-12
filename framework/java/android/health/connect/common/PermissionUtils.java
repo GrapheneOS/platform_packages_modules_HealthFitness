@@ -24,6 +24,7 @@ import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectManager;
@@ -240,13 +241,21 @@ public final class PermissionUtils {
     }
 
     /**
-     * Returns the package name of the first package in the UID group that supports the {@link
+     * Returns the package name of the package in the UID group that supports the {@link
      * Intent#ACTION_VIEW_PERMISSION_USAGE} intent with category {@link
      * HealthConnectManager#CATEGORY_HEALTH_PERMISSIONS}, or null if none do.
+     *
+     * <p>Prioritizes the queried {@code packageName} itself if it supports the intent, to prevent
+     * redirecting to other packages in the UID group.
      */
     @Nullable
     public static String getPackageDeclaringUsageIntentInUid(
             PackageManager packageManager, String packageName, long flags) {
+        // Prioritize the package itself to avoid redirecting to other packages in the UID group
+        // if it already supports the intent.
+        if (hasHealthPermissionsUsageIntent(packageManager, packageName, flags)) {
+            return packageName;
+        }
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
         for (String pkg : packagesInUid) {
             if (hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
@@ -256,8 +265,23 @@ public final class PermissionUtils {
         return null;
     }
 
+    /** Returns true if the package is a system app (has FLAG_SYSTEM). */
+    public static boolean isSystemApp(PackageManager packageManager, String packageName) {
+        try {
+            ApplicationInfo info =
+                    packageManager.getApplicationInfo(
+                            packageName, PackageManager.ApplicationInfoFlags.of(0));
+            return info != null
+                    && (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     /**
      * Returns true if all packages in the UID group support the health permissions usage intent.
+     *
+     * <p>Exempts UID groups containing a compliant system app from this check.
      */
     public static boolean uidHasHealthPermissionsUsageIntent(
             PackageManager packageManager, String packageName, Context context, long flags) {
@@ -265,6 +289,16 @@ public final class PermissionUtils {
         if (packagesInUid.length == 0) {
             return false;
         }
+
+        // 1. Check if group contains a compliant system app (exempt from rationale enforcement)
+        for (String pkg : packagesInUid) {
+            if (isSystemApp(packageManager, pkg)
+                    && hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
+                return true;
+            }
+        }
+
+        // 2. Otherwise, enforce that all packages in the UID group must have the intent
         for (String pkg : packagesInUid) {
             if (!hasHealthPermissionsUsageIntent(packageManager, pkg, flags)) {
                 return false;

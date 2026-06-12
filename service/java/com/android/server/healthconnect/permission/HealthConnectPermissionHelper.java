@@ -51,6 +51,7 @@ import android.util.Slog;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
+import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
@@ -132,15 +133,16 @@ public final class HealthConnectPermissionHelper {
      * Returns true if the UID group associated with {@code packageName} is fully compliant (i.e.,
      * every package in the group has a rationale intent).
      */
-    public boolean isUidGroupCompliant(String packageName, UserHandle user) {
+    @VisibleForTesting
+    boolean isUidGroupCompliant(String packageName, UserHandle user) {
         return isUidGroupCompliant(packageName, user, Collections.emptySet());
     }
 
+    // TODO(b/520375815): Consolidate this with PermissionUtils.uidHasHealthPermissionsUsageIntent
+    // as they serve the same purpose but have slight implementation differences.
+    @VisibleForTesting
     boolean isUidGroupCompliant(
             String packageName, UserHandle user, Collection<PackageInfo> packagesWithLegacyIntent) {
-        if (!AconfigFlagHelper.isSharedUidSupportEnabled()) {
-            return true;
-        }
         try {
             Integer uid = mPackageInfoUtils.getPackageUid(packageName, user, mContext);
             if (uid == null) {
@@ -163,6 +165,9 @@ public final class HealthConnectPermissionHelper {
                         continue;
                     }
                     if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(pkg, user)) {
+                        if (sharesUidWithCompliantSystemApp(pkg, user)) {
+                            continue;
+                        }
                         return false;
                     }
                 }
@@ -1022,12 +1027,33 @@ public final class HealthConnectPermissionHelper {
                         fitnessStatus, medicalStatus, additionalStatus, legacyStatus));
     }
 
+    private boolean sharesUidWithCompliantSystemApp(String packageName, UserHandle userHandle) {
+        Integer uid = mPackageInfoUtils.getPackageUid(packageName, userHandle, mContext);
+        if (uid == null) {
+            return false;
+        }
+        String[] packages = mPackageInfoUtils.getPackagesForUidNonNull(mContext, userHandle, uid);
+        if (packages.length <= 1) {
+            return false;
+        }
+        PackageManager userPm = mContext.createContextAsUser(userHandle, 0).getPackageManager();
+        for (String pkg : packages) {
+            if (PermissionUtils.isSystemApp(userPm, pkg)
+                    && mPermissionIntentAppsTracker.supportsPermissionUsageIntent(
+                            pkg, userHandle)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Returns true if we should enforce permission usage intent for this package specifically,
      * without looking at other packages in its shared UID group.
      */
     private boolean shouldEnforcePermissionUsageIntentForPackage(
             String packageName, UserHandle userHandle) {
+
         // When body sensors split permission is not enabled, enforce permission usage intent.
         if (!SdkLevel.isAtLeastB()) {
             return true;
@@ -1073,6 +1099,7 @@ public final class HealthConnectPermissionHelper {
      */
     private boolean shouldEnforcePermissionUsageIntentForPackage(
             String packageName, UserHandle userHandle, String permissionName) {
+
         // When body sensors split permission is not enabled, enforce permission usage intent.
         if (!SdkLevel.isAtLeastB()) {
             return true;
@@ -1425,38 +1452,44 @@ public final class HealthConnectPermissionHelper {
                     == PermissionInfo.PROTECTION_NORMAL) {
                 continue;
             }
-            revokeRuntimePermission(packageName, user, perm, reason);
+            String targetPackageName = getTargetPackageName(packageName, perm);
+            revokeRuntimePermission(targetPackageName, user, perm, reason);
             mPackageManager.updatePermissionFlags(
                     perm,
-                    packageName,
+                    targetPackageName,
                     MASK_PERMISSION_FLAGS,
                     PackageManager.FLAG_PERMISSION_USER_SET,
                     user);
-            removeFromPriorityListIfRequired(packageName, perm, user);
+            removeFromPriorityListIfRequired(targetPackageName, perm, user);
         }
         boolean revoked = !grantedHealthPermissions.isEmpty();
         // If for legacy app, automatically deny BODY_SENSORS and BACKGROUND.
+        String bodySensorsTargetPackage =
+                getTargetPackageName(packageName, android.Manifest.permission.BODY_SENSORS);
         if (isAppRequestingPermissionWithOutdatedTargetSdk(
-                packageName,
+                bodySensorsTargetPackage,
                 user,
                 android.Manifest.permission.BODY_SENSORS,
                 Build.VERSION_CODES.BAKLAVA)) {
             revoked |=
                     revokeRuntimePermissionAndUpdateFlags(
-                            packageName,
+                            bodySensorsTargetPackage,
                             user,
                             android.Manifest.permission.BODY_SENSORS,
                             PackageManager.FLAG_PERMISSION_USER_SET,
                             reason);
         }
+        String bgBodySensorsTargetPackage =
+                getTargetPackageName(
+                        packageName, android.Manifest.permission.BODY_SENSORS_BACKGROUND);
         if (isAppRequestingPermissionWithOutdatedTargetSdk(
-                packageName,
+                bgBodySensorsTargetPackage,
                 user,
                 android.Manifest.permission.BODY_SENSORS_BACKGROUND,
                 Build.VERSION_CODES.BAKLAVA)) {
             revoked |=
                     revokeRuntimePermissionAndUpdateFlags(
-                            packageName,
+                            bgBodySensorsTargetPackage,
                             user,
                             android.Manifest.permission.BODY_SENSORS_BACKGROUND,
                             PackageManager.FLAG_PERMISSION_USER_SET,
@@ -1505,6 +1538,10 @@ public final class HealthConnectPermissionHelper {
                 if (shouldEnforcePermissionUsageIntent(pkg, userHandle, permission)) {
                     if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(
                             pkg, userHandle)) {
+                        // Exempt packages that share a UID with a compliant system app.
+                        if (sharesUidWithCompliantSystemApp(pkg, userHandle)) {
+                            continue;
+                        }
                         throw new SecurityException(
                                 "Package "
                                         + pkg

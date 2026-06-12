@@ -377,6 +377,42 @@ public class PermissionUtilsTest {
     }
 
     @Test
+    public void uidHasHealthPermissionsUsageIntent_containsCompliantSystemApp_returnsTrue()
+            throws Exception {
+        String testPackage = "com.test.app";
+        int testUid = 12345;
+        String[] packages = new String[] {"pkg1", "pkg2"};
+        when(mPackageManager.getPackageUid(
+                        eq(testPackage), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(packages);
+
+        // pkg1 is system app and HAS usage intent
+        setupPackage(mPackageManager, "pkg1", new String[] {HealthPermissions.READ_STEPS}, true);
+        android.content.pm.ApplicationInfo ai1 = new android.content.pm.ApplicationInfo();
+        ai1.flags |= android.content.pm.ApplicationInfo.FLAG_SYSTEM;
+        when(mPackageManager.getApplicationInfo(
+                        eq("pkg1"), any(PackageManager.ApplicationInfoFlags.class)))
+                .thenReturn(ai1);
+
+        // pkg2 is NOT system app and DOES NOT have usage intent
+        setupPackage(mPackageManager, "pkg2", new String[] {}, false);
+        android.content.pm.ApplicationInfo ai2 = new android.content.pm.ApplicationInfo();
+        when(mPackageManager.getApplicationInfo(
+                        eq("pkg2"), any(PackageManager.ApplicationInfoFlags.class)))
+                .thenReturn(ai2);
+
+        when(HealthConnectManager.getHealthPermissions(mContext))
+                .thenReturn(Set.of(HealthPermissions.READ_STEPS));
+
+        boolean result =
+                PermissionUtils.uidHasHealthPermissionsUsageIntent(
+                        mPackageManager, testPackage, mContext, 0);
+
+        assertThat(result).isTrue();
+    }
+
+    @Test
     public void uidHasHealthPermissionsUsageIntent_allPackagesHaveIntent_returnsTrue()
             throws Exception {
         String testPackage = "com.test.app";

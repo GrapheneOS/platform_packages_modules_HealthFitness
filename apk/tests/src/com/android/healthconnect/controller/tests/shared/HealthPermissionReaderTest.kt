@@ -826,6 +826,70 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    fun getAppsWithHealthPermissions_sharedUid_systemAppExemption_showsAllPackages() {
+        val systemPkg = "com.google.android.gms"
+        val partnerPkg = "com.google.android.gms.partner"
+        val testUid = 12345
+
+        setupMockedReader()
+        setupSharedUid(testUid, listOf(systemPkg, partnerPkg))
+
+        // systemPkg is system app, requests READ_STEPS, and HAS intent
+        setupPackage(systemPkg, arrayOf(HealthPermissions.READ_STEPS), hasIntent = true)
+        // partnerPkg is NOT system app, requests nothing, and lacks intent
+        setupPackage(partnerPkg, emptyArray(), hasIntent = false)
+
+        whenever(mockPackageManager.getInstalledPackagesAsUser(any<Int>(), any<Int>()))
+            .thenReturn(
+                listOf(
+                    getPackageInfo(systemPkg, arrayOf(HealthPermissions.READ_STEPS)),
+                    getPackageInfo(partnerPkg, emptyArray()),
+                )
+            )
+
+        // Mock flags for isSystem check (non-user sensitive)
+        // We make it user-sensitive so it is shown in the UI
+        whenever(getHealthPermissionsFlagsUseCase(eq(systemPkg), any()))
+            .thenReturn(
+                mapOf(
+                    HealthPermissions.READ_STEPS to
+                        PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED
+                )
+            )
+
+        val systemAi =
+            android.content.pm.ApplicationInfo().apply {
+                flags = flags or android.content.pm.ApplicationInfo.FLAG_SYSTEM
+            }
+        val partnerAi = android.content.pm.ApplicationInfo()
+
+        whenever(
+                mockPackageManager.getApplicationInfo(
+                    eq(systemPkg),
+                    any<PackageManager.ApplicationInfoFlags>(),
+                )
+            )
+            .thenReturn(systemAi)
+        whenever(mockPackageManager.getApplicationInfo(eq(systemPkg), any<Int>()))
+            .thenReturn(systemAi)
+        whenever(
+                mockPackageManager.getApplicationInfo(
+                    eq(partnerPkg),
+                    any<PackageManager.ApplicationInfoFlags>(),
+                )
+            )
+            .thenReturn(partnerAi)
+        whenever(mockPackageManager.getApplicationInfo(eq(partnerPkg), any<Int>()))
+            .thenReturn(partnerAi)
+
+        val result = permissionReader.getAppsWithHealthPermissions()
+
+        // Both system app and partner should be shown
+        assertThat(result.keys).containsExactly(systemPkg, partnerPkg)
+    }
+
+    @Test
     @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT, Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun getValidHealthPermissions_sharedUid_aggregatesAcrossUid() {
         val pkg1 = "pkg1"
