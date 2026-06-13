@@ -68,9 +68,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * A handler for HealthConnect permission-related logic.
- */
+/** A handler for HealthConnect permission-related logic. */
 @Hide
 public final class HealthConnectPermissionHelper {
     private static final Period GRANT_TIME_TO_START_ACCESS_DATE_PERIOD = Period.ofDays(30);
@@ -618,34 +616,27 @@ public final class HealthConnectPermissionHelper {
                 // otherwise be filtered out as invalid.
                 validPermissions =
                         PermissionUtils.getValidRequestedHealthPermissionsForUid(
-                                mPackageManager, packageInfo.packageName, mContext);
+                                mPackageManager,
+                                packageInfo.packageName,
+                                mContext,
+                                /* filterSystemPermissions= */ isWearPermissionMode);
                 packageFlags =
                         uidToPackageFlags.getOrDefault(
                                 packageInfo.applicationInfo.uid, Collections.emptyMap());
             } else {
                 validPermissions =
                         PermissionUtils.getValidRequestedHealthPermissions(
-                                mContext, packageInfo, /* includeImplicit */ true);
+                                mContext,
+                                packageInfo,
+                                /* includeImplicit= */ true,
+                                /* filterSystemPermissions= */ isWearPermissionMode);
             }
 
-            boolean isLegacyPackage = false;
-            for (PackageInfo legacyPackage : packagesWithLegacyIntent) {
-                if (packageInfo.packageName.equals(legacyPackage.packageName)) {
-                    isLegacyPackage = true;
-                    break;
-                }
-            }
+            boolean isLegacyPackage = isLegacyPackage(packageInfo, packagesWithLegacyIntent);
 
-            // While simply requesting any system permissions suffices for apps to be
-            // displayed on Wear, all other devices checking health permissions
-            // might encounter compatible apps that don't make sense to display in
-            // Health Connect - e.g. a package requesting READ_HEALTH_DATA_IN_BACKGROUND
-            // without a single READ permission - which we need to filter out.
-            // Legacy apps are an exception to this validation as the old permission system
-            // checks for the androidx intent rather than declared permissions.
-            if (!isWearPermissionMode
-                    && !isLegacyPackage
-                    && !hasValidPermissionsComposition(packageInfo, user, validPermissions)) {
+            // All devices require that the app has at least one valid health permission
+            // (excluding legacy apps).
+            if (!isLegacyPackage && validPermissions.isEmpty()) {
                 continue;
             }
 
@@ -692,22 +683,48 @@ public final class HealthConnectPermissionHelper {
             }
         }
 
-        // Selective Veto Policy: Hide the entire shared UID group early if it is not fully
-        // compliant.
         if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            // Selective Veto Policy: Hide the entire shared UID group early if it is not fully
+            // compliant.
             compatiblePackages =
                     compatiblePackages.stream()
                             .filter(
                                     packageInfo ->
-                                            packageInfo.applicationInfo == null
-                                                    || isUidGroupCompliant(
+                                            packageInfo.applicationInfo != null
+                                                    && isUidGroupCompliant(
                                                             packageInfo.packageName,
                                                             user,
                                                             packagesWithLegacyIntent))
                             .toList();
+        } else {
+            // Standard Intent Compliance Veto: Filter out non-compliant packages when the shared
+            // UID support flag is disabled.
+            compatiblePackages =
+                    compatiblePackages.stream()
+                            .filter(
+                                    packageInfo ->
+                                            isWearPermissionMode
+                                                    || isLegacyPackage(
+                                                            packageInfo, packagesWithLegacyIntent)
+                                                    || !shouldEnforcePermissionUsageIntent(
+                                                            packageInfo.packageName, user)
+                                                    || mPermissionIntentAppsTracker
+                                                            .supportsPermissionUsageIntent(
+                                                                    packageInfo.packageName, user))
+                            .toList();
         }
 
         return compatiblePackages;
+    }
+
+    private static boolean isLegacyPackage(
+            PackageInfo packageInfo, Collection<PackageInfo> packagesWithLegacyIntent) {
+        for (PackageInfo legacyPackage : packagesWithLegacyIntent) {
+            if (packageInfo.packageName.equals(legacyPackage.packageName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -745,22 +762,6 @@ public final class HealthConnectPermissionHelper {
 
         return !isPackageExplicitlyRequestingHealthPermission(
                 packageName, userHandle, packageInfo, requestedHealthPermissions);
-    }
-
-    private boolean hasValidPermissionsComposition(
-            PackageInfo info, UserHandle user, Set<String> validRequestedHealthPermissions) {
-        boolean supportsIntent =
-                mPermissionIntentAppsTracker.supportsPermissionUsageIntent(info.packageName, user);
-
-        // Apps requesting permissions from split must ensure they support the usage intent
-        // as soon as they have an explicit permission
-        if (!supportsIntent && shouldEnforcePermissionUsageIntent(info.packageName, user)) {
-            return false;
-        }
-
-        // When there is at least one permission left after invalid and user hidden permissions have
-        // been filtered out, this app can be displayed and managed by health connect
-        return !validRequestedHealthPermissions.isEmpty();
     }
 
     /**

@@ -18,6 +18,9 @@ package com.android.healthconnect.controller.data.shared
 
 import android.health.connect.HealthDataCategory
 import android.health.connect.RecordTypeInfoResponse
+import android.health.connect.datatypes.InstantRecord
+import android.health.connect.datatypes.IntervalRecord
+import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SymptomRecord
 import androidx.annotation.VisibleForTesting
@@ -29,6 +32,7 @@ import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDE
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.healthPermissionTypes
 import com.android.healthconnect.controller.shared.HealthDataCategoryInt
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
+import java.time.Instant
 
 /**
  * Returns those [HealthPermissionType]s that have some data written by the given [packageName] app.
@@ -61,6 +65,28 @@ fun getPermissionTypesPerCategory(
             }
         }
     return PermissionTypesPerCategory(category, filteredPermissions)
+}
+
+/**
+ * Return the time of a record that will show up in the UI. For example, a sleep record ending at
+ * the next day will not display on that day but on the previous day. For menstruation periods
+ * however, the end time should be used.
+ */
+fun Record.displayTime(): Instant {
+    return when (this) {
+        is InstantRecord -> {
+            time
+        }
+        is MenstruationPeriodRecord -> {
+            endTime
+        }
+        is IntervalRecord -> {
+            startTime
+        }
+        else -> {
+            throw IllegalArgumentException("unsupported record type!")
+        }
+    }
 }
 
 @VisibleForTesting

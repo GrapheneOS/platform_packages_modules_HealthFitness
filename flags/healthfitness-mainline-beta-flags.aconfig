@@ -28,3 +28,10 @@ flag {
     description: "Migrates steps stored under legacy android package to current device SPN."
     bug: "435165781"
 }
+
+flag {
+    name: "entries_pagination"
+    namespace: "com_android_healthfitness"
+    description: "Enables pagination for data entries screens."
+    bug: "384028690"
+}

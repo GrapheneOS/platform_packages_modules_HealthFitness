@@ -40,9 +40,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * Utility class for health permissions.
- */
+/** Utility class for health permissions. */
 @Hide
 public final class PermissionUtils {
     private PermissionUtils() {}
@@ -76,20 +74,42 @@ public final class PermissionUtils {
     }
 
     /**
-     * Like {@link #getRequestedHealthPermissions} but filters out invalid additional and normal
-     * permissions. I.e., all permissions that would not make sense to display in the frontend.
-     *
-     * <p>See {@link #filterValidRequestedHealthPermissions} for more details on invalid additional
-     * permissions.
-     *
-     * @param context The context to use for retrieving health permissions.
-     * @param packageInfo The PackageInfo of the package.
-     * @param includeImplicit Whether to include implicit permissions.
+     * Similar to {@link #getValidRequestedHealthPermissions(Context, PackageInfo, boolean,
+     * boolean)} with {@code filterSystemPermissions} set to {@code false}.
      */
     public static Set<String> getValidRequestedHealthPermissions(
             Context context, PackageInfo packageInfo, boolean includeImplicit) {
+        return getValidRequestedHealthPermissions(
+                context, packageInfo, includeImplicit, /* filterSystemPermissions= */ false);
+    }
+
+    /**
+     * Returns the set of valid requested health permissions for the package, optionally filtering
+     * out permissions that are not allowed system permissions.
+     *
+     * <p>Filters out invalid additional and normal permissions (i.e. those that would not make
+     * sense to display in the frontend). See {@link #filterValidRequestedHealthPermissions} for
+     * details.
+     *
+     * @param context The context to use.
+     * @param packageInfo The PackageInfo of the package.
+     * @param includeImplicit Whether to include implicit permissions.
+     * @param filterSystemPermissions Whether to only retain allowed system permissions.
+     */
+    public static Set<String> getValidRequestedHealthPermissions(
+            Context context,
+            PackageInfo packageInfo,
+            boolean includeImplicit,
+            boolean filterSystemPermissions) {
         Set<String> requestedHealthPermissions =
                 getRequestedHealthPermissions(context, packageInfo, includeImplicit);
+
+        if (filterSystemPermissions) {
+            Set<String> allowedPermissions =
+                    new ArraySet<>(HealthConnectManager.getSystemHealthPermissions(context));
+            allowedPermissions.add(READ_HEALTH_DATA_IN_BACKGROUND);
+            requestedHealthPermissions.retainAll(allowedPermissions);
+        }
 
         HealthConnectMappings mappings = HealthConnectMappings.getInstance();
         Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
@@ -100,20 +120,50 @@ public final class PermissionUtils {
     }
 
     /**
-     * Like {@link #getValidRequestedHealthPermissions} but aggregates across all packages in the
-     * same UID group.
+     * Similar to {@link #getValidRequestedHealthPermissionsForUid(PackageManager, String, Context,
+     * boolean)} with {@code filterSystemPermissions} set to {@code false}.
      */
     public static Set<String> getValidRequestedHealthPermissionsForUid(
             PackageManager packageManager, String packageName, Context context) {
+        return getValidRequestedHealthPermissionsForUid(
+                packageManager, packageName, context, /* filterSystemPermissions= */ false);
+    }
+
+    /**
+     * Returns the union of all valid requested health permissions for the packages in the same UID
+     * group, optionally filtering out permissions that are not allowed system permissions.
+     *
+     * <p>Filters out invalid additional and normal permissions (i.e. those that would not make
+     * sense to display in the frontend). See {@link #filterValidRequestedHealthPermissions} for
+     * details.
+     *
+     * @param packageManager The PackageManager instance to use.
+     * @param packageName The name of the package.
+     * @param context The context to use.
+     * @param filterSystemPermissions Whether to only retain allowed system permissions.
+     */
+    public static Set<String> getValidRequestedHealthPermissionsForUid(
+            PackageManager packageManager,
+            String packageName,
+            Context context,
+            boolean filterSystemPermissions) {
         List<String> rawPermissions =
                 getDeclaredHealthPermissionsForUid(packageManager, packageName, context);
+
+        Set<String> requestedHealthPermissions = new ArraySet<>(rawPermissions);
+        if (filterSystemPermissions) {
+            Set<String> allowedPermissions =
+                    new ArraySet<>(HealthConnectManager.getSystemHealthPermissions(context));
+            allowedPermissions.add(READ_HEALTH_DATA_IN_BACKGROUND);
+            requestedHealthPermissions.retainAll(allowedPermissions);
+        }
 
         HealthConnectMappings mappings = HealthConnectMappings.getInstance();
         Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
         Set<String> normalPermissions = HealthPermissions.getNormalHealthPermissions();
 
         return filterValidRequestedHealthPermissions(
-                mappings, rawPermissions, normalPermissions, medicalPermissions);
+                mappings, requestedHealthPermissions, normalPermissions, medicalPermissions);
     }
 
     /** Returns true if the given package explicitly requests health permissions in its manifest. */
@@ -138,9 +188,7 @@ public final class PermissionUtils {
         }
     }
 
-    /**
-     * Returns true if the given package info requests any of the provided permissions.
-     */
+    /** Returns true if the given package info requests any of the provided permissions. */
     @Hide
     public static boolean hasRequestedFromPermissions(
             PackageInfo info, Set<String> permissions, boolean includeImplicit) {

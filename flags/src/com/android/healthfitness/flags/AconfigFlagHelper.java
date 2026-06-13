@@ -189,4 +189,9 @@ public final class AconfigFlagHelper {
         return isDeviceDataProvidersEnabled()
                 && com.android.healthfitness.beta.Flags.nativeStepsRecordsMigration();
     }
+
+    /** Returns a boolean indicating whether pagination for entries is enabled. */
+    public static boolean isEntriesPaginationEnabled() {
+        return com.android.healthfitness.beta.Flags.entriesPagination();
+    }
 }
