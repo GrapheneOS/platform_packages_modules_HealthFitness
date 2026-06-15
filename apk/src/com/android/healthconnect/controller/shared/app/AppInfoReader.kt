@@ -164,6 +164,15 @@ constructor(
         }
     }
 
+    fun isAppInstalled(packageName: String): Boolean {
+        return try {
+            packageManager.getApplicationInfo(packageName, ApplicationInfoFlags.of(0))
+            true
+        } catch (e: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
     private fun getPackageInfo(packageName: String): ApplicationInfo {
         return packageManager.getApplicationInfo(packageName, ApplicationInfoFlags.of(0))
     }
