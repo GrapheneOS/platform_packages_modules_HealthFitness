@@ -179,7 +179,10 @@ public final class TransactionManager {
             try (Cursor cursor = db.rawQuery(request.getReadRequest().getReadCommand(), null)) {
                 if (!cursor.moveToFirst()) {
                     throw new HealthConnectException(
-                            ERROR_INTERNAL, "Conflict found, but couldn't read the entry.", e);
+                            ERROR_INTERNAL,
+                            "Conflict found, but couldn't read the entry. Original error: "
+                                    + e.getMessage(),
+                            e);
                 }
 
                 if (request.requiresUpdate(cursor)) {
