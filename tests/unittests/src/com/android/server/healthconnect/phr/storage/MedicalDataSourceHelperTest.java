@@ -211,6 +211,23 @@ public class MedicalDataSourceHelperTest {
     }
 
     @Test
+    public void getMedicalDataSourcesCount_returnsCorrectCount() {
+        mFitnessTestUtils.insertApp(DATA_SOURCE_PACKAGE_NAME);
+        createDataSource(
+                DATA_SOURCE_FHIR_BASE_URI,
+                DATA_SOURCE_DISPLAY_NAME,
+                DATA_SOURCE_FHIR_VERSION,
+                DATA_SOURCE_PACKAGE_NAME);
+        createDataSource(
+                DIFFERENT_DATA_SOURCE_BASE_URI,
+                DIFFERENT_DATA_SOURCE_DISPLAY_NAME,
+                DATA_SOURCE_FHIR_VERSION,
+                DATA_SOURCE_PACKAGE_NAME);
+
+        assertThat(mMedicalDataSourceHelper.getMedicalDataSourcesCount()).isEqualTo(2);
+    }
+
+    @Test
     public void getUpsertTableRequest_correctResult() {
         CreateMedicalDataSourceRequest createMedicalDataSourceRequest =
                 new CreateMedicalDataSourceRequest.Builder(

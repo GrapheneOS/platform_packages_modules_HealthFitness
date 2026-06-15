@@ -796,7 +796,7 @@ public class MedicalDataSourceHelper {
     private static WhereClauses getReadTableWhereClause(String displayName, long appId) {
         return new WhereClauses(AND)
                 .addWhereInLongsClause(APP_INFO_ID_COLUMN_NAME, List.of(appId))
-                .addWhereInClause(DISPLAY_NAME_COLUMN_NAME, List.of(displayName));
+                .addWhereEqualsClause(DISPLAY_NAME_COLUMN_NAME, displayName);
     }
 
     /**

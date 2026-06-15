@@ -98,4 +98,20 @@ public class WhereClausesTest {
         clauseWithNullColumn.addWhereBeforeThanTimeClause(null, 3);
         assertThat(clauseWithNullColumn.get(/* withWhereKeyword= */ true)).isEmpty();
     }
+
+    @Test
+    public void testAddWhereInClause_escapesQuotes() {
+        WhereClauses clause = new WhereClauses(AND);
+        clause.addWhereInClause("col", List.of("val1", "val2' or '1'='1"));
+        assertThat(clause.get(/* withWhereKeyword= */ true))
+                .isEqualTo(" WHERE col IN ('val1', 'val2'' or ''1''=''1')");
+    }
+
+    @Test
+    public void testAddWhereGreaterThanClause_escapesQuotes() {
+        WhereClauses clause = new WhereClauses(AND);
+        clause.addWhereGreaterThanClause("col", "val' or '1'='1");
+        assertThat(clause.get(/* withWhereKeyword= */ true))
+                .isEqualTo(" WHERE col > 'val'' or ''1''=''1'");
+    }
 }
