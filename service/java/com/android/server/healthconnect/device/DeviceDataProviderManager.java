@@ -427,6 +427,16 @@ public class DeviceDataProviderManager {
         long callingDdpPackageId =
                 mDeviceDataProviderMetadataHelper.getDeviceDataProviderMetadataId(
                         callingDdpPackageName);
+        if (callingDdpPackageId == DEFAULT_LONG) {
+            // Caller has never advertised a device data source. There is no record it could
+            // legitimately own; fail closed rather than letting the -1 sentinel collide with
+            // every non-DDP record's mDeviceDataProviderId default.
+            throw new IllegalArgumentException(
+                    "Caller "
+                            + callingDdpPackageName
+                            + " must advertise a device data source before reading device"
+                            + " records.");
+        }
 
         List<RecordInternal<?>> ddpFilteredRecords =
                 result.first.stream()
