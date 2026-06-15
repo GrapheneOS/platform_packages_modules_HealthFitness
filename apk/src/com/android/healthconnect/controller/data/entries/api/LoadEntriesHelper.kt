@@ -163,6 +163,32 @@ constructor(
             val filter = ReadMedicalResourcesInitialRequest.Builder(medicalResourceType)
             return filter.build()
         }
+
+        fun getTimeFilter(
+            startTime: Instant,
+            period: DateNavigationPeriod,
+            endTimeExclusive: Boolean = true,
+        ): TimeInstantRangeFilter {
+            val start =
+                startTime
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate()
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+            var end = start.atZone(ZoneId.systemDefault()).plus(toPeriod(period)).toInstant()
+            if (endTimeExclusive) {
+                end = end.minus(Duration.ofMillis(1))
+            }
+
+            return getTimeFilter(start, end)
+        }
+
+        fun getTimeFilter(startTime: Instant, endTime: Instant): TimeInstantRangeFilter {
+            return TimeInstantRangeFilter.Builder()
+                .setStartTime(startTime)
+                .setEndTime(endTime)
+                .build()
+        }
     }
 
     /**
@@ -409,28 +435,5 @@ constructor(
             Log.i(TAG, "Failed to format record!", ex)
             null
         }
-    }
-
-    fun getTimeFilter(
-        startTime: Instant,
-        period: DateNavigationPeriod,
-        endTimeExclusive: Boolean,
-    ): TimeInstantRangeFilter {
-        val start =
-            startTime
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate()
-                .atStartOfDay(ZoneId.systemDefault())
-                .toInstant()
-        var end = start.atZone(ZoneId.systemDefault()).plus(toPeriod(period)).toInstant()
-        if (endTimeExclusive) {
-            end = end.minus(Duration.ofMillis(1))
-        }
-
-        return TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(end).build()
-    }
-
-    fun getTimeFilter(startTime: Instant, endTime: Instant): TimeInstantRangeFilter {
-        return TimeInstantRangeFilter.Builder().setStartTime(startTime).setEndTime(endTime).build()
     }
 }

@@ -892,7 +892,7 @@ class LoadEntriesHelperUseCaseTest {
                 permissionType = permissionType,
             )
         val timeRangeFilter =
-            loadEntriesHelper.getTimeFilter(defaultStartTime.atStartOfDay(), timePeriod, true)
+            LoadEntriesHelper.getTimeFilter(defaultStartTime.atStartOfDay(), timePeriod, true)
 
         val response =
             when (permissionType) {

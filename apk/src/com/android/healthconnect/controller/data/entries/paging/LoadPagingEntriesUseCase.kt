@@ -207,7 +207,7 @@ constructor(
         startTime: Instant,
         period: DateNavigationPeriod,
     ): Pager<*, Record> {
-        val timeFilter = loadEntriesHelper.getTimeFilter(startTime, period, endTimeExclusive = true)
+        val timeFilter = LoadEntriesHelper.getTimeFilter(startTime, period, endTimeExclusive = true)
         val recordTypes = HealthPermissionToDatatypeMapper.getDataTypes(permissionType)
 
         return Pager(getDefaultPagingConfig(pageSize)) {

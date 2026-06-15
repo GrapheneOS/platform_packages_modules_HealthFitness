@@ -77,7 +77,7 @@ constructor(
         period: DateNavigationPeriod,
     ): List<Record> {
         val exactTimeRange =
-            loadEntriesHelper.getTimeFilter(selectedDate, period, endTimeExclusive = true)
+            LoadEntriesHelper.getTimeFilter(selectedDate, period, endTimeExclusive = true)
         val exactEnd = exactTimeRange.endTime!!
         val exactStart = exactTimeRange.startTime!!
 
@@ -123,7 +123,7 @@ constructor(
         period: DateNavigationPeriod,
     ): List<Record> {
         val timeRange =
-            loadEntriesHelper.getTimeFilter(selectedDate, period, endTimeExclusive = true)
+            LoadEntriesHelper.getTimeFilter(selectedDate, period, endTimeExclusive = true)
         val records =
             loadEntriesHelper.readDataType(
                 MenstruationFlowRecord::class.java,
