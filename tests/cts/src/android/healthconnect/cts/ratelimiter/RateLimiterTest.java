@@ -223,7 +223,11 @@ public class RateLimiterTest {
         Instant startTime = Instant.now();
         tryAcquireCallQuotaNTimesForWrite(MAX_FOREGROUND_WRITE_CALL_15M);
         Instant endTime = Instant.now();
-        return getQuotaAcquired(startTime, endTime, WINDOW_15M, MAX_FOREGROUND_WRITE_CALL_15M);
+        return getQuotaAcquired(
+                startTime,
+                endTime,
+                WINDOW_15M,
+                MAX_FOREGROUND_WRITE_CALL_15M / mLimitsAdjustmentForTesting);
     }
 
     private void exceedReadQuota() throws InterruptedException {
@@ -238,7 +242,11 @@ public class RateLimiterTest {
         tryAcquireCallQuotaNTimesForRead(testRecord, insertedRecords, MAX_FOREGROUND_READ_CALL_15M);
         Instant endTime = Instant.now();
         float quotaAcquired =
-                getQuotaAcquired(startTime, endTime, WINDOW_15M, MAX_FOREGROUND_READ_CALL_15M);
+                getQuotaAcquired(
+                        startTime,
+                        endTime,
+                        WINDOW_15M,
+                        MAX_FOREGROUND_READ_CALL_15M / mLimitsAdjustmentForTesting);
         while (quotaAcquired > 1) {
             readStepsRecordUsingIds(insertedRecords);
             quotaAcquired--;
