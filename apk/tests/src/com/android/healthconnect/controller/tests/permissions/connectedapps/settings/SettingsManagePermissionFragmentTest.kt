@@ -26,7 +26,6 @@ import androidx.test.espresso.matcher.RootMatchers
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.android.compatibility.common.util.SystemUtil.eventually
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
@@ -56,7 +55,7 @@ import com.android.healthconnect.controller.utils.logging.PageName
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import javax.inject.Inject
+import dagger.hilt.android.testing.UninstallModules
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -69,12 +68,15 @@ import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@UninstallModules(com.android.healthconnect.controller.service.HealthManagerModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsManagePermissionFragmentTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
 
-    @Inject lateinit var manager: HealthConnectManager
+    @BindValue
+    val healthConnectManager: android.health.connect.HealthConnectManager =
+        Mockito.mock(android.health.connect.HealthConnectManager::class.java)
 
     @BindValue
     val viewModel: ConnectedAppsViewModel = Mockito.mock(ConnectedAppsViewModel::class.java)

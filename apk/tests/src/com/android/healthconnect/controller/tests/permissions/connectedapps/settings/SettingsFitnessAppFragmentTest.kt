@@ -17,6 +17,7 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps.set
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.ActivityInfo
+import android.health.connect.HealthConnectManager
 import android.health.connect.HealthDataCategory
 import android.health.connect.HealthPermissions.READ_DISTANCE
 import android.health.connect.HealthPermissions.READ_STEPS
@@ -88,6 +89,7 @@ import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -110,6 +112,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@UninstallModules(com.android.healthconnect.controller.service.HealthManagerModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsFitnessAppFragmentTest {
@@ -119,10 +122,14 @@ class SettingsFitnessAppFragmentTest {
     @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
     @get:Rule val coroutineTestRule = CoroutineTestRule()
 
+    @BindValue val healthConnectManager: android.health.connect.HealthConnectManager = mock()
     @BindValue val viewModel: AppPermissionViewModel = mock()
     @BindValue val migrationViewModel: MigrationViewModel = mock()
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
+    @BindValue
+    val healthPermissionReader: com.android.healthconnect.controller.shared.HealthPermissionReader =
+        mock()
 
     private lateinit var navHostController: TestNavHostController
 
@@ -131,6 +138,7 @@ class SettingsFitnessAppFragmentTest {
         val context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         hiltRule.inject()
         navHostController = TestNavHostController(context)
 
