@@ -161,30 +161,17 @@ java_library {
 
 // To generate HealthFitnessUiStatsLog for logging.
 // DO NOT CHANGE
-genrule {
-    name: "statslog-healthfitness-ui-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module healthfitness" +
-        " --javaPackage com.android.healthconnect.controller" +
-        " --javaClass HealthFitnessUiStatsLog --minApiLevel 34",
-    out: ["com/android/healthconnect/controller/HealthFitnessUiStatsLog.java"],
-}
 
 // To disable NewApi checks on the generated HealthFitnessUiStatsLog.
 // DO NOT CHANGE
-java_library {
+java_stats_log_library {
     name: "healthfitness-ui-statsd",
+    module_name: "healthfitness",
+    package_name: "com.android.healthconnect.controller",
+    class_name: "HealthFitnessUiStatsLog",
+    libs: ["framework-statsd.stubs.module_lib"],
     sdk_version: "module_current",
     min_sdk_version: "34",
-    srcs: [
-        ":statslog-healthfitness-ui-java-gen",
-    ],
-    libs: [
-        // needed for restricted atoms
-        "androidx.annotation_annotation",
-        // To add StatsLog as a dependency of the generated file.
-        "framework-statsd.stubs.module_lib",
-    ],
     apex_available: ["com.android.healthfitness"],
 }
 
