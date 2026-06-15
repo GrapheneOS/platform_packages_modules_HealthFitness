@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Enheter som kan synkronisere disse dataene"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Gå til enhetinnstillinger for å slå på"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Gi alle <xliff:g id="APP_NAME">%1$s</xliff:g>-tillatelser"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Finn ut hvordan <xliff:g id="APP_NAME">%1$s</xliff:g> bruker dataene dine, i <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Med Health Connect kan du dele helse- og treningsdata mellom flere datakilder. Dette hjelper deg med å få innsikt og opplevelser samtidig som dataene dine holdes sikre."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Mer om Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"vis"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Gjennomgå"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Nå er skritt i Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Nå lagres skritt som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Aktivitetsdata som telefonen sporer, vises i Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Nå lagres skritt, distanse og kalorier som spores av denne enheten, i Health Connect, slik at tilknyttede apper kan bruke dem"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Nye aktivitetsberegninger spores"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Nå sporer og lagrer denne enheten aktivitetsdata som skritt, distanse og kalorier. Du kan administrere disse dataene i Health Connect og velge hvilke apper som kan se dem."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Dine helseapper"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Dine helsedata"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Innstillinger"</string>

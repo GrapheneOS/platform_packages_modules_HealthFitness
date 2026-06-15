@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Dispositivos que podem sincronizar esses dados"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Acesse as preferências do dispositivo para ativar"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Autorizar todas as permissões do <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Acesse a <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> do app <xliff:g id="APP_NAME">%1$s</xliff:g> para saber como ele usa seus dados."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Com a Conexão Saúde, você compartilha seus dados de saúde e condicionamento físico com várias fontes de dados. Isso te dá acesso a insights e experiências sem deixar de lado a segurança das informações."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Mais informações sobre o app Conexão Saúde"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"abrir"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 caloria}one{{formatted_count} caloria}other{{formatted_count} calorias}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}one{{formatted_count} cal}other{{formatted_count} cal}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}one{{formatted_count} kcal}other{{formatted_count} kcal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}one{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 quilojoule}one{{formatted_count} quilojoule}other{{formatted_count} quilojoules}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Revisar"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Os passos agora estão na Conexão Saúde"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Os passos monitorados por este dispositivo agora estão armazenados na Conexão Saúde para acesso dos apps conectados"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Os dados de atividade monitorados no seu smartphone vão aparecer na Conexão Saúde"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Os passos, a distância e as calorias monitorados por este dispositivo agora estão armazenados na Conexão Saúde para acesso dos apps conectados"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Novas métricas de atividade monitoradas"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Este dispositivo agora monitora e armazena dados de atividades, como passos, distâncias e calorias. Gerencie esses dados na Conexão Saúde e escolha quais apps podem acessá-los."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Seus apps de saúde"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Seus dados de saúde"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferências"</string>

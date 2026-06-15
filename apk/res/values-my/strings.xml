@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ဤဒေတာကို စင့်ခ်လုပ်နိုင်သော စက်များ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ဖွင့်ရန်အတွက် စက်ပစ္စည်းသတ်မှတ်ချက်များသို့ သွားပါ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> ခွင့်ပြုချက်အားလုံးကို ခွင့်ပြုရန်"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> က သင့်ဒေတာအသုံးပြုပုံကို ၎င်း၏ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> တွင် လေ့လာနိုင်သည်။"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect က သင့်ကျန်းမာရေးနှင့် ကြံ့ခိုင်ရေးဒေတာကို အက်ပ်များအကြား မျှဝေနိုင်စေသည်။ ယင်းသည် သင့်ဒေတာကို လုံခြုံအောင် ထိန်းသိမ်းပေးရင်း သိကောင်းစရာများနှင့် အတွေ့အကြုံသစ်များ ရရှိစေရန် ကူညီပေးသည်။"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect အကြောင်း ပိုလေ့လာရန်"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ချဲ့ရန်"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{၁ ကယ်လိုရီ}other{{formatted_count} ကယ်လိုရီ}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{၁ ကယ်လိုရီ}other{{formatted_count} ကယ်လိုရီ}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{၁ Cal}other{{formatted_count} Cal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{၁ kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{၁ ကီလိုဂျိုး}other{{formatted_count} ကီလိုဂျိုး}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{၁%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ကြည့်ရန်"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"‘ခြေလှမ်းများ’ သည် Health Connect ၌ ရှိနေပြီ"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"ဤစက်က ခြေရာခံထားသော ခြေလှမ်းများကို ချိတ်ဆက်အက်ပ်များဖြင့် ဝင်ကြည့်နိုင်ရန်အတွက် Health Connect တွင် သိမ်းလိုက်ပါပြီ"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"သင့်ဖုန်းတွင် ခြေရာခံထားသော လှုပ်ရှားမှုဒေတာကို Health Connect ၌ မြင်ရမည်"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ဤစက်က ခြေရာခံထားသော ခြေလှမ်း၊ ခရီးအကွာအဝေးနှင့် ကယ်လိုရီများကို ချိတ်ဆက်အက်ပ်များဖြင့် ဝင်ကြည့်နိုင်ရန်အတွက် Health Connect တွင် သိမ်းလိုက်ပါပြီ"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"လုပ်ဆောင်ချက် မက်ထရစ်အသစ်များကို ခြေရာခံထားသည်"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"ဤစက်သည် ခြေလှမ်း၊ အကွာအဝေးနှင့် ကယ်လိုရီကဲ့သို့ လှုပ်ရှားမှုဒေတာကို မှတ်သားသိမ်းဆည်းပေးပါပြီ။ ဤဒေတာကို Health Connect တွင် စီမံပြီး ၎င်းအား ကြည့်နိုင်သော အက်ပ်များကို ရွေးနိုင်သည်။"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"သင့်ကျန်းမာရေးအက်ပ်များ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"သင့်ကျန်းမာရေးဒေတာ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"သတ်မှတ်ချက်များ"</string>

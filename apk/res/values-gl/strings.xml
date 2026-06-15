@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Dispositivos que poden sincronizar estes datos"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Continúa coas preferencias do dispositivo para activar os permisos"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Conceder todos os permisos de <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Consulta a <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> de <xliff:g id="APP_NAME">%1$s</xliff:g> para saber como usa os teus datos."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Saúde conectada permíteche compartir os teus datos de saúde e actividade física entre varias fontes de datos. Deste xeito, podes acceder a estatísticas e experiencias ao mesmo tempo que mantés seguros os datos."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Máis información sobre Saúde conectada"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"despregar"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Revisar"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Agora os pasos están en Saúde conectada"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Agora os pasos rexistrados por este dispositivo almacénanse en Saúde conectada para que poidan acceder a eles as aplicacións conectadas"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Os datos de actividade dos que fagas un seguimento co teléfono aparecerán en Saúde conectada"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Agora os pasos, a distancia e as calorías rexistrados por este dispositivo almacénanse en Saúde conectada para que poidan acceder a eles as aplicacións conectadas"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Novas métricas de actividade seguidas"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Agora este dispositivo fai un seguimento dos datos de actividade (por exemplo, os pasos, a distancia e as calorías) e almacénaos. Desde Saúde conectada podes xestionalos e escoller que aplicacións poden consultar esa información."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"As túas aplicacións de saúde"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Os teus datos de saúde"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferencias"</string>

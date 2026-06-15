@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Những thiết bị có thể đồng bộ hoá dữ liệu này"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Tiếp tục chuyển đến phần lựa chọn ưu tiên của thiết bị để bật"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Cấp mọi quyền cho <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Tìm hiểu cách <xliff:g id="APP_NAME">%1$s</xliff:g> dùng dữ liệu của bạn trong <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> của họ."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Khi dùng Health Connect, bạn có thể chia sẻ dữ liệu về sức khoẻ và hoạt động thể dục giữa nhiều nguồn dữ liệu. Nhờ đó, bạn sẽ có thêm những thông tin chuyên sâu và trải nghiệm, trong khi vẫn đảm bảo an toàn cho dữ liệu của mình."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Tìm hiểu thêm về Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"mở rộng"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 calo}other{{formatted_count} calo}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 calo}other{{formatted_count} calo}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Calo}other{{formatted_count} Calo}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojun}other{{formatted_count} kilojun}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Xem lại"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Số bước hiện có trong Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Số bước mà thiết bị này theo dõi hiện được lưu trữ trong Health Connect để các ứng dụng đã kết nối có thể truy cập"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Dữ liệu hoạt động được theo dõi trên điện thoại sẽ xuất hiện trong Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Số bước, quãng đường và lượng calo mà thiết bị này theo dõi hiện được lưu trữ trong Health Connect để các ứng dụng có thể kết nối đều truy cập được"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Đã theo dõi các chỉ số hoạt động mới"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Thiết bị này hiện theo dõi và lưu trữ dữ liệu hoạt động, chẳng hạn như số bước, quãng đường và lượng calo. Hãy quản lý dữ liệu này trong Health Connect và chọn những ứng dụng nào có thể xem."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ứng dụng sức khoẻ của bạn"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Dữ liệu sức khoẻ của bạn"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Lựa chọn ưu tiên"</string>

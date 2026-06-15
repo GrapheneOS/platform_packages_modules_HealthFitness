@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Vifaa vinavyoweza kusawazisha data hii"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Nenda kwenye mapendeleo ya kifaa ili uwashe"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Ruhusu ruhusa zote za <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Pata maelezo kuhusu jinsi <xliff:g id="APP_NAME">%1$s</xliff:g> hutumia data yako katika <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> yake."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect hukuwezesha kutuma data yako ya afya na siha kati ya vyanzo mbalimbali vya data. Hatua hii hukusaidia kupata maarifa na hali za utumiaji huku ukidumisha usalama wa data yako."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Maelezo zaidi kuhusu Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"panua"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Kagua"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Sasa Hatua ipo kwenye Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Hatua zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili programu zilizounganishwa zizifikie"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Data ya shughuli inayofuatiliwa kwenye simu yako itaonekana katika Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Hatua, umbali na kalori zinazofuatiliwa na kifaa hiki sasa zinahifadhiwa kwenye Health Connect ili zifikiwe na programu zilizounganishwa"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Vipimo vipya vya shughuli vinavyofuatiliwa"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Kifaa hiki sasa kinafuatilia na kuhifadhi data ya shughuli kama vile hatua, umbali na kalori. Dhibiti data hii kwenye Health Connect na uchague programu zinazoweza kuiona."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Programu zako za afya"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Data yako ya afya"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Mapendeleo"</string>

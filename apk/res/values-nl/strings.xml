@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Apparaten die deze gegevens kunnen synchroniseren"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Ga naar apparaatvoorkeuren om dit aan te zetten"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> alle rechten geven"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Meer informatie over hoe <xliff:g id="APP_NAME">%1$s</xliff:g> je gegevens gebruikt vind je in het <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Met Health Connect kun je je gezondheids- en fitnessgegevens delen tussen meerdere gegevensbronnen. Zo krijg je waardevolle inzichten en ervaringen terwijl je gegevens beveiligd blijven."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Meer informatie over Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"uitvouwen"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Controleren"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Stappen staan nu in Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Stappen die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Activiteitsgegevens die op je telefoon worden bijgehouden, worden getoond in Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Stappen, afstand en calorieën die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Nieuwe activiteitsstatistieken bijgehouden"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Dit apparaat kan nu activiteitsgegevens, zoals stappen, afstand en calorieën, bijhouden en opslaan. Beheer deze gegevens in Health Connect en kies welke apps ze kunnen bekijken."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Je gezondheidsapps"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Je gezondheidsgegevens"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Voorkeuren"</string>

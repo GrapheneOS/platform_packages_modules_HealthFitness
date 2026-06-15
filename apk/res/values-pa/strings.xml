@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ਇਸ ਡਾਟੇ ਨੂੰ ਸਿੰਕ ਕਰ ਸਕਣ ਵਾਲੇ ਡੀਵਾਈਸ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ਚਾਲੂ ਕਰਨ ਲਈ ਡੀਵਾਈਸ ਤਰਜੀਹਾਂ \'ਤੇ ਜਾਓ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ਸਾਰੀਆਂ <xliff:g id="APP_NAME">%1$s</xliff:g> ਇਜਾਜ਼ਤਾਂ ਦਿਓ"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> ਵੱਲੋਂ ਤੁਹਾਡੇ ਡਾਟਾ ਦੀ ਵਰਤੋਂ ਕਰਨ ਦੇ ਤਰੀਕੇ ਬਾਰੇ ਜਾਣਨ ਲਈ, ਇਸਦੀ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> ਪੜ੍ਹੋ।"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect ਨਾਲ ਤੁਸੀਂ ਆਪਣਾ ਸਿਹਤ ਅਤੇ ਫਿੱਟਨੈੱਸ ਡਾਟਾ ਕਈ ਡਾਟਾ ਸਰੋਤਾਂ ਵਿਚਕਾਰ ਸਾਂਝਾ ਕਰ ਸਕਦੇ ਹੋ। ਇਸ ਨਾਲ ਤੁਹਾਨੂੰ ਆਪਣੇ ਡਾਟੇ ਨੂੰ ਸੁਰੱਖਿਅਤ ਰੱਖਦੇ ਹੋਏ, ਅੰਦਰੂਨੀ-ਝਾਤਾਂ ਅਤੇ ਅਨੁਭਵਾਂ ਨੂੰ ਅਣਲਾਕ ਕਰਨ ਵਿੱਚ ਮਦਦ ਮਿਲਦੀ ਹੈ।"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect ਬਾਰੇ ਹੋਰ ਜਾਣਕਾਰੀ"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ਵਿਸਤਾਰ ਕਰੋ"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ਸਮੀਖਿਆ ਕਰੋ"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"ਪੜਾਅ ਹੁਣ Health Connect ਵਿੱਚ ਹਨ"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"ਇਸ ਡੀਵਾਈਸ ਵੱਲੋਂ ਟਰੈਕ ਕੀਤੇ ਗਏ ਕਦਮ ਹੁਣ Health Connect ਵਿੱਚ ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ, ਤਾਂ ਜੋ ਕਨੈਕਟ ਕੀਤੀਆਂ ਐਪਾਂ ਇਸ ਡਾਟੇ ਤੱਕ ਪਹੁੰਚ ਕਰ ਸਕਣ"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ਤੁਹਾਡੇ ਫ਼ੋਨ \'ਤੇ ਟਰੈਕ ਕੀਤਾ ਗਿਆ ਸਰਗਰਮੀ ਡਾਟਾ Health Connect ਵਿੱਚ ਦਿਖਾਈ ਦੇਵੇਗਾ"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ਇਸ ਡੀਵਾਈਸ ਵੱਲੋਂ ਟਰੈਕ ਕੀਤੇ ਗਏ ਕਦਮ, ਦੂਰੀ ਅਤੇ ਕੈਲੋਰੀਆਂ ਹੁਣ Health Connect ਵਿੱਚ ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ, ਤਾਂ ਜੋ ਕਨੈਕਟ ਕੀਤੀਆਂ ਐਪਾਂ ਇਸ ਡਾਟੇ ਤੱਕ ਪਹੁੰਚ ਕਰ ਸਕਣ"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"ਨਵੇਂ ਸਰਗਰਮੀ ਮਾਪਕ ਟਰੈਕ ਕੀਤੇ ਗਏ"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"ਇਹ ਡੀਵਾਈਸ ਹੁਣ ਕਦਮ, ਦੂਰੀ ਅਤੇ ਕੈਲੋਰੀਆਂ ਵਰਗੇ ਸਰਗਰਮੀ ਡਾਟੇ ਨੂੰ ਟਰੈਕ ਅਤੇ ਸਟੋਰ ਕਰਦਾ ਹੈ। Health Connect ਵਿੱਚ ਇਸ ਡਾਟੇ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ ਅਤੇ ਚੁਣੋ ਕਿ ਕਿਹੜੀਆਂ ਐਪਾਂ ਇਸਨੂੰ ਦੇਖ ਸਕਦੀਆਂ ਹਨ।"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"ਤੁਹਾਡੀਆਂ ਸਿਹਤ ਸੰਬੰਧੀ ਐਪਾਂ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ਤੁਹਾਡਾ ਸਿਹਤ ਸੰਬੰਧੀ ਡਾਟਾ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ਤਰਜੀਹਾਂ"</string>

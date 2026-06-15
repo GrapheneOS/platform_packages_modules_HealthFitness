@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Энэ өгөгдлийг синк хийх боломжтой төхөөрөмжүүд"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Идэвхжүүлэхийн тулд төхөөрөмжийн сонголт руу үргэлжлүүлнэ үү"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g>-н бүх зөвшөөрлийг зөвшөөрөх"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> таны өгөгдлийг хэрхэн ашигладаг болохыг <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>-с нь мэдэж аваарай."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Та Health Connect-г ашиглан эрүүл мэнд, фитнесийн өгөгдлөө олон өгөгдлийн сурвалж хооронд хуваалцах боломжтой. Энэ нь танд статистик, хэрэглээг нээхэд туслахын зэрэгцээ таны өгөгдлийг найдвартай хадгална."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect-н тухай нэмэлт мэдээлэл"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"дэлгэх"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Хянах"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Одоо Health Connect дээр алхмын тоо бий"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Одоо энэ төхөөрөмжийн хянасан алхмын тоог Health Connect-д хадгалах ба холбоотой аппууд энэ өгөгдөлд хандах боломжтой"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Таны утсан дээр хянасан дасгал, хөдөлгөөний өгөгдөл Health Connect-д харагдана"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Одоо энэ төхөөрөмжийн хянасан алхмын тоо, зай, калорийг Health Connect-д хадгалах ба холбоотой аппууд энэ өгөгдөлд хандах боломжтой"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Үйл ажиллагааны шинэ хэмжигдэхүүнүүдийг хянасан"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Энэ төхөөрөмж одоо алхам, зай, калори зэрэг үйл ажиллагааны өгөгдлийг хянаж, хадгална. Энэ өгөгдлийг Health Connect-с удирдаж, үүнийг ямар аппууд үзэж болохыг сонгоно уу."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Таны эрүүл мэндийн апп"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Таны эрүүл мэндийн өгөгдөл"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Сонголт"</string>

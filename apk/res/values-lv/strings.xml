@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Ierīces, kurās var sinhronizēt šos datus"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pārejiet uz ierīces preferencēm, lai iespējotu atļauju."</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Piešķiriet visas atļaujas lietotnei <xliff:g id="APP_NAME">%1$s</xliff:g>."</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Lai uzzinātu, kā lietotne <xliff:g id="APP_NAME">%1$s</xliff:g> izmanto jūsu datus, skatiet tās politiku:<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Izmantojot Health Connect, varat kopīgot veselības un fitnesa datus starp vairākiem datu avotiem. Tādējādi varat gūt ieskatus un izmantot dažādas iespējas, vienlaikus aizsargājot savus datus."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Plašāka informācija par Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"izvērst"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Pārskatīt"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Soļu skaits tagad ir redzams platformā Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Šajā ierīcē izsekotais soļu skaits tagad tiek saglabāts platformā Health Connect, lai tam varētu piekļūt piesaistītās lietotnes."</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Tālrunī izsekotie aktivitātes dati būs redzami platformā Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Šajā ierīcē izsekotais soļu skaits, attālums un kaloriju patēriņš tagad tiek saglabāts platformā Health Connect, lai šiem datiem varētu piekļūt piesaistītās lietotnes."</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Tika izsekoti jauni aktivitātes rādītāji"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Šī ierīce tagad izseko un glabā aktivitāšu datus, piemēram, soļu skaitu, attālumu un kaloriju patēriņu. Varat pārvaldīt šos datus platformā Health Connect un izvēlēties, kuras lietotnes var tos skatīt."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Jūsu veselības lietotnes"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Jūsu veselības dati"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferences"</string>

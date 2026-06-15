@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Бул маалыматты шайкештире алган түзмөктөр"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Иштетүү үчүн түзмөктүн параметрлерине өтүңүз"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Бардык <xliff:g id="APP_NAME">%1$s</xliff:g> уруксаттарын берүү"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> маалыматыңызды кантип колдонорун <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> бөлүмүнөн караңыз."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect платформасы аркылуу ар кайсы булактардын ортосунда ден соолук жана кыймылдуулук тууралуу маалымат алмашууга болот. Ушуну менен, пайдалуу статистикалык маалымат аласыз жана дайындарыңыз коопсуз сакталат."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect жөнүндө кеңири маалымат"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"жайып көрсөтүү"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 калория}other{{formatted_count} калория}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 кал.}other{{formatted_count} кал.}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 ккал.}other{{formatted_count} ккал.}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 кДж}other{{formatted_count} кДж}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 килоджоуль}other{{formatted_count} килоджоуль}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Карап чыгуу"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Кадамдар эми Health Connect’те сакталат"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Эми бул түзмөктө катталган кадамдар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Телефонуңузда катталган аракеттер тууралуу маалымат Health Connect’те көрүнөт"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Эми бул түзмөктө катталган кадамдар, аралык жана калориялар башка байланган колдонмолорго да жеткиликтүү болушу үчүн Health Connect’те сакталат"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Жаңы аракет көрсөткүчтөрүнө көз салынды"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Бул түзмөк эми кадамдар, аралык жана калориялар сыяктуу кыймылдуулук маалыматтарына көз салып, аларды сактайт. Бул маалыматтарды Health Connect аркылуу тескеп, аларды кайсы колдонмолор көрө аларын тандаңыз."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ден соолук колдонмолоруңуз"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Ден соолугуңуз тууралуу маалымат"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Параметрлер"</string>
