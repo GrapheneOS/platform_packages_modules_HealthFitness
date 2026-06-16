@@ -802,7 +802,7 @@ class ExportDestinationFragmentTest {
             .use {
                 onView(withText("Go to the Play Store")).check(matches(isDisplayed()))
                 onView(withText("Go to the Play Store")).perform(click())
-
+                onIdle()
                 navHostController.assertCurrentDestination(R.id.play_store_activity)
             }
     }
@@ -1127,7 +1127,7 @@ class ExportDestinationFragmentTest {
             .use {
                 onView(withText("Go to the Play Store")).check(matches(isDisplayed()))
                 onView(withText("Go to the Play Store")).perform(click())
-
+                onIdle()
                 navHostController.assertCurrentDestination(R.id.play_store_activity)
             }
     }
