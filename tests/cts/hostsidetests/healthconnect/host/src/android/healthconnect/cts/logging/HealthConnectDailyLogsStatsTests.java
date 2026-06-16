@@ -202,6 +202,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectInsertRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 1);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
@@ -225,6 +226,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectInsertRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 10);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
@@ -248,6 +250,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectInsertRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 35);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
@@ -271,6 +274,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectReadRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 1);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
@@ -294,6 +298,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectReadRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 10);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
@@ -317,6 +322,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectReadRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 35);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
@@ -340,6 +346,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 new int[] {ApiExtensionAtoms.HEALTH_CONNECT_USAGE_STATS_FIELD_NUMBER});
         triggerTestInTestApp(SERVICE_LOG_TESTS_HELPER, "testHealthConnectDeleteRecords");
         increaseDeviceTimeByDays(/* numberOfDays= */ 35);
+        ReportUtils.clearReports(getDevice());
 
         List<StatsLog.EventMetricData> data =
                 getEventMetricDataList(/* testName= */ null, NUMBER_OF_RETRIES);
