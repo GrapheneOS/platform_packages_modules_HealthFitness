@@ -16,6 +16,8 @@
 
 package com.android.healthconnect.controller.data.entries.api
 
+import com.android.healthconnect.controller.data.entries.paging.ILoadPagingEntriesUseCase
+import com.android.healthconnect.controller.data.entries.paging.LoadPagingEntriesUseCase
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -65,4 +67,8 @@ interface EntriesUseCaseModule {
     fun bindsLoadMenstruationDataUseCase(
         useCase: LoadMenstruationDataUseCase
     ): ILoadMenstruationDataUseCase
+
+    @Binds
+    @Singleton
+    fun bindsLoadPagingEntriesUseCase(useCase: LoadPagingEntriesUseCase): ILoadPagingEntriesUseCase
 }

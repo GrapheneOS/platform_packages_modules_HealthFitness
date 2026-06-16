@@ -1986,11 +1986,13 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
-    public void handleAdvertisement_removeDevice_ifDataExists_doesNotRemoveFromPriorityList() {
+    public void handleAdvertisement_removeDevice_ifDataExists_doesNotRemoveFromPriorityList()
+            throws Exception {
         // 1. Advertise device and insert data to get it into priority list
         advertiseDevice(DEVICE_ID);
         List<RecordInternal<?>> records = List.of(buildStepsRecord(100, 200, 50));
         mDeviceDataProviderManager.insertDeviceRecords(PACKAGE_NAME, DEVICE_ID, records);
+        TaskUtils.waitForAllScheduledTasksToComplete(mThreadScheduler);
 
         long appInfoId = mDeviceDataProviderManager.getOrThrowAppInfoId(PACKAGE_NAME, DEVICE_ID);
         String spn = mDeviceDataProviderManager.getOrThrowSyntheticPackageName(appInfoId);

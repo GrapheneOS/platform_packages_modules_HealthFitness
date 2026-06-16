@@ -35,6 +35,7 @@ suspend fun createFakeAppInfoReader(): AppInfoReader {
     for ((packageName, appName) in packages) {
         whenever(appInfoReader.getAppMetadata(eq(packageName)))
             .thenReturn(AppMetadata(packageName = packageName, appName = appName, icon = null))
+        whenever(appInfoReader.isAppInstalled(eq(packageName))).thenReturn(true)
     }
     return appInfoReader
 }

@@ -580,7 +580,7 @@ class InsertOrUpdateRecords {
                             metaData,
                             getStartTime(mFieldNameToFieldInput),
                             getEndTime(mFieldNameToFieldInput),
-                            mFieldNameToFieldInput["mStepsCadenceRecordSamples"]?.getFieldValue()
+                            mFieldNameToFieldInput["mSamples"]?.getFieldValue()
                                 as List<StepsCadenceRecordSample>,
                         )
                         .build()

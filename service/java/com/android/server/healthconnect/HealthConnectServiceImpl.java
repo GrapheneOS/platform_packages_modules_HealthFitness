@@ -4534,10 +4534,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         }
     }
 
-    private boolean isPackageVisible(String packageName) {
-        return SyntheticPackageNameMatcher.matches(packageName)
-                || mPermissionHelper.isUidGroupCompliant(packageName, mCurrentForegroundUser);
-    }
 
     private Map<Integer, List<DataOrigin>> getPopulatedRecordTypeInfoResponses() {
         Map<Integer, Class<? extends Record>> recordIdToExternalRecordClassMap =
@@ -4553,7 +4549,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                             if (recordTypeToContributingPackagesMap.containsKey(recordType)) {
                                 List<DataOrigin> packages =
                                         recordTypeToContributingPackagesMap.get(recordType).stream()
-                                                .filter(this::isPackageVisible)
                                                 .map(
                                                         (packageName) ->
                                                                 new DataOrigin.Builder()

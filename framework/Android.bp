@@ -18,34 +18,19 @@ package {
 
 // To generate HealthFitnessStatsLog for logging.
 // DO NOT CHANGE
-genrule {
-    name: "statslog-healthfitness-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module healthfitness" +
-        " --javaPackage android.health" +
-        " --javaClass HealthFitnessStatsLog --minApiLevel 34" +
-        " --nonStatic",
-    out: ["android/health/HealthFitnessStatsLog.java"],
-}
 
 // To disable NewApi checks on the generated HealthFitnessStatsLog.
 // DO NOT CHANGE
-java_library {
+java_stats_log_library {
     name: "healthfitness-statsd",
+    module_name: "healthfitness",
+    package_name: "android.health",
+    class_name: "HealthFitnessStatsLog",
+    non_static: true,
+    libs: ["framework-statsd.stubs.module_lib"],
     sdk_version: "module_current",
     min_sdk_version: "34",
-    srcs: [
-        ":statslog-healthfitness-java-gen",
-    ],
-    libs: [
-        // needed for restricted atoms
-        "androidx.annotation_annotation",
-        // To add StatsLog as a dependency of the generated file.
-        "framework-statsd.stubs.module_lib",
-    ],
-    apex_available: [
-        "com.android.healthfitness",
-    ],
+    apex_available: ["com.android.healthfitness"],
 }
 
 filegroup {

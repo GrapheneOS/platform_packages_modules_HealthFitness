@@ -470,7 +470,10 @@ public class PhrCtsTestUtils {
         Instant readEndTime = Instant.now();
 
         return getAvailableQuotaAccumulated(
-                readStartTime, readEndTime, Duration.ofMinutes(15), MAX_FOREGROUND_READ_CALL_15M);
+                readStartTime,
+                readEndTime,
+                Duration.ofMinutes(15),
+                MAX_FOREGROUND_READ_CALL_15M / mLimitsAdjustmentForTesting);
     }
 
     /**
@@ -489,7 +492,10 @@ public class PhrCtsTestUtils {
         Instant readEndTime = Instant.now();
 
         return getAvailableQuotaAccumulated(
-                readStartTime, readEndTime, Duration.ofMinutes(15), MAX_FOREGROUND_WRITE_CALL_15M);
+                readStartTime,
+                readEndTime,
+                Duration.ofMinutes(15),
+                MAX_FOREGROUND_WRITE_CALL_15M / mLimitsAdjustmentForTesting);
     }
 
     /**

@@ -163,6 +163,7 @@ constructor(
 
     private fun isCompliant(packageName: String): Boolean {
         return !AconfigFlagHelper.isSharedUidSupportEnabled() ||
+            !appInfoReader.isAppInstalled(packageName) ||
             healthPermissionReader.isRationaleIntentDeclared(packageName)
     }
 }

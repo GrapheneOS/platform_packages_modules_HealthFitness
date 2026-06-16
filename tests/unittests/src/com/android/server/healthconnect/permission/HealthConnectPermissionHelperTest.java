@@ -4384,6 +4384,40 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
+    @EnableFlags({Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT})
+    public void getHealthApps_inactiveAppWithData_returnsAsInactiveHealthApp()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+
+        // No compatible packages installed
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(List.of());
+
+        // Inactive app in database with contributed data
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo = new AppInfoInternal(0, "inactive_app", "app", Set.of(1), 1L);
+        appInfoMap.put("inactive_app", appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        // Compliant check mocks (since it is uninstalled, it is compliant by default)
+        when(mPackageInfoUtils.getPackageUid(eq("inactive_app"), any(), any())).thenReturn(null);
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList())
+                .containsExactly("inactive_app");
+        assertThat(result.get(0).isHealthDataContributor()).isTrue();
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).isSystem()).isFalse();
+    }
+
+    @Test
     public void isBodySensorSplitPermissionApp_noPermission_throwsSecurityException() {
         doThrow(new SecurityException())
                 .when(mContext)
