@@ -23,10 +23,10 @@ import static android.healthconnect.cts.HostSideTestUtil.TEST_APP_PKG_NAME;
 import static android.healthconnect.cts.HostSideTestUtil.clearData;
 import static android.healthconnect.cts.HostSideTestUtil.grantPermissionsWithAdb;
 import static android.healthconnect.cts.HostSideTestUtil.isHardwareSupported;
+import static android.healthconnect.cts.HostSideTestUtil.waitForJobToFinish;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import android.cts.statsdatom.lib.AtomTestUtils;
 import android.cts.statsdatom.lib.ConfigUtils;
 import android.cts.statsdatom.lib.DeviceUtils;
 import android.cts.statsdatom.lib.ReportUtils;
@@ -43,7 +43,6 @@ import com.android.tradefed.device.DeviceNotAvailableException;
 import com.android.tradefed.testtype.DeviceTestCase;
 import com.android.tradefed.testtype.IBuildReceiver;
 import com.android.tradefed.util.CommandStatus;
-import com.android.tradefed.util.RunUtil;
 
 import com.google.protobuf.ExtensionRegistry;
 
@@ -444,7 +443,7 @@ public class HealthConnectDailyLogsStatsTests extends DeviceTestCase implements 
                 "cmd jobscheduler run --namespace HEALTH_CONNECT_DAILY_JOB -f android " + jobId;
 
         executeLoggingJob(jobExecutionCommand, NUMBER_OF_RETRIES);
-        RunUtil.getDefault().sleep(AtomTestUtils.WAIT_TIME_LONG);
+        waitForJobToFinish(getDevice(), jobId);
     }
 
     private void executeLoggingJob(String jobExecutionCommand, int retry)
