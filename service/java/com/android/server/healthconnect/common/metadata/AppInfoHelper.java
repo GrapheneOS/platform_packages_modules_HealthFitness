@@ -237,7 +237,7 @@ public final class AppInfoHelper extends DatabaseHelper {
                                 DEFAULT_LONG, packageName, record.getAppName(), null, null);
             }
 
-            insertIfNotPresent(packageName, appInfo, icon);
+            appInfo = insertIfNotPresent(packageName, appInfo, icon);
         }
 
         record.setAppInfoId(appInfo.getId());
@@ -538,7 +538,7 @@ public final class AppInfoHelper extends DatabaseHelper {
         if (appInfoInternal == null) {
             appInfoInternal = getAppInfo(packageName);
             byte[] icon = getIconFromPackageName(packageName);
-            insertIfNotPresent(db, packageName, appInfoInternal, icon);
+            appInfoInternal = insertIfNotPresent(db, packageName, appInfoInternal, icon);
         }
 
         return appInfoInternal.getId();
@@ -920,8 +920,7 @@ public final class AppInfoHelper extends DatabaseHelper {
                             /* name= */ null,
                             /* recordTypesUsed= */ null,
                             deviceInfoId);
-            insertIfNotPresent(syntheticPackageName, appInfo, /* icon= */ null);
-            return appInfo.getId();
+            return insertIfNotPresent(syntheticPackageName, appInfo, /* icon= */ null).getId();
         }
 
         if (Objects.equals(existingAppInfo.getDeviceInfoId(), deviceInfoId)) {
@@ -998,29 +997,26 @@ public final class AppInfoHelper extends DatabaseHelper {
         }
     }
 
-    private synchronized void insertIfNotPresent(
+    private synchronized AppInfoInternal insertIfNotPresent(
             String packageName, AppInfoInternal appInfo, @Nullable byte[] icon) {
-        insertIfNotPresent(Optional.empty(), packageName, appInfo, icon);
+        return insertIfNotPresent(Optional.empty(), packageName, appInfo, icon);
     }
 
-    /**
-     * Inserts appInfo if not present in the db, using the given {@link SQLiteDatabase}. If given db
-     * is null, the default will be {@link TransactionManager#getReadableDb()} for reads and {@link
-     * TransactionManager#getWritableDb()} for writes.
-     */
-    private synchronized void insertIfNotPresent(
+    private synchronized AppInfoInternal insertIfNotPresent(
             Optional<SQLiteDatabase> db,
             String packageName,
             AppInfoInternal appInfo,
             @Nullable byte[] icon) {
-        if (getAppInfoMap(db).containsKey(packageName)) {
-            return;
+        AppInfoInternal cached = getAppInfoMap(db).get(packageName);
+        if (cached != null) {
+            return cached;
         }
 
         long rowId = insertAppInfo(db, packageName, appInfo, icon);
         appInfo.setId(rowId);
         getAppInfoMap(db).put(packageName, appInfo);
         getIdPackageNameMap(db).put(appInfo.getId(), packageName);
+        return appInfo;
     }
 
     private long insertAppInfo(
