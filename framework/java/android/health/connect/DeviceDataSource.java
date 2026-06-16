@@ -142,7 +142,8 @@ public final class DeviceDataSource implements Parcelable {
     private DeviceDataSource(Parcel in) {
         mDeviceDataOrigin = new DataOrigin.Builder().setPackageName(in.readString()).build();
         mDevice =
-                ((DeviceParcel) in.readParcelable(DeviceParcel.class.getClassLoader())).getDevice();
+                in.readParcelable(DeviceParcel.class.getClassLoader(), DeviceParcel.class)
+                        .getDevice();
         List<DeviceDataTypeSource> dataTypesList = new ArrayList<>();
         in.readTypedList(dataTypesList, DeviceDataTypeSource.CREATOR);
         mDataTypes = Collections.unmodifiableSet(new HashSet<>(dataTypesList));
