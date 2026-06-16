@@ -29,6 +29,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.HealthPermissions;
 import android.health.connect.common.PermissionUtils;
 import android.os.UserHandle;
 import android.util.ArraySet;
@@ -41,9 +42,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Utility class with PackageInfo-related methods for {@link FirstGrantTimeManager}
- */
+/** Utility class with PackageInfo-related methods for {@link FirstGrantTimeManager} */
 @Hide
 public final class PackageInfoUtils {
     private static final String TAG = "HCPackageInfoUtils";
@@ -203,10 +202,15 @@ public final class PackageInfoUtils {
             return false;
         }
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
+        // Normal-level HC perms (currently only WRITE_DEVICE_UDI) are install-time granted and
+        // are not revocable by the user via Health Connect settings. Thus, they should not be
+        // considered when checking for user-granted health permissions.
+        Set<String> normalHealthPermissions = HealthPermissions.getNormalHealthPermissions();
 
         for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
             String currPerm = packageInfo.requestedPermissions[i];
             if (healthPermissions.contains(currPerm)
+                    && !normalHealthPermissions.contains(currPerm)
                     && ((packageInfo.requestedPermissionsFlags[i]
                                     & PackageInfo.REQUESTED_PERMISSION_GRANTED)
                             != 0)) {
