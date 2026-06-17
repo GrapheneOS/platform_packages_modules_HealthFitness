@@ -80,11 +80,15 @@ import android.healthconnect.testing.cts.testapphelpers.TestAppProxy;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.platform.test.annotations.AppModeFull;
+import android.platform.test.annotations.RequiresFlagsDisabled;
+import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.android.healthfitness.beta.Flags;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.truth.Correspondence;
@@ -1160,6 +1164,74 @@ public class HealthConnectChangeLogsTests {
         assertThat(deletedMedicalResource.getDeletedMedicalResourceId()).isEqualTo(id);
         assertThat(deletedMedicalResource.getDataSourceId()).isEqualTo(DATA_SOURCE_ID);
         assertThat(deletedMedicalResource.getDeletedTime()).isEqualTo(time);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_CHANGE_LOGS_PAGINATION_V2,
+        Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2
+    })
+    public void changeLogs_multipleRecordsInSingleTransaction_paginatedCorrectly()
+            throws InterruptedException {
+        ChangeLogTokenResponse tokenResponse =
+                getChangeLogToken(getChangeLogTokenRequestForTestRecordTypes().build());
+
+        List<Record> testRecords =
+                List.of(
+                        getStepsRecord_minusDays(3),
+                        getStepsRecord_minusDays(2),
+                        getStepsRecord_minusDays(1));
+        insertRecords(testRecords);
+
+        ChangeLogsRequest changeLogsRequest =
+                new ChangeLogsRequest.Builder(tokenResponse.getToken()).setPageSize(1).build();
+
+        // Page 1
+        ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(1);
+        assertThat(response.hasMorePages()).isTrue();
+
+        // Page 2 - read with size 2 for variation, should return remaining 2 records
+        changeLogsRequest =
+                new ChangeLogsRequest.Builder(response.getNextChangesToken())
+                        .setPageSize(2)
+                        .build();
+        response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(2);
+        assertThat(response.hasMorePages()).isFalse();
+    }
+
+    @Test
+    @RequiresFlagsDisabled(Flags.FLAG_CHANGE_LOGS_PAGINATION_V2)
+    public void changeLogs_multipleRecordsInSingleTransaction_flagDisabled_returnsAllRecords()
+            throws InterruptedException {
+        ChangeLogTokenResponse tokenResponse =
+                getChangeLogToken(getChangeLogTokenRequestForTestRecordTypes().build());
+
+        List<Record> testRecords =
+                List.of(
+                        getStepsRecord_minusDays(3),
+                        getStepsRecord_minusDays(2),
+                        getStepsRecord_minusDays(1));
+        insertRecords(testRecords);
+
+        ChangeLogsRequest changeLogsRequest =
+                new ChangeLogsRequest.Builder(tokenResponse.getToken()).setPageSize(1).build();
+
+        // Should return all 3 records because they are in the same transaction row
+        // and pagination v2 is disabled
+        ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(3);
+        assertThat(response.hasMorePages()).isFalse();
+
+        // Next page should be empty
+        changeLogsRequest =
+                new ChangeLogsRequest.Builder(response.getNextChangesToken())
+                        .setPageSize(1)
+                        .build();
+        response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).isEmpty();
+        assertThat(response.hasMorePages()).isFalse();
     }
 
     private static StepsRecord getStepsRecord_minusDays(int days) {
