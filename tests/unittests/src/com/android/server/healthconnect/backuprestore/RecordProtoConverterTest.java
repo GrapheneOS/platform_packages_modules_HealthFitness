@@ -71,7 +71,7 @@ public final class RecordProtoConverterTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
+    @EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void canConvertEveryRecordType() throws Exception {
         assumeTrue(AconfigFlagHelper.isCyclePhasesEnabled());
         for (int recordTypeId : mHealthConnectMappings.getAllRecordTypeIdentifiers()) {

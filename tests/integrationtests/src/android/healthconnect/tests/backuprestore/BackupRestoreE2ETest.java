@@ -401,7 +401,7 @@ public class BackupRestoreE2ETest {
     }
 
     @Test
-    @RequiresFlagsEnabled({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
+    @RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void testBackupThenRestore_menstrualCyclePhaseRecords_expectDataIsRestoredCorrectly()
             throws Exception {
         assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
