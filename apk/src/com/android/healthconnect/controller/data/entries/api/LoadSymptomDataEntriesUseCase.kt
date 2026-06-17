@@ -40,7 +40,7 @@ constructor(
 
     override suspend fun execute(input: LoadSymptomDataEntriesInput): List<FormattedEntry> {
         val timeFilterRange =
-            loadEntriesHelper.getTimeFilter(
+            LoadEntriesHelper.getTimeFilter(
                 input.displayedStartTime,
                 input.period,
                 endTimeExclusive = true,

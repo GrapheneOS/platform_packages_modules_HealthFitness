@@ -429,7 +429,7 @@ class LoadPriorityEntriesUseCaseTest {
         records: List<Record>,
     ) {
         val timeFilterRange =
-            loadEntriesHelper.getTimeFilter(
+            LoadEntriesHelper.getTimeFilter(
                 queryDate.toInstantAtStartOfDay(),
                 DateNavigationPeriod.PERIOD_DAY,
                 endTimeExclusive = true,

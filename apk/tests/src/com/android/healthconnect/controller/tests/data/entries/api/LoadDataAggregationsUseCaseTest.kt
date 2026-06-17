@@ -32,7 +32,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.entries.api.LoadAggregationInput
 import com.android.healthconnect.controller.data.entries.api.LoadDataAggregationsUseCase
-import com.android.healthconnect.controller.data.entries.api.LoadEntriesHelper
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
 import com.android.healthconnect.controller.data.formatters.DistanceFormatter
 import com.android.healthconnect.controller.data.formatters.MindfulnessSessionFormatter
@@ -93,8 +92,6 @@ class LoadDataAggregationsUseCaseTest {
     private val fakeGetCurrentDeviceIdUseCase =
         fakeUseCaseRule.watch(FakeGetCurrentDeviceIdUseCase())
 
-    @Inject lateinit var loadEntriesHelper: LoadEntriesHelper
-
     @Inject lateinit var stepsFormatter: StepsFormatter
 
     @Inject lateinit var totalCaloriesBurnedFormatter: TotalCaloriesBurnedFormatter
@@ -113,7 +110,6 @@ class LoadDataAggregationsUseCaseTest {
         hiltRule.inject()
         loadDataAggregationsUseCase =
             LoadDataAggregationsUseCase(
-                loadEntriesHelper,
                 stepsFormatter,
                 totalCaloriesBurnedFormatter,
                 distanceFormatter,

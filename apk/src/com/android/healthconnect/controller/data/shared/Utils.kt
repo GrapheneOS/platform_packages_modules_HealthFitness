@@ -89,6 +89,21 @@ fun Record.displayTime(): Instant {
     }
 }
 
+/** Return the start time of a record. */
+fun Record.startTime(): Instant {
+    return when (this) {
+        is InstantRecord -> {
+            time
+        }
+        is IntervalRecord -> {
+            startTime
+        }
+        else -> {
+            throw IllegalArgumentException("unsupported record type!")
+        }
+    }
+}
+
 @VisibleForTesting
 fun getSymptomPermissionTypes(
     recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse>,

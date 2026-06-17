@@ -50,6 +50,7 @@ filegroup {
         "src/com/android/healthconnect/controller/tests/data/entries/api/FakeEntriesUseCases.kt",
         "src/com/android/healthconnect/controller/tests/exportimport/api/FakeExportImportUseCases.kt",
         "src/com/android/healthconnect/controller/tests/permissions/api/FakePermissionUseCases.kt",
+        "src/com/android/healthconnect/controller/tests/selectabledeletion/api/FakeDeletionUseCases.kt",
     ],
     visibility: [
         "//vendor:__subpackages__",

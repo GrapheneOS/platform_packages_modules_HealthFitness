@@ -29,9 +29,10 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionType.Dele
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteInactiveAppData
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAllSymptomsDataFromInactiveAppUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppDataUseCase
-import com.android.healthconnect.controller.selectabledeletion.api.DeleteEntriesUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesFromAppUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesUseCase
+import com.android.healthconnect.controller.selectabledeletion.api.IDeleteEntriesUseCase
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.delay
@@ -43,7 +44,7 @@ class DeletionViewModel
 constructor(
     private val deleteAppDataUseCase: DeleteAppDataUseCase,
     private val deletePermissionTypesUseCase: DeletePermissionTypesUseCase,
-    private val deleteEntriesUseCase: DeleteEntriesUseCase,
+    private val deleteEntriesUseCase: IDeleteEntriesUseCase,
     private val deletePermissionTypesFromAppUseCase: DeletePermissionTypesFromAppUseCase,
     private val deleteAllSymptomsDataFromInactiveAppUseCase:
         DeleteAllSymptomsDataFromInactiveAppUseCase,
@@ -110,9 +111,12 @@ constructor(
                     }
 
                     is DeleteEntries -> {
-                        deleteEntriesUseCase.invoke(currentDeletionType)
-                        delay(defaultDelay)
-                        _entriesReloadNeeded.postValue(true)
+                        val result = deleteEntriesUseCase.invoke(currentDeletionType)
+
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> _entriesReloadNeeded.postValue(true)
+                        }
                     }
 
                     is DeleteHealthPermissionTypesFromApp -> {
@@ -126,9 +130,13 @@ constructor(
                     }
 
                     is DeleteEntriesFromApp -> {
-                        deleteEntriesUseCase.invoke(currentDeletionType.toDeleteEntries())
-                        delay(defaultDelay)
-                        _appEntriesReloadNeeded.postValue(true)
+                        val result =
+                            deleteEntriesUseCase.invoke(currentDeletionType.toDeleteEntries())
+
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> _appEntriesReloadNeeded.postValue(true)
+                        }
                     }
 
                     is DeleteAppData -> {
