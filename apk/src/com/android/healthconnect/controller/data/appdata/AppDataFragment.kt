@@ -50,6 +50,7 @@ import com.android.healthconnect.controller.shared.preference.HealthPreferenceFr
 import com.android.healthconnect.controller.shared.preference.NoDataPreference
 import com.android.healthconnect.controller.shared.preference.addIntroOrAppHeaderPreference
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
+import com.android.healthconnect.controller.utils.isDevicePackage
 import com.android.healthconnect.controller.utils.logging.AppDataElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
@@ -173,7 +174,12 @@ open class AppDataFragment : Hilt_AppDataFragment() {
 
         viewModel.appInfo.observe(viewLifecycleOwner) { appMetadata ->
             addIntroOrAppHeaderPreference(preferenceScreen, requireContext(), appMetadata)
-            val footerString = getString(R.string.app_data_no_data_footer, appMetadata.appName)
+            val footerString =
+                if (isDevicePackage(appMetadata.packageName)) {
+                    getString(R.string.device_data_no_data_footer, appMetadata.appName)
+                } else {
+                    getString(R.string.app_data_no_data_footer, appMetadata.appName)
+                }
             footerPreference.title = footerString
             zeroStatePreference.summary = footerString
         }
