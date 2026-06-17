@@ -21,6 +21,7 @@ import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_
 
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ACTIVITY_INTENSITY;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ALCOHOL_CONSUMPTION;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_CHANGELOGS_ROW_OFFSET;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
@@ -137,6 +138,9 @@ final class DatabaseUpgradeHelper {
     private static final Upgrader UPGRADE_TO_DEVICE_UDI =
             DatabaseUpgradeHelper::applyDeviceUdiDatabaseUpgrade;
 
+    private static final Upgrader UPGRADE_TO_CHANGELOGS_ROW_OFFSET =
+            DatabaseUpgradeHelper::applyChangeLogsRequestColumnUpgrade;
+
     /**
      * A list of db version -> Upgrader to upgrade the db from the previous version to the version.
      * The upgrades must be executed one by one in the numeric order of db versions, hence TreeMap.
@@ -171,7 +175,10 @@ final class DatabaseUpgradeHelper {
                             entry(
                                     DB_VERSION_DEVICE_DATA_PROVIDERS,
                                     UPGRADE_TO_DEVICE_DATA_PROVIDERS),
-                            entry(DB_VERSION_DEVICE_UDI, UPGRADE_TO_DEVICE_UDI)));
+                            entry(DB_VERSION_DEVICE_UDI, UPGRADE_TO_DEVICE_UDI),
+                            entry(
+                                    DB_VERSION_CHANGELOGS_ROW_OFFSET,
+                                    UPGRADE_TO_CHANGELOGS_ROW_OFFSET)));
 
     /**
      * Applies db upgrades to bring the current schema to the latest supported version.
@@ -377,6 +384,19 @@ final class DatabaseUpgradeHelper {
         }
         executeSqlStatements(
                 db, DeviceInfoHelper.getAlterTableRequestForUdiColumn().getAddColumnsCommands());
+    }
+
+    private static void applyChangeLogsRequestColumnUpgrade(SQLiteDatabase db) {
+        if (checkColumnExists(
+                db,
+                ChangeLogsRequestHelper.TABLE_NAME,
+                ChangeLogsRequestHelper.OFFSET_COLUMN_NAME)) {
+            // Upgrade has already been applied. Return early.
+            return;
+        }
+        AlterTableRequest alterChangelogsRequest =
+                ChangeLogsRequestHelper.getAlterTableRequestForChangeLogOffset();
+        executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
     }
 
     /** Executes a list of SQL statements one after another, in a transaction. */
