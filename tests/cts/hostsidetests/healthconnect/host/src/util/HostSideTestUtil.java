@@ -16,7 +16,6 @@
 
 package android.healthconnect.cts;
 
-import android.cts.statsdatom.lib.AtomTestUtils;
 import android.cts.statsdatom.lib.DeviceUtils;
 
 import com.android.tradefed.device.DeviceNotAvailableException;
@@ -125,7 +124,22 @@ public class HostSideTestUtil {
                 "cmd jobscheduler run --namespace HEALTH_CONNECT_DAILY_JOB -f android " + jobId;
 
         executeJob(device, jobExecutionCommand, NUMBER_OF_RETRIES);
-        RunUtil.getDefault().sleep(AtomTestUtils.WAIT_TIME_LONG);
+        waitForJobToFinish(device, jobId);
+    }
+
+    public static void waitForJobToFinish(ITestDevice device, String jobId) throws Exception {
+        String command =
+                "cmd jobscheduler get-job-state --namespace HEALTH_CONNECT_DAILY_JOB android "
+                        + jobId;
+        int maxRetries = 30; // 30 seconds max wait
+        for (int i = 0; i < maxRetries; i++) {
+            String state = device.executeShellCommand(command).trim();
+            if (!state.contains("active") && !state.contains("pending")) {
+                return;
+            }
+            RunUtil.getDefault().sleep(1000);
+        }
+        throw new RuntimeException("Job " + jobId + " did not finish in 30 seconds");
     }
 
     private static void executeJob(ITestDevice device, String jobExecutionCommand, int retry)
