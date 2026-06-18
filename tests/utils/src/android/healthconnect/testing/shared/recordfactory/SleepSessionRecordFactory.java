@@ -18,10 +18,12 @@ package android.healthconnect.testing.shared.recordfactory;
 
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.SleepSessionRecord;
+import android.healthconnect.testing.shared.DataFactory;
 import android.os.Bundle;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -168,5 +170,24 @@ public final class SleepSessionRecordFactory extends RecordFactory<SleepSessionR
                 + ",\n\tstages = "
                 + record.getStages()
                 + "\n}";
+    }
+
+    /** Creates a {@link SleepSessionRecord} with {@n} stages. */
+    public static SleepSessionRecord getSleepSessionWithNStages(
+            String clientId, Instant startTime, int n) {
+        List<SleepSessionRecord.Stage> stages = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            stages.add(
+                    new SleepSessionRecord.Stage(
+                            startTime.plusMillis(i * 10),
+                            startTime.plusMillis(i * 10 + 5),
+                            SleepSessionRecord.StageType.STAGE_TYPE_SLEEPING_LIGHT));
+        }
+        return new SleepSessionRecord.Builder(
+                        DataFactory.generateMetadataWithClientId(clientId),
+                        startTime,
+                        startTime.plus(1, ChronoUnit.DAYS))
+                .setStages(stages)
+                .build();
     }
 }
