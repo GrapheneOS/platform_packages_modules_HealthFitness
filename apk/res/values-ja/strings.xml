@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"このデータを同期できるデバイス"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"有効にするには、デバイスの設定に進んでください"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> のすべての権限を許可します"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> によるユーザーデータの取り扱いについては、<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>をご覧ください。"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"ヘルスコネクトを使用すると、健康とフィットネスに関するデータを複数のデータソース間で共有できます。これにより、データの安全を保ちながら、分析情報やエクスペリエンスを活用できます。"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ヘルスコネクトの詳細"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"開く"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"確認"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"歩数がヘルスコネクトに保存されます"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"このデバイスで記録された歩数がヘルスコネクトに保存され、接続されているアプリからアクセスできるようになりました"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"スマートフォンで記録されたアクティビティ データがヘルスコネクトに表示されます"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"このデバイスで記録された歩数、距離、消費カロリーがヘルスコネクトに保存され、接続されているアプリからアクセスできるようになりました"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"新しいアクティビティの指標が記録されました"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"このデバイスで、歩数、距離、消費カロリーなどのアクティビティ データを記録して保存できるようになりました。このデータはヘルスコネクトで管理し、どのアプリに表示を許可するかを選択できます。"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"健康アプリ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"健康に関するデータ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"設定"</string>

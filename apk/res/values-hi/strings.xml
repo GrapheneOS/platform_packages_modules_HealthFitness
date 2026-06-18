@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"वे डिवाइस जो इस डेटा को सिंक कर सकते हैं"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"इस सुविधा को चालू करने के लिए, डिवाइस की सेटिंग पर जाएं"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> के लिए सभी अनुमतियां दें"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"जानें कि <xliff:g id="APP_NAME">%1$s</xliff:g> अपनी <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> में आपके डेटा का इस्तेमाल कैसे करता है."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect की मदद से, अपनी सेहत और फ़िटनेस का डेटा कई ऐप्लिकेशन के बीच शेयर किया जा सकता है. इससे आपको अहम जानकारी और अनुभव पाने में मदद मिलती है. साथ ही, आपका डेटा सुरक्षित रहता है."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect के बारे में ज़्यादा जानकारी"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"बड़ा करें"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 कैलोरी}one{{formatted_count} कैलोरी}other{{formatted_count} कैलोरी}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 कैलोरी}one{{formatted_count} कैलोरी}other{{formatted_count} कैलोरी}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Cal}one{{formatted_count} Cal}other{{formatted_count} Cal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 किलोजूल}one{{formatted_count} किलोजूल}other{{formatted_count} किलोजूल}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 किलोजूल}one{{formatted_count} किलोजूल}other{{formatted_count} किलोजूल}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"देखें"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"कदमों का डेटा अब Health Connect में उपलब्ध है"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"इस डिवाइस से ट्रैक किए गए कदमों का डेटा, अब Health Connect में सेव किया जा रहा है. कनेक्ट किए गए ऐप्लिकेशन, यहां से इस डेटा को ऐक्सेस कर सकते हैं"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"आपके फ़ोन पर ट्रैक किया गया गतिविधि से जुड़ा डेटा, Health Connect में दिखेगा"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"इस डिवाइस से ट्रैक किए गए कदमों का डेटा, तय की गई दूरी, और कैलोरी का डेटा, अब Health Connect में सेव किया जाता है. कनेक्ट किए गए ऐप्लिकेशन, यहां से इस डेटा को ऐक्सेस कर सकते हैं"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"गतिविधि की नई मेट्रिक ट्रैक की गईं"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"यह डिवाइस, अब गतिविधि से जुड़ा डेटा ट्रैक और सेव करता है. जैसे, कदमों की संख्या, तय की गई दूरी, और खर्च की गई कैलोरी. इस डेटा को Health Connect में मैनेज करें और चुनें कि कौनसे ऐप्लिकेशन इसे देख सकते हैं."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"सेहत से जुड़े ऐप्लिकेशन"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"आपकी सेहत से जुड़ा डेटा"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"प्राथमिकताएं"</string>

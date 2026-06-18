@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Amadivayisi angavumelanisa le datha"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Qhubeka uye kokuthandayo kwedivayisi ukuze uvumele"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Vumela zonke izimvume ze-<xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Funda ukuthi i-<xliff:g id="APP_NAME">%1$s</xliff:g> iyisebenzisa kanjani idatha yakho ku-<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> yayo."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"IHealth Connect ikuvumela wabelane ngedatha yakho yezempilo nokuphila phakathi kwemithombo yedatha eminingi. Lokhu kukusiza ukuba uvule imininingwane nokuzizwisa ngesikhathi esifanayo ube ugcina idatha yakho ivikelekile."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Okuningi ngeHealth Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"nweba"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Buyekeza"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Izinyathelo manje sezikuHealth Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Izinyathelo ezilandelwa yile divayisi manje sezigcinwa kuHealth Connect ukuze ama-app axhunyiwe azifinyelele"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Idatha yomsebenzi elandelelwe efonini yakho izovela kuHealth Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Izinyathelo, ibanga, namakhalori alandelelwe yile divayisi manje sekugcinwe kuHealth Connect ukuze ama-app axhunyiwe akwazi ukufinyelela"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Ama-metric omsebenzi amasha alandelelwe"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Le divayisi manje isilandelela futhi igcina idatha yomsebenzi njengezinyathelo, ibanga, namakhalori. Lawula le datha kuHealth Connect futhi ukhethe ukuthi yimaphi ama-app angayibuka."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ama-app ezempilo akho"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Idatha yezempilo yakho"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Okuncamelayo"</string>

@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Tæki sem geta samstillt þessi gögn"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Haltu áfram í kjörstillingar tækisins til að kveikja"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Leyfa allar heimildir fyrir <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Kynntu þér hvernig <xliff:g id="APP_NAME">%1$s</xliff:g> notar gögnin þín í <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Með Heilsutengingu geturðu deilt heilsu- og hreystigögnunum þínum á milli margra gagnauppspretta. Þannig öðlastu aukna innsýn og bætir upplifun þína en heldur gögnunum þínum áfram öruggum."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Nánar um Heilsutengingu"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"stækka"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Skoða"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Skref eru nú í Heilsutengingu"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Skref sem þetta tæki telur eru nú geymd í Heilsutengingu þar sem tengd forrit hafa aðgang að þeim"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Virknigögn sem safnað er í símanum þínum birtast í „Heilsutenging“"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Skref, vegalengd og hitaeiningar sem þetta tæki telur eru nú geymd í „Heilsutenging“ þar sem tengd forrit hafa aðgang að þeim"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Ný mæligildi fyrir virkni rakin"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Þetta tæki rekur nú og geymir virknigögn á borð við skref, vegalengd og hitaeiningar. Stjórnaðu þessum gögnum í Heilsutengingu og veldu hvaða forrit geta skoðað þau."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Heilsuforritin þín"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Heilsugögnin þín"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Kjörstillingar"</string>

@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ឧបករណ៍ដែលអាចធ្វើ​សម​កាល​កម្មទិន្នន័យនេះ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"បន្តទៅចំណូលចិត្តឧបករណ៍ ដើម្បីបើក"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ផ្ដល់ការអនុញ្ញាតទាំងអស់ឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"ស្វែងយល់អំពីរបៀបដែល <xliff:g id="APP_NAME">%1$s</xliff:g> ប្រើទិន្នន័យរបស់អ្នកនៅក្នុង <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> របស់កម្មវិធី។"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect អាចឱ្យអ្នកចែករំលែកទិន្នន័យសុខភាព និង​សម្បទារបស់អ្នករវាងប្រភពទិន្នន័យជាច្រើន។ ការធ្វើបែបនេះជួយឱ្យអ្នកទទួលបានព័ត៌មានស៊ីជម្រៅ និងបទពិសោធប្រើប្រាស់ ព្រមទាំងរក្សាទិន្នន័យរបស់អ្នកឱ្យមានសុវត្ថិភាព។"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ព័ត៌មានបន្ថែម​អំពី Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ពង្រីក"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 កាឡូរី}other{{formatted_count} កាឡូរី}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Cal}other{{formatted_count} Cal}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}other{{formatted_count} kcal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 គីឡូស៊ូល}other{{formatted_count} គីឡូស៊ូល}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ពិនិត្យមើល"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"ឥឡូវនេះ ចំនួនជំហានមានក្នុង Health Connect ហើយ"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"ឥឡូវនេះ ចំនួនជំហានដែលបានតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ទិន្នន័យសកម្មភាពដែលបានតាមដាននៅលើទូរសព្ទរបស់អ្នកនឹងបង្ហាញនៅក្នុង Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ឥឡូវនេះ ចំនួនជំហាន ចម្ងាយ និងកាឡូរីដែលបានតាមដានដោយឧបករណ៍នេះត្រូវបានរក្សាទុកនៅក្នុង Health Connect សម្រាប់ឱ្យកម្មវិធីតភ្ជាប់ចូលប្រើ"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"បានតាមដានមេទ្រិកសកម្មភាពថ្មី"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"ឥឡូវនេះ ឧបករណ៍នេះតាមដាន និងរក្សាទុកទិន្នន័យសកម្មភាព ដូចជាជំហាន ចម្ងាយ និងកាឡូរី។ គ្រប់គ្រងទិន្នន័យនេះនៅក្នុង Health Connect និងជ្រើសរើសកម្មវិធីណាដែលអាចមើលទិន្នន័យនេះបាន។"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"កម្មវិធីសុខភាពរបស់អ្នក"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ទិន្នន័យសុខភាពរបស់អ្នក"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ចំណូល​ចិត្ត"</string>

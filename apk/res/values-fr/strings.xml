@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Appareils pouvant synchroniser ces données"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Accédez aux préférences de l\'appareil pour l\'activer"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Accorder toutes les autorisations de <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Découvrez comment <xliff:g id="APP_NAME">%1$s</xliff:g> utilise vos données dans ses <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Santé Connect vous permet de partager vos données de santé et de remise en forme entre plusieurs sources de données. Vous pouvez ainsi accéder à des informations et à des expériences tout en garantissant la sécurité de vos données."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"En savoir plus sur Santé Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"développer"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 calorie}one{{formatted_count} calorie}other{{formatted_count} calories}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}one{{formatted_count} cal}other{{formatted_count} cal}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}one{{formatted_count} kcal}other{{formatted_count} kcal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}one{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilojoule}one{{formatted_count} kilojoule}other{{formatted_count} kilojoules}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1 %}one{# %}other{# %}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Vérifier"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Vos pas apparaissent désormais dans Santé Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Les pas suivis par cet appareil sont désormais stockés dans Santé Connect afin que les applications connectées puissent y accéder"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Les données d\'activité suivies sur votre téléphone apparaîtront dans Santé Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Les pas, la distance et les calories suivis par cet appareil sont désormais stockés dans Santé Connect afin que les applications connectées puissent y accéder"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Nouvelles statistiques d\'activité suivies"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Cet appareil suit et stocke désormais les données d\'activité, comme les pas, la distance et les calories. Vous pouvez gérer ces données dans Santé Connect et choisir les applis autorisées à les consulter."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vos applis de santé"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Vos données de santé"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Préférences"</string>

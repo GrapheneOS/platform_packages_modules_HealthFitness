@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Urządzenia, które mogą synchronizować te dane"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Aby włączyć uprawnienie, przejdź do ustawień urządzenia"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Przyznaj aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> wszystkie uprawnienia"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Informacje o tym, jak aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> wykorzystuje Twoje dane, zawiera jej <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect pozwala udostępniać dane o zdrowiu i aktywności fizycznej między wieloma źródłami danych. Dzięki temu możesz przeglądać statystyki i odkrywać nowe funkcje, zachowując bezpieczeństwo danych."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Więcej informacji o Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"rozwiń"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kaloria}few{{formatted_count} kalorie}many{{formatted_count} kalorii}other{{formatted_count} kalorii}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}few{{formatted_count} cale}many{{formatted_count} cali}other{{formatted_count} cala}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}few{{formatted_count} kcal}many{{formatted_count} kcal}other{{formatted_count} kcal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}few{{formatted_count} kJ}many{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilodżul}few{{formatted_count} kilodżule}many{{formatted_count} kilodżuli}other{{formatted_count} kilodżula}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}few{#%}many{#%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Sprawdź"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Kroki są teraz w Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Dane o krokach zliczanych przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Dane o aktywności zliczane przez telefon będą widoczne w Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Dane o krokach, dystansie i kaloriach zliczane przez to urządzenie są teraz przechowywane w Health Connect, gdzie mają do nich dostęp połączone aplikacje"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Śledzone są nowe dane o aktywności"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"To urządzenie śledzi i zapisuje dane o aktywności, takie jak kroki, dystans i spalone kalorie. Zarządzaj tymi danymi w Health Connect i wybierz, które aplikacje mogą z nich korzystać."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Aplikacje związane ze zdrowiem"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Dane dotyczące zdrowia"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Ustawienia"</string>

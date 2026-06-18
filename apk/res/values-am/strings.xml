@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ይህን ውሂብ ማሥመር የሚችሉ መሣሪያዎች"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ለማንቃት ወደ የመሣሪያ ምርጫዎች ይቀጥሉ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ሁሉንም <xliff:g id="APP_NAME">%1$s</xliff:g> ፈቃዶች ይፍቀዱ"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> እንዴት ውሂብዎን በእነሱ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> ውስጥ እንደሚጠቀም ይወቁ።"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"የጤና አገናኝ የጤና እና የአካል ብቃት ውሂብዎን በበርካታ የውሂብ ምንጮች መካከል እንዲያጋሩ ያስችልዎታል። ይህ የውሂብዎ ደኅንነት ተጠብቆ ሳለ ግንዛቤዎችን እና ተሞክሮዎችን ለመክፈት ያግዝዎታል።"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"ስለ የጤና አገናኝ ተጨማሪ"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ዘርጋ"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ገምግም"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"እርምጃዎች አሁን የጤና አገናኝ ውስጥ ናቸው"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"በዚህ መሣሪያ ክትትል የተደረገባቸው እርምጃዎች አሁን የተገናኙ መተግበሪያዎች እንዲደርሷቸው የጤና አገናኝ ውስጥ ይቀመጣሉ"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"በስልክዎ ላይ ክትትል የተደረገበት የእንቅስቃሴ ውሂብ በጤና አገናኝ ውስጥ ይታያል"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"በዚህ መሣሪያ ክትትል የተደረገባቸው እርምጃዎች፣ ርቀት እና ካሎሪዎች አሁን የተገናኙ መተግበሪያዎች እንዲደርሷቸው የጤና አገናኝ ውስጥ ይቀመጣሉ"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"አዲስ የእንቅስቃሴ መለኪያዎች ክትትል ተደርጎባቸዋል"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"ይህ መሣሪያ አሁን እንደ እርምጃዎች፣ ርቀት እና ካሎሪዎች ያሉ የእንቅስቃሴ ውሂብን ይከታተላል እና ያከማቻል። ይህን ውሂብ በጤና አገናኝ ውስጥ ያስተዳድሩ እና የትኛዎቹ መተግበሪያዎች ሊያዩት እንደሚችሉ ይምረጡ።"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"የጤና መተግበሪያዎችዎ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"የጤና ውሂብዎ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ምርጫዎች"</string>

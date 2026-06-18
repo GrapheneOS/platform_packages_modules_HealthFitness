@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"이 데이터를 동기화할 수 있는 기기"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"기기 환경설정에서 사용 설정하세요"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"모든 <xliff:g id="APP_NAME">%1$s</xliff:g> 권한 허용"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g>에서 사용자 데이터를 사용하는 방식을 <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>에서 확인하세요."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"헬스 커넥트를 사용하면 여러 데이터 소스 간에 건강 및 피트니스 데이터를 공유할 수 있습니다. 이를 통해 데이터를 안전하게 보호하면서 유용한 정보와 경험 데이터를 모을 수 있습니다."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"헬스 커넥트에 관해 자세히 알아보기"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"펼치기"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1칼로리}other{{formatted_count}칼로리}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1Cal}other{{formatted_count}Cal}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}other{{formatted_count} kcal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1kJ}other{{formatted_count}kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1킬로줄}other{{formatted_count}킬로줄}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"검토"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"이제 헬스 커넥트에서 걸음 수를 확인할 수 있습니다"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"이 기기에서 추적한 걸음 수가 이제 연결된 앱에서 액세스할 수 있도록 헬스 커넥트에 저장됩니다"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"휴대전화에서 모니터링된 활동 데이터가 헬스 커넥트에 표시됩니다"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"이 기기에서 모니터링된 걸음 수, 이동 거리, 칼로리가 이제 연결된 앱에서 액세스할 수 있도록 헬스 커넥트에 저장됩니다."</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"새로운 활동 건강 수치 모니터링됨"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"이제 이 기기에서 걸음 수, 이동 거리, 칼로리 소모량과 같은 활동 데이터를 모니터링하고 저장합니다. 헬스 커넥트에서 이 데이터를 관리하고 데이터를 볼 수 있는 앱을 선택하세요."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"내 건강 앱"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"내 건강 데이터"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"환경설정"</string>
