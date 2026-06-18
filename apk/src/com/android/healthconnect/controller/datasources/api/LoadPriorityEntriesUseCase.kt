@@ -4,6 +4,7 @@ import android.health.connect.datatypes.Record
 import com.android.healthconnect.controller.data.entries.api.LoadDataEntriesInput
 import com.android.healthconnect.controller.data.entries.api.LoadEntriesHelper
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
+import com.android.healthconnect.controller.data.shared.startTime
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
@@ -64,7 +65,7 @@ constructor(
         }
 
         // Sorted for testing
-        return records.sortedByDescending { loadEntriesHelper.getStartTime(it) }
+        return records.sortedByDescending { it.startTime() }
     }
 }
 

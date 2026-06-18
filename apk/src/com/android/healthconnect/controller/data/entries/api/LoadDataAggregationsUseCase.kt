@@ -64,7 +64,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LoadDataAggregationsUseCase
 @Inject
 constructor(
-    private val loadEntriesHelper: LoadEntriesHelper,
     private val stepsFormatter: StepsFormatter,
     private val totalCaloriesBurnedFormatter: TotalCaloriesBurnedFormatter,
     private val distanceFormatter: DistanceFormatter,
@@ -82,14 +81,14 @@ constructor(
         val timeFilterRange =
             when (input) {
                 is LoadAggregationInput.PeriodAggregation -> {
-                    loadEntriesHelper.getTimeFilter(
+                    LoadEntriesHelper.getTimeFilter(
                         input.displayedStartTime,
                         input.period,
                         endTimeExclusive = false,
                     )
                 }
                 is LoadAggregationInput.CustomAggregation -> {
-                    loadEntriesHelper.getTimeFilter(input.startTime, input.endTime)
+                    LoadEntriesHelper.getTimeFilter(input.startTime, input.endTime)
                 }
             }
         val showDataOrigin = input.showDataOrigin

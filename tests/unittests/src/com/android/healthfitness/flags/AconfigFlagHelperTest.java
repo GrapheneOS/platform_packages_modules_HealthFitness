@@ -114,13 +114,6 @@ public class AconfigFlagHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_CYCLE_PHASES_FLAG})
-    @DisableFlags(Flags.FLAG_CYCLE_PHASES_DB)
-    public void isCyclePhaseEnabled_featureFlagTrueDbFlagFalse_expectFalse() {
-        assertThat(isCyclePhasesEnabled()).isFalse();
-    }
-
-    @Test
     @EnableFlags({
         Flags.FLAG_DEVICE_UDI,
         Flags.FLAG_DEVICE_UDI_DB,

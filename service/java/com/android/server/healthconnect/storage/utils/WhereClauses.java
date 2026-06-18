@@ -114,7 +114,12 @@ public final class WhereClauses {
     public WhereClauses addWhereInClause(String columnName, List<String> values) {
         if (values == null || values.isEmpty()) return this;
 
-        mClauses.add(columnName + " IN " + "('" + String.join("', '", values) + "')");
+        List<String> normalisedValues = new ArrayList<>();
+        for (String value : values) {
+            normalisedValues.add(StorageUtils.getNormalisedString(value));
+        }
+
+        mClauses.add(columnName + " IN " + "(" + String.join(", ", normalisedValues) + ")");
 
         return this;
     }
@@ -160,7 +165,7 @@ public final class WhereClauses {
     }
 
     public WhereClauses addWhereGreaterThanClause(String columnName, String value) {
-        mClauses.add(columnName + " > '" + value + "'");
+        mClauses.add(columnName + " > " + StorageUtils.getNormalisedString(value));
 
         return this;
     }

@@ -25,9 +25,10 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionViewModel
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAllSymptomsDataFromInactiveAppUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppDataUseCase
-import com.android.healthconnect.controller.selectabledeletion.api.DeleteEntriesUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesFromAppUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesUseCase
+import com.android.healthconnect.controller.tests.selectabledeletion.api.FakeDeleteEntriesUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.google.common.truth.Truth.assertThat
@@ -61,7 +62,9 @@ class DeletionViewModelTest {
 
     private val deletePermissionTypesUseCase: DeletePermissionTypesUseCase =
         mock(DeletePermissionTypesUseCase::class.java)
-    private val deleteEntriesUseCase: DeleteEntriesUseCase = mock(DeleteEntriesUseCase::class.java)
+    private val deleteEntriesUseCase = FakeDeleteEntriesUseCase()
+
+    @get:Rule val fakeUseCaseRule = FakeUseCaseRule(deleteEntriesUseCase)
     private val deleteAppDataUseCase: DeleteAppDataUseCase = mock(DeleteAppDataUseCase::class.java)
     private val deletePermissionTypesFromAppUseCase: DeletePermissionTypesFromAppUseCase =
         mock(DeletePermissionTypesFromAppUseCase::class.java)
@@ -394,7 +397,8 @@ class DeletionViewModelTest {
         viewModel.delete()
         advanceUntilIdle()
 
-        verify(deleteEntriesUseCase).invoke(deletionType)
+        assertThat(deleteEntriesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteEntriesUseCase.invokedInputs[0]).isEqualTo(deletionType)
     }
 
     @Test
@@ -415,7 +419,9 @@ class DeletionViewModelTest {
         viewModel.setDeletionType(deletionType)
         viewModel.delete()
         advanceUntilIdle()
-        verify(deleteEntriesUseCase).invoke(deletionType.toDeleteEntries())
+
+        assertThat(deleteEntriesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteEntriesUseCase.invokedInputs[0]).isEqualTo(deletionType.toDeleteEntries())
     }
 
     @Test

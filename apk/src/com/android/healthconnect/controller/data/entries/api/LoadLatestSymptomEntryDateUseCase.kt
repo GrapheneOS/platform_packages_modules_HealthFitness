@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.data.entries.api
 
 import android.health.connect.TimeInstantRangeFilter
 import android.health.connect.datatypes.SymptomRecord
+import com.android.healthconnect.controller.data.shared.startTime
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseContract
@@ -53,8 +54,7 @@ constructor(
                 ascending = false,
                 pageSize = 1,
             )
-        return if (records.isEmpty()) input.displayedStartTime
-        else loadEntriesHelper.getStartTime(records.first())
+        return if (records.isEmpty()) input.displayedStartTime else records.first().startTime()
     }
 }
 

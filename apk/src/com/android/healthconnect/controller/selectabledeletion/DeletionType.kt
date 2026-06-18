@@ -39,6 +39,7 @@ sealed class DeletionType {
         val totalEntries: Int,
         val period: DateNavigationPeriod,
         val startTime: Instant,
+        val packageName: String? = null,
     ) : DeletionType()
 
     data class DeleteEntriesFromApp(
@@ -50,7 +51,7 @@ sealed class DeletionType {
         val startTime: Instant,
     ) : DeletionType() {
         fun toDeleteEntries(): DeleteEntries =
-            DeleteEntries(idsToDataTypes, totalEntries, period, startTime)
+            DeleteEntries(idsToDataTypes, totalEntries, period, startTime, packageName)
     }
 
     data class DeleteInactiveAppData(

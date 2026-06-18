@@ -57,6 +57,7 @@ import com.android.healthconnect.controller.shared.Constants
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.fromFitnessPermissionType
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
 import com.android.healthconnect.controller.shared.app.AppInfoReader
+import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.children
 import com.android.healthconnect.controller.shared.preference.EmptyPreferenceCategory
 import com.android.healthconnect.controller.tests.devices.api.FakeGetCurrentDeviceIdUseCase
@@ -96,6 +97,7 @@ import org.mockito.kotlin.reset
 import org.mockito.kotlin.stub
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
@@ -165,6 +167,32 @@ class AppDataFragmentIntegrationTest {
             .use {
                 onView(withText("No data")).perform(scrollTo()).check(matches(isDisplayed()))
                 onView(withText("Data from Health Connect test app will show here"))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+            }
+    }
+
+    @Test
+    fun whenNoDataForDevice_noDataMessageDisplayedForDevice() = runTest {
+        whenever(appInfoReader.getAppMetadata(Constants.DEVICE_DATA_PROVIDER_PACKAGE))
+            .thenReturn(
+                AppMetadata(
+                    packageName = Constants.DEVICE_DATA_PROVIDER_PACKAGE,
+                    appName = "Pixel 9",
+                    icon = null,
+                )
+            )
+        mockData(emptyList())
+
+        launchFragment<AppDataFragment>(
+                Bundle().apply {
+                    putString(Intent.EXTRA_PACKAGE_NAME, Constants.DEVICE_DATA_PROVIDER_PACKAGE)
+                    putString(Constants.EXTRA_APP_NAME, "Pixel 9")
+                }
+            )
+            .use {
+                onView(withText("No data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText("Data from Pixel 9 will show here"))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }

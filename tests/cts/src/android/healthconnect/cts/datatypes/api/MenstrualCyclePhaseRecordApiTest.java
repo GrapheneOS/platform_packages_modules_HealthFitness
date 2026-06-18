@@ -44,7 +44,7 @@ import java.util.List;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({Flags.FLAG_CYCLE_PHASES_FLAG, Flags.FLAG_CYCLE_PHASES_DB})
+@RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
 public class MenstrualCyclePhaseRecordApiTest extends BaseApiTest<MenstrualCyclePhaseRecord> {
     public MenstrualCyclePhaseRecordApiTest() {
         super(

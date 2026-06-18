@@ -562,7 +562,7 @@ class LoadLastDateWithPriorityDataUseCaseTest {
         recordDates: List<LocalDate>,
     ) {
         val timeFilterRange =
-            loadEntriesHelper.getTimeFilter(
+            LoadEntriesHelper.getTimeFilter(
                 queryDate.toInstantAtStartOfDay(),
                 DateNavigationPeriod.PERIOD_MONTH,
                 endTimeExclusive = true,

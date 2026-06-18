@@ -18,6 +18,7 @@ import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.data.entries.api.LoadDataEntriesInput
 import com.android.healthconnect.controller.data.entries.api.LoadEntriesHelper
 import com.android.healthconnect.controller.data.entries.datenavigation.DateNavigationPeriod
+import com.android.healthconnect.controller.data.shared.startTime
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.fromFitnessPermissionType
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
@@ -130,7 +131,7 @@ constructor(
 
         if (entryRecords.isNotEmpty()) {
             // The records are returned in descending order by startTime
-            return loadEntriesHelper.getStartTime(entryRecords[0]).toLocalDate()
+            return entryRecords[0].startTime().toLocalDate()
         }
 
         return null

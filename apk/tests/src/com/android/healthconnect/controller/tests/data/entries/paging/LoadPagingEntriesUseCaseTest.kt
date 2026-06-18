@@ -25,6 +25,8 @@ import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
 import android.health.connect.datatypes.MedicalDataSource
 import android.health.connect.datatypes.MedicalResource
+import android.health.connect.datatypes.MenstruationFlowRecord
+import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsRecord
@@ -52,10 +54,12 @@ import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.tests.devices.api.FakeGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
+import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_RESOURCE_IMMUNIZATION
 import com.android.healthconnect.controller.tests.utils.doReturnResult
+import com.android.healthconnect.controller.tests.utils.getMetaData
 import com.android.healthconnect.controller.tests.utils.getStepsRecord
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.randomInstant
@@ -65,6 +69,7 @@ import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
+import java.time.Duration.ofDays
 import java.time.LocalDate
 import java.util.Locale
 import java.util.concurrent.Executor
@@ -137,6 +142,7 @@ class LoadPagingEntriesUseCaseTest {
                 healthConnectManager = healthConnectManager,
                 medicalEntryFormatter = medicalEntryFormatter,
                 dataSourceReader = dataSourceReader,
+                menstruationPeriodFormatter = menstruationPeriodFormatter,
                 dispatcher = Dispatchers.Main,
             )
     }
@@ -362,6 +368,164 @@ class LoadPagingEntriesUseCaseTest {
         assertThat(extractedItems).containsExactly(expectedFormattedRecord2)
     }
 
+    @Test
+    fun execute_menstruationPermissionType_dayPeriod_returnsFormattedData() = runTest {
+        val displayedDate = LocalDate.of(2022, 10, 20)
+        val displayedStart = displayedDate.toInstantAtStartOfDay()
+
+        val input =
+            LoadPagingEntriesInput.Fitness(
+                permissionType = FitnessPermissionType.MENSTRUATION,
+                packageName = TEST_APP_PACKAGE_NAME,
+                displayedStartTime = displayedStart,
+                period = DateNavigationPeriod.PERIOD_DAY,
+                pageSize = 10,
+            )
+
+        val menstruationPeriodRecords =
+            listOf(
+                MenstruationPeriodRecord.Builder(getMetaData(), NOW, NOW.plus(ofDays(5))).build(),
+                MenstruationPeriodRecord.Builder(
+                        getMetaData(),
+                        NOW.minus(ofDays(1)),
+                        NOW.plus(ofDays(2)),
+                    )
+                    .build(),
+            )
+        val menstruationFlowRecords =
+            listOf(
+                MenstruationFlowRecord.Builder(
+                        getMetaData(),
+                        NOW,
+                        MenstruationFlowRecord.MenstruationFlowType.FLOW_HEAVY,
+                    )
+                    .build()
+            )
+
+        mockMenstruationCall(menstruationPeriodRecords, menstruationFlowRecords)
+
+        val result = useCase.invoke(input)
+        assertThat(result is UseCaseResults.Success).isTrue()
+        val pagingDataFlow = (result as UseCaseResults.Success).data
+        val extractedItems = pagingDataFlow.collectAndExtract(this)
+
+        assertThat(extractedItems).hasSize(3)
+
+        val entry1 = extractedItems[0] as FormattedEntry.FormattedDataEntry
+        val entry2 = extractedItems[1] as FormattedEntry.FormattedDataEntry
+        val entry3 = extractedItems[2] as FormattedEntry.FormattedDataEntry
+
+        assertThat(entry1.title).isEqualTo("Period day 1 of 6")
+        assertThat(entry2.title).isEqualTo("Heavy flow")
+        assertThat(entry3.title).isEqualTo("Period day 2 of 4")
+    }
+
+    @Test
+    fun execute_menstruationPermissionType_weekPeriod_returnsFormattedData() = runTest {
+        val displayedDate = LocalDate.of(2022, 10, 17)
+        val displayedStart = displayedDate.toInstantAtStartOfDay()
+
+        val input =
+            LoadPagingEntriesInput.Fitness(
+                permissionType = FitnessPermissionType.MENSTRUATION,
+                packageName = TEST_APP_PACKAGE_NAME,
+                displayedStartTime = displayedStart,
+                period = DateNavigationPeriod.PERIOD_WEEK,
+                pageSize = 10,
+            )
+
+        val menstruationPeriodRecords =
+            listOf(
+                MenstruationPeriodRecord.Builder(getMetaData(), NOW, NOW.plus(ofDays(5))).build(),
+                MenstruationPeriodRecord.Builder(
+                        getMetaData(),
+                        NOW.minus(ofDays(1)),
+                        NOW.plus(ofDays(2)),
+                    )
+                    .build(),
+            )
+        val menstruationFlowRecords =
+            listOf(
+                MenstruationFlowRecord.Builder(
+                        getMetaData(),
+                        NOW,
+                        MenstruationFlowRecord.MenstruationFlowType.FLOW_HEAVY,
+                    )
+                    .build(),
+                MenstruationFlowRecord.Builder(
+                        getMetaData(),
+                        NOW.minus(ofDays(2)),
+                        MenstruationFlowRecord.MenstruationFlowType.FLOW_LIGHT,
+                    )
+                    .build(),
+            )
+
+        mockMenstruationCall(menstruationPeriodRecords, menstruationFlowRecords)
+
+        val result = useCase.invoke(input)
+        assertThat(result is UseCaseResults.Success).isTrue()
+        val pagingDataFlow = (result as UseCaseResults.Success).data
+        val extractedItems = pagingDataFlow.collectAndExtract(this)
+
+        val expectedSeparator1 =
+            FormattedEntry.EntryDateSectionHeader(loadEntriesHelper.getSectionTitle(NOW))
+        val expectedSeparator2 =
+            FormattedEntry.EntryDateSectionHeader(
+                loadEntriesHelper.getSectionTitle(NOW.minus(ofDays(1)))
+            )
+        val expectedSeparator3 =
+            FormattedEntry.EntryDateSectionHeader(
+                loadEntriesHelper.getSectionTitle(NOW.minus(ofDays(2)))
+            )
+
+        assertThat(extractedItems).hasSize(7)
+
+        assertThat(extractedItems[0]).isEqualTo(expectedSeparator1)
+        assertThat((extractedItems[1] as FormattedEntry.FormattedDataEntry).title)
+            .isEqualTo("Period (6 days)")
+        assertThat((extractedItems[2] as FormattedEntry.FormattedDataEntry).title)
+            .isEqualTo("Heavy flow")
+
+        assertThat(extractedItems[3]).isEqualTo(expectedSeparator2)
+        assertThat((extractedItems[4] as FormattedEntry.FormattedDataEntry).title)
+            .isEqualTo("Period (4 days)")
+
+        assertThat(extractedItems[5]).isEqualTo(expectedSeparator3)
+        assertThat((extractedItems[6] as FormattedEntry.FormattedDataEntry).title)
+            .isEqualTo("Light flow")
+    }
+
+    @Test
+    fun execute_menstruationPermissionType_dayPeriod_recordEndingAtStartOfDay_returnsFormattedData() =
+        runTest {
+            val displayedDate = LocalDate.of(2022, 10, 20)
+            val todayStart = displayedDate.toInstantAtStartOfDay()
+            val yesterdayStart = todayStart.minus(ofDays(1))
+
+            val menstruationPeriodRecord =
+                MenstruationPeriodRecord.Builder(getMetaData(), yesterdayStart, todayStart).build()
+
+            mockMenstruationCall(listOf(menstruationPeriodRecord), emptyList())
+
+            val input =
+                LoadPagingEntriesInput.Fitness(
+                    permissionType = FitnessPermissionType.MENSTRUATION,
+                    packageName = TEST_APP_PACKAGE_NAME,
+                    displayedStartTime = todayStart,
+                    period = DateNavigationPeriod.PERIOD_DAY,
+                    pageSize = 10,
+                )
+
+            val result = useCase.invoke(input)
+            assertThat(result is UseCaseResults.Success).isTrue()
+            val pagingDataFlow = (result as UseCaseResults.Success).data
+            val extractedItems = pagingDataFlow.collectAndExtract(this)
+
+            assertThat(extractedItems).hasSize(1)
+            assertThat((extractedItems[0] as FormattedEntry.FormattedDataEntry).title)
+                .isEqualTo("Period day 2 of 2")
+        }
+
     private suspend fun <T : Any> Flow<PagingData<T>>.collectAndExtract(
         coroutineScope: CoroutineScope
     ): List<T> {
@@ -441,6 +605,34 @@ class LoadPagingEntriesUseCaseTest {
                     any(),
                 )
             } doReturnResult Result.success(ReadRecordsResponse(emptyList(), -1L))
+        }
+    }
+
+    private fun mockMenstruationCall(
+        menstruationPeriodRecords: List<MenstruationPeriodRecord>,
+        menstruationFlowRecords: List<MenstruationFlowRecord>,
+    ) {
+        healthConnectManager.stub {
+            on {
+                readRecords(
+                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
+                        request != null &&
+                            request.recordType == MenstruationPeriodRecord::class.java
+                    },
+                    any(),
+                    any(),
+                )
+            } doReturnResult Result.success(ReadRecordsResponse(menstruationPeriodRecords, -1L))
+
+            on {
+                readRecords(
+                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
+                        request != null && request.recordType == MenstruationFlowRecord::class.java
+                    },
+                    any(),
+                    any(),
+                )
+            } doReturnResult Result.success(ReadRecordsResponse(menstruationFlowRecords, -1L))
         }
     }
 }
