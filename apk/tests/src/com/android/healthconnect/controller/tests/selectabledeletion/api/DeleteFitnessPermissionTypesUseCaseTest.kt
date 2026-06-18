@@ -4,9 +4,7 @@
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License. You may obtain a copy of the License at
  *
- * ```
  *      http://www.apache.org/licenses/LICENSE-2.0
- * ```
  *
  * Unless required by applicable law or agreed to in writing, software distributed under the License
  * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
@@ -16,7 +14,6 @@
 package com.android.healthconnect.controller.tests.selectabledeletion.api
 
 import android.health.connect.DeleteUsingFiltersRequest
-import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.RecordIdFilter
 import android.health.connect.datatypes.CyclingPedalingCadenceRecord
@@ -28,13 +25,13 @@ import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
-import android.os.OutcomeReceiver
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteFitnessPermissionTypesUseCase
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -47,10 +44,9 @@ import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
 import org.mockito.Mockito
-import org.mockito.Mockito.doAnswer
 import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
 import org.mockito.kotlin.any
+import org.mockito.kotlin.stub
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -73,9 +69,10 @@ class DeleteFitnessPermissionTypesUseCaseTest {
 
     @Test
     fun invoke_deletePermissionTypes_callsHealthManager() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionType =
             DeleteHealthPermissionTypes(
@@ -112,9 +109,10 @@ class DeleteFitnessPermissionTypesUseCaseTest {
 
     @Test
     fun invoke_deleteAnySymptomPermissionType_deletesAllSymptomRecords() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionType =
             DeleteHealthPermissionTypes(setOf(FitnessPermissionType.SYMPTOM_COUGH), 1)
@@ -131,9 +129,10 @@ class DeleteFitnessPermissionTypesUseCaseTest {
 
     @Test
     fun invoke_deleteSymptomAndOtherType_deletesAllSymptomRecordsAndOther() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionType =
             DeleteHealthPermissionTypes(
@@ -154,15 +153,5 @@ class DeleteFitnessPermissionTypesUseCaseTest {
                 StepsRecord::class.java,
                 StepsCadenceRecord::class.java,
             )
-    }
-
-    private fun prepareAnswer(): (InvocationOnMock) -> Nothing? {
-        val answer = { invocation: InvocationOnMock ->
-            val receiver =
-                invocation.getArgument(2) as OutcomeReceiver<Void, HealthConnectException>
-            receiver.onResult(null)
-            null
-        }
-        return answer
     }
 }

@@ -197,7 +197,7 @@ class ConnectedAppsViewModelTest {
         viewModel.deleteAllData()
         advanceUntilIdle()
 
-        verify(deleteAllDataUseCase).invoke()
+        verify(deleteAllDataUseCase).invoke(Unit)
     }
 
     @Test

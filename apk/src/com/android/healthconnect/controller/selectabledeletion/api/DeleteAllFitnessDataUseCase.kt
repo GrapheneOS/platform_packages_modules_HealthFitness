@@ -17,11 +17,15 @@ package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
+import androidx.core.os.asOutcomeReceiver
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Use case to delete all fitness records stored in Health Connect without any filter. */
 @Singleton
@@ -30,12 +34,17 @@ class DeleteAllFitnessDataUseCase
 constructor(
     private val healthConnectManager: HealthConnectManager,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
-    suspend fun invoke() =
-        withContext(dispatcher) {
+) : BaseUseCase<Unit, Unit>(dispatcher), IDeleteAllFitnessDataUseCase {
+
+    override suspend fun execute(input: Unit) {
+        suspendCancellableCoroutine<Void?> { continuation ->
             healthConnectManager.deleteRecords(
                 DeleteUsingFiltersRequest.Builder().build(),
-                Runnable::run,
-            ) {}
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
+    }
 }
+
+interface IDeleteAllFitnessDataUseCase : UseCaseContract<Unit, Unit>

@@ -19,6 +19,7 @@ import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAllFitnessDataUseCase
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -30,13 +31,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
-import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
 import org.mockito.kotlin.any
+import org.mockito.kotlin.stub
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -56,20 +56,16 @@ class DeleteAllFitnessDataUseCaseTest {
 
     @Test
     fun invoke_deleteAllData_callsHealthManager() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
-        useCase.invoke()
+        useCase.invoke(Unit)
 
         verify(manager, times(1)).deleteRecords(filtersCaptor.capture(), any(), any())
         assertThat(filtersCaptor.value.timeRangeFilter).isNull()
         assertThat(filtersCaptor.value.dataOrigins).isEmpty()
         assertThat(filtersCaptor.value.recordTypes).isEmpty()
-    }
-
-    private fun prepareAnswer(): (InvocationOnMock) -> Nothing? {
-        val answer = { _: InvocationOnMock -> null }
-        return answer
     }
 }

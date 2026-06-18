@@ -18,18 +18,23 @@ package com.android.healthconnect.controller.selectabledeletion.api
 import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.DataOrigin
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.devices.api.IGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeAllHealthPermissionsUseCase
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.shared.app.MedicalDataSourceReader
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.async
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Use case to delete all records written by a given app. */
 @Singleton
@@ -41,30 +46,43 @@ constructor(
     private val revokeAllHealthPermissionsUseCase: RevokeAllHealthPermissionsUseCase,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
-    suspend fun invoke(
-        deleteAppData: DeletionType.DeleteAppData,
-        removePermissions: Boolean = false,
-    ) {
-        val packageName = deleteAppData.packageName
+) : BaseUseCase<DeleteAppDataUseCase.Input, Unit>(dispatcher), IDeleteAppDataUseCase {
 
-        withContext(dispatcher) {
-            val deleteFitnessData = async {
-                val deleteFitnessRequest = deleteUsingFilterRequest(packageName)
-                healthConnectManager.deleteRecords(deleteFitnessRequest, Runnable::run) {}
+    data class Input(
+        val deleteAppData: DeletionType.DeleteAppData,
+        val removePermissions: Boolean = false,
+    )
+
+    override suspend fun execute(input: Input) = coroutineScope {
+        val packageName = input.deleteAppData.packageName
+
+        val deleteFitnessData = async {
+            val deleteFitnessRequest = deleteUsingFilterRequest(packageName)
+            suspendCancellableCoroutine<Void?> { continuation ->
+                healthConnectManager.deleteRecords(
+                    deleteFitnessRequest,
+                    dispatcher.asExecutor(),
+                    continuation.asOutcomeReceiver(),
+                )
             }
-            val deleteMedicalData = async {
-                val medicalDataSources = medicalDataSourceReader.fromPackageName(packageName)
-                medicalDataSources.forEach {
-                    healthConnectManager.deleteMedicalDataSourceWithData(it.id, Runnable::run) {}
+        }
+        val deleteMedicalData = async {
+            val medicalDataSources = medicalDataSourceReader.fromPackageName(packageName)
+            medicalDataSources.forEach {
+                suspendCancellableCoroutine<Void?> { continuation ->
+                    healthConnectManager.deleteMedicalDataSourceWithData(
+                        it.id,
+                        dispatcher.asExecutor(),
+                        continuation.asOutcomeReceiver(),
+                    )
                 }
             }
-            deleteFitnessData.await()
-            deleteMedicalData.await()
+        }
+        deleteFitnessData.await()
+        deleteMedicalData.await()
 
-            if (removePermissions) {
-                revokeAllHealthPermissionsUseCase.invoke(deleteAppData.packageName)
-            }
+        if (input.removePermissions) {
+            revokeAllHealthPermissionsUseCase.invoke(input.deleteAppData.packageName)
         }
     }
 
@@ -82,3 +100,5 @@ constructor(
         return requestBuilder.build()
     }
 }
+
+interface IDeleteAppDataUseCase : UseCaseContract<DeleteAppDataUseCase.Input, Unit>

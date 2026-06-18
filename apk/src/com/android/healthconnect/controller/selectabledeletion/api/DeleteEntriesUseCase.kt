@@ -14,25 +14,22 @@
 package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.DeleteUsingFiltersRequest
-import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.RecordIdFilter
 import android.health.connect.datatypes.DataOrigin
-import android.os.OutcomeReceiver
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.data.entries.api.LoadEntriesHelper
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteEntries
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import com.android.healthfitness.flags.AconfigFlagHelper
-import java.util.concurrent.Executor
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.collections.component1
 import kotlin.collections.component2
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Use case to delete a list of records by record ID or by time range if all are selected. */
@@ -90,37 +87,21 @@ constructor(
     }
 
     private suspend fun deleteRecordsByFilterRequest(request: DeleteUsingFiltersRequest) {
-        suspendCancellableCoroutine { continuation ->
+        suspendCancellableCoroutine<Void?> { continuation ->
             healthConnectManager.deleteRecords(
                 request,
-                Executor { it.run() },
-                object : OutcomeReceiver<Void, HealthConnectException> {
-                    override fun onResult(result: Void?) {
-                        continuation.resume(Unit)
-                    }
-
-                    override fun onError(error: HealthConnectException) {
-                        continuation.resumeWithException(error)
-                    }
-                },
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
             )
         }
     }
 
     private suspend fun deleteRecordsByIds(recordIdFilters: List<RecordIdFilter>) {
-        suspendCancellableCoroutine { continuation ->
+        suspendCancellableCoroutine<Void?> { continuation ->
             healthConnectManager.deleteRecords(
                 recordIdFilters,
-                Executor { it.run() },
-                object : OutcomeReceiver<Void, HealthConnectException> {
-                    override fun onResult(result: Void?) {
-                        continuation.resume(Unit)
-                    }
-
-                    override fun onError(error: HealthConnectException) {
-                        continuation.resumeWithException(error)
-                    }
-                },
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
             )
         }
     }
