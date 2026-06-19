@@ -26,7 +26,7 @@ interface DeletionViewBinder<T, V : View> : ViewBinder<T, V> {
 
     /** Populate a view with data. */
     fun bind(
-        view: View,
+        view: V,
         data: T,
         index: Int,
         isDeletionState: Boolean = false,
