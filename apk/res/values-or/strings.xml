@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ଏହି ଡାଟାକୁ ସିଙ୍କ କରିପାରୁଥିବା ଡିଭାଇସ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ସକ୍ଷମ କରିବାକୁ ଡିଭାଇସ ପସନ୍ଦଗୁଡ଼ିକରେ ଜାରି ରଖନ୍ତୁ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ସମସ୍ତ <xliff:g id="APP_NAME">%1$s</xliff:g> ଅନୁମତି ଦିଅନ୍ତୁ"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> ଆପଣଙ୍କ ଡାଟାକୁ କିପରି ଏହାର <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>ରେ ବ୍ୟବହାର କରେ ତାହା ଜାଣନ୍ତୁ।"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect ଆପଣଙ୍କୁ ଆପଣଙ୍କର ସ୍ୱାସ୍ଥ୍ୟ ଏବଂ ଫିଟନେସ ଡାଟାକୁ ଏକାଧିକ ଡାଟା ସୋର୍ସ ମଧ୍ୟରେ ସେୟାର କରିବାକୁ ଦିଏ। ଏହା ଆପଣଙ୍କ ଡାଟାକୁ ସୁରକ୍ଷିତ ରଖିବା ସମୟରେ ଇନସାଇଟ ଏବଂ ଅନୁଭୂତିଗୁଡ଼ିକୁ ଅନଲକ କରିବାରେ ସହାୟତା କରେ।"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect ବିଷୟରେ ଅଧିକ ସୂଚନା"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ବିସ୍ତାର କରନ୍ତୁ"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ରିଭ୍ୟୁ କରନ୍ତୁ"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"ଷ୍ଟେପଗୁଡ଼ିକ ବର୍ତ୍ତମାନ Health Connectରେ ଅଛି"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"କନେକ୍ଟ ହୋଇଥିବା ଆପ୍ସକୁ ଆକ୍ସେସ କରିବା ପାଇଁ ଏହି ଡିଭାଇସ ଦ୍ୱାରା ଟ୍ରାକ କରାଯାଇଥିବା ଷ୍ଟେପଗୁଡ଼ିକୁ ବର୍ତ୍ତମାନ Health Connectରେ ଷ୍ଟୋର କରାଯାଇଛି"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ଆପଣଙ୍କ ଫୋନରେ ଟ୍ରାକ ହୋଇଥିବା କାର୍ଯ୍ୟକଳାପ ଡାଟା Health Connectରେ ଦେଖାଯିବ"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"କନେକ୍ଟ ହୋଇଥିବା ଆପ୍ସକୁ ଆକ୍ସେସ କରିବା ପାଇଁ ଏହି ଡିଭାଇସ ଦ୍ୱାରା ଟ୍ରାକ କରାଯାଇଥିବା ଷ୍ଟେପ, ଦୂରତା ଏବଂ କେଲୋରୀଗୁଡ଼ିକୁ ବର୍ତ୍ତମାନ Health Connectରେ ଷ୍ଟୋର କରାଯାଏ"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"ନୂଆ କାର୍ଯ୍ୟକଳାପ ମେଟ୍ରିକ୍ସ ଟ୍ରାକ କରାଯାଇଛି"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"ଏହି ଡିଭାଇସ ବର୍ତ୍ତମାନ ଷ୍ଟେପ, ଦୂରତା ଏବଂ କେଲୋରୀ ପରି କାର୍ଯ୍ୟକଳାପ ଡାଟାକୁ ଟ୍ରାକ କରି ଷ୍ଟୋର କରେ। Health Connectରେ ଏହି ଡାଟାକୁ ପରିଚାଳନା କରନ୍ତୁ ଏବଂ କେଉଁ ଆପ୍ସ ଏହାକୁ ଭ୍ୟୁ କରିପାରିବ ତାହା ବାଛନ୍ତୁ।"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"ଆପଣଙ୍କର ହେଲ୍ଥ ଆପ୍ସ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ଆପଣଙ୍କର ହେଲ୍ଥ ଡାଟା"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ପସନ୍ଦ"</string>

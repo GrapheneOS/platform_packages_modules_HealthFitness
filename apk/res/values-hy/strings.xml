@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Սարքեր, որոնք կարող են համաժամացնել այս տվյալները"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Միացնելու համար անցեք ձեր սարքի կարգավորումներ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Թույլատրել <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածի բոլոր թույլտվությունները"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> փաստաթղթում իմացեք, թե ինչպես է <xliff:g id="APP_NAME">%1$s</xliff:g> հավելվածն օգտագործում ձեր տվյալները։"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect-ը թույլ է տալիս փոխանակել առողջության և ֆիզիկական ակտիվության տվյալները մի քանի աղբյուրների միջև։ Դրա շնորհիվ դուք ստանում եք օգտակար տեղեկություններ և նոր հնարավորություններ՝ առանց անհանգստանալու ձեր տվյալների պաշտպանության համար։"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Ավելին Health Connect-ի մասին"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ծավալել"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 կալորիա}one{{formatted_count} կալորիա}other{{formatted_count} կալորիա}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 կալ}one{{formatted_count} կալ}other{{formatted_count} կալ}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 կկալ}one{{formatted_count} կկալ}other{{formatted_count} կկալ}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 կՋ}one{{formatted_count} կՋ}other{{formatted_count} կՋ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 կիլոջոուլ}one{{formatted_count} կիլոջոուլ}other{{formatted_count} կիլոջոուլ}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Դիտել"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Քայլերն այժմ Health Connect-ում են"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Այս սարքի հետագծած քայլերի քանակն այժմ պահվում է Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Ձեր հեռախոսի հետագծած ակտիվության տվյալները կհայտնվեն Health Connect-ում"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Այս սարքի հետագծած քայլերի քանակը, հեռավորությունը և կալորիաներն այժմ պահվում են Health Connect-ում, որպեսզի կապված հավելվածները կարողանան տեսնել դրանք"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Ակտիվության նոր ցուցանիշներ են հետագծվում"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Այս սարքն այժմ հետագծում և պահում է ակտիվության մասին տվյալները, օրինակ՝ քայլերի քանակը, հեռավորությունը և կալորիաները։ Կառավարեք այս տվյալները Health Connect-ում և ընտրեք, թե որ հավելվածները կարողանան դիտել դրանք։"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Առողջությանը հետևելու ձեր հավելվածները"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Ձեր առողջության մասին տվյալներ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Կարգավորումներ"</string>

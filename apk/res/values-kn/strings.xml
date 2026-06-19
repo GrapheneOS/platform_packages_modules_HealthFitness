@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ಈ ಡೇಟಾವನ್ನು ಸಿಂಕ್ ಮಾಡಬಹುದಾದ ಸಾಧನಗಳು"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ಸಕ್ರಿಯಗೊಳಿಸಲು ಸಾಧನದ ಆದ್ಯತೆಗಳಿಗೆ ಮುಂದುವರಿಯಿರಿ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> ಗೆ ಎಲ್ಲಾ ಅನುಮತಿಗಳನ್ನು ನೀಡಿ"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಅವರ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> ನಲ್ಲಿ ಹೇಗೆ ಬಳಸುತ್ತದೆ ಎಂಬುದನ್ನು ತಿಳಿಯಿರಿ."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect, ನಿಮ್ಮ ಆರೋಗ್ಯ ಹಾಗೂ ಫಿಟ್‌ನೆಸ್ ಡೇಟಾವನ್ನು ಹಲವು ಡೇಟಾ ಮೂಲಗಳಾದ್ಯಂತ ಹಂಚಿಕೊಳ್ಳಲು ನಿಮಗೆ ಅವಕಾಶ ನೀಡುತ್ತದೆ. ಇದು ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಸುರಕ್ಷಿತವಾಗಿಟ್ಟುಕೊಂಡು, ಒಳನೋಟಗಳು ಮತ್ತು ಅನುಭವಗಳನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಲು ನಿಮಗೆ ನೆರವಾಗುತ್ತದೆ."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect ಕುರಿತಾಗಿ ಹೆಚ್ಚಿನ ಮಾಹಿತಿ"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"ವಿಸ್ತೃತಗೊಳಿಸಿ"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"ಪರಿಶೀಲಿಸಿ"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"ಹೆಜ್ಜೆಗಳ ಡೇಟಾ ಈಗ Health Connect ನಲ್ಲಿದೆ"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"ಈ ಸಾಧನವು ಟ್ರ್ಯಾಕ್ ಮಾಡಿದ ಹೆಜ್ಜೆಗಳನ್ನು ಈಗ Health Connect ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ, ಇದರಿಂದ ಕನೆಕ್ಟ್ ಮಾಡಲಾದ ಆ್ಯಪ್‌ಗಳು ಅದನ್ನು ಆ್ಯಕ್ಸೆಸ್ ಮಾಡಬಹುದು"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಲಾದ ಚಟುವಟಿಕೆ ಡೇಟಾ Health Connect ನಲ್ಲಿ ಗೋಚರಿಸುತ್ತದೆ"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"ಈ ಸಾಧನವು ಟ್ರ್ಯಾಕ್ ಮಾಡಿದ ಹೆಜ್ಜೆಗಳು, ದೂರ ಮತ್ತು ಕ್ಯಾಲೊರಿಗಳನ್ನು ಈಗ Health Connect ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ, ಇದರಿಂದ ಕನೆಕ್ಟ್ ಮಾಡಲಾದ ಆ್ಯಪ್‌ಗಳು ಅದನ್ನು ಆ್ಯಕ್ಸೆಸ್ ಮಾಡಬಹುದು"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"ಹೊಸ ಚಟುವಟಿಕೆ ಮೆಟ್ರಿಕ್‌ಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲಾಗಿದೆ"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"ಈ ಸಾಧನವು ಈಗ ಹೆಜ್ಜೆಗಳು, ದೂರ ಮತ್ತು ಕ್ಯಾಲೊರಿಗಳಂತಹ ಚಟುವಟಿಕೆಯ ಡೇಟಾವನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತದೆ ಮತ್ತು ಸಂಗ್ರಹಿಸುತ್ತದೆ. Health Connect ನಲ್ಲಿ ಈ ಡೇಟಾವನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಯಾವ ಆ್ಯಪ್‌ಗಳು ಅದನ್ನು ವೀಕ್ಷಿಸಬಹುದು ಎಂಬುದನ್ನು ಆಯ್ಕೆಮಾಡಿ."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"ನಿಮ್ಮ ಹೆಲ್ತ್ ಆ್ಯಪ್‌ಗಳು"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ನಿಮ್ಮ ಆರೋಗ್ಯ ಡೇಟಾ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ಆದ್ಯತೆಗಳು"</string>

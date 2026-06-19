@@ -394,11 +394,16 @@ class DeletionViewModelTest {
                 Instant.now(),
             )
         viewModel.setDeletionType(deletionType)
+
+        val testObserver = TestObserver<Boolean>()
+        viewModel.entriesReloadNeeded.observeForever(testObserver)
+
         viewModel.delete()
         advanceUntilIdle()
 
         assertThat(deleteEntriesUseCase.numberOfInvocations).isEqualTo(1)
         assertThat(deleteEntriesUseCase.invokedInputs[0]).isEqualTo(deletionType)
+        assertThat(testObserver.getLastValue()).isTrue()
     }
 
     @Test
@@ -417,11 +422,63 @@ class DeletionViewModelTest {
             )
 
         viewModel.setDeletionType(deletionType)
+
+        val testObserver = TestObserver<Boolean>()
+        viewModel.appEntriesReloadNeeded.observeForever(testObserver)
+
         viewModel.delete()
         advanceUntilIdle()
 
         assertThat(deleteEntriesUseCase.numberOfInvocations).isEqualTo(1)
         assertThat(deleteEntriesUseCase.invokedInputs[0]).isEqualTo(deletionType.toDeleteEntries())
+        assertThat(testObserver.getLastValue()).isTrue()
+    }
+
+    @Test
+    fun entries_delete_fails_doesNotSetEntriesReloadNeeded() = runTest {
+        deleteEntriesUseCase.setForceFail(true, Exception("Test error"))
+        val deletionType =
+            DeletionType.DeleteEntries(
+                mapOf(FORMATTED_STEPS.uuid to FORMATTED_STEPS.dataType),
+                1,
+                period = DateNavigationPeriod.PERIOD_DAY,
+                Instant.now(),
+            )
+        viewModel.setDeletionType(deletionType)
+
+        val testObserver = TestObserver<Boolean>()
+        viewModel.entriesReloadNeeded.observeForever(testObserver)
+
+        viewModel.delete()
+        advanceUntilIdle()
+
+        // Verifies that entriesReloadNeeded remains false when deletion fails
+        assertThat(testObserver.getLastValue()).isFalse()
+    }
+
+    @Test
+    fun appEntries_delete_fails_doesNotSetAppEntriesReloadNeeded() = runTest {
+        deleteEntriesUseCase.setForceFail(true, Exception("Test error"))
+        val deletionType =
+            DeletionType.DeleteEntriesFromApp(
+                mapOf(FORMATTED_STEPS.uuid to FORMATTED_STEPS.dataType),
+                "package.name",
+                "appName",
+                1,
+                DateNavigationPeriod.PERIOD_DAY,
+                Instant.now(),
+            )
+
+        viewModel.setDeletionType(deletionType)
+
+        val testObserver = TestObserver<Boolean>()
+        viewModel.appEntriesReloadNeeded.observeForever(testObserver)
+
+        viewModel.delete()
+        advanceUntilIdle()
+
+        // Verifies that appEntriesReloadNeeded remains false when deletion fails
+        assertThat(testObserver.getLastValue()).isFalse()
     }
 
     @Test

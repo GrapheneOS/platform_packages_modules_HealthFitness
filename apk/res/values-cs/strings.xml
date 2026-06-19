@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Zařízení, která tato data můžou synchronizovat"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pokračujte do předvoleb zařízení a povolte požadovaná oprávnění"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Povolit aplikaci <xliff:g id="APP_NAME">%1$s</xliff:g> všechna oprávnění"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Informace o tom, jak aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> používá vaše data, popisují její <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Pomocí Health Connect můžete sdílet údaje o svém zdraví a kondici mezi různými zdroji dat. Můžete tak získat různé statistiky a funkce, a přitom mít svá data v bezpečí."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Další informace o platformě Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"rozbalit"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Zkontrolovat"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Kroky jsou teď v aplikaci Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Kroky zaznamenané tímto zařízením se teď ukládají do Health Connect, aby k nim měly přístup připojené aplikace"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Data o aktivitě zaznamenaná na telefonu se zobrazí v aplikaci Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Kroky, vzdálenost a kalorie zaznamenané tímto zařízením se teď ukládají do aplikace Health Connect, aby k nim měly přístup připojené aplikace."</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Sledování nových metrik aktivity"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Toto zařízení teď sleduje a ukládá údaje o aktivitě, jako jsou kroky, vzdálenost a kalorie. Tato data můžete spravovat v aplikaci Health Connect a vybrat, které aplikace je můžou zobrazit."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vaše zdravotní aplikace"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Vaše zdravotní údaje"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Předvolby"</string>

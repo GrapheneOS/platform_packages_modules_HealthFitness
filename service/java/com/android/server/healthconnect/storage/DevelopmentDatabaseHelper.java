@@ -28,7 +28,6 @@ import android.util.Slog;
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
-import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
 import com.android.server.healthconnect.storage.request.AlterTableRequest;
 
 /**
@@ -96,7 +95,6 @@ public final class DevelopmentDatabaseHelper {
 
         // Code for under development schema changes goes in this method but below this comment
         applyChangeLogsColumnUpgrade(db);
-        applyChangeLogsRequestColumnUpgrade(db);
     }
 
     private static void applyChangeLogsColumnUpgrade(SQLiteDatabase db) {
@@ -115,21 +113,6 @@ public final class DevelopmentDatabaseHelper {
         executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
     }
 
-    private static void applyChangeLogsRequestColumnUpgrade(SQLiteDatabase db) {
-        if (!com.android.healthfitness.beta.Flags.changeLogsRowOffsetDbV2()) {
-            return;
-        }
-        if (checkColumnExists(
-                db,
-                ChangeLogsRequestHelper.TABLE_NAME,
-                ChangeLogsRequestHelper.OFFSET_COLUMN_NAME)) {
-            return;
-        }
-
-        AlterTableRequest alterChangelogsRequest =
-                ChangeLogsRequestHelper.getAlterTableRequestForChangeLogOffset();
-        executeSqlStatements(db, alterChangelogsRequest.getAddColumnsCommands());
-    }
 
     @VisibleForTesting
     static void dropAndCreateDevelopmentSettingsTable(SQLiteDatabase db, int version) {

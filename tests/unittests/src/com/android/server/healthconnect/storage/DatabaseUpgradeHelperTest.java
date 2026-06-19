@@ -23,6 +23,7 @@ import static android.healthconnect.testing.unittest.StorageUtils.clearDatabase;
 import static android.healthconnect.testing.unittest.StorageUtils.createEmptyDatabase;
 
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_ALCOHOL_CONSUMPTION;
+import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_CHANGELOGS_ROW_OFFSET;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_EXERCISE_SEGMENT_IMPROVEMENTS;
@@ -85,7 +86,7 @@ public class DatabaseUpgradeHelperTest {
     private static final int NUM_OF_TABLES_AT_MENSTRUAL_CYCLE_PHASE = 74;
     private static final int NUM_OF_TABLES_AT_DEVICE_DATA_PROVIDERS = 76;
     private static final int NUM_OF_TABLES_IN_STAGING = NUM_OF_TABLES_AT_DEVICE_DATA_PROVIDERS;
-    private static final int LATEST_DB_VERSION_IN_STAGING = DB_VERSION_DEVICE_UDI;
+    private static final int LATEST_DB_VERSION_IN_STAGING = DB_VERSION_CHANGELOGS_ROW_OFFSET;
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
@@ -350,6 +351,20 @@ public class DatabaseUpgradeHelperTest {
 
             assertColumnsExist(
                     db, DeviceInfoHelper.TABLE_NAME, List.of(DeviceInfoHelper.UDI_COLUMN_NAME));
+        }
+    }
+
+    @Test
+    public void onUpgrade_changelogsRowOffset_schemaUpToDate() {
+        try (var db = createEmptyDatabase()) {
+            onUpgrade(db, 0, DB_VERSION_CHANGELOGS_ROW_OFFSET);
+
+            assertNumberOfTables(db, NUM_OF_TABLES_IN_STAGING);
+
+            assertColumnsExist(
+                    db,
+                    ChangeLogsRequestHelper.TABLE_NAME,
+                    List.of(ChangeLogsRequestHelper.OFFSET_COLUMN_NAME));
         }
     }
 

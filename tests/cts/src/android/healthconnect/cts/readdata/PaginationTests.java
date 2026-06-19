@@ -19,10 +19,14 @@ package android.healthconnect.cts.readdata;
 import static android.healthconnect.testing.cts.TestUtils.getReadRecordsResponse;
 import static android.healthconnect.testing.cts.TestUtils.insertRecords;
 import static android.healthconnect.testing.cts.TestUtils.readRecords;
+import static android.healthconnect.testing.shared.DataFactory.generateMetadataWithClientId;
 import static android.healthconnect.testing.shared.DataFactory.getDistanceRecord;
 import static android.healthconnect.testing.shared.DataFactory.getHeartRateRecord;
 import static android.healthconnect.testing.shared.DataFactory.getStepsRecord;
 import static android.healthconnect.testing.shared.DataFactory.getTotalCaloriesBurnedRecord;
+import static android.healthconnect.testing.shared.recordfactory.ExerciseSessionRecordFactory.getExerciseSessionWithRoute;
+import static android.healthconnect.testing.shared.recordfactory.ExerciseSessionRecordFactory.getRouteWithNLocations;
+import static android.healthconnect.testing.shared.recordfactory.SleepSessionRecordFactory.getSleepSessionWithNStages;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -35,13 +39,22 @@ import android.health.connect.ReadRecordsRequest;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsResponse;
 import android.health.connect.datatypes.DistanceRecord;
+import android.health.connect.datatypes.ExerciseRoute;
+import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.Record;
+import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.TotalCaloriesBurnedRecord;
 import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.platform.test.annotations.RequiresFlagsDisabled;
+import android.platform.test.annotations.RequiresFlagsEnabled;
+import android.platform.test.flag.junit.CheckFlagsRule;
+import android.platform.test.flag.junit.DeviceFlagsValueProvider;
+
+import com.android.healthfitness.beta.Flags;
 
 import com.google.common.collect.ImmutableList;
 
@@ -51,11 +64,15 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 public class PaginationTests {
     private static final int MINIMUM_PAGE_SIZE = 1;
     private static final int MAXIMUM_PAGE_SIZE = 5000;
+
+    @Rule
+    public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
 
     @Rule
     public AssumptionCheckerRule mSupportedHardwareRule =
@@ -236,6 +253,235 @@ public class PaginationTests {
                         IllegalArgumentException.class,
                         () -> request.setPageSize(MINIMUM_PAGE_SIZE - 1));
         assertThat(thrown.getMessage()).contains("Valid pageSize range is");
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_sampleCountExceedsLimit_paginatedCorrectly() throws Exception {
+        Instant startTime = Instant.now().minus(1, DAYS);
+        List<HeartRateRecord> records = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            List<HeartRateRecord.HeartRateSample> samples = new ArrayList<>();
+            Instant recordStart = startTime.plus(i * 10, MINUTES);
+            for (int j = 0; j < 50000; j++) {
+                samples.add(
+                        new HeartRateRecord.HeartRateSample(
+                                70 + (j % 10), recordStart.plusMillis(j)));
+            }
+            records.add(
+                    new HeartRateRecord.Builder(
+                                    generateMetadataWithClientId("hr_id_" + i),
+                                    recordStart,
+                                    recordStart.plusMillis(50000),
+                                    samples)
+                            .build());
+        }
+
+        for (HeartRateRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ReadRecordsRequest<HeartRateRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(6)
+                        .setAscending(true)
+                        .build();
+
+        ReadRecordsResponse<HeartRateRecord> response = getReadRecordsResponse(request);
+        assertThat(response.getRecords()).hasSize(5);
+        for (int i = 0; i < 5; i++) {
+            assertClientId(response.getRecords().get(i), "hr_id_" + i);
+        }
+        assertThat(response.getNextPageToken()).isNotEqualTo(-1);
+
+        ReadRecordsRequest<HeartRateRecord> nextRequest =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(6)
+                        .setPageToken(response.getNextPageToken())
+                        .build();
+        ReadRecordsResponse<HeartRateRecord> nextResponse = getReadRecordsResponse(nextRequest);
+        assertThat(nextResponse.getRecords()).hasSize(1);
+        assertClientId(nextResponse.getRecords().get(0), "hr_id_5");
+        assertThat(nextResponse.getNextPageToken()).isEqualTo(-1);
+    }
+
+    @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_sampleCountExceedsLimit_flagDisabled_noPagination() throws Exception {
+        Instant startTime = Instant.now().minus(1, DAYS);
+        List<HeartRateRecord> records = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            List<HeartRateRecord.HeartRateSample> samples = new ArrayList<>();
+            Instant recordStart = startTime.plus(i * 10, MINUTES);
+            for (int j = 0; j < 50000; j++) {
+                samples.add(
+                        new HeartRateRecord.HeartRateSample(
+                                70 + (j % 10), recordStart.plusMillis(j)));
+            }
+            records.add(
+                    new HeartRateRecord.Builder(
+                                    generateMetadataWithClientId("hr_id_" + i),
+                                    recordStart,
+                                    recordStart.plusMillis(50000),
+                                    samples)
+                            .build());
+        }
+
+        for (HeartRateRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ReadRecordsRequest<HeartRateRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
+                        .setPageSize(6)
+                        .setAscending(true)
+                        .build();
+
+        ReadRecordsResponse<HeartRateRecord> response = getReadRecordsResponse(request);
+        assertThat(response.getRecords()).hasSize(6);
+        for (int i = 0; i < 6; i++) {
+            assertClientId(response.getRecords().get(i), "hr_id_" + i);
+        }
+        assertThat(response.getNextPageToken()).isEqualTo(-1);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_exerciseRouteSampleLimit_paginated() throws Exception {
+        Instant startTime = Instant.now().minus(20, DAYS);
+        List<ExerciseSessionRecord> records = new ArrayList<>();
+        // 15000 locations * 3 weight = 45000 weight per record.
+        // 6 records * 45000 = 270000 > 250000 limit.
+        for (int i = 0; i < 6; i++) {
+            Instant recordStart = startTime.plus(i * 2, DAYS);
+            ExerciseRoute route = getRouteWithNLocations(recordStart, 15000);
+            records.add(getExerciseSessionWithRoute("ex_id_" + i, recordStart, route));
+        }
+
+        for (ExerciseSessionRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ReadRecordsRequest<ExerciseSessionRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class)
+                        .setPageSize(6)
+                        .setAscending(true)
+                        .build();
+
+        ReadRecordsResponse<ExerciseSessionRecord> response = getReadRecordsResponse(request);
+        assertThat(response.getRecords()).hasSize(5);
+        for (int i = 0; i < 5; i++) {
+            assertClientId(response.getRecords().get(i), "ex_id_" + i);
+        }
+        assertThat(response.getNextPageToken()).isNotEqualTo(-1);
+
+        ReadRecordsRequest<ExerciseSessionRecord> nextRequest =
+                new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class)
+                        .setPageSize(6)
+                        .setPageToken(response.getNextPageToken())
+                        .build();
+        ReadRecordsResponse<ExerciseSessionRecord> nextResponse =
+                getReadRecordsResponse(nextRequest);
+        assertThat(nextResponse.getRecords()).hasSize(1);
+        assertClientId(nextResponse.getRecords().get(0), "ex_id_5");
+        assertThat(nextResponse.getNextPageToken()).isEqualTo(-1);
+    }
+
+    @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_exerciseRouteSampleLimit_flagDisabled() throws Exception {
+        Instant startTime = Instant.now().minus(20, DAYS);
+        List<ExerciseSessionRecord> records = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            Instant recordStart = startTime.plus(i * 2, DAYS);
+            ExerciseRoute route = getRouteWithNLocations(recordStart, 15000);
+            records.add(getExerciseSessionWithRoute("ex_id_" + i, recordStart, route));
+        }
+
+        for (ExerciseSessionRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ReadRecordsRequest<ExerciseSessionRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class)
+                        .setPageSize(6)
+                        .setAscending(true)
+                        .build();
+
+        ReadRecordsResponse<ExerciseSessionRecord> response = getReadRecordsResponse(request);
+        assertThat(response.getRecords()).hasSize(6);
+        for (int i = 0; i < 6; i++) {
+            assertClientId(response.getRecords().get(i), "ex_id_" + i);
+        }
+        assertThat(response.getNextPageToken()).isEqualTo(-1);
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_sleepSessionSampleLimit_paginated() throws Exception {
+        Instant startTime = Instant.now().minus(20, DAYS);
+        List<SleepSessionRecord> records = new ArrayList<>();
+        // 30000 stages * 1.5 weight = 45000 weight per record.
+        // 6 records * 45000 = 270000 > 250000 limit.
+        for (int i = 0; i < 6; i++) {
+            Instant recordStart = startTime.plus(i * 2, DAYS);
+            records.add(getSleepSessionWithNStages("sleep_id_" + i, recordStart, 30000));
+        }
+
+        for (SleepSessionRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ReadRecordsRequest<SleepSessionRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(SleepSessionRecord.class)
+                        .setPageSize(6)
+                        .setAscending(true)
+                        .build();
+
+        ReadRecordsResponse<SleepSessionRecord> response = getReadRecordsResponse(request);
+        assertThat(response.getRecords()).hasSize(5);
+        for (int i = 0; i < 5; i++) {
+            assertClientId(response.getRecords().get(i), "sleep_id_" + i);
+        }
+        assertThat(response.getNextPageToken()).isNotEqualTo(-1);
+
+        ReadRecordsRequest<SleepSessionRecord> nextRequest =
+                new ReadRecordsRequestUsingFilters.Builder<>(SleepSessionRecord.class)
+                        .setPageSize(6)
+                        .setPageToken(response.getNextPageToken())
+                        .build();
+        ReadRecordsResponse<SleepSessionRecord> nextResponse = getReadRecordsResponse(nextRequest);
+        assertThat(nextResponse.getRecords()).hasSize(1);
+        assertClientId(nextResponse.getRecords().get(0), "sleep_id_5");
+        assertThat(nextResponse.getNextPageToken()).isEqualTo(-1);
+    }
+
+    @Test
+    @RequiresFlagsDisabled(Flags.FLAG_DYNAMIC_READS_V2)
+    public void readRecords_sleepSessionSampleLimit_flagDisabled() throws Exception {
+        Instant startTime = Instant.now().minus(20, DAYS);
+        List<SleepSessionRecord> records = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            Instant recordStart = startTime.plus(i * 2, DAYS);
+            records.add(getSleepSessionWithNStages("sleep_id_" + i, recordStart, 30000));
+        }
+
+        for (SleepSessionRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ReadRecordsRequest<SleepSessionRecord> request =
+                new ReadRecordsRequestUsingFilters.Builder<>(SleepSessionRecord.class)
+                        .setPageSize(6)
+                        .setAscending(true)
+                        .build();
+
+        ReadRecordsResponse<SleepSessionRecord> response = getReadRecordsResponse(request);
+        assertThat(response.getRecords()).hasSize(6);
+        for (int i = 0; i < 6; i++) {
+            assertClientId(response.getRecords().get(i), "sleep_id_" + i);
+        }
+        assertThat(response.getNextPageToken()).isEqualTo(-1);
     }
 
     private static void assertClientId(Record record, String expected) {

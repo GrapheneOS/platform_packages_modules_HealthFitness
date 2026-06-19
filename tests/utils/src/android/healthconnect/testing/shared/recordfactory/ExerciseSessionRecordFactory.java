@@ -25,11 +25,13 @@ import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.ExerciseSessionType;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.units.Length;
+import android.healthconnect.testing.shared.DataFactory;
 import android.os.Bundle;
 
 import java.lang.reflect.InvocationTargetException;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -482,5 +484,29 @@ public final class ExerciseSessionRecordFactory extends RecordFactory<ExerciseSe
                 + ",\n\t\t\tverticalAccuracy="
                 + location.getVerticalAccuracy()
                 + "\n\t\t}";
+    }
+
+    /** Creates an {@link ExerciseRoute} with {@n} locations. */
+    public static ExerciseRoute getRouteWithNLocations(Instant startTime, int n) {
+        List<ExerciseRoute.Location> locations = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            locations.add(
+                    new ExerciseRoute.Location.Builder(
+                                    startTime.plusMillis(i), 52.0 + (i * 0.0001), 48.0)
+                            .build());
+        }
+        return new ExerciseRoute(locations);
+    }
+
+    /** Creates an {@link ExerciseSessionRecord} with the given route. */
+    public static ExerciseSessionRecord getExerciseSessionWithRoute(
+            String clientId, Instant startTime, ExerciseRoute route) {
+        return new ExerciseSessionRecord.Builder(
+                        DataFactory.generateMetadataWithClientId(clientId),
+                        startTime,
+                        startTime.plus(1, ChronoUnit.DAYS),
+                        ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING)
+                .setRoute(route)
+                .build();
     }
 }

@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Устройства, които могат да синхронизират тези данни"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Продължете към предпочитанията за устройството, за да активирате"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Предоставяне на всички разрешения за <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Научете как <xliff:g id="APP_NAME">%1$s</xliff:g> използва данните ви, в <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> на приложението."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect ви дава възможност да споделяте данните за здравето и физическата си активност между няколко източника на данни. Това ви помага да отключвате статистика и нови възможности, като същевременно запазва безопасността на данните ви."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Още за Health Connect"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"разгъване"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 калория}other{{formatted_count} калории}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 кал}other{{formatted_count} кал}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Kкал}other{{formatted_count} Kкал}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 кДж}other{{formatted_count} кДж}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 килоджаул}other{{formatted_count} килоджаула}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Преглед"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Крачките вече са в Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Крачките, проследявани от това устройство, вече се съхраняват в Health Connect, за да имат достъп до тях свързаните приложения"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Данните за активността, проследявани на телефона ви, ще се показват в Health Connect"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Крачките, разстоянието и калориите, проследявани от това устройство, вече се съхраняват в Health Connect, за да имат достъп до тях свързаните приложения"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Проследявани нови показатели за активността"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Това устройство вече проследява и съхранява данни за активността, като например крачки, разстояние и калории. Управлявайте тези данни в Health Connect и изберете кои приложения да могат да ги преглеждат."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Вашите здравни приложения"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Вашите здравни данни"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Предпочитания"</string>

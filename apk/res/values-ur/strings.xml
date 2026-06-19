@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"وہ آلات جو اس ڈیٹا کو مطابقت پذیر بنا سکتے ہیں"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"فعال کرنے کے لیے آلہ کی ترجیحات پر جائیں"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"‫<xliff:g id="APP_NAME">%1$s</xliff:g> کی تمام اجازتوں کی اجازت دیں"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"جانیں کہ <xliff:g id="APP_NAME">%1$s</xliff:g> اپنے <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> میں آپ کا ڈیٹا کیسے استعمال کرتی ہے۔"</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"‫Health Connect آپ کو اپنی صحت اور تندرستی کا ڈیٹا متعدد ماخذ کے درمیان اشتراک کرنے دیتا ہے۔ یہ آپ کے ڈیٹا کو محفوظ رکھتے ہوئے بصیرتوں اور تجربات کو غیر مقفل کرنے میں مدد کرتا ہے۔"</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"‫Health Connect سے متعلق مزید"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"پھیلائیں"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{‫1 کیلوری}other{‫{formatted_count} کیلوریز}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{‫1 کیلوری}other{‫{formatted_count} کیلوری}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 Cal}other{{formatted_count} Cal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{‫1 کلو جول}other{‫{formatted_count} کلو جول}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{‫1 کلو جول}other{‫{formatted_count} کلو جولز}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}other{%#}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"جائزہ لیں"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"اقدامات اب Health Connect میں ہیں"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"اس آلے کے ذریعے ٹریک کیے گئے اقدامات اب Health Connect میں منسلک ایپس تک رسائی کے لیے اسٹور کیے جاتے ہیں"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"آپ کے فون پر ٹریک کردہ سرگرمی کا ڈیٹا Health Connect میں ظاہر ہوگا"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"اس آلے کے ذریعے ٹریک کیے گئے اقدامات، فاصلہ اور کیلوریز اب Health Connect میں منسلک ایپس تک رسائی کے لیے اسٹور کیے جاتے ہیں"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"سرگرمی کے نئے میٹرکس کو ٹریک کیا گیا"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"یہ آلہ اب سرگرمی کے ڈیٹا کو ٹریک اور اسٹور کرتی ہے جیسے اقدامات، فاصلہ اور کیلوریز۔ Health Connect میں اس ڈیٹا کا نظم کریں اور منتخب کریں کہ کون سی ایپس اسے دیکھ سکتی ہیں۔"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"آپ کی ہیلتھ ایپس"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"آپ کی صحت کا ڈیٹا"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"ترجیحات"</string>

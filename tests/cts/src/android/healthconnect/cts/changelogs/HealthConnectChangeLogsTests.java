@@ -50,6 +50,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
 
+import static java.time.temporal.ChronoUnit.DAYS;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.MILLIS;
 import static java.time.temporal.ChronoUnit.MINUTES;
@@ -66,6 +67,8 @@ import android.health.connect.changelog.ChangeLogsRequest;
 import android.health.connect.changelog.ChangeLogsResponse;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.DistanceRecord;
+import android.health.connect.datatypes.ExerciseRoute;
+import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.InstantRecord;
 import android.health.connect.datatypes.IntervalRecord;
@@ -79,12 +82,17 @@ import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.cts.testapphelpers.TestAppProxy;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
+import android.healthconnect.testing.shared.recordfactory.ExerciseSessionRecordFactory;
 import android.platform.test.annotations.AppModeFull;
+import android.platform.test.annotations.RequiresFlagsDisabled;
+import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.android.healthfitness.beta.Flags;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.truth.Correspondence;
@@ -97,6 +105,7 @@ import org.junit.runner.RunWith;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -1162,6 +1171,74 @@ public class HealthConnectChangeLogsTests {
         assertThat(deletedMedicalResource.getDeletedTime()).isEqualTo(time);
     }
 
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_CHANGE_LOGS_PAGINATION_V2,
+        Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2
+    })
+    public void changeLogs_multipleRecordsInSingleTransaction_paginatedCorrectly()
+            throws InterruptedException {
+        ChangeLogTokenResponse tokenResponse =
+                getChangeLogToken(getChangeLogTokenRequestForTestRecordTypes().build());
+
+        List<Record> testRecords =
+                List.of(
+                        getStepsRecord_minusDays(3),
+                        getStepsRecord_minusDays(2),
+                        getStepsRecord_minusDays(1));
+        insertRecords(testRecords);
+
+        ChangeLogsRequest changeLogsRequest =
+                new ChangeLogsRequest.Builder(tokenResponse.getToken()).setPageSize(1).build();
+
+        // Page 1
+        ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(1);
+        assertThat(response.hasMorePages()).isTrue();
+
+        // Page 2 - read with size 2 for variation, should return remaining 2 records
+        changeLogsRequest =
+                new ChangeLogsRequest.Builder(response.getNextChangesToken())
+                        .setPageSize(2)
+                        .build();
+        response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(2);
+        assertThat(response.hasMorePages()).isFalse();
+    }
+
+    @Test
+    @RequiresFlagsDisabled(Flags.FLAG_CHANGE_LOGS_PAGINATION_V2)
+    public void changeLogs_multipleRecordsInSingleTransaction_flagDisabled_returnsAllRecords()
+            throws InterruptedException {
+        ChangeLogTokenResponse tokenResponse =
+                getChangeLogToken(getChangeLogTokenRequestForTestRecordTypes().build());
+
+        List<Record> testRecords =
+                List.of(
+                        getStepsRecord_minusDays(3),
+                        getStepsRecord_minusDays(2),
+                        getStepsRecord_minusDays(1));
+        insertRecords(testRecords);
+
+        ChangeLogsRequest changeLogsRequest =
+                new ChangeLogsRequest.Builder(tokenResponse.getToken()).setPageSize(1).build();
+
+        // Should return all 3 records because they are in the same transaction row
+        // and pagination v2 is disabled
+        ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(3);
+        assertThat(response.hasMorePages()).isFalse();
+
+        // Next page should be empty
+        changeLogsRequest =
+                new ChangeLogsRequest.Builder(response.getNextChangesToken())
+                        .setPageSize(1)
+                        .build();
+        response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).isEmpty();
+        assertThat(response.hasMorePages()).isFalse();
+    }
+
     private static StepsRecord getStepsRecord_minusDays(int days) {
         return new StepsRecord.Builder(
                         generateMetadata(),
@@ -1172,6 +1249,99 @@ public class HealthConnectChangeLogsTests {
                                 .truncatedTo(MILLIS),
                         10)
                 .build();
+    }
+
+    @Test
+    @RequiresFlagsEnabled({
+        Flags.FLAG_CHANGE_LOGS_PAGINATION_V2,
+        Flags.FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2
+    })
+    public void changeLogs_sampleCountExceedsLimit_paginatedCorrectly()
+            throws InterruptedException {
+        ChangeLogTokenResponse tokenResponse =
+                getChangeLogToken(
+                        new ChangeLogTokenRequest.Builder()
+                                .addRecordType(ExerciseSessionRecord.class)
+                                .build());
+
+        Instant startTime = Instant.now().minus(20, DAYS);
+        List<ExerciseSessionRecord> records = new ArrayList<>();
+        // 15000 locations * 3 weight = 45000 weight per record.
+        // 6 records * 45000 = 270000 > 250000 limit.
+        for (int i = 0; i < 6; i++) {
+            Instant recordStart = startTime.plus(i * 2, DAYS);
+            ExerciseRoute route =
+                    ExerciseSessionRecordFactory.getRouteWithNLocations(recordStart, 15000);
+            records.add(
+                    ExerciseSessionRecordFactory.getExerciseSessionWithRoute(
+                            "ex_id_" + i, recordStart, route));
+        }
+
+        for (ExerciseSessionRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ChangeLogsRequest changeLogsRequest =
+                new ChangeLogsRequest.Builder(tokenResponse.getToken()).setPageSize(10).build();
+
+        ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(5);
+        List<String> clientIds =
+                response.getUpsertedRecords().stream()
+                        .map(r -> r.getMetadata().getClientRecordId())
+                        .toList();
+        assertThat(clientIds)
+                .containsExactly("ex_id_0", "ex_id_1", "ex_id_2", "ex_id_3", "ex_id_4");
+        assertThat(response.hasMorePages()).isTrue();
+
+        changeLogsRequest =
+                new ChangeLogsRequest.Builder(response.getNextChangesToken())
+                        .setPageSize(10)
+                        .build();
+        response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(1);
+        assertThat(response.getUpsertedRecords().get(0).getMetadata().getClientRecordId())
+                .isEqualTo("ex_id_5");
+        assertThat(response.hasMorePages()).isFalse();
+    }
+
+    @Test
+    @RequiresFlagsDisabled(Flags.FLAG_CHANGE_LOGS_PAGINATION_V2)
+    public void changeLogs_sampleCountExceedsLimit_flagDisabled_returnsAllRecords()
+            throws InterruptedException {
+        ChangeLogTokenResponse tokenResponse =
+                getChangeLogToken(
+                        new ChangeLogTokenRequest.Builder()
+                                .addRecordType(ExerciseSessionRecord.class)
+                                .build());
+
+        Instant startTime = Instant.now().minus(20, DAYS);
+        List<ExerciseSessionRecord> records = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            Instant recordStart = startTime.plus(i * 2, DAYS);
+            ExerciseRoute route =
+                    ExerciseSessionRecordFactory.getRouteWithNLocations(recordStart, 15000);
+            records.add(
+                    ExerciseSessionRecordFactory.getExerciseSessionWithRoute(
+                            "ex_id_" + i, recordStart, route));
+        }
+
+        for (ExerciseSessionRecord record : records) {
+            insertRecords(List.of(record));
+        }
+
+        ChangeLogsRequest changeLogsRequest =
+                new ChangeLogsRequest.Builder(tokenResponse.getToken()).setPageSize(10).build();
+
+        ChangeLogsResponse response = getChangeLogs(changeLogsRequest);
+        assertThat(response.getUpsertedRecords()).hasSize(6);
+        List<String> clientIds =
+                response.getUpsertedRecords().stream()
+                        .map(r -> r.getMetadata().getClientRecordId())
+                        .toList();
+        assertThat(clientIds)
+                .containsExactly("ex_id_0", "ex_id_1", "ex_id_2", "ex_id_3", "ex_id_4", "ex_id_5");
+        assertThat(response.hasMorePages()).isFalse();
     }
 
     private static List<MedicalResource> getTestMedicalResources(String dataSourceId) {

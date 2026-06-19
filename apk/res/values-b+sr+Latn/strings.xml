@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Uređaji koji mogu da sinhronizuju ove podatke"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pređite na podešavanja uređaja da biste omogućili"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Dozvoli sve dozvole za aplikaciju <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Saznajte kako <xliff:g id="APP_NAME">%1$s</xliff:g> koristi vaše podatke u dokumentu <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Povezivanje zdravlja vam omogućava da delite podatke o zdravlju i fitnesu između više izvora podataka. To vam pomaže da otkrijete uvide i doživljaje, a da podaci pritom ostanu bezbedni."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Više o Povezivanju zdravlja"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"proširi"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{1 kalorija}one{{formatted_count} kalorija}few{{formatted_count} kalorije}other{{formatted_count} kalorija}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 cal}one{{formatted_count} cal}few{{formatted_count} cal}other{{formatted_count} cal}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{1 kcal}one{{formatted_count} kcal}few{{formatted_count} kcal}other{{formatted_count} kcal}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}one{{formatted_count} kJ}few{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{1 kilodžul}one{{formatted_count} kilodžul}few{{formatted_count} kilodžula}other{{formatted_count} kilodžula}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}few{#%}other{#%}}"</string>
@@ -1130,7 +1129,7 @@
     <string name="route_permissions_always_allow" msgid="1383816362804293137">"Uvek dozvoli"</string>
     <string name="route_permissions_label" msgid="6293377940884373190">"Pristup rutama vežbanja"</string>
     <string name="route_permissions_summary" msgid="704859311037374130">"Dozvolite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> da pristupa rutama"</string>
-    <string name="route_permissions_ask" msgid="3927020960754781917">"Uvek pitaj"</string>
+    <string name="route_permissions_ask" msgid="3927020960754781917">"Pitaj svaki put"</string>
     <string name="route_permissions_deny" msgid="4955644777239169593">"Ne dozvoli"</string>
     <string name="exercise_permission_dialog_enable_title" msgid="4310997044811843391">"Želite da omogućite oba tipa podataka?"</string>
     <string name="exercise_permission_dialog_disable_title" msgid="1011777519918396883">"Želite da onemogućite oba tipa podataka?"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Prikaži"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Koraci su sada u Povezivanju zdravlja"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Koraci koje prati ovaj uređaj sada se čuvaju u Povezivanju zdravlja kako bi im pristupale povezane aplikacije"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Podaci o aktivnostima koje se prate na telefonu prikazuju se u Povezivanju zdravlja"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Koraci, razdaljina i kalorije koje prati ovaj uređaj sada se čuvaju u Povezivanju zdravlja kako bi im pristupale povezane aplikacije"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Prate se novi pokazatelji aktivnosti"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Ovaj uređaj sada prati i čuva podatke o aktivnostima, poput broja koraka, razdaljine i kalorija. Upravljajte ovim podacima u Povezivanju zdravlja i odaberite koje aplikacije mogu da ih vide."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Zdravstvene aplikacije"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Vaši zdravstveni podaci"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Podešavanja"</string>

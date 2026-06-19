@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"මෙම දත්ත සමමුහුර්ත කළ හැකි උපාංග"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"සබල කිරීමට උපාංග මනාප වෙත දිගටම කරගෙන යන්න"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"සියලු <xliff:g id="APP_NAME">%1$s</xliff:g> අවසරවලට ඉඩ දෙන්න"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> ඔවුන්ගේ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> තුළ ඔබේ දත්ත භාවිත කරන ආකාරය දැන ගන්න."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Health Connect මඟින් ඔබේ සෞඛ්‍ය සහ යෝග්‍යතා දත්ත බහු දත්ත මූලාශ්‍ර අතර බෙදා ගැනීමට ඔබට ඉඩ දෙයි. මෙය ඔබේ දත්ත සුරක්ෂිතව තබා ගනිමින් ඇතුළාන්තයන් සහ අත්දැකීම් අගුළු හැරීමට ඔබට උදවු වේ."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Health Connect පිළිබඳ වැඩිදුර"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"දිග හරින්න"</string>
@@ -1043,7 +1042,7 @@
     <string name="feet_inches_format" msgid="768610500549967860">"<xliff:g id="FT">%1$s</xliff:g><xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="feet_inches_format_long" msgid="5187265716573430363">"<xliff:g id="FT">%1$s</xliff:g> <xliff:g id="IN">%2$s</xliff:g>⁠"</string>
     <string name="calories_long" msgid="741556754593567563">"{count,plural, =1{කැලරි 1ක්}one{කැලරි {formatted_count}ක්}other{කැලරි {formatted_count}ක්}}"</string>
-    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{කැලරි 1}one{කැලරි {formatted_count}}other{කැලරි {formatted_count}}}"</string>
+    <string name="calories" msgid="9097504804276171341">"{count,plural, =1{කි. කැලරි 1}one{කි. කැලරි {formatted_count}}other{කි. කැලරි {formatted_count}}}"</string>
     <string name="kj" msgid="4661466299785739296">"{count,plural, =1{1 kJ}one{{formatted_count} kJ}other{{formatted_count} kJ}}"</string>
     <string name="kj_long" msgid="4329840539198737985">"{count,plural, =1{කිලෝජූල් 1}one{කිලෝජූල් {formatted_count}}other{කිලෝජූල් {formatted_count}}}"</string>
     <string name="percent" formatted="false" msgid="9199428244800776575">"{value,plural, =1{1%}one{#%}other{#%}}"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"සමාලෝචන කරන්න"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"පියවර දැන් Health Connect හි ඇත"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"සම්බන්ධිත යෙදුම් වෙත ප්‍රවේශ වීම සඳහා මෙම උපාංගය මඟින් නිරීක්ෂණය කරන ලද පියවර දැන් Health Connect හි ගබඩා කර ඇත"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"ඔබේ දුරකථනයේ නිරීක්ෂණය කරන ලද ක්‍රියාකාරකම් දත්ත Health Connect තුළ දිස් වනු ඇත"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"මෙම උපාංගය මඟින් නිරීක්ෂණය කරන ලද පියවර, දුර සහ කැලරි දැන් සම්බන්ධිත යෙදුම් වෙත ප්‍රවේශ වීම සඳහා Health Connect තුළ ගබඩා කර ඇත"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"නව ක්‍රියාකාරකම් මිතික නිරීක්ෂණය කර ඇත"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"මෙම උපාංගය දැන් පියවර, දුර සහ කැලරි වැනි ක්‍රියාකාරකම් දත්ත නිරීක්ෂණය කර ගබඩා කරයි. Health Connect හි මෙම දත්ත කළමනාකරණය කර එය බැලිය හැකි යෙදුම් තෝරා ගන්න."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"ඔබේ සෞඛ්‍ය යෙදුම්"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"ඔබේ සෞඛ්‍ය දත්ත"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"මනාප"</string>

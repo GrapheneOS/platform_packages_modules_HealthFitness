@@ -411,8 +411,7 @@
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Dispositius que poden sincronitzar aquestes dades"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Continua cap a les preferències del dispositiu per activar-lo"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Permet tots els permisos de <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for app_privacy_policy_footer (5207153080695929800) -->
-    <skip />
+    <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Obtén informació sobre com <xliff:g id="APP_NAME">%1$s</xliff:g> utilitza les teves dades a la seva <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
     <string name="matchmaking_screen_footer" msgid="986685221263640285">"Salut connectada et permet compartir les teves dades de salut i fitnes entre diverses fonts de dades. Això t\'ajuda a descobrir informació detallada i experiències alhora que mantens les teves dades protegides."</string>
     <string name="more_about_health_connect" msgid="8105996800108743876">"Més informació sobre Salut connectada"</string>
     <string name="expandable_preference_expand_talkback_description" msgid="8063527636780725728">"desplega"</string>
@@ -1346,8 +1345,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Revisa"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Ara els passos són a Salut connectada"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Els passos que registra aquest dispositiu ara s\'emmagatzemen a Salut connectada perquè les aplicacions connectades hi puguin accedir"</string>
-    <string name="native_distance_calories_banner_title" msgid="6686657010654224960">"Les dades d\'activitat de què es fa un seguiment al telèfon es mostraran a Salut connectada"</string>
-    <string name="native_distance_calories_banner_summary" msgid="4475170677969431000">"Els passos, la distància i les calories de què fa un seguiment aquest dispositiu ara s\'emmagatzemen a Salut connectada perquè les aplicacions connectades hi accedeixin"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Noves mètriques d\'activitat de les quals es fa un seguiment"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Ara aquest dispositiu fa un seguiment de les dades d\'activitat, com ara els passos, la distància i les calories, i les emmagatzema. Gestiona aquestes dades a Salut connectada i tria quines aplicacions les poden veure."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Les teves aplicacions de salut"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Les teves dades de salut"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferències"</string>
