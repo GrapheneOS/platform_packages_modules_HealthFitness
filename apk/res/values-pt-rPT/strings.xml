@@ -207,7 +207,7 @@
     <string name="vo2_max_lowercase_label" msgid="824972630000900033">"VO2 máx."</string>
     <string name="vo2_max_read_content_description" msgid="8132626885797169882">"Ler VO2 máx."</string>
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Escrever VO2 máx."</string>
-    <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Empurrões de cadeira de rodas"</string>
+    <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Empurrões de cadeira&amp;nbsp;de rodas"</string>
     <string name="wheelchair_pushes_lowercase_label" msgid="8919337990806379687">"empurrar cadeira de rodas"</string>
     <string name="wheelchair_pushes_read_content_description" msgid="157304610943976471">"Ler dados de empurrar cadeira de rodas"</string>
     <string name="wheelchair_pushes_write_content_description" msgid="2745600707106818641">"Escrever dados de empurrar cadeira de rodas"</string>
@@ -1202,6 +1202,8 @@
     <string name="remove" msgid="1340423400489007362">"Remover"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Dados de apps"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Os dados da app <xliff:g id="APP_NAME">%1$s</xliff:g> são apresentados aqui"</string>
+    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
+    <skip />
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Os dados de apps com acesso à Saúde Connect são apresentados aqui"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"Dia"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Semana"</string>
