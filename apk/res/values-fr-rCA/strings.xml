@@ -1202,6 +1202,8 @@
     <string name="remove" msgid="1340423400489007362">"Retirer"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Données de l\'appli"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Les données provenant de <xliff:g id="APP_NAME">%1$s</xliff:g> s\'afficheront ici"</string>
+    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
+    <skip />
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Les données des applis qui ont accès à Connexion santé s\'afficheront ici"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"Jour"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Semaine"</string>

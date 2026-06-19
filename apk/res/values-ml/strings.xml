@@ -1202,6 +1202,8 @@
     <string name="remove" msgid="1340423400489007362">"നീക്കം ചെയ്യുക"</string>
     <string name="app_data_title" msgid="6499967982291000837">"ആപ്പ് ഡാറ്റ"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"<xliff:g id="APP_NAME">%1$s</xliff:g> എന്നതിൽ നിന്നുള്ള ഡാറ്റ ഇവിടെ കാണിക്കും"</string>
+    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
+    <skip />
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Health Connect-ലേക്ക് ആക്‌സസുള്ള ആപ്പുകളിൽ നിന്നുള്ള ഡാറ്റ ഇവിടെ കാണിക്കും"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"ദിവസം"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"ആഴ്‌ച"</string>
