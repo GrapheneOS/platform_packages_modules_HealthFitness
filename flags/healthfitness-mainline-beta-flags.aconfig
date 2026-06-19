@@ -35,3 +35,11 @@ flag {
     description: "Enables pagination for data entries screens."
     bug: "384028690"
 }
+
+flag {
+    name: "matchmaking_reads"
+    namespace: "com_android_healthfitness"
+    description: "Guards matchmaking read APIs and logic"
+    bug: "525313072"
+}
+
