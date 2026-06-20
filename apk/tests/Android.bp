@@ -24,9 +24,6 @@ filegroup {
         "src/**/HiltTestRunner.kt",
         "src/**/TestActivity.kt",
     ],
-    visibility: [
-        "//vendor:__subpackages__",
-    ],
 }
 
 filegroup {
@@ -83,6 +80,7 @@ java_defaults {
     static_libs: [
         "androidx.test.core",
         "androidx.test.rules",
+        "androidx.test.monitor",
         "healthfitness-testing-unittest",
         "HealthConnectPermissionsApis",
         "HealthConnectLibrary",
@@ -565,6 +563,7 @@ android_robolectric_test {
         "mockito-kotlin-nodeps",
         "androidx.test.core",
         "androidx.test.ext.junit",
+        "androidx.test.monitor",
         "framework-healthfitness.impl",
         "healthfitness-testing-unittest",
         "HealthConnectPermissionsApis",
@@ -634,6 +633,7 @@ android_robolectric_test {
         "mockito-kotlin-nodeps",
         "androidx.test.core",
         "androidx.test.ext.junit",
+        "androidx.test.monitor",
         "framework-healthfitness.impl",
         "healthfitness-testing-unittest",
         "HealthConnectPermissionsApis",

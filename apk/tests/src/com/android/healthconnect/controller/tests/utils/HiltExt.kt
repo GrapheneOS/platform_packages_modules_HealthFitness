@@ -23,6 +23,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.tests.TestActivity
 
@@ -44,21 +45,22 @@ inline fun <reified T : Fragment> launchFragment(
                 themeResId,
             )
 
-    return ActivityScenario.launchActivityForResult<TestActivity>(startActivityIntent).onActivity {
-        activity ->
-        val fragment: Fragment =
-            activity.supportFragmentManager.fragmentFactory.instantiate(
-                T::class.java.classLoader,
-                T::class.java.name,
-            )
-        fragment.arguments = fragmentArgs
-        activity.supportFragmentManager
-            .beginTransaction()
-            .add(android.R.id.content, fragment, "")
-            .commitNow()
+    return ActivityScenario.launchActivityForResult<TestActivity>(startActivityIntent)
+        .onActivity { activity ->
+            val fragment: Fragment =
+                activity.supportFragmentManager.fragmentFactory.instantiate(
+                    T::class.java.classLoader,
+                    T::class.java.name,
+                )
+            fragment.arguments = fragmentArgs
+            activity.supportFragmentManager
+                .beginTransaction()
+                .add(android.R.id.content, fragment, "")
+                .commitNow()
 
-        fragment.action()
-    }
+            fragment.action()
+        }
+        .also { InstrumentationRegistry.getInstrumentation().waitForIdleSync() }
 }
 
 inline fun <reified T : DialogFragment> launchDialog(
@@ -76,18 +78,20 @@ inline fun <reified T : DialogFragment> launchDialog(
                 themeResId,
             )
 
-    return ActivityScenario.launch<TestActivity>(startActivityIntent).onActivity { activity ->
-        val fragment: Fragment =
-            activity.supportFragmentManager.fragmentFactory.instantiate(
-                T::class.java.classLoader,
-                T::class.java.name,
-            )
-        fragment as DialogFragment
-        fragment.arguments = arguments
-        fragment.show(activity.supportFragmentManager, tag)
+    return ActivityScenario.launch<TestActivity>(startActivityIntent)
+        .onActivity { activity ->
+            val fragment: Fragment =
+                activity.supportFragmentManager.fragmentFactory.instantiate(
+                    T::class.java.classLoader,
+                    T::class.java.name,
+                )
+            fragment as DialogFragment
+            fragment.arguments = arguments
+            fragment.show(activity.supportFragmentManager, tag)
 
-        fragment.action()
-    }
+            fragment.action()
+        }
+        .also { InstrumentationRegistry.getInstrumentation().waitForIdleSync() }
 }
 
 inline fun <reified T : Fragment> launchFragment(
@@ -102,12 +106,14 @@ inline fun <reified T : Fragment> launchFragment(
                 "androidx.fragment.app.testing.FragmentScenario.EmptyFragmentActivity.THEME_EXTRAS_BUNDLE_KEY",
                 themeResId,
             )
-    return ActivityScenario.launch<TestActivity>(startActivityIntent).onActivity { activity ->
-        activity.supportFragmentManager
-            .beginTransaction()
-            .replace(android.R.id.content, fragmentInstantiation.invoke())
-            .commitNow()
-    }
+    return ActivityScenario.launch<TestActivity>(startActivityIntent)
+        .onActivity { activity ->
+            activity.supportFragmentManager
+                .beginTransaction()
+                .replace(android.R.id.content, fragmentInstantiation.invoke())
+                .commitNow()
+        }
+        .also { InstrumentationRegistry.getInstrumentation().waitForIdleSync() }
 }
 
 const val NESTED_FRAGMENT_TAG = "NESTED_FRAGMENT_TAG"

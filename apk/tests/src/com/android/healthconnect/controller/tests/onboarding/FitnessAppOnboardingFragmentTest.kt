@@ -50,6 +50,7 @@ import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.preference.HealthMainSwitchPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
+import com.android.healthconnect.controller.shared.preference.HealthSwitchPreference
 import com.android.healthconnect.controller.tests.TestActivity
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP
@@ -724,7 +725,13 @@ class FitnessAppOnboardingFragmentTest {
                 }
             )
             .use { scenario ->
-                onView(withText("Distance")).perform(scrollTo()).perform(click())
+                scenario.onActivity { activity ->
+                    clickPermissionPreference(
+                        activity,
+                        "read_permission_category",
+                        FitnessPermission(DISTANCE, READ),
+                    )
+                }
                 verify(viewModel).updatePermission(FitnessPermission(DISTANCE, READ), false)
                 verify(healthConnectLogger)
                     .logInteraction(
@@ -757,7 +764,13 @@ class FitnessAppOnboardingFragmentTest {
                 }
             )
             .use { scenario ->
-                onView(withText("Distance")).perform(scrollTo()).perform(click())
+                scenario.onActivity { activity ->
+                    clickPermissionPreference(
+                        activity,
+                        "read_permission_category",
+                        FitnessPermission(DISTANCE, READ),
+                    )
+                }
                 verify(viewModel).updatePermission(FitnessPermission(DISTANCE, READ), true)
                 verify(healthConnectLogger)
                     .logInteraction(
@@ -777,5 +790,19 @@ class FitnessAppOnboardingFragmentTest {
         id: String,
     ): PreferenceCategory? {
         return fragment.preferenceScreen.findPreference(id) as PreferenceCategory?
+    }
+
+    private fun clickPermissionPreference(
+        activity: TestActivity,
+        categoryKey: String,
+        permission: FitnessPermission,
+    ) {
+        val fragment = getFragment(activity)
+        val category = getPreferenceCategory(fragment, categoryKey)
+        val preference =
+            (0 until category!!.preferenceCount)
+                .map { category.getPreference(it) as HealthSwitchPreference }
+                .firstOrNull { it.permission == permission }
+        preference?.performClick()
     }
 }
