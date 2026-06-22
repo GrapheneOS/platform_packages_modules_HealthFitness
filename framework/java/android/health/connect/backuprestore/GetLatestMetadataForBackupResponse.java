@@ -52,7 +52,7 @@ public final class GetLatestMetadataForBackupResponse implements Parcelable {
 
     private GetLatestMetadataForBackupResponse(Parcel in) {
         mCurrentVersion = in.readInt();
-        mMetadata = in.readParcelable(BackupMetadata.class.getClassLoader());
+        mMetadata = in.readParcelable(BackupMetadata.class.getClassLoader(), BackupMetadata.class);
     }
 
     @Override

@@ -159,7 +159,8 @@ public final class DeviceDataSourceInfo implements Parcelable {
     private DeviceDataSourceInfo(Parcel in) {
         mDeviceDataOrigin = new DataOrigin.Builder().setPackageName(in.readString()).build();
         mDevice =
-                ((DeviceParcel) in.readParcelable(DeviceParcel.class.getClassLoader())).getDevice();
+                in.readParcelable(DeviceParcel.class.getClassLoader(), DeviceParcel.class)
+                        .getDevice();
         mIsCurrentDevice = in.readBoolean();
         mDeviceDataProviderInfos = in.createTypedArrayList(DeviceDataProviderInfo.CREATOR);
     }
