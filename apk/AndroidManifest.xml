@@ -17,220 +17,2036 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.healthconnect.controller">
 
-    <protected-broadcast android:name="android.health.connect.action.HEALTH_CONNECT_MIGRATION_READY" />
-    <protected-broadcast android:name="android.health.connect.action.ONBOARDING_NOTIFICATION_DISMISSED" />
-    <protected-broadcast android:name="android.health.connect.action.ONBOARDING_NOTIFICATION_CLICKED" />
+    <!-- Merged from HealthPermissionsManifest.xml -->
+    <permission
+        android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:label="@string/background_read_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-    <uses-permission android:name="android.permission.MANAGE_HEALTH_PERMISSIONS" />
-    <uses-permission android:name="android.permission.MANAGE_HEALTH_DATA" />
-    <uses-permission android:name="android.permission.START_VIEW_PERMISSION_USAGE" />
-    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTE" />
-    <uses-permission android:name="android.permission.LAUNCH_MULTI_PANE_SETTINGS_DEEP_LINK" />
-    <uses-permission android:name="android.permission.SEND_SAFETY_CENTER_UPDATE" />
-    <uses-permission android:name="android.permission.health.START_ONBOARDING" />
-    <uses-permission android:name="android.permission.health.START_BACKUP_RESTORE_SETTINGS" />
-    <!-- Used to enable and update safety-center entry points  -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Used to show permissions for apps that have not declared VIEW_PERMISSION_USAGE but
-     still have at least one permission granted -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-    <!-- Used to disable non system apps from showing overlays -->
-    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
-    <!-- Used to adopt gaui -->
-    <uses-permission android:name="android.permission.READ_SYSTEM_GRAMMATICAL_GENDER" />
+    <permission
+        android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"
+        android:label="@string/historic_access_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-    <application
-        android:name=".HealthConnectApplication"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_label"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.HealthConnect">
+    <permission
+        android:name="android.permission.health.WRITE_DEVICE_UDI"
+        android:label="@string/write_device_udi_content_description"
+        android:protectionLevel="normal"
+        android:permissionGroup="android.permission-group.HEALTH" />
 
-        <activity
-            android:name=".navigation.TrampolineActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:noHistory="true">
+    <!-- Read permissions for activities -->
+    <!-- Allows an application to read calories burnt.
+         <p>Protection level: dangerous
+     -->
+    <permission
+        android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+        android:label="@string/active_calories_burned_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-            <!-- Deeplink to Home screen -->
-            <intent-filter android:priority="1">
-                <action android:name="android.health.connect.action.HEALTH_HOME_SETTINGS" />
-                <action android:name="android.health.connect.action.MANAGE_HEALTH_DATA" />
-                <action android:name="android.health.connect.action.SYNC_MORE_APPS"/>
-                <action android:name="android.intent.action.MAIN" />
+    <permission
+        android:name="android.permission.health.READ_ACTIVITY_INTENSITY"
+        android:label="@string/activity_intensity_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_DISTANCE"
+        android:label="@string/distance_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".permissions.shared.SettingsActivity"
-            android:permission="android.permission.GRANT_RUNTIME_PERMISSIONS"
-            android:exported="true">
+    <permission
+        android:name="android.permission.health.READ_ELEVATION_GAINED"
+        android:label="@string/elevation_gained_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-            <intent-filter android:priority="1">
-                <action android:name="android.health.connect.action.MANAGE_HEALTH_PERMISSIONS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_EXERCISE"
+        android:label="@string/exercise_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="false">
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_EXERCISE_ROUTES"
+        android:label="@string/exercise_routes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <!-- Disabled by default to prevent leaking into secondary profiles (e.g. Private Space)
-             where SafetySourceBroadcastReceiver ignores the ACTION_BOOT_COMPLETED broadcast and
-             fails to disable it dynamically. -->
-        <activity-alias
-            android:name="LegacySettingsEntryPoint"
-            android:enabled="false"
-            android:exported="true"
-            android:targetActivity=".navigation.TrampolineActivity">
+    <permission
+        android:name="android.permission.health.READ_EXERCISE_ROUTE"
+        android:label="@string/exercise_route_read_content_description"
+        android:protectionLevel="signature"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <!-- Tell Settings app which category it belongs to -->
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.privacy" />
-            <meta-data
-                android:name="com.android.settings.title"
-                android:resource="@string/app_label" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/health_connect_summary" />
-        </activity-alias>
+    <permission
+        android:name="android.permission.health.READ_FLOORS_CLIMBED"
+        android:label="@string/floors_climbed_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".migration.MigrationActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.health.connect.action.MIGRATION" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_STEPS"
+        android:label="@string/steps_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".onboarding.ConnectAppsOnboardingActivity"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.health.connect.action.SYNC_MORE_APPS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"
+        android:label="@string/total_calories_burned_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".data.DataManagementActivity"
-            android:exported="false">
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_VO2_MAX"
+        android:label="@string/vo2_max_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".permissions.app.wear.WearViewAppInfoPermissionsActivity"
-            android:exported="false">
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_WHEELCHAIR_PUSHES"
+        android:label="@string/wheelchair_pushes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".permissions.connectedapps.wear.WearSettingsPermissionActivity"
-            android:exported="false">
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_POWER"
+        android:label="@string/power_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".matchmaking.MatchmakingActivity"
-            android:exported="true"
-            android:launchMode="singleTop"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.HealthConnect.MatchMakingActivity">
-            <intent-filter>
-                <action android:name="android.health.connect.action.MATCHMAKING" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_SPEED"
+        android:label="@string/speed_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".permissions.request.PermissionsActivity"
-            android:theme="@style/Theme.HealthConnect.PermissionsActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:launchMode="singleTop"
-            android:permission="android.permission.GRANT_RUNTIME_PERMISSIONS">
-            <intent-filter android:priority="1">
-                <action android:name="android.health.connect.action.REQUEST_HEALTH_PERMISSIONS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <!-- Read permissions for measurements -->
+    <permission
+        android:name="android.permission.health.READ_BASAL_METABOLIC_RATE"
+        android:label="@string/basal_metabolic_rate_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".permissions.request.wear.WearGrantPermissionsActivity"
-            android:exported="false">
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_BODY_FAT"
+        android:label="@string/body_fat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".route.RouteRequestActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:permission="android.permission.health.READ_EXERCISE"
-            android:theme="@style/Theme.HealthConnect">
-            <intent-filter android:priority="1">
-                <action android:name="android.health.connect.action.REQUEST_EXERCISE_ROUTE" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_BODY_WATER_MASS"
+        android:label="@string/body_water_mass_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".exportimport.ExportSetupActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.HealthConnect">
-            <intent-filter android:priority="1">
-                <action android:name="android.health.connect.action.START_EXPORT_SETUP" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_BONE_MASS"
+        android:label="@string/bone_mass_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <activity
-            android:name=".exportimport.ImportFlowActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.HealthConnect">
-            <intent-filter android:priority="1">
-                <action android:name="android.health.connect.action.START_IMPORT_FLOW" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+    <permission
+        android:name="android.permission.health.READ_HEIGHT"
+        android:label="@string/height_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <provider
-            android:name=".searchindexables.HealthConnectSearchIndexablesProvider"
-            android:authorities="${applicationId}"
-            android:exported="true"
-            android:grantUriPermissions="true"
-            android:multiprocess="false"
-            android:permission="android.permission.READ_SEARCH_INDEXABLES">
-            <intent-filter>
-                <action android:name="android.content.action.SEARCH_INDEXABLES_PROVIDER" />
-            </intent-filter>
-        </provider>
+    <permission
+        android:name="android.permission.health.READ_LEAN_BODY_MASS"
+        android:label="@string/lean_body_mass_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-        <receiver
-            android:name=".safetycenter.SafetySourceBroadcastReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.safetycenter.action.REFRESH_SAFETY_SOURCES" />
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
-        <uses-library
-            android:name="wear-sdk"
-            android:required="false" />
-    </application>
+    <permission
+        android:name="android.permission.health.READ_WEIGHT"
+        android:label="@string/weight_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
 
-    <queries>
-        <intent>
-            <!-- An intent action to get package visibility into client apps. See more at b/193547946 -->
-            <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
-            <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
-        </intent>
-    </queries>
+    <!-- Read permissions for cycle tracking -->
+    <permission
+        android:name="android.permission.health.READ_CERVICAL_MUCUS"
+        android:label="@string/cervical_mucus_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_INTERMENSTRUAL_BLEEDING"
+        android:label="@string/intermenstrual_bleeding_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_MENSTRUATION"
+        android:label="@string/menstruation_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_OVULATION_TEST"
+        android:label="@string/ovulation_test_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_SEXUAL_ACTIVITY"
+        android:label="@string/sexual_activity_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_MENSTRUAL_CYCLE_PHASE"
+        android:label="@string/menstrual_cycle_phase_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Read permissions for nutrition -->
+    <permission
+        android:name="android.permission.health.READ_HYDRATION"
+        android:label="@string/hydration_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_NUTRITION"
+        android:label="@string/nutrition_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Read permissions for sleep -->
+    <permission
+        android:name="android.permission.health.READ_SLEEP"
+        android:label="@string/sleep_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Read permissions for vitals -->
+    <permission
+        android:name="android.permission.health.READ_BASAL_BODY_TEMPERATURE"
+        android:label="@string/basal_body_temperature_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_BLOOD_GLUCOSE"
+        android:label="@string/blood_glucose_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_BLOOD_PRESSURE"
+        android:label="@string/blood_pressure_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_BODY_TEMPERATURE"
+        android:label="@string/body_temperature_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_HEART_RATE"
+        android:label="@string/heart_rate_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_HEART_RATE_VARIABILITY"
+        android:label="@string/heart_rate_variability_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_OXYGEN_SATURATION"
+        android:label="@string/oxygen_saturation_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_RESPIRATORY_RATE"
+        android:label="@string/respiratory_rate_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_RESTING_HEART_RATE"
+        android:label="@string/resting_heart_rate_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_SKIN_TEMPERATURE"
+        android:label="@string/skin_temperature_read_content_description"
+        android:protectionLevel="dangerous"
+        android:backgroundPermission=
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_PLANNED_EXERCISE"
+        android:label="@string/planned_exercise_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Read permissions for personal medical records -->
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES"
+        android:label="@string/allergies_intolerances_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_CONDITIONS"
+        android:label="@string/conditions_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_LABORATORY_RESULTS"
+        android:label="@string/laboratory_results_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_MEDICATIONS"
+        android:label="@string/laboratory_results_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_PERSONAL_DETAILS"
+        android:label="@string/personal_details_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_PRACTITIONER_DETAILS"
+        android:label="@string/practitioner_details_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_PREGNANCY"
+        android:label="@string/pregnancy_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_PROCEDURES"
+        android:label="@string/procedures_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_SOCIAL_HISTORY"
+        android:label="@string/social_history_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_VACCINES"
+        android:label="@string/vaccines_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_VISITS"
+        android:label="@string/visits_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS"
+        android:label="@string/vital_signs_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Read permissions for symptoms -->
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN"
+        android:label="@string/abdominal_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_ACNE"
+        android:label="@string/acne_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BACK_PAIN"
+        android:label="@string/back_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BLOATING"
+        android:label="@string/bloating_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BRAIN_FOG"
+        android:label="@string/brain_fog_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS"
+        android:label="@string/breast_tenderness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BRITTLE_NAILS"
+        android:label="@string/brittle_nails_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BURNING_MOUTH"
+        android:label="@string/burning_mouth_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CHEST_PAIN"
+        android:label="@string/chest_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS"
+        android:label="@string/chest_tightness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CHILLS"
+        android:label="@string/chills_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CONSTIPATION"
+        android:label="@string/constipation_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_COUGH"
+        android:label="@string/symptom_cough_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CRAMPS"
+        android:label="@string/cramps_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CRAVINGS"
+        android:label="@string/cravings_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DEHYDRATION"
+        android:label="@string/dehydration_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DIARRHEA"
+        android:label="@string/diarrhea_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING"
+        android:label="@string/difficulty_swallowing_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DIZZINESS"
+        android:label="@string/dizziness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DRY_SKIN"
+        android:label="@string/dry_skin_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_EARACHES"
+        android:label="@string/earaches_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_FATIGUE"
+        android:label="@string/fatigue_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_FEVER"
+        android:label="@string/fever_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE"
+        android:label="@string/generalized_body_ache_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HAIR_LOSS"
+        android:label="@string/hair_loss_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HEADACHE"
+        android:label="@string/headache_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HEARTBURN"
+        android:label="@string/heartburn_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS"
+        android:label="@string/heart_palpitations_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HOT_FLASHES"
+        android:label="@string/hot_flashes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_INSOMNIA"
+        android:label="@string/insomnia_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_JOINT_PAIN"
+        android:label="@string/joint_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS"
+        android:label="@string/joint_stiffness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE"
+        android:label="@string/loss_of_appetite_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS"
+        android:label="@string/loss_of_consciousness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN"
+        android:label="@string/lower_back_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_MEMORY_LAPSE"
+        android:label="@string/memory_lapse_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_MOOD_CHANGE"
+        android:label="@string/mood_change_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_MUSCLE_PAIN"
+        android:label="@string/muscle_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_NAUSEA"
+        android:label="@string/nausea_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_NIGHT_SWEATS"
+        android:label="@string/night_sweats_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_PELVIC_PAIN"
+        android:label="@string/pelvic_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT"
+        android:label="@string/rapid_pounding_or_fluttering_heartbeat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE"
+        android:label="@string/reduced_capacity_for_exercise_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_RUNNY_NOSE"
+        android:label="@string/runny_nose_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH"
+        android:label="@string/shortness_of_breath_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT"
+        android:label="@string/skipped_heartbeat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SLEEPINESS"
+        android:label="@string/sleepiness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SLEEP_CHANGES"
+        android:label="@string/sleep_changes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SNEEZING"
+        android:label="@string/sneezing_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SNORE"
+        android:label="@string/snore_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SORE_THROAT"
+        android:label="@string/sore_throat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_STOMACH_ACHE"
+        android:label="@string/stomach_ache_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_STUFFY_NOSE"
+        android:label="@string/stuffy_nose_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES"
+        android:label="@string/unexplained_weight_changes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS"
+        android:label="@string/vaginal_dryness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS"
+        android:label="@string/vaginal_itchiness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_VOMITING"
+        android:label="@string/vomiting_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_WATER_RETENTION"
+        android:label="@string/water_retention_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_WHEEZING"
+        android:label="@string/wheezing_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+
+    <!-- Read permissions for wellness -->
+    <permission
+        android:name="android.permission.health.READ_MINDFULNESS"
+        android:label="@string/mindfulness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_NICOTINE_INTAKE"
+        android:label="@string/nicotine_intake_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <permission
+        android:name="android.permission.health.READ_ALCOHOL_CONSUMPTION"
+        android:label="@string/alcohol_consumption_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Write permissions -->
+    <!-- Write permissions for activities -->
+    <permission
+        android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED"
+        android:label="@string/active_calories_burned_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_ACTIVITY_INTENSITY"
+        android:label="@string/activity_intensity_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+    />
+
+    <permission
+        android:name="android.permission.health.WRITE_DISTANCE"
+        android:label="@string/distance_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_ELEVATION_GAINED"
+        android:label="@string/elevation_gained_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_EXERCISE"
+        android:label="@string/exercise_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_EXERCISE_ROUTE"
+        android:label="@string/exercise_route_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_FLOORS_CLIMBED"
+        android:label="@string/floors_climbed_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_STEPS"
+        android:label="@string/steps_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED"
+        android:label="@string/total_calories_burned_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_VO2_MAX"
+        android:label="@string/vo2_max_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_WHEELCHAIR_PUSHES"
+        android:label="@string/wheelchair_pushes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_POWER"
+        android:label="@string/power_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_SPEED"
+        android:label="@string/speed_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for measurements -->
+    <permission
+        android:name="android.permission.health.WRITE_BASAL_METABOLIC_RATE"
+        android:label="@string/basal_metabolic_rate_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_BODY_FAT"
+        android:label="@string/body_fat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_BODY_WATER_MASS"
+        android:label="@string/body_water_mass_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_BONE_MASS"
+        android:label="@string/bone_mass_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_HEIGHT"
+        android:label="@string/height_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_LEAN_BODY_MASS"
+        android:label="@string/lean_body_mass_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_WEIGHT"
+        android:label="@string/weight_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for cycle tracking -->
+    <permission
+        android:name="android.permission.health.WRITE_CERVICAL_MUCUS"
+        android:label="@string/cervical_mucus_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_INTERMENSTRUAL_BLEEDING"
+        android:label="@string/intermenstrual_bleeding_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_MENSTRUATION"
+        android:label="@string/menstruation_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_OVULATION_TEST"
+        android:label="@string/ovulation_test_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_SEXUAL_ACTIVITY"
+        android:label="@string/sexual_activity_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_MENSTRUAL_CYCLE_PHASE"
+        android:label="@string/menstrual_cycle_phase_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for nutrition -->
+    <permission
+        android:name="android.permission.health.WRITE_HYDRATION"
+        android:label="@string/hydration_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_NUTRITION"
+        android:label="@string/nutrition_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for sleep -->
+    <permission
+        android:name="android.permission.health.WRITE_SLEEP"
+        android:label="@string/sleep_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for vitals -->
+    <permission
+        android:name="android.permission.health.WRITE_BASAL_BODY_TEMPERATURE"
+        android:label="@string/basal_body_temperature_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_BLOOD_GLUCOSE"
+        android:label="@string/blood_glucose_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_BLOOD_PRESSURE"
+        android:label="@string/blood_pressure_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_BODY_TEMPERATURE"
+        android:label="@string/body_temperature_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_HEART_RATE"
+        android:label="@string/heart_rate_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_HEART_RATE_VARIABILITY"
+        android:label="@string/heart_rate_variability_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_OXYGEN_SATURATION"
+        android:label="@string/oxygen_saturation_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_RESPIRATORY_RATE"
+        android:label="@string/respiratory_rate_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_RESTING_HEART_RATE"
+        android:label="@string/resting_heart_rate_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_SKIN_TEMPERATURE"
+        android:label="@string/skin_temperature_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_PLANNED_EXERCISE"
+        android:label="@string/planned_exercise_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for personal medical records -->
+    <permission
+        android:name="android.permission.health.WRITE_MEDICAL_DATA"
+        android:label="@string/all_medical_data_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for wellness -->
+    <permission
+        android:name="android.permission.health.WRITE_MINDFULNESS"
+        android:label="@string/mindfulness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_NICOTINE_INTAKE"
+        android:label="@string/nicotine_intake_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <!-- Read permissions for symptoms -->
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_ABDOMINAL_PAIN"
+        android:label="@string/abdominal_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_ACNE"
+        android:label="@string/acne_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BACK_PAIN"
+        android:label="@string/back_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BLOATING"
+        android:label="@string/bloating_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BRAIN_FOG"
+        android:label="@string/brain_fog_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BREAST_TENDERNESS"
+        android:label="@string/breast_tenderness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BRITTLE_NAILS"
+        android:label="@string/brittle_nails_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_BURNING_MOUTH"
+        android:label="@string/burning_mouth_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CHEST_PAIN"
+        android:label="@string/chest_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CHEST_TIGHTNESS"
+        android:label="@string/chest_tightness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CHILLS"
+        android:label="@string/chills_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CONSTIPATION"
+        android:label="@string/constipation_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_COUGH"
+        android:label="@string/symptom_cough_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CRAMPS"
+        android:label="@string/cramps_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_CRAVINGS"
+        android:label="@string/cravings_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DEHYDRATION"
+        android:label="@string/dehydration_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DIARRHEA"
+        android:label="@string/diarrhea_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DIFFICULTY_SWALLOWING"
+        android:label="@string/difficulty_swallowing_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DIZZINESS"
+        android:label="@string/dizziness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_DRY_SKIN"
+        android:label="@string/dry_skin_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_EARACHES"
+        android:label="@string/earaches_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_FATIGUE"
+        android:label="@string/fatigue_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_FEVER"
+        android:label="@string/fever_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_GENERALIZED_BODY_ACHE"
+        android:label="@string/generalized_body_ache_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HAIR_LOSS"
+        android:label="@string/hair_loss_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HEADACHE"
+        android:label="@string/headache_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HEARTBURN"
+        android:label="@string/heartburn_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HEART_PALPITATIONS"
+        android:label="@string/heart_palpitations_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_HOT_FLASHES"
+        android:label="@string/hot_flashes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_INSOMNIA"
+        android:label="@string/insomnia_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_JOINT_PAIN"
+        android:label="@string/joint_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_JOINT_STIFFNESS"
+        android:label="@string/joint_stiffness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_LOSS_OF_APPETITE"
+        android:label="@string/loss_of_appetite_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_LOSS_OF_CONSCIOUSNESS"
+        android:label="@string/loss_of_consciousness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_LOWER_BACK_PAIN"
+        android:label="@string/lower_back_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_MEMORY_LAPSE"
+        android:label="@string/memory_lapse_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_MOOD_CHANGE"
+        android:label="@string/mood_change_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_MUSCLE_PAIN"
+        android:label="@string/muscle_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_NAUSEA"
+        android:label="@string/nausea_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_NIGHT_SWEATS"
+        android:label="@string/night_sweats_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_PELVIC_PAIN"
+        android:label="@string/pelvic_pain_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT"
+        android:label="@string/rapid_pounding_or_fluttering_heartbeat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE"
+        android:label="@string/reduced_capacity_for_exercise_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_RUNNY_NOSE"
+        android:label="@string/runny_nose_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SHORTNESS_OF_BREATH"
+        android:label="@string/shortness_of_breath_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SKIPPED_HEARTBEAT"
+        android:label="@string/skipped_heartbeat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SLEEPINESS"
+        android:label="@string/sleepiness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SLEEP_CHANGES"
+        android:label="@string/sleep_changes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SNEEZING"
+        android:label="@string/sneezing_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SNORE"
+        android:label="@string/snore_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_SORE_THROAT"
+        android:label="@string/sore_throat_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_STOMACH_ACHE"
+        android:label="@string/stomach_ache_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_STUFFY_NOSE"
+        android:label="@string/stuffy_nose_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES"
+        android:label="@string/unexplained_weight_changes_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_VAGINAL_DRYNESS"
+        android:label="@string/vaginal_dryness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_VAGINAL_ITCHINESS"
+        android:label="@string/vaginal_itchiness_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_VOMITING"
+        android:label="@string/vomiting_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_WATER_RETENTION"
+        android:label="@string/water_retention_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+    <permission
+        android:name="android.permission.health.READ_SYMPTOM_WHEEZING"
+        android:label="@string/wheezing_read_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH"
+        android:permissionFlags="allowedInPrivateComputeCore" />
+
+    <!-- Write permissions for symptoms -->
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN"
+        android:label="@string/abdominal_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_ACNE"
+        android:label="@string/acne_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BACK_PAIN"
+        android:label="@string/back_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BLOATING"
+        android:label="@string/bloating_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BRAIN_FOG"
+        android:label="@string/brain_fog_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS"
+        android:label="@string/breast_tenderness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS"
+        android:label="@string/brittle_nails_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH"
+        android:label="@string/burning_mouth_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CHEST_PAIN"
+        android:label="@string/chest_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS"
+        android:label="@string/chest_tightness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CHILLS"
+        android:label="@string/chills_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CONSTIPATION"
+        android:label="@string/constipation_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_COUGH"
+        android:label="@string/symptom_cough_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CRAMPS"
+        android:label="@string/cramps_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CRAVINGS"
+        android:label="@string/cravings_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DEHYDRATION"
+        android:label="@string/dehydration_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DIARRHEA"
+        android:label="@string/diarrhea_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING"
+        android:label="@string/difficulty_swallowing_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DIZZINESS"
+        android:label="@string/dizziness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DRY_SKIN"
+        android:label="@string/dry_skin_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_EARACHES"
+        android:label="@string/earaches_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_FATIGUE"
+        android:label="@string/fatigue_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_FEVER"
+        android:label="@string/fever_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE"
+        android:label="@string/generalized_body_ache_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HAIR_LOSS"
+        android:label="@string/hair_loss_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HEADACHE"
+        android:label="@string/headache_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HEARTBURN"
+        android:label="@string/heartburn_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS"
+        android:label="@string/heart_palpitations_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HOT_FLASHES"
+        android:label="@string/hot_flashes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_INSOMNIA"
+        android:label="@string/insomnia_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_JOINT_PAIN"
+        android:label="@string/joint_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS"
+        android:label="@string/joint_stiffness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE"
+        android:label="@string/loss_of_appetite_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS"
+        android:label="@string/loss_of_consciousness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN"
+        android:label="@string/lower_back_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE"
+        android:label="@string/memory_lapse_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE"
+        android:label="@string/mood_change_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN"
+        android:label="@string/muscle_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_NAUSEA"
+        android:label="@string/nausea_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS"
+        android:label="@string/night_sweats_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN"
+        android:label="@string/pelvic_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT"
+        android:label="@string/rapid_pounding_or_fluttering_heartbeat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE"
+        android:label="@string/reduced_capacity_for_exercise_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE"
+        android:label="@string/runny_nose_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH"
+        android:label="@string/shortness_of_breath_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT"
+        android:label="@string/skipped_heartbeat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SLEEPINESS"
+        android:label="@string/sleepiness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES"
+        android:label="@string/sleep_changes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SNEEZING"
+        android:label="@string/sneezing_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SNORE"
+        android:label="@string/snore_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SORE_THROAT"
+        android:label="@string/sore_throat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE"
+        android:label="@string/stomach_ache_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE"
+        android:label="@string/stuffy_nose_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES"
+        android:label="@string/unexplained_weight_changes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS"
+        android:label="@string/vaginal_dryness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS"
+        android:label="@string/vaginal_itchiness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_VOMITING"
+        android:label="@string/vomiting_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_WATER_RETENTION"
+        android:label="@string/water_retention_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_WHEEZING"
+        android:label="@string/wheezing_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Write permissions for symptoms -->
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_ABDOMINAL_PAIN"
+        android:label="@string/abdominal_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_ACNE"
+        android:label="@string/acne_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BACK_PAIN"
+        android:label="@string/back_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BLOATING"
+        android:label="@string/bloating_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BRAIN_FOG"
+        android:label="@string/brain_fog_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BREAST_TENDERNESS"
+        android:label="@string/breast_tenderness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BRITTLE_NAILS"
+        android:label="@string/brittle_nails_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_BURNING_MOUTH"
+        android:label="@string/burning_mouth_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CHEST_PAIN"
+        android:label="@string/chest_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CHEST_TIGHTNESS"
+        android:label="@string/chest_tightness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CHILLS"
+        android:label="@string/chills_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CONSTIPATION"
+        android:label="@string/constipation_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_COUGH"
+        android:label="@string/symptom_cough_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CRAMPS"
+        android:label="@string/cramps_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_CRAVINGS"
+        android:label="@string/cravings_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DEHYDRATION"
+        android:label="@string/dehydration_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DIARRHEA"
+        android:label="@string/diarrhea_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DIFFICULTY_SWALLOWING"
+        android:label="@string/difficulty_swallowing_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DIZZINESS"
+        android:label="@string/dizziness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_DRY_SKIN"
+        android:label="@string/dry_skin_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_EARACHES"
+        android:label="@string/earaches_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_FATIGUE"
+        android:label="@string/fatigue_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_FEVER"
+        android:label="@string/fever_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_GENERALIZED_BODY_ACHE"
+        android:label="@string/generalized_body_ache_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HAIR_LOSS"
+        android:label="@string/hair_loss_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HEADACHE"
+        android:label="@string/headache_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HEARTBURN"
+        android:label="@string/heartburn_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HEART_PALPITATIONS"
+        android:label="@string/heart_palpitations_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_HOT_FLASHES"
+        android:label="@string/hot_flashes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_INSOMNIA"
+        android:label="@string/insomnia_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_JOINT_PAIN"
+        android:label="@string/joint_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_JOINT_STIFFNESS"
+        android:label="@string/joint_stiffness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_LOSS_OF_APPETITE"
+        android:label="@string/loss_of_appetite_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_LOSS_OF_CONSCIOUSNESS"
+        android:label="@string/loss_of_consciousness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_LOWER_BACK_PAIN"
+        android:label="@string/lower_back_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_MEMORY_LAPSE"
+        android:label="@string/memory_lapse_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_MOOD_CHANGE"
+        android:label="@string/mood_change_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_MUSCLE_PAIN"
+        android:label="@string/muscle_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_NAUSEA"
+        android:label="@string/nausea_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_NIGHT_SWEATS"
+        android:label="@string/night_sweats_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_PELVIC_PAIN"
+        android:label="@string/pelvic_pain_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_RAPID_POUNDING_OR_FLUTTERING_HEARTBEAT"
+        android:label="@string/rapid_pounding_or_fluttering_heartbeat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_REDUCED_CAPACITY_FOR_EXERCISE"
+        android:label="@string/reduced_capacity_for_exercise_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_RUNNY_NOSE"
+        android:label="@string/runny_nose_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SHORTNESS_OF_BREATH"
+        android:label="@string/shortness_of_breath_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SKIPPED_HEARTBEAT"
+        android:label="@string/skipped_heartbeat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SLEEPINESS"
+        android:label="@string/sleepiness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SLEEP_CHANGES"
+        android:label="@string/sleep_changes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SNEEZING"
+        android:label="@string/sneezing_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SNORE"
+        android:label="@string/snore_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_SORE_THROAT"
+        android:label="@string/sore_throat_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_STOMACH_ACHE"
+        android:label="@string/stomach_ache_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_STUFFY_NOSE"
+        android:label="@string/stuffy_nose_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_UNEXPLAINED_WEIGHT_CHANGES"
+        android:label="@string/unexplained_weight_changes_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_VAGINAL_DRYNESS"
+        android:label="@string/vaginal_dryness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_VAGINAL_ITCHINESS"
+        android:label="@string/vaginal_itchiness_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_VOMITING"
+        android:label="@string/vomiting_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_WATER_RETENTION"
+        android:label="@string/water_retention_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+    <permission
+        android:name="android.permission.health.WRITE_SYMPTOM_WHEEZING"
+        android:label="@string/wheezing_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <permission
+        android:name="android.permission.health.WRITE_ALCOHOL_CONSUMPTION"
+        android:label="@string/alcohol_consumption_write_content_description"
+        android:protectionLevel="dangerous"
+        android:permissionGroup="android.permission-group.HEALTH" />
+
+    <!-- Merged from ManageHealthPermissionsManifest.xml -->
+    <permission
+        android:name="android.permission.MANAGE_HEALTH_PERMISSIONS"
+        android:protectionLevel="signature" />
+
+    <permission-group
+        android:name="android.permission-group.HEALTH"
+        android:priority="100"
+        android:icon="@drawable/ic_health_connect"
+        android:label="@string/permgrouplab_health"
+        android:description="@string/permgroupdesc_health" />
+
+    <!-- Merged from ManageHealthDataManifest.xml -->
+    <permission
+        android:name="android.permission.MANAGE_HEALTH_DATA"
+        android:protectionLevel="signature|privileged" />
+
+    <!-- Merged from StartCloudBackupAndRestoreSettingsManifest.xml -->
+    <permission
+        android:name="android.permission.health.START_BACKUP_RESTORE_SETTINGS"
+        android:protectionLevel="signature" />
+
+    <!-- Merged from StartOnboardingManifest.xml -->
+    <permission
+        android:name="android.permission.health.START_ONBOARDING"
+        android:protectionLevel="signature" />
 </manifest>
