@@ -66,6 +66,7 @@ filegroup {
 
 java_defaults {
     name: "health-connect-controller-tests-default",
+    enable_ksp: true,
     srcs: [
         ":healthconnect-test-srcs",
         ":fake-use-cases-tests-srcs",
