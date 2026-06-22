@@ -58,6 +58,7 @@ import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthfitness.flags.AconfigFlagHelper
+import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -583,24 +584,31 @@ constructor(
         anyReadPermissionsGranted =
             anyFitnessReadPermissionsGranted || anyMedicalReadPermissionsGranted
 
-        historyAccessGranted =
-            grantedPermissions.any { permission -> isHistoryReadPermission(permission) }
+        historyAccessGranted = grantedPermissions.any { permission ->
+            isHistoryReadPermission(permission)
+        }
         var validPermissions =
             when (val result = loadDeclaredHealthPermissionUseCase(packageName)) {
                 is UseCaseResults.Success -> result.data
                 else -> emptyList()
             }
-        // On Wear, only the system permissions are considered valid to be requested.
-        if (deviceUtils.isWearPermissionsMode(context)) {
+        // On devices or profiles that only support system health permissions, only those
+        // permissions are considered valid to be requested.
+        val onlySupportsSystemHealthPermissions =
+            if (Flags.deviceUtilsProfileFix()) {
+                deviceUtils.areOnlyHealthPermissionsAvailable(context)
+            } else {
+                deviceUtils.isWearPermissionsMode(context)
+            }
+        if (onlySupportsSystemHealthPermissions) {
             val allowedPermissionsToRequest =
                 healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                     it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
                 }
 
-            validPermissions =
-                validPermissions.filter { permission ->
-                    allowedPermissionsToRequest.contains(permission)
-                }
+            validPermissions = validPermissions.filter { permission ->
+                allowedPermissionsToRequest.contains(permission)
+            }
         }
         anyMedicalPermissionsDeclared = validPermissions.any { isMedicalPermission(it) }
 

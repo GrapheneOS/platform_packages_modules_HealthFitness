@@ -24,9 +24,9 @@ import android.health.connect.aidl.IHealthConnectService;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.common.DeviceUtilsImpl;
 
-/**
- * Class for performing registration for Health services.
- */
+import com.android.healthfitness.flags.Flags;
+
+/** Class for performing registration for Health services. */
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
 public class HealthServicesInitializer {
     private HealthServicesInitializer() {}
@@ -56,11 +56,22 @@ public class HealthServicesInitializer {
     private static boolean shouldReturnHealthConnectManager(Context context) {
         DeviceUtils deviceUtils = new DeviceUtilsImpl();
 
-        if (deviceUtils.isWearPermissionsMode(context)) {
-            return context.checkSelfPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
-                    == PackageManager.PERMISSION_GRANTED;
-        }
+        if (Flags.deviceUtilsProfileFix()) {
+            if (deviceUtils.isHealthConnectFullyAvailable(context)) {
+                return true;
+            }
+            if (deviceUtils.areHealthPermissionsAvailable(context)) {
+                return context.checkSelfPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
+                        == PackageManager.PERMISSION_GRANTED;
+            }
+            return false;
+        } else {
+            if (deviceUtils.isWearPermissionsMode(context)) {
+                return context.checkSelfPermission(HealthPermissions.MANAGE_HEALTH_PERMISSIONS)
+                        == PackageManager.PERMISSION_GRANTED;
+            }
 
-        return deviceUtils.areHealthPermissionsAvailable(context);
+            return deviceUtils.areHealthPermissionsAvailable(context);
+        }
     }
 }

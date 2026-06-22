@@ -19,9 +19,7 @@ package android.health.connect.common;
 import android.annotation.Hide;
 import android.content.Context;
 
-/**
- * Utility methods for device information.
- */
+/** Utility methods for device information. */
 @Hide
 public interface DeviceUtils {
     /** Returns true if HealthConnect is fully available (permissions and data APIs) */
@@ -29,6 +27,9 @@ public interface DeviceUtils {
 
     /** Returns true if health connect permissions are available. */
     boolean areHealthPermissionsAvailable(Context context);
+
+    /** Returns true if only health permissions are available (e.g., on watch or profile). */
+    boolean areOnlyHealthPermissionsAvailable(Context context);
 
     /** Returns true if only health connect permissions are available on watch. */
     boolean isWearPermissionsMode(Context context);

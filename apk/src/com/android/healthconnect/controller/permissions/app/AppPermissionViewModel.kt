@@ -291,7 +291,13 @@ constructor(
         healthPermissionsList = loadAppPermissionsStatusUseCase.invoke(packageName)
         // On devices that support permissions only, like Wear devices, there are only a subset
         // of permissions supported.
-        if (deviceUtils.isWearPermissionsMode(context)) {
+        val onlySupportsSystemHealthPermissions =
+            if (Flags.deviceUtilsProfileFix()) {
+                deviceUtils.areOnlyHealthPermissionsAvailable(context)
+            } else {
+                deviceUtils.isWearPermissionsMode(context)
+            }
+        if (onlySupportsSystemHealthPermissions) {
             val allowedPermissionsToRequest: Set<String> =
                 healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                     it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)
@@ -344,7 +350,13 @@ constructor(
 
         var grantedPermissions =
             loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
-        if (deviceUtils.isWearPermissionsMode(context)) {
+        val onlySupportsSystemHealthPermissions =
+            if (Flags.deviceUtilsProfileFix()) {
+                deviceUtils.areOnlyHealthPermissionsAvailable(context)
+            } else {
+                deviceUtils.isWearPermissionsMode(context)
+            }
+        if (onlySupportsSystemHealthPermissions) {
             val allowedPermissionsToRequest: Set<String> =
                 healthPermissionReader.getSystemHealthPermissions().toMutableSet().also {
                     it.add(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND)

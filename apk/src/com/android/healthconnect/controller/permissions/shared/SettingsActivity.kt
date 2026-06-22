@@ -37,6 +37,7 @@ import com.android.healthconnect.controller.permissions.connectedapps.wear.WearS
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
+import com.android.healthfitness.flags.Flags
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -58,17 +59,32 @@ class SettingsActivity : Hilt_SettingsActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (deviceUtils.isWearPermissionsMode(this)) {
-            startActivity(getWearTargetIntent())
-            finish()
-            return
-        }
+        if (Flags.deviceUtilsProfileFix()) {
+            // Allow profiles, as health permissions can be used outside Health Connect.
+            if (!deviceUtils.areHealthPermissionsAvailable(this)) {
+                Log.e(TAG, "Health connect is not available for this hardware, finishing!")
+                finish()
+                return
+            }
 
-        // Allow profiles, as health permissions can be used outside Health Connect.
-        if (!deviceUtils.areHealthPermissionsAvailable(this)) {
-            Log.e(TAG, "Health connect is not available for this hardware, finishing!")
-            finish()
-            return
+            if (deviceUtils.isWearPermissionsMode(this)) {
+                startActivity(getWearTargetIntent())
+                finish()
+                return
+            }
+        } else {
+            if (deviceUtils.isWearPermissionsMode(this)) {
+                startActivity(getWearTargetIntent())
+                finish()
+                return
+            }
+
+            // Allow profiles, as health permissions can be used outside Health Connect.
+            if (!deviceUtils.areHealthPermissionsAvailable(this)) {
+                Log.e(TAG, "Health connect is not available for this hardware, finishing!")
+                finish()
+                return
+            }
         }
 
         if (maybeRedirectIntoTwoPaneSettings(this)) {
