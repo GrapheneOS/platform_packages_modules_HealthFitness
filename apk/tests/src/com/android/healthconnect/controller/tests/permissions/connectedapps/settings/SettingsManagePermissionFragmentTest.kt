@@ -17,7 +17,6 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps.set
 
 import android.health.connect.HealthConnectManager
 import android.os.Bundle
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
@@ -42,6 +41,7 @@ import com.android.healthconnect.controller.shared.app.ConnectedAppMetadata
 import com.android.healthconnect.controller.shared.app.ConnectedAppStatus.ALLOWED
 import com.android.healthconnect.controller.shared.app.ConnectedAppStatus.DENIED
 import com.android.healthconnect.controller.shared.app.ConnectedAppStatus.INACTIVE
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_2
@@ -58,7 +58,6 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -222,9 +221,7 @@ class SettingsManagePermissionFragmentTest {
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-            // Needed to makes sure activity has finished
-            scenario.result
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 
@@ -269,9 +266,7 @@ class SettingsManagePermissionFragmentTest {
             verify(healthConnectLogger)
                 .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-            // Needed to makes sure activity has finished
-            scenario.result
-            eventually { assertEquals(Lifecycle.State.DESTROYED, scenario.state) }
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 }
