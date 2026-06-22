@@ -50,6 +50,7 @@ import android.util.ArraySet;
 import android.util.Slog;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
+import com.android.healthfitness.flags.Flags;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
@@ -534,15 +535,18 @@ public final class HealthConnectPermissionHelper {
 
         final long token = Binder.clearCallingIdentity();
         try {
-            boolean isWearPermissionMode = mDeviceUtils.isWearPermissionsMode(mContext);
+            boolean onlySupportsSystemHealthPermissions =
+                    Flags.deviceUtilsProfileFix()
+                            ? mDeviceUtils.areOnlyHealthPermissionsAvailable(mContext)
+                            : mDeviceUtils.isWearPermissionsMode(mContext);
             Set<PackageInfo> packagesWithLegacyIntent =
-                    isWearPermissionMode
+                    onlySupportsSystemHealthPermissions
                             ? Collections.emptySet()
                             : PackageInfoUtils.getPackagesWithLegacyIntent(mContext, user);
 
             List<PackageInfo> packagesWithPermissions =
                     getPackagesWithPermissions(
-                            packagesWithLegacyIntent, isWearPermissionMode, user);
+                            packagesWithLegacyIntent, onlySupportsSystemHealthPermissions, user);
 
             Set<Long> appIdsWithPhrData = mMedicalDataSourceHelper.getAllContributorAppInfoIds();
             Set<String> appsWithData =
@@ -553,7 +557,7 @@ public final class HealthConnectPermissionHelper {
                     packagesWithPermissions,
                     packagesWithLegacyIntent,
                     appsWithData,
-                    isWearPermissionMode,
+                    onlySupportsSystemHealthPermissions,
                     validPackages);
 
             // Also add packages that have contributed data to Health Connect but no longer declare
@@ -597,7 +601,7 @@ public final class HealthConnectPermissionHelper {
             List<PackageInfo> packagesWithPermissions,
             Set<PackageInfo> packagesWithLegacyIntent,
             Collection<String> appsWithData,
-            boolean isWearPermissionMode,
+            boolean onlySupportsSystemHealthPermissions,
             List<HealthApp> validPackages) {
         Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
         Set<String> additionalPermissions = HealthPermissions.getAllAdditionalPermissions();
@@ -619,7 +623,7 @@ public final class HealthConnectPermissionHelper {
                                 mPackageManager,
                                 packageInfo.packageName,
                                 mContext,
-                                /* filterSystemPermissions= */ isWearPermissionMode);
+                                /* filterSystemPermissions= */ onlySupportsSystemHealthPermissions);
                 packageFlags =
                         uidToPackageFlags.getOrDefault(
                                 packageInfo.applicationInfo.uid, Collections.emptyMap());
@@ -629,7 +633,7 @@ public final class HealthConnectPermissionHelper {
                                 mContext,
                                 packageInfo,
                                 /* includeImplicit= */ true,
-                                /* filterSystemPermissions= */ isWearPermissionMode);
+                                /* filterSystemPermissions= */ onlySupportsSystemHealthPermissions);
             }
 
             boolean isLegacyPackage = isLegacyPackage(packageInfo, packagesWithLegacyIntent);
@@ -639,6 +643,7 @@ public final class HealthConnectPermissionHelper {
             if (!isLegacyPackage && validPermissions.isEmpty()) {
                 continue;
             }
+
 
             validPackages.add(
                     getHealthApp(
@@ -655,10 +660,10 @@ public final class HealthConnectPermissionHelper {
 
     private List<PackageInfo> getPackagesWithPermissions(
             Collection<PackageInfo> packagesWithLegacyIntent,
-            boolean isWearPermissionMode,
+            boolean onlySupportsSystemHealthPermissions,
             UserHandle user) {
         List<PackageInfo> compatiblePackages;
-        if (isWearPermissionMode) {
+        if (onlySupportsSystemHealthPermissions) {
             compatiblePackages =
                     mPackageInfoUtils.getPackagesRequestingSystemHealthPermissions(mContext, user);
         } else {
@@ -703,7 +708,7 @@ public final class HealthConnectPermissionHelper {
                     compatiblePackages.stream()
                             .filter(
                                     packageInfo ->
-                                            isWearPermissionMode
+                                            mDeviceUtils.isWearPermissionsMode(mContext)
                                                     || isLegacyPackage(
                                                             packageInfo, packagesWithLegacyIntent)
                                                     || !shouldEnforcePermissionUsageIntent(

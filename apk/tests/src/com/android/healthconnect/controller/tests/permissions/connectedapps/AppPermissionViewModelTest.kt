@@ -57,6 +57,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TestObserver
 import com.android.healthconnect.controller.tests.utils.di.FakeGetGrantedHealthPermissionsUseCase
+import com.android.healthfitness.flags.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX
 import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -383,8 +384,9 @@ class AppPermissionViewModelTest {
     }
 
     @Test
-    fun whenPackageSupported_hardwareOnlySupportsPermissions_loadOnlySystemPermissions() = runTest {
+    fun whenPackageSupported_onlyHealthPermissionsAvailable_loadOnlySystemPermissions() = runTest {
         whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
+        whenever(deviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true)
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
         whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(
@@ -598,14 +600,16 @@ class AppPermissionViewModelTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    fun whenPackageNotSupported_wearReturnsOnlySystemPermissions_loadOnlyGrantedPermissions() =
+    @EnableFlags(FLAG_DEVICE_UTILS_PROFILE_FIX)
+    fun whenPackageNotSupported_onlyHealthPermissionsAvailable_loadOnlyGrantedPermissions() =
         runTest {
-            whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
+            whenever(deviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true)
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(false)
             whenever(healthPermissionReader.getValidHealthPermissions(any()))
                 .thenReturn(
                     listOf(
                         readHeartRatePermission,
+                        readSkinTemperaturePermission,
                         readNutritionPermission,
                         readImmunization,
                         writeSleepPermission,
@@ -3426,6 +3430,7 @@ class AppPermissionViewModelTest {
     @Test
     fun isPackageSupported_whenHardwareOnlySupportsPermissions_returnsTrue() = runTest {
         whenever(deviceUtils.isWearPermissionsMode(any())).thenReturn(true)
+        whenever(deviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true)
 
         assertThat(appPermissionViewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).isTrue()
         verify(healthPermissionReader, never()).isRationaleIntentDeclared(any())

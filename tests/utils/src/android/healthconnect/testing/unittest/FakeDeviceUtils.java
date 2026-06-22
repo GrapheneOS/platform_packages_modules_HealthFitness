@@ -63,6 +63,11 @@ public class FakeDeviceUtils implements DeviceUtils {
     }
 
     @Override
+    public boolean areOnlyHealthPermissionsAvailable(Context context) {
+        return mAreHealthPermissionsAvailable && !mIsHealthConnectFullyAvailable;
+    }
+
+    @Override
     public boolean isWearPermissionsMode(Context context) {
         return mIsWearPermissionsMode;
     }
