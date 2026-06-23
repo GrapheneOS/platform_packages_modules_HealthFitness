@@ -29,4 +29,66 @@ interface DeletionUseCaseModule {
     @Binds
     @Singleton
     fun bindsDeleteEntriesUseCase(useCase: DeleteEntriesUseCase): IDeleteEntriesUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteAllFitnessDataUseCase(
+        useCase: DeleteAllFitnessDataUseCase
+    ): IDeleteAllFitnessDataUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteAllMedicalDataUseCase(
+        useCase: DeleteAllMedicalDataUseCase
+    ): IDeleteAllMedicalDataUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteAllDataUseCase(useCase: DeleteAllDataUseCase): IDeleteAllDataUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteAllSymptomsDataFromInactiveAppUseCase(
+        useCase: DeleteAllSymptomsDataFromInactiveAppUseCase
+    ): IDeleteAllSymptomsDataFromInactiveAppUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteAppDataUseCase(useCase: DeleteAppDataUseCase): IDeleteAppDataUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteFitnessPermissionTypesFromAppUseCase(
+        useCase: DeleteFitnessPermissionTypesFromAppUseCase
+    ): IDeleteFitnessPermissionTypesFromAppUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteFitnessPermissionTypesUseCase(
+        useCase: DeleteFitnessPermissionTypesUseCase
+    ): IDeleteFitnessPermissionTypesUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteMedicalPermissionTypesFromAppUseCase(
+        useCase: DeleteMedicalPermissionTypesFromAppUseCase
+    ): IDeleteMedicalPermissionTypesFromAppUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeleteMedicalPermissionTypesUseCase(
+        useCase: DeleteMedicalPermissionTypesUseCase
+    ): IDeleteMedicalPermissionTypesUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeletePermissionTypesFromAppUseCase(
+        useCase: DeletePermissionTypesFromAppUseCase
+    ): IDeletePermissionTypesFromAppUseCase
+
+    @Binds
+    @Singleton
+    fun bindsDeletePermissionTypesUseCase(
+        useCase: DeletePermissionTypesUseCase
+    ): IDeletePermissionTypesUseCase
 }

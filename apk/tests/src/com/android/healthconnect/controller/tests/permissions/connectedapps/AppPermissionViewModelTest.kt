@@ -42,7 +42,6 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Me
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.permissions.request.PermissionGroupKey
-import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteAppData
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppDataUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
@@ -138,7 +137,7 @@ class AppPermissionViewModelTest {
         FitnessPermission(FitnessPermissionType.DISTANCE, PermissionsAccessType.WRITE)
     private val writeMedicalData = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
 
-    @Captor lateinit var appDataCaptor: ArgumentCaptor<DeleteAppData>
+    @Captor lateinit var appDataCaptor: ArgumentCaptor<DeleteAppDataUseCase.Input>
 
     @Before
     fun setup() {

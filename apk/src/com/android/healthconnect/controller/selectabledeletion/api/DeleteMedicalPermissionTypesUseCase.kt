@@ -17,14 +17,18 @@ package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.DeleteMedicalResourcesRequest
 import android.health.connect.HealthConnectManager
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.toMedicalResourceType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Use case to delete all medical resources from the given permission type (e.g. Immunization). */
 @Singleton
@@ -33,17 +37,25 @@ class DeleteMedicalPermissionTypesUseCase
 constructor(
     private val healthConnectManager: HealthConnectManager,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
+) :
+    BaseUseCase<DeleteHealthPermissionTypes, Unit>(dispatcher),
+    IDeleteMedicalPermissionTypesUseCase {
 
-    suspend operator fun invoke(deletePermissionTypes: DeleteHealthPermissionTypes) {
+    override suspend fun execute(input: DeleteHealthPermissionTypes) {
         val deleteRequest = DeleteMedicalResourcesRequest.Builder()
-        deletePermissionTypes.healthPermissionTypes.filterIsInstance<MedicalPermissionType>().map {
-            permissionType ->
+        input.healthPermissionTypes.filterIsInstance<MedicalPermissionType>().map { permissionType
+            ->
             deleteRequest.addMedicalResourceType(toMedicalResourceType(permissionType))
         }
 
-        withContext(dispatcher) {
-            healthConnectManager.deleteMedicalResources(deleteRequest.build(), Runnable::run) {}
+        suspendCancellableCoroutine<Void?> { continuation ->
+            healthConnectManager.deleteMedicalResources(
+                deleteRequest.build(),
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
     }
 }
+
+interface IDeleteMedicalPermissionTypesUseCase : UseCaseContract<DeleteHealthPermissionTypes, Unit>

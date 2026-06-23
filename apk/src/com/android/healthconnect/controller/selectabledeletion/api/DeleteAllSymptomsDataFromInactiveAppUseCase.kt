@@ -19,13 +19,16 @@ import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.SymptomRecord
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Use case to delete all symptom records from a specific inactive app. */
 @Singleton
@@ -34,7 +37,9 @@ class DeleteAllSymptomsDataFromInactiveAppUseCase
 constructor(
     private val healthConnectManager: HealthConnectManager,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
-) : BaseUseCase<DeletionType.DeleteAllSymptomsDataFromInactiveApp, Unit>(dispatcher) {
+) :
+    BaseUseCase<DeletionType.DeleteAllSymptomsDataFromInactiveApp, Unit>(dispatcher),
+    IDeleteAllSymptomsDataFromInactiveAppUseCase {
 
     override suspend fun execute(input: DeletionType.DeleteAllSymptomsDataFromInactiveApp) {
         val deleteRequest =
@@ -43,8 +48,15 @@ constructor(
                 .addDataOrigin(DataOrigin.Builder().setPackageName(input.packageName).build())
                 .build()
 
-        withContext(dispatcher) {
-            healthConnectManager.deleteRecords(deleteRequest, Runnable::run) {}
+        suspendCancellableCoroutine<Void?> { continuation ->
+            healthConnectManager.deleteRecords(
+                deleteRequest,
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
     }
 }
+
+interface IDeleteAllSymptomsDataFromInactiveAppUseCase :
+    UseCaseContract<DeletionType.DeleteAllSymptomsDataFromInactiveApp, Unit>

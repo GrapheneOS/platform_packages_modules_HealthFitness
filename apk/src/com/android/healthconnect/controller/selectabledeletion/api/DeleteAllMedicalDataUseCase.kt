@@ -17,16 +17,20 @@ package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.permissions.api.IGetHealthAppsUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.MedicalDataSourceReader
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthfitness.flags.AconfigFlagHelper
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Use case to delete all [MedicalDataSource]s and corresponding [MedicalResource]s stored in Health
@@ -41,18 +45,21 @@ constructor(
     private val medicalDataSourceReader: MedicalDataSourceReader,
     private val getHealthAppsUseCase: IGetHealthAppsUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
-    suspend fun invoke() =
-        withContext(dispatcher) {
-            appsWithMedicalPermissions()
-                .flatMap { medicalDataSourceReader.fromPackageName(it) }
-                .forEach { dataSource ->
+) : BaseUseCase<Unit, Unit>(dispatcher), IDeleteAllMedicalDataUseCase {
+
+    override suspend fun execute(input: Unit) {
+        appsWithMedicalPermissions()
+            .flatMap { medicalDataSourceReader.fromPackageName(it) }
+            .forEach { dataSource ->
+                suspendCancellableCoroutine<Void?> { continuation ->
                     healthConnectManager.deleteMedicalDataSourceWithData(
                         dataSource.id,
-                        Runnable::run,
-                    ) {}
+                        dispatcher.asExecutor(),
+                        continuation.asOutcomeReceiver(),
+                    )
                 }
-        }
+            }
+    }
 
     private suspend fun appsWithMedicalPermissions(): List<String> {
         return if (!AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
@@ -75,3 +82,5 @@ constructor(
         }
     }
 }
+
+interface IDeleteAllMedicalDataUseCase : UseCaseContract<Unit, Unit>

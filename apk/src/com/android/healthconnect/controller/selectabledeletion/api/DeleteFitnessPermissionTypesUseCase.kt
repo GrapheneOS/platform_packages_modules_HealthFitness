@@ -19,15 +19,19 @@ import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.SymptomRecord
 import android.health.connect.internal.datatypes.utils.SymptomTypePermissionMapper
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Use case to delete all fitness records from the given permission type (e.g. Steps). */
 @Singleton
@@ -36,13 +40,15 @@ class DeleteFitnessPermissionTypesUseCase
 constructor(
     private val healthConnectManager: HealthConnectManager,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
+) :
+    BaseUseCase<DeleteHealthPermissionTypes, Unit>(dispatcher),
+    IDeleteFitnessPermissionTypesUseCase {
 
-    suspend operator fun invoke(deletePermissionTypes: DeleteHealthPermissionTypes) {
+    override suspend fun execute(input: DeleteHealthPermissionTypes) {
         val deleteRequest = DeleteUsingFiltersRequest.Builder()
         var deleteAllSymptoms = false
 
-        deletePermissionTypes.healthPermissionTypes.forEach { permissionType ->
+        input.healthPermissionTypes.forEach { permissionType ->
             when (permissionType) {
                 is FitnessPermissionType -> {
                     if (SymptomTypePermissionMapper.isSymptomCategory(permissionType.category)) {
@@ -64,8 +70,14 @@ constructor(
             deleteRequest.addRecordType(SymptomRecord::class.java)
         }
 
-        withContext(dispatcher) {
-            healthConnectManager.deleteRecords(deleteRequest.build(), Runnable::run) {}
+        suspendCancellableCoroutine<Void?> { continuation ->
+            healthConnectManager.deleteRecords(
+                deleteRequest.build(),
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
     }
 }
+
+interface IDeleteFitnessPermissionTypesUseCase : UseCaseContract<DeleteHealthPermissionTypes, Unit>

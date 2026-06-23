@@ -27,11 +27,13 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionType.Dele
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypesFromApp
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteInactiveAppData
-import com.android.healthconnect.controller.selectabledeletion.api.DeleteAllSymptomsDataFromInactiveAppUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppDataUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesFromAppUseCase
-import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesUseCase
+import com.android.healthconnect.controller.selectabledeletion.api.IDeleteAllSymptomsDataFromInactiveAppUseCase
+import com.android.healthconnect.controller.selectabledeletion.api.IDeleteAppDataUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.IDeleteEntriesUseCase
+import com.android.healthconnect.controller.selectabledeletion.api.IDeletePermissionTypesFromAppUseCase
+import com.android.healthconnect.controller.selectabledeletion.api.IDeletePermissionTypesUseCase
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -42,12 +44,12 @@ import kotlinx.coroutines.launch
 class DeletionViewModel
 @Inject
 constructor(
-    private val deleteAppDataUseCase: DeleteAppDataUseCase,
-    private val deletePermissionTypesUseCase: DeletePermissionTypesUseCase,
+    private val deleteAppDataUseCase: IDeleteAppDataUseCase,
+    private val deletePermissionTypesUseCase: IDeletePermissionTypesUseCase,
     private val deleteEntriesUseCase: IDeleteEntriesUseCase,
-    private val deletePermissionTypesFromAppUseCase: DeletePermissionTypesFromAppUseCase,
+    private val deletePermissionTypesFromAppUseCase: IDeletePermissionTypesFromAppUseCase,
     private val deleteAllSymptomsDataFromInactiveAppUseCase:
-        DeleteAllSymptomsDataFromInactiveAppUseCase,
+        IDeleteAllSymptomsDataFromInactiveAppUseCase,
 ) : ViewModel() {
 
     companion object {
@@ -105,9 +107,14 @@ constructor(
 
                 when (currentDeletionType) {
                     is DeleteHealthPermissionTypes -> {
-                        deletePermissionTypesUseCase.invoke(currentDeletionType)
-                        delay(defaultDelay)
-                        _permissionTypesReloadNeeded.postValue(true)
+                        val result = deletePermissionTypesUseCase.invoke(currentDeletionType)
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _permissionTypesReloadNeeded.postValue(true)
+                            }
+                        }
                     }
 
                     is DeleteEntries -> {
@@ -115,18 +122,29 @@ constructor(
 
                         when (result) {
                             is UseCaseResults.Failed -> throw result.exception
-                            is UseCaseResults.Success -> _entriesReloadNeeded.postValue(true)
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _entriesReloadNeeded.postValue(true)
+                            }
                         }
                     }
 
                     is DeleteHealthPermissionTypesFromApp -> {
-                        deletePermissionTypesFromAppUseCase.invoke(
-                            currentDeletionType.packageName,
-                            currentDeletionType.healthPermissionTypes,
-                            removePermissions,
-                        )
-                        delay(defaultDelay)
-                        _appPermissionTypesReloadNeeded.postValue(true)
+                        val result =
+                            deletePermissionTypesFromAppUseCase.invoke(
+                                DeletePermissionTypesFromAppUseCase.Input(
+                                    currentDeletionType.packageName,
+                                    currentDeletionType.healthPermissionTypes,
+                                    removePermissions,
+                                )
+                            )
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _appPermissionTypesReloadNeeded.postValue(true)
+                            }
+                        }
                     }
 
                     is DeleteEntriesFromApp -> {
@@ -135,29 +153,58 @@ constructor(
 
                         when (result) {
                             is UseCaseResults.Failed -> throw result.exception
-                            is UseCaseResults.Success -> _appEntriesReloadNeeded.postValue(true)
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _appEntriesReloadNeeded.postValue(true)
+                            }
                         }
                     }
 
                     is DeleteAppData -> {
-                        deleteAppDataUseCase.invoke(currentDeletionType)
-                        delay(defaultDelay)
-                        _connectedAppsReloadNeeded.postValue(true)
+                        val result =
+                            deleteAppDataUseCase.invoke(
+                                DeleteAppDataUseCase.Input(
+                                    currentDeletionType,
+                                    removePermissions = false,
+                                )
+                            )
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _connectedAppsReloadNeeded.postValue(true)
+                            }
+                        }
                     }
 
                     is DeleteInactiveAppData -> {
-                        deletePermissionTypesFromAppUseCase.invoke(
-                            currentDeletionType.packageName,
-                            setOf(currentDeletionType.healthPermissionType),
-                        )
-                        delay(defaultDelay)
-                        _inactiveAppsReloadNeeded.postValue(true)
+                        val result =
+                            deletePermissionTypesFromAppUseCase.invoke(
+                                DeletePermissionTypesFromAppUseCase.Input(
+                                    currentDeletionType.packageName,
+                                    setOf(currentDeletionType.healthPermissionType),
+                                    removePermissions = false,
+                                )
+                            )
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _inactiveAppsReloadNeeded.postValue(true)
+                            }
+                        }
                     }
 
                     is DeleteAllSymptomsDataFromInactiveApp -> {
-                        deleteAllSymptomsDataFromInactiveAppUseCase.invoke(currentDeletionType)
-                        delay(defaultDelay)
-                        _inactiveAppsReloadNeeded.postValue(true)
+                        val result =
+                            deleteAllSymptomsDataFromInactiveAppUseCase.invoke(currentDeletionType)
+                        when (result) {
+                            is UseCaseResults.Failed -> throw result.exception
+                            is UseCaseResults.Success -> {
+                                delay(defaultDelay)
+                                _inactiveAppsReloadNeeded.postValue(true)
+                            }
+                        }
                     }
                 }
                 _deletionProgress.postValue(DeletionProgress.COMPLETED)

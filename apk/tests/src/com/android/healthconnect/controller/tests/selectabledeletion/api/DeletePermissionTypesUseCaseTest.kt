@@ -15,14 +15,13 @@
  */
 package com.android.healthconnect.controller.tests.selectabledeletion.api
 
-import android.health.connect.DeleteUsingFiltersRequest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
-import com.android.healthconnect.controller.selectabledeletion.api.DeleteFitnessPermissionTypesUseCase
-import com.android.healthconnect.controller.selectabledeletion.api.DeleteMedicalPermissionTypesUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesUseCase
+import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
+import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.Dispatchers
@@ -33,12 +32,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentCaptor
-import org.mockito.Captor
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
-import org.mockito.Mockito.verifyNoMoreInteractions
-import org.mockito.MockitoAnnotations
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
@@ -47,18 +40,17 @@ class DeletePermissionTypesUseCaseTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
 
+    private val deleteFitnessPermissionTypesUseCase = FakeDeleteFitnessPermissionTypesUseCase()
+    private val deleteMedicalPermissionTypesUseCase = FakeDeleteMedicalPermissionTypesUseCase()
+
+    @get:Rule
+    val fakeUseCaseRule =
+        FakeUseCaseRule(deleteFitnessPermissionTypesUseCase, deleteMedicalPermissionTypesUseCase)
+
     private lateinit var useCase: DeletePermissionTypesUseCase
-
-    private val deleteFitnessPermissionTypesUseCase: DeleteFitnessPermissionTypesUseCase =
-        mock(DeleteFitnessPermissionTypesUseCase::class.java)
-    private val deleteMedicalPermissionTypesUseCase: DeleteMedicalPermissionTypesUseCase =
-        mock(DeleteMedicalPermissionTypesUseCase::class.java)
-
-    @Captor lateinit var filtersCaptor: ArgumentCaptor<DeleteUsingFiltersRequest>
 
     @Before
     fun setup() {
-        MockitoAnnotations.initMocks(this)
         useCase =
             DeletePermissionTypesUseCase(
                 deleteFitnessPermissionTypesUseCase,
@@ -72,8 +64,8 @@ class DeletePermissionTypesUseCaseTest {
         useCase.invoke(DeleteHealthPermissionTypes(setOf(), 0))
         advanceUntilIdle()
 
-        verifyNoMoreInteractions(deleteFitnessPermissionTypesUseCase)
-        verifyNoMoreInteractions(deleteMedicalPermissionTypesUseCase)
+        assertThat(deleteFitnessPermissionTypesUseCase.numberOfInvocations).isEqualTo(0)
+        assertThat(deleteMedicalPermissionTypesUseCase.numberOfInvocations).isEqualTo(0)
     }
 
     @Test
@@ -83,8 +75,10 @@ class DeletePermissionTypesUseCaseTest {
 
         val expectedDeletionType =
             DeleteHealthPermissionTypes(setOf(FitnessPermissionType.DISTANCE), 1)
-        verify(deleteFitnessPermissionTypesUseCase).invoke(expectedDeletionType)
-        verifyNoMoreInteractions(deleteMedicalPermissionTypesUseCase)
+        assertThat(deleteFitnessPermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteFitnessPermissionTypesUseCase.invokedInputs[0])
+            .isEqualTo(expectedDeletionType)
+        assertThat(deleteMedicalPermissionTypesUseCase.numberOfInvocations).isEqualTo(0)
     }
 
     @Test
@@ -102,8 +96,12 @@ class DeletePermissionTypesUseCaseTest {
                 setOf(FitnessPermissionType.DISTANCE, MedicalPermissionType.VACCINES),
                 4,
             )
-        verify(deleteFitnessPermissionTypesUseCase).invoke(expectedDeletionType)
-        verify(deleteMedicalPermissionTypesUseCase).invoke(expectedDeletionType)
+        assertThat(deleteFitnessPermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteFitnessPermissionTypesUseCase.invokedInputs[0])
+            .isEqualTo(expectedDeletionType)
+        assertThat(deleteMedicalPermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteMedicalPermissionTypesUseCase.invokedInputs[0])
+            .isEqualTo(expectedDeletionType)
     }
 
     @Test
@@ -113,7 +111,9 @@ class DeletePermissionTypesUseCaseTest {
 
         val expectedDeletionType =
             DeleteHealthPermissionTypes(setOf(MedicalPermissionType.VACCINES), 3)
-        verify(deleteMedicalPermissionTypesUseCase).invoke(expectedDeletionType)
-        verifyNoMoreInteractions(deleteFitnessPermissionTypesUseCase)
+        assertThat(deleteMedicalPermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteMedicalPermissionTypesUseCase.invokedInputs[0])
+            .isEqualTo(expectedDeletionType)
+        assertThat(deleteFitnessPermissionTypesUseCase.numberOfInvocations).isEqualTo(0)
     }
 }

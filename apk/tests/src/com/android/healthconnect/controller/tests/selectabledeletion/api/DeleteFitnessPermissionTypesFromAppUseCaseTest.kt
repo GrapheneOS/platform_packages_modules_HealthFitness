@@ -4,9 +4,7 @@
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License. You may obtain a copy of the License at
  *
- * ```
  *      http://www.apache.org/licenses/LICENSE-2.0
- * ```
  *
  * Unless required by applicable law or agreed to in writing, software distributed under the License
  * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
@@ -36,6 +34,7 @@ import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDE
 import com.android.healthconnect.controller.tests.devices.api.FakeGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.TEST_WATCH_SPN
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -49,10 +48,9 @@ import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
 import org.mockito.Mockito
-import org.mockito.Mockito.doAnswer
 import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
 import org.mockito.kotlin.any
+import org.mockito.kotlin.stub
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -82,9 +80,10 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
 
     @Test
     fun invoke_deletePermissionTypesFromApp_callsHealthManager() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionTypes =
             setOf(
@@ -95,7 +94,9 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
                 FitnessPermissionType.MENSTRUATION,
             )
 
-        useCase.invoke("package.name", deletePermissionTypes)
+        useCase.invoke(
+            DeleteFitnessPermissionTypesFromAppUseCase.Input("package.name", deletePermissionTypes)
+        )
 
         Mockito.verify(manager, Mockito.times(1))
             .deleteRecords(filtersCaptor.capture(), any(), any())
@@ -121,13 +122,16 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     fun invoke_ddpFlagsOn_withCurrentDevicePackage_addsAndroidPackageToFilter() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
 
-        useCase.invoke(currentDeviceId, deletePermissionTypes)
+        useCase.invoke(
+            DeleteFitnessPermissionTypesFromAppUseCase.Input(currentDeviceId, deletePermissionTypes)
+        )
 
         Mockito.verify(manager, Mockito.times(1))
             .deleteRecords(filtersCaptor.capture(), any(), any())
@@ -144,13 +148,16 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     fun invoke_ddpFlagsOff_withCurrentDevicePackage_doesNotAddAndroidPackage() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
 
-        useCase.invoke(currentDeviceId, deletePermissionTypes)
+        useCase.invoke(
+            DeleteFitnessPermissionTypesFromAppUseCase.Input(currentDeviceId, deletePermissionTypes)
+        )
 
         Mockito.verify(manager, Mockito.times(1))
             .deleteRecords(filtersCaptor.capture(), any(), any())
@@ -164,13 +171,16 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     fun invoke_ddpFlagsOn_withRandomDevice_doesNotAddAndroidPackageToFilter() = runTest {
         val deviceId = TEST_WATCH_SPN
         fakeGetCurrentDeviceIdUseCase.updateDeviceId("other_device_id")
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
 
-        useCase.invoke(deviceId, deletePermissionTypes)
+        useCase.invoke(
+            DeleteFitnessPermissionTypesFromAppUseCase.Input(deviceId, deletePermissionTypes)
+        )
 
         Mockito.verify(manager, Mockito.times(1))
             .deleteRecords(filtersCaptor.capture(), any(), any())
@@ -184,13 +194,19 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     fun invoke_ddpFlagsOn_withAndroid_addsCurrentDeviceToFilter() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
 
-        useCase.invoke(DEVICE_DATA_PROVIDER_PACKAGE, deletePermissionTypes)
+        useCase.invoke(
+            DeleteFitnessPermissionTypesFromAppUseCase.Input(
+                DEVICE_DATA_PROVIDER_PACKAGE,
+                deletePermissionTypes,
+            )
+        )
 
         Mockito.verify(manager, Mockito.times(1))
             .deleteRecords(filtersCaptor.capture(), any(), any())
@@ -207,13 +223,19 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     fun invoke_ddpFlagsOff_withAndroid_doesNotAddCurrentDevice() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
 
-        useCase.invoke(DEVICE_DATA_PROVIDER_PACKAGE, deletePermissionTypes)
+        useCase.invoke(
+            DeleteFitnessPermissionTypesFromAppUseCase.Input(
+                DEVICE_DATA_PROVIDER_PACKAGE,
+                deletePermissionTypes,
+            )
+        )
 
         Mockito.verify(manager, Mockito.times(1))
             .deleteRecords(filtersCaptor.capture(), any(), any())
@@ -222,10 +244,5 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
             .containsExactly(
                 DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build()
             )
-    }
-
-    private fun prepareAnswer(): (InvocationOnMock) -> Nothing? {
-        val answer = { _: InvocationOnMock -> null }
-        return answer
     }
 }
