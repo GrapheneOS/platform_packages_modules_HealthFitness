@@ -473,6 +473,7 @@ public class ChangeLogsHelperTest {
     }
 
     @Test
+    @DisableFlags({FLAG_CHANGE_LOGS_PAGINATION_V2})
     public void getChangeLogs_withPageSize_returnsChangeLogs() {
         var token =
                 mChangeLogsRequestHelper.getToken(
@@ -551,6 +552,110 @@ public class ChangeLogsHelperTest {
         assertThat(thirdChangeLogsResponse.hasMorePages()).isFalse();
         assertThat(thirdChangeLogsResponse.getNextPageToken())
                 .isNotEqualTo(secondChangeLogsResponse.getNextPageToken());
+    }
+
+    @Test
+    @EnableFlags({FLAG_CHANGE_LOGS_PAGINATION_V2, FLAG_CHANGE_LOGS_ROW_OFFSET_DB_V2})
+    public void getChangeLogs_withPageSize_returnsChangeLogs_paginationV2Enabled() {
+        var token =
+                mChangeLogsRequestHelper.getToken(
+                        /* latestChangeLogRowId= */ 0,
+                        PACKAGE_NAME,
+                        new ChangeLogTokenRequest.Builder()
+                                .addRecordType(StepsRecord.class)
+                                .addRecordType(BloodPressureRecord.class)
+                                .build());
+        var insertedRecords =
+                mFitnessTestUtils.insertRecords(
+                        PACKAGE_NAME,
+                        buildStepsRecord(12345, 54321, 100),
+                        buildStepsRecord(123456, 654321, 100),
+                        buildBloodPressureRecord(12345678, 100, 100));
+        mFitnessTestUtils.deleteRecords(
+                PACKAGE_NAME, RecordIdFilter.fromId(StepsRecord.class, insertedRecords.get(0)));
+
+        // Page 1: Should return only the first Steps record
+        var firstTokenRequest = mChangeLogsRequestHelper.getRequest(PACKAGE_NAME, token);
+        var firstChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        firstTokenRequest,
+                        new ChangeLogsRequest.Builder(token).setPageSize(1).build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(firstChangeLogsResponse.getRecordTypeToUpsertedUuids())
+                .isEqualTo(
+                        Map.of(
+                                RECORD_TYPE_STEPS,
+                                List.of(UUID.fromString(insertedRecords.get(0)))));
+        assertThat(firstChangeLogsResponse.getDeletedLogs()).isEmpty();
+        assertThat(firstChangeLogsResponse.hasMorePages()).isTrue();
+        assertThat(firstChangeLogsResponse.getNextPageToken()).isNotEqualTo(token);
+
+        // Page 2: Should return the second Steps record
+        var secondTokenRequest =
+                mChangeLogsRequestHelper.getRequest(
+                        PACKAGE_NAME, firstChangeLogsResponse.getNextPageToken());
+        var secondChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        secondTokenRequest,
+                        new ChangeLogsRequest.Builder(firstChangeLogsResponse.getNextPageToken())
+                                .setPageSize(1)
+                                .build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(secondChangeLogsResponse.getRecordTypeToUpsertedUuids())
+                .isEqualTo(
+                        Map.of(
+                                RECORD_TYPE_STEPS,
+                                List.of(UUID.fromString(insertedRecords.get(1)))));
+        assertThat(secondChangeLogsResponse.getDeletedLogs()).isEmpty();
+        assertThat(secondChangeLogsResponse.hasMorePages()).isTrue();
+        assertThat(secondChangeLogsResponse.getNextPageToken())
+                .isNotEqualTo(firstChangeLogsResponse.getNextPageToken());
+
+        // Page 3: Should return the Blood Pressure record
+        var thirdTokenRequest =
+                mChangeLogsRequestHelper.getRequest(
+                        PACKAGE_NAME, secondChangeLogsResponse.getNextPageToken());
+        var thirdChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        thirdTokenRequest,
+                        new ChangeLogsRequest.Builder(secondChangeLogsResponse.getNextPageToken())
+                                .setPageSize(1)
+                                .build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(thirdChangeLogsResponse.getRecordTypeToUpsertedUuids())
+                .isEqualTo(
+                        Map.of(
+                                RECORD_TYPE_BLOOD_PRESSURE,
+                                List.of(UUID.fromString(insertedRecords.get(2)))));
+        assertThat(thirdChangeLogsResponse.getDeletedLogs()).isEmpty();
+        assertThat(thirdChangeLogsResponse.hasMorePages()).isTrue();
+        assertThat(thirdChangeLogsResponse.getNextPageToken())
+                .isNotEqualTo(secondChangeLogsResponse.getNextPageToken());
+
+        // Page 4: Should return the deleted Steps record
+        var fourthTokenRequest =
+                mChangeLogsRequestHelper.getRequest(
+                        PACKAGE_NAME, thirdChangeLogsResponse.getNextPageToken());
+        var fourthChangeLogsResponse =
+                mChangeLogsHelper.getChangeLogs(
+                        mAppInfoHelper,
+                        fourthTokenRequest,
+                        new ChangeLogsRequest.Builder(thirdChangeLogsResponse.getNextPageToken())
+                                .setPageSize(1)
+                                .build(),
+                        mChangeLogsRequestHelper);
+
+        assertThat(fourthChangeLogsResponse.getRecordTypeToUpsertedUuids()).isEmpty();
+        assertThat(fourthChangeLogsResponse.getDeletedLogs())
+                .comparingElementsUsing(DELETED_LOG_CORRESPONDENCE)
+                .containsExactly(insertedRecords.get(0));
+        assertThat(fourthChangeLogsResponse.hasMorePages()).isFalse();
     }
 
     @Test
