@@ -32,7 +32,6 @@ import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.findSystemInfo
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
-import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
 import java.util.concurrent.Executor
 import javax.inject.Inject
 import kotlin.coroutines.resume
@@ -55,7 +54,7 @@ constructor(
             MatchmakingRequest.Builder()
                 .addRecordTypes(input.recordTypes)
                 .setCallingPackageName(input.packageName)
-        if (deviceDataProvidersApi() && deviceDataProvidersUiMatchmakingScreen()) {
+        if (deviceDataProvidersApi()) {
             requestBuilder.setIncludedDataSources(input.includedDataOrigins)
             requestBuilder.setExcludedDataSources(input.excludedDataOrigins)
         }
@@ -97,7 +96,7 @@ constructor(
                 }
                 .toList()
         var matchingDevices: List<MatchmakingDeviceData> = emptyList()
-        if (deviceDataProvidersApi() && deviceDataProvidersUiMatchmakingScreen()) {
+        if (deviceDataProvidersApi()) {
             when (
                 val deviceResult =
                     getMatchingDeviceDataSourcesUseCase.invoke(

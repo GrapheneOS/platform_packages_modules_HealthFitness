@@ -186,7 +186,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun loadMatchmakingData_withDdpApis_withSuccess_updatesStateToWithData() = runTest {
         setupLoadMatchmakingDataWithSuccess()
@@ -201,7 +200,6 @@ class MatchmakingViewModelTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun loadMatchmakingData_withoutDdpApis_withSuccess_updatesStateToWithData() = runTest {
         val packageName = TEST_APP_PACKAGE_NAME
@@ -221,7 +219,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun loadMatchmakingData_withIncludedAndExcludedSources_callsUseCaseWithCorrectOrigins() =
         runTest {
@@ -443,7 +440,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun addAllPermissionsToGrantedList_addsAllPermissionsToGrantedPermissions() = runTest {
         setupWithData()
@@ -474,7 +470,6 @@ class MatchmakingViewModelTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun addAllPermissionsToGrantedList_withoutDdpApis_addsAllPermissionsToGrantedPermissions() =
         runTest {
@@ -549,7 +544,6 @@ class MatchmakingViewModelTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun grantPermissions_withoutDdpApis_withNoPermissionsGranted_recordsDenialForAppsOnly() =
         runTest {
@@ -571,7 +565,6 @@ class MatchmakingViewModelTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun grantPermissions_withoutDdpApis_allFromOneAppAndSomeFromAnother_recordsDenialCorrectly() =
         runTest {
@@ -653,7 +646,6 @@ class MatchmakingViewModelTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun recordMatchmakingDenial_withoutDdpApis_callsUseCaseWithCorrectParameters() = runTest {
         setupWithDataForGrantPermissions()
@@ -674,7 +666,6 @@ class MatchmakingViewModelTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun recordMatchmakingDenial_withoutDdpApis_grantedListNonEmpty_callsUseCaseWithCorrectPermissions() =
         runTest {
@@ -695,7 +686,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun grantPermissions_withMultipleDevices_postsIntentsToQueue() = runTest {
         setupWithData()
@@ -711,7 +701,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun grantPermissions_withNoPermissionsGranted_recordsDenialForAllAppsAndDevices() = runTest {
         setupWithData()
@@ -733,7 +722,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun recordMatchmakingDenial_withNoSelections_recordsDenialForAllAppsAndDevices() = runTest {
         setupWithData()
@@ -751,7 +739,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withResultAllowed_setsAtLeastOneGrantSucceededAndPostsNextIntent() =
         runTest {
@@ -771,7 +758,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withResultAborted_recordsDenialAndFinishesWithPreviousResult() =
         runTest {
@@ -799,7 +785,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withResultDenied_recordsDenialAndPostsNextIntent() = runTest {
         setupWithData()
@@ -824,7 +809,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withResultAborted_withPreviousGrants_returnsResultOk() = runTest {
         setupWithData()
@@ -849,7 +833,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withResultCanceled_withPreviousGrants_returnsResultOk() = runTest {
         setupWithData()
@@ -894,7 +877,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withResultOkAndEmptyQueue_postsNullAndOkToFinishedEvent() = runTest {
         setupWithData()
@@ -925,7 +907,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun onDdpIntentFinished_withMultipleIntents_progressesThroughQueueCorrectly() = runTest {
         // Setup with 2 providers for one device
@@ -985,7 +966,6 @@ class MatchmakingViewModelTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun consumeDdpOnboardingEvent_resetsStateToSetup() = runTest {
         setupWithData()
@@ -1097,10 +1077,10 @@ class MatchmakingViewModelTest {
                 MatchmakingAppData(appMetadata, permissions),
                 MatchmakingAppData(appMetadata2, permissions2),
             )
-        if (Flags.deviceDataProvidersUiMatchmakingScreen()) {
+        if (Flags.deviceDataProvidersApi()) {
             stubGetMatchingDataSourcesUseCase(expectedApps, getExpectedDevices())
         } else {
-            stubGetMatchingDataSourcesUseCase(expectedApps, emptyList<MatchmakingDeviceData>())
+            stubGetMatchingDataSourcesUseCase(expectedApps, emptyList())
         }
         viewModel.loadMatchmakingData(packageName, recordTypeNames)
     }
@@ -1128,10 +1108,10 @@ class MatchmakingViewModelTest {
                 MatchmakingAppData(appMetadata, permissions),
                 MatchmakingAppData(appMetadata2, permissions2),
             )
-        if (Flags.deviceDataProvidersUiMatchmakingScreen()) {
+        if (Flags.deviceDataProvidersApi()) {
             stubGetMatchingDataSourcesUseCase(expectedApps, getExpectedDevices())
         } else {
-            stubGetMatchingDataSourcesUseCase(expectedApps, emptyList<MatchmakingDeviceData>())
+            stubGetMatchingDataSourcesUseCase(expectedApps, emptyList())
         }
         viewModel.loadMatchmakingData(packageName, recordTypeNames)
     }

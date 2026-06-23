@@ -31,7 +31,6 @@ import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
-import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -95,7 +94,7 @@ class MatchmakingActivity :
         var includedDataSources: Array<String>? = null
         var excludedDataSources: Array<String>? = null
 
-        if (deviceDataProvidersApi() && deviceDataProvidersUiMatchmakingScreen()) {
+        if (deviceDataProvidersApi()) {
             includedDataSources = intent.getStringArrayExtra(EXTRA_INCLUDED_DATA_SOURCES)
             excludedDataSources = intent.getStringArrayExtra(EXTRA_EXCLUDED_DATA_SOURCES)
 

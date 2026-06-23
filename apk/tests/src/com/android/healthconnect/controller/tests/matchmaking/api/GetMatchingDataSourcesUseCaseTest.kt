@@ -114,7 +114,6 @@ class GetMatchingDataSourcesUseCaseTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_withDeviceFlagsEnabled_sendsIncludedDataSourcesInRequest() = runTest {
         val appPackageName = "com.example.app"
@@ -168,7 +167,6 @@ class GetMatchingDataSourcesUseCaseTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_withDeviceFlagsEnabled_sendsExcludedDataSourcesInRequest() = runTest {
         val appPackageName = "com.example.app"
@@ -222,7 +220,6 @@ class GetMatchingDataSourcesUseCaseTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_withDeviceFlagsDisabled_ignoresIncludedDataSources() = runTest {
         val appPackageName = "com.example.app"
@@ -275,7 +272,6 @@ class GetMatchingDataSourcesUseCaseTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_withDeviceFlagsDisabled_ignoresExcludedDataSources() = runTest {
         val appPackageName = "com.example.app"
@@ -358,7 +354,6 @@ class GetMatchingDataSourcesUseCaseTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_getMatchingDeviceDataSourcesUseCaseReturnsFailed_returnsFailed() = runTest {
         val exception = RuntimeException("Test exception")
@@ -389,7 +384,6 @@ class GetMatchingDataSourcesUseCaseTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_filtersOutSystemAdvertisedDevices() = runTest {
         val appPackageName = "com.example.app"
