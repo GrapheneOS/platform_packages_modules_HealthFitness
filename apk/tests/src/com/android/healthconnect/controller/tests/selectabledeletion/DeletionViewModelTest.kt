@@ -23,11 +23,13 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionViewModel
-import com.android.healthconnect.controller.selectabledeletion.api.DeleteAllSymptomsDataFromInactiveAppUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppDataUseCase
 import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesFromAppUseCase
-import com.android.healthconnect.controller.selectabledeletion.api.DeletePermissionTypesUseCase
+import com.android.healthconnect.controller.tests.selectabledeletion.api.FakeDeleteAllSymptomsDataFromInactiveAppUseCase
+import com.android.healthconnect.controller.tests.selectabledeletion.api.FakeDeleteAppDataUseCase
 import com.android.healthconnect.controller.tests.selectabledeletion.api.FakeDeleteEntriesUseCase
+import com.android.healthconnect.controller.tests.selectabledeletion.api.FakeDeletePermissionTypesFromAppUseCase
+import com.android.healthconnect.controller.tests.selectabledeletion.api.FakeDeletePermissionTypesUseCase
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.InstantTaskExecutorRule
 import com.android.healthconnect.controller.tests.utils.TestObserver
@@ -47,8 +49,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
@@ -60,17 +60,22 @@ class DeletionViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val deletePermissionTypesUseCase: DeletePermissionTypesUseCase =
-        mock(DeletePermissionTypesUseCase::class.java)
+    private val deletePermissionTypesUseCase = FakeDeletePermissionTypesUseCase()
     private val deleteEntriesUseCase = FakeDeleteEntriesUseCase()
+    private val deleteAppDataUseCase = FakeDeleteAppDataUseCase()
+    private val deletePermissionTypesFromAppUseCase = FakeDeletePermissionTypesFromAppUseCase()
+    private val deleteAllSymptomsDataFromInactiveAppUseCase =
+        FakeDeleteAllSymptomsDataFromInactiveAppUseCase()
 
-    @get:Rule val fakeUseCaseRule = FakeUseCaseRule(deleteEntriesUseCase)
-    private val deleteAppDataUseCase: DeleteAppDataUseCase = mock(DeleteAppDataUseCase::class.java)
-    private val deletePermissionTypesFromAppUseCase: DeletePermissionTypesFromAppUseCase =
-        mock(DeletePermissionTypesFromAppUseCase::class.java)
-    private val deleteAllSymptomsDataFromInactiveAppUseCase:
-        DeleteAllSymptomsDataFromInactiveAppUseCase =
-        mock(DeleteAllSymptomsDataFromInactiveAppUseCase::class.java)
+    @get:Rule
+    val fakeUseCaseRule =
+        FakeUseCaseRule(
+            deletePermissionTypesUseCase,
+            deleteEntriesUseCase,
+            deleteAppDataUseCase,
+            deletePermissionTypesFromAppUseCase,
+            deleteAllSymptomsDataFromInactiveAppUseCase,
+        )
 
     private lateinit var viewModel: DeletionViewModel
 
@@ -146,7 +151,8 @@ class DeletionViewModelTest {
         viewModel.delete()
         advanceUntilIdle()
 
-        verify(deletePermissionTypesUseCase).invoke(deletionType)
+        assertThat(deletePermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deletePermissionTypesUseCase.invokedInputs[0]).isEqualTo(deletionType)
     }
 
     @Test
@@ -161,7 +167,8 @@ class DeletionViewModelTest {
         viewModel.delete()
         advanceUntilIdle()
 
-        verify(deletePermissionTypesUseCase).invoke(deletionType)
+        assertThat(deletePermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deletePermissionTypesUseCase.invokedInputs[0]).isEqualTo(deletionType)
     }
 
     @Test
@@ -175,7 +182,8 @@ class DeletionViewModelTest {
         viewModel.delete()
         advanceUntilIdle()
 
-        verify(deletePermissionTypesUseCase).invoke(deletionType)
+        assertThat(deletePermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deletePermissionTypesUseCase.invokedInputs[0]).isEqualTo(deletionType)
     }
 
     @Test
@@ -186,7 +194,8 @@ class DeletionViewModelTest {
         viewModel.delete()
         advanceUntilIdle()
 
-        verify(deletePermissionTypesUseCase).invoke(deletionType)
+        assertThat(deletePermissionTypesUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deletePermissionTypesUseCase.invokedInputs[0]).isEqualTo(deletionType)
     }
 
     // TODO
@@ -250,7 +259,11 @@ class DeletionViewModelTest {
             viewModel.delete()
             advanceUntilIdle()
 
-            verify(deletePermissionTypesFromAppUseCase).invoke("some.package", permissions, false)
+            assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+                .isEqualTo(
+                    DeletePermissionTypesFromAppUseCase.Input("some.package", permissions, false)
+                )
         }
 
     @Test
@@ -269,7 +282,11 @@ class DeletionViewModelTest {
             viewModel.delete()
             advanceUntilIdle()
 
-            verify(deletePermissionTypesFromAppUseCase).invoke("some.package", permissions, true)
+            assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+                .isEqualTo(
+                    DeletePermissionTypesFromAppUseCase.Input("some.package", permissions, true)
+                )
         }
 
     @Test
@@ -288,7 +305,11 @@ class DeletionViewModelTest {
             viewModel.delete()
             advanceUntilIdle()
 
-            verify(deletePermissionTypesFromAppUseCase).invoke("some.package", permissions, false)
+            assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+                .isEqualTo(
+                    DeletePermissionTypesFromAppUseCase.Input("some.package", permissions, false)
+                )
         }
 
     @Test
@@ -307,7 +328,11 @@ class DeletionViewModelTest {
             viewModel.delete()
             advanceUntilIdle()
 
-            verify(deletePermissionTypesFromAppUseCase).invoke("some.package", permissions, true)
+            assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+                .isEqualTo(
+                    DeletePermissionTypesFromAppUseCase.Input("some.package", permissions, true)
+                )
         }
 
     @Test
@@ -325,7 +350,11 @@ class DeletionViewModelTest {
             viewModel.delete()
             advanceUntilIdle()
 
-            verify(deletePermissionTypesFromAppUseCase).invoke("some.package", permissions, false)
+            assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+                .isEqualTo(
+                    DeletePermissionTypesFromAppUseCase.Input("some.package", permissions, false)
+                )
         }
 
     @Test
@@ -344,7 +373,11 @@ class DeletionViewModelTest {
             viewModel.delete()
             advanceUntilIdle()
 
-            verify(deletePermissionTypesFromAppUseCase).invoke("some.package", permissions, true)
+            assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+            assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+                .isEqualTo(
+                    DeletePermissionTypesFromAppUseCase.Input("some.package", permissions, true)
+                )
         }
 
     @Test
@@ -488,7 +521,9 @@ class DeletionViewModelTest {
         viewModel.setDeletionType(deletionType)
         viewModel.delete()
         advanceUntilIdle()
-        verify(deleteAppDataUseCase).invoke(deletionType)
+        assertThat(deleteAppDataUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteAppDataUseCase.invokedInputs[0])
+            .isEqualTo(DeleteAppDataUseCase.Input(deletionType, removePermissions = false))
     }
 
     @Test
@@ -503,8 +538,15 @@ class DeletionViewModelTest {
         viewModel.setDeletionType(deletionType)
         viewModel.delete()
         advanceUntilIdle()
-        verify(deletePermissionTypesFromAppUseCase)
-            .invoke("package.name", setOf(FitnessPermissionType.STEPS))
+        assertThat(deletePermissionTypesFromAppUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deletePermissionTypesFromAppUseCase.invokedInputs[0])
+            .isEqualTo(
+                DeletePermissionTypesFromAppUseCase.Input(
+                    "package.name",
+                    setOf(FitnessPermissionType.STEPS),
+                    removePermissions = false,
+                )
+            )
     }
 
     @Test
@@ -518,7 +560,9 @@ class DeletionViewModelTest {
         viewModel.setDeletionType(deletionType)
         viewModel.delete()
         advanceUntilIdle()
-        verify(deleteAllSymptomsDataFromInactiveAppUseCase).invoke(deletionType)
+        assertThat(deleteAllSymptomsDataFromInactiveAppUseCase.numberOfInvocations).isEqualTo(1)
+        assertThat(deleteAllSymptomsDataFromInactiveAppUseCase.invokedInputs[0])
+            .isEqualTo(deletionType)
     }
 }
 

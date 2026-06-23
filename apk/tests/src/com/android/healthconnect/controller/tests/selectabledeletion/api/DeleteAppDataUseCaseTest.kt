@@ -19,8 +19,6 @@ import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.GetMedicalDataSourcesRequest
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.DataOrigin
-import android.health.connect.datatypes.MedicalDataSource
-import android.os.OutcomeReceiver
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
@@ -37,6 +35,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE_2
 import com.android.healthconnect.controller.tests.utils.TEST_PHONE_SPN
 import com.android.healthconnect.controller.tests.utils.TEST_WATCH_SPN
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -49,9 +48,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
-import org.mockito.Mockito.*
+import org.mockito.Mockito.any
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.times
+import org.mockito.Mockito.verify
 import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
+import org.mockito.kotlin.stub
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -74,6 +76,10 @@ class DeleteAppDataUseCaseTest {
     @Before
     fun setup() {
         MockitoAnnotations.initMocks(this)
+        dataManager.stub {
+            on { deleteMedicalDataSourceWithData(any(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
         val revokePermissionsUseCase = RevokeAllHealthPermissionsUseCase(permissionManager)
         useCase =
             DeleteAppDataUseCase(
@@ -87,16 +93,19 @@ class DeleteAppDataUseCaseTest {
 
     @Test
     fun invoke_deleteAppData_callsHealthManager() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(dataManager)
-            .deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-        doAnswer(prepareAnswer(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2)))
-            .`when`(dataManager)
-            .getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+        dataManager.stub {
+            on {
+                deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+            } doReturnResult Result.success(null)
+            on {
+                getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            } doReturnResult
+                Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
+        }
 
         val deleteAppData = DeleteAppData(packageName = "package.name", appName = "App Name")
 
-        useCase.invoke(deleteAppData)
+        useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
 
         verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
         assertThat(filtersCaptor.value.timeRangeFilter).isNull()
@@ -114,16 +123,23 @@ class DeleteAppDataUseCaseTest {
         runTest {
             val currentDeviceId = TEST_WATCH_SPN
             fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-            doAnswer(prepareAnswer())
-                .`when`(dataManager)
-                .deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-            doAnswer(prepareAnswer(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2)))
-                .`when`(dataManager)
-                .getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            dataManager.stub {
+                on {
+                    deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+                } doReturnResult Result.success(null)
+                on {
+                    getMedicalDataSources(
+                        any(GetMedicalDataSourcesRequest::class.java),
+                        any(),
+                        any(),
+                    )
+                } doReturnResult
+                    Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
+            }
 
             val deleteAppData = DeleteAppData(packageName = currentDeviceId, appName = "App Name")
 
-            useCase.invoke(deleteAppData)
+            useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
 
             verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
             assertThat(filtersCaptor.value.dataOrigins)
@@ -139,16 +155,23 @@ class DeleteAppDataUseCaseTest {
         runTest {
             val currentDeviceId = TEST_WATCH_SPN
             fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-            doAnswer(prepareAnswer())
-                .`when`(dataManager)
-                .deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-            doAnswer(prepareAnswer(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2)))
-                .`when`(dataManager)
-                .getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            dataManager.stub {
+                on {
+                    deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+                } doReturnResult Result.success(null)
+                on {
+                    getMedicalDataSources(
+                        any(GetMedicalDataSourcesRequest::class.java),
+                        any(),
+                        any(),
+                    )
+                } doReturnResult
+                    Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
+            }
 
             val deleteAppData = DeleteAppData(packageName = currentDeviceId, appName = "App Name")
 
-            useCase.invoke(deleteAppData)
+            useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
 
             verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
             assertThat(filtersCaptor.value.dataOrigins)
@@ -161,33 +184,26 @@ class DeleteAppDataUseCaseTest {
         runTest {
             val deviceId = TEST_WATCH_SPN
             fakeGetCurrentDeviceIdUseCase.updateDeviceId(TEST_PHONE_SPN)
-            doAnswer(prepareAnswer())
-                .`when`(dataManager)
-                .deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-            doAnswer(prepareAnswer(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2)))
-                .`when`(dataManager)
-                .getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            dataManager.stub {
+                on {
+                    deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+                } doReturnResult Result.success(null)
+                on {
+                    getMedicalDataSources(
+                        any(GetMedicalDataSourcesRequest::class.java),
+                        any(),
+                        any(),
+                    )
+                } doReturnResult
+                    Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
+            }
 
             val deleteAppData = DeleteAppData(packageName = deviceId, appName = "App Name")
 
-            useCase.invoke(deleteAppData)
+            useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
 
             verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
             assertThat(filtersCaptor.value.dataOrigins)
                 .containsExactly(DataOrigin.Builder().setPackageName(deviceId).build())
         }
-
-    private fun prepareAnswer(): (InvocationOnMock) -> Nothing? {
-        val answer = { _: InvocationOnMock -> null }
-        return answer
-    }
-
-    private fun prepareAnswer(
-        medicalDataSourcesResponse: List<MedicalDataSource>
-    ): (InvocationOnMock) -> Unit {
-        return { args: InvocationOnMock ->
-            val receiver = args.arguments[2] as OutcomeReceiver<List<MedicalDataSource>, *>
-            receiver.onResult(medicalDataSourcesResponse)
-        }
-    }
 }

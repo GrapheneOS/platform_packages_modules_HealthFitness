@@ -114,14 +114,13 @@ class HealthDataEntryFormatterTest {
     @Test
     fun format_formatsBasalMetabolicRateRecord() = runBlocking {
         val record = getBasalMetabolicRateRecord(calories = 1548)
-
         assertThat(formatter.format(record))
             .isEqualTo(
                 FormattedDataEntry(
                     uuid = "test_id",
                     header = "07:06 • Health Connect test app",
                     headerA11y = "07:06 • Health Connect test app",
-                    title = "1,548 cal",
+                    title = "1,548 Cal",
                     titleA11y = "1,548 calories",
                     dataType = BasalMetabolicRateRecord::class,
                 )

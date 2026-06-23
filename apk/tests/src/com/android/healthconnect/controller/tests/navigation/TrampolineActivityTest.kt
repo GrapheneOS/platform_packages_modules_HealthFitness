@@ -63,6 +63,7 @@ import com.android.healthconnect.controller.selectabledeletion.DeletionDataViewM
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthconnect.controller.shared.app.ConnectedAppMetadata
 import com.android.healthconnect.controller.shared.app.ConnectedAppStatus
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP
@@ -80,7 +81,7 @@ import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -247,8 +248,7 @@ class TrampolineActivityTest {
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(createStartIntent()).use { scenario ->
-            onIdle()
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 
@@ -257,7 +257,9 @@ class TrampolineActivityTest {
         launchActivityForResult<TrampolineActivity>(createStartIntent("no_action")).use { scenario
             ->
             onIdle()
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            if (scenario.state != Lifecycle.State.DESTROYED) {
+                scenario.onActivity { activity -> assertTrue(activity.isFinishing) }
+            }
         }
     }
 

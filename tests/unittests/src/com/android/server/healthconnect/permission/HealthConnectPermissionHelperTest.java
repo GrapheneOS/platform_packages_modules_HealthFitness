@@ -4738,11 +4738,13 @@ public class HealthConnectPermissionHelperTest {
         info1.packageName = app1;
         info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
         info1.requestedPermissionsFlags = new int[] {0};
+        info1.applicationInfo = new ApplicationInfo();
 
         // app2 does not request health but is in UID
         PackageInfo info2 = new PackageInfo();
         info2.packageName = app2;
         info2.requestedPermissions = null;
+        info2.applicationInfo = new ApplicationInfo();
 
         when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
                 .thenReturn(info1);
@@ -5475,5 +5477,130 @@ public class HealthConnectPermissionHelperTest {
         List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void revokeAllHealthPermissions_sharedUid_routesToDeclarer() throws Exception {
+        String app1 = "app1";
+        String app2 = "app2";
+        int testUid = 12345;
+        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(testUid);
+        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
+
+        // app1 requests READ_STEPS (declarer) and has it granted
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = app1;
+        info1.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+        info1.applicationInfo = new ApplicationInfo();
+        info1.applicationInfo.targetSdkVersion = Build.VERSION_CODES.BAKLAVA;
+
+        // app2 has empty manifest (non-declarer)
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = app2;
+        info2.requestedPermissions = null;
+        info2.applicationInfo = new ApplicationInfo();
+        info2.applicationInfo.targetSdkVersion = Build.VERSION_CODES.BAKLAVA;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
+                .thenReturn(info2);
+
+        // We also need to mock PackageInfoUtils.getPackageUid for app2
+        when(mPackageInfoUtils.getPackageUid(eq(app2), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
+
+        boolean result = mPermissionHelper.revokeAllHealthPermissions(app2, "test", CURRENT_USER);
+
+        assertThat(result).isTrue();
+
+        // Verify it was revoked from app1 (the declarer), not app2
+        verify(mPackageManager)
+                .revokeRuntimePermission(eq(app1), eq(HealthPermissions.READ_STEPS), any(), any());
+        verify(mPackageManager)
+                .updatePermissionFlags(
+                        eq(HealthPermissions.READ_STEPS),
+                        eq(app1),
+                        anyInt(),
+                        eq(PackageManager.FLAG_PERMISSION_USER_SET),
+                        any());
+        verify(mPackageManager, never()).revokeRuntimePermission(eq(app2), any(), any(), any());
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void shouldEnforcePermissionUsageIntent_standaloneSystemApp_shouldEnforce()
+            throws PackageManager.NameNotFoundException {
+        PackageInfo mockPackageInfo = new PackageInfo();
+        mockPackageInfo.applicationInfo = new ApplicationInfo();
+        mockPackageInfo.applicationInfo.flags |= ApplicationInfo.FLAG_SYSTEM;
+        mockPackageInfo.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
+                .thenReturn(mockPackageInfo);
+
+        // Mock PackageInfoUtils.getPackageUid and getPackagesForUidNonNull to simulate standalone
+        int testUid = 1234;
+        when(mPackageInfoUtils.getPackageUid(eq(TEST_PACKAGE_NAME), any(), any()))
+                .thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {TEST_PACKAGE_NAME});
+
+        // Standalone system app should be enforced if it requests health permissions.
+        assertTrue(
+                mPermissionHelper.shouldEnforcePermissionUsageIntent(
+                        TEST_PACKAGE_NAME, CURRENT_USER));
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    public void grantHealthPermission_noIntent_sharedUid_withCompliantSystemApp() throws Exception {
+        String app1 = "app1"; // requests permission, no intent support
+        String app2 = "app2"; // system app, compliant (has intent support)
+        int testUid = 12345;
+
+        // app1 requests READ_SKIN_TEMPERATURE
+        PackageInfo info1 =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_SKIN_TEMPERATURE});
+        info1.packageName = app1;
+
+        // app2 is system app, requests READ_SKIN_TEMPERATURE
+        PackageInfo info2 =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_SKIN_TEMPERATURE});
+        info2.packageName = app2;
+        info2.applicationInfo.flags |= ApplicationInfo.FLAG_SYSTEM;
+
+        when(mPackageManager.getPackageInfo(eq(app1), any())).thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(app2), any())).thenReturn(info2);
+        when(mPackageManager.getApplicationInfo(eq(app1), any())).thenReturn(info1.applicationInfo);
+        when(mPackageManager.getApplicationInfo(eq(app2), any())).thenReturn(info2.applicationInfo);
+
+        // Mock UID group
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackageUid(eq(app2), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
+
+        // app2 (system) supports intent, app1 does not
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), eq(CURRENT_USER))).thenReturn(true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), eq(CURRENT_USER))).thenReturn(false);
+
+        // We try to grant permission to app1 (which doesn't support intent).
+        // It should succeed because it shares UID with compliant system app app2.
+        mPermissionHelper.grantHealthPermission(
+                app1, HealthPermissions.READ_SKIN_TEMPERATURE, CURRENT_USER);
+
+        verify(mPackageManager)
+                .grantRuntimePermission(
+                        eq(app1), eq(HealthPermissions.READ_SKIN_TEMPERATURE), eq(CURRENT_USER));
     }
 }

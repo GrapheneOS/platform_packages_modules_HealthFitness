@@ -15,27 +15,39 @@
  */
 package com.android.healthconnect.controller.selectabledeletion.api
 
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.coroutineScope
 
 /** Use case to delete all records stored in Health Connect without any filter. */
 @Singleton
 class DeleteAllDataUseCase
 @Inject
 constructor(
-    private val deleteAllFitnessDataUseCase: DeleteAllFitnessDataUseCase,
-    private val deleteAllMedicalDataUseCase: DeleteAllMedicalDataUseCase,
+    private val deleteAllFitnessDataUseCase: IDeleteAllFitnessDataUseCase,
+    private val deleteAllMedicalDataUseCase: IDeleteAllMedicalDataUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
-    suspend fun invoke() =
-        withContext(dispatcher) {
-            val deleteFitnessData = async { deleteAllFitnessDataUseCase.invoke() }
-            val deleteMedicalData = async { deleteAllMedicalDataUseCase.invoke() }
-            deleteFitnessData.await()
-            deleteMedicalData.await()
+) : BaseUseCase<Unit, Unit>(dispatcher), IDeleteAllDataUseCase {
+
+    override suspend fun execute(input: Unit) = coroutineScope {
+        val deleteFitnessData = async { deleteAllFitnessDataUseCase.invoke(Unit) }
+        val deleteMedicalData = async { deleteAllMedicalDataUseCase.invoke(Unit) }
+        val fitnessRes = deleteFitnessData.await()
+        val medicalRes = deleteMedicalData.await()
+
+        if (fitnessRes is UseCaseResults.Failed) {
+            throw fitnessRes.exception
         }
+        if (medicalRes is UseCaseResults.Failed) {
+            throw medicalRes.exception
+        }
+    }
 }
+
+interface IDeleteAllDataUseCase : UseCaseContract<Unit, Unit>

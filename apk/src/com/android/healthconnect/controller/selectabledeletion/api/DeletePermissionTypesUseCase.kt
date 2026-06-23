@@ -18,51 +18,65 @@ package com.android.healthconnect.controller.selectabledeletion.api
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteHealthPermissionTypes
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
+import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.coroutineScope
 
 /** Use case to delete all fitness and medical resources from the given permission types. */
 @Singleton
 class DeletePermissionTypesUseCase
 @Inject
 constructor(
-    private val deleteFitnessPermissionTypesUseCase: DeleteFitnessPermissionTypesUseCase,
-    private val deleteMedicalPermissionTypesUseCase: DeleteMedicalPermissionTypesUseCase,
+    private val deleteFitnessPermissionTypesUseCase: IDeleteFitnessPermissionTypesUseCase,
+    private val deleteMedicalPermissionTypesUseCase: IDeleteMedicalPermissionTypesUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
+) : BaseUseCase<DeleteHealthPermissionTypes, Unit>(dispatcher), IDeletePermissionTypesUseCase {
 
-    suspend operator fun invoke(deletePermissionTypes: DeleteHealthPermissionTypes) {
-        withContext(dispatcher) {
-            val deleteFitness = async { maybeDeleteFitnessData(deletePermissionTypes) }
-            val deleteMedical = async { maybeDeleteMedicalData(deletePermissionTypes) }
-            deleteFitness.await()
-            deleteMedical.await()
+    override suspend fun execute(input: DeleteHealthPermissionTypes) = coroutineScope {
+        val deleteFitness = async { maybeDeleteFitnessData(input) }
+        val deleteMedical = async { maybeDeleteMedicalData(input) }
+        val fitnessRes = deleteFitness.await()
+        val medicalRes = deleteMedical.await()
+
+        if (fitnessRes is UseCaseResults.Failed) {
+            throw fitnessRes.exception
+        }
+        if (medicalRes is UseCaseResults.Failed) {
+            throw medicalRes.exception
         }
     }
 
-    private suspend fun maybeDeleteFitnessData(deletionRequest: DeleteHealthPermissionTypes) {
+    private suspend fun maybeDeleteFitnessData(
+        deletionRequest: DeleteHealthPermissionTypes
+    ): UseCaseResults<Unit> {
         val isFitnessDataEmpty =
             deletionRequest.healthPermissionTypes
                 .filterIsInstance<FitnessPermissionType>()
                 .isEmpty()
         if (isFitnessDataEmpty) {
-            return
+            return UseCaseResults.Success(Unit)
         }
-        deleteFitnessPermissionTypesUseCase.invoke(deletionRequest)
+        return deleteFitnessPermissionTypesUseCase.invoke(deletionRequest)
     }
 
-    private suspend fun maybeDeleteMedicalData(deletionRequest: DeleteHealthPermissionTypes) {
+    private suspend fun maybeDeleteMedicalData(
+        deletionRequest: DeleteHealthPermissionTypes
+    ): UseCaseResults<Unit> {
         val isMedicalDataEmpty =
             deletionRequest.healthPermissionTypes
                 .filterIsInstance<MedicalPermissionType>()
                 .isEmpty()
         if (isMedicalDataEmpty) {
-            return
+            return UseCaseResults.Success(Unit)
         }
-        deleteMedicalPermissionTypesUseCase.invoke(deletionRequest)
+        return deleteMedicalPermissionTypesUseCase.invoke(deletionRequest)
     }
 }
+
+interface IDeletePermissionTypesUseCase : UseCaseContract<DeleteHealthPermissionTypes, Unit>

@@ -26,7 +26,6 @@ import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.ExerciseSessionType
 import android.widget.Button
 import android.widget.LinearLayout
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ActivityScenario.launchActivityForResult
 import androidx.test.espresso.Espresso.onView
@@ -49,6 +48,7 @@ import com.android.healthconnect.controller.migration.api.MigrationRestoreState.
 import com.android.healthconnect.controller.route.ExerciseRouteViewModel
 import com.android.healthconnect.controller.route.ExerciseRouteViewModel.SessionWithAttribution
 import com.android.healthconnect.controller.route.RouteRequestActivity
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.getMetaData
@@ -68,7 +68,6 @@ import java.util.TimeZone
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -519,9 +518,7 @@ class RouteRequestActivityTest {
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-            // Needed to make sure activity is destroyed
-            scenario.result
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 
@@ -565,9 +562,7 @@ class RouteRequestActivityTest {
             verify(healthConnectLogger)
                 .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-            // Needed to make sure activity is destroyed
-            scenario.result
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 

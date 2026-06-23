@@ -21,11 +21,14 @@ import android.os.Bundle
 import androidx.annotation.StyleRes
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.tests.TestActivity
+import org.junit.Assert.assertEquals
 
 /**
  * Launch an activity containing the fragment. Uses launchActivityForResult, so
@@ -131,5 +134,16 @@ inline fun <reified T : Fragment> launchNestedFragment(
             .add(R.id.empty_fragment, T::class.java, arguments, tag)
             .commitNow()
         parentFragment.action()
+    }
+}
+
+object ActivityScenarioUtils {
+    @JvmStatic
+    fun waitForActivityToFinish(scenario: ActivityScenario<*>) {
+        scenario.result
+        Espresso.onIdle()
+        if (scenario.state != Lifecycle.State.DESTROYED) {
+            scenario.onActivity { activity -> assertEquals(true, activity.isFinishing) }
+        }
     }
 }

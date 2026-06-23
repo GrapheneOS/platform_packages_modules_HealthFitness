@@ -30,6 +30,7 @@ import com.android.healthconnect.controller.data.entries.datenavigation.DateNavi
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteEntries
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteEntriesUseCase
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthfitness.beta.Flags.FLAG_ENTRIES_PAGINATION
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -43,17 +44,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
-import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
 import org.mockito.kotlin.any
+import org.mockito.kotlin.stub
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class DeleteEntryUseCaseTest {
-
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val setFlagsRule = SetFlagsRule()
 
@@ -72,9 +71,10 @@ class DeleteEntryUseCaseTest {
     @Test
     @DisableFlags(FLAG_ENTRIES_PAGINATION)
     fun invoke_deleteAllEntries_flagDisabled_callsHealthManagerWithIds() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<List<RecordIdFilter>>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<List<RecordIdFilter>>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         useCase.invoke(
             DeleteEntries(
@@ -95,9 +95,10 @@ class DeleteEntryUseCaseTest {
     @Test
     @EnableFlags(FLAG_ENTRIES_PAGINATION)
     fun invoke_deleteSomeEntries_flagEnabled_callsHealthManagerWithIds() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<List<RecordIdFilter>>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<List<RecordIdFilter>>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         useCase.invoke(
             DeleteEntries(
@@ -118,9 +119,10 @@ class DeleteEntryUseCaseTest {
     @Test
     @EnableFlags(FLAG_ENTRIES_PAGINATION)
     fun invoke_deleteAllEntries_callsHealthManagerWithDeleteFiltersRequest() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val startTime = Instant.parse("2026-06-15T00:00:00Z")
         useCase.invoke(
@@ -152,9 +154,10 @@ class DeleteEntryUseCaseTest {
     @Test
     @EnableFlags(FLAG_ENTRIES_PAGINATION)
     fun invoke_deleteAllEntries_nullPackageName_callsHealthManagerWithoutDataOrigin() = runTest {
-        doAnswer(prepareAnswer())
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
 
         val startTime = Instant.parse("2026-06-15T00:00:00Z")
         useCase.invoke(
@@ -178,9 +181,10 @@ class DeleteEntryUseCaseTest {
     fun invoke_deleteSomeEntries_onFailure_returnsFailed() = runTest {
         val exception =
             HealthConnectException(HealthConnectException.ERROR_INTERNAL, "Internal Error")
-        doAnswer(prepareAnswerWithException(exception))
-            .`when`(manager)
-            .deleteRecords(any<List<RecordIdFilter>>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<List<RecordIdFilter>>(), any(), any()) } doReturnResult
+                Result.failure<Void?>(exception)
+        }
 
         val result =
             useCase.invoke(
@@ -201,9 +205,10 @@ class DeleteEntryUseCaseTest {
     fun invoke_deleteAllEntries_onFailure_returnsFailed() = runTest {
         val exception =
             HealthConnectException(HealthConnectException.ERROR_INTERNAL, "Internal Error")
-        doAnswer(prepareAnswerWithException(exception))
-            .`when`(manager)
-            .deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any())
+        manager.stub {
+            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
+                Result.failure<Void?>(exception)
+        }
 
         val result =
             useCase.invoke(
@@ -217,21 +222,5 @@ class DeleteEntryUseCaseTest {
 
         assertThat(result is UseCaseResults.Failed).isTrue()
         assertThat((result as UseCaseResults.Failed).exception).isEqualTo(exception)
-    }
-
-    private fun prepareAnswer(): (InvocationOnMock) -> Nothing? {
-        return { invocation: InvocationOnMock ->
-            val receiver = invocation.arguments[2] as android.os.OutcomeReceiver<*, *>
-            (receiver as android.os.OutcomeReceiver<Void?, Throwable>).onResult(null)
-            null
-        }
-    }
-
-    private fun prepareAnswerWithException(exception: Exception): (InvocationOnMock) -> Nothing? {
-        return { invocation: InvocationOnMock ->
-            val receiver = invocation.arguments[2] as android.os.OutcomeReceiver<*, *>
-            (receiver as android.os.OutcomeReceiver<Void?, Throwable>).onError(exception)
-            null
-        }
     }
 }

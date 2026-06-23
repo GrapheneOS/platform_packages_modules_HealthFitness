@@ -36,7 +36,6 @@ import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario.launchActivityForResult
@@ -75,6 +74,7 @@ import com.android.healthconnect.controller.permissions.request.PermissionsActiv
 import com.android.healthconnect.controller.permissions.request.RequestPermissionViewModel
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
@@ -95,7 +95,6 @@ import dagger.hilt.android.testing.UninstallModules
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -595,9 +594,7 @@ class MockedPermissionsActivityTest {
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-            // Needed to make sure activity has finished
-            scenario.result
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 
@@ -663,8 +660,7 @@ class MockedPermissionsActivityTest {
             verify(healthConnectLogger)
                 .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-            scenario.result
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 

@@ -17,14 +17,18 @@ package com.android.healthconnect.controller.selectabledeletion.api
 
 import android.health.connect.DeleteMedicalResourcesRequest
 import android.health.connect.HealthConnectManager
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.toMedicalResourceType
 import com.android.healthconnect.controller.shared.app.MedicalDataSourceReader
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Use case to delete all medical resources the given medical permission type (e.g. Immunization)
@@ -37,20 +41,31 @@ constructor(
     private val healthConnectManager: HealthConnectManager,
     private val medicalDataSourceReader: MedicalDataSourceReader,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
+) :
+    BaseUseCase<DeleteMedicalPermissionTypesFromAppUseCase.Input, Unit>(dispatcher),
+    IDeleteMedicalPermissionTypesFromAppUseCase {
 
-    suspend operator fun invoke(packageName: String, dataTypes: Set<MedicalPermissionType>) {
+    data class Input(val packageName: String, val dataTypes: Set<MedicalPermissionType>)
+
+    override suspend fun execute(input: Input) {
         val deleteRequest = DeleteMedicalResourcesRequest.Builder()
 
-        dataTypes.map { permissionType ->
+        input.dataTypes.map { permissionType ->
             deleteRequest.addMedicalResourceType(toMedicalResourceType(permissionType))
         }
 
-        val medicalDataSources = medicalDataSourceReader.fromPackageName(packageName)
+        val medicalDataSources = medicalDataSourceReader.fromPackageName(input.packageName)
         medicalDataSources.forEach { deleteRequest.addDataSourceId(it.id) }
 
-        withContext(dispatcher) {
-            healthConnectManager.deleteMedicalResources(deleteRequest.build(), Runnable::run) {}
+        suspendCancellableCoroutine<Void?> { continuation ->
+            healthConnectManager.deleteMedicalResources(
+                deleteRequest.build(),
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
     }
 }
+
+interface IDeleteMedicalPermissionTypesFromAppUseCase :
+    UseCaseContract<DeleteMedicalPermissionTypesFromAppUseCase.Input, Unit>

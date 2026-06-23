@@ -20,8 +20,6 @@ import android.health.connect.HealthApp
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthPermissions.PERMISSION_STATUS_DECLARED
 import android.health.connect.HealthPermissions.PERMISSION_STATUS_NONE
-import android.health.connect.datatypes.MedicalDataSource
-import android.os.OutcomeReceiver
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
@@ -33,6 +31,7 @@ import com.android.healthconnect.controller.tests.permissions.api.FakeGetHealthA
 import com.android.healthconnect.controller.tests.utils.FakeUseCaseRule
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE
 import com.android.healthconnect.controller.tests.utils.TEST_MEDICAL_DATA_SOURCE_2
+import com.android.healthconnect.controller.tests.utils.doReturnResult
 import com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -51,12 +50,11 @@ import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
 import org.mockito.Captor
 import org.mockito.Mockito.any
-import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.MockitoAnnotations
-import org.mockito.invocation.InvocationOnMock
+import org.mockito.kotlin.stub
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -81,6 +79,10 @@ class DeleteAllMedicalDataUseCaseTest {
     fun setup() {
         MockitoAnnotations.initMocks(this)
         Dispatchers.setMain(testDispatcher)
+        manager.stub {
+            on { deleteMedicalDataSourceWithData(any(), any(), any()) } doReturnResult
+                Result.success(null)
+        }
         useCase =
             DeleteAllMedicalDataUseCase(
                 manager,
@@ -99,13 +101,16 @@ class DeleteAllMedicalDataUseCaseTest {
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun invoke_deleteAllMedicalData_callsHealthManager() = runTest {
-        doAnswer(prepareAnswer(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2)))
-            .`when`(manager)
-            .getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+        manager.stub {
+            on {
+                getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            } doReturnResult
+                Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
+        }
         whenever(healthPermissionReader.getAppsWithMedicalPermissions())
             .thenReturn(listOf(TEST_MEDICAL_DATA_SOURCE.packageName))
 
-        useCase.invoke()
+        useCase.invoke(Unit)
 
         verify(manager, times(2))
             .deleteMedicalDataSourceWithData(dataSourceIdCaptor.capture(), any(), any())
@@ -123,11 +128,14 @@ class DeleteAllMedicalDataUseCaseTest {
                 )
             )
         )
-        doAnswer(prepareAnswer(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2)))
-            .`when`(manager)
-            .getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+        manager.stub {
+            on {
+                getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            } doReturnResult
+                Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
+        }
 
-        useCase.invoke()
+        useCase.invoke(Unit)
 
         verify(manager, times(2))
             .deleteMedicalDataSourceWithData(dataSourceIdCaptor.capture(), any(), any())
@@ -151,14 +159,5 @@ class DeleteAllMedicalDataUseCaseTest {
                 /* legacyStatus= */ PERMISSION_STATUS_NONE,
             ),
         )
-    }
-
-    private fun prepareAnswer(
-        medicalDataSourcesResponse: List<MedicalDataSource>
-    ): (InvocationOnMock) -> Unit {
-        return { args: InvocationOnMock ->
-            val receiver = args.arguments[2] as OutcomeReceiver<List<MedicalDataSource>, *>
-            receiver.onResult(medicalDataSourcesResponse)
-        }
     }
 }

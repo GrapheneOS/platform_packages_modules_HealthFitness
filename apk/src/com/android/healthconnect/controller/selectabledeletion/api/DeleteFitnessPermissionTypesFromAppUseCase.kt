@@ -18,16 +18,20 @@ package com.android.healthconnect.controller.selectabledeletion.api
 import android.health.connect.DeleteUsingFiltersRequest
 import android.health.connect.HealthConnectManager
 import android.health.connect.datatypes.DataOrigin
+import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.controller.devices.api.IGetCurrentDeviceIdUseCase
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
+import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthconnect.controller.shared.usecase.UseCaseContract
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Use case to delete all fitness records from the given permission type (e.g. Steps) written by a
@@ -40,18 +44,22 @@ constructor(
     private val healthConnectManager: HealthConnectManager,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
-) {
+) :
+    BaseUseCase<DeleteFitnessPermissionTypesFromAppUseCase.Input, Unit>(dispatcher),
+    IDeleteFitnessPermissionTypesFromAppUseCase {
 
-    suspend operator fun invoke(packageName: String, permissions: Set<FitnessPermissionType>) {
+    data class Input(val packageName: String, val permissions: Set<FitnessPermissionType>)
 
+    override suspend fun execute(input: Input) {
         val deleteRequest = DeleteUsingFiltersRequest.Builder()
 
-        permissions.map { permission ->
+        input.permissions.map { permission ->
             HealthPermissionToDatatypeMapper.getDataTypes(permission).map { recordType ->
                 deleteRequest.addRecordType(recordType)
             }
         }
 
+        val packageName = input.packageName
         deleteRequest.addDataOrigin(DataOrigin.Builder().setPackageName(packageName).build())
 
         if (deviceDataProvidersApi() && getCurrentDeviceIdUseCase.isCurrentDevice(packageName)) {
@@ -65,8 +73,15 @@ constructor(
             }
         }
 
-        withContext(dispatcher) {
-            healthConnectManager.deleteRecords(deleteRequest.build(), Runnable::run) {}
+        suspendCancellableCoroutine<Void?> { continuation ->
+            healthConnectManager.deleteRecords(
+                deleteRequest.build(),
+                dispatcher.asExecutor(),
+                continuation.asOutcomeReceiver(),
+            )
         }
     }
 }
+
+interface IDeleteFitnessPermissionTypesFromAppUseCase :
+    UseCaseContract<DeleteFitnessPermissionTypesFromAppUseCase.Input, Unit>

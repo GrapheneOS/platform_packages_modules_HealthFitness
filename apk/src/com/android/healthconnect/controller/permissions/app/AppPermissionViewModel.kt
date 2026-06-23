@@ -46,6 +46,7 @@ import com.android.healthconnect.controller.permissions.data.PermissionsAccessTy
 import com.android.healthconnect.controller.permissions.request.PermissionGroupKey
 import com.android.healthconnect.controller.selectabledeletion.DeletionType.DeleteAppData
 import com.android.healthconnect.controller.selectabledeletion.api.DeleteAppDataUseCase
+import com.android.healthconnect.controller.selectabledeletion.api.IDeleteAppDataUseCase
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
@@ -74,7 +75,7 @@ constructor(
     private val grantHealthPermissionsUseCase: IGrantHealthPermissionsUseCase,
     private val revokeHealthPermissionsUseCase: IRevokeHealthPermissionsUseCase,
     private val revokeAllHealthPermissionsUseCase: RevokeAllHealthPermissionsUseCase,
-    private val deleteAppDataUseCase: DeleteAppDataUseCase,
+    private val deleteAppDataUseCase: IDeleteAppDataUseCase,
     private val loadAccessDateUseCase: LoadAccessDateUseCase,
     private val loadGrantedHealthPermissionsUseCase: IGetGrantedHealthPermissionsUseCase,
     private val loadExerciseRoutePermissionUseCase: ILoadExerciseRoutePermissionUseCase,
@@ -985,7 +986,18 @@ constructor(
     }
 
     private fun newDeleteAppData(packageName: String, appName: String) {
-        viewModelScope.launch { deleteAppDataUseCase.invoke(DeleteAppData(packageName, appName)) }
+        viewModelScope.launch {
+            val result =
+                deleteAppDataUseCase.invoke(
+                    DeleteAppDataUseCase.Input(
+                        DeleteAppData(packageName, appName),
+                        removePermissions = false,
+                    )
+                )
+            if (result is UseCaseResults.Failed) {
+                throw result.exception
+            }
+        }
     }
 
     suspend fun shouldNavigateToAppPermissionsFragment(packageName: String): Boolean {

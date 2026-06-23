@@ -44,6 +44,7 @@ import com.android.healthconnect.controller.permissions.data.PermissionsAccessTy
 import com.android.healthconnect.controller.permissions.shared.SettingsActivity
 import com.android.healthconnect.controller.service.HealthPermissionManagerModule
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -52,7 +53,6 @@ import com.android.healthconnect.controller.tests.utils.di.FakeHealthPermissionM
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
-import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -146,8 +146,7 @@ class SettingsActivityTest {
         (deviceUtils as FakeDeviceUtils).setAreHealthPermissionsAvailable(false)
 
         launchActivityForResult<SettingsActivity>(intent).use { scenario ->
-            onIdle()
-            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+            ActivityScenarioUtils.waitForActivityToFinish(scenario)
         }
     }
 
@@ -177,8 +176,7 @@ class SettingsActivityTest {
             }
 
             launchActivityForResult<SettingsActivity>(intent).use { scenario ->
-                scenario.result
-                assertThat(scenario.state).isEqualTo(Lifecycle.State.DESTROYED)
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
         }
 

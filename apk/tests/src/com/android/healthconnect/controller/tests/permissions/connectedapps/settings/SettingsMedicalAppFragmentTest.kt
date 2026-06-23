@@ -19,7 +19,6 @@ import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.platform.test.flag.junit.SetFlagsRule
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -40,7 +39,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.android.compatibility.common.util.SystemUtil.eventually
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.migration.api.MigrationRestoreState
@@ -56,6 +54,7 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Me
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchFragment
@@ -82,7 +81,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.hamcrest.Matchers.not
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -673,9 +671,7 @@ class SettingsMedicalAppFragmentTest {
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-                // Makes sure activity has finished
-                scenario.result
-                eventually { assertEquals(Lifecycle.State.DESTROYED, scenario.state) }
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
     }
 
@@ -726,9 +722,7 @@ class SettingsMedicalAppFragmentTest {
                 verify(healthConnectLogger)
                     .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-                // Makes sure activity has finished
-                scenario.result
-                eventually { assertEquals(Lifecycle.State.DESTROYED, scenario.state) }
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
     }
 }

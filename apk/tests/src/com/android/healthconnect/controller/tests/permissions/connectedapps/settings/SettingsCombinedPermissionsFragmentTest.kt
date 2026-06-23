@@ -17,7 +17,6 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps.set
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.os.Bundle
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -51,6 +50,7 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Fi
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.shared.app.AppMetadata
+import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -435,9 +435,7 @@ class SettingsCombinedPermissionsFragmentTest {
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-                // Needed to makes sure activity has finished
-                scenario.result
-                assertThat(scenario.state).isEqualTo(Lifecycle.State.DESTROYED)
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
     }
 
@@ -490,9 +488,7 @@ class SettingsCombinedPermissionsFragmentTest {
                 verify(healthConnectLogger)
                     .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-                // Needed to makes sure activity has finished
-                scenario.result
-                assertThat(scenario.state).isEqualTo(Lifecycle.State.DESTROYED)
+                ActivityScenarioUtils.waitForActivityToFinish(scenario)
             }
     }
 
