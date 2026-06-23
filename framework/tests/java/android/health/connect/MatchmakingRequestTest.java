@@ -15,6 +15,8 @@
  */
 package android.health.connect;
 
+import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
@@ -39,6 +41,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -635,5 +638,157 @@ public class MatchmakingRequestTest {
         MatchmakingRequest[] requests = MatchmakingRequest.CREATOR.newArray(5);
         assertThat(requests.length).isEqualTo(5);
         assertThat(requests[0]).isNull();
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void defaultMatchmakingMode_isDiscoverWriters() {
+        MatchmakingRequest request = new MatchmakingRequest.Builder().build();
+        assertThat(request.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void builder_setMatchmakingMode_success() {
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+        assertThat(request.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void parcelable_writeToParcelAndCreateFromParcel_matchmakingReadsFlagOn_success() {
+        MatchmakingRequest originalRequest =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+        Parcel parcel = Parcel.obtain();
+        originalRequest.writeToParcel(parcel, 0);
+        parcel.setDataPosition(0);
+        MatchmakingRequest newRequest = MatchmakingRequest.CREATOR.createFromParcel(parcel);
+        parcel.recycle();
+
+        assertThat(newRequest).isEqualTo(originalRequest);
+        assertThat(newRequest.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+    }
+
+    @Test
+    @DisableFlags(FLAG_MATCHMAKING_READS)
+    public void builder_setNonDefaultMode_whenFlagDisabled_throws() {
+        MatchmakingRequest.Builder builder = new MatchmakingRequest.Builder();
+        assertThrows(
+                UnsupportedOperationException.class,
+                () ->
+                        builder.setMatchmakingMode(
+                                MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS));
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void equals_differentMatchmakingModes_returnsFalse() {
+        MatchmakingRequest request1 =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)
+                        .build();
+        MatchmakingRequest request2 =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+
+        assertThat(request1).isNotEqualTo(request2);
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void hashCode_differentMatchmakingModes_returnsDifferentHashCodes() {
+        MatchmakingRequest request1 =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)
+                        .build();
+        MatchmakingRequest request2 =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+
+        assertThat(request1.hashCode()).isNotEqualTo(request2.hashCode());
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void toString_containsMatchmakingMode() {
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+        assertThat(request.toString()).contains("matchmakingMode=2");
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void builder_setMatchmakingMode_invalid_throws() {
+        MatchmakingRequest.Builder builder = new MatchmakingRequest.Builder();
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> builder.setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_UNKNOWN));
+        assertThrows(IllegalArgumentException.class, () -> builder.setMatchmakingMode(3));
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void getMatchmakingMode_invalidValueFromParcel_returnsUnknown() {
+        Parcel parcel = Parcel.obtain();
+        parcel.writeIntArray(new int[0]);
+        parcel.writeString(null);
+        if (Flags.deviceDataProvidersApi()) {
+            parcel.writeStringList(List.of());
+            parcel.writeStringList(List.of());
+        }
+        parcel.writeInt(3);
+        parcel.setDataPosition(0);
+
+        MatchmakingRequest request = MatchmakingRequest.CREATOR.createFromParcel(parcel);
+        parcel.recycle();
+
+        assertThat(request.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_UNKNOWN);
+    }
+
+    @Test
+    @DisableFlags(FLAG_MATCHMAKING_READS)
+    public void parcelable_writeToParcelAndCreateFromParcel_matchmakingReadsFlagOff_success() {
+        MatchmakingRequest originalRequest = new MatchmakingRequest.Builder().build();
+        Parcel parcel = Parcel.obtain();
+        originalRequest.writeToParcel(parcel, 0);
+        parcel.setDataPosition(0);
+        MatchmakingRequest newRequest = MatchmakingRequest.CREATOR.createFromParcel(parcel);
+        parcel.recycle();
+
+        assertThat(newRequest).isEqualTo(originalRequest);
+        assertThat(newRequest.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
+    }
+
+    @Test
+    public void parcelable_writtenWithFlagOn_readWithFlagOff_fallsBackToWrite() {
+        mSetFlagsRule.enableFlags(FLAG_MATCHMAKING_READS);
+        MatchmakingRequest originalRequest =
+                new MatchmakingRequest.Builder()
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+        Parcel parcel = Parcel.obtain();
+        originalRequest.writeToParcel(parcel, 0);
+        parcel.setDataPosition(0);
+
+        mSetFlagsRule.disableFlags(FLAG_MATCHMAKING_READS);
+        MatchmakingRequest newRequest = MatchmakingRequest.CREATOR.createFromParcel(parcel);
+        parcel.recycle();
+
+        assertThat(newRequest.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
     }
 }

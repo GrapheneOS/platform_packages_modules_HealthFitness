@@ -41,5 +41,6 @@ flag {
     namespace: "com_android_healthfitness"
     description: "Guards matchmaking read APIs and logic"
     bug: "525313072"
+    is_exported: true
 }
 
