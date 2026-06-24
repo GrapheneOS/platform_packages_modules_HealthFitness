@@ -56,7 +56,7 @@ sealed class FormattedEntry(
         val titleA11y: String,
         val time: Instant? = null,
         val medicalResourceId: MedicalResourceId,
-    ) : FormattedEntry(uuid = "", GROUP_ITEM)
+    ) : FormattedEntry(uuid = medicalResourceId.toString(), GROUP_ITEM)
 
     data class SleepSessionEntry(
         override val uuid: String,
