@@ -56,7 +56,6 @@ import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.PermissionsElement
 import com.android.healthconnect.controller.utils.pref
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
-import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
@@ -286,7 +285,6 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
         apps.forEach { appData -> addAppPreference(appData) }
         if (
             deviceDataProvidersApi() &&
-                deviceDataProvidersUiMatchmakingScreen() &&
                 devices.isNotEmpty()
         ) {
             matchmakingDevicesCategory.isVisible = true
@@ -392,7 +390,7 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
             getString(R.string.matchmaking_screen_summary, callingAppMetaData.appName)
         header.requestingAppIcon = callingAppMetaData.icon
         header.matchedAppIcons =
-            if (deviceDataProvidersApi() && deviceDataProvidersUiMatchmakingScreen()) {
+            if (deviceDataProvidersApi()) {
                 matchingApps.mapNotNull { it.metadata.icon } +
                     matchingDevices.mapNotNull {
                         it.deviceDataSourceInfo.asAppMetadata(requireContext()).icon
@@ -501,10 +499,7 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
     }
 
     private fun toggleAllMatchmakingPermissions(isChecked: Boolean) {
-        val categories = mutableListOf(matchmakingAppsCategory)
-        if (deviceDataProvidersUiMatchmakingScreen()) {
-            categories.add(matchmakingDevicesCategory)
-        }
+        val categories = listOf(matchmakingAppsCategory, matchmakingDevicesCategory)
         categories.forEach { category ->
             category.children.forEach { preference ->
                 if (preference is HealthExpandablePreference) {

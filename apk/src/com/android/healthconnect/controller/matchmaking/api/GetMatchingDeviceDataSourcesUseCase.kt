@@ -20,7 +20,6 @@ import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
-import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 
@@ -36,7 +35,7 @@ constructor(
     ) {
 
     override suspend fun execute(input: Input): List<MatchmakingDeviceData> {
-        if (!deviceDataProvidersApi() || !deviceDataProvidersUiMatchmakingScreen()) {
+        if (!deviceDataProvidersApi()) {
             return emptyList()
         }
         return when (val result = getDeviceDataSourcesInfoUseCase.invoke(Unit)) {
