@@ -183,7 +183,6 @@ import android.health.connect.datatypes.RecordTypeIdentifier;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
-import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.health.connect.exportimport.ExportImportDocumentProvider;
 import android.health.connect.exportimport.IImportStatusCallback;
 import android.health.connect.exportimport.IQueryDocumentProvidersCallback;
@@ -4029,6 +4028,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                                 Medical    : %s
                                 Additional : %s
                                 Legacy     : %s
+
                             """,
                             HealthPermissions.permissionStatusToString(status.fitnessStatus()),
                             HealthPermissions.permissionStatusToString(status.medicalStatus()),
@@ -4042,12 +4042,67 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         }
 
         // B&R State
-        pw.println("Health Connect Backup Status");
-        pw.printf(
-                Locale.ROOT,
-                "Data Restore State : %d, Data Restore Error : %d \n\n",
-                mBackupRestore.getDataRestoreState(),
-                mBackupRestore.getDataRestoreError());
+        try {
+            pw.println("Health Connect Backup Status");
+            pw.printf(
+                    Locale.ROOT,
+                    """
+                      Data Restore State : %d
+                      Data Restore Error : %d
+                      Is Merging         : %b
+
+                    """,
+                    mBackupRestore.getDataRestoreState(),
+                    mBackupRestore.getDataRestoreError(),
+                    mBackupRestore.isRestoreMergingInProgress());
+        } catch (Exception e) {
+            Slog.e(TAG, "Failed to dump Health Connect Backup Status", e);
+        }
+
+        // Export Status Dump
+        try {
+            pw.println("Health Connect Export Status");
+            final Context userContext = mContext.createContextAsUser(mCurrentForegroundUser, 0);
+            ScheduledExportStatus exportStatus =
+                    mExportImportSettingsStorage.getScheduledExportStatus(userContext);
+            pw.printf(
+                    Locale.ROOT,
+                    """
+                              Last Successful Export Time : %s
+                              Last Failed Export Time     : %s
+                              Last Export Error           : %d
+                              Period In Days              : %d
+                              Last Export File Name       : %s
+                              Last Export App Name        : %s
+                              Next Export File Name       : %s
+                              Next Export App Name        : %s
+                              Next Export Seq Number      : %d
+
+                            """,
+                    exportStatus.getLastSuccessfulExportTime(),
+                    exportStatus.getLastFailedExportTime(),
+                    exportStatus.getDataExportError(),
+                    exportStatus.getPeriodInDays(),
+                    exportStatus.getLastExportFileName(),
+                    exportStatus.getLastExportAppName(),
+                    exportStatus.getNextExportFileName(),
+                    exportStatus.getNextExportAppName(),
+                    exportStatus.getNextExportSequentialNumber());
+        } catch (Exception e) {
+            Slog.e(TAG, "Failed to dump Health Connect Export Status", e);
+        }
+
+        // Import Status Dump
+        try {
+            pw.println("Health Connect Import Status");
+            ImportStatus importStatus = mExportImportSettingsStorage.getImportStatus();
+            pw.printf(
+                    Locale.ROOT,
+                    "  Data Import State           : %d\n\n",
+                    importStatus.getDataImportState());
+        } catch (Exception e) {
+            Slog.e(TAG, "Failed to dump Health Connect Import Status", e);
+        }
 
         try {
             mDeviceDataProviderDebugUtil.dump(pw);
