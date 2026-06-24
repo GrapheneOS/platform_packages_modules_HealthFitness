@@ -151,10 +151,13 @@ constructor(
             status.fitnessStatus() in grantedStatuses ||
                 status.medicalStatus() in grantedStatuses -> ConnectedAppStatus.ALLOWED
 
-            status.legacyStatus() != PERMISSION_STATUS_NONE -> ConnectedAppStatus.NEEDS_UPDATE
+            // Legacy apps with data are shown as inactive rather than needs update.
+            isHealthDataContributor &&
+                status.fitnessStatus() == PERMISSION_STATUS_NONE &&
+                status.medicalStatus() == PERMISSION_STATUS_NONE &&
+                status.additionalStatus() == PERMISSION_STATUS_NONE -> ConnectedAppStatus.INACTIVE
 
-            // If it has data but declares no permissions, it's inactive
-            isHealthDataContributor && !declaresAnyPermission() -> ConnectedAppStatus.INACTIVE
+            status.legacyStatus() != PERMISSION_STATUS_NONE -> ConnectedAppStatus.NEEDS_UPDATE
 
             // Otherwise, it's an app that exists but has no access granted
             else -> ConnectedAppStatus.DENIED

@@ -3954,7 +3954,7 @@ public class HealthConnectPermissionHelperTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void getHealthApps_withNewAndLegacyDefinition_returnsLegacyAndFitnessPermissionStatus()
+    public void getHealthApps_withNewAndLegacyDefinition_returnsOnlyFitnessPermissionStatus()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
         PackageInfo app =
@@ -3991,7 +3991,7 @@ public class HealthConnectPermissionHelperTest {
         List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
         assertThat(result).hasSize(1);
         assertThat(result.get(0).healthPermissionStatus().legacyStatus())
-                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
         assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
                 .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
     }
@@ -4029,6 +4029,56 @@ public class HealthConnectPermissionHelperTest {
 
         List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
         assertThat(result).hasSize(1);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void
+            getHealthApps_withLegacyDefinitionAndData_returnsLegacyPermissionStatusAndContributor()
+                    throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {}, new int[] {});
+        app.packageName = "legacy_app";
+        when(mPackageManager.getPackageInfo(eq("legacy_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of());
+        when(mTracker.supportsPermissionUsageIntent(eq("legacy_app"), any())).thenReturn(true);
+
+        // App has contributed data
+        ArrayMap<String, AppInfoInternal> appInfoMap = new ArrayMap<>();
+        AppInfoInternal appInfo = new AppInfoInternal(0, "legacy_app", "app", Set.of(1), 1L);
+        appInfoMap.put("legacy_app", appInfo);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(appInfoMap);
+
+        ResolveInfo resolveInfo = new ResolveInfo();
+        resolveInfo.activityInfo = new ActivityInfo();
+        resolveInfo.activityInfo.packageName = "legacy_app";
+        resolveInfo.activityInfo.metaData = new Bundle();
+        resolveInfo.activityInfo.metaData.putInt(
+                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
+        when(mPackageManager.queryIntentActivities(
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        anyInt()))
+                .thenReturn(List.of(resolveInfo));
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).isHealthDataContributor()).isTrue();
         assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
                 .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
         assertThat(result.get(0).healthPermissionStatus().medicalStatus())
@@ -5125,33 +5175,6 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
 
         assertFalse(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
-    public void isUidGroupCompliant_legacyAppLacksModernIntent_returnsTrue() throws Exception {
-        String app1 = "app1";
-        int testUid = 12345;
-
-        PackageInfo info1 = new PackageInfo();
-        info1.packageName = app1;
-        info1.requestedPermissions = null;
-
-        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
-        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
-                .thenReturn(new String[] {app1});
-
-        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(info1);
-        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(testUid);
-        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1});
-
-        List<PackageInfo> legacyPackages = List.of(info1);
-
-        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(false);
-
-        assertTrue(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER, legacyPackages));
     }
 
     @Test

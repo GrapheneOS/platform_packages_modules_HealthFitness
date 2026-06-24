@@ -46,7 +46,6 @@ import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
 import com.android.healthconnect.controller.utils.toDeviceTypeString
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
-import com.android.healthfitness.flags.Flags.deviceDataProvidersUiMatchmakingScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -302,7 +301,7 @@ constructor(
                 enabledDevicePackagesSnapshot,
             )
             grantAppPermissions(grantedPermissionsSnapshot)
-            if (deviceDataProvidersApi() && deviceDataProvidersUiMatchmakingScreen()) {
+            if (deviceDataProvidersApi()) {
                 grantDevicePermissions(enabledDevicePackagesSnapshot)
             } else {
                 _ddpOnboardingState.value =

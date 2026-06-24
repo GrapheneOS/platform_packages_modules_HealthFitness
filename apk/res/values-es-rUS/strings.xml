@@ -1202,8 +1202,7 @@
     <string name="remove" msgid="1340423400489007362">"Quitar"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Datos de la app"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Aquí se mostrarán datos de <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
-    <skip />
+    <string name="device_data_no_data_footer" msgid="8612722939564208235">"Aquí se mostrarán datos de <xliff:g id="DEVICE_NAME">%1$s</xliff:g>"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Aquí se mostrará la información de apps con acceso a Health Connect"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"Día"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Semana"</string>

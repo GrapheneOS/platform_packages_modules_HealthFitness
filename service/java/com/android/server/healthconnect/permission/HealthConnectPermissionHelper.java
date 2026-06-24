@@ -68,7 +68,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /** A handler for HealthConnect permission-related logic. */
 @Hide
@@ -133,23 +132,15 @@ public final class HealthConnectPermissionHelper {
      * Returns true if the UID group associated with {@code packageName} is fully compliant (i.e.,
      * every package in the group has a rationale intent).
      */
-    @VisibleForTesting
-    boolean isUidGroupCompliant(String packageName, UserHandle user) {
-        return isUidGroupCompliant(packageName, user, Collections.emptySet());
-    }
-
     // TODO(b/520375815): Consolidate this with PermissionUtils.uidHasHealthPermissionsUsageIntent
     // as they serve the same purpose but have slight implementation differences.
     @VisibleForTesting
-    boolean isUidGroupCompliant(
-            String packageName, UserHandle user, Collection<PackageInfo> packagesWithLegacyIntent) {
+    boolean isUidGroupCompliant(String packageName, UserHandle user) {
+
         try {
             Integer uid = mPackageInfoUtils.getPackageUid(packageName, user, mContext);
             if (uid == null) {
                 if (shouldEnforcePermissionUsageIntentForPackage(packageName, user)) {
-                    if (isLegacyPackage(packageName, packagesWithLegacyIntent)) {
-                        return true;
-                    }
                     return mPermissionIntentAppsTracker.supportsPermissionUsageIntent(
                             packageName, user);
                 }
@@ -161,9 +152,6 @@ public final class HealthConnectPermissionHelper {
                 // Only enforce if the package is subject to the intent requirement
                 // (e.g. any app in its UID group explicitly requests health permissions)
                 if (shouldEnforcePermissionUsageIntent(pkg, user)) {
-                    if (isLegacyPackage(pkg, packagesWithLegacyIntent)) {
-                        continue;
-                    }
                     if (!mPermissionIntentAppsTracker.supportsPermissionUsageIntent(pkg, user)) {
                         if (sharesUidWithCompliantSystemApp(pkg, user)) {
                             continue;
@@ -177,15 +165,6 @@ public final class HealthConnectPermissionHelper {
             Slog.e(TAG, "Error checking UID compliance for " + packageName, e);
             return false;
         }
-    }
-
-    boolean isLegacyPackage(String packageName, Collection<PackageInfo> packagesWithLegacyIntent) {
-        for (PackageInfo info : packagesWithLegacyIntent) {
-            if (info.packageName.equals(packageName)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -534,9 +513,9 @@ public final class HealthConnectPermissionHelper {
         return getHealthAppsWithoutPermissionCheck(user);
     }
 
-    /** Returns all apps that have at least one Health Connect permission. */
+    /** See {@link #getHealthApps}. */
     public List<HealthApp> getHealthAppsWithoutPermissionCheck(UserHandle user) {
-        List<HealthApp> validPackages = new ArrayList<>();
+        List<HealthApp> healthApps = new ArrayList<>();
 
         final long token = Binder.clearCallingIdentity();
         try {
@@ -550,8 +529,7 @@ public final class HealthConnectPermissionHelper {
                             : PackageInfoUtils.getPackagesWithLegacyIntent(mContext, user);
 
             List<PackageInfo> packagesWithPermissions =
-                    getPackagesWithPermissions(
-                            packagesWithLegacyIntent, onlySupportsSystemHealthPermissions, user);
+                    getPackagesWithPermissions(onlySupportsSystemHealthPermissions, user);
 
             Set<Long> appIdsWithPhrData = mMedicalDataSourceHelper.getAllContributorAppInfoIds();
             Set<String> appsWithData =
@@ -560,54 +538,28 @@ public final class HealthConnectPermissionHelper {
             addCompatiblePackages(
                     user,
                     packagesWithPermissions,
-                    packagesWithLegacyIntent,
                     appsWithData,
                     onlySupportsSystemHealthPermissions,
-                    validPackages);
+                    healthApps);
+
+            addAdditionalLegacyPackages(user, packagesWithLegacyIntent, appsWithData, healthApps);
 
             // Also add packages that have contributed data to Health Connect but no longer declare
             // permissions nor an intent, or were uninstalled
-            addDisconnectedPackagesWithData(appsWithData, validPackages);
+            addDisconnectedPackagesWithData(appsWithData, healthApps);
         } finally {
             Binder.restoreCallingIdentity(token);
         }
 
-        return validPackages;
-    }
-
-    private void addDisconnectedPackagesWithData(
-            Collection<String> appsWithData, Collection<HealthApp> validPackages) {
-        Set<String> processedPackages =
-                validPackages.stream().map(HealthApp::packageName).collect(Collectors.toSet());
-
-        for (String appWithData : appsWithData) {
-            if (processedPackages.contains(appWithData)) {
-                continue;
-            }
-            if (SyntheticPackageNameMatcher.matches(appWithData)) {
-                continue;
-            }
-
-            validPackages.add(
-                    new HealthApp(
-                            appWithData,
-                            false, /* irrelevant for uninstalled apps */
-                            /* isHealthDataContributor= */ true,
-                            new HealthApp.HealthPermissionStatus(
-                                    HealthPermissions.PERMISSION_STATUS_NONE,
-                                    HealthPermissions.PERMISSION_STATUS_NONE,
-                                    HealthPermissions.PERMISSION_STATUS_NONE,
-                                    HealthPermissions.PERMISSION_STATUS_NONE)));
-        }
+        return healthApps;
     }
 
     private void addCompatiblePackages(
             UserHandle user,
             List<PackageInfo> packagesWithPermissions,
-            Set<PackageInfo> packagesWithLegacyIntent,
             Collection<String> appsWithData,
             boolean onlySupportsSystemHealthPermissions,
-            List<HealthApp> validPackages) {
+            List<HealthApp> healthApps) {
         Set<String> medicalPermissions = HealthPermissions.getAllMedicalPermissions();
         Set<String> additionalPermissions = HealthPermissions.getAllAdditionalPermissions();
         Map<Integer, Map<String, Integer>> uidToPackageFlags =
@@ -641,16 +593,12 @@ public final class HealthConnectPermissionHelper {
                                 /* filterSystemPermissions= */ onlySupportsSystemHealthPermissions);
             }
 
-            boolean isLegacyPackage = isLegacyPackage(packageInfo, packagesWithLegacyIntent);
-
-            // All devices require that the app has at least one valid health permission
-            // (excluding legacy apps).
-            if (!isLegacyPackage && validPermissions.isEmpty()) {
+            // All devices require that the app has at least one valid health permission.
+            if (validPermissions.isEmpty()) {
                 continue;
             }
 
-
-            validPackages.add(
+            healthApps.add(
                     getHealthApp(
                             packageInfo,
                             user,
@@ -658,13 +606,64 @@ public final class HealthConnectPermissionHelper {
                             medicalPermissions,
                             additionalPermissions,
                             appsWithData.contains(packageInfo.packageName),
-                            isLegacyPackage,
+                            /* hasLegacyPermission= */ false,
                             packageFlags));
         }
     }
 
+    private void addAdditionalLegacyPackages(
+            UserHandle user,
+            Set<PackageInfo> packagesWithLegacyIntent,
+            Collection<String> appsWithData,
+            List<HealthApp> healthApps) {
+        Set<String> processedPackages =
+                healthApps.stream().map(HealthApp::packageName).collect(Collectors.toSet());
+
+        for (PackageInfo packageInfo : packagesWithLegacyIntent) {
+            if (processedPackages.contains(packageInfo.packageName)) {
+                continue;
+            }
+
+            healthApps.add(
+                    getHealthApp(
+                            packageInfo,
+                            user,
+                            /* validRequestedHealthPermissions= */ Collections.emptySet(),
+                            /* medicalPermissions= */ Collections.emptySet(),
+                            /* additionalPermissions= */ Collections.emptySet(),
+                            appsWithData.contains(packageInfo.packageName),
+                            /* hasLegacyPermission= */ true,
+                            /* packageFlags= */ Collections.emptyMap()));
+        }
+    }
+
+    private void addDisconnectedPackagesWithData(
+            Collection<String> appsWithData, Collection<HealthApp> healthApps) {
+        Set<String> processedPackages =
+                healthApps.stream().map(HealthApp::packageName).collect(Collectors.toSet());
+
+        for (String appWithData : appsWithData) {
+            if (processedPackages.contains(appWithData)) {
+                continue;
+            }
+            if (SyntheticPackageNameMatcher.matches(appWithData)) {
+                continue;
+            }
+
+            healthApps.add(
+                    new HealthApp(
+                            appWithData,
+                            false, /* irrelevant for uninstalled apps */
+                            /* isHealthDataContributor= */ true,
+                            new HealthApp.HealthPermissionStatus(
+                                    HealthPermissions.PERMISSION_STATUS_NONE,
+                                    HealthPermissions.PERMISSION_STATUS_NONE,
+                                    HealthPermissions.PERMISSION_STATUS_NONE,
+                                    HealthPermissions.PERMISSION_STATUS_NONE)));
+        }
+    }
+
     private List<PackageInfo> getPackagesWithPermissions(
-            Collection<PackageInfo> packagesWithLegacyIntent,
             boolean onlySupportsSystemHealthPermissions,
             UserHandle user) {
         List<PackageInfo> compatiblePackages;
@@ -675,22 +674,6 @@ public final class HealthConnectPermissionHelper {
             compatiblePackages =
                     mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(
                             mContext, user, /* includeImplicitPermissions= */ true);
-
-            if (!packagesWithLegacyIntent.isEmpty()) {
-                // Add all legacy packages, ensuring there are no duplications for hybrid cases
-                // that use both the legacy intent and permission declarations
-                compatiblePackages =
-                        new ArrayList<>(
-                                Stream.concat(
-                                                compatiblePackages.stream(),
-                                                packagesWithLegacyIntent.stream())
-                                        .collect(
-                                                Collectors.toMap(
-                                                        packageInfo -> packageInfo.packageName,
-                                                        packageInfo -> packageInfo,
-                                                        (existing, replacement) -> existing))
-                                        .values());
-            }
         }
 
         if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
@@ -702,9 +685,7 @@ public final class HealthConnectPermissionHelper {
                                     packageInfo ->
                                             packageInfo.applicationInfo != null
                                                     && isUidGroupCompliant(
-                                                            packageInfo.packageName,
-                                                            user,
-                                                            packagesWithLegacyIntent))
+                                                            packageInfo.packageName, user))
                             .toList();
         } else {
             // Standard Intent Compliance Veto: Filter out non-compliant packages when the shared
@@ -714,8 +695,6 @@ public final class HealthConnectPermissionHelper {
                             .filter(
                                     packageInfo ->
                                             mDeviceUtils.isWearPermissionsMode(mContext)
-                                                    || isLegacyPackage(
-                                                            packageInfo, packagesWithLegacyIntent)
                                                     || !shouldEnforcePermissionUsageIntent(
                                                             packageInfo.packageName, user)
                                                     || mPermissionIntentAppsTracker
@@ -725,16 +704,6 @@ public final class HealthConnectPermissionHelper {
         }
 
         return compatiblePackages;
-    }
-
-    private static boolean isLegacyPackage(
-            PackageInfo packageInfo, Collection<PackageInfo> packagesWithLegacyIntent) {
-        for (PackageInfo legacyPackage : packagesWithLegacyIntent) {
-            if (packageInfo.packageName.equals(legacyPackage.packageName)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

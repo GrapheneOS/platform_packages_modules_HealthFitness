@@ -65,7 +65,6 @@ class GetMatchingDeviceDataSourcesUseCaseTest {
     @Test
     @EnableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_filtersAndMapsDeviceDataCorrectly() = runTest {
         val matchedDevicePackageName = "com.example.device"
@@ -100,7 +99,6 @@ class GetMatchingDeviceDataSourcesUseCaseTest {
     @Test
     @DisableFlags(
         Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_UI_MATCHMAKING_SCREEN,
     )
     fun execute_flagsDisabled_returnsEmptyList() = runTest {
         val matchedDevicePackageName = "com.example.device"

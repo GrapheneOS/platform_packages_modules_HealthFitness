@@ -1202,8 +1202,7 @@
     <string name="remove" msgid="1340423400489007362">"ਹਟਾਓ"</string>
     <string name="app_data_title" msgid="6499967982291000837">"ਐਪ ਡਾਟਾ"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"<xliff:g id="APP_NAME">%1$s</xliff:g> ਦਾ ਡਾਟਾ ਇੱਥੇ ਦਿਖਾਇਆ ਜਾਵੇਗਾ"</string>
-    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
-    <skip />
+    <string name="device_data_no_data_footer" msgid="8612722939564208235">"<xliff:g id="DEVICE_NAME">%1$s</xliff:g> ਦਾ ਡਾਟਾ ਇੱਥੇ ਦਿਖਾਇਆ ਜਾਵੇਗਾ"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Health Connect ਤੱਕ ਪਹੁੰਚ ਵਾਲੀਆਂ ਐਪਾਂ ਦਾ ਡਾਟਾ ਇੱਥੇ ਦਿਖੇਗਾ"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"ਦਿਨ"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"ਹਫ਼ਤਾ"</string>

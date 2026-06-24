@@ -1202,8 +1202,7 @@
     <string name="remove" msgid="1340423400489007362">"삭제"</string>
     <string name="app_data_title" msgid="6499967982291000837">"앱 데이터"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"<xliff:g id="APP_NAME">%1$s</xliff:g>의 데이터가 여기에 표시됩니다."</string>
-    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
-    <skip />
+    <string name="device_data_no_data_footer" msgid="8612722939564208235">"<xliff:g id="DEVICE_NAME">%1$s</xliff:g>의 데이터가 여기에 표시됩니다"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"헬스 커넥트에 액세스할 수 있는 앱의 데이터가 여기에 표시됩니다."</string>
     <string name="date_picker_day" msgid="3076687507968958991">"일"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"주"</string>

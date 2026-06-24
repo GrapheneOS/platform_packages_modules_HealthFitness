@@ -84,6 +84,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.util.Locale
+import java.util.TimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Before
@@ -114,11 +115,14 @@ class HomeFragmentTest {
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
 
+    private var previousDefaultTimeZone: TimeZone? = null
     private lateinit var context: Context
     private lateinit var navHostController: TestNavHostController
 
     @Before
     fun setup() {
+        previousDefaultTimeZone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
         hiltRule.inject()
         context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
@@ -135,6 +139,7 @@ class HomeFragmentTest {
     fun tearDown() {
         Intents.release()
         reset(healthConnectLogger)
+        TimeZone.setDefault(previousDefaultTimeZone)
     }
 
     // region General display
