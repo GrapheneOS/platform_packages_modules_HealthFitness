@@ -1202,8 +1202,7 @@
     <string name="remove" msgid="1340423400489007362">"Премахване"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Данни от приложението"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Данните от <xliff:g id="APP_NAME">%1$s</xliff:g> ще се показват тук"</string>
-    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
-    <skip />
+    <string name="device_data_no_data_footer" msgid="8612722939564208235">"Данните от <xliff:g id="DEVICE_NAME">%1$s</xliff:g> ще се показват тук"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Тук ще се показват данните от приложенията, които имат достъп до Health Connect"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"Ден"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Седмица"</string>

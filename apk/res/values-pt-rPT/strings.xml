@@ -158,7 +158,7 @@
     <string name="historic_access_description" msgid="3309195636349468633">"Permitir que esta app aceda a todos os dados anteriores da Saúde Connect"</string>
     <string name="background_read_description" msgid="3203594555849969283">"Permita que esta app aceda aos dados da Saúde Connect quando não estiver a usá-la"</string>
     <string name="write_device_udi_content_description" msgid="3345237277637293502">"Permita que esta app escreva o UDI do dispositivo nos dados da Saúde Connect"</string>
-    <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Calorias queimadas em atividade"</string>
+    <string name="active_calories_burned_uppercase_label" msgid="6231684842932528272">"Calorias queimadas em&amp;nbsp;atividade"</string>
     <string name="active_calories_burned_lowercase_label" msgid="6743090878253096737">"calorias queimadas em atividade"</string>
     <string name="active_calories_burned_read_content_description" msgid="6449442660408754186">"Ler calorias queimadas em atividade"</string>
     <string name="active_calories_burned_write_content_description" msgid="8794383690157452892">"Escrever calorias queimadas em atividade"</string>
@@ -1202,8 +1202,7 @@
     <string name="remove" msgid="1340423400489007362">"Remover"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Dados de apps"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Os dados da app <xliff:g id="APP_NAME">%1$s</xliff:g> são apresentados aqui"</string>
-    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
-    <skip />
+    <string name="device_data_no_data_footer" msgid="8612722939564208235">"Os dados do <xliff:g id="DEVICE_NAME">%1$s</xliff:g> serão apresentados aqui"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Os dados de apps com acesso à Saúde Connect são apresentados aqui"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"Dia"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Semana"</string>
