@@ -1202,8 +1202,7 @@
     <string name="remove" msgid="1340423400489007362">"Xoá"</string>
     <string name="app_data_title" msgid="6499967982291000837">"Dữ liệu ứng dụng"</string>
     <string name="app_data_no_data_footer" msgid="7027700714577530371">"Dữ liệu của <xliff:g id="APP_NAME">%1$s</xliff:g> sẽ xuất hiện tại đây"</string>
-    <!-- no translation found for device_data_no_data_footer (8612722939564208235) -->
-    <skip />
+    <string name="device_data_no_data_footer" msgid="8612722939564208235">"Dữ liệu của <xliff:g id="DEVICE_NAME">%1$s</xliff:g> sẽ xuất hiện tại đây"</string>
     <string name="all_data_no_data_footer" msgid="2553443887019153340">"Dữ liệu của các ứng dụng có quyền truy cập vào Health Connect sẽ xuất hiện ở đây"</string>
     <string name="date_picker_day" msgid="3076687507968958991">"Ngày"</string>
     <string name="date_picker_week" msgid="1038805538316142229">"Tuần"</string>
@@ -1348,7 +1347,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Số bước hiện có trong Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Số bước mà thiết bị này theo dõi hiện được lưu trữ trong Health Connect để các ứng dụng đã kết nối có thể truy cập"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Đã theo dõi các chỉ số hoạt động mới"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Thiết bị này hiện theo dõi và lưu trữ dữ liệu hoạt động, chẳng hạn như số bước, quãng đường và lượng calo. Hãy quản lý dữ liệu này trong Health Connect và chọn những ứng dụng nào có thể xem."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Thiết bị này hiện theo dõi và lưu trữ dữ liệu hoạt động, chẳng hạn như số bước, quãng đường và lượng calo. Bạn có thể quản lý dữ liệu này trong Health Connect và chọn những ứng dụng có thể xem dữ liệu."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ứng dụng sức khoẻ của bạn"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Dữ liệu sức khoẻ của bạn"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Lựa chọn ưu tiên"</string>
