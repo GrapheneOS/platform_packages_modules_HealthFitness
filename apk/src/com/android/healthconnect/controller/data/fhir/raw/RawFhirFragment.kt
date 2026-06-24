@@ -79,7 +79,7 @@ class RawFhirFragment : Hilt_RawFhirFragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_data_entry_details, container, false)
         medicalResourceId =
-            requireArguments().getParcelable(MEDICAL_RESOURCE_ID_KEY)
+            requireArguments().getParcelable(MEDICAL_RESOURCE_ID_KEY, MedicalResourceId::class.java)
                 ?: throw IllegalArgumentException("MEDICAL_RESOURCE_ID_KEY can't be null!")
         errorView = view.findViewById(R.id.error_view)
         loadingView = view.findViewById(R.id.loading)
