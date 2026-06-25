@@ -537,4 +537,45 @@ public class PackageInfoUtilsTest {
         testPackageInfo.packageName = packageName;
         when(mPackageManager.getPackageInfo(eq(packageName), any())).thenReturn(testPackageInfo);
     }
+
+    @Test
+    public void
+            getPackagesHoldingHealthPermissions_appOnlyHoldingNormalHealthPermissions_notReturned()
+                    throws Exception {
+        PackageInfo normalApp = new PackageInfo();
+        normalApp.packageName = "normal.app";
+        normalApp.requestedPermissions = new String[] {HealthPermissions.WRITE_DEVICE_UDI};
+        normalApp.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        PackageInfo healthApp = new PackageInfo();
+        healthApp.packageName = "health.app";
+        healthApp.requestedPermissions = new String[] {HealthPermissions.READ_HEIGHT};
+        healthApp.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        when(mPackageManager.getInstalledPackages(any())).thenReturn(List.of(normalApp, healthApp));
+
+        PackageInfoUtils packageInfoUtils = new PackageInfoUtils();
+        List<PackageInfo> result =
+                packageInfoUtils.getPackagesHoldingHealthPermissions(mUserHandle, mContext);
+
+        assertThat(result).containsExactly(healthApp);
+    }
+
+    @Test
+    public void hasGrantedHealthPermissions_appOnlyHoldingNormalHealthPermissions_returnsFalse()
+            throws Exception {
+        PackageInfo normalApp = new PackageInfo();
+        normalApp.packageName = "normal.app";
+        normalApp.requestedPermissions = new String[] {HealthPermissions.WRITE_DEVICE_UDI};
+        normalApp.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        when(mPackageManager.getPackageInfo(eq("normal.app"), any())).thenReturn(normalApp);
+
+        PackageInfoUtils packageInfoUtils = new PackageInfoUtils();
+        boolean result =
+                packageInfoUtils.hasGrantedHealthPermissions(
+                        new String[] {"normal.app"}, mUserHandle, mContext);
+
+        assertThat(result).isFalse();
+    }
 }
