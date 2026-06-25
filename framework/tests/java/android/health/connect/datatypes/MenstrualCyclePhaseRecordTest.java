@@ -25,18 +25,12 @@ import static android.healthconnect.testing.shared.DataFactory.generateMetadata;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assume.assumeTrue;
 
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -49,9 +43,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
 public class MenstrualCyclePhaseRecordTest {
-    @Rule public final SetFlagsRule mSetFlagRule = new SetFlagsRule();
 
     private static final LocalDate TEST_DATE = LocalDate.of(2025, 11, 5);
     private static final ZoneOffset TEST_OFFSET = ZoneOffset.ofHours(4);
@@ -65,9 +57,6 @@ public class MenstrualCyclePhaseRecordTest {
 
     @Before
     public void setup() {
-        assumeTrue(
-                "Skipping tests because cycle phases is disabled",
-                AconfigFlagHelper.isCyclePhasesEnabled());
         HealthConnectMappings.resetInstanceForTesting();
     }
 

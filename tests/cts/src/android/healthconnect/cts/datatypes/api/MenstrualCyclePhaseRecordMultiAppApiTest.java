@@ -20,17 +20,13 @@ import android.health.connect.HealthPermissions;
 import android.health.connect.datatypes.MenstrualCyclePhaseRecord;
 import android.healthconnect.testing.shared.recordfactory.MenstrualCyclePhaseRecordFactory;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.runner.RunWith;
 
 @AppModeFull(reason = "HealthConnectManager is not accessible to instant apps")
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled(Flags.FLAG_CYCLE_PHASES_FLAG)
 public class MenstrualCyclePhaseRecordMultiAppApiTest
         extends BaseMultiAppApiTest<MenstrualCyclePhaseRecord> {
     public MenstrualCyclePhaseRecordMultiAppApiTest() {
