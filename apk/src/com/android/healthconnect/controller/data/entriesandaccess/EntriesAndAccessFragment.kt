@@ -4,9 +4,7 @@
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License. You may obtain a copy of the License at
  *
- * ```
  *      http://www.apache.org/licenses/LICENSE-2.0
- * ```
  *
  * Unless required by applicable law or agreed to in writing, software distributed under the License
  * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
@@ -22,7 +20,6 @@ import android.view.View.GONE
 import android.view.View.VISIBLE
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.commitNow
 import androidx.fragment.app.viewModels
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
@@ -35,8 +32,6 @@ import com.android.healthconnect.controller.data.entries.EntriesViewModel.Entrie
 import com.android.healthconnect.controller.data.entries.EntriesViewModel.EntriesDeletionScreenState.VIEW
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
 import com.android.healthconnect.controller.permissions.data.fromPermissionTypeName
-import com.android.healthconnect.controller.selectabledeletion.DeletionConstants.START_DELETION_KEY
-import com.android.healthconnect.controller.selectabledeletion.DeletionFragment
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
@@ -46,12 +41,6 @@ import javax.inject.Inject
 /** Fragment with [AllEntriesFragment] tab and [AccessFragment] tab. */
 @AndroidEntryPoint(Fragment::class)
 class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
-
-    companion object {
-        private const val DELETION_TAG = "DeletionTag"
-        private const val START_DELETION_ENTRIES_AND_ACCESS_KEY =
-            "START_DELETION_ENTRIES_AND_ACCESS_KEY"
-    }
 
     @Inject lateinit var logger: HealthConnectLogger
 
@@ -74,21 +63,12 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View? {
-        childFragmentManager.setFragmentResultListener(
-            START_DELETION_ENTRIES_AND_ACCESS_KEY,
-            this,
-        ) { _, _ ->
-            childFragmentManager.setFragmentResult(START_DELETION_KEY, Bundle())
-        }
         return inflater.inflate(R.layout.fragment_entries_access, container, false)
     }
 
     override fun onResume() {
         super.onResume()
         entriesViewModel.shouldReloadEntries = true
-        if (childFragmentManager.findFragmentByTag(DELETION_TAG) == null) {
-            childFragmentManager.commitNow { add(DeletionFragment(), DELETION_TAG) }
-        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
