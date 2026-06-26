@@ -25,6 +25,7 @@ import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -77,6 +78,7 @@ import com.android.healthconnect.controller.utils.logging.DataEntriesElement
 import com.android.healthconnect.controller.utils.logging.EntriesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthfitness.beta.Flags
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
@@ -103,6 +105,7 @@ import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
 @UninstallModules(HealthManagerModule::class)
+@DisableFlags(Flags.FLAG_ENTRIES_PAGINATION)
 @RunWith(AndroidJUnit4::class)
 class AllEntriesFragmentTest {
 
