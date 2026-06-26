@@ -139,9 +139,38 @@ class PagedEntriesAdapter(
         }
     }
 
-    fun updateSelectionState(selectionState: SelectionState?) {
+    fun setSelectionState(selectionState: SelectionState?, lastToggledIndex: Int?) {
+        if (this.selectionState == selectionState) {
+            return
+        }
+
+        if (selectionState == null) {
+            updateSelectionState(null)
+            return
+        }
+        val prevAllSelected = this.selectionState?.areAllSelected() == true
+        val currAllSelected = selectionState.areAllSelected()
+
+        if (prevAllSelected != currAllSelected) {
+            updateSelectionState(selectionState)
+        } else {
+            val index = lastToggledIndex
+            if (index != null) {
+                toggleSelection(selectionState, index)
+            } else {
+                updateSelectionState(selectionState)
+            }
+        }
+    }
+
+    private fun updateSelectionState(selectionState: SelectionState?) {
         this.selectionState = selectionState
         notifyDataSetChanged()
+    }
+
+    private fun toggleSelection(selectionState: SelectionState?, index: Int) {
+        this.selectionState = selectionState
+        notifyItemChanged(index)
     }
 
     private fun updateBackground(holder: ViewHolder, position: Int) {
