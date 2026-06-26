@@ -547,7 +547,7 @@ class LoadHealthPermissionAppsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun execute_withData_additionalStatusDeclared_othersNone_denied() = runTest {
+    fun execute_withData_additionalStatusDeclared_othersNone_inactive() = runTest {
         assertHealthAppsToConnectedAppMetadata(
             listOf(
                 HealthApp(
@@ -565,7 +565,7 @@ class LoadHealthPermissionAppsTest {
             listOf(
                 ConnectedAppMetadata(
                     appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
-                    status = ConnectedAppStatus.DENIED,
+                    status = ConnectedAppStatus.INACTIVE,
                     permissionsType = FITNESS_PERMISSIONS_ONLY,
                     healthUsageLastAccess = null,
                     isSystem = false,
@@ -682,6 +682,64 @@ class LoadHealthPermissionAppsTest {
                 ConnectedAppMetadata(
                     appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
                     status = ConnectedAppStatus.NEEDS_UPDATE,
+                    permissionsType = FITNESS_PERMISSIONS_ONLY,
+                    healthUsageLastAccess = null,
+                    isSystem = false,
+                )
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withData_fitnessDeclared_legacyDeclared_needsUpdate() = runTest {
+        assertHealthAppsToConnectedAppMetadata(
+            listOf(
+                HealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    /* isSystem = */ false,
+                    /* isHealthDataContributor = */ true,
+                    HealthPermissionStatus(
+                        /* fitnessStatus= */ PERMISSION_STATUS_DECLARED,
+                        /* medicalStatus= */ PERMISSION_STATUS_NONE,
+                        /* additionalStatus= */ PERMISSION_STATUS_NONE,
+                        /* legacyStatus= */ PERMISSION_STATUS_DECLARED,
+                    ),
+                )
+            ),
+            listOf(
+                ConnectedAppMetadata(
+                    appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
+                    status = ConnectedAppStatus.DENIED,
+                    permissionsType = FITNESS_PERMISSIONS_ONLY,
+                    healthUsageLastAccess = null,
+                    isSystem = false,
+                )
+            ),
+        )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun execute_withNoData_fitnessDeclared_legacyDeclared_needsUpdate() = runTest {
+        assertHealthAppsToConnectedAppMetadata(
+            listOf(
+                HealthApp(
+                    TEST_APP_PACKAGE_NAME,
+                    /* isSystem = */ false,
+                    /* isHealthDataContributor = */ false,
+                    HealthPermissionStatus(
+                        /* fitnessStatus= */ PERMISSION_STATUS_DECLARED,
+                        /* medicalStatus= */ PERMISSION_STATUS_NONE,
+                        /* additionalStatus= */ PERMISSION_STATUS_NONE,
+                        /* legacyStatus= */ PERMISSION_STATUS_DECLARED,
+                    ),
+                )
+            ),
+            listOf(
+                ConnectedAppMetadata(
+                    appInfoReader.getAppMetadata(TEST_APP_PACKAGE_NAME),
+                    status = ConnectedAppStatus.DENIED,
                     permissionsType = FITNESS_PERMISSIONS_ONLY,
                     healthUsageLastAccess = null,
                     isSystem = false,
