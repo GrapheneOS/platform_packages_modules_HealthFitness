@@ -35,6 +35,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -83,6 +84,7 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.test.runTest
+import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Before
@@ -432,7 +434,8 @@ class AppEntriesFragmentTest {
             }
 
             onIdle()
-            onView(withIndex(withText("Select all"), 0)).check(matches(isDisplayed()))
+            onView(allOf(withText("Select all"), isDescendantOfA(withId(R.id.data_entries_list))))
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger, times(2))
                 .logImpression(EntriesElement.ENTRY_BUTTON_WITH_CHECKBOX)
             verify(healthConnectLogger).logImpression(EntriesElement.SELECT_ALL_BUTTON)
@@ -454,7 +457,8 @@ class AppEntriesFragmentTest {
                 )
             }
 
-            onView(withText("Select all")).perform(click())
+            onView(allOf(withText("Select all"), isDescendantOfA(withId(R.id.data_entries_list))))
+                .perform(click())
             onIdle()
             verify(viewModel).addToDeleteMap("test_id", StepsRecord::class)
             verify(viewModel).addToDeleteMap("test_id_2", StepsRecord::class)

@@ -37,6 +37,12 @@
         android:layout_height="wrap_content"
         android:translationZ="4dp" />
 
+    <com.android.healthconnect.controller.data.entries.views.SelectAllView
+        android:id="@+id/select_all_header"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
     <ProgressBar
         android:id="@+id/loading"
         android:layout_gravity="center_horizontal"

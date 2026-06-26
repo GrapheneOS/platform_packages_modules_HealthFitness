@@ -35,7 +35,9 @@ import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.R
@@ -43,11 +45,7 @@ import com.android.healthconnect.controller.data.appdata.AppDataFragment.Compani
 import com.android.healthconnect.controller.data.entries.AllEntriesFragment
 import com.android.healthconnect.controller.data.entries.EntriesViewModel
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.STEPS
-import com.android.healthconnect.controller.service.DispatcherModule
 import com.android.healthconnect.controller.service.HealthManagerModule
-import com.android.healthconnect.controller.shared.usecase.DefaultDispatcher
-import com.android.healthconnect.controller.shared.usecase.IoDispatcher
-import com.android.healthconnect.controller.shared.usecase.MainDispatcher
 import com.android.healthconnect.controller.tests.TestActivity
 import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.FakeParentFragment
@@ -61,22 +59,17 @@ import com.android.healthconnect.controller.tests.utils.forDataType
 import com.android.healthconnect.controller.tests.utils.getMetaDataWithUniqueIds
 import com.android.healthconnect.controller.tests.utils.getStepsRecordWithUniqueIds
 import com.android.healthconnect.controller.tests.utils.launchNestedFragment
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
-import dagger.hilt.components.SingletonComponent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.hamcrest.Matchers.allOf
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -106,6 +99,8 @@ class MockedAllEntriesFragmentTest {
             .toInstant()
     private val recyclerViewId = R.id.data_entries_list
     private var loadingGoneIdlingResource: ViewGoneIdlingResource? = null
+    private val selectAllMatcher =
+        allOf(withText("Select all"), isDescendantOfA(withId(R.id.data_entries_list)))
 
     @Before
     fun setup() {
@@ -131,7 +126,7 @@ class MockedAllEntriesFragmentTest {
             onView(withText("15.2 steps/min")).check(matches(isDisplayed()))
 
             onView(withText("60 steps")).check(matches(isDisplayed()))
-            onView(withText("Select all")).check(doesNotExist())
+            onView(selectAllMatcher).check(doesNotExist())
 
             assertCheckboxNotShown(recyclerViewId, "10 steps", 1)
             assertCheckboxNotShown(recyclerViewId, "20 steps", 2)
@@ -151,7 +146,7 @@ class MockedAllEntriesFragmentTest {
             }
             advanceUntilIdle()
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
@@ -172,7 +167,7 @@ class MockedAllEntriesFragmentTest {
             }
             advanceUntilIdle()
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
@@ -196,7 +191,7 @@ class MockedAllEntriesFragmentTest {
             // Re-register new idling resource to wait until loading is finished
             scenario.onActivity { activity -> registerIdlingResource(activity) }
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxChecked(recyclerViewId, "10 steps", 1)
@@ -217,7 +212,7 @@ class MockedAllEntriesFragmentTest {
             }
             advanceUntilIdle()
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
@@ -246,7 +241,7 @@ class MockedAllEntriesFragmentTest {
             }
             advanceUntilIdle()
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
@@ -254,7 +249,7 @@ class MockedAllEntriesFragmentTest {
             assertCheckboxNotChecked(recyclerViewId, "30 steps", 3)
             assertCheckboxNotChecked(recyclerViewId, "15.2 steps/min", 4)
 
-            onView(withText("Select all")).perform(click())
+            onView(selectAllMatcher).perform(click())
 
             assertCheckboxChecked(recyclerViewId, "10 steps", 1)
             assertCheckboxChecked(recyclerViewId, "20 steps", 2)
@@ -280,7 +275,7 @@ class MockedAllEntriesFragmentTest {
             }
             advanceUntilIdle()
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
@@ -288,7 +283,7 @@ class MockedAllEntriesFragmentTest {
             assertCheckboxNotChecked(recyclerViewId, "30 steps", 3)
             assertCheckboxNotChecked(recyclerViewId, "15.2 steps/min", 4)
 
-            onView(withText("Select all")).perform(click())
+            onView(selectAllMatcher).perform(click())
 
             assertCheckboxChecked(recyclerViewId, "10 steps", 1)
             assertCheckboxChecked(recyclerViewId, "20 steps", 2)
@@ -308,7 +303,7 @@ class MockedAllEntriesFragmentTest {
             }
             advanceUntilIdle()
 
-            onView(withText("Select all")).check(matches(isDisplayed()))
+            onView(selectAllMatcher).check(matches(isDisplayed()))
             onView(withText("60 steps")).check(doesNotExist())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
@@ -316,14 +311,14 @@ class MockedAllEntriesFragmentTest {
             assertCheckboxNotChecked(recyclerViewId, "30 steps", 3)
             assertCheckboxNotChecked(recyclerViewId, "15.2 steps/min", 4)
 
-            onView(withText("Select all")).perform(click())
+            onView(selectAllMatcher).perform(click())
 
             assertCheckboxChecked(recyclerViewId, "10 steps", 1)
             assertCheckboxChecked(recyclerViewId, "20 steps", 2)
             assertCheckboxChecked(recyclerViewId, "30 steps", 3)
             assertCheckboxChecked(recyclerViewId, "15.2 steps/min", 4)
 
-            onView(withText("Select all")).perform(click())
+            onView(selectAllMatcher).perform(click())
 
             assertCheckboxNotChecked(recyclerViewId, "10 steps", 1)
             assertCheckboxNotChecked(recyclerViewId, "20 steps", 2)
@@ -451,6 +446,4 @@ class MockedAllEntriesFragmentTest {
             )
             .build()
     }
-
-
 }
