@@ -95,9 +95,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * Class that takes up the responsibility to perform backup / restore related tasks.
- */
+/** Class that takes up the responsibility to perform backup / restore related tasks. */
 @Hide
 public final class BackupRestore {
     // Key for storing the current data download state
@@ -1077,7 +1075,10 @@ public final class BackupRestore {
         if (stagedDbFile.exists()) {
             try (SQLiteDatabase stagedDb =
                     SQLiteDatabase.openDatabase(
-                            stagedDbFile, new SQLiteDatabase.OpenParams.Builder().build())) {
+                            stagedDbFile,
+                            new SQLiteDatabase.OpenParams.Builder()
+                                    .addOpenFlags(SQLiteDatabase.OPEN_READONLY)
+                                    .build())) {
                 int stagedDbVersion = stagedDb.getVersion();
                 Slog.i(
                         TAG,
