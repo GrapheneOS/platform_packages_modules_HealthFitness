@@ -510,7 +510,8 @@ public final class HealthConnectPermissionHelper {
     @Hide
     public List<HealthApp> getHealthApps(UserHandle user) {
         enforceManageHealthPermissions(/* message= */ "getHealthApps");
-        return getHealthAppsWithoutPermissionCheck(user);
+        UserHandle checkedUser = UserHandle.of(handleIncomingUser(user.getIdentifier()));
+        return getHealthAppsWithoutPermissionCheck(checkedUser);
     }
 
     /** See {@link #getHealthApps}. */
@@ -664,8 +665,7 @@ public final class HealthConnectPermissionHelper {
     }
 
     private List<PackageInfo> getPackagesWithPermissions(
-            boolean onlySupportsSystemHealthPermissions,
-            UserHandle user) {
+            boolean onlySupportsSystemHealthPermissions, UserHandle user) {
         List<PackageInfo> compatiblePackages;
         if (onlySupportsSystemHealthPermissions) {
             compatiblePackages =
