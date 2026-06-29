@@ -17,6 +17,127 @@
     <style name="Theme.HealthConnect" parent="Base.Theme.HealthConnect"/>
 
     <style name="Theme.HealthConnect.Expressive" parent="Theme.SubSettingsBase.Expressive">
+        <!-- REGION ICONS -->
+        <item name="healthConnectIcon">@drawable/ic_health_connect</item>
+
+        <!-- Home page -->
+        <item name="appPermissionsIcon">@drawable/ic_app_permissions</item>
+        <item name="dataAndAccessIcon">@drawable/ic_data_and_access</item>
+        <item name="seeAllIcon">@drawable/ic_right_arrow</item>
+        <item name="recentAccessTimelineDividerDrawable">@drawable/ic_timeline_divider</item>
+        <item name="manageDataIcon">@drawable/ic_build</item>
+        <item name="optionsIcon">@drawable/options_icon</item>
+        <item name="collapseIcon">@drawable/ic_arrow_up</item>
+
+        <!-- App permissions page-->
+        <item name="removeAccessForAllAppsIcon">@drawable/ic_remove_access_for_all_apps</item>
+        <item name="helpAndFeedbackIcon">@drawable/ic_help_and_feedback</item>
+        <item name="checkForUpdatesIcon">@drawable/ic_check_for_updates</item>
+        <item name="seeAllCompatibleAppsIcon">@drawable/ic_see_all_compatible_apps</item>
+        <item name="sendFeedbackIcon">@drawable/ic_send_feedback</item>
+        <item name="searchIcon">@drawable/ic_find_in_page</item>
+        <item name="emptySearchIcon">@drawable/ic_search</item>
+
+        <!-- Categories page -->
+        <item name="autoDeleteIcon">@drawable/ic_auto_delete</item>
+        <item name="autoDeleteOffIcon">@drawable/ic_auto_delete_off</item>
+        <item name="deleteIcon">@drawable/ic_delete</item>
+        <item name="activityCategoryIcon">@drawable/ic_category_activity</item>
+        <item name="bodyMeasurementsCategoryIcon">@drawable/ic_category_body_measurements</item>
+        <item name="cycleTrackingCategoryIcon">@drawable/ic_category_cycle_tracking</item>
+        <item name="nutritionCategoryIcon">@drawable/ic_category_nutrition</item>
+        <item name="sleepCategoryIcon">@drawable/ic_category_sleep</item>
+        <item name="vitalsCategoryIcon">@drawable/ic_category_vitals</item>
+        <item name="wellnessCategoryIcon">@drawable/ic_category_wellness</item>
+        <item name="symptomsCategoryIcon">@drawable/ic_symptoms</item>
+        <item name="databaseIcon">@drawable/ic_database</item>
+
+        <!-- Permission types page -->
+        <item name="appPriorityIcon">@drawable/ic_view_list</item>
+
+        <!-- Data access page -->
+        <item name="seeAllEntriesIcon">@drawable/ic_view_list</item>
+        <item name="deleteForeverIcon">@drawable/ic_delete_forever</item>
+        <item name="checkboxUncheckedIcon">@drawable/ic_checkbox_unchecked</item>
+        <item name="checkboxCheckedIcon">@drawable/ic_checkbox_checked</item>
+
+        <!-- Dialogs -->
+        <item name="deletionSettingsIcon">@drawable/ic_deletion_settings</item>
+        <item name="successIcon">@drawable/ic_success</item>
+        <item name="failureIcon">@drawable/ic_failure</item>
+        <item name="disconnectAllIcon">@drawable/ic_remove_access_for_all_apps</item>
+        <item name="disconnectIcon">@drawable/ic_disconnect</item>
+        <item name="deniedAppsBannerIcon">@drawable/ic_denied_apps_banner</item>
+        <item name="dialogPreferredPadding">@dimen/spacing_large</item>
+        <item name="priorityItemDragIcon">@drawable/ic_item_drag</item>
+        <item name="manageSettingsIcon">@drawable/ic_manage_settings</item>
+        <item name="syncIcon">@drawable/ic_sync</item>
+        <item name="checkIcon">@drawable/ic_check</item>
+
+        <!-- Request permissions -->
+        <item name="chooseDataIcon">@drawable/ic_choose_data</item>
+        <item name="accessHistoryIcon">@drawable/ic_access_history</item>
+        <item name="privacyPolicyIcon">@drawable/ic_privacy_policy</item>
+
+        <!--  Migration -->
+        <item name="moreSpaceNeededIcon">@drawable/ic_storage</item>
+        <item name="updateNeededIcon">@drawable/ic_system_security_update</item>
+        <item name="settingsAlertIcon">@drawable/ic_settings_alert</item>
+
+        <!-- Data sources & priority -->
+        <item name="addIcon">@drawable/ic_add</item>
+        <item name="editIcon">@drawable/ic_edit</item>
+        <item name="closeIcon">@drawable/ic_close</item>
+        <item name="appsIcon">@drawable/ic_apps</item>
+        <item name="moreVertIcon">@drawable/more_vert</item>
+
+        <!-- Backup and restore -->
+
+        <item name="repeatIcon">@drawable/ic_repeat</item>
+        <item name="uploadIcon">@drawable/ic_upload</item>
+        <item name="importIcon">@drawable/ic_import</item>
+        <item name="importDataIcon">@drawable/ic_import_data</item>
+
+        <item name="warningIcon">@drawable/ic_warning</item>
+        <item name="infoIcon">@drawable/ic_info</item>
+
+        <!-- Medical data -->
+        <item name="allergiesIcon">@drawable/ic_medical_allergies</item>
+        <item name="conditionsIcon">@drawable/ic_medical_conditions</item>
+        <item name="immunizationIcon">@drawable/ic_medical_immunization</item>
+        <item name="labResultsIcon">@drawable/ic_medical_lab_results</item>
+        <item name="medicalServicesIcon">@drawable/ic_medical_medical_services</item>
+        <item name="medicationsIcon">@drawable/ic_medical_medication</item>
+        <item name="pastVisitsIcon">@drawable/ic_medical_past_visits</item>
+        <item name="patientInfoIcon">@drawable/ic_medical_patient_info</item>
+        <item name="pregnancyIcon">@drawable/ic_medical_pregnancy</item>
+        <item name="practitionerDetailsIcon">@drawable/ic_medical_practitioner_details</item>
+        <item name="proceduresIcon">@drawable/ic_medical_procedures</item>
+        <item name="vitalsIcon">@drawable/ic_medical_vital_signs</item>
+        <item name="socialHistoryIcon">@drawable/ic_medical_social_history</item>
+
+        <!-- Onboarding -->
+        <item name="checkmarkIcon">@drawable/ic_checkmark</item>
+
+        <!-- Lock screen banner -->
+        <item name="lockIcon">@drawable/ic_lock</item>
+
+        <!-- Connected devices -->
+        <item name="devicePhoneIcon">@drawable/ic_device_phone</item>
+        <item name="deviceWatchIcon">@drawable/ic_device_watch</item>
+        <item name="deviceHearableIcon">@drawable/ic_device_hearable</item>
+        <item name="deviceConsumerMedicalDeviceIcon">@drawable/ic_device_consumer_medical_device
+        </item>
+        <item name="deviceFitnessEquipmentIcon">@drawable/ic_device_fitness_equipment</item>
+        <item name="deviceFitnessBandIcon">@drawable/ic_device_fitness_band</item>
+        <item name="devicePortableComputerIcon">@drawable/ic_device_portable_computer</item>
+        <item name="deviceScaleIcon">@drawable/ic_device_scale</item>
+        <item name="deviceGenericIcon">@drawable/ic_device_generic</item>
+
+        <!-- New home screen -->
+        <item name="connectButton">@drawable/ic_connect</item>
+        <!-- END REGION -->
+
         <item name="headerTitle">@style/TextAppearance.HealthConnect.Expressive.Heading</item>
         <item name="headerSummary">@style/TextAppearance.SettingsLib.BodyLarge</item>
         <item name="permissionHeaderTitle">@style/TextAppearance.HealthConnect.Expressive.PermissionHeading</item>
