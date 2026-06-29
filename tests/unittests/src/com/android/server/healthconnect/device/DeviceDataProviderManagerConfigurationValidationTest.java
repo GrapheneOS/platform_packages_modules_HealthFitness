@@ -105,6 +105,7 @@ public class DeviceDataProviderManagerConfigurationValidationTest {
                         healthConnectInjector.getPreferenceHelper(),
                         healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                         healthConnectInjector.getInternalHealthConnectMappings(),
+                        healthConnectInjector.getHealthConnectMappings(),
                         false);
 
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();

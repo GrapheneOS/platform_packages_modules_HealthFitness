@@ -128,6 +128,7 @@ public class BackupRestoreWithoutMocksTest {
                         healthConnectInjectorTemp.getPreferenceHelper(),
                         healthConnectInjectorTemp.getHealthDataCategoryPriorityHelper(),
                         InternalHealthConnectMappings.getInstance(),
+                        healthConnectInjectorTemp.getHealthConnectMappings(),
                         true);
 
         HealthConnectInjector healthConnectInjector =

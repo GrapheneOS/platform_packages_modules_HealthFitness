@@ -46,10 +46,12 @@ import android.health.connect.device.DeviceDataAdvertisement;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
+import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Build;
 import android.util.Pair;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
@@ -100,6 +102,7 @@ public class DeviceDataProviderManager {
     private final PreferenceHelper mPreferenceHelper;
     private final HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     private final InternalHealthConnectMappings mInternalHealthConnectMappings;
+    private final HealthConnectMappings mHealthConnectMappings;
 
     private HealthConnectContext mUserContext;
 
@@ -121,7 +124,8 @@ public class DeviceDataProviderManager {
             @NonNull SyntheticPackageNameCreator syntheticPackageNameCreator,
             @NonNull PreferenceHelper preferenceHelper,
             @NonNull HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
-            @NonNull InternalHealthConnectMappings internalHealthConnectMappings) {
+            @NonNull InternalHealthConnectMappings internalHealthConnectMappings,
+            @NonNull HealthConnectMappings healthConnectMappings) {
         mUserContext = requireNonNull(context);
         mDeviceInfoHelper = requireNonNull(deviceInfoHelper);
         mAppInfoHelper = requireNonNull(appInfoHelper);
@@ -135,6 +139,7 @@ public class DeviceDataProviderManager {
         mPreferenceHelper = requireNonNull(preferenceHelper);
         mHealthDataCategoryPriorityHelper = requireNonNull(healthDataCategoryPriorityHelper);
         mInternalHealthConnectMappings = requireNonNull(internalHealthConnectMappings);
+        mHealthConnectMappings = requireNonNull(healthConnectMappings);
     }
 
     /** Setup the manager for the given user. */
@@ -693,12 +698,17 @@ public class DeviceDataProviderManager {
     private void throwIfDataTypeNotAdvertised(
             List<Integer> advertisedDataTypes, String deviceId, int recordType) {
         if (!advertisedDataTypes.contains(recordType)) {
-            // TODO(b/459388902): Use the data type string in the exception.
+            String dataType;
+            if (Flags.useDataTypeStringRepresentation()) {
+                dataType = mHealthConnectMappings.getRecordTypeName(recordType);
+            } else {
+                dataType = String.valueOf(recordType);
+            }
             throw new IllegalArgumentException(
                     "The device with id "
                             + deviceId
                             + " was not advertised for data type "
-                            + recordType);
+                            + dataType);
         }
     }
 
@@ -975,8 +985,6 @@ public class DeviceDataProviderManager {
                             + HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION);
         }
     }
-
-
 
     private synchronized void addDeviceToPriorityList(String spn, Set<Integer> categories) {
         for (int category : categories) {

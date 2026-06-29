@@ -119,7 +119,6 @@ public final class AppInfoHelper extends DatabaseHelper {
                     APPLICATION_COLUMN_NAME,
                     RECORD_TYPES_USED_COLUMN_NAME);
 
-
     // Largest icon size on UI 72x72dp, so using 288x288 for xxxhdpi.
     private static final int MAX_APP_ICON_SIZE_PX = 288;
     // Resize icons larger than this threshold to a lower size.
@@ -1158,6 +1157,13 @@ public final class AppInfoHelper extends DatabaseHelper {
             width = (int) (height * aspectRatio);
         }
         return Bitmap.createScaledBitmap(bitmap, width, height, true);
+    }
+
+    /** Returns the AppInfoInternal from a specific appInfoId or null if not found. */
+    @Nullable
+    public AppInfoInternal getAppInfoFromId(long appInfoId) {
+        String packageName = getIdPackageNameMap().get(appInfoId);
+        return packageName == null ? null : getAppInfoMap().get(packageName);
     }
 
     private Set<String> convertPackageIdsToPackageName(Set<Long> packageIds) {

@@ -97,12 +97,13 @@ public class DeviceDataProviderDebugUtilTest {
 
     private static final String TEST_APP_NAME = "testAppName";
     private static final String DEVICE_PROVIDER_PACKAGE_NAME = "com.test.app";
-    private static final String PREFERENCE_KEY =
-            SyntheticPackageNameCreator.SYNTHETIC_PACKAGE_NAME_SALT_PREFERENCE_KEY;
     private static final String HC_PACKAGE_NAME = "com.android.healthconnect";
     private static final String MANUFACTURER = "testManufacturerName";
     private static final String MODEL = "testModelName";
     private static final String DISPLAY_NAME = "testDisplayName";
+    private static final String MANUFACTURER_TWO = "testManufacturerName2";
+    private static final String MODEL_TWO = "testModelName2";
+    private static final String DISPLAY_NAME_TWO = "testDisplayName2";
     @Mock private Context mServiceContext;
     @Mock private PreferenceHelper mPreferenceHelper;
     @Mock private PackageManager mPackageManager;
@@ -159,11 +160,14 @@ public class DeviceDataProviderDebugUtilTest {
                         mPreferenceHelper,
                         healthConnectInjector.getHealthDataCategoryPriorityHelper(),
                         healthConnectInjector.getInternalHealthConnectMappings(),
+                        healthConnectInjector.getHealthConnectMappings(),
                         true);
 
         mFitnessTestUtils = new FitnessTestUtils(healthConnectInjector);
         mDeviceDataProviderDebugUtil = healthConnectInjector.getDeviceDataProviderDebugUtil();
-        when(mPreferenceHelper.getPreference(PREFERENCE_KEY)).thenReturn("Some Salt");
+        when(mPreferenceHelper.getPreference(
+                        SyntheticPackageNameCreator.SYNTHETIC_PACKAGE_NAME_SALT_PREFERENCE_KEY))
+                .thenReturn("Some Salt");
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
         SyntheticPackageNameCreator syntheticPackageNameCreator =
                 new SyntheticPackageNameCreator(mPreferenceHelper);
@@ -183,19 +187,6 @@ public class DeviceDataProviderDebugUtilTest {
 
     @Test
     @EnableFlags({FLAG_DDP_DEBUG_UTIL})
-    public void testDump_noDevices() {
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream));
-
-        mDeviceDataProviderDebugUtil.dump(writer);
-        writer.close();
-        String output = outputStream.toString();
-
-        assertThat(output).contains("No devices");
-    }
-
-    @Test
-    @EnableFlags({FLAG_DDP_DEBUG_UTIL})
     public void testDump_outputsNoApps() {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream));
@@ -209,20 +200,21 @@ public class DeviceDataProviderDebugUtilTest {
 
     @Test
     @EnableFlags({FLAG_DDP_DEBUG_UTIL})
-    public void testDump_outputsAppInfo_withNoDeviceInfoId()
+    public void testDump_outputsAppInfo_doesNotDisplayNonDdpDevice()
             throws PackageManager.NameNotFoundException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream));
-        String TestPackageName = SyntheticPackageNameCreator.createMasked(mTestCanonicalSpn, "foo");
-        setAppAsNotInstalled(TestPackageName);
-        mFitnessTestUtils.insertApp(TestPackageName);
-        mAppInfoHelper.updateAppInfoIfNotInstalled(TestPackageName, TEST_APP_NAME, null);
+        String testPackageName = SyntheticPackageNameCreator.createMasked(mTestCanonicalSpn, "foo");
+        setAppAsNotInstalled(testPackageName);
+        mFitnessTestUtils.insertApp(testPackageName);
+        mAppInfoHelper.updateAppInfoIfNotInstalled(testPackageName, TEST_APP_NAME, null);
         mAppInfoHelper.clearCache();
 
         mFitnessTestUtils.insertRecords(
-                TestPackageName,
+                testPackageName,
                 List.of(
                         buildStepsRecord(
+                                "1",
                                 mNow.plusSeconds(10).toEpochMilli(),
                                 mNow.plusSeconds(11).toEpochMilli(),
                                 200)));
@@ -232,22 +224,11 @@ public class DeviceDataProviderDebugUtilTest {
         String output = outputStream.toString();
 
         assertThat(output)
-                .contains(
+                .doesNotContain(
                         """
                           App info id: 1
                           App name: testAppName
                         """);
-        assertThat(output)
-                .contains(
-                        """
-                          Device info id: null
-                          Record types used: null
-                        """);
-        assertThat(output)
-                .contains(
-                        "Package name: "
-                                + SyntheticPackageNameCreator.createMasked(
-                                        mTestCanonicalSpn, "foo"));
     }
 
     @Test
@@ -328,11 +309,73 @@ public class DeviceDataProviderDebugUtilTest {
                         """);
 
         Optional<String> deviceIdLine =
-                output.lines().filter(line -> line.startsWith("Device id:")).findFirst();
-        if (deviceIdLine.isPresent()) {
-            deviceIdLine = Optional.of(deviceIdLine.get().substring(11));
-            assertThat(SyntheticPackageNameMatcher.matches(deviceIdLine.get())).isTrue();
-        }
+                output.lines().filter(line -> line.trim().startsWith("Device id:")).findFirst();
+        String deviceIdValue = deviceIdLine.get().trim().substring(11);
+        assertThat(SyntheticPackageNameMatcher.matches(deviceIdValue)).isTrue();
+    }
+
+    @Test
+    @EnableFlags({FLAG_DDP_DEBUG_UTIL})
+    public void testDump_outputsMultipleAdvertisedDeviceInfo() {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream));
+        Device device =
+                new Device.Builder()
+                        .setManufacturer(MANUFACTURER)
+                        .setModel(MODEL)
+                        .setType(Device.DEVICE_TYPE_PHONE)
+                        .setDisplayName(DISPLAY_NAME)
+                        .build();
+        Device device2 =
+                new Device.Builder()
+                        .setManufacturer(MANUFACTURER_TWO)
+                        .setModel(MODEL_TWO)
+                        .setType(Device.DEVICE_TYPE_CONSUMER_MEDICAL_DEVICE)
+                        .setDisplayName(DISPLAY_NAME_TWO)
+                        .build();
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements =
+                Set.of(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(true)
+                                .setUserEnabled(true)
+                                .build());
+        Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisements2 =
+                Set.of(
+                        new DeviceDataTypeAdvertisement.Builder(StepsRecord.class)
+                                .setAvailable(true)
+                                .setUserEnabled(true)
+                                .build());
+        String deviceId = "device_id_1";
+        String deviceId2 = "device_id_2";
+
+        DeviceDataAdvertisement advertisement =
+                new DeviceDataAdvertisement(device, deviceId, deviceDataTypeAdvertisements);
+        DeviceDataAdvertisement advertisement2 =
+                new DeviceDataAdvertisement(device2, deviceId2, deviceDataTypeAdvertisements2);
+        mDeviceDataProviderManager.handleAdvertisement(
+                Set.of(advertisement, advertisement2), DEVICE_PROVIDER_PACKAGE_NAME);
+        mDeviceDataProviderDebugUtil.dump(writer);
+        writer.close();
+        String output = outputStream.toString();
+
+        assertThat(output)
+                .contains(
+                        """
+                          Display name: testDisplayName
+                          Model: testModelName
+                          Device type: 2
+                          Manufacturer: testManufacturerName
+                          Device id:\
+                        """);
+        assertThat(output)
+                .contains(
+                        """
+                          Display name: testDisplayName2
+                          Model: testModelName2
+                          Device type: 9
+                          Manufacturer: testManufacturerName2
+                          Device id:\
+                        """);
     }
 
     private void setUpHealthPermissions() throws PackageManager.NameNotFoundException {

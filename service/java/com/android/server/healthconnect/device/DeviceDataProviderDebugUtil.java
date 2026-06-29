@@ -18,7 +18,7 @@ package com.android.server.healthconnect.device;
 
 import android.annotation.FlaggedApi;
 import android.annotation.Hide;
-import android.health.connect.device.SyntheticPackageNameMatcher;
+import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.os.Build;
 
@@ -26,8 +26,10 @@ import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper.DeviceInfo;
+import com.android.server.healthconnect.fitness.helpers.DeviceDataSourcesHelper;
 
 import java.io.PrintWriter;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -36,63 +38,56 @@ import java.util.Map;
 public class DeviceDataProviderDebugUtil {
     private final DeviceInfoHelper mDeviceInfoHelper;
     private final AppInfoHelper mAppInfoHelper;
+    private final DeviceDataSourcesHelper mDeviceDataSourcesHelper;
 
     public DeviceDataProviderDebugUtil(
-            DeviceInfoHelper deviceInfoHelper, AppInfoHelper appInfoHelper) {
+            DeviceInfoHelper deviceInfoHelper,
+            AppInfoHelper appInfoHelper,
+            DeviceDataSourcesHelper deviceDataSourcesHelper) {
         mDeviceInfoHelper = deviceInfoHelper;
         mAppInfoHelper = appInfoHelper;
+        mDeviceDataSourcesHelper = deviceDataSourcesHelper;
     }
 
-    /**
-     * Dumps DDP related database information in bug reports or for debugging.
-     */
+    /** Dumps device data sources database information in bug reports or for debugging. */
     @Hide
     public void dump(PrintWriter pw) {
         if (!Flags.ddpDebugUtil() || "user".equals(Build.TYPE)) {
             return;
         }
-        // TODO(b/452314599): Only print out data for DDP devices.
-        // device info dump
+
+        // TODO(b/452314599): print device data providers
+
+        // fetch device info lookup
         Map<Long, DeviceInfo> deviceInfoMap = mDeviceInfoHelper.getIdDeviceInfoMap();
-        if (deviceInfoMap == null || deviceInfoMap.isEmpty()) {
-            pw.println("No devices");
+        Map<Long, Map<String, List<DeviceDataTypeAdvertisement>>> appInfoIdToDdpAds =
+                mDeviceDataSourcesHelper.getDeviceDataTypeAdvertisements();
 
-        } else {
-            pw.println("Health Connect Device Info");
-
-            // device info dump
-            for (Map.Entry<Long, DeviceInfo> entry : deviceInfoMap.entrySet()) {
-                pw.printf(Locale.ROOT, "  Device info id: %d%n", entry.getKey());
-                pw.printf(Locale.ROOT, "  Display name: %s%n", entry.getValue().getDisplayName());
-                pw.printf(Locale.ROOT, "  Model: %s%n", entry.getValue().getModel());
-                pw.printf(Locale.ROOT, "  Device type: %d%n", entry.getValue().getDeviceType());
-                pw.printf(Locale.ROOT, "  Manufacturer: %s%n", entry.getValue().getManufacturer());
-                pw.printf(Locale.ROOT, "  Device id: %s%n%n", entry.getValue().getDeviceId());
-            }
+        pw.println("Health Connect device data sources info");
+        if (appInfoIdToDdpAds.isEmpty()) {
+            pw.println("No apps");
+            return;
         }
 
-        Map<String, AppInfoInternal> appInfoMap = mAppInfoHelper.getAppInfoMap();
-        if (appInfoMap == null || appInfoMap.isEmpty()) {
-            pw.println("No apps");
-        } else {
-
-            // app info dump
-            pw.println("Health Connect App Info");
-            for (Map.Entry<String, AppInfoInternal> entry : appInfoMap.entrySet()) {
-                pw.printf(Locale.ROOT, "  App info id: %d%n", entry.getValue().getId());
-                pw.printf(Locale.ROOT, "  App name: %s%n", entry.getValue().getName());
-                pw.printf(Locale.ROOT, "  Package name: %s%n", entry.getValue().getPackageName());
-
-                if (SyntheticPackageNameMatcher.matches(entry.getValue().getPackageName())) {
-                    pw.printf(
-                            Locale.ROOT,
-                            "  Device info id: %s%n",
-                            entry.getValue().getDeviceInfoId());
+        for (Long appInfoId : appInfoIdToDdpAds.keySet()) {
+            AppInfoInternal appInfo = mAppInfoHelper.getAppInfoFromId(appInfoId);
+            if (appInfo == null) {
+                continue;
+            }
+            pw.printf(Locale.ROOT, "  App info id: %d%n", appInfo.getId());
+            pw.printf(Locale.ROOT, "  App name: %s%n", appInfo.getName());
+            pw.printf(Locale.ROOT, "  Package name: %s%n", appInfo.getPackageName());
+            pw.printf(Locale.ROOT, "  Record types used: %s%n%n", appInfo.getRecordTypesUsed());
+            if (appInfo.getDeviceInfoId() != null) {
+                DeviceInfo deviceInfo = deviceInfoMap.get(appInfo.getDeviceInfoId());
+                if (deviceInfo != null) {
+                    pw.printf(Locale.ROOT, "  Device info id: %d%n", appInfo.getDeviceInfoId());
+                    pw.printf(Locale.ROOT, "  Display name: %s%n", deviceInfo.getDisplayName());
+                    pw.printf(Locale.ROOT, "  Model: %s%n", deviceInfo.getModel());
+                    pw.printf(Locale.ROOT, "  Device type: %d%n", deviceInfo.getDeviceType());
+                    pw.printf(Locale.ROOT, "  Manufacturer: %s%n", deviceInfo.getManufacturer());
+                    pw.printf(Locale.ROOT, "  Device id: %s%n%n", deviceInfo.getDeviceId());
                 }
-                pw.printf(
-                        Locale.ROOT,
-                        "  Record types used: %s%n%n",
-                        entry.getValue().getRecordTypesUsed());
             }
         }
     }

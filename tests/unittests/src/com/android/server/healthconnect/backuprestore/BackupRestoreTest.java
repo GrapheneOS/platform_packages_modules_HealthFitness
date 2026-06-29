@@ -219,6 +219,7 @@ public class BackupRestoreTest {
                         injectorTemp.getPreferenceHelper(),
                         injectorTemp.getHealthDataCategoryPriorityHelper(),
                         InternalHealthConnectMappings.getInstance(),
+                        injectorTemp.getHealthConnectMappings(),
                         true);
 
         return HealthConnectInjectorImpl.newBuilderForTest(mContext)

@@ -29,6 +29,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_A
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
+import static com.android.healthfitness.flags.Flags.FLAG_USE_DATA_TYPE_STRING_REPRESENTATION;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -304,6 +305,7 @@ public class InsertDeviceRecordsTest {
     }
 
     @Test
+    @RequiresFlagsDisabled({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
     public void insertsDeviceRecords_differentDataTypeAdvertised_throws()
             throws InterruptedException {
         String deviceId = "TestDeviceId";
@@ -322,6 +324,7 @@ public class InsertDeviceRecordsTest {
     }
 
     @Test
+    @RequiresFlagsDisabled({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
     public void insertsDeviceRecords_extraDataTypeNotAdvertised_throws()
             throws InterruptedException {
         String deviceId = "TestDeviceId";
@@ -339,6 +342,46 @@ public class InsertDeviceRecordsTest {
                 .isEqualTo(
                         "java.lang.IllegalArgumentException: The device with id "
                                 + "TestDeviceId was not advertised for data type 7");
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
+    public void insertsDeviceRecords_withDataTypeString_differentDataTypeAdvertised_throws()
+            throws InterruptedException {
+        String deviceId = "TestDeviceId";
+        HealthConnectReceiver<InsertRecordsResponse> receiver = new HealthConnectReceiver<>();
+
+        advertiseDevice(deviceId, DistanceRecord.class);
+        StepsRecord stepsRecord = getStepsRecord();
+        TestUtils.insertDeviceRecords(deviceId, List.of(stepsRecord), outcomeExecutor(), receiver);
+
+        assertThat(receiver.assertAndGetException().getErrorCode())
+                .isEqualTo(HealthConnectException.ERROR_INVALID_ARGUMENT);
+        assertThat(receiver.assertAndGetException().getMessage())
+                .isEqualTo(
+                        "java.lang.IllegalArgumentException: The device with id "
+                                + "TestDeviceId was not advertised for data type StepsRecord");
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_USE_DATA_TYPE_STRING_REPRESENTATION})
+    public void insertsDeviceRecords_withDataTypeString_extraDataTypeNotAdvertised_throws()
+            throws InterruptedException {
+        String deviceId = "TestDeviceId";
+        HealthConnectReceiver<InsertRecordsResponse> receiver = new HealthConnectReceiver<>();
+
+        advertiseDevice(deviceId, StepsRecord.class);
+        StepsRecord stepsRecord = getStepsRecord();
+        DistanceRecord distanceRecord = getDistanceRecord();
+        TestUtils.insertDeviceRecords(
+                deviceId, List.of(stepsRecord, distanceRecord), outcomeExecutor(), receiver);
+
+        assertThat(receiver.assertAndGetException().getErrorCode())
+                .isEqualTo(HealthConnectException.ERROR_INVALID_ARGUMENT);
+        assertThat(receiver.assertAndGetException().getMessage())
+                .isEqualTo(
+                        "java.lang.IllegalArgumentException: The device with id "
+                                + "TestDeviceId was not advertised for data type DistanceRecord");
     }
 
     @Test

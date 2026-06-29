@@ -16,6 +16,7 @@
 package com.android.server.healthconnect.device;
 
 import android.annotation.NonNull;
+import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
@@ -60,6 +61,7 @@ public class FakeSerialDeviceDataProviderManager extends DeviceDataProviderManag
             @NonNull PreferenceHelper preferenceHelper,
             @NonNull HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
             @NonNull InternalHealthConnectMappings internalHealthConnectMappings,
+            @NonNull HealthConnectMappings healthConnectMappings,
             boolean ignoresActionConfiguration) {
         super(
                 context,
@@ -74,7 +76,8 @@ public class FakeSerialDeviceDataProviderManager extends DeviceDataProviderManag
                 syntheticPackageNameCreator,
                 preferenceHelper,
                 healthDataCategoryPriorityHelper,
-                internalHealthConnectMappings);
+                internalHealthConnectMappings,
+                healthConnectMappings);
         mIgnoresActionConfiguration = ignoresActionConfiguration;
     }
 
