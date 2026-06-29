@@ -181,6 +181,7 @@ public class TrackerManagerImplTest {
                             mHealthConnectInjector.getPreferenceHelper(),
                             mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
                             mHealthConnectInjector.getInternalHealthConnectMappings(),
+                            mHealthConnectInjector.getHealthConnectMappings(),
                             true);
             mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
             mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();

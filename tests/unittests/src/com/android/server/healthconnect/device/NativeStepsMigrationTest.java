@@ -158,6 +158,7 @@ public class NativeStepsMigrationTest {
                                 mPreferenceHelper,
                                 mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
                                 mHealthConnectInjector.getInternalHealthConnectMappings(),
+                                mHealthConnectInjector.getHealthConnectMappings(),
                                 true));
 
         mNativeStepsMigration =

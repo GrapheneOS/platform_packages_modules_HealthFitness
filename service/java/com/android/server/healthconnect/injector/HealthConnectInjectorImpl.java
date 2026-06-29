@@ -535,7 +535,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mSyntheticPackageNameCreator,
                                 mPreferenceHelper,
                                 mHealthDataCategoryPriorityHelper,
-                                mInternalHealthConnectMappings)
+                                mInternalHealthConnectMappings,
+                                mHealthConnectMappings)
                         : builder.mDeviceDataProviderManager;
 
         mNativeStepsMigration =

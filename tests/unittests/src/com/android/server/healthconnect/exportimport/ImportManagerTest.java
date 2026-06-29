@@ -168,6 +168,7 @@ public class ImportManagerTest {
                         healthConnectInjectorTemp.getPreferenceHelper(),
                         healthConnectInjectorTemp.getHealthDataCategoryPriorityHelper(),
                         InternalHealthConnectMappings.getInstance(),
+                        healthConnectInjectorTemp.getHealthConnectMappings(),
                         true);
 
         HealthConnectInjector healthConnectInjector =
