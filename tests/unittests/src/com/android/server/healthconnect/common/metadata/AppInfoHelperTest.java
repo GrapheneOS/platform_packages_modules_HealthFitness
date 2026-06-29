@@ -504,6 +504,27 @@ public class AppInfoHelperTest {
 
     @Test
     @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void getSingleAppInfoFromId() throws Exception {
+        setAppAsInstalled();
+        long appInfoId = mAppInfoHelper.getOrInsertAppInfoId(TEST_PACKAGE_NAME);
+
+        AppInfoInternal appInfo = mAppInfoHelper.getAppInfoFromId(appInfoId);
+
+        assertThat(appInfo).isNotNull();
+        assertThat(appInfo.getId()).isEqualTo(appInfoId);
+        assertThat(appInfo.getPackageName()).isEqualTo(TEST_PACKAGE_NAME);
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    public void getAppInfoFromId_invalidId_returnsNull() {
+        AppInfoInternal appInfo = mAppInfoHelper.getAppInfoFromId(12345L);
+
+        assertThat(appInfo).isNull();
+    }
+
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void spnAlreadyPresent_populateAppInfoId_skipsPopulatingAppInfo() {
         String canonicalSpn = mSyntheticPackageNameCreator.createCanonical(1, "testDeviceId");
         long deviceInfoId = 1L;

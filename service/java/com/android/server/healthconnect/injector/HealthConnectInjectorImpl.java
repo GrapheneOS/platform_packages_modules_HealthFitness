@@ -641,7 +641,6 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                         : builder.mNativeStepsNotificationSender;
         mDeviceRecordHelper =
                 new DeviceRecordHelper(mFitnessRecordUpsertHelper, mInternalHealthConnectMappings);
-
         mTrackerManager =
                 builder.mTrackerManager == null
                         ? new TrackerManagerImpl(
@@ -727,7 +726,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                         : builder.mSyntheticPackageNameResolver;
         mDeviceDataProviderDebugUtil =
                 builder.mDeviceDataProviderDebugUtil == null
-                        ? new DeviceDataProviderDebugUtil(mDeviceInfoHelper, mAppInfoHelper)
+                        ? new DeviceDataProviderDebugUtil(
+                                mDeviceInfoHelper, mAppInfoHelper, mDeviceDataSourcesHelper)
                         : builder.mDeviceDataProviderDebugUtil;
         mMatchmakingManager =
                 builder.mMatchmakingManager == null
