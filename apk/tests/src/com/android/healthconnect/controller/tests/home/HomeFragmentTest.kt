@@ -978,8 +978,7 @@ class HomeFragmentTest {
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.currentDeviceManagementFragment)
             val args = navHostController.currentBackStackEntry?.arguments
-            assertThat(args).isNotNull()
-            assertThat(args?.getString(Intent.EXTRA_PACKAGE_NAME)).isNull()
+            assertThat(args).isNull()
             verify(homeViewModel).onDismissBanner(eq(BannerData.NativeDistanceCaloriesBanner))
             verify(healthConnectLogger)
                 .logInteraction(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER_REVIEW_BUTTON)
