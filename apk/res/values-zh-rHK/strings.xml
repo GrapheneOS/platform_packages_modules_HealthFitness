@@ -1346,7 +1346,7 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"查看"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"現在「健康資料同步」會顯示步數"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"此裝置追蹤的步數現已儲存於「健康資料同步」，以供連結的應用程式存取"</string>
-    <string name="native_activity_metrics_title" msgid="8510648857459780075">"已追蹤新活動數據"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"現已追蹤新活動數據"</string>
     <string name="native_activity_metrics_body" msgid="2948364282881286187">"此裝置現可追蹤和儲存活動資料，例如步數、距離和卡路里。你可在「健康資料同步」管理這些資料，並選擇哪些應用程式可查看。"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"你的健康應用程式"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"你的健康資料"</string>
