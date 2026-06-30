@@ -3,6 +3,8 @@ package com.android.healthconnect.controller.tests.migration
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.os.Bundle
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
 import androidx.test.espresso.Espresso.onIdle
@@ -31,10 +33,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.atLeast
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -132,24 +137,34 @@ class MigrationPausedFragmentTest {
 
     @Test
     fun migrationPausedFragment_whenNavigateToMigratorApkFails_displaysCorrectly() {
-        launchFragment<MigrationPausedFragment>(Bundle()).use {
-            onView(withText("Resume")).check(matches(isDisplayed()))
-            onView(withText("Resume")).perform(ViewActions.click())
+        val mockNavController: NavController = mock()
+        val navDestination = NavDestination("")
+        navDestination.id = R.id.migrationPausedFragment
+        whenever(mockNavController.currentDestination).thenReturn(navDestination)
+        whenever(mockNavController.navigate(any<Int>(), anyOrNull()))
+            .thenThrow(RuntimeException("Navigation failed"))
 
-            verify(healthConnectLogger)
-                .logInteraction(MigrationElement.MIGRATION_PAUSED_CONTINUE_BUTTON)
+        launchFragment<MigrationPausedFragment>(Bundle()) {
+                Navigation.setViewNavController(this.requireView(), mockNavController)
+            }
+            .use {
+                onView(withText("Resume")).check(matches(isDisplayed()))
+                onView(withText("Resume")).perform(ViewActions.click())
 
-            onView(withText("Integration paused")).check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "The Health Connect app closed while it was being integrated " +
-                            "with the Android system.\n\nClick resume to reopen the app and continue " +
-                            "transferring your data and permissions."
+                verify(healthConnectLogger)
+                    .logInteraction(MigrationElement.MIGRATION_PAUSED_CONTINUE_BUTTON)
+
+                onView(withText("Integration paused")).check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            "The Health Connect app closed while it was being integrated " +
+                                "with the Android system.\n\nClick resume to reopen the app and continue " +
+                                "transferring your data and permissions."
+                        )
                     )
-                )
-                .check(matches(isDisplayed()))
-            onView(withText("Cancel")).check(matches(isDisplayed()))
-            onView(withText("Resume")).check(matches(isDisplayed()))
-        }
+                    .check(matches(isDisplayed()))
+                onView(withText("Cancel")).check(matches(isDisplayed()))
+                onView(withText("Resume")).check(matches(isDisplayed()))
+            }
     }
 }
