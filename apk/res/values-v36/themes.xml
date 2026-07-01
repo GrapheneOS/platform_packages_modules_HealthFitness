@@ -1,0 +1,62 @@
+<!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<resources>
+
+    <style name="Theme.HealthConnect" parent="Base.Theme.HealthConnect" />
+
+    <style name="ThemeOverlay.HealthConnect.ActionBar" parent="@*android:style/ThemeOverlay.DeviceDefault" />
+
+    <style name="SettingsLibTheme.CollapsingToolbar.Expressive" parent="@style/Theme.Settings.MaterialComponents.DayNight.FocusRings">
+        <item name="android:actionBarTheme">@style/ThemeOverlay.HealthConnect.ActionBar</item>
+        <item name="android:popupTheme">@*android:style/ThemeOverlay.DeviceDefault</item>
+    </style>
+
+    <style name="Theme.HealthConnect.Expressive" parent="Theme.SubSettingsBase.Expressive">
+        <item name="headerTitle">@style/TextAppearance.HealthConnect.Expressive.Heading</item>
+        <item name="headerSummary">@style/TextAppearance.SettingsLib.BodyLarge</item>
+        <item name="permissionHeaderTitle">
+            @style/TextAppearance.HealthConnect.Expressive.PermissionHeading
+        </item>
+        <item name="headerDetails">@style/TextAppearance.HealthConnect.Expressive.DetailedHeading
+        </item>
+        <item name="notConnectedAppTitleColor">@color/settingslib_materialColorPrimary</item>
+        <item name="recentAccessListItemPaddingVertical">@dimen/spacing_normal</item>
+    </style>
+
+    <style name="Theme.HealthConnect.MatchMakingActivity.Expressive" parent="Theme.HealthConnect.Expressive">
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
+
+    <style name="Theme.HealthConnect.PermissionsActivity.Expressive" parent="Theme.HealthConnect.Expressive">
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
+
+    <style name="Theme.HealthConnect.MatchMakingActivity.Overlay.Expressive" parent="Theme.HealthConnect.MatchMakingActivity.Expressive">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.HealthConnect.PermissionsActivity.Overlay.Expressive" parent="Theme.HealthConnect.PermissionsActivity.Expressive">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.HealthConnect.Expressive.Test" parent="Theme.HealthConnect.Expressive">
+        <!-- REGION CLIPPING -->
+        <item name="android:clipToPadding">true</item>
+        <item name="android:clipChildren">true</item>
+        <!-- END REGION -->
+        <item name="moreVertIcon">@drawable/more_vert</item>
+    </style>
+</resources>

@@ -34,6 +34,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.clickOnTextAndWaitForNew
 import android.healthconnect.testing.cts.ui.UiTestUtils.findActionButtonAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextAndClick
+import android.healthconnect.testing.cts.ui.UiTestUtils.findTextContains
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextPatternAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.grantPermissionViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.hasUserFixedHealthPermissions
@@ -248,7 +249,7 @@ class ManageHealthPermissionsUITest : HealthConnectBaseTest() {
         context.launchMainActivity {
             navigateToAppPermissions()
             clickOnDescAndWaitForNewWindow("Search apps")
-            findText("Search apps")
+            findTextContains("Search apps")
         }
     }
 
