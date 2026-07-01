@@ -112,7 +112,7 @@ class PrettyFhirFragment : Hilt_PrettyFhirFragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_data_entry_details, container, false)
         medicalResourceId =
-            requireArguments().getParcelable(MEDICAL_RESOURCE_ID_KEY)
+            requireArguments().getParcelable(MEDICAL_RESOURCE_ID_KEY, MedicalResourceId::class.java)
                 ?: throw IllegalArgumentException("MEDICAL_RESOURCE_ID_KEY is missing!")
         header =
             requireArguments().getString(HEADER_KEY)
