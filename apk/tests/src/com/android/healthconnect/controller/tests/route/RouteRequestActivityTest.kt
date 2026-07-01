@@ -452,7 +452,12 @@ class RouteRequestActivityTest {
             assertThat(scenario.getResult().getResultCode()).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.getResult().getResultData()
             assertThat(returnedIntent.hasExtra(EXTRA_EXERCISE_ROUTE)).isTrue()
-            assertThat(returnedIntent.getParcelableExtra<ExerciseRoute>(EXTRA_EXERCISE_ROUTE))
+            assertThat(
+                    returnedIntent.getParcelableExtra(
+                        EXTRA_EXERCISE_ROUTE,
+                        ExerciseRoute::class.java,
+                    )
+                )
                 .isEqualTo(TEST_SESSION.route)
         }
     }
@@ -474,7 +479,12 @@ class RouteRequestActivityTest {
             assertThat(scenario.getResult().getResultCode()).isEqualTo(Activity.RESULT_OK)
             val returnedIntent = scenario.getResult().getResultData()
             assertThat(returnedIntent.hasExtra(EXTRA_EXERCISE_ROUTE)).isTrue()
-            assertThat(returnedIntent.getParcelableExtra<ExerciseRoute>(EXTRA_EXERCISE_ROUTE))
+            assertThat(
+                    returnedIntent.getParcelableExtra(
+                        EXTRA_EXERCISE_ROUTE,
+                        ExerciseRoute::class.java,
+                    )
+                )
                 .isEqualTo(TEST_SESSION.route)
             verify(viewModel).grantReadRoutesPermission(context.packageName)
         }

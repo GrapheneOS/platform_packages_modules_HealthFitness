@@ -201,7 +201,7 @@ public final class PlannedExerciseSessionRecordFactory
         PlannedExerciseBlock.Builder builder =
                 new PlannedExerciseBlock.Builder(bundle.getInt(KEY_REPS))
                         .setDescription(bundle.getCharSequence(KEY_DESCRIPTION));
-        ArrayList<Bundle> stepBundles = bundle.getParcelableArrayList(KEY_STEPS);
+        ArrayList<Bundle> stepBundles = bundle.getParcelableArrayList(KEY_STEPS, Bundle.class);
         if (stepBundles != null) {
             for (Bundle stepBundle : stepBundles) {
                 builder.addStep(getPlannedExerciseStepFromBundle(stepBundle));
@@ -232,7 +232,7 @@ public final class PlannedExerciseSessionRecordFactory
                                 getCompletionGoalFromBundle(bundle.getBundle(KEY_COMPLETION_GOAL)))
                         .setDescription(bundle.getCharSequence(KEY_DESCRIPTION));
         ArrayList<Bundle> performanceGoalBundles =
-                bundle.getParcelableArrayList(KEY_PERFORMANCE_GOALS);
+                bundle.getParcelableArrayList(KEY_PERFORMANCE_GOALS, Bundle.class);
         if (performanceGoalBundles != null) {
             for (Bundle performanceGoalBundle : performanceGoalBundles) {
                 builder.addPerformanceGoal(getPerformanceGoalFromBundle(performanceGoalBundle));

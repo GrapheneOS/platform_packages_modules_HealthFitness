@@ -322,7 +322,7 @@ public final class ExerciseSessionRecordFactory extends RecordFactory<ExerciseSe
         if (bundle.containsKey(KEY_ROUTE)) {
             Bundle routeBundle = bundle.getBundle(KEY_ROUTE);
             ArrayList<Bundle> locationBundles =
-                    routeBundle.getParcelableArrayList(KEY_ROUTE_LOCATIONS);
+                    routeBundle.getParcelableArrayList(KEY_ROUTE_LOCATIONS, Bundle.class);
             List<ExerciseRoute.Location> locations = new ArrayList<>();
             for (Bundle locationBundle : locationBundles) {
                 ExerciseRoute.Location.Builder locationBuilder =
