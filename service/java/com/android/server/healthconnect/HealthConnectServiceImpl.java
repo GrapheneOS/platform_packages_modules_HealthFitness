@@ -1280,12 +1280,25 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     // Read upserted medical resources.
                     List<MedicalResourceId> upsertedMedicalResourceIds =
                             changeLogsResponse.getUpsertedMedicalResourceIds();
-                    List<MedicalResource> upsertedMedicalResources =
-                            (!upsertedMedicalResourceIds.isEmpty())
-                                    ? mMedicalResourceHelper
-                                            .readMedicalResourcesByIdsWithoutPermissionChecks(
-                                                    upsertedMedicalResourceIds)
-                                    : List.of();
+                    List<MedicalResource> upsertedMedicalResources;
+                    if (!upsertedMedicalResourceIds.isEmpty()) {
+                        Set<String> grantedMedicalPermissions =
+                                mMedicalDataPermissionEnforcer
+                                        .getGrantedMedicalPermissionsForPreflight(
+                                                attributionSource);
+                        upsertedMedicalResources =
+                                mMedicalResourceHelper
+                                        .readMedicalResourcesByIdsWithPermissionChecks(
+                                                upsertedMedicalResourceIds,
+                                                getPopulatedMedicalResourceTypesWithReadPermissions(
+                                                        grantedMedicalPermissions),
+                                                callerPackageName,
+                                                grantedMedicalPermissions.contains(
+                                                        WRITE_MEDICAL_DATA),
+                                                /* isCalledFromBgWithoutBgRead= */ false);
+                    } else {
+                        upsertedMedicalResources = List.of();
+                    }
                     List<DeletedMedicalResource> deletedMedicalResources =
                             changeLogsResponse.getDeletedMedicalResources();
 
@@ -4068,17 +4081,17 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
             pw.printf(
                     Locale.ROOT,
                     """
-                              Last Successful Export Time : %s
-                              Last Failed Export Time     : %s
-                              Last Export Error           : %d
-                              Period In Days              : %d
-                              Last Export File Name       : %s
-                              Last Export App Name        : %s
-                              Next Export File Name       : %s
-                              Next Export App Name        : %s
-                              Next Export Seq Number      : %d
+                      Last Successful Export Time : %s
+                      Last Failed Export Time     : %s
+                      Last Export Error           : %d
+                      Period In Days              : %d
+                      Last Export File Name       : %s
+                      Last Export App Name        : %s
+                      Next Export File Name       : %s
+                      Next Export App Name        : %s
+                      Next Export Seq Number      : %d
 
-                            """,
+                    """,
                     exportStatus.getLastSuccessfulExportTime(),
                     exportStatus.getLastFailedExportTime(),
                     exportStatus.getDataExportError(),

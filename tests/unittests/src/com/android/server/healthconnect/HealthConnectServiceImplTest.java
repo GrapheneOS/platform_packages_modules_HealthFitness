@@ -255,6 +255,7 @@ import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.appop.AppOpsManagerLocal;
 import com.android.server.healthconnect.backuprestore.BackupRestore;
+import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
 import com.android.server.healthconnect.common.logging.HealthConnectServiceLogger;
@@ -465,6 +466,7 @@ public class HealthConnectServiceImplTest {
     @Mock private PermissionManager mPermissionManager;
     @Mock private MedicalDataSourceHelper mMedicalDataSourceHelper;
     @Mock private MedicalResourceHelper mMedicalResourceHelper;
+    @Mock private AccessLogsHelper mAccessLogsHelper;
     @Mock private HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     @Mock private HealthPermissionIntentAppsTracker mPermissionIntentAppsTracker;
     @Mock private TrackerManager mTrackerManager;
@@ -567,6 +569,7 @@ public class HealthConnectServiceImplTest {
                         .setMigrationCleaner(mMigrationCleaner)
                         .setMedicalDataSourceHelper(mMedicalDataSourceHelper)
                         .setMedicalResourceHelper(mMedicalResourceHelper)
+                        .setAccessLogsHelper(mAccessLogsHelper)
                         .setMigrationStateManager(mMigrationStateManager)
                         .setMigrationUiStateManager(mMigrationUiStateManager)
                         .setTimeSource(mFakeTimeSource)
@@ -3331,8 +3334,8 @@ public class HealthConnectServiceImplTest {
                         eq(request),
                         eq(mChangeLogsRequestHelper)))
                 .thenReturn(mockChangeLogsResponse);
-        when(mMedicalResourceHelper.readMedicalResourcesByIdsWithoutPermissionChecks(
-                        eq(resourceIds)))
+        when(mMedicalResourceHelper.readMedicalResourcesByIdsWithPermissionChecks(
+                        eq(resourceIds), any(), eq(mTestPackageName), anyBoolean(), anyBoolean()))
                 .thenReturn(resources);
 
         mHealthConnectService.getChangeLogs(
@@ -3359,6 +3362,57 @@ public class HealthConnectServiceImplTest {
                 () -> eq(HEALTH_CONNECT_API_CALLED__API_STATUS__SUCCESS),
                 List.of(VACCINES_INVOKED, ALLERGIES_INVOKED),
                 1);
+    }
+
+    @Test
+    @EnableFlags({
+        FLAG_PHR_CHANGE_LOGS,
+    })
+    public void testGetChangeLogs_phr_recordsAccessLog() throws Exception {
+        // Grant necessary permissions
+        when(mPermissionManager.checkPermissionForPreflight(any(), any()))
+                .thenReturn(PermissionManager.PERMISSION_GRANTED);
+        when(mPermissionManager.checkPermissionForDataDelivery(any(), any(), any()))
+                .thenReturn(PermissionManager.PERMISSION_GRANTED);
+        setBackgroundReadPermission(PackageManager.PERMISSION_GRANTED);
+        when(mAppOpsManagerLocal.isUidInForeground(anyInt())).thenReturn(true);
+        when(mHealthConnectPermissionHelper.getHealthDataStartDateAccessOrThrow(anyString(), any()))
+                .thenReturn(Instant.EPOCH);
+        String token = "test-token-valid";
+        String nextToken = "test-token-next";
+        long initialRowId = 100L;
+        List<MedicalResource> resources = List.of(createVaccineMedicalResource(DATA_SOURCE_ID));
+        List<MedicalResourceId> resourceIds =
+                resources.stream().map(MedicalResource::getId).toList();
+        ChangeLogsRequest request = new ChangeLogsRequest.Builder(token).build();
+        ChangeLogsRequestHelper.TokenRequest tokenRequest =
+                new ChangeLogsRequestHelper.TokenRequest(
+                        List.of(),
+                        List.of(),
+                        List.of(MEDICAL_RESOURCE_TYPE_VACCINES),
+                        mTestPackageName,
+                        initialRowId,
+                        /* offset= */ 0);
+        when(mChangeLogsRequestHelper.getRequest(mTestPackageName, token)).thenReturn(tokenRequest);
+        ChangeLogsHelper.ChangeLogsResponse mockChangeLogsResponse =
+                mock(ChangeLogsHelper.ChangeLogsResponse.class);
+        when(mockChangeLogsResponse.getUpsertedMedicalResourceIds()).thenReturn(resourceIds);
+        when(mockChangeLogsResponse.getNextPageToken()).thenReturn(nextToken);
+        when(mockChangeLogsResponse.getRecordTypeToUpsertedUuids()).thenReturn(Map.of());
+        when(mockChangeLogsResponse.getDeletedLogs()).thenReturn(List.of());
+        when(mockChangeLogsResponse.getDeletedMedicalResources()).thenReturn(List.of());
+        when(mChangeLogsHelper.getChangeLogs(any(), any(), any(), any()))
+                .thenReturn(mockChangeLogsResponse);
+        when(mMedicalResourceHelper.readMedicalResourcesByIdsWithPermissionChecks(
+                        eq(resourceIds), any(), eq(mTestPackageName), anyBoolean(), anyBoolean()))
+                .thenReturn(resources);
+
+        mHealthConnectService.getChangeLogs(
+                mAttributionSource, request, mChangeLogsResponseCallback);
+
+        verify(mMedicalResourceHelper, timeout(TIMEOUT_MILLIS))
+                .readMedicalResourcesByIdsWithPermissionChecks(
+                        eq(resourceIds), any(), eq(mTestPackageName), anyBoolean(), eq(false));
     }
 
     @Test
