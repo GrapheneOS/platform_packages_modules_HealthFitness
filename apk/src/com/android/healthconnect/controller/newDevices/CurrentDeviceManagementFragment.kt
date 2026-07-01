@@ -92,7 +92,7 @@ class CurrentDeviceManagementFragment : Hilt_CurrentDeviceManagementFragment() {
         super.onCreatePreferences(savedInstanceState, rootKey)
         setPreferencesFromResource(R.xml.current_device_management_screen, rootKey)
 
-        packageName = requireArguments().getString(EXTRA_PACKAGE_NAME)
+        packageName = arguments?.getString(EXTRA_PACKAGE_NAME)
     }
 
     override fun onResume() {

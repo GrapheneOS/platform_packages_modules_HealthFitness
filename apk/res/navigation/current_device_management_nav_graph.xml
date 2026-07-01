@@ -24,11 +24,7 @@
         android:id="@+id/currentDeviceManagementFragment"
         android:name="com.android.healthconnect.controller.newDevices.CurrentDeviceManagementFragment"
         android:label="@string/device_data_provider_screen_title">
-        <argument
-            android:name="android.intent.extra.PACKAGE_NAME"
-            app:argType="string"
-            app:nullable="true"
-            android:defaultValue="@null" />
+
         <action
             android:id="@+id/action_currentDeviceManagementFragment_to_appData"
             app:destination="@id/app_data_nav_graph" />

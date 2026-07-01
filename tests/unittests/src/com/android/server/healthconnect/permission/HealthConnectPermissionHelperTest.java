@@ -3762,6 +3762,30 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
+    public void getHealthApps_differentUser_noPermission_throwsSecurityException() {
+        UserHandle differentUser = UserHandle.of(CURRENT_USER.getIdentifier() + 1);
+        when(mContext.checkCallingOrSelfPermission(
+                        eq(android.Manifest.permission.INTERACT_ACROSS_USERS_FULL)))
+                .thenReturn(PackageManager.PERMISSION_DENIED);
+
+        assertThrows(SecurityException.class, () -> mPermissionHelper.getHealthApps(differentUser));
+    }
+
+    @Test
+    public void getHealthApps_differentUser_hasPermission_doesNotThrow() throws Exception {
+        UserHandle differentUser = UserHandle.of(CURRENT_USER.getIdentifier() + 1);
+        when(mContext.checkCallingOrSelfPermission(
+                        eq(android.Manifest.permission.INTERACT_ACROSS_USERS_FULL)))
+                .thenReturn(PackageManager.PERMISSION_GRANTED);
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
+                .thenReturn(Collections.emptyList());
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(differentUser);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_fitnessStatus_declared() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);

@@ -61,8 +61,9 @@ import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.RecyclerViewActions.scrollToLastPosition
+import androidx.test.espresso.contrib.RecyclerViewActions.scrollTo
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -301,7 +302,7 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
             onView(withText("Conditions"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -345,7 +346,7 @@ class PermissionsActivityTest {
             // This should not be granted even if we toggled it on
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
             onView(withText("Conditions"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -390,7 +391,7 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
             onView(withText("Conditions"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -405,7 +406,11 @@ class PermissionsActivityTest {
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(
+                    scrollTo<RecyclerView.ViewHolder>(
+                        hasDescendant(withText("Active calories burned"))
+                    )
+                )
             onView(withText("Active calories burned"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -439,7 +444,7 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
             // This should not be granted even if we toggled it on
             onView(withText("Conditions"))
                 .inRoot(isDialog())
@@ -453,7 +458,11 @@ class PermissionsActivityTest {
             onIdle()
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(
+                    scrollTo<RecyclerView.ViewHolder>(
+                        hasDescendant(withText("Active calories burned"))
+                    )
+                )
             onView(withText("Active calories burned"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -485,7 +494,7 @@ class PermissionsActivityTest {
             // This should not be granted even if we toggled it on
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
             onView(withText("Conditions"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -499,7 +508,13 @@ class PermissionsActivityTest {
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(
+                    scrollTo<RecyclerView.ViewHolder>(
+                        hasDescendant(
+                            withText("Allow $TEST_APP_NAME to access data in the background?")
+                        )
+                    )
+                )
             onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -527,7 +542,7 @@ class PermissionsActivityTest {
             // This should not be granted even if we toggled it on
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
             onView(withText("Conditions"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -569,7 +584,7 @@ class PermissionsActivityTest {
         registerBottomSheetIdlingResource(scenario)
         onView(withId(androidx.preference.R.id.recycler_view))
             .inRoot(isDialog())
-            .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+            .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Heart rate"))))
         onView(withText("Heart rate"))
             .inRoot(isDialog())
             .check(matches(isDisplayingAtLeast(90)))
@@ -605,7 +620,7 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Heart rate"))))
             onView(withText("Heart rate"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -656,7 +671,7 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Exercise"))))
             onView(withText("Exercise"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -701,7 +716,7 @@ class PermissionsActivityTest {
             // This should not be granted even if it's toggled on
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Exercise"))))
             onView(withText("Exercise"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -751,7 +766,7 @@ class PermissionsActivityTest {
             registerBottomSheetIdlingResource(scenario)
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Exercise"))))
             onView(withText("Exercise"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -765,7 +780,11 @@ class PermissionsActivityTest {
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(
+                    scrollTo<RecyclerView.ViewHolder>(
+                        hasDescendant(withText("Allow $TEST_APP_NAME to access past data?"))
+                    )
+                )
             onView(withText("Allow $TEST_APP_NAME to access past data?"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -795,7 +814,7 @@ class PermissionsActivityTest {
             // This should not be granted even if it's toggled on
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Exercise"))))
             onView(withText("Exercise"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
@@ -832,7 +851,7 @@ class PermissionsActivityTest {
             // This should not be granted even if it's toggled on
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Exercise"))))
             onView(withText("Exercise")).inRoot(isDialog()).perform(click())
             onView(withText("Don't allow")).inRoot(isDialog()).perform(click())
 
@@ -1045,7 +1064,7 @@ class PermissionsActivityTest {
         permissionManager.revokeHealthPermission(TEST_APP_PACKAGE_NAME, READ_SLEEP)
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
             onView(withId(androidx.preference.R.id.recycler_view))
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Sleep"))))
             onIdle()
 
             onView(withText("Sleep")).check(matches(isDisplayingAtLeast(90))).perform(click())
@@ -1103,7 +1122,9 @@ class PermissionsActivityTest {
         permissionManager.revokeHealthPermission(TEST_APP_PACKAGE_NAME, WRITE_SLEEP)
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
             onView(withId(androidx.preference.R.id.recycler_view))
-                .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
+                .perform(
+                    scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Immunizations")))
+                )
             onIdle()
 
             onView(withText("Immunizations")).check(matches(isDisplayed()))

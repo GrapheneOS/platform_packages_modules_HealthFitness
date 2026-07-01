@@ -16,6 +16,7 @@
 package com.android.healthconnect.controller.tests.permissions.connectedapps.settings
 
 import android.content.Intent.EXTRA_PACKAGE_NAME
+import android.health.connect.HealthConnectManager
 import android.os.Bundle
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -64,6 +65,7 @@ import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -85,6 +87,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@UninstallModules(com.android.healthconnect.controller.service.HealthManagerModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsCombinedPermissionsFragmentTest {
@@ -96,6 +99,7 @@ class SettingsCombinedPermissionsFragmentTest {
     @BindValue val migrationViewModel: MigrationViewModel = mock()
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
+    @BindValue val healthConnectManager: android.health.connect.HealthConnectManager = mock()
 
     private lateinit var navHostController: TestNavHostController
 
