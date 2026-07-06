@@ -1346,7 +1346,7 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Gennemgå"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Skridt kan nu ses i Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Skridt, der registreres af denne enhed, gemmes nu i Health Connect, så tilknyttede apps kan tilgå dem"</string>
-    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Der er registreret nye aktivitetsmetrics"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Der er registreret nye aktivitetsparametre"</string>
     <string name="native_activity_metrics_body" msgid="2948364282881286187">"Denne enhed registrerer og gemmer nu aktivitetsdata såsom skridt, distance og kalorier. Administrer disse data i Health Connect, og vælg, hvilke apps der kan se dem."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Dine sundhedsapps"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Dine sundhedsdata"</string>

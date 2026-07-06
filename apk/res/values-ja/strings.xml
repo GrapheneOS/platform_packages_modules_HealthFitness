@@ -1346,8 +1346,8 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"確認"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"歩数がヘルスコネクトに保存されます"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"このデバイスで記録された歩数がヘルスコネクトに保存され、接続されているアプリからアクセスできるようになりました"</string>
-    <string name="native_activity_metrics_title" msgid="8510648857459780075">"新しいアクティビティの指標が記録されました"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"このデバイスで、歩数、距離、消費カロリーなどのアクティビティ データを記録して保存できるようになりました。このデータはヘルスコネクトで管理し、どのアプリに表示を許可するかを選択できます。"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"新たにアクティビティの指標が記録されるようになりました"</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"このデバイスで、歩数、距離、消費カロリーなどのアクティビティ データが記録されるようになりました。このデータはヘルスコネクトで管理でき、どのアプリに表示させるのかも選択できます。"</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"健康アプリ"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"健康に関するデータ"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"設定"</string>
