@@ -20,6 +20,7 @@ import android.health.connect.DeviceDataSourceInfo
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.commitNow
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
@@ -31,6 +32,8 @@ import com.android.healthconnect.controller.permissions.data.HealthPermissionTyp
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.fromPermissionTypeName
 import com.android.healthconnect.controller.permissions.data.isSymptom
+import com.android.healthconnect.controller.selectabledeletion.DeletionConstants
+import com.android.healthconnect.controller.selectabledeletion.DeletionFragment
 import com.android.healthconnect.controller.selectabledeletion.DeletionType
 import com.android.healthconnect.controller.selectabledeletion.DeletionViewModel
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
@@ -60,8 +63,6 @@ class AccessFragment : Hilt_AccessFragment() {
         private const val INACTIVE_SECTION = "inactive"
         private const val NO_DATA = "no_data_preference"
         private const val DELETION_TAG = "DeletionTag"
-        private const val START_DELETION_ENTRIES_AND_ACCESS_KEY =
-            "START_DELETION_ENTRIES_AND_ACCESS_KEY"
     }
 
     @Inject lateinit var logger: HealthConnectLogger
@@ -134,6 +135,10 @@ class AccessFragment : Hilt_AccessFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (childFragmentManager.findFragmentByTag(DELETION_TAG) == null) {
+            childFragmentManager.commitNow { add(DeletionFragment(), DELETION_TAG) }
+        }
 
         viewModel.appMetadataMap.observe(viewLifecycleOwner) { state ->
             when (state) {
@@ -216,8 +221,8 @@ class AccessFragment : Hilt_AccessFragment() {
                                         )
                                     }
                                 deletionViewModel.setDeletionType(deletionType)
-                                parentFragmentManager.setFragmentResult(
-                                    START_DELETION_ENTRIES_AND_ACCESS_KEY,
+                                childFragmentManager.setFragmentResult(
+                                    DeletionConstants.START_DELETION_KEY,
                                     Bundle(),
                                 )
                             }

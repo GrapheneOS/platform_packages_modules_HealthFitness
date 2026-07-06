@@ -38,6 +38,11 @@ sealed class FormattedEntry(
         val dataType: DataType
     }
 
+    sealed class FormattedDataTypeEntry(
+        override val uuid: String,
+        override val dataType: DataType,
+    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+
     data class FormattedDataEntry(
         override val uuid: String,
         val header: String,
@@ -47,7 +52,7 @@ sealed class FormattedEntry(
         override val dataType: DataType,
         val startTime: Instant? = null,
         val endTime: Instant? = null,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class FormattedMedicalDataEntry(
         val header: String,
@@ -66,7 +71,7 @@ sealed class FormattedEntry(
         val titleA11y: String,
         override val dataType: DataType,
         val notes: String?,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class SymptomEntry(
         override val uuid: String,
@@ -76,7 +81,7 @@ sealed class FormattedEntry(
         val titleA11y: String,
         override val dataType: DataType,
         val notes: String?,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class ExerciseSessionEntry(
         override val uuid: String,
@@ -88,7 +93,7 @@ sealed class FormattedEntry(
         val notes: String?,
         val route: ExerciseRoute? = null,
         val isClickable: Boolean = true,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class SeriesDataEntry(
         override val uuid: String,
@@ -97,7 +102,7 @@ sealed class FormattedEntry(
         val title: String,
         val titleA11y: String,
         override val dataType: DataType,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class SessionHeader(val header: String) : FormattedEntry(uuid = "", HEADER_ITEM)
 
@@ -169,7 +174,7 @@ sealed class FormattedEntry(
         override val dataType: DataType,
         val titleA11y: String,
         val notes: String?,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class PlannedExerciseBlockEntry(
         val block: PlannedExerciseBlock,

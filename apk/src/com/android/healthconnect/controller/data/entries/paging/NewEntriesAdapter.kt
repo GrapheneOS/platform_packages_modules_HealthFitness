@@ -18,15 +18,16 @@ package com.android.healthconnect.controller.data.entries.paging
 
 import android.content.Context
 import androidx.paging.CombinedLoadStates
-import androidx.paging.ItemSnapshotList
-import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.recyclerview.widget.ConcatAdapter
 import com.android.healthconnect.controller.data.entries.FormattedEntry
+import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedDataTypeEntry
 import com.android.healthconnect.controller.data.entries.OnClickEntryListener
 import com.android.healthconnect.controller.data.entries.OnClickMedicalEntryListener
 import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
 import com.android.healthconnect.controller.data.entries.views.AggregationViewBinder
+import com.android.healthconnect.controller.shared.DataType
+import java.time.Instant
 
 /**
  * A composite adapter managing aggregation, paged entries, and loading states. It serves as the
@@ -43,13 +44,29 @@ class NewEntriesAdapter(
     useExpressiveStyle: Boolean,
 ) {
 
+    private var lastToggledIndex: Int? = null
+
+    private val selectEntryListenerWrapper =
+        object : OnSelectEntryListener {
+            override fun onSelectEntry(
+                id: String,
+                dataType: DataType,
+                index: Int,
+                startTime: Instant?,
+                endTime: Instant?,
+            ) {
+                lastToggledIndex = index
+                selectEntryListener.onSelectEntry(id, dataType, index, startTime, endTime)
+            }
+        }
+
     private val aggregationCardAdapter =
         AggregationCardAdapter(AggregationViewBinder(), useExpressiveStyle)
     private val pagedEntriesAdapter =
         PagedEntriesAdapter.Builder()
             .registerHealthBinders(
                 clickEntryListener = clickEntryListener,
-                selectEntryListener = selectEntryListener,
+                selectEntryListener = selectEntryListenerWrapper,
                 clickMedicalEntryListener = clickMedicalEntryListener,
             )
             .setUseExpressiveStyle(useExpressiveStyle)
@@ -64,8 +81,8 @@ class NewEntriesAdapter(
         }
     }
 
-    val loadState: LoadState
-        get() = loadingIconAdapter.loadState
+    val pagedHealthEntries: List<FormattedDataTypeEntry>
+        get() = pagedEntriesAdapter.snapshot().items.filterIsInstance<FormattedDataTypeEntry>()
 
     val pagedItemCount: Int
         get() = pagedEntriesAdapter.itemCount
@@ -74,13 +91,11 @@ class NewEntriesAdapter(
         pagedEntriesAdapter.submitData(pagingData)
     }
 
-    fun snapshot(): ItemSnapshotList<FormattedEntry> {
-        return pagedEntriesAdapter.snapshot()
+    fun setSelectionState(selectionState: SelectionState?) {
+        pagedEntriesAdapter.setSelectionState(selectionState, lastToggledIndex)
+        lastToggledIndex = null
     }
 
-    fun updateSelectionState(selectionState: SelectionState?) {
-        pagedEntriesAdapter.updateSelectionState(selectionState)
-    }
 
     fun setAggregationCard(item: FormattedEntry.FormattedAggregation?) {
         aggregationCardAdapter.setCard(item)
@@ -88,10 +103,6 @@ class NewEntriesAdapter(
 
     fun refresh() {
         pagedEntriesAdapter.refresh()
-    }
-
-    fun notifyDataSetChanged() {
-        adapter.notifyDataSetChanged()
     }
 
     fun addLoadStateListener(listener: (CombinedLoadStates) -> Unit) {
