@@ -190,9 +190,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadMatchmakingData_withDdpApis_withSuccess_updatesStateToWithData() = runTest {
         setupLoadMatchmakingDataWithSuccess()
 
@@ -204,9 +202,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadMatchmakingData_withoutDdpApis_withSuccess_updatesStateToWithData() = runTest {
         val packageName = TEST_APP_PACKAGE_NAME
         val recordTypeNames = arrayOf(StepsRecord::class.java.name)
@@ -223,9 +219,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadMatchmakingData_withIncludedAndExcludedSources_callsUseCaseWithCorrectOrigins() =
         runTest {
             val packageName = TEST_APP_PACKAGE_NAME
@@ -444,9 +438,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun addAllPermissionsToGrantedList_addsAllPermissionsToGrantedPermissions() = runTest {
         setupWithData()
 
@@ -474,9 +466,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun addAllPermissionsToGrantedList_withoutDdpApis_addsAllPermissionsToGrantedPermissions() =
         runTest {
             setupWithData()
@@ -548,9 +538,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withoutDdpApis_withNoPermissionsGranted_recordsDenialForAppsOnly() =
         runTest {
             setupWithData()
@@ -569,9 +557,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withoutDdpApis_allFromOneAppAndSomeFromAnother_recordsDenialCorrectly() =
         runTest {
             setupWithDataForGrantPermissions()
@@ -606,6 +592,34 @@ class MatchmakingViewModelTest {
         viewModel.grantPermissions()
 
         verify(recordMatchmakingDenialUseCase, never()).invoke(any())
+    }
+
+    @Test
+    fun grantPermissions_filtersOutUndeclaredAndUnrecognizedPermissions() = runTest {
+        setupWithData()
+        val writeStepsPermission =
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+        val writeExercisePermission =
+            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+                as HealthPermission.FitnessPermission
+
+        // Attempt to grant WRITE_EXERCISE to TEST_APP_PACKAGE_NAME (only declared WRITE_STEPS)
+        viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME, writeExercisePermission)
+        // Attempt to grant WRITE_STEPS to an unrecognized package name
+        viewModel.addAppPermissionToGrantedList("com.unrecognized.app", writeStepsPermission)
+        // Attempt to grant valid permission
+        viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME_2, writeExercisePermission)
+
+        viewModel.grantPermissions()
+
+        // Valid permission should be granted
+        verify(healthPermissionManager)
+            .grantHealthPermission(TEST_APP_PACKAGE_NAME_2, WRITE_EXERCISE)
+        // Invalid grants should be filtered out and never called
+        verify(healthPermissionManager, never())
+            .grantHealthPermission(TEST_APP_PACKAGE_NAME, WRITE_EXERCISE)
+        verify(healthPermissionManager, never())
+            .grantHealthPermission(eq("com.unrecognized.app"), any())
     }
 
     @Test
@@ -650,9 +664,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun recordMatchmakingDenial_withoutDdpApis_callsUseCaseWithCorrectParameters() = runTest {
         setupWithDataForGrantPermissions()
         val captor = argumentCaptor<RecordMatchmakingDenialInput>()
@@ -670,9 +682,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun recordMatchmakingDenial_withoutDdpApis_grantedListNonEmpty_callsUseCaseWithCorrectPermissions() =
         runTest {
             setupWithDataForGrantPermissions()
@@ -690,9 +700,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withMultipleDevices_postsIntentsToQueue() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList(TEST_WATCH_DEVICE_PACKAGE_NAME)
@@ -705,9 +713,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withNoPermissionsGranted_recordsDenialForAllAppsAndDevices() = runTest {
         setupWithData()
         val captor = argumentCaptor<RecordMatchmakingDenialInput>()
@@ -726,9 +732,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun recordMatchmakingDenial_withNoSelections_recordsDenialForAllAppsAndDevices() = runTest {
         setupWithData()
         val captor = argumentCaptor<RecordMatchmakingDenialInput>()
@@ -743,9 +747,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultAllowed_setsAtLeastOneGrantSucceededAndPostsNextIntent() =
         runTest {
             setupWithData()
@@ -762,9 +764,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultAborted_recordsDenialAndFinishesWithPreviousResult() =
         runTest {
             setupWithData()
@@ -789,9 +789,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultDenied_recordsDenialAndPostsNextIntent() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList("com.example.watchdevice")
@@ -813,9 +811,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultAborted_withPreviousGrants_returnsResultOk() = runTest {
         setupWithData()
         // Grant all app permissions so no app denial is recorded during grantPermissions
@@ -837,9 +833,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultCanceled_withPreviousGrants_returnsResultOk() = runTest {
         setupWithData()
         // Grant an app permission to set _atLeastOneGrantSucceeded to true
@@ -881,9 +875,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultOkAndEmptyQueue_postsNullAndOkToFinishedEvent() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList(TEST_WATCH_DEVICE_PACKAGE_NAME)
@@ -911,9 +903,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withMultipleIntents_progressesThroughQueueCorrectly() = runTest {
         // Setup with 2 providers for one device
         val packageName = TEST_APP_PACKAGE_NAME_3
@@ -970,9 +960,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun consumeDdpOnboardingEvent_resetsStateToSetup() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList(TEST_WATCH_DEVICE_PACKAGE_NAME)
@@ -1000,13 +988,13 @@ class MatchmakingViewModelTest {
         setupWithData()
         whenever(healthPermissionReader.getOnboardingActivityIntent(any(), any())).thenReturn(null)
         viewModel.addAppPermissionToGrantedList(
-            TEST_APP_PACKAGE_NAME_3,
+            TEST_APP_PACKAGE_NAME,
             HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
         )
 
         viewModel.processMatchmakingAppsAndDevices()
 
-        verify(healthPermissionManager).grantHealthPermission(TEST_APP_PACKAGE_NAME_3, WRITE_STEPS)
+        verify(healthPermissionManager).grantHealthPermission(TEST_APP_PACKAGE_NAME, WRITE_STEPS)
         assertThat(viewModel.appOnboardingIntentQueue.value).isEmpty()
     }
 
