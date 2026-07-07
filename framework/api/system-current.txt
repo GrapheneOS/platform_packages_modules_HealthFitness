@@ -250,6 +250,17 @@ package android.health.connect {
     field public static final String MANAGE_HEALTH_PERMISSIONS = "android.permission.MANAGE_HEALTH_PERMISSIONS";
   }
 
+  public final class MatchmakingRequest implements android.os.Parcelable {
+    method @FlaggedApi("com.android.healthfitness.beta.matchmaking_reads") public int getMatchmakingMode();
+    field @FlaggedApi("com.android.healthfitness.beta.matchmaking_reads") public static final int MATCHMAKING_MODE_DISCOVER_READERS = 2; // 0x2
+    field @FlaggedApi("com.android.healthfitness.beta.matchmaking_reads") public static final int MATCHMAKING_MODE_DISCOVER_WRITERS = 1; // 0x1
+    field @FlaggedApi("com.android.healthfitness.beta.matchmaking_reads") public static final int MATCHMAKING_MODE_UNKNOWN = 0; // 0x0
+  }
+
+  public static final class MatchmakingRequest.Builder {
+    method @FlaggedApi("com.android.healthfitness.beta.matchmaking_reads") @NonNull public android.health.connect.MatchmakingRequest.Builder setMatchmakingMode(int);
+  }
+
   @FlaggedApi("com.android.healthfitness.flags.personal_health_record") public final class MedicalResourceTypeInfo implements android.os.Parcelable {
     ctor public MedicalResourceTypeInfo(int, @NonNull java.util.Set<android.health.connect.datatypes.MedicalDataSource>);
     method public int describeContents();

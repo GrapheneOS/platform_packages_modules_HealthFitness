@@ -16,6 +16,9 @@
 
 package android.health.connect;
 
+import static android.health.connect.datatypes.validation.ValidationUtils.validateIntDefValue;
+
+import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 
 import static java.util.Objects.hash;
@@ -23,8 +26,10 @@ import static java.util.Objects.requireNonNull;
 
 import android.annotation.FlaggedApi;
 import android.annotation.Hide;
+import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
+import android.annotation.SystemApi;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Record;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
@@ -34,6 +39,8 @@ import android.os.Parcelable;
 
 import com.android.healthfitness.flags.Flags;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -51,10 +58,54 @@ import java.util.stream.Collectors;
  * {@link HealthConnectManager#createMatchmakingIntent(MatchmakingRequest)}.
  */
 public final class MatchmakingRequest implements Parcelable {
+    @Hide
+    @IntDef(
+            prefix = {"MATCHMAKING_MODE_"},
+            value = {
+                MATCHMAKING_MODE_UNKNOWN,
+                MATCHMAKING_MODE_DISCOVER_WRITERS,
+                MATCHMAKING_MODE_DISCOVER_READERS,
+            })
+    @Retention(RetentionPolicy.SOURCE)
+    public @interface MatchmakingMode {}
+
+    /** Matchmaking mode is unknown. */
+    @SystemApi
+    @FlaggedApi(FLAG_MATCHMAKING_READS)
+    public static final int MATCHMAKING_MODE_UNKNOWN = 0;
+
+    /**
+     * Matchmaking mode to discover writers of the requested data types.
+     *
+     * <p>This mode is intended for readers who wish to enable writers of their data (i.e. the data
+     * types the parties support).
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_MATCHMAKING_READS)
+    public static final int MATCHMAKING_MODE_DISCOVER_WRITERS = 1;
+
+    /**
+     * Matchmaking mode to discover readers of the requested data types.
+     *
+     * <p>This mode is intended for writers who wish to enable readers of their data (i.e. the data
+     * types the parties support).
+     *
+     * <p>Usage of this mode requires the {@code
+     * android.permission.PROVIDE_HEALTH_CONNECT_DEVICE_DATA} permission.
+     */
+    @SystemApi
+    @FlaggedApi(FLAG_MATCHMAKING_READS)
+    public static final int MATCHMAKING_MODE_DISCOVER_READERS = 2;
+
+    @Hide
+    public static final Set<Integer> VALID_MODES =
+            Set.of(MATCHMAKING_MODE_DISCOVER_WRITERS, MATCHMAKING_MODE_DISCOVER_READERS);
+
     @NonNull private final Set<Class<? extends Record>> mRecordTypes;
     @Nullable private final String mCallingPackageName;
     @NonNull private final Set<DataOrigin> mIncludedDataSources;
     @NonNull private final Set<DataOrigin> mExcludedDataSources;
+    private final int mMatchmakingMode;
 
     /**
      * Private constructor to create a {@link MatchmakingRequest} instance. Use the {@link Builder}
@@ -68,16 +119,19 @@ public final class MatchmakingRequest implements Parcelable {
      *     matchmaking.
      * @param excludedDataSources The {@link Set} of {@link DataOrigin}s to exclude from the
      *     matchmaking.
+     * @param matchmakingMode The matchmaking mode.
      */
     private MatchmakingRequest(
             @NonNull Set<Class<? extends Record>> recordTypes,
             @Nullable String callingPackageName,
             @NonNull Set<DataOrigin> includedDataSources,
-            @NonNull Set<DataOrigin> excludedDataSources) {
+            @NonNull Set<DataOrigin> excludedDataSources,
+            @MatchmakingMode int matchmakingMode) {
         mRecordTypes = Set.copyOf(recordTypes);
         mCallingPackageName = callingPackageName;
         mIncludedDataSources = Set.copyOf(includedDataSources);
         mExcludedDataSources = Set.copyOf(excludedDataSources);
+        mMatchmakingMode = matchmakingMode;
     }
 
     /**
@@ -116,6 +170,12 @@ public final class MatchmakingRequest implements Parcelable {
             mIncludedDataSources = Set.of();
             mExcludedDataSources = Set.of();
         }
+
+        int matchmakingMode = in.readInt();
+        mMatchmakingMode =
+                com.android.healthfitness.beta.Flags.matchmakingReads()
+                        ? matchmakingMode
+                        : MATCHMAKING_MODE_DISCOVER_WRITERS;
     }
 
     @NonNull
@@ -158,6 +218,16 @@ public final class MatchmakingRequest implements Parcelable {
         return mExcludedDataSources;
     }
 
+    /** Returns the matchmaking mode for the request. */
+    @SystemApi
+    @FlaggedApi(FLAG_MATCHMAKING_READS)
+    public @MatchmakingMode int getMatchmakingMode() {
+        if (!VALID_MODES.contains(mMatchmakingMode)) {
+            return MATCHMAKING_MODE_UNKNOWN;
+        }
+        return mMatchmakingMode;
+    }
+
     @Override
     public int describeContents() {
         return 0;
@@ -180,6 +250,8 @@ public final class MatchmakingRequest implements Parcelable {
             dest.writeStringList(
                     mExcludedDataSources.stream().map(DataOrigin::getPackageName).toList());
         }
+
+        dest.writeInt(mMatchmakingMode);
     }
 
     @Override
@@ -189,12 +261,18 @@ public final class MatchmakingRequest implements Parcelable {
         return mRecordTypes.equals(that.mRecordTypes)
                 && Objects.equals(mCallingPackageName, that.mCallingPackageName)
                 && mIncludedDataSources.equals(that.mIncludedDataSources)
-                && mExcludedDataSources.equals(that.mExcludedDataSources);
+                && mExcludedDataSources.equals(that.mExcludedDataSources)
+                && mMatchmakingMode == that.mMatchmakingMode;
     }
 
     @Override
     public int hashCode() {
-        return hash(mRecordTypes, mCallingPackageName, mIncludedDataSources, mExcludedDataSources);
+        return hash(
+                mRecordTypes,
+                mCallingPackageName,
+                mIncludedDataSources,
+                mExcludedDataSources,
+                mMatchmakingMode);
     }
 
     @Override
@@ -208,8 +286,11 @@ public final class MatchmakingRequest implements Parcelable {
                     .append(convertDataOriginSetToString(mIncludedDataSources));
             sb.append(",excludedDataSources=")
                     .append(convertDataOriginSetToString(mExcludedDataSources));
-            sb.append("}");
         }
+        if (com.android.healthfitness.beta.Flags.matchmakingReads()) {
+            sb.append(",matchmakingMode=").append(mMatchmakingMode);
+        }
+        sb.append("}");
         return sb.toString();
     }
 
@@ -243,7 +324,8 @@ public final class MatchmakingRequest implements Parcelable {
                                                 .setPackageName(
                                                         packageUnmasker.apply(p.getPackageName()))
                                                 .build())
-                        .collect(Collectors.toUnmodifiableSet()));
+                        .collect(Collectors.toUnmodifiableSet()),
+                mMatchmakingMode);
     }
 
     /**
@@ -257,6 +339,7 @@ public final class MatchmakingRequest implements Parcelable {
         @Nullable private String mCallingPackageName;
         private Set<DataOrigin> mIncludedDataSources = Set.of();
         private Set<DataOrigin> mExcludedDataSources = Set.of();
+        private int mMatchmakingMode = MATCHMAKING_MODE_DISCOVER_WRITERS;
 
         /**
          * Adds a record type to the request.
@@ -349,6 +432,38 @@ public final class MatchmakingRequest implements Parcelable {
         }
 
         /**
+         * Sets the matchmaking mode for the request.
+         *
+         * <p>The matchmaking mode determines whether the matchmaking request is to discover writers
+         * of the requested data types or readers of the requested data types.
+         *
+         * <ul>
+         *   <li>{@link #MATCHMAKING_MODE_DISCOVER_WRITERS} is for readers who wish to enable
+         *       writers of their data (i.e. the data types the parties support).
+         *   <li>{@link #MATCHMAKING_MODE_DISCOVER_READERS} is for writers who wish to enable
+         *       readers of their data (i.e. the data types the parties support).
+         * </ul>
+         *
+         * <p>By default, if not set, the matchmaking mode is {@link
+         * #MATCHMAKING_MODE_DISCOVER_WRITERS}.
+         *
+         * @param matchmakingMode The matchmaking mode.
+         * @return This builder.
+         * @throws UnsupportedOperationException if matchmaking reads are not supported.
+         */
+        @NonNull
+        @SystemApi
+        @FlaggedApi(FLAG_MATCHMAKING_READS)
+        public Builder setMatchmakingMode(@MatchmakingMode int matchmakingMode) {
+            if (!com.android.healthfitness.beta.Flags.matchmakingReads()) {
+                throw new UnsupportedOperationException("Setting matchmakingMode is not supported");
+            }
+            validateIntDefValue(matchmakingMode, VALID_MODES, "matchmakingMode");
+            mMatchmakingMode = matchmakingMode;
+            return this;
+        }
+
+        /**
          * Builds the {@link MatchmakingRequest} instance.
          *
          * <p>By default, {@code MatchmakingRequest.Builder().build()} creates a request with an
@@ -370,7 +485,11 @@ public final class MatchmakingRequest implements Parcelable {
             }
 
             return new MatchmakingRequest(
-                    mRecordTypes, mCallingPackageName, mIncludedDataSources, mExcludedDataSources);
+                    mRecordTypes,
+                    mCallingPackageName,
+                    mIncludedDataSources,
+                    mExcludedDataSources,
+                    mMatchmakingMode);
         }
     }
 }
