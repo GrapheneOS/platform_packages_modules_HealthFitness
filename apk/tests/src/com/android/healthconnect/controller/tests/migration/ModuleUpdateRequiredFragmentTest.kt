@@ -56,6 +56,11 @@ class ModuleUpdateRequiredFragmentTest {
         hiltRule.inject()
         Intents.init()
         navHostController = TestNavHostController(applicationContext)
+        applicationContext
+            .getSharedPreferences("USER_ACTIVITY_TRACKER", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .commit()
     }
 
     @After
@@ -66,25 +71,24 @@ class ModuleUpdateRequiredFragmentTest {
 
     @Test
     fun moduleUpdateRequiredFragment_displaysCorrectly() {
+        val expectedTitle =
+            applicationContext.getString(R.string.migration_update_needed_screen_title)
+        val expectedHeader =
+            applicationContext.getString(
+                R.string.migration_update_needed_header,
+                applicationContext.getString(R.string.migration_module_update_needed_action),
+            )
+        val expectedRestart =
+            applicationContext.getString(R.string.migration_module_update_needed_restart)
+        val expectedCancel = applicationContext.getString(R.string.export_cancel_button)
+        val expectedUpdate = applicationContext.getString(R.string.update_button)
+
         launchFragmentWithNavigation().use {
-            onView(withText("Update needed")).check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "Health Connect is being integrated with the Android system so " +
-                            "you can access it directly from your settings.\n\n" +
-                            "Before continuing, update your phone system."
-                    )
-                )
-                .check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "If you've already updated your phone system, " +
-                            "try restarting your phone to continue the integration"
-                    )
-                )
-                .check(matches(isDisplayed()))
-            onView(withText("Cancel")).check(matches(isDisplayed()))
-            onView(withText("Update")).check(matches(isDisplayed()))
+            onView(withText(expectedTitle)).check(matches(isDisplayed()))
+            onView(withText(expectedHeader)).check(matches(isDisplayed()))
+            onView(withText(expectedRestart)).check(matches(isDisplayed()))
+            onView(withText(expectedCancel)).check(matches(isDisplayed()))
+            onView(withText(expectedUpdate)).check(matches(isDisplayed()))
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.MIGRATION_MODULE_UPDATE_NEEDED_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -97,9 +101,10 @@ class ModuleUpdateRequiredFragmentTest {
 
     @Test
     fun moduleUpdateRequiredFragment_whenCancelButtonPressed_setsSharedPreferences() {
+        val expectedCancel = applicationContext.getString(R.string.export_cancel_button)
         launchFragmentWithNavigation().use {
-            onView(withText("Cancel")).check(matches(isDisplayed()))
-            onView(withText("Cancel")).perform(ViewActions.click())
+            onView(withText(expectedCancel)).check(matches(isDisplayed()))
+            onView(withText(expectedCancel)).perform(ViewActions.click())
 
             // Can't use onActivity as it may already be destroyed
             onIdle {
@@ -117,9 +122,10 @@ class ModuleUpdateRequiredFragmentTest {
 
     @Test
     fun moduleUpdateRequiredFragment_whenUpdateButtonPressed_navigatesToSystemUpdate() {
+        val expectedUpdate = applicationContext.getString(R.string.update_button)
         launchFragmentWithNavigation().use {
-            onView(withText("Update")).check(matches(isDisplayed()))
-            onView(withText("Update")).perform(ViewActions.click())
+            onView(withText(expectedUpdate)).check(matches(isDisplayed()))
+            onView(withText(expectedUpdate)).perform(ViewActions.click())
 
             intended(
                 hasAction(applicationContext.createMainlineServiceUpdateSettingsIntent().action)

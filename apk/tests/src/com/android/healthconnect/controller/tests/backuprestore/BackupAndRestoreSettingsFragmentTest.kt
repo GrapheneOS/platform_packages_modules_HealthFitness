@@ -30,6 +30,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
+import android.icu.text.MessageFormat
 import android.net.Uri
 import android.os.Bundle
 import android.platform.test.annotations.DisableFlags
@@ -76,6 +77,7 @@ import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
+import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.ToastManager
 import com.android.healthconnect.controller.utils.ToastManagerModule
 import com.android.healthconnect.controller.utils.logging.BackupAndRestoreElement
@@ -88,7 +90,6 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -152,7 +153,6 @@ class BackupAndRestoreSettingsFragmentTest {
     private val fakeDeviceUtils = deviceUtils as FakeDeviceUtils
 
     private var previousDefaultTimeZone: TimeZone? = null
-    private var previousLocale: Locale? = null
 
     private lateinit var navHostController: TestNavHostController
     private lateinit var context: Context
@@ -163,9 +163,7 @@ class BackupAndRestoreSettingsFragmentTest {
         Dispatchers.setMain(testDispatcher)
 
         previousDefaultTimeZone = TimeZone.getDefault()
-        previousLocale = Locale.getDefault()
 
-        Locale.setDefault(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
 
         hiltRule.inject()
@@ -213,7 +211,6 @@ class BackupAndRestoreSettingsFragmentTest {
         Intents.release()
 
         TimeZone.setDefault(previousDefaultTimeZone)
-        previousLocale?.let { locale -> Locale.setDefault(locale) }
     }
 
     @Test
@@ -236,14 +233,27 @@ class BackupAndRestoreSettingsFragmentTest {
         }
 
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Import data")).check(matches(isDisplayed()))
-            onView(withText("Restore data from a previously exported file"))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.scheduled_export)))
                 .check(matches(isDisplayed()))
-            onView(withText("Export lets you save your data so you can transfer it to a new phone"))
+            onView(withText(targetContext.getString(R.string.import_data)))
                 .check(matches(isDisplayed()))
-            onView(withText("About backup and restore")).check(matches(isDisplayed()))
-            onView(withText("Drive • healthconnect.zip")).check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.import_data_description)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.backup_and_restore_footer_body_text)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.backup_and_restore_footer_link_text)))
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        targetContext.getString(
+                            R.string.last_export_file_location,
+                            TEST_LAST_EXPORT_APP_NAME,
+                            TEST_LAST_EXPORT_FILE_NAME,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -279,7 +289,14 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: Oct 20, 7:06 AM")).check(doesNotExist())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val dateFormatter = LocalDateTimeFormatter(targetContext)
+            val expectedDateString =
+                targetContext.getString(
+                    R.string.last_export_time,
+                    dateFormatter.formatDateAndTime(NOW),
+                )
+            onView(withText(expectedDateString)).check(doesNotExist())
         }
     }
 
@@ -302,7 +319,9 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: none")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.no_last_export_message)))
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -325,7 +344,9 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: now")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.last_export_time_now)))
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -348,7 +369,13 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: 30 minutes ago")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                MessageFormat.format(
+                    targetContext.getString(R.string.last_export_time_minutes_ago),
+                    mapOf("count" to 30),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -371,7 +398,13 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: 1 minute ago")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                MessageFormat.format(
+                    targetContext.getString(R.string.last_export_time_minutes_ago),
+                    mapOf("count" to 1),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -394,7 +427,13 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: 23 hours ago")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                MessageFormat.format(
+                    targetContext.getString(R.string.last_export_time_hours_ago),
+                    mapOf("count" to 23),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -417,7 +456,13 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: 1 hour ago")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                MessageFormat.format(
+                    targetContext.getString(R.string.last_export_time_hours_ago),
+                    mapOf("count" to 1),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -440,7 +485,12 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: Dec 20, 1:06 AM")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val dateFormatter = LocalDateTimeFormatter(targetContext)
+            val expectedDate =
+                dateFormatter.formatDateAndTime(Instant.parse("2021-12-20T01:06:05.432Z"))
+            val expectedText = targetContext.getString(R.string.last_export_time, expectedDate)
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -463,7 +513,12 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Last export: October 20, 2021")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val dateFormatter = LocalDateTimeFormatter(targetContext)
+            val expectedDate =
+                dateFormatter.formatLongDate(Instant.parse("2021-10-20T07:06:05.432Z"))
+            val expectedText = targetContext.getString(R.string.last_export_time, expectedDate)
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -697,7 +752,9 @@ class BackupAndRestoreSettingsFragmentTest {
             MutableLiveData(ExportSettings.WithData(ExportFrequency.EXPORT_FREQUENCY_NEVER))
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Off")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.automatic_export_off)))
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -707,7 +764,14 @@ class BackupAndRestoreSettingsFragmentTest {
             MutableLiveData(ExportSettings.WithData(ExportFrequency.EXPORT_FREQUENCY_DAILY))
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("On • Daily")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                targetContext.getString(
+                    R.string.automatic_export_status,
+                    targetContext.getString(R.string.automatic_export_on),
+                    targetContext.getString(R.string.frequency_daily),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -717,7 +781,14 @@ class BackupAndRestoreSettingsFragmentTest {
             MutableLiveData(ExportSettings.WithData(ExportFrequency.EXPORT_FREQUENCY_WEEKLY))
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("On • Weekly")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                targetContext.getString(
+                    R.string.automatic_export_status,
+                    targetContext.getString(R.string.automatic_export_on),
+                    targetContext.getString(R.string.frequency_weekly),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -727,7 +798,14 @@ class BackupAndRestoreSettingsFragmentTest {
             MutableLiveData(ExportSettings.WithData(ExportFrequency.EXPORT_FREQUENCY_MONTHLY))
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("On • Monthly")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedText =
+                targetContext.getString(
+                    R.string.automatic_export_status,
+                    targetContext.getString(R.string.automatic_export_on),
+                    targetContext.getString(R.string.frequency_monthly),
+                )
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -747,11 +825,18 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Choose file")).check(matches(isDisplayed()))
-            onView(withText("Couldn't restore data")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
             onView(
                     withText(
-                        "The file you selected isn't compatible for restore. Make sure to select the correct exported file."
+                        targetContext.getString(R.string.import_wrong_file_error_banner_button)
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.import_error_banner_title)))
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        targetContext.getString(R.string.import_wrong_file_error_banner_summary)
                     )
                 )
                 .check(matches(isDisplayed()))
@@ -779,11 +864,22 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Update now")).check(matches(isDisplayed()))
-            onView(withText("Couldn't restore data")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
             onView(
                     withText(
-                        "Update your system so that Health\u00A0Connect can restore your data, then try again."
+                        targetContext.getString(
+                            R.string.import_version_mismatch_error_banner_button
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.import_error_banner_title)))
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        targetContext.getString(
+                            R.string.import_version_mismatch_error_banner_summary
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
@@ -811,9 +907,12 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Try again")).check(matches(isDisplayed()))
-            onView(withText("Couldn't restore data")).check(matches(isDisplayed()))
-            onView(withText("There was a problem with restoring data from your export."))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.import_other_error_banner_button)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.import_error_banner_title)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.import_other_error_banner_summary)))
                 .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(BackupAndRestoreElement.IMPORT_GENERAL_ERROR_BANNER)
@@ -837,7 +936,9 @@ class BackupAndRestoreSettingsFragmentTest {
             )
         }
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("Couldn't restore data")).check(doesNotExist())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.import_error_banner_title)))
+                .check(doesNotExist())
         }
     }
 
@@ -848,9 +949,11 @@ class BackupAndRestoreSettingsFragmentTest {
         }
 
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
-            onView(withText("About backup and restore")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val expectedLink = targetContext.getString(R.string.backup_and_restore_footer_link_text)
+            onView(withText(expectedLink)).check(matches(isDisplayed()))
 
-            onView(withText("About backup and restore")).perform(scrollTo(), click())
+            onView(withText(expectedLink)).perform(scrollTo(), click())
             assertThat(fakeDeviceInfoUtils.backupAndRestoreHelpCenterInvoked).isTrue()
         }
     }
@@ -888,7 +991,9 @@ class BackupAndRestoreSettingsFragmentTest {
             )
             .use {
                 // But the UI is invisible, because the flag is turned off
-                onView(withText("Backup")).check(doesNotExist())
+                val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+                onView(withText(targetContext.getString(R.string.backup_title)))
+                    .check(doesNotExist())
             }
     }
 
@@ -924,7 +1029,8 @@ class BackupAndRestoreSettingsFragmentTest {
                 },
             )
             .use {
-                onView(withText("Backup")).perform(click())
+                val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+                onView(withText(targetContext.getString(R.string.backup_title))).perform(click())
 
                 // The package manager should have requested the resolving activity.
                 val intentCaptor: ArgumentCaptor<Intent> =
@@ -975,7 +1081,8 @@ class BackupAndRestoreSettingsFragmentTest {
                 },
             )
             .use {
-                onView(withText("Backup")).perform(click())
+                val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+                onView(withText(targetContext.getString(R.string.backup_title))).perform(click())
 
                 // The package manager should have requested the resolving activity.
                 val intentCaptor: ArgumentCaptor<Intent> =
@@ -1028,7 +1135,9 @@ class BackupAndRestoreSettingsFragmentTest {
             .use {
 
                 // The resolver doesn't hold permissions, so the UI should stay hidden.
-                onView(withText("Backup")).check(doesNotExist())
+                val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+                onView(withText(targetContext.getString(R.string.backup_title)))
+                    .check(doesNotExist())
             }
     }
 
@@ -1042,7 +1151,8 @@ class BackupAndRestoreSettingsFragmentTest {
         launchFragment<BackupAndRestoreSettingsFragment>(Bundle()).use {
             // We are not mocking out the package manager to provide a component that can handle the
             // settings intent. If there is no settings handler, the backup option should be hidden.
-            onView(withText("Backup")).check(doesNotExist())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.backup_title))).check(doesNotExist())
         }
     }
 
