@@ -335,6 +335,111 @@ public class RecordHelperTest {
     }
 
     @Test
+    public void getNextInternalRecordsPageAndToken_sameStartTimes_calculatesCorrectOffset() {
+        RecordHelper<?> helper = new StepsRecordHelper();
+        int pageSize = 2;
+        boolean isAscending = true;
+        mFitnessTestUtils.insertRecords(
+                TEST_PACKAGE_NAME,
+                buildStepsRecord("id1", 4000, 5000, 100),
+                buildStepsRecord("id2", 4000, 5000, 100),
+                buildStepsRecord("id3", 4000, 5000, 100),
+                buildStepsRecord("id4", 4000, 5000, 100),
+                buildStepsRecord("id5", 4000, 5000, 100));
+
+        long expectedTimestamp = 4000L;
+        PageTokenWrapper page1Token = PageTokenWrapper.of(isAscending, expectedTimestamp, 2);
+
+        TimeInstantRangeFilter filter =
+                new TimeInstantRangeFilter.Builder()
+                        .setStartTime(Instant.ofEpochMilli(3000))
+                        .setEndTime(Instant.ofEpochMilli(10000))
+                        .build();
+        ReadRecordsRequestUsingFilters<StepsRecord> readRequest1 =
+                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                        .setTimeRangeFilter(filter)
+                        .setPageSize(pageSize)
+                        .build();
+        RecordReadTableRequest request1 =
+                getReadTableRequest(helper, readRequest1.toReadRecordsRequestParcel());
+
+        // Page 1
+        try (Cursor cursor = mTransactionManager.read(request1.getReadTableRequest())) {
+            Pair<List<RecordInternal<?>>, PageTokenWrapper> page1 =
+                    helper.getNextInternalRecordsPageAndToken(
+                            mDeviceInfoHelper,
+                            cursor,
+                            pageSize,
+                            PageTokenWrapper.ofAscending(isAscending),
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
+                            mAppInfoHelper);
+            assertThat(page1.first).hasSize(2);
+            assertThat(page1.first.get(0).getClientRecordId()).isEqualTo("id1");
+            assertThat(page1.first.get(1).getClientRecordId()).isEqualTo("id2");
+            assertThat(page1.second).isEqualTo(page1Token);
+        }
+
+        // Page 2
+        ReadRecordsRequestUsingFilters<StepsRecord> readRequest2 =
+                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                        .setTimeRangeFilter(filter)
+                        .setPageSize(pageSize)
+                        .setPageToken(page1Token.encode())
+                        .build();
+        RecordReadTableRequest request2 =
+                getReadTableRequest(helper, readRequest2.toReadRecordsRequestParcel());
+
+        PageTokenWrapper page2Token;
+        try (Cursor cursor = mTransactionManager.read(request2.getReadTableRequest())) {
+            Pair<List<RecordInternal<?>>, PageTokenWrapper> page2 =
+                    helper.getNextInternalRecordsPageAndToken(
+                            mDeviceInfoHelper,
+                            cursor,
+                            pageSize,
+                            page1Token,
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
+                            mAppInfoHelper);
+            assertThat(page2.first).hasSize(2);
+            assertThat(page2.first.get(0).getClientRecordId()).isEqualTo("id3");
+            assertThat(page2.first.get(1).getClientRecordId()).isEqualTo("id4");
+            page2Token = page2.second;
+        }
+
+        // Under the bug (b/529607779), page2Token will be identical to page1Token: (4000, 2),
+        // which is WRONG (should be (4000, 4)).
+        // So the following check will fail if the bug is present because page2Token.offset()
+        // is 2 instead of 4.
+        assertThat(page2Token.offset()).isEqualTo(4);
+
+        // Page 3 - Should read id5
+        ReadRecordsRequestUsingFilters<StepsRecord> readRequest3 =
+                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+                        .setTimeRangeFilter(filter)
+                        .setPageSize(pageSize)
+                        .setPageToken(page2Token.encode())
+                        .build();
+        RecordReadTableRequest request3 =
+                getReadTableRequest(helper, readRequest3.toReadRecordsRequestParcel());
+
+        try (Cursor cursor = mTransactionManager.read(request3.getReadTableRequest())) {
+            Pair<List<RecordInternal<?>>, PageTokenWrapper> page3 =
+                    helper.getNextInternalRecordsPageAndToken(
+                            mDeviceInfoHelper,
+                            cursor,
+                            pageSize,
+                            page2Token,
+                            /* appIdToPackageNameMap= */ null,
+                            /* deviceIdToDeviceInfoMap= */ null,
+                            mAppInfoHelper);
+            assertThat(page3.first).hasSize(1);
+            assertThat(page3.first.get(0).getClientRecordId()).isEqualTo("id5");
+            assertThat(page3.second).isEqualTo(EMPTY_PAGE_TOKEN);
+        }
+    }
+
+    @Test
     public void getNextInternalRecordsPageAndToken_wrongOffsetPageToken_skipSameStartTimeRecords() {
         RecordHelper<?> helper = new StepsRecordHelper();
         mFitnessTestUtils.insertRecords(

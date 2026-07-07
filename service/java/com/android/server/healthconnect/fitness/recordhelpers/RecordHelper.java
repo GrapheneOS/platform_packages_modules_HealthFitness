@@ -601,8 +601,12 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         skipOffsetRecords(cursor, prevPageToken);
 
         long currentStartTime = DEFAULT_LONG;
-        long prevStartTime;
         int offset = 0;
+        if (prevPageToken.isTimestampSet()) {
+            currentStartTime = prevPageToken.timeMillis();
+            offset = prevPageToken.offset();
+        }
+        long prevStartTime;
         List<RecordInternal<?>> recordInternalList = new ArrayList<>();
         PageTokenWrapper nextPageToken = EMPTY_PAGE_TOKEN;
         while (cursor.moveToNext()) {

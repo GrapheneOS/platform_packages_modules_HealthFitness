@@ -15,6 +15,7 @@
  */
 package android.healthconnect.cts;
 
+import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
@@ -374,5 +375,47 @@ public class MatchmakingRequestTest {
 
         assertThat(request1.hashCode()).isEqualTo(request2.hashCode());
         assertThat(request1.hashCode()).isNotEqualTo(request3.hashCode());
+    }
+
+    @Test
+    public void testDefaultMatchmakingMode_isDiscoverWriters() {
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
+        assertThat(request.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_MATCHMAKING_READS})
+    public void testBuilder_setMatchmakingMode_success() {
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .addRecordType(StepsRecord.class)
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+        assertThat(request.getMatchmakingMode())
+                .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+    }
+
+    @Test
+    @RequiresFlagsDisabled({FLAG_MATCHMAKING_READS})
+    public void testBuilder_setNonDefaultMode_whenFlagDisabled_throws() {
+        MatchmakingRequest.Builder builder =
+                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class);
+        assertThrows(
+                UnsupportedOperationException.class,
+                () ->
+                        builder.setMatchmakingMode(
+                                MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS));
+    }
+
+    @Test
+    @RequiresFlagsEnabled({FLAG_MATCHMAKING_READS})
+    public void testBuilder_setMatchmakingMode_invalid_throws() {
+        MatchmakingRequest.Builder builder = new MatchmakingRequest.Builder();
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> builder.setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_UNKNOWN));
+        assertThrows(IllegalArgumentException.class, () -> builder.setMatchmakingMode(3));
     }
 }
