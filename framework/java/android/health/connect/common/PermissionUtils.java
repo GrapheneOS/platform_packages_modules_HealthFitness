@@ -315,9 +315,11 @@ public final class PermissionUtils {
                     packageManager.getPackageUid(
                             packageName, PackageManager.PackageInfoFlags.of(0));
             String[] packages = packageManager.getPackagesForUid(uid);
-            return (packages != null) ? packages : new String[] {packageName};
+            return (packages != null && packages.length > 0)
+                    ? packages
+                    : new String[] {packageName};
         } catch (PackageManager.NameNotFoundException e) {
-            return new String[0];
+            return new String[] {packageName};
         }
     }
 

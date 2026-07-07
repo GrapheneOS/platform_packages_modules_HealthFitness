@@ -90,7 +90,9 @@ import org.mockito.junit.MockitoRule;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
@@ -125,20 +127,12 @@ public class HealthConnectPermissionHelperTest {
     @Mock private DeviceUtils mDeviceUtils;
     @Mock private MedicalDataSourceHelper mMedicalDataSourceHelper;
 
+    private final Map<Integer, String> mUidToPackageMap = new ConcurrentHashMap<>();
+
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
-        mPermissionHelper =
-                new HealthConnectPermissionHelper(
-                        mContext,
-                        mPackageManager,
-                        mTracker,
-                        mFirstGrantTimeManager,
-                        mHealthDataCategoryPriorityHelper,
-                        mAppInfoHelper,
-                        mHealthConnectMappings,
-                        mPackageInfoUtils,
-                        mDeviceUtils,
-                        mMedicalDataSourceHelper);
+        mUidToPackageMap.clear();
+        mUidToPackageMap.put(10001, TEST_PACKAGE_NAME);
         when(mMedicalDataSourceHelper.getAllContributorAppInfoIds())
                 .thenReturn(Collections.emptySet());
         when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
@@ -150,9 +144,45 @@ public class HealthConnectPermissionHelperTest {
                         eq(android.health.connect.HealthPermissions.HEALTH_PERMISSION_GROUP),
                         eq(0)))
                 .thenReturn(info);
-        when(mPackageInfoUtils.getPackageUid(anyString(), any(), any())).thenReturn(null);
+        when(mPackageInfoUtils.getPackageUid(anyString(), any(), any()))
+                .thenAnswer(
+                        invocation -> {
+                            String pkg = invocation.getArgument(0);
+                            if (TEST_PACKAGE_NAME.equals(pkg)) return 10001;
+                            int uid = (pkg.hashCode() & Integer.MAX_VALUE);
+                            if (uid == 0) uid = 10002;
+                            mUidToPackageMap.put(uid, pkg);
+                            return uid;
+                        });
         when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), anyInt()))
-                .thenReturn(new String[0]);
+                .thenAnswer(
+                        invocation -> {
+                            int uid = invocation.getArgument(2);
+                            String pkg = mUidToPackageMap.get(uid);
+                            return pkg != null
+                                    ? new String[] {pkg}
+                                    : new String[] {TEST_PACKAGE_NAME};
+                        });
+        when(mPackageManager.getPackageUid(
+                        anyString(), any(PackageManager.PackageInfoFlags.class)))
+                .thenAnswer(
+                        invocation -> {
+                            String pkg = invocation.getArgument(0);
+                            if (TEST_PACKAGE_NAME.equals(pkg)) return 10001;
+                            int uid = (pkg.hashCode() & Integer.MAX_VALUE);
+                            if (uid == 0) uid = 10002;
+                            mUidToPackageMap.put(uid, pkg);
+                            return uid;
+                        });
+        when(mPackageManager.getPackagesForUid(anyInt()))
+                .thenAnswer(
+                        invocation -> {
+                            int uid = invocation.getArgument(0);
+                            String pkg = mUidToPackageMap.get(uid);
+                            return pkg != null
+                                    ? new String[] {pkg}
+                                    : new String[] {TEST_PACKAGE_NAME};
+                        });
         when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
         when(mAppInfoHelper.getPackagesWithRecordTypesOrInIds(any()))
                 .thenAnswer(
@@ -170,6 +200,23 @@ public class HealthConnectPermissionHelperTest {
                                     .map(AppInfoInternal::getPackageName)
                                     .collect(Collectors.toSet());
                         });
+
+        HealthPermissionComplianceEvaluator complianceEvaluator =
+                new HealthPermissionComplianceEvaluator(mContext, mPackageInfoUtils, mTracker);
+        mPermissionHelper =
+                new HealthConnectPermissionHelper(
+                        mContext,
+                        mPackageManager,
+                        mTracker,
+                        mFirstGrantTimeManager,
+                        mHealthDataCategoryPriorityHelper,
+                        mAppInfoHelper,
+                        mHealthConnectMappings,
+                        mPackageInfoUtils,
+                        mDeviceUtils,
+                        mMedicalDataSourceHelper,
+                        complianceEvaluator);
+
         setUpHealthPermissions();
     }
 
@@ -581,7 +628,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.VANILLA_ICE_CREAM, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_SKIN_TEMPERATURE});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         verify(mPackageManager, never()).getPermissionFlags(any(), any(), any());
@@ -608,7 +657,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.VANILLA_ICE_CREAM, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_SKIN_TEMPERATURE});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         verify(mPackageManager, never()).getPermissionFlags(any(), any(), any());
@@ -638,6 +689,7 @@ public class HealthConnectPermissionHelperTest {
                         Build.VERSION_CODES.VANILLA_ICE_CREAM,
                         new String[] {
                             HealthPermissions.READ_HEART_RATE,
+                            HealthPermissions.READ_SKIN_TEMPERATURE
                         });
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
@@ -691,7 +743,10 @@ public class HealthConnectPermissionHelperTest {
         PackageInfo mockPackageInfo =
                 getMockPackageInfo(
                         Build.VERSION_CODES.VANILLA_ICE_CREAM,
-                        new String[] {HealthPermissions.READ_HEART_RATE});
+                        new String[] {
+                            HealthPermissions.READ_HEART_RATE,
+                            HealthPermissions.READ_SKIN_TEMPERATURE
+                        });
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         when(mPackageManager.getPermissionFlags(
@@ -744,7 +799,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         verify(mPackageManager, never()).getPermissionFlags(any(), any(), any());
@@ -769,7 +826,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         verify(mPackageManager, never()).getPermissionFlags(any(), any(), any());
@@ -793,7 +852,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.VANILLA_ICE_CREAM, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         when(mPackageManager.getPermissionFlags(
@@ -819,7 +880,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.VANILLA_ICE_CREAM, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_HEART_RATE});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         when(mPackageManager.getPermissionFlags(
@@ -845,7 +908,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.VANILLA_ICE_CREAM, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         when(mPackageManager.getPermissionFlags(
@@ -874,7 +939,9 @@ public class HealthConnectPermissionHelperTest {
         when(mTracker.supportsPermissionUsageIntent(eq(TEST_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);
         PackageInfo mockPackageInfo =
-                getMockPackageInfo(Build.VERSION_CODES.VANILLA_ICE_CREAM, new String[] {});
+                getMockPackageInfo(
+                        Build.VERSION_CODES.VANILLA_ICE_CREAM,
+                        new String[] {HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
         when(mPackageManager.getPermissionFlags(
@@ -1390,6 +1457,9 @@ public class HealthConnectPermissionHelperTest {
                         new String[] {permission.BODY_SENSORS});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEART_RATE, TEST_PACKAGE_NAME, CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
 
         mPermissionHelper.grantHealthPermission(
                 TEST_PACKAGE_NAME, HealthPermissions.READ_HEART_RATE, CURRENT_USER);
@@ -1824,6 +1894,11 @@ public class HealthConnectPermissionHelperTest {
                         new String[] {permission.BODY_SENSORS_BACKGROUND});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND,
+                        TEST_PACKAGE_NAME,
+                        CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
 
         mPermissionHelper.grantHealthPermission(
                 TEST_PACKAGE_NAME, HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND, CURRENT_USER);
@@ -1860,6 +1935,11 @@ public class HealthConnectPermissionHelperTest {
                         new String[] {permission.BODY_SENSORS_BACKGROUND});
         when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
                 .thenReturn(mockPackageInfo);
+        when(mPackageManager.getPermissionFlags(
+                        HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND,
+                        TEST_PACKAGE_NAME,
+                        CURRENT_USER))
+                .thenReturn(PackageManager.FLAG_PERMISSION_REVOKE_WHEN_REQUESTED);
 
         List<String> result =
                 mPermissionHelper.grantHealthPermissions(
@@ -4665,6 +4745,10 @@ public class HealthConnectPermissionHelperTest {
         String app1 = "app1";
         String app2 = "app2";
         int testUid = 12345;
+        when(mPackageInfoUtils.getPackageUid(eq(app2), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
         when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
                 .thenReturn(testUid);
         when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
@@ -4689,6 +4773,7 @@ public class HealthConnectPermissionHelperTest {
         setupIntent(app1, true);
         setupIntent(app2, true);
 
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
         when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(true);
 
         mPermissionHelper.grantHealthPermission(app2, HealthPermissions.READ_STEPS, CURRENT_USER);
@@ -4705,6 +4790,10 @@ public class HealthConnectPermissionHelperTest {
         String app1 = "app1";
         String app2 = "app2";
         int testUid = 12345;
+        when(mPackageInfoUtils.getPackageUid(eq(app2), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
+        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
+                .thenReturn(new String[] {app1, app2});
         when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
                 .thenReturn(testUid);
         when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
@@ -4727,6 +4816,9 @@ public class HealthConnectPermissionHelperTest {
 
         setupIntent(app1, true);
         setupIntent(app2, false); // Strict veto triggered here
+
+        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
+        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
 
         try {
             mPermissionHelper.grantHealthPermission(
@@ -4960,46 +5052,6 @@ public class HealthConnectPermissionHelperTest {
 
     @Test
     @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
-    public void isUidGroupCompliant_allAppsCompliant_returnsTrue() throws Exception {
-        String app1 = "app1";
-        String app2 = "app2";
-        int testUid = 12345;
-
-        PackageInfo info1 = getMockPackageInfo(34, new String[] {HealthPermissions.READ_STEPS});
-        info1.packageName = app1;
-        PackageInfo info2 = getMockPackageInfo(34, new String[] {HealthPermissions.WRITE_STEPS});
-        info2.packageName = app2;
-
-        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
-        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
-                .thenReturn(new String[] {app1, app2});
-        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app1), any(), any()))
-                .thenReturn(info1);
-        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app2), any(), any()))
-                .thenReturn(info2);
-
-        // Mock package manager so that getPackageInfo returns the correct mocked PackageInfo
-        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(info1);
-        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(info2);
-
-        // Mock shared UID calls on package manager
-        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(testUid);
-        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(testUid);
-        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
-
-        // Both apps explicitly request a permission, and both support the intent
-        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
-        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(true);
-
-        assertTrue(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void getHealthPermissionsFlags_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -5030,38 +5082,13 @@ public class HealthConnectPermissionHelperTest {
                 .thenReturn(expectedFlags);
 
         // Query flags for app2 (non-declarer)
-        java.util.Map<String, Integer> resultFlags =
+        Map<String, Integer> resultFlags =
                 mPermissionHelper.getHealthPermissionsFlags(
                         app2, CURRENT_USER, List.of(HealthPermissions.READ_STEPS));
 
         assertThat(resultFlags).containsExactly(HealthPermissions.READ_STEPS, expectedFlags);
         verify(mPackageManager)
                 .getPermissionFlags(HealthPermissions.READ_STEPS, app1, CURRENT_USER);
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
-    public void isUidGroupCompliant_oneAppLacksIntent_returnsFalse() throws Exception {
-        String app1 = "app1";
-        String app2 = "app2";
-        int testUid = 12345;
-
-        PackageInfo info1 = getMockPackageInfo(34, new String[] {HealthPermissions.READ_STEPS});
-        PackageInfo info2 = getMockPackageInfo(34, new String[] {HealthPermissions.WRITE_STEPS});
-
-        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
-        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
-                .thenReturn(new String[] {app1, app2});
-        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app1), any(), any()))
-                .thenReturn(info1);
-        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app2), any(), any()))
-                .thenReturn(info2);
-
-        // app2 lacks the required usage intent
-        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
-        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
-
-        assertFalse(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
     }
 
     @Test
@@ -5156,49 +5183,6 @@ public class HealthConnectPermissionHelperTest {
         assertThat(resultFlags).isEqualTo(expectedFlags);
         verify(mPackageManager)
                 .getPermissionFlags(HealthPermissions.READ_STEPS, app2, CURRENT_USER);
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
-    public void isUidGroupCompliant_nonRequesterAppLacksIntent_returnsFalse() throws Exception {
-        String app1 = "app1";
-        String app2 = "app2";
-        int testUid = 12345;
-
-        PackageInfo info1 = getMockPackageInfo(34, new String[] {HealthPermissions.READ_STEPS});
-        info1.packageName = app1;
-        PackageInfo info2 = getMockPackageInfo(34, new String[] {}); // No health permissions
-        info2.packageName = app2;
-
-        when(mPackageInfoUtils.getPackageUid(eq(app1), any(), any())).thenReturn(testUid);
-        when(mPackageInfoUtils.getPackageUid(eq(app2), any(), any())).thenReturn(testUid);
-        when(mPackageInfoUtils.getPackagesForUidNonNull(any(), any(), eq(testUid)))
-                .thenReturn(new String[] {app1, app2});
-        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app1), any(), any()))
-                .thenReturn(info1);
-        when(mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(eq(app2), any(), any()))
-                .thenReturn(info2);
-
-        // Mock package manager so that getPackageInfo returns the correct mocked PackageInfo
-        when(mPackageManager.getPackageInfo(eq(app1), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(info1);
-        when(mPackageManager.getPackageInfo(eq(app2), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(info2);
-
-        // Mock shared UID calls on package manager
-        when(mPackageManager.getPackageUid(eq(app1), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(testUid);
-        when(mPackageManager.getPackageUid(eq(app2), any(PackageManager.PackageInfoFlags.class)))
-                .thenReturn(testUid);
-        when(mPackageManager.getPackagesForUid(testUid)).thenReturn(new String[] {app1, app2});
-
-        // Under the Strictest Transparency Policy, even if app2 does not request health
-        // permissions explicitly, its missing intent will veto the group because it inherits
-        // access via the shared UID.
-        when(mTracker.supportsPermissionUsageIntent(eq(app1), any())).thenReturn(true);
-        when(mTracker.supportsPermissionUsageIntent(eq(app2), any())).thenReturn(false);
-
-        assertFalse(mPermissionHelper.isUidGroupCompliant(app1, CURRENT_USER));
     }
 
     @Test

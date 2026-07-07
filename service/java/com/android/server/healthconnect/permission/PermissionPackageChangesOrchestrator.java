@@ -66,9 +66,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
         mThreadScheduler = threadScheduler;
     }
 
-    /**
-     * Register broadcast receiver to track package changes.
-     */
+    /** Register broadcast receiver to track package changes. */
     @Hide
     public void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(

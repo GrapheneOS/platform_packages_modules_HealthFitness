@@ -300,7 +300,7 @@ public class PermissionUtilsTest {
     }
 
     @Test
-    public void getPackagesWithSharedUid_packageNotFound_returnsEmptyArray() throws Exception {
+    public void getPackagesWithSharedUid_packageNotFound_returnsSelf() throws Exception {
         String testPackage = "com.test.app";
 
         when(mPackageManager.getPackageUid(
@@ -309,7 +309,7 @@ public class PermissionUtilsTest {
 
         String[] result = PermissionUtils.getPackagesWithSharedUid(mPackageManager, testPackage);
 
-        assertThat(result).isEmpty();
+        assertThat(result).isEqualTo(new String[] {testPackage});
     }
 
     @Test

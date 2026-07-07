@@ -85,6 +85,7 @@ import com.android.server.healthconnect.permission.FirstGrantTimeDatastore;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
+import com.android.server.healthconnect.permission.HealthPermissionComplianceEvaluator;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
 import com.android.server.healthconnect.permission.MedicalDataPermissionEnforcer;
 import com.android.server.healthconnect.permission.PackageInfoUtils;
@@ -107,9 +108,7 @@ import com.android.server.healthconnect.utils.TimeSource;
 
 import java.io.File;
 
-/**
- * Interface for Health Connect Dependency Injector.
- */
+/** Interface for Health Connect Dependency Injector. */
 @Hide
 public abstract class HealthConnectInjector {
 
@@ -264,6 +263,12 @@ public abstract class HealthConnectInjector {
      * Injector.
      */
     public abstract HealthConnectPermissionHelper getHealthConnectPermissionHelper();
+
+    /**
+     * Getter for {@link HealthPermissionComplianceEvaluator} instance initialised by the Health
+     * Connect Injector.
+     */
+    public abstract HealthPermissionComplianceEvaluator getHealthPermissionComplianceEvaluator();
 
     /** Getter for {@link MigrationCleaner} instance initialised by the Health Connect Injector. */
     public abstract MigrationCleaner getMigrationCleaner();
