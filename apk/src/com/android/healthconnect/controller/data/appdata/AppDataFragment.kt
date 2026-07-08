@@ -60,6 +60,7 @@ import com.android.healthconnect.controller.utils.pref
 import com.android.healthconnect.controller.utils.setTitle
 import com.android.healthconnect.controller.utils.setupMenu
 import com.android.healthconnect.controller.utils.setupSharedMenu
+import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.android.settingslib.widget.ZeroStatePreference
@@ -265,10 +266,16 @@ open class AppDataFragment : Hilt_AppDataFragment() {
         val pref =
             DeletionPermissionTypesPreference(requireContext(), viewModel) { _ ->
                 logger.logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
+                val action =
+                    if (AconfigFlagHelper.isEntriesPaginationEnabled()) {
+                        R.id.action_appData_to_entriesFragment
+                    } else {
+                        R.id.action_appData_to_appEntries
+                    }
                 findNavController()
                     .navigateSafe(
                         R.id.appDataFragment,
-                        R.id.action_appData_to_appEntries,
+                        action,
                         Bundle().apply {
                             putString(EXTRA_PACKAGE_NAME, packageName)
                             putString(Constants.EXTRA_APP_NAME, appName)
@@ -385,10 +392,16 @@ open class AppDataFragment : Hilt_AppDataFragment() {
     ): Preference {
         val pref =
             DeletionPermissionTypesPreference(requireContext(), viewModel) {
+                val action =
+                    if (AconfigFlagHelper.isEntriesPaginationEnabled()) {
+                        R.id.action_appData_to_entriesFragment
+                    } else {
+                        R.id.action_appData_to_appEntries
+                    }
                 findNavController()
                     .navigateSafe(
                         R.id.appDataFragment,
-                        R.id.action_appData_to_appEntries,
+                        action,
                         Bundle().apply {
                             putString(EXTRA_PACKAGE_NAME, packageName)
                             putString(Constants.EXTRA_APP_NAME, appName)

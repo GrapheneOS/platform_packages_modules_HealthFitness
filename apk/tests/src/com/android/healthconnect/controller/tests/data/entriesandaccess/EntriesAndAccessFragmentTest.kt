@@ -15,14 +15,20 @@
  */
 package com.android.healthconnect.controller.tests.data.entriesandaccess
 
-import android.os.Bundle
 import android.health.connect.HealthConnectManager
+import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
+import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.data.appdata.AppDataFragment.Companion.PERMISSION_TYPE_NAME_KEY
+import com.android.healthconnect.controller.data.entries.AllEntriesFragment
+import com.android.healthconnect.controller.data.entries.EntriesFragment
 import com.android.healthconnect.controller.data.entriesandaccess.EntriesAndAccessFragment
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.STEPS
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType.VACCINES
@@ -30,6 +36,8 @@ import com.android.healthconnect.controller.service.HealthManagerModule
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
 import com.android.healthconnect.controller.tests.utils.launchFragment
+import com.android.healthfitness.beta.Flags
+import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -46,6 +54,7 @@ import org.mockito.kotlin.mock
 @RunWith(AndroidJUnit4::class)
 class EntriesAndAccessFragmentTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
     @BindValue lateinit var appInfoReader: AppInfoReader
     @BindValue val healthConnectManager: HealthConnectManager = mock()
 
@@ -56,24 +65,82 @@ class EntriesAndAccessFragmentTest {
     }
 
     @Test
-    fun entriesAndAccessInit_showsTabs() {
+    @DisableFlags(Flags.FLAG_ENTRIES_PAGINATION)
+    fun entriesAndAccessInit_showsTabs_legacy() {
         launchFragment<EntriesAndAccessFragment>(
                 Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, STEPS.name) }
             )
-            .use {
+            .use { scenario ->
+                onIdle()
                 onView(withText("Entries")).check(matches(isDisplayed()))
                 onView(withText("Access")).check(matches(isDisplayed()))
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentByTag("")
+                            as EntriesAndAccessFragment
+                    val innerFragments = fragment.childFragmentManager.fragments
+                    assertThat(innerFragments.any { it is AllEntriesFragment }).isTrue()
+                }
             }
     }
 
     @Test
-    fun entriesAndAccessInit_medicalData_showsTabs() {
+    @EnableFlags(Flags.FLAG_ENTRIES_PAGINATION)
+    fun entriesAndAccessInit_showsTabs_pagination() {
+        launchFragment<EntriesAndAccessFragment>(
+                Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, STEPS.name) }
+            )
+            .use { scenario ->
+                onIdle()
+                onView(withText("Entries")).check(matches(isDisplayed()))
+                onView(withText("Access")).check(matches(isDisplayed()))
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentByTag("")
+                            as EntriesAndAccessFragment
+                    val innerFragments = fragment.childFragmentManager.fragments
+                    assertThat(innerFragments.any { it is EntriesFragment }).isTrue()
+                }
+            }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_ENTRIES_PAGINATION)
+    fun entriesAndAccessInit_medicalData_showsTabs_legacy() {
         launchFragment<EntriesAndAccessFragment>(
                 Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, VACCINES.name) }
             )
-            .use {
+            .use { scenario ->
+                onIdle()
                 onView(withText("Entries")).check(matches(isDisplayed()))
                 onView(withText("Access")).check(matches(isDisplayed()))
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentByTag("")
+                            as EntriesAndAccessFragment
+                    val innerFragments = fragment.childFragmentManager.fragments
+                    assertThat(innerFragments.any { it is AllEntriesFragment }).isTrue()
+                }
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_ENTRIES_PAGINATION)
+    fun entriesAndAccessInit_medicalData_showsTabs_pagination() {
+        launchFragment<EntriesAndAccessFragment>(
+                Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, VACCINES.name) }
+            )
+            .use { scenario ->
+                onIdle()
+                onView(withText("Entries")).check(matches(isDisplayed()))
+                onView(withText("Access")).check(matches(isDisplayed()))
+                scenario.onActivity { activity ->
+                    val fragment =
+                        activity.supportFragmentManager.findFragmentByTag("")
+                            as EntriesAndAccessFragment
+                    val innerFragments = fragment.childFragmentManager.fragments
+                    assertThat(innerFragments.any { it is EntriesFragment }).isTrue()
+                }
             }
     }
 }
