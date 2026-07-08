@@ -80,7 +80,6 @@ import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.tests.utils.scrollToText
 import com.android.healthconnect.controller.tests.utils.scrollToTextAndClick
 import com.android.healthconnect.controller.tests.utils.scrollToTopOfPreferenceScreen
-import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.logging.AllDataElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
@@ -142,13 +141,14 @@ class AllDataFragmentIntegrationTest {
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var navHostController: TestNavHostController
     private lateinit var context: Context
+    private lateinit var targetContext: Context
 
     @Before
     fun setup() {
         hiltRule.inject()
         context = InstrumentationRegistry.getInstrumentation().context
+        targetContext = InstrumentationRegistry.getInstrumentation().targetContext
         navHostController = TestNavHostController(context)
-        context.setLocale(Locale.US)
 
         manager.stub {
             on { readRecords<Record>(any(), any(), any()) } doReturnResult
@@ -173,10 +173,10 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(STEPS, HEART_RATE, BASAL_BODY_TEMPERATURE))
 
         launchFragment<AllDataFragment>().use {
-            checkTextIsDisplayed("Steps")
-            checkTextIsDisplayed("Heart rate")
-            checkTextIsDisplayed("Basal body temperature")
-            onView(withText("No data")).check(doesNotExist())
+            checkTextIsDisplayed(targetContext.getString(STEPS.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(HEART_RATE.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(BASAL_BODY_TEMPERATURE.upperCaseLabel()))
+            onView(withText(targetContext.getString(R.string.no_data))).check(doesNotExist())
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.COMBINED_ALL_DATA_PAGE)
             verify(healthConnectLogger).logPageImpression()
             verify(healthConnectLogger, atLeast(3))
@@ -190,15 +190,12 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(VACCINES, ALLERGIES_INTOLERANCES), setOf(TEST_MEDICAL_DATA_SOURCE))
 
         launchFragment<AllDataFragment>().use {
-            checkTextIsDisplayed("Steps")
-            checkTextIsDisplayed("Heart rate")
-            checkTextIsDisplayed("Hydration")
-            checkTextIsDisplayed(
-                "This includes all the medical records synced to and added " +
-                    "to Health\u00A0Connect. This might not be your full medical record and does not include a medical description of your medical records."
-            )
-            checkTextIsDisplayed("Allergies")
-            checkTextIsDisplayed("Vaccines")
+            checkTextIsDisplayed(targetContext.getString(STEPS.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(HEART_RATE.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(HYDRATION.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(R.string.browse_health_records_intro))
+            checkTextIsDisplayed(targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(VACCINES.upperCaseLabel()))
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.COMBINED_ALL_DATA_PAGE)
             verify(healthConnectLogger).logPageImpression()
             verify(healthConnectLogger, atLeast(5))
@@ -213,13 +210,10 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(VACCINES, ALLERGIES_INTOLERANCES), setOf(TEST_MEDICAL_DATA_SOURCE))
 
         launchFragment<AllDataFragment>().use {
-            checkTextIsDisplayed("Medical records")
-            checkTextIsDisplayed(
-                "This includes all the medical records synced to and added " +
-                    "to Health\u00A0Connect. This might not be your full medical record and does not include a medical description of your medical records."
-            )
-            checkTextIsDisplayed("Allergies")
-            checkTextIsDisplayed("Vaccines")
+            checkTextIsDisplayed(targetContext.getString(R.string.medical_permissions))
+            checkTextIsDisplayed(targetContext.getString(R.string.browse_health_records_intro))
+            checkTextIsDisplayed(targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel()))
+            checkTextIsDisplayed(targetContext.getString(VACCINES.upperCaseLabel()))
 
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.COMBINED_ALL_DATA_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -236,14 +230,11 @@ class AllDataFragmentIntegrationTest {
 
         launchFragment<AllDataFragment>().use {
             onIdle()
-            onView(withText("No data")).check(matches(isDisplayed()))
-            onView(withText("Data from apps with access to Health\u00A0Connect will show here"))
+            onView(withText(targetContext.getString(R.string.no_data)))
                 .check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "This includes all the medical records synced to and added to Health\u00A0Connect. This might not be your full medical record and does not include a medical description of your medical records."
-                    )
-                )
+            onView(withText(targetContext.getString(R.string.all_data_no_data_footer)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.browse_health_records_intro)))
                 .check(doesNotExist())
         }
     }
@@ -253,11 +244,7 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(STEPS, HEART_RATE, BASAL_BODY_TEMPERATURE))
 
         launchFragment<AllDataFragment>().use {
-            onView(
-                    withText(
-                        "This includes all the medical records synced to and added to Health\u00A0Connect. This might not be your full medical record and does not include a medical description of your medical records."
-                    )
-                )
+            onView(withText(targetContext.getString(R.string.browse_health_records_intro)))
                 .check(doesNotExist())
         }
     }
@@ -267,13 +254,10 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(VACCINES, ALLERGIES_INTOLERANCES), setOf(TEST_MEDICAL_DATA_SOURCE))
 
         launchFragment<AllDataFragment>().use {
-            checkTextIsDisplayed("Medical records")
+            checkTextIsDisplayed(targetContext.getString(R.string.medical_permissions))
             checkTextIsDisplayed(
-                "This includes all the medical records synced to and added to Health\u00A0Connect. " +
-                    "This might not be your full medical record and does not include a medical " +
-                    "description of your medical records."
+                targetContext.getString(R.string.medical_request_about_health_records)
             )
-            checkTextIsDisplayed("About medical records")
         }
     }
 
@@ -286,8 +270,9 @@ class AllDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                checkTextIsDisplayed("Steps")
-                scrollToTextAndClick("Steps")
+                val label = targetContext.getString(STEPS.upperCaseLabel())
+                checkTextIsDisplayed(label)
+                scrollToTextAndClick(label)
                 verify(healthConnectLogger)
                     .logInteraction(AllDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id)
@@ -304,8 +289,9 @@ class AllDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                checkTextIsDisplayed("Vaccines")
-                scrollToTextAndClick("Vaccines")
+                val label = targetContext.getString(VACCINES.upperCaseLabel())
+                checkTextIsDisplayed(label)
+                scrollToTextAndClick(label)
                 verify(healthConnectLogger)
                     .logInteraction(AllDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id)
@@ -334,8 +320,9 @@ class AllDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                checkTextIsDisplayed("All symptoms")
-                scrollToTextAndClick("All symptoms")
+                val label = targetContext.getString(R.string.all_symptoms_uppercase_label)
+                checkTextIsDisplayed(label)
+                scrollToTextAndClick(label)
                 verify(healthConnectLogger)
                     .logInteraction(AllDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id)
@@ -351,8 +338,10 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(DISTANCE, MENSTRUATION))
 
         launchFragment<AllDataFragment>().use { scenario ->
-            assertCheckboxNotShown("Distance")
-            assertCheckboxNotShown("Menstruation")
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val menstruationLabel = targetContext.getString(MENSTRUATION.upperCaseLabel())
+            assertCheckboxNotShown(distanceLabel)
+            assertCheckboxNotShown(menstruationLabel)
 
             // trigger deletion state
             scenario.onActivity { activity ->
@@ -360,8 +349,8 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Menstruation")
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(menstruationLabel)
             verify(healthConnectLogger).logImpression(AllDataElement.SELECT_ALL_BUTTON)
             verify(healthConnectLogger, atLeast(2))
                 .logImpression(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
@@ -372,16 +361,18 @@ class AllDataFragmentIntegrationTest {
     fun triggerDeletionState_combinedData_onlyMedicalShown_showsCheckboxes() {
         mockData(listOf(VACCINES, ALLERGIES_INTOLERANCES), setOf(TEST_MEDICAL_DATA_SOURCE))
         launchFragment<AllDataFragment>().use { scenario ->
-            assertCheckboxNotShown("Allergies")
-            assertCheckboxNotShown("Vaccines")
+            val allergiesLabel = targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+            val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+            assertCheckboxNotShown(allergiesLabel)
+            assertCheckboxNotShown(vaccinesLabel)
 
             scenario.onActivity { activity ->
                 val fragment = activity.supportFragmentManager.findFragmentByTag("")
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            assertCheckboxShown("Allergies")
-            assertCheckboxShown("Vaccines")
+            assertCheckboxShown(allergiesLabel)
+            assertCheckboxShown(vaccinesLabel)
             verify(healthConnectLogger).logImpression(AllDataElement.SELECT_ALL_BUTTON)
             verify(healthConnectLogger, atLeast(2))
                 .logImpression(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
@@ -393,20 +384,24 @@ class AllDataFragmentIntegrationTest {
         mockData(listOf(DISTANCE, MENSTRUATION))
         mockData(listOf(VACCINES, ALLERGIES_INTOLERANCES), setOf(TEST_MEDICAL_DATA_SOURCE))
         launchFragment<AllDataFragment>().use { scenario ->
-            assertCheckboxNotShown("Distance")
-            assertCheckboxNotShown("Menstruation")
-            assertCheckboxNotShown("Allergies")
-            assertCheckboxNotShown("Vaccines")
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val menstruationLabel = targetContext.getString(MENSTRUATION.upperCaseLabel())
+            val allergiesLabel = targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+            val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+            assertCheckboxNotShown(distanceLabel)
+            assertCheckboxNotShown(menstruationLabel)
+            assertCheckboxNotShown(allergiesLabel)
+            assertCheckboxNotShown(vaccinesLabel)
 
             scenario.onActivity { activity ->
                 val fragment = activity.supportFragmentManager.findFragmentByTag("")
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Menstruation")
-            assertCheckboxShown("Allergies")
-            assertCheckboxShown("Vaccines")
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(menstruationLabel)
+            assertCheckboxShown(allergiesLabel)
+            assertCheckboxShown(vaccinesLabel)
             verify(healthConnectLogger).logImpression(AllDataElement.SELECT_ALL_BUTTON)
             verify(healthConnectLogger, atLeast(4))
                 .logImpression(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
@@ -423,13 +418,14 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            scrollToTextAndClick("Distance")
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            scrollToTextAndClick(distanceLabel)
             onIdle()
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(setOf(DISTANCE))
             verify(healthConnectLogger)
                 .logInteraction(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
-            scrollToTextAndClick("Distance")
+            scrollToTextAndClick(distanceLabel)
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
         }
     }
@@ -444,15 +440,17 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            scrollToTextAndClick("Allergies")
-            scrollToTextAndClick("Vaccines")
+            val allergiesLabel = targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+            val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+            scrollToTextAndClick(allergiesLabel)
+            scrollToTextAndClick(vaccinesLabel)
             onIdle()
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(setOf(ALLERGIES_INTOLERANCES, VACCINES))
             verify(healthConnectLogger, atLeast(2))
                 .logInteraction(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
-            scrollToTextAndClick("Allergies")
-            scrollToTextAndClick("Vaccines")
+            scrollToTextAndClick(allergiesLabel)
+            scrollToTextAndClick(vaccinesLabel)
             onIdle()
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
         }
@@ -469,15 +467,17 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            scrollToTextAndClick("Distance")
-            scrollToTextAndClick("Vaccines")
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+            scrollToTextAndClick(distanceLabel)
+            scrollToTextAndClick(vaccinesLabel)
             onIdle()
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(setOf(DISTANCE, VACCINES))
             verify(healthConnectLogger, atLeast(2))
                 .logInteraction(AllDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
-            scrollToTextAndClick("Distance")
-            scrollToTextAndClick("Vaccines")
+            scrollToTextAndClick(distanceLabel)
+            scrollToTextAndClick(vaccinesLabel)
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
         }
     }
@@ -507,14 +507,15 @@ class AllDataFragmentIntegrationTest {
             }
             onIdle()
 
+            val label = targetContext.getString(R.string.all_symptoms_uppercase_label)
             // Select "All symptoms"
-            scrollToTextAndClick("All symptoms")
+            scrollToTextAndClick(label)
             onIdle()
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .contains(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
 
             // Deselect "All symptoms"
-            scrollToTextAndClick("All symptoms")
+            scrollToTextAndClick(label)
             onIdle()
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .doesNotContain(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
@@ -533,9 +534,11 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
 
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Heart rate")
-            scrollToTextAndClick("Distance")
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val heartRateLabel = targetContext.getString(HEART_RATE.upperCaseLabel())
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(heartRateLabel)
+            scrollToTextAndClick(distanceLabel)
 
             scenario.recreate()
             scenario.onActivity { activity ->
@@ -563,8 +566,8 @@ class AllDataFragmentIntegrationTest {
                 }
             }
 
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Heart rate")
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(heartRateLabel)
         }
     }
 
@@ -579,12 +582,9 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            onView(
-                    withText(
-                        "This includes all the medical records synced to and added to Health\u00A0Connect. This might not be your full medical record and does not include a medical description of your medical records."
-                    )
-                )
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            assertCheckboxShown(selectAllLabel)
+            onView(withText(targetContext.getString(R.string.browse_health_records_intro)))
                 .check(doesNotExist())
         }
     }
@@ -598,7 +598,7 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
+            assertCheckboxShown(targetContext.getString(R.string.select_all))
         }
     }
 
@@ -612,7 +612,7 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
+            assertCheckboxShown(targetContext.getString(R.string.select_all))
         }
     }
 
@@ -628,8 +628,9 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            onView(withText("Select all")).perform(click())
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            assertCheckboxShown(selectAllLabel)
+            onView(withText(selectAllLabel)).perform(click())
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(setOf(DISTANCE, MENSTRUATION))
             verify(healthConnectLogger).logInteraction(AllDataElement.SELECT_ALL_BUTTON)
@@ -649,8 +650,9 @@ class AllDataFragmentIntegrationTest {
 
                 onIdle()
                 scrollToTopOfPreferenceScreen()
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                val selectAllLabel = targetContext.getString(R.string.select_all)
+                assertCheckboxShown(selectAllLabel)
+                onView(withText(selectAllLabel)).perform(click())
                 assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .containsExactlyElementsIn(setOf(VACCINES, ALLERGIES_INTOLERANCES))
                 verify(healthConnectLogger).logInteraction(AllDataElement.SELECT_ALL_BUTTON)
@@ -670,8 +672,9 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            onView(withText("Select all")).perform(click())
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            assertCheckboxShown(selectAllLabel)
+            onView(withText(selectAllLabel)).perform(click())
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(
                     setOf(VACCINES, ALLERGIES_INTOLERANCES, DISTANCE, MENSTRUATION)
@@ -692,11 +695,12 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            onView(withText("Select all")).perform(click())
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            assertCheckboxShown(selectAllLabel)
+            onView(withText(selectAllLabel)).perform(click())
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(setOf(DISTANCE, MENSTRUATION))
-            onView(withText("Select all")).perform(click())
+            onView(withText(selectAllLabel)).perform(click())
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
         }
     }
@@ -714,11 +718,12 @@ class AllDataFragmentIntegrationTest {
 
                 onIdle()
                 scrollToTopOfPreferenceScreen()
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                val selectAllLabel = targetContext.getString(R.string.select_all)
+                assertCheckboxShown(selectAllLabel)
+                onView(withText(selectAllLabel)).perform(click())
                 assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .containsExactlyElementsIn(setOf(VACCINES, ALLERGIES_INTOLERANCES))
-                onView(withText("Select all")).perform(click())
+                onView(withText(selectAllLabel)).perform(click())
                 assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
             }
         }
@@ -736,13 +741,14 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            onView(withText("Select all")).perform(click())
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            assertCheckboxShown(selectAllLabel)
+            onView(withText(selectAllLabel)).perform(click())
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value)
                 .containsExactlyElementsIn(
                     setOf(VACCINES, ALLERGIES_INTOLERANCES, DISTANCE, MENSTRUATION)
                 )
-            onView(withText("Select all")).perform(click())
+            onView(withText(selectAllLabel)).perform(click())
             assertThat(allDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
         }
     }
@@ -757,10 +763,12 @@ class AllDataFragmentIntegrationTest {
                 (fragment as AllDataFragment).triggerDeletionState(DELETE)
             }
 
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Menstruation")
-            scrollToTextAndClick("Distance")
-            scrollToTextAndClick("Menstruation")
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val menstruationLabel = targetContext.getString(MENSTRUATION.upperCaseLabel())
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(menstruationLabel)
+            scrollToTextAndClick(distanceLabel)
+            scrollToTextAndClick(menstruationLabel)
             onIdle()
             scenario.onActivity { activity ->
                 val fragment =
@@ -784,10 +792,13 @@ class AllDataFragmentIntegrationTest {
                     (fragment as AllDataFragment).triggerDeletionState(DELETE)
                 }
 
-                assertCheckboxShown("Allergies")
-                assertCheckboxShown("Vaccines")
-                scrollToTextAndClick("Allergies")
-                scrollToTextAndClick("Vaccines")
+                val allergiesLabel =
+                    targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+                val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+                assertCheckboxShown(allergiesLabel)
+                assertCheckboxShown(vaccinesLabel)
+                scrollToTextAndClick(allergiesLabel)
+                scrollToTextAndClick(vaccinesLabel)
                 onIdle()
                 scenario.onActivity { activity ->
                     val fragment =
@@ -812,14 +823,19 @@ class AllDataFragmentIntegrationTest {
                     (fragment as AllDataFragment).triggerDeletionState(DELETE)
                 }
 
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Menstruation")
-                assertCheckboxShown("Allergies")
-                assertCheckboxShown("Vaccines")
-                scrollToTextAndClick("Distance")
-                scrollToTextAndClick("Menstruation")
-                scrollToTextAndClick("Allergies")
-                scrollToTextAndClick("Vaccines")
+                val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+                val menstruationLabel = targetContext.getString(MENSTRUATION.upperCaseLabel())
+                val allergiesLabel =
+                    targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+                val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+                assertCheckboxShown(distanceLabel)
+                assertCheckboxShown(menstruationLabel)
+                assertCheckboxShown(allergiesLabel)
+                assertCheckboxShown(vaccinesLabel)
+                scrollToTextAndClick(distanceLabel)
+                scrollToTextAndClick(menstruationLabel)
+                scrollToTextAndClick(allergiesLabel)
+                scrollToTextAndClick(vaccinesLabel)
                 onIdle()
                 scenario.onActivity { activity ->
                     val fragment =
@@ -844,9 +860,11 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            scrollToTextAndClick("Select all")
-            scrollToTextAndClick("Distance")
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            assertCheckboxShown(selectAllLabel)
+            scrollToTextAndClick(selectAllLabel)
+            scrollToTextAndClick(distanceLabel)
             scenario.onActivity { activity ->
                 val fragment =
                     activity.supportFragmentManager.findFragmentByTag("") as AllDataFragment
@@ -871,9 +889,12 @@ class AllDataFragmentIntegrationTest {
 
                 onIdle()
                 scrollToTopOfPreferenceScreen()
-                assertCheckboxShown("Select all")
-                scrollToTextAndClick("Select all")
-                scrollToTextAndClick("Allergies")
+                val selectAllLabel = targetContext.getString(R.string.select_all)
+                val allergiesLabel =
+                    targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+                assertCheckboxShown(selectAllLabel)
+                scrollToTextAndClick(selectAllLabel)
+                scrollToTextAndClick(allergiesLabel)
                 scenario.onActivity { activity ->
                     val fragment =
                         activity.supportFragmentManager.findFragmentByTag("") as AllDataFragment
@@ -898,10 +919,13 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            scrollToTextAndClick("Select all")
-            scrollToTextAndClick("Distance")
-            scrollToTextAndClick("Allergies")
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val allergiesLabel = targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+            assertCheckboxShown(selectAllLabel)
+            scrollToTextAndClick(selectAllLabel)
+            scrollToTextAndClick(distanceLabel)
+            scrollToTextAndClick(allergiesLabel)
             scenario.onActivity { activity ->
                 val fragment =
                     activity.supportFragmentManager.findFragmentByTag("") as AllDataFragment
@@ -925,12 +949,15 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            scrollToTextAndClick("Select all")
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val heartRateLabel = targetContext.getString(HEART_RATE.upperCaseLabel())
+            assertCheckboxShown(selectAllLabel)
+            scrollToTextAndClick(selectAllLabel)
 
             scenario.recreate()
 
-            scrollToText("Select all")
+            scrollToText(selectAllLabel)
             scenario.onActivity { activity ->
                 val fragment =
                     activity.supportFragmentManager.findFragmentByTag("") as AllDataFragment
@@ -948,13 +975,9 @@ class AllDataFragmentIntegrationTest {
                     }
                 }
             }
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Heart rate")
-            onView(
-                    withText(
-                        "This includes all the medical records synced to and added to Health\u00A0Connect. This might not be your full medical record and does not include a medical description of your medical records."
-                    )
-                )
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(heartRateLabel)
+            onView(withText(targetContext.getString(R.string.browse_health_records_intro)))
                 .check(doesNotExist())
         }
     }
@@ -972,12 +995,16 @@ class AllDataFragmentIntegrationTest {
 
                 onIdle()
                 scrollToTopOfPreferenceScreen()
-                assertCheckboxShown("Select all")
-                scrollToTextAndClick("Select all")
+                val selectAllLabel = targetContext.getString(R.string.select_all)
+                val allergiesLabel =
+                    targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+                val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+                assertCheckboxShown(selectAllLabel)
+                scrollToTextAndClick(selectAllLabel)
 
                 scenario.recreate()
 
-                scrollToText("Select all")
+                scrollToText(selectAllLabel)
                 scenario.onActivity { activity ->
                     val fragment =
                         activity.supportFragmentManager.findFragmentByTag("") as AllDataFragment
@@ -995,8 +1022,8 @@ class AllDataFragmentIntegrationTest {
                         }
                     }
                 }
-                assertCheckboxShown("Allergies")
-                assertCheckboxShown("Vaccines")
+                assertCheckboxShown(allergiesLabel)
+                assertCheckboxShown(vaccinesLabel)
             }
         }
 
@@ -1013,12 +1040,17 @@ class AllDataFragmentIntegrationTest {
 
             onIdle()
             scrollToTopOfPreferenceScreen()
-            assertCheckboxShown("Select all")
-            scrollToTextAndClick("Select all")
+            val selectAllLabel = targetContext.getString(R.string.select_all)
+            val distanceLabel = targetContext.getString(DISTANCE.upperCaseLabel())
+            val menstruationLabel = targetContext.getString(MENSTRUATION.upperCaseLabel())
+            val allergiesLabel = targetContext.getString(ALLERGIES_INTOLERANCES.upperCaseLabel())
+            val vaccinesLabel = targetContext.getString(VACCINES.upperCaseLabel())
+            assertCheckboxShown(selectAllLabel)
+            scrollToTextAndClick(selectAllLabel)
 
             scenario.recreate()
 
-            scrollToText("Select all")
+            scrollToText(selectAllLabel)
             scenario.onActivity { activity ->
                 val fragment =
                     activity.supportFragmentManager.findFragmentByTag("") as AllDataFragment
@@ -1036,10 +1068,10 @@ class AllDataFragmentIntegrationTest {
                     }
                 }
             }
-            assertCheckboxShown("Distance")
-            assertCheckboxShown("Menstruation")
-            assertCheckboxShown("Allergies")
-            assertCheckboxShown("Vaccines")
+            assertCheckboxShown(distanceLabel)
+            assertCheckboxShown(menstruationLabel)
+            assertCheckboxShown(allergiesLabel)
+            assertCheckboxShown(vaccinesLabel)
         }
     }
 
@@ -1060,12 +1092,30 @@ class AllDataFragmentIntegrationTest {
         }
 
         launchFragment<AllDataFragment>().use {
-            checkTextIsDisplayed("Symptoms") // Category title
-            checkTextIsDisplayed("All symptoms") // The single entry
+            checkTextIsDisplayed(
+                targetContext.getString(R.string.symptoms_category_uppercase)
+            ) // Category title
+            checkTextIsDisplayed(
+                targetContext.getString(R.string.all_symptoms_uppercase_label)
+            ) // The single entry
 
             // Individual symptoms should not be shown
-            onView(withText("Cough")).check(doesNotExist())
-            onView(withText("Fever")).check(doesNotExist())
+            onView(
+                    withText(
+                        targetContext.getString(
+                            FitnessPermissionType.SYMPTOM_COUGH.upperCaseLabel()
+                        )
+                    )
+                )
+                .check(doesNotExist())
+            onView(
+                    withText(
+                        targetContext.getString(
+                            FitnessPermissionType.SYMPTOM_FEVER.upperCaseLabel()
+                        )
+                    )
+                )
+                .check(doesNotExist())
         }
     }
 
@@ -1089,13 +1139,38 @@ class AllDataFragmentIntegrationTest {
         }
 
         launchFragment<AllDataFragment>().use {
-            checkTextIsDisplayed("Symptoms") // Category title
-            checkTextIsDisplayed("All symptoms") // The single entry
+            checkTextIsDisplayed(
+                targetContext.getString(R.string.symptoms_category_uppercase)
+            ) // Category title
+            checkTextIsDisplayed(
+                targetContext.getString(R.string.all_symptoms_uppercase_label)
+            ) // The single entry
 
             // Individual symptoms should not be shown
-            onView(withText("Cough")).check(doesNotExist())
-            onView(withText("Fever")).check(doesNotExist())
-            onView(withText("Snore")).check(doesNotExist())
+            onView(
+                    withText(
+                        targetContext.getString(
+                            FitnessPermissionType.SYMPTOM_COUGH.upperCaseLabel()
+                        )
+                    )
+                )
+                .check(doesNotExist())
+            onView(
+                    withText(
+                        targetContext.getString(
+                            FitnessPermissionType.SYMPTOM_FEVER.upperCaseLabel()
+                        )
+                    )
+                )
+                .check(doesNotExist())
+            onView(
+                    withText(
+                        targetContext.getString(
+                            FitnessPermissionType.SYMPTOM_SNORE.upperCaseLabel()
+                        )
+                    )
+                )
+                .check(doesNotExist())
         }
     }
 

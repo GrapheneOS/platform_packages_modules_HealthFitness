@@ -27,6 +27,8 @@ import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.exportimport.ScheduledExportFragment
 import com.android.healthconnect.controller.exportimport.api.ExportFrequency
 import com.android.healthconnect.controller.exportimport.api.HealthDataExportManager
@@ -37,6 +39,7 @@ import com.android.healthconnect.controller.tests.utils.TestTimeSource
 import com.android.healthconnect.controller.tests.utils.checkBoxOf
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthDataExportManager
 import com.android.healthconnect.controller.tests.utils.launchFragment
+import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.ScheduledExportElement
 import com.google.common.truth.Truth.assertThat
@@ -45,10 +48,9 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.hamcrest.Matchers.allOf
-import org.hamcrest.Matchers.containsString
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -111,19 +113,35 @@ class ScheduledExportFragmentTest {
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Change frequency")).check(matches(isDisplayed()))
-            onView(withText("Daily")).check(matches(isDisplayed()))
-            onView(withText("Weekly")).check(matches(isDisplayed()))
-            onView(withText("Monthly")).check(matches(isDisplayed()))
-            onView(withText("Next export starting soon")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.automatic_export_switch_text)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.choose_frequency_category)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.frequency_daily)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.frequency_weekly)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.frequency_monthly)))
+                .check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.next_export_text)))
+                .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you turn off scheduled export, this won't delete previously exported data from where it was saved"
+                        targetContext.getString(R.string.scheduled_export_settings_footer_text)
                     )
                 )
                 .check(matches(isDisplayed()))
-            onView(withText("Dropbox • hc.zip")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        targetContext.getString(
+                            R.string.next_export_file_location,
+                            TEST_NEXT_EXPORT_APP_NAME,
+                            TEST_NEXT_EXPORT_FILE_NAME,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -138,7 +156,9 @@ class ScheduledExportFragmentTest {
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            onView(withText(targetContext.getString(R.string.automatic_export_switch_text)))
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger, atLeast(1)).logPageImpression()
             verify(healthConnectLogger)
                 .logImpression(ScheduledExportElement.EXPORT_SETTINGS_FREQUENCY_DAILY)
@@ -191,8 +211,10 @@ class ScheduledExportFragmentTest {
                 .build()
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
+        val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Next export starting soon")).check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.next_export_text)))
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -207,7 +229,11 @@ class ScheduledExportFragmentTest {
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Next export: October 21, 2022")).check(matches(isDisplayed()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val dateFormatter = LocalDateTimeFormatter(targetContext)
+            val expectedDate = dateFormatter.formatLongDate(NOW.plus(1, ChronoUnit.DAYS))
+            val expectedText = targetContext.getString(R.string.next_export_time, expectedDate)
+            onView(withText(expectedText)).check(matches(isDisplayed()))
         }
     }
 
@@ -219,7 +245,9 @@ class ScheduledExportFragmentTest {
                 .build()
         )
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(checkBoxOf("Daily")).check(matches(isChecked()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val label = targetContext.getString(R.string.frequency_daily)
+            onView(checkBoxOf(label)).check(matches(isChecked()))
         }
     }
 
@@ -231,7 +259,9 @@ class ScheduledExportFragmentTest {
                 .build()
         )
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(checkBoxOf("Weekly")).check(matches(isChecked()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val label = targetContext.getString(R.string.frequency_weekly)
+            onView(checkBoxOf(label)).check(matches(isChecked()))
         }
     }
 
@@ -243,7 +273,9 @@ class ScheduledExportFragmentTest {
                 .build()
         )
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(checkBoxOf("Monthly")).check(matches(isChecked()))
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val label = targetContext.getString(R.string.frequency_monthly)
+            onView(checkBoxOf(label)).check(matches(isChecked()))
         }
     }
 
@@ -256,8 +288,10 @@ class ScheduledExportFragmentTest {
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Use scheduled export")).perform(click())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val label = targetContext.getString(R.string.automatic_export_switch_text)
+            onView(withText(label)).check(matches(isDisplayed()))
+            onView(withText(label)).perform(click())
 
             advanceUntilIdle()
             assertThat(healthDataExportManager.getScheduledExportPeriodInDays())
@@ -274,15 +308,22 @@ class ScheduledExportFragmentTest {
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Use scheduled export")).perform(click())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val useScheduledExportLabel =
+                targetContext.getString(R.string.automatic_export_switch_text)
+            onView(withText(useScheduledExportLabel)).check(matches(isDisplayed()))
+            onView(withText(useScheduledExportLabel)).perform(click())
             advanceUntilIdle()
 
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Choose frequency")).check(doesNotExist())
-            onView(withText("Daily")).check(doesNotExist())
-            onView(withText("Weekly")).check(doesNotExist())
-            onView(withText("Monthly")).check(doesNotExist())
+            onView(withText(useScheduledExportLabel)).check(matches(isDisplayed()))
+            onView(withText(targetContext.getString(R.string.choose_frequency_category)))
+                .check(doesNotExist())
+            onView(withText(targetContext.getString(R.string.frequency_daily)))
+                .check(doesNotExist())
+            onView(withText(targetContext.getString(R.string.frequency_weekly)))
+                .check(doesNotExist())
+            onView(withText(targetContext.getString(R.string.frequency_monthly)))
+                .check(doesNotExist())
         }
     }
 
@@ -297,11 +338,14 @@ class ScheduledExportFragmentTest {
         fakeHealthDataExportManager.setScheduledExportStatus(scheduledExportStatus)
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Use scheduled export")).perform(click())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val label = targetContext.getString(R.string.automatic_export_switch_text)
+            onView(withText(label)).check(matches(isDisplayed()))
+            onView(withText(label)).perform(click())
             advanceUntilIdle()
 
-            onView(allOf(withText(containsString("Next export")))).check(doesNotExist())
+            val nextExportText = targetContext.getString(R.string.next_export_text)
+            onView(withText(nextExportText)).check(doesNotExist())
         }
     }
 
@@ -313,13 +357,15 @@ class ScheduledExportFragmentTest {
                 .build()
         )
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Use scheduled export")).perform(click())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val label = targetContext.getString(R.string.automatic_export_switch_text)
+            onView(withText(label)).check(matches(isDisplayed()))
+            onView(withText(label)).perform(click())
             advanceUntilIdle()
             assertThat(healthDataExportManager.getScheduledExportPeriodInDays())
                 .isEqualTo(ExportFrequency.EXPORT_FREQUENCY_NEVER.periodInDays)
-            onView(withText("Use scheduled export")).check(matches(isDisplayed()))
-            onView(withText("Use scheduled export")).perform(click())
+            onView(withText(label)).check(matches(isDisplayed()))
+            onView(withText(label)).perform(click())
             advanceUntilIdle()
             assertThat(healthDataExportManager.getScheduledExportPeriodInDays())
                 .isEqualTo(ExportFrequency.EXPORT_FREQUENCY_WEEKLY.periodInDays)
@@ -335,10 +381,13 @@ class ScheduledExportFragmentTest {
         )
 
         launchFragment<ScheduledExportFragment>(Bundle()).use {
-            onView(withText("Daily")).check(matches(isDisplayed()))
-            onView(checkBoxOf("Daily")).check(matches(isChecked()))
-            onView(withText("Monthly")).check(matches(isDisplayed()))
-            onView(withText("Monthly")).perform(click())
+            val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+            val dailyLabel = targetContext.getString(R.string.frequency_daily)
+            val monthlyLabel = targetContext.getString(R.string.frequency_monthly)
+            onView(withText(dailyLabel)).check(matches(isDisplayed()))
+            onView(checkBoxOf(dailyLabel)).check(matches(isChecked()))
+            onView(withText(monthlyLabel)).check(matches(isDisplayed()))
+            onView(withText(monthlyLabel)).perform(click())
             advanceUntilIdle()
             assertThat(fakeHealthDataExportManager.getScheduledExportPeriodInDays())
                 .isEqualTo(ExportFrequency.EXPORT_FREQUENCY_MONTHLY.periodInDays)

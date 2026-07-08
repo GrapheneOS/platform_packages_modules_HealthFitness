@@ -61,6 +61,11 @@ class AppUpdateRequiredFragmentTest {
         hiltRule.inject()
         Intents.init()
         navHostController = TestNavHostController(applicationContext)
+        applicationContext
+            .getSharedPreferences("USER_ACTIVITY_TRACKER", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .commit()
     }
 
     @After
@@ -71,18 +76,21 @@ class AppUpdateRequiredFragmentTest {
 
     @Test
     fun appUpdateRequiredFragment_displaysCorrectly() {
+        val expectedTitle =
+            applicationContext.getString(R.string.migration_update_needed_screen_title)
+        val expectedHeader =
+            applicationContext.getString(
+                R.string.migration_update_needed_header,
+                applicationContext.getString(R.string.migration_app_update_needed_action),
+            )
+        val expectedCancel = applicationContext.getString(R.string.export_cancel_button)
+        val expectedUpdate = applicationContext.getString(R.string.update_button)
+
         launchFragmentWithNavigation().use {
-            onView(withText("Update needed")).check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "Health Connect is being integrated with the Android system so " +
-                            "you can access it directly from your settings.\n\n" +
-                            "Before continuing, update the Health Connect app to the latest version."
-                    )
-                )
-                .check(matches(isDisplayed()))
-            onView(withText("Cancel")).check(matches(isDisplayed()))
-            onView(withText("Update")).check(matches(isDisplayed()))
+            onView(withText(expectedTitle)).check(matches(isDisplayed()))
+            onView(withText(expectedHeader)).check(matches(isDisplayed()))
+            onView(withText(expectedCancel)).check(matches(isDisplayed()))
+            onView(withText(expectedUpdate)).check(matches(isDisplayed()))
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.MIGRATION_APP_UPDATE_NEEDED_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -95,13 +103,14 @@ class AppUpdateRequiredFragmentTest {
 
     @Test
     fun appUpdateRequiredFragment_ifAppStoreExists_intentToAppStore() {
+        val expectedUpdate = applicationContext.getString(R.string.update_button)
         whenever(appStoreUtils.getAppStoreLink(any()))
             .thenReturn(
                 Intent(Intent.ACTION_SHOW_APP_INFO).also { it.setPackage("installer.package.name") }
             )
         launchFragmentWithNavigation().use {
-            onView(withText("Update")).check(matches(isDisplayed()))
-            onView(withText("Update")).perform(click())
+            onView(withText(expectedUpdate)).check(matches(isDisplayed()))
+            onView(withText(expectedUpdate)).perform(click())
 
             intended(
                 allOf(hasAction(Intent.ACTION_SHOW_APP_INFO), hasPackage("installer.package.name"))
@@ -113,21 +122,20 @@ class AppUpdateRequiredFragmentTest {
 
     @Test
     fun appUpdateRequiredFragment_ifAppStoreDoesNotExist_doesNotNavigateToAppStore() {
+        val expectedHeader =
+            applicationContext.getString(
+                R.string.migration_update_needed_header,
+                applicationContext.getString(R.string.migration_app_update_needed_action),
+            )
+        val expectedUpdate = applicationContext.getString(R.string.update_button)
         whenever(appStoreUtils.getAppStoreLink(any())).thenReturn(null)
 
         launchFragmentWithNavigation().use {
-            onView(withText("Update")).check(matches(isDisplayed()))
-            onView(withText("Update")).perform(click())
+            onView(withText(expectedUpdate)).check(matches(isDisplayed()))
+            onView(withText(expectedUpdate)).perform(click())
 
             // Check we are still on the same page
-            onView(
-                    withText(
-                        "Health Connect is being integrated with the Android system so " +
-                            "you can access it directly from your settings.\n\n" +
-                            "Before continuing, update the Health Connect app to the latest version."
-                    )
-                )
-                .check(matches(isDisplayed()))
+            onView(withText(expectedHeader)).check(matches(isDisplayed()))
 
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_UPDATE_NEEDED_UPDATE_BUTTON)
@@ -136,9 +144,10 @@ class AppUpdateRequiredFragmentTest {
 
     @Test
     fun appUpdateRequiredFragment_whenCancelButtonPressed_setsSharedPreferences() {
+        val expectedCancel = applicationContext.getString(R.string.export_cancel_button)
         launchFragmentWithNavigation().use {
-            onView(withText("Cancel")).check(matches(isDisplayed()))
-            onView(withText("Cancel")).perform(click())
+            onView(withText(expectedCancel)).check(matches(isDisplayed()))
+            onView(withText(expectedCancel)).perform(click())
 
             // Can't use onActivity as it may already be destroyed
             onIdle {
