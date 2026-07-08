@@ -87,10 +87,6 @@ open class AllDataFragment : Hilt_AllDataFragment() {
 
     /** Decides whether this screen is supposed to display Fitness data or Medical data. */
     private var displayType = DisplayType.FITNESS_DATA
-    private val fragmentDestinationId: Int
-        get() =
-            if (displayType == DisplayType.MEDICAL_DATA) R.id.medicalAllDataFragment
-            else R.id.allDataFragment
 
     private val viewModel: AllDataViewModel by viewModels()
 
@@ -113,7 +109,11 @@ open class AllDataFragment : Hilt_AllDataFragment() {
         when (menuItem.itemId) {
             R.id.menu_data_sources -> {
                 logger.logInteraction(ToolbarElement.TOOLBAR_DATA_SOURCES_BUTTON)
-                findNavController().navigateSafe(fragmentDestinationId, getDataSourcesActionId())
+                findNavController()
+                    .navigateSafe(
+                        R.id.allDataFragment,
+                        R.id.action_allDataFragment_to_dataSourcesFragment,
+                    )
                 true
             }
 
@@ -126,7 +126,11 @@ open class AllDataFragment : Hilt_AllDataFragment() {
         when (menuItem.itemId) {
             R.id.menu_data_sources -> {
                 logger.logInteraction(ToolbarElement.TOOLBAR_DATA_SOURCES_BUTTON)
-                findNavController().navigateSafe(fragmentDestinationId, getDataSourcesActionId())
+                findNavController()
+                    .navigateSafe(
+                        R.id.allDataFragment,
+                        R.id.action_allDataFragment_to_dataSourcesFragment,
+                    )
                 true
             }
 
@@ -351,8 +355,8 @@ open class AllDataFragment : Hilt_AllDataFragment() {
             DeletionPermissionTypesPreference(requireContext(), viewModel) { _ ->
                 findNavController()
                     .navigateSafe(
-                        fragmentDestinationId,
-                        navigationDestination(),
+                        R.id.allDataFragment,
+                        R.id.action_allData_to_entriesAndAccess,
                         Bundle().apply {
                             putString(
                                 PERMISSION_TYPE_NAME_KEY,
@@ -512,8 +516,8 @@ open class AllDataFragment : Hilt_AllDataFragment() {
             DeletionPermissionTypesPreference(requireContext(), viewModel) {
                 findNavController()
                     .navigateSafe(
-                        fragmentDestinationId,
-                        navigationDestination(),
+                        R.id.allDataFragment,
+                        navigationDestination(permissionType),
                         Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, permissionType.name) },
                     )
                 true
@@ -541,20 +545,9 @@ open class AllDataFragment : Hilt_AllDataFragment() {
         return pref
     }
 
-    private fun getDataSourcesActionId(): Int {
-        return if (fragmentDestinationId == R.id.medicalAllDataFragment) {
-            R.id.action_allDataFragment_to_connectedApps
-        } else {
-            R.id.action_allDataFragment_to_dataSourcesFragment
-        }
-    }
-
-    private fun navigationDestination(): Int {
-        return if (fragmentDestinationId == R.id.medicalAllDataFragment) {
-            R.id.action_medicalAllData_to_entriesAndAccess
-        } else {
-            R.id.action_allData_to_entriesAndAccess
-        }
+    private fun navigationDestination(permissionType: HealthPermissionType): Int {
+        return if (permissionType is FitnessPermissionType) R.id.action_allData_to_entriesAndAccess
+        else R.id.action_medicalAllData_to_entriesAndAccess
     }
 
     private fun setupSelectAllPreference(screenState: DeletionScreenState) {

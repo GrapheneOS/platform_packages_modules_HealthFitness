@@ -4,9 +4,7 @@
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License. You may obtain a copy of the License at
  *
- * ```
  *      http://www.apache.org/licenses/LICENSE-2.0
- * ```
  *
  * Unless required by applicable law or agreed to in writing, software distributed under the License
  * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
@@ -23,30 +21,22 @@ import android.view.View.VISIBLE
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.access.AccessFragment
 import com.android.healthconnect.controller.data.appdata.AppDataFragment.Companion.PERMISSION_TYPE_NAME_KEY
 import com.android.healthconnect.controller.data.entries.AllEntriesFragment
-import com.android.healthconnect.controller.data.entries.EntriesFragment
 import com.android.healthconnect.controller.data.entries.EntriesViewModel
-import com.android.healthconnect.controller.data.entries.NewEntriesViewModel
+import com.android.healthconnect.controller.data.entries.EntriesViewModel.EntriesDeletionScreenState.DELETE
+import com.android.healthconnect.controller.data.entries.EntriesViewModel.EntriesDeletionScreenState.VIEW
 import com.android.healthconnect.controller.permissions.data.HealthPermissionType
 import com.android.healthconnect.controller.permissions.data.fromPermissionTypeName
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
-import com.android.healthfitness.flags.AconfigFlagHelper
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 /** Fragment with [AllEntriesFragment] tab and [AccessFragment] tab. */
 @AndroidEntryPoint(Fragment::class)
@@ -58,8 +48,7 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
     private lateinit var viewPager: ViewPager2
     private lateinit var tabLayout: TabLayout
     private lateinit var tabLayoutDisabled: TabLayout
-    private val legacyEntriesViewModel: EntriesViewModel by viewModels()
-    private val newEntriesViewModel: NewEntriesViewModel by viewModels()
+    private val entriesViewModel: EntriesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,11 +68,7 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
 
     override fun onResume() {
         super.onResume()
-        if (!AconfigFlagHelper.isEntriesPaginationEnabled()) {
-            legacyEntriesViewModel.shouldReloadEntries = true
-        } else {
-            newEntriesViewModel.refresh()
-        }
+        entriesViewModel.shouldReloadEntries = true
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -94,74 +79,33 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
         tabLayout = view.findViewById(R.id.tab_layout)
         tabLayoutDisabled = view.findViewById(R.id.tab_layout_disabled)
 
-        if (AconfigFlagHelper.isEntriesPaginationEnabled()) {
-            viewLifecycleOwner.lifecycleScope.launch {
-                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    launch {
-                        newEntriesViewModel.entriesFragmentState
-                            .map {
-                                it is NewEntriesViewModel.EntriesFragmentState.WithData &&
-                                    it.selectionState != null
-                            }
-                            .distinctUntilChanged()
-                            .collectLatest { isDeleteState ->
-                                updateUIForScreenState(isDeleteState)
-                            }
-                    }
-                    launch {
-                        newEntriesViewModel.entriesFragmentState
-                            .map { it is NewEntriesViewModel.EntriesFragmentState.Loading }
-                            .distinctUntilChanged()
-                            .collectLatest { isLoading -> updateUIForLoading(isLoading) }
-                    }
+        entriesViewModel.screenState.observe(viewLifecycleOwner) { screenState ->
+            when (screenState) {
+                DELETE -> {
+                    tabLayoutMediator(tabLayoutDisabled, isDeletionState = true)
+                    tabLayout.visibility = GONE
+                    tabLayoutDisabled.visibility = VISIBLE
+                    viewPager.isUserInputEnabled = false
+                }
+                VIEW -> {
+                    tabLayoutMediator(tabLayout, isDeletionState = false)
+                    tabLayout.visibility = VISIBLE
+                    tabLayoutDisabled.visibility = GONE
+                    viewPager.isUserInputEnabled = true
                 }
             }
-        } else {
-            legacyEntriesViewModel.screenState.observe(viewLifecycleOwner) { screenState ->
-                updateUIForScreenState(
-                    screenState == EntriesViewModel.EntriesDeletionScreenState.DELETE
-                )
-            }
-            legacyEntriesViewModel.isLoadingDateNavigation.observe(viewLifecycleOwner) { isLoading
-                ->
-                updateUIForLoading(isLoading)
-            }
         }
-    }
 
-    private fun updateUIForScreenState(isDeleteState: Boolean) {
-        val tabContainer = view?.findViewById<View>(R.id.tab_container)
-        if (isDeleteState) {
-            if (AconfigFlagHelper.isEntriesPaginationEnabled()) {
-                tabContainer?.visibility = GONE
+        entriesViewModel.isLoadingDateNavigation.observe(viewLifecycleOwner) { isLoading ->
+            val entriesTab = tabLayout.getTabAt(0)
+            if (isLoading) {
+                entriesTab?.view?.importantForAccessibility =
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             } else {
-                tabLayoutMediator(tabLayoutDisabled, isDeletionState = true)
-                tabLayout.visibility = GONE
-                tabLayoutDisabled.visibility = VISIBLE
-            }
-
-            viewPager.isUserInputEnabled = false
-        } else {
-            tabLayoutMediator(tabLayout, isDeletionState = false)
-            tabContainer?.visibility = VISIBLE
-
-            if (!AconfigFlagHelper.isEntriesPaginationEnabled()) {
-                tabLayout.visibility = VISIBLE
-                tabLayoutDisabled.visibility = GONE
-            }
-
-            viewPager.isUserInputEnabled = true
-        }
-    }
-
-    private fun updateUIForLoading(isLoading: Boolean) {
-        val entriesTab = tabLayout.getTabAt(0)
-        if (isLoading) {
-            entriesTab?.view?.importantForAccessibility =
-                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        } else {
-            view?.post {
-                entriesTab?.view?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                view.post {
+                    entriesTab?.view?.importantForAccessibility =
+                        View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                }
             }
         }
     }
@@ -186,16 +130,7 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
         override fun getItemCount(): Int = 2
 
         override fun createFragment(position: Int): Fragment {
-            val fragment: Fragment =
-                if (position == 0) {
-                    if (AconfigFlagHelper.isEntriesPaginationEnabled()) {
-                        EntriesFragment()
-                    } else {
-                        AllEntriesFragment()
-                    }
-                } else {
-                    AccessFragment()
-                }
+            val fragment: Fragment = if (position == 0) AllEntriesFragment() else AccessFragment()
             fragment.arguments =
                 Bundle().apply { putString(PERMISSION_TYPE_NAME_KEY, permissionType.name) }
             return fragment
