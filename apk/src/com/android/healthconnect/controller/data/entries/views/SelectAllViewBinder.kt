@@ -22,6 +22,7 @@ import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBind
 import com.android.healthconnect.controller.utils.logging.EntriesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthfitness.flags.AconfigFlagHelper
 import dagger.hilt.android.EntryPointAccessors
 
 class SelectAllViewBinder(private val onClickSelectAllListener: OnClickSelectAllListener) :
@@ -51,7 +52,9 @@ class SelectAllViewBinder(private val onClickSelectAllListener: OnClickSelectAll
         isDeletionState: Boolean,
         isChecked: Boolean,
     ) {
-        logger.logImpression(logName)
+        if (!AconfigFlagHelper.isEntriesPaginationEnabled()) {
+            logger.logImpression(logName)
+        }
 
         view.setChecked(isChecked)
         view.setOnCheckedChangeListener { checked ->

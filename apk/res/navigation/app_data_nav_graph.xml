@@ -18,6 +18,8 @@
     android:id="@+id/app_data_nav_graph"
     app:startDestination="@id/appDataFragment">
 
+    <include app:graph="@navigation/entries_nav_graph" />
+
     <fragment
         android:id="@+id/appDataFragment"
         android:label="@string/app_data_title"
@@ -28,6 +30,9 @@
         <action
             android:id="@+id/action_appData_to_appEntries"
             app:destination="@id/appEntriesFragment" />
+        <action
+            android:id="@+id/action_appData_to_entriesFragment"
+            app:destination="@id/entries_nav_graph" />
     </fragment>
 
     <fragment

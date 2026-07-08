@@ -425,6 +425,14 @@ public final class SymptomTypePermissionMapper {
         return TYPE_TO_WRITE_PERMISSION.get(symptomType);
     }
 
+    /** Returns the permission category enum for the given symptom type. */
+    public static int getPerPermissionCategory(@SymptomType int symptomType) {
+        if (!TYPE_TO_CATEGORY.containsKey(symptomType)) {
+            throw new IllegalArgumentException("Invalid symptom type: " + symptomType);
+        }
+        return TYPE_TO_CATEGORY.get(symptomType);
+    }
+
     /** Returns the set of all symptom types. */
     public static Set<Integer> getSymptomTypes() {
         return Collections.unmodifiableSet(TYPE_TO_READ_PERMISSION.keySet());

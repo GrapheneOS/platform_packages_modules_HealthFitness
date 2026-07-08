@@ -245,12 +245,14 @@ constructor(
         }
     }
 
-    private fun getDefaultPagingConfig(pageSize: Int) =
+    private fun getDefaultPagingConfig(pageSize: Int, prefetchDistance: Int = 30) =
+        // See https://developer.android.com/reference/kotlin/androidx/paging/PagingConfig
         PagingConfig(
             pageSize = pageSize,
-            initialLoadSize = pageSize,
+            initialLoadSize = 3 * pageSize,
+            // should be set several times the number of visible items onscreen
+            prefetchDistance = prefetchDistance,
             enablePlaceholders = false,
-            maxSize = pageSize * 5,
         )
 }
 

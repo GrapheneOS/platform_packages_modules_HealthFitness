@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/entries_nav_graph"
+    app:startDestination="@id/entriesFragment">
+
+    <fragment
+        android:id="@+id/entriesFragment"
+        android:label="Entries"
+        android:name="com.android.healthconnect.controller.data.entries.EntriesFragment">
+        <argument
+            android:name="android.intent.extra.PACKAGE_NAME"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_entriesFragment_to_dataEntryDetailsFragment"
+            app:destination="@id/dataEntryDetailsFragment" />
+        <action
+            android:id="@+id/action_entriesFragment_to_rawFhirFragment"
+            app:destination="@id/rawFhirFragment" />
+        <action
+            android:id="@+id/action_entriesFragment_to_prettyFhirFragment"
+            app:destination="@id/prettyFhirFragment" />
+        <action
+            android:id="@+id/action_entriesFragment_to_setUnitsFragment"
+            app:destination="@id/setUnitsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/dataEntryDetailsFragment"
+        android:name="com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsFragment"
+        android:label="@string/entry_details_title" />
+
+    <fragment
+        android:id="@+id/rawFhirFragment"
+        android:name="com.android.healthconnect.controller.data.fhir.raw.RawFhirFragment"
+        android:label="@string/raw_fhir_title" />
+
+    <fragment
+        android:id="@+id/prettyFhirFragment"
+        android:name="com.android.healthconnect.controller.data.fhir.pretty.PrettyFhirFragment"
+        android:label="@string/entry_details_title">
+
+        <action
+            android:id="@+id/action_prettyFhirFragment_to_rawFhirFragment"
+            app:destination="@id/rawFhirFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/setUnitsFragment"
+        android:name="com.android.healthconnect.controller.units.UnitsFragment"
+        android:label="@string/set_units_title" />
+
+</navigation>
