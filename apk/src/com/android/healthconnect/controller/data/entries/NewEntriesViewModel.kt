@@ -368,19 +368,28 @@ constructor(
                 }
             }
 
+        // The deletion use case will trigger delete by period if total entries is equal to
+        // idsToDataTypes.size
+        val deletionTotalEntries =
+            if (selection is SelectionState.AllSelected && selection.deselectedItems.isEmpty()) {
+                entriesToDelete.size
+            } else {
+                totalItemsCount
+            }
+
         return if (appInfo != null) {
             DeletionType.DeleteEntriesFromApp(
                 idsToDataTypes = entriesToDelete,
                 packageName = appInfo.packageName,
                 appName = appInfo.appName,
-                totalEntries = totalItemsCount,
+                totalEntries = deletionTotalEntries,
                 period = period,
                 startTime = currentSelectedDate,
             )
         } else {
             DeletionType.DeleteEntries(
                 idsToDataTypes = entriesToDelete,
-                totalEntries = totalItemsCount,
+                totalEntries = deletionTotalEntries,
                 period = period,
                 startTime = currentSelectedDate,
             )
