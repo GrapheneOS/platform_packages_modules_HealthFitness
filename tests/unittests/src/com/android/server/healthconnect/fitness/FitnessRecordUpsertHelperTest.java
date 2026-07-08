@@ -264,4 +264,88 @@ public class FitnessRecordUpsertHelperTest {
 
         assertThat(uuids).containsExactly(uuid);
     }
+
+    @Test
+    public void updateRecords_insertsChangeLogs_insertsAccessLogs() {
+        String uuid =
+                mFitnessRecordUpsertHelper
+                        .insertRecords(
+                                TEST_PACKAGE_NAME,
+                                List.of(
+                                        RecordInternalFactory.buildStepsRecord(500, 750, 100)
+                                                .setPackageName(TEST_PACKAGE_NAME)),
+                                /* grantedPerRecordWritePermissions */ Set.of(),
+                                /* shouldGenerateAccessLogs= */ true)
+                        .get(0);
+
+        mFitnessRecordUpsertHelper.updateRecords(
+                TEST_PACKAGE_NAME,
+                List.of(
+                        RecordInternalFactory.buildStepsRecord(500, 750, 200)
+                                .setPackageName(TEST_PACKAGE_NAME)
+                                .setUuid(UUID.fromString(uuid))),
+                /* grantedPerRecordWritePermissions */ Set.of(),
+                /* shouldGenerateAccessLogs= */ true);
+
+        assertThat(mTransactionManager.count(new ReadTableRequest(ChangeLogsHelper.TABLE_NAME)))
+                .isEqualTo(2);
+        List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
+        assertThat(result).hasSize(2);
+    }
+
+    @Test
+    public void updateRecords_insertAccessLogsFalse_noAccessLogsInserted() {
+        String uuid =
+                mFitnessRecordUpsertHelper
+                        .insertRecords(
+                                TEST_PACKAGE_NAME,
+                                List.of(
+                                        RecordInternalFactory.buildStepsRecord(500, 750, 100)
+                                                .setPackageName(TEST_PACKAGE_NAME)),
+                                /* grantedPerRecordWritePermissions */ Set.of(),
+                                /* shouldGenerateAccessLogs= */ false)
+                        .get(0);
+
+        mFitnessRecordUpsertHelper.updateRecords(
+                TEST_PACKAGE_NAME,
+                List.of(
+                        RecordInternalFactory.buildStepsRecord(500, 750, 200)
+                                .setPackageName(TEST_PACKAGE_NAME)
+                                .setUuid(UUID.fromString(uuid))),
+                /* grantedPerRecordWritePermissions */ Set.of(),
+                /* shouldGenerateAccessLogs= */ false);
+
+        List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void insertRecordsUnrestricted_noChangeLogs_noAccessLogs() {
+        mFitnessRecordUpsertHelper.insertRecordsUnrestricted(
+                List.of(
+                        RecordInternalFactory.buildStepsRecord(500, 750, 100)
+                                .setPackageName(TEST_PACKAGE_NAME)
+                                .setUuid(UUID.randomUUID())),
+                /* shouldGenerateChangeLog= */ false);
+
+        assertThat(mTransactionManager.count(new ReadTableRequest(ChangeLogsHelper.TABLE_NAME)))
+                .isEqualTo(0);
+        List<AccessLog> result = mAccessLogsHelper.queryAccessLogs(mUserHandle);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void insertRecords_withGrantedPerRecordWritePermissions_successfulInsert() {
+        List<String> uuids =
+                mFitnessRecordUpsertHelper.insertRecords(
+                        TEST_PACKAGE_NAME,
+                        List.of(
+                                RecordInternalFactory.buildStepsRecord(500, 750, 100)
+                                        .setPackageName(TEST_PACKAGE_NAME)),
+                        /* grantedPerRecordWritePermissions */ Set.of(
+                                "android.permission.health.WRITE_STEPS"),
+                        /* shouldGenerateAccessLogs= */ true);
+
+        assertThat(uuids).hasSize(1);
+    }
 }

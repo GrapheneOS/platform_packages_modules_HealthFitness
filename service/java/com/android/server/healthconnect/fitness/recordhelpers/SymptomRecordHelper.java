@@ -59,6 +59,7 @@ public final class SymptomRecordHelper extends IntervalRecordHelper<SymptomRecor
     @VisibleForTesting public static final String SEVERITY_COLUMN_NAME = "severity";
     @VisibleForTesting public static final String COUNT_COLUMN_NAME = "count";
     @VisibleForTesting public static final String TEMPORAL_TYPE_COLUMN_NAME = "temporal_type";
+    private static final String PER_RECORD_PERMISSION_IDENTIFIER = SYMPTOM_TYPE_COLUMN_NAME;
 
     public SymptomRecordHelper() {
         super(RecordTypeIdentifier.RECORD_TYPE_SYMPTOM);
@@ -84,6 +85,23 @@ public final class SymptomRecordHelper extends IntervalRecordHelper<SymptomRecor
         return SymptomTypePermissionMapper.getSymptomTypes().stream()
                 .map(SymptomTypePermissionMapper::getWritePermission)
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    public int getPerRecordPermissionCategory(RecordInternal<?> record) {
+        SymptomRecordInternal symptomRecord = (SymptomRecordInternal) record;
+        return SymptomTypePermissionMapper.getPerPermissionCategory(symptomRecord.getSymptomType());
+    }
+
+    @Override
+    public int getPerRecordPermissionCategory(Cursor cursor) {
+        int symptomType = getCursorInt(cursor, PER_RECORD_PERMISSION_IDENTIFIER);
+        return SymptomTypePermissionMapper.getPerPermissionCategory(symptomType);
+    }
+
+    @Override
+    public List<String> getExtraColumnsForDeletionRequest() {
+        return List.of(PER_RECORD_PERMISSION_IDENTIFIER);
     }
 
     @Override

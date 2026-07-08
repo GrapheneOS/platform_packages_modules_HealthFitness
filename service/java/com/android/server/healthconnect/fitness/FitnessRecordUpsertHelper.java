@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.fitness;
 
+import static android.health.connect.Constants.DEFAULT_INT;
+
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.APP_INFO_ID_COLUMN_NAME;
 import static com.android.server.healthconnect.fitness.recordhelpers.RecordHelper.UUID_COLUMN_NAME;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.addNameBasedUUIDTo;
@@ -276,6 +278,19 @@ public class FitnessRecordUpsertHelper {
                                         recordInternal,
                                         isInsertRequest,
                                         grantedPerRecordWritePermissions);
+
+                        RecordHelper<?> recordHelper =
+                                mInternalHealthConnectMappings.getRecordHelper(
+                                        recordInternal.getRecordType());
+
+                        int perRecordPermissionCategory;
+                        if (AconfigFlagHelper.isChangeLogsSchemaUpdateEnabled()) {
+                            perRecordPermissionCategory =
+                                    recordHelper.getPerRecordPermissionCategory(recordInternal);
+                        } else {
+                            perRecordPermissionCategory = DEFAULT_INT;
+                        }
+
                         if (shouldGenerateChangeLog) {
                             addChangeLogsForOtherModifiedRecords(
                                     recordInternal, otherModifiedRecordsChangeLogs);
@@ -299,7 +314,8 @@ public class FitnessRecordUpsertHelper {
                             upsertionChangeLogs.addRecordInfo(
                                     recordInternal.getRecordType(),
                                     recordInternal.getAppInfoId(),
-                                    recordInternal.getUuid());
+                                    recordInternal.getUuid(),
+                                    perRecordPermissionCategory);
                         }
                     }
                     if (shouldGenerateChangeLog) {
