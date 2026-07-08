@@ -599,7 +599,7 @@
     <string name="manage_your_settings_text" msgid="8425779735541136878"><b>"مدیریت تنظیمات و حریم خصوصی"</b>\n"می‌توانید در هر زمانی اجازه‌های برنامه را تغییر دهید و داده‌هایتان را مدیریت کنید"</string>
     <string name="onboarding_go_back_button_text" msgid="5020083846511184625">"برگشتن"</string>
     <string name="onboarding_get_started_button_text" msgid="2348061971090731336">"شروع کنید"</string>
-    <string name="delete_button_content_description" msgid="9125115327455379618">"حذف داده"</string>
+    <string name="delete_button_content_description" msgid="9125115327455379618">"حذف داده‌ها"</string>
     <string name="delete_inactive_app_data_button_content_description" msgid="5348498235281456144">"دکمه حذف داده‌های %1$s"</string>
     <string name="enter_deletion_button_content_description" msgid="416336747251264118">"ورود به حالت حذف"</string>
     <string name="exit_deletion_button_content_description" msgid="6579227028841619158">"خروج از حالت حذف"</string>
@@ -1347,7 +1347,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"تعداد قدم‌ها اکنون در Health Connect است"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"تعداد قدم‌های ردگیری‌شده توسط این دستگاه اکنون در Health Connect ذخیره می‌شوند تا برنامه‌های متصل‌شده بتوانند به آن‌ها دسترسی داشته باشند"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"سنجه‌های فعالیت جدید ردگیری شد"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"این دستگاه اکنون داده‌های فعالیت مثل تعداد قدم‌ها، مسافت، و کالری را ردیابی و ذخیره می‌کند. این داده‌ها را در Health Connect مدیریت کنید و انتخاب کنید کدام برنامه‌ها بتوانند آن‌ها را ببینند."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"این دستگاه اکنون داده‌های فعالیت مثل تعداد قدم‌ها، مسافت، و کالری را ردگیری و ذخیره می‌کند. این داده‌ها را در Health Connect مدیریت کنید و انتخاب کنید کدام برنامه‌ها می‌توانند آن‌ها را مشاهده کنند."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"برنامه‌های سلامتی شما"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"داده‌های سلامتی شما"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"اولویت‌ها"</string>
@@ -1359,7 +1359,7 @@
     <string name="empty_apps_section_title" msgid="1808646811838427261">"برنامه‌های سازگار با Health Connect را نصب کنید تا بتوانید آن‌ها را در اینجا ببینید"</string>
     <string name="empty_apps_section_link" msgid="5227373618435407625">"دیدن برنامه‌های سازگار"</string>
     <string name="see_all_connected_apps_button" msgid="4936994269737336811">"دیدن برنامه‌های سلامتی بیشتر"</string>
-    <string name="app_not_connected_summary" msgid="3898921378270235598">"متصل نیست"</string>
+    <string name="app_not_connected_summary" msgid="3898921378270235598">"متصل نشده"</string>
     <string name="connect_app_button_content_description" msgid="8652692724367722351">"برای متصل کردن این برنامه به Health Connect، کلیک کنید"</string>
     <string name="devices_screen_description" msgid="5009317766902606842">"کنترل کنید کدام دستگاه‌ها می‌توانند داده‌ها را با Health Connect همگام‌سازی کنند"</string>
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"فعال"</string>
