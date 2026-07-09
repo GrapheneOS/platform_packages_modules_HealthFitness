@@ -296,11 +296,15 @@ public class FitnessRecordUpsertHelper {
                                     recordInternal, otherModifiedRecordsChangeLogs);
                         }
 
+                        boolean wasInsertedOrUpdated = true;
                         if (isInsertRequest) {
                             if (shouldPreferNewRecord) {
                                 mTransactionManager.insertOrReplaceOnConflict(db, upsertRequest);
                             } else {
-                                mTransactionManager.insertOrIgnoreOnConflict(db, upsertRequest);
+                                long rowId =
+                                        mTransactionManager.insertOrIgnoreOnConflict(
+                                                db, upsertRequest);
+                                wasInsertedOrUpdated = (rowId != -1);
                             }
                         } else {
                             mTransactionManager.update(db, upsertRequest);
@@ -310,7 +314,7 @@ public class FitnessRecordUpsertHelper {
                         // mTransactionManager.insertOrReplaceOnConflict, therefore upsert change
                         // logs must be generated AFTER the upserts have taken places.
                         // See b/430891167
-                        if (shouldGenerateChangeLog) {
+                        if (shouldGenerateChangeLog && wasInsertedOrUpdated) {
                             upsertionChangeLogs.addRecordInfo(
                                     recordInternal.getRecordType(),
                                     recordInternal.getAppInfoId(),

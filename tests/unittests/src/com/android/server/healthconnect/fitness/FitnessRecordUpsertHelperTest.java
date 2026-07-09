@@ -137,6 +137,33 @@ public class FitnessRecordUpsertHelperTest {
     }
 
     @Test
+    public void insertRecordsUnrestricted_duplicateRecord_doesNotInsertChangeLog() {
+        UUID uuid = UUID.randomUUID();
+        mFitnessRecordUpsertHelper.insertRecordsUnrestricted(
+                List.of(
+                        RecordInternalFactory.buildStepsRecord(500, 750, 100)
+                                .setPackageName(TEST_PACKAGE_NAME)
+                                .setUuid(uuid)),
+                /* shouldGenerateChangeLog= */ true);
+
+        assertThat(mTransactionManager.count(new ReadTableRequest(ChangeLogsHelper.TABLE_NAME)))
+                .isEqualTo(1);
+
+        // Attempting to insert identical record again (with the same UUID)
+        mFitnessRecordUpsertHelper.insertRecordsUnrestricted(
+                List.of(
+                        RecordInternalFactory.buildStepsRecord(500, 750, 100)
+                                .setPackageName(TEST_PACKAGE_NAME)
+                                .setUuid(uuid)),
+                /* shouldGenerateChangeLog= */ true);
+
+        // Changelog count should remain 1 because duplicate insert is ignored and no change
+        // occurred
+        assertThat(mTransactionManager.count(new ReadTableRequest(ChangeLogsHelper.TABLE_NAME)))
+                .isEqualTo(1);
+    }
+
+    @Test
     public void insertSymptomsRecords_updateSymptomType_throwsException() {
         SymptomRecordInternal symptomRecordInternal = new SymptomRecordInternal();
         symptomRecordInternal.setSymptomType(SymptomRecord.SYMPTOM_TYPE_BRAIN_FOG);
