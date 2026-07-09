@@ -1365,7 +1365,7 @@
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Ενεργοποιήθηκε"</string>
     <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Απενεργοποιήθηκε"</string>
     <string name="devices_this_phone" msgid="2739727630674436885">"Αυτό το τηλέφωνο"</string>
-    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Πρόσβαση συσκευών"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Πρόσβαση συσκευής"</string>
     <string name="manage_device_settings" msgid="5021760675216854323">"Ρυθμίσεις <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
     <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Ενεργοποιήθηκαν <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> από <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
     <string name="device_type_unknown" msgid="3897304904166713087">"Άγνωστο"</string>

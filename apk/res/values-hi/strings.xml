@@ -52,7 +52,7 @@
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"प्राथमिकताएं"</string>
     <string name="manage_data_category_title" msgid="6328886061582616519">"डेटा मैनेज करें"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"डेटा एक्सपोर्ट और इंपोर्ट करें"</string>
-    <string name="recent_access_header" msgid="7623497371790225888">"हाल ही में डेटा ऐक्सेस करने वाले ऐप्लिकेशन"</string>
+    <string name="recent_access_header" msgid="7623497371790225888">"हाल ही में किया गया डेटा का ऐक्सेस"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"हाल ही में, किसी भी ऐप्लिकेशन ने Health Connect के डेटा को ऐक्सेस नहीं किया है"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"हाल ही में डेटा ऐक्सेस करने वाले सभी ऐप्लिकेशन देखें"</string>
     <string name="recent_access_screen_description" msgid="331101209889185402">"देखें कि पिछले 24 घंटों में किन ऐप्लिकेशन ने आपका डेटा ऐक्सेस किया है"</string>
@@ -121,13 +121,13 @@
     <string name="additional_permissions_combined_request_description" msgid="7136418603696342323">"<xliff:g id="APP_NAME">%1$s</xliff:g> को Health Connect की इन सेटिंग का भी ऐक्सेस चाहिए"</string>
     <string name="background_read_medical_combined_request_title_both_types_granted" msgid="4225111383019900451">"बैकग्राउंड में सारा डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="background_read_medical_combined_request_title_medical_granted" msgid="3988312347959547374">"स्वास्थ्य से जुड़ी जानकारी के इतिहास को बैकग्राउंड में ऐक्सेस करने की अनुमति दें"</string>
-    <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"फ़िटनेस और तंदुरुस्ती के डेटा को बैकग्राउंड में ऐक्सेस करने की अनुमति दें"</string>
+    <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"बैकग्राउंड में फ़िटनेस और तंदुरुस्ती के डेटा का ऐक्सेस"</string>
     <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"इस ऐप्लिकेशन को अनुमति दें कि यह तब भी फ़िटनेस और सेहत के डेटा और स्वास्थ्य से जुड़ी जानकारी के इतिहास को ऐक्सेस कर पाए, जब ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"इस ऐप्लिकेशन को अनुमति दें कि यह तब भी इस डेटा को ऐक्सेस कर पाए, जब ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो"</string>
     <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"इस ऐप्लिकेशन को अनुमति दें कि यह तब भी इस डेटा को ऐक्सेस कर पाए, जब ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"बैकग्राउंड में डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="background_read_combined_request_description" msgid="2423480522986545286">"जब इस ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो, तब भी इसे Health Connect का डेटा ऐक्सेस करने की अनुमति दें"</string>
-    <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"फ़िटनेस और तंदुरुस्ती का पुराना डेटा ऐक्सेस करने की अनुमति दें"</string>
+    <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"फ़िटनेस और तंदुरुस्ती के पुराने डेटा का ऐक्सेस"</string>
     <string name="history_read_medical_combined_request_description" msgid="7550922315652791771">"इस ऐप्लिकेशन को, <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> से पहले जोड़ा गया डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="history_read_medical_combined_request_description_fallback" msgid="3567968660826834911">"इस ऐप्लिकेशन को, सारा पुराना डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"पुराना डेटा ऐक्सेस करने की अनुमति दें"</string>
@@ -137,13 +137,13 @@
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"अनुमतियों के बारे में ज़्यादा पढ़ें"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"बैकग्राउंड में सारा डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"स्वास्थ्य से जुड़ी जानकारी के इतिहास को बैकग्राउंड में ऐक्सेस करने की अनुमति दें"</string>
-    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"बैकग्राउंड में फ़िटनेस और तंदुरुस्ती का डेटा ऐक्सेस करने की अनुमति दें"</string>
+    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"बैकग्राउंड में फ़िटनेस और तंदुरुस्ती के डेटा का ऐक्सेस"</string>
     <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"इस ऐप्लिकेशन को अनुमति दें कि यह तब भी फ़िटनेस और सेहत के डेटा और स्वास्थ्य से जुड़ी जानकारी के इतिहास को ऐक्सेस कर पाए, जब ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"इस ऐप्लिकेशन को अनुमति दें कि यह तब भी इस डेटा को ऐक्सेस कर पाए, जब ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"इस ऐप्लिकेशन को अनुमति दें कि यह तब भी इस डेटा को ऐक्सेस कर पाए, जब ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"बैकग्राउंड में डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="background_read_access_description" msgid="2360433029368320323">"जब इस ऐप्लिकेशन का इस्तेमाल न किया जा रहा हो, तब भी इसे Health Connect का डेटा ऐक्सेस करने की अनुमति दें"</string>
-    <string name="history_read_medical_access_title" msgid="1375462150672418692">"फ़िटनेस और तंदुरुस्ती का पुराना डेटा ऐक्सेस करने की अनुमति दें"</string>
+    <string name="history_read_medical_access_title" msgid="1375462150672418692">"फ़िटनेस और तंदुरुस्ती के पुराने डेटा का ऐक्सेस"</string>
     <string name="history_read_medical_access_description" msgid="5615959269427106141">"इस ऐप्लिकेशन को, <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> से पहले जोड़ा गया डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="history_read_medical_access_description_fallback" msgid="3888547064992673535">"इस ऐप्लिकेशन को, सारा पुराना डेटा ऐक्सेस करने की अनुमति दें"</string>
     <string name="history_read_access_title" msgid="870048398702887144">"पुराना डेटा ऐक्सेस करने की अनुमति दें"</string>
@@ -492,7 +492,7 @@
     <string name="app_perms_content_provider_24h" msgid="5977152673988158889">"पिछले 24 घंटे में ऐक्सेस किया गया"</string>
     <string name="app_access_title" msgid="7137018424885371763">"ऐप्लिकेशन को दिया गया ऐक्सेस"</string>
     <string name="connected_apps_empty_list_section_title" msgid="7684166767384190933">"ऐसा कोई ऐप्लिकेशन इंस्टॉल नहीं है जो Health Connect के साथ काम करता हो"</string>
-    <string name="additional_access_label" msgid="4645249249222528341">"अन्य ऐक्सेस"</string>
+    <string name="additional_access_label" msgid="4645249249222528341">"अन्य डेटा का ऐक्सेस"</string>
     <string name="additional_access_summary" msgid="1076197455435130191">"पुराना डेटा और बैकग्राउंड डेटा"</string>
     <string name="removed_additional_permissions_toast" msgid="3443687215509477284">"इस ऐप्लिकेशन को मिली अन्य अनुमतियां हटाई गईं"</string>
     <string name="permissions_header" msgid="6519976063360071569">"अनुमतियां"</string>
