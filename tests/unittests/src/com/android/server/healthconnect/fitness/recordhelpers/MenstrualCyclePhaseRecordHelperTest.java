@@ -27,7 +27,6 @@ import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGE
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.junit.Assume.assumeTrue;
 import static org.mockito.Mockito.mock;
 
 import android.content.ContentValues;
@@ -38,15 +37,11 @@ import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.Pair;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
@@ -64,7 +59,6 @@ import org.mockito.junit.MockitoRule;
 
 @RunWith(AndroidJUnit4.class)
 public class MenstrualCyclePhaseRecordHelperTest {
-    @Rule public final SetFlagsRule mSetFlagRule = new SetFlagsRule();
 
     @Rule
     public final PersistentTemporaryFolder mEnvironmentDataDir = new PersistentTemporaryFolder();
@@ -141,11 +135,7 @@ public class MenstrualCyclePhaseRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void populateSpecificRecordValue_returnsRecordInternal() {
-        assumeTrue(
-                "Skipping tests because cycle phases is disabled",
-                AconfigFlagHelper.isCyclePhasesEnabled());
         MenstrualCyclePhaseRecordInternal insertedRecord =
                 new MenstrualCyclePhaseRecordInternal().setPhase(PHASE_FOLLICULAR).setDayOfCycle(5);
         mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, insertedRecord);
@@ -162,11 +152,7 @@ public class MenstrualCyclePhaseRecordHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void populateSpecificRecordValue_optionalValueNotSet_containsDefaultValue() {
-        assumeTrue(
-                "Skipping tests because cycle phases is disabled",
-                AconfigFlagHelper.isCyclePhasesEnabled());
         MenstrualCyclePhaseRecordInternal insertedRecord =
                 new MenstrualCyclePhaseRecordInternal().setPhase(PHASE_LUTEAL);
         mFitnessTestUtils.insertRecords(TEST_PACKAGE_NAME, insertedRecord);

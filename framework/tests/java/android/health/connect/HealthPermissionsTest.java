@@ -55,7 +55,6 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.InstrumentationRegistry;
 import androidx.test.filters.SdkSuppress;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -337,11 +336,9 @@ public class HealthPermissionsTest {
                         Flags.deviceResource()
                                 ? Stream.of(HealthPermissions.READ_MEDICAL_DATA_DEVICES)
                                 : Stream.of(),
-                        AconfigFlagHelper.isCyclePhasesEnabled()
-                                ? Stream.of(
-                                        HealthPermissions.READ_MENSTRUAL_CYCLE_PHASE,
-                                        HealthPermissions.WRITE_MENSTRUAL_CYCLE_PHASE)
-                                : Stream.of())
+                        Stream.of(
+                                HealthPermissions.READ_MENSTRUAL_CYCLE_PHASE,
+                                HealthPermissions.WRITE_MENSTRUAL_CYCLE_PHASE))
                 .flatMap(s -> s)
                 .collect(Collectors.toSet());
     }

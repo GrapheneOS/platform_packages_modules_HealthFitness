@@ -218,7 +218,6 @@ import static android.health.connect.HealthPermissions.WRITE_VO2_MAX;
 import static android.health.connect.HealthPermissions.WRITE_WEIGHT;
 import static android.health.connect.HealthPermissions.WRITE_WHEELCHAIR_PUSHES;
 
-import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
 
@@ -494,7 +493,6 @@ public class HealthPermissionsPresenceTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_CYCLE_PHASES_FLAG)
     public void testHealthPermissions_cyclePhases_isDefined() throws Exception {
         assertPermissionsAreDefined(CYCLE_PHASES_PERMISSIONS, PermissionInfo.PROTECTION_DANGEROUS);
     }
@@ -527,7 +525,6 @@ public class HealthPermissionsPresenceTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_CYCLE_PHASES_FLAG)
     public void testGetHealthPermissions_returns_cyclePhasesPermissions() {
         assertGetHealthPermissionsReturnsPermissions(CYCLE_PHASES_PERMISSIONS);
     }

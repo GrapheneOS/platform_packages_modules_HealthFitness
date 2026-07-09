@@ -33,9 +33,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.scrollToEnd
 import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForObjectNotFound
 import android.healthconnect.testing.shared.recordfactory.RecordFactory.newEmptyMetadata
-import android.platform.test.annotations.RequiresFlagsEnabled
 import androidx.test.uiautomator.By
-import com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG
 import com.google.common.truth.Truth.assertThat
 import java.time.Duration.ofSeconds
 import java.time.LocalDate
@@ -43,7 +41,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Test
 
-@RequiresFlagsEnabled(FLAG_CYCLE_PHASES_FLAG)
 class MenstrualCyclePhaseTest : BaseDataTypeTest<MenstrualCyclePhaseRecord>() {
     private val testDate: LocalDate = LocalDate.of(2025, 11, 5)
     private val testDate11am: ZonedDateTime =

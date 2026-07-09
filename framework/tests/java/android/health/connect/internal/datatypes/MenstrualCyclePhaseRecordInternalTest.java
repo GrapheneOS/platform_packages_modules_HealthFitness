@@ -23,18 +23,11 @@ import static android.health.connect.datatypes.MenstrualCyclePhaseRecord.PHASE_U
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.junit.Assume.assumeTrue;
-
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -47,9 +40,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
 public class MenstrualCyclePhaseRecordInternalTest {
-    @Rule public final SetFlagsRule mSetFlagRule = new SetFlagsRule();
 
     @Rule
     public final AssumptionCheckerRule mSupportedHardwareRule =
@@ -59,9 +50,6 @@ public class MenstrualCyclePhaseRecordInternalTest {
 
     @Before
     public void setup() {
-        assumeTrue(
-                "Skipping tests because cycle phases is disabled",
-                AconfigFlagHelper.isCyclePhasesEnabled());
         HealthConnectMappings.resetInstanceForTesting();
     }
 

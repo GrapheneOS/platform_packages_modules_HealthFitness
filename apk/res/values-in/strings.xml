@@ -1346,7 +1346,7 @@
     <string name="native_steps_banner_review_button" msgid="2811510255869744799">"Tinjau"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Langkah kini tersedia di Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Langkah yang dilacak perangkat ini kini disimpan di Health Connect agar dapat diakses oleh aplikasi yang terhubung"</string>
-    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Metrik aktivitas baru dilacak"</string>
+    <string name="native_activity_metrics_title" msgid="8510648857459780075">"Metrik aktivitas baru mulai dilacak"</string>
     <string name="native_activity_metrics_body" msgid="2948364282881286187">"Perangkat ini sekarang melacak dan menyimpan data aktivitas seperti langkah, jarak, dan kalori. Kelola data ini di Health Connect dan pilih aplikasi yang dapat melihatnya."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Aplikasi kesehatan Anda"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Data kesehatan Anda"</string>

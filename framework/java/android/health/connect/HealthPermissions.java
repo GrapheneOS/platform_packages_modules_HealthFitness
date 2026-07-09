@@ -74,23 +74,14 @@ public final class HealthPermissions {
     })
     public @interface PermissionStatus {}
 
-    /**
-     * The permission is neither declared nor granted.
-     */
-    @Hide
-    public static final int PERMISSION_STATUS_NONE = 0;
+    /** The permission is neither declared nor granted. */
+    @Hide public static final int PERMISSION_STATUS_NONE = 0;
 
-    /**
-     * The permission is in the manifest but not yet granted.
-     */
-    @Hide
-    public static final int PERMISSION_STATUS_DECLARED = 1;
+    /** The permission is in the manifest but not yet granted. */
+    @Hide public static final int PERMISSION_STATUS_DECLARED = 1;
 
-    /**
-     * The permission is in the manifest and granted.
-     */
-    @Hide
-    public static final int PERMISSION_STATUS_GRANTED_AND_DECLARED = 2;
+    /** The permission is in the manifest and granted. */
+    @Hide public static final int PERMISSION_STATUS_GRANTED_AND_DECLARED = 2;
 
     /**
      * The permission is granted but not declared in the manifest.
@@ -98,12 +89,9 @@ public final class HealthPermissions {
      * <p>This status is possible for apps sharing the same UID as apps granting a permission but
      * not declaring the permission themselves.
      */
-    @Hide
-    public static final int PERMISSION_STATUS_GRANTED_NOT_DECLARED = 3;
+    @Hide public static final int PERMISSION_STATUS_GRANTED_NOT_DECLARED = 3;
 
-    /**
-     * Returns a string representation of the given {@code status}.
-     */
+    /** Returns a string representation of the given {@code status}. */
     @Hide
     public static String permissionStatusToString(@PermissionStatus int status) {
         switch (status) {
@@ -1968,9 +1956,7 @@ public final class HealthPermissions {
 
     private HealthPermissions() {}
 
-    /**
-     * Returns all medical permissions (read and write).
-     */
+    /** Returns all medical permissions (read and write). */
     @Hide
     public static Set<String> getAllMedicalPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
@@ -2004,9 +1990,7 @@ public final class HealthPermissions {
         return permissions;
     }
 
-    /**
-     * Returns all fitness permissions (read and write).
-     */
+    /** Returns all fitness permissions (read and write). */
     @Hide
     public static Set<String> getAllFitnessPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
@@ -2025,9 +2009,7 @@ public final class HealthPermissions {
                 .collect(Collectors.toSet());
     }
 
-    /**
-     * Returns all additional permissions.
-     */
+    /** Returns all additional permissions. */
     @Hide
     public static Set<String> getAllAdditionalPermissions() {
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
@@ -2070,9 +2052,7 @@ public final class HealthPermissions {
         return permissions;
     }
 
-    /**
-     * Returns a set of dataCategories for which this package has WRITE permissions
-     */
+    /** Returns a set of dataCategories for which this package has WRITE permissions */
     @Hide
     @NonNull
     public static Set<Integer> getDataCategoriesWithWritePermissionsForPackage(
@@ -2117,9 +2097,7 @@ public final class HealthPermissions {
         return dataCategoriesWithPermissions;
     }
 
-    /**
-     * Returns true if this package has at least one granted WRITE permission for this category.
-     */
+    /** Returns true if this package has at least one granted WRITE permission for this category. */
     @Hide
     public static boolean getPackageHasWriteHealthPermissionsForCategory(
             @NonNull PackageInfo packageInfo,
@@ -2141,8 +2119,6 @@ public final class HealthPermissions {
         return switch (permission) {
             case READ_NICOTINE_INTAKE, WRITE_NICOTINE_INTAKE -> Flags.smoking();
             case READ_MEDICAL_DATA_DEVICES -> Flags.deviceResource();
-            case READ_MENSTRUAL_CYCLE_PHASE, WRITE_MENSTRUAL_CYCLE_PHASE ->
-                    AconfigFlagHelper.isCyclePhasesEnabled();
             case WRITE_DEVICE_UDI -> Flags.deviceUdi();
             default -> true;
         };

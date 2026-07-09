@@ -512,20 +512,17 @@ public class DataTypeDescriptors {
                                         READ_CERVICAL_MUCUS,
                                         WRITE_CERVICAL_MUCUS)
                                 .build(),
-                        AconfigFlagHelper.isCyclePhasesEnabled()
-                                ? DataTypeDescriptor.builder()
-                                        .setRecordTypeIdentifier(RECORD_TYPE_MENSTRUAL_CYCLE_PHASE)
-                                        .setDataCategory(HealthDataCategory.CYCLE_TRACKING)
-                                        .setRecordClass(MenstrualCyclePhaseRecord.class)
-                                        .setRecordInternalClass(
-                                                MenstrualCyclePhaseRecordInternal.class)
-                                        .setRecordTypeSensitivity(RecordTypeSensitivity.INSENSITIVE)
-                                        .addPermissionCategory(
-                                                HealthPermissionCategory.MENSTRUAL_CYCLE_PHASE,
-                                                READ_MENSTRUAL_CYCLE_PHASE,
-                                                WRITE_MENSTRUAL_CYCLE_PHASE)
-                                        .build()
-                                : null,
+                        DataTypeDescriptor.builder()
+                                .setRecordTypeIdentifier(RECORD_TYPE_MENSTRUAL_CYCLE_PHASE)
+                                .setDataCategory(HealthDataCategory.CYCLE_TRACKING)
+                                .setRecordClass(MenstrualCyclePhaseRecord.class)
+                                .setRecordInternalClass(MenstrualCyclePhaseRecordInternal.class)
+                                .setRecordTypeSensitivity(RecordTypeSensitivity.INSENSITIVE)
+                                .addPermissionCategory(
+                                        HealthPermissionCategory.MENSTRUAL_CYCLE_PHASE,
+                                        READ_MENSTRUAL_CYCLE_PHASE,
+                                        WRITE_MENSTRUAL_CYCLE_PHASE)
+                                .build(),
                         Flags.smoking() && AconfigFlagHelper.isNicotineIntakeEnabled()
                                 ? DataTypeDescriptor.builder()
                                         .setRecordTypeIdentifier(RECORD_TYPE_NICOTINE_INTAKE)

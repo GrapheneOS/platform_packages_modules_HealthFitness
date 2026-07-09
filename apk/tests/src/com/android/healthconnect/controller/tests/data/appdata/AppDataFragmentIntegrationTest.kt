@@ -26,9 +26,6 @@ import android.health.connect.RecordTypeInfoResponse
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
-import android.platform.test.flag.junit.SetFlagsRule
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
 import androidx.preference.PreferenceCategory
@@ -76,7 +73,6 @@ import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.utils.logging.AppDataElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.beta.Flags.FLAG_ENTRIES_PAGINATION
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -112,7 +108,6 @@ class AppDataFragmentIntegrationTest {
     @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val instantTaskExecutorRule = InstantTaskExecutorRule()
     @get:Rule val fakeUseCaseRule = FakeUseCaseRule()
-    @get:Rule val setFlagsRule = SetFlagsRule()
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @BindValue val manager: HealthConnectManager = mock()
@@ -250,7 +245,6 @@ class AppDataFragmentIntegrationTest {
     }
 
     @Test
-    @DisableFlags(FLAG_ENTRIES_PAGINATION)
     fun navigatesToAppEntries() = runTest {
         mockData(
             listOf(
@@ -281,37 +275,6 @@ class AppDataFragmentIntegrationTest {
     }
 
     @Test
-    @EnableFlags(FLAG_ENTRIES_PAGINATION)
-    fun navigatesToEntries_paginationEnabled() = runTest {
-        mockData(
-            listOf(
-                FitnessPermissionType.DISTANCE,
-                FitnessPermissionType.EXERCISE,
-                FitnessPermissionType.STEPS,
-                FitnessPermissionType.MENSTRUATION,
-                FitnessPermissionType.SEXUAL_ACTIVITY,
-            )
-        )
-        launchFragment<AppDataFragment>(
-                Bundle().apply {
-                    putString(Intent.EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
-                    putString(Constants.EXTRA_APP_NAME, TEST_APP_NAME)
-                }
-            ) {
-                navHostController.setGraph(R.navigation.app_data_nav_graph)
-                Navigation.setViewNavController(this.requireView(), navHostController)
-            }
-            .use {
-                onView(withText("Steps")).check(matches(isDisplayed()))
-                onView(withText("Steps")).perform(click())
-                verify(healthConnectLogger)
-                    .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
-                assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.entriesFragment)
-            }
-    }
-
-    @Test
-    @DisableFlags(FLAG_ENTRIES_PAGINATION)
     fun navigatesToMedicalAppEntries() = runTest {
         mockData(listOf(MedicalPermissionType.VACCINES))
         launchFragment<AppDataFragment>(
@@ -330,28 +293,6 @@ class AppDataFragmentIntegrationTest {
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.appEntriesFragment)
-            }
-    }
-
-    @Test
-    @EnableFlags(FLAG_ENTRIES_PAGINATION)
-    fun navigatesToMedicalAppEntries_paginationEnabled() = runTest {
-        mockData(listOf(MedicalPermissionType.VACCINES))
-        launchFragment<AppDataFragment>(
-                Bundle().apply {
-                    putString(Intent.EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME)
-                    putString(Constants.EXTRA_APP_NAME, TEST_APP_NAME)
-                }
-            ) {
-                navHostController.setGraph(R.navigation.app_data_nav_graph)
-                Navigation.setViewNavController(this.requireView(), navHostController)
-            }
-            .use {
-                onView(withText("Vaccines")).check(matches(isDisplayed()))
-                onView(withText("Vaccines")).perform(click())
-                verify(healthConnectLogger)
-                    .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
-                assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.entriesFragment)
             }
     }
 
