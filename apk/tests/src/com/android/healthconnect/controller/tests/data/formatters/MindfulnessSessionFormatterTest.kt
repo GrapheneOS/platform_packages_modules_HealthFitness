@@ -88,7 +88,7 @@ class MindfulnessSessionFormatterTest {
                     dataType = MindfulnessSessionRecord::class,
                     notes = null,
                     route = null,
-                    isClickable = false,
+                    isClickable = true,
                 )
             )
     }
@@ -119,7 +119,7 @@ class MindfulnessSessionFormatterTest {
                     dataType = MindfulnessSessionRecord::class,
                     notes = "foo-notes",
                     route = null,
-                    isClickable = false,
+                    isClickable = true,
                 )
             )
     }
