@@ -130,11 +130,6 @@ public final class AconfigFlagHelper {
         return Flags.deviceDataProvidersApi() && isDbFlagEnabled(DB_VERSION_DEVICE_DATA_PROVIDERS);
     }
 
-    /** Returns a boolean indicating whether Cycle Phases data type is enabled. */
-    public static boolean isCyclePhasesEnabled() {
-        return Flags.cyclePhasesFlag();
-    }
-
     /** Returns a boolean indicating whether Device UDI feature is enabled. */
     public static boolean isDeviceUdiEnabled() {
         return Flags.deviceUdi() && isDbFlagEnabled(DB_VERSION_DEVICE_UDI);

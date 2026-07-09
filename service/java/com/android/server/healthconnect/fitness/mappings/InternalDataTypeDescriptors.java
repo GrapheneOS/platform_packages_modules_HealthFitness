@@ -313,16 +313,12 @@ public class InternalDataTypeDescriptors {
                         .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_CERVICAL_MUCUS)
                         .setLoggingEnum(HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CERVICAL_MUCUS)
                         .build(),
-                AconfigFlagHelper.isCyclePhasesEnabled()
-                        ? InternalDataTypeDescriptor.builder()
-                                .setRecordTypeIdentifier(RECORD_TYPE_MENSTRUAL_CYCLE_PHASE)
-                                .setRecordHelper(new MenstrualCyclePhaseRecordHelper())
-                                .setRecordTypeIdForUuid(
-                                        RECORD_TYPE_ID_FOR_UUID_MENSTRUAL_CYCLE_PHASE)
-                                .setLoggingEnum(
-                                        HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CYCLE_PHASES)
-                                .build()
-                        : null,
+                InternalDataTypeDescriptor.builder()
+                        .setRecordTypeIdentifier(RECORD_TYPE_MENSTRUAL_CYCLE_PHASE)
+                        .setRecordHelper(new MenstrualCyclePhaseRecordHelper())
+                        .setRecordTypeIdForUuid(RECORD_TYPE_ID_FOR_UUID_MENSTRUAL_CYCLE_PHASE)
+                        .setLoggingEnum(HEALTH_CONNECT_API_INVOKED__DATA_TYPE_ONE__CYCLE_PHASES)
+                        .build(),
                 InternalDataTypeDescriptor.builder()
                         .setRecordTypeIdentifier(RECORD_TYPE_CYCLING_PEDALING_CADENCE)
                         .setRecordHelper(new CyclingPedalingCadenceRecordHelper())

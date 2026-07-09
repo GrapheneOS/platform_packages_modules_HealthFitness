@@ -26,19 +26,12 @@ import static com.android.server.healthconnect.backuprestore.ProtoTestData.gener
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assume.assumeTrue;
 
 import android.annotation.SuppressLint;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.CheckFlagsRule;
-import android.platform.test.flag.junit.DeviceFlagsValueProvider;
-import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.BloodPressure;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.InstantRecord;
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.IntervalRecord;
@@ -46,7 +39,6 @@ import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.R
 import com.android.server.healthconnect.proto.backuprestore.BackupRestoreProto.Steps;
 
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -54,10 +46,6 @@ import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
 public final class RecordProtoConverterTest {
-    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
-
-    @Rule
-    public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
 
     private RecordProtoConverter mConverter;
     private HealthConnectMappings mHealthConnectMappings;
@@ -71,9 +59,7 @@ public final class RecordProtoConverterTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_CYCLE_PHASES_FLAG)
     public void canConvertEveryRecordType() throws Exception {
-        assumeTrue(AconfigFlagHelper.isCyclePhasesEnabled());
         for (int recordTypeId : mHealthConnectMappings.getAllRecordTypeIdentifiers()) {
             var recordProto = generateRecord(recordTypeId);
             var recordInternal = mConverter.toRecordInternal(recordProto);
