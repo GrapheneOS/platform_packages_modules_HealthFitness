@@ -484,7 +484,7 @@ class NewEntriesViewModelTest {
     }
 
     @Test
-    fun getDeletionType_allSelectedNoDeselectedItems_returnsAllInDeletion() = runTest {
+    fun getDeletionType_allLoadedNoneSelected_returnsNoneInDeletion() = runTest {
         backgroundScope.launch { viewModel.entriesFragmentState.collect {} }
 
         val selectedDate = Instant.ofEpochMilli(timeSource.currentTimeMillis())
@@ -499,16 +499,68 @@ class NewEntriesViewModelTest {
         viewModel.switchToDeletionMode()
         viewModel.updateLoadedEntries(listOf(FORMATTED_STEPS, FORMATTED_STEPS_2))
         viewModel.markEndOfPaginationReached()
-        viewModel.selectAll(true)
+        // Don't toggle to not add anything to selection state
 
         val deletionType = viewModel.getDeletionType() as DeletionType.DeleteEntries
-        assertThat(deletionType.idsToDataTypes)
-            .containsExactly("test_id", StepsRecord::class, "test_id_2", StepsRecord::class)
+        assertThat(deletionType.idsToDataTypes).isEmpty()
         assertThat(deletionType.totalEntries).isEqualTo(2)
         assertThat(deletionType.period).isEqualTo(DateNavigationPeriod.PERIOD_DAY)
         assertThat(deletionType.startTime).isEqualTo(selectedDate)
         assertThat(deletionType.packageName).isNull()
     }
+
+    @Test
+    fun getDeletionType_allSelectedNoDeselectedItems_endOfPagination_returnsAllInDeletion() =
+        runTest {
+            backgroundScope.launch { viewModel.entriesFragmentState.collect {} }
+
+            val selectedDate = Instant.ofEpochMilli(timeSource.currentTimeMillis())
+            viewModel.loadEntries(
+                packageName = null,
+                selectedDate = selectedDate,
+                period = DateNavigationPeriod.PERIOD_DAY,
+                permissionType = FitnessPermissionType.STEPS,
+            )
+            advanceUntilIdle()
+
+            viewModel.switchToDeletionMode()
+            viewModel.updateLoadedEntries(listOf(FORMATTED_STEPS, FORMATTED_STEPS_2))
+            viewModel.markEndOfPaginationReached()
+            viewModel.selectAll(true)
+
+            val deletionType = viewModel.getDeletionType() as DeletionType.DeleteEntries
+            assertThat(deletionType.idsToDataTypes)
+                .containsExactly("test_id", StepsRecord::class, "test_id_2", StepsRecord::class)
+            assertThat(deletionType.totalEntries).isEqualTo(2)
+            assertThat(deletionType.period).isEqualTo(DateNavigationPeriod.PERIOD_DAY)
+            assertThat(deletionType.startTime).isEqualTo(selectedDate)
+            assertThat(deletionType.packageName).isNull()
+        }
+
+    @Test
+    fun getDeletionType_allSelectedNoDeselectedItems_paginationNotEnded_totalIsLoadedEntries() =
+        runTest {
+            backgroundScope.launch { viewModel.entriesFragmentState.collect {} }
+
+            val selectedDate = Instant.ofEpochMilli(timeSource.currentTimeMillis())
+            viewModel.loadEntries(
+                packageName = null,
+                selectedDate = selectedDate,
+                period = DateNavigationPeriod.PERIOD_DAY,
+                permissionType = FitnessPermissionType.STEPS,
+            )
+            advanceUntilIdle()
+
+            viewModel.switchToDeletionMode()
+            viewModel.updateLoadedEntries(listOf(FORMATTED_STEPS))
+            // We explicitly don't call markEndOfPaginationReached as there are records
+            // in the next pages
+            viewModel.selectAll(true)
+
+            val deletionType = viewModel.getDeletionType() as DeletionType.DeleteEntries
+            assertThat(deletionType.idsToDataTypes).containsExactly("test_id", StepsRecord::class)
+            assertThat(deletionType.totalEntries).isEqualTo(1)
+        }
 
     @Test
     fun getDeletionType_allSelectedWithDeselectedItems_loadsRestOfEntries() = runTest {
