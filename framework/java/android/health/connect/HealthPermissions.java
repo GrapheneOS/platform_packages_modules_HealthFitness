@@ -2073,7 +2073,7 @@ public final class HealthPermissions {
                     int dataCategory =
                             HealthConnectMappings.getInstance()
                                     .getHealthDataCategoryForWritePermission(currPerm);
-                    if (dataCategory >= 0) {
+                    if (dataCategory != HealthDataCategory.UNKNOWN) {
                         dataCategoriesWithPermissions.add(dataCategory);
                     }
                 }
@@ -2088,7 +2088,7 @@ public final class HealthPermissions {
                 int dataCategory =
                         HealthConnectMappings.getInstance()
                                 .getHealthDataCategoryForWritePermission(currPerm);
-                if (dataCategory >= 0) {
+                if (dataCategory != HealthDataCategory.UNKNOWN) {
                     dataCategoriesWithPermissions.add(dataCategory);
                 }
             }
