@@ -747,7 +747,7 @@ public class DeviceDataSourcesHelperTest {
                                         .build())));
 
         List<Integer> advertisedDataTypes =
-                mDeviceDataSourcesHelper.getAdvertisedDataTypes(TEST_APP_PACKAGE, deviceInfoId);
+                mDeviceDataSourcesHelper.getAdvertisedDataTypes(TEST_APP_PACKAGE, appInfoId);
 
         assertThat(advertisedDataTypes)
                 .containsExactly(
