@@ -24,6 +24,7 @@ import android.health.connect.DeviceDataProviderInfo;
 import android.health.connect.DeviceDataSourceInfo;
 import android.health.connect.HealthApp;
 import android.health.connect.HealthDataCategory;
+import android.health.connect.MatchmakingRequest;
 import android.health.connect.common.PermissionUtils;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Record;
@@ -52,9 +53,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/**
- * Manages the logic for determining and displaying matching data sources for a calling app.
- */
+/** Manages the logic for determining and displaying matching data sources for a calling app. */
 @Hide
 public final class MatchmakingManager {
     private static final String TAG = MatchmakingManager.class.getSimpleName();
@@ -114,7 +113,9 @@ public final class MatchmakingManager {
             Set<Class<? extends Record>> recordTypes,
             String packageName,
             Set<DataOrigin> includeDataSources,
-            Set<DataOrigin> excludeDataSources) {
+            Set<DataOrigin> excludeDataSources,
+            @MatchmakingRequest.MatchmakingMode int matchmakingMode) {
+
         if (!includeDataSources.isEmpty() && !excludeDataSources.isEmpty()) {
             throw new IllegalArgumentException(
                     "Cannot set both includeDataSources and excludeDataSources");
@@ -126,21 +127,31 @@ public final class MatchmakingManager {
                 filterDataSourceByVisibility(excludeDataSources, packageName);
 
         synchronized (this) {
-            Set<String> writePermissions = getWritePermissionsToMatch(recordTypes, packageName);
-            if (writePermissions.isEmpty()) {
+            Set<String> permissions =
+                    getPermissionsToMatch(recordTypes, packageName, matchmakingMode);
+            if (permissions.isEmpty()) {
                 return Map.of();
             }
-            return getAllAvailableWritingApps(
-                    writePermissions,
+            return getAllAvailableApps(
+                    permissions,
                     packageName,
                     includeDataSourcesFiltered,
                     excludeDataSourcesFiltered);
         }
     }
 
+    /**
+     * Returns all matching applications for a given package name based on its granted permissions
+     * and a set of specified record types.
+     */
     public Map<String, Set<String>> fetchMatchingApps(
             Set<Class<? extends Record>> recordTypes, String packageName) {
-        return fetchMatchingApps(recordTypes, packageName, Set.of(), Set.of());
+        return fetchMatchingApps(
+                recordTypes,
+                packageName,
+                Set.of(),
+                Set.of(),
+                MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
     }
 
     /**
@@ -173,7 +184,11 @@ public final class MatchmakingManager {
                     "Cannot set both includeDataSources and excludeDataSources");
         }
         synchronized (this) {
-            Set<String> writePermissions = getWritePermissionsToMatch(recordTypes, packageName);
+            Set<String> writePermissions =
+                    getPermissionsToMatch(
+                            recordTypes,
+                            packageName,
+                            MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
             if (writePermissions.isEmpty()) {
                 return Map.of();
             }
@@ -224,15 +239,21 @@ public final class MatchmakingManager {
                 .collect(Collectors.toSet());
     }
 
-    private Set<String> getWritePermissionsToMatch(
-            Set<Class<? extends Record>> recordTypes, String packageName) {
-        Set<String> readPermissions = getReadPermissionsToMatch(recordTypes, packageName);
-        return mapToWritePermissions(readPermissions);
+    private Set<String> getPermissionsToMatch(
+            Set<Class<? extends Record>> recordTypes,
+            String packageName,
+            @MatchmakingRequest.MatchmakingMode int matchmakingMode) {
+        Set<String> callerPermissions =
+                getCallerPermissionsToMatch(recordTypes, packageName, matchmakingMode);
+        return mapPermissions(callerPermissions, matchmakingMode);
     }
 
-    private Set<String> getReadPermissionsToMatch(
-            Set<Class<? extends Record>> recordTypes, String packageName) {
-        Set<String> readPermissionsFilter =
+    private Set<String> getCallerPermissionsToMatch(
+            Set<Class<? extends Record>> recordTypes,
+            String packageName,
+            @MatchmakingRequest.MatchmakingMode int matchmakingMode) {
+        boolean isRead = matchmakingMode == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS;
+        Set<String> permissionsFilter =
                 recordTypes.stream()
                         .map(mHealthConnectMappings::getRecordType)
                         .flatMap(
@@ -241,37 +262,55 @@ public final class MatchmakingManager {
                                                 .getHealthPermissionCategoriesForRecordType(
                                                         recordType)
                                                 .stream())
-                        .map(mHealthConnectMappings::getHealthReadPermission)
+                        .map(
+                                category ->
+                                        isRead
+                                                ? mHealthConnectMappings.getHealthReadPermission(
+                                                        category)
+                                                : mHealthConnectMappings.getHealthWritePermission(
+                                                        category))
                         .collect(Collectors.toSet());
-        return getReadPermissions(readPermissionsFilter, packageName);
+        return getGrantedPermissions(permissionsFilter, packageName, isRead);
     }
 
-    private synchronized Set<String> getReadPermissions(
-            Set<String> permissionFilter, String packageName) {
+    private synchronized Set<String> getGrantedPermissions(
+            Set<String> permissionFilter, String packageName, boolean isRead) {
         return mHealthConnectPermissionHelper
                 .getGrantedHealthPermissions(packageName, mUserContext.getUser())
                 .stream()
-                .filter(mHealthConnectMappings::isReadPermission)
+                .filter(
+                        permission ->
+                                isRead
+                                        ? mHealthConnectMappings.isReadPermission(permission)
+                                        : mHealthConnectMappings.isWritePermission(permission))
                 .filter(
                         permission ->
                                 permissionFilter.isEmpty() || permissionFilter.contains(permission))
                 .collect(Collectors.toSet());
     }
 
-    private Set<String> mapToWritePermissions(Set<String> readPermissions) {
-        return readPermissions.stream()
-                .map(mHealthConnectMappings::getWritePermissionForReadPermission)
+    private Set<String> mapPermissions(
+            Set<String> permissions, @MatchmakingRequest.MatchmakingMode int matchmakingMode) {
+        boolean mapToRead = matchmakingMode == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS;
+        return permissions.stream()
+                .map(
+                        permission ->
+                                mapToRead
+                                        ? mHealthConnectMappings
+                                                .getReadPermissionForWritePermission(permission)
+                                        : mHealthConnectMappings
+                                                .getWritePermissionForReadPermission(permission))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
 
     private Set<DataOrigin> filterDataSourceByVisibility(
-            Set<DataOrigin> dataSourceList, String readingAppPackageName) {
+            Set<DataOrigin> dataSourceList, String callerPackageName) {
         return dataSourceList.stream()
                 .filter(
                         dataOrigin ->
                                 mPackageInfoUtils.hasPackageVisibility(
-                                        readingAppPackageName,
+                                        callerPackageName,
                                         dataOrigin.getPackageName(),
                                         mUserContext.getUser(),
                                         mUserContext))
@@ -279,50 +318,50 @@ public final class MatchmakingManager {
     }
 
     /**
-     * Retrieves a {@link Map} of all available writing apps and their grantable permissions that
-     * match the matchmaking criteria.
+     * Retrieves a {@link Map} of all available apps and their grantable permissions that match the
+     * matchmaking criteria.
      *
-     * @param writePermissions A {@link Set} of write permissions({@link String}) for which to check
-     *     matches
-     * @param readingAppPackageName The calling app package name
+     * @param permissions A {@link Set} of permissions ({@link String}) for which to check matches
+     * @param callerPackageName The calling app package name
      * @param includeDataSources A filtered {@link Set} of {@link DataOrigin} to include in the
-     *     matchmaking checks, that the {@code readingAppPackageName} has visibility over.
+     *     matchmaking checks, that the {@code callerPackageName} has visibility over.
      * @param excludeDataSources A filtered {@link Set} of {@link DataOrigin} to exclude from the
-     *     matchmaking checks, that the {@code readingAppPackageName} has visibility over. {@code
+     *     matchmaking checks, that the {@code callerPackageName} has visibility over. {@code
      *     includeDataSources} and {@code excludeDataSources} cannot both be set simultaneously.
-     * @return A {link Map} where keys are the package names of available writing apps, and values
-     *     are a {@link Set} of their grantable write permissions.
+     * @return A {@link Map} where keys are the package names of available apps, and values are a
+     *     {@link Set} of their grantable permissions.
      */
-    private synchronized Map<String, Set<String>> getAllAvailableWritingApps(
-            Set<String> writePermissions,
-            String readingAppPackageName,
+    private synchronized Map<String, Set<String>> getAllAvailableApps(
+            Set<String> permissions,
+            String callerPackageName,
             Set<DataOrigin> includeDataSources,
             Set<DataOrigin> excludeDataSources) {
-        if (writePermissions.isEmpty()) {
+        if (permissions.isEmpty()) {
             return Map.of();
         }
 
-        List<String> callerUidPackagesList = AconfigFlagHelper.isSharedUidSupportEnabled()
-                ? Arrays.asList(
-                        PermissionUtils.getPackagesWithSharedUid(
-                                mUserContext.getPackageManager(), readingAppPackageName))
-                : List.of(readingAppPackageName);
+        List<String> callerUidPackagesList =
+                AconfigFlagHelper.isSharedUidSupportEnabled()
+                        ? Arrays.asList(
+                                PermissionUtils.getPackagesWithSharedUid(
+                                        mUserContext.getPackageManager(), callerPackageName))
+                        : List.of(callerPackageName);
 
-        return getCompatibleApps(writePermissions).stream()
+        return getCompatibleApps(permissions).stream()
                 .filter(packageInfo -> !callerUidPackagesList.contains(packageInfo.packageName))
                 .filter(includeExcludeFilter(includeDataSources, excludeDataSources))
                 .map(
                         packageInfo -> {
                             Set<String> unpausedPermissions =
                                     getUnpausedPermissions(
-                                            writePermissions,
-                                            readingAppPackageName,
+                                            permissions,
+                                            callerPackageName,
                                             packageInfo.packageName);
                             if (unpausedPermissions.isEmpty()) {
                                 return Map.entry(packageInfo.packageName, Set.<String>of());
                             }
                             Set<String> grantablePermissions =
-                                    allGrantableWritePermission(unpausedPermissions, packageInfo);
+                                    allGrantablePermissions(unpausedPermissions, packageInfo);
                             return Map.entry(packageInfo.packageName, grantablePermissions);
                         })
                 .filter(entry -> !entry.getValue().isEmpty())
@@ -376,7 +415,7 @@ public final class MatchmakingManager {
      *
      * @param writePermissions A {@link Set} of write permissions({@link String}) for which to check
      *     matches
-     * @param readingAppPackageName The calling app package name
+     * @param callerPackageName The calling app package name
      * @param includeDataSources A filtered {@link Set} of {@link DataOrigin} to include in the
      *     matchmaking checks.
      * @param excludeDataSources A filtered {@link Set} of {@link DataOrigin} to exclude from the
@@ -389,7 +428,7 @@ public final class MatchmakingManager {
      */
     private synchronized Map<String, Set<String>> getAllAvailableWritingDevicesMap(
             Set<String> writePermissions,
-            String readingAppPackageName,
+            String callerPackageName,
             Set<DataOrigin> includeDataSources,
             Set<DataOrigin> excludeDataSources,
             boolean recordTypesExplicitlyRequested) {
@@ -417,7 +456,7 @@ public final class MatchmakingManager {
                             Set<String> unpausedWritePermissionsForDevice =
                                     getUnpausedPermissionsForDevice(
                                             writePermissionsForDevice,
-                                            readingAppPackageName,
+                                            callerPackageName,
                                             deviceDataSourceInfo);
 
                             return Map.entry(
@@ -518,7 +557,7 @@ public final class MatchmakingManager {
 
     @VisibleForTesting
     Set<String> getUnpausedPermissions(
-            Set<String> permissions, String readingAppPackageName, String matchingPackageName) {
+            Set<String> permissions, String callerPackageName, String matchingPackageName) {
         Set<Integer> categories =
                 AconfigFlagHelper.isMatchmakingReadsEnabled()
                         ? getUniqueCategories(permissions)
@@ -529,9 +568,7 @@ public final class MatchmakingManager {
                         .filter(
                                 category ->
                                         !mMatchmakingDenialStateManager.isMatchmakingPaused(
-                                                readingAppPackageName,
-                                                matchingPackageName,
-                                                category))
+                                                callerPackageName, matchingPackageName, category))
                         .collect(Collectors.toSet());
 
         Function<String, Integer> permissionToCategoryMapper =
@@ -548,25 +585,24 @@ public final class MatchmakingManager {
     }
 
     private Set<String> getUnpausedPermissionsForDevice(
-            Set<String> permissions, String readingAppPackageName, DeviceDataSourceInfo device) {
+            Set<String> permissions, String callerPackageName, DeviceDataSourceInfo device) {
         return getUnpausedPermissions(
-                permissions, readingAppPackageName, device.getDeviceDataOrigin().getPackageName());
+                permissions, callerPackageName, device.getDeviceDataOrigin().getPackageName());
     }
 
-    private Set<String> allGrantableWritePermission(
-            Set<String> writePermissions, PackageInfo packageInfo) {
-        Set<String> permissionsToCheck = packageInfo.requestedPermissions != null
-                ? new HashSet<>(Arrays.asList(packageInfo.requestedPermissions))
-                : Set.of();
+    private Set<String> allGrantablePermissions(Set<String> permissions, PackageInfo packageInfo) {
+        Set<String> permissionsToCheck =
+                packageInfo.requestedPermissions != null
+                        ? new HashSet<>(Arrays.asList(packageInfo.requestedPermissions))
+                        : Set.of();
         return permissionsToCheck.stream()
-                .filter(writePermissionFilter(writePermissions, packageInfo))
+                .filter(permissionFilter(permissions, packageInfo))
                 .collect(Collectors.toSet());
     }
 
-    private Predicate<String> writePermissionFilter(
-            Set<String> writePermissions, PackageInfo packageInfo) {
+    private Predicate<String> permissionFilter(Set<String> permissions, PackageInfo packageInfo) {
         return permission ->
-                writePermissions.contains(permission)
+                permissions.contains(permission)
                         && isDenied(packageInfo, permission)
                         && !isUserFixed(packageInfo, permission);
     }
@@ -584,8 +620,7 @@ public final class MatchmakingManager {
         return (flags & PackageManager.FLAG_PERMISSION_USER_FIXED) != 0;
     }
 
-    private boolean hasDeclaredAnyOfPermissions(
-            PackageInfo packageInfo, Set<String> permissions) {
+    private boolean hasDeclaredAnyOfPermissions(PackageInfo packageInfo, Set<String> permissions) {
         if (packageInfo.requestedPermissions == null) {
             return false;
         }
@@ -597,7 +632,7 @@ public final class MatchmakingManager {
         return false;
     }
 
-    private synchronized List<PackageInfo> getCompatibleApps(Set<String> writePermissions) {
+    private synchronized List<PackageInfo> getCompatibleApps(Set<String> permissions) {
         Set<String> validPackageNames =
                 mHealthConnectPermissionHelper
                         .getHealthAppsWithoutPermissionCheck(mUserContext.getUser())
@@ -607,11 +642,12 @@ public final class MatchmakingManager {
 
         List<PackageInfo> result = new ArrayList<>();
         for (String packageName : validPackageNames) {
-            PackageInfo info = mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(
-                    packageName, mUserContext.getUser(), mUserContext);
+            PackageInfo info =
+                    mPackageInfoUtils.getPackageInfoWithPermissionsAsUser(
+                            packageName, mUserContext.getUser(), mUserContext);
             if (info != null
                     && !isSystemApp(info.packageName)
-                    && hasDeclaredAnyOfPermissions(info, writePermissions)) {
+                    && hasDeclaredAnyOfPermissions(info, permissions)) {
                 result.add(info);
             }
         }

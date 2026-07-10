@@ -16,7 +16,6 @@
 
 package android.health.connect.internal.datatypes.utils;
 
-import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.HealthPermissions.READ_EXERCISE_ROUTES;
 import static android.health.connect.HealthPermissions.WRITE_EXERCISE_ROUTE;
 
@@ -56,6 +55,7 @@ public final class HealthConnectMappings {
     private final ArrayMap<Integer, Set<Integer>> mRecordIdToPermissionCategoriesMap;
     private final ArrayMap<Integer, String> mPermissionCategoryToReadPermissionMap;
     private final ArrayMap<String, Integer> mReadPermissionToPermissionCategoryMap;
+    private final ArrayMap<String, Integer> mWritePermissionToPermissionCategoryMap;
     private final ArrayMap<Integer, String> mPermissionCategoryToWritePermissionMap;
     private final ArrayMap<String, Integer> mWritePermissionToDataCategoryMap;
     private final ArrayMap<String, Integer> mReadPermissionToDataCategoryMap;
@@ -108,6 +108,8 @@ public final class HealthConnectMappings {
                 createPermissionCategoryToWritePermissionMap(dataTypeDescriptors);
         mReadPermissionToPermissionCategoryMap =
                 createReadPermissionToPermissionCategoryMap(dataTypeDescriptors);
+        mWritePermissionToPermissionCategoryMap =
+                createWritePermissionToPermissionCategoryMap(dataTypeDescriptors);
         mWritePermissionToDataCategoryMap =
                 createWritePermissionToDataCategoryMap(dataTypeDescriptors);
         mReadPermissionToDataCategoryMap =
@@ -235,13 +237,26 @@ public final class HealthConnectMappings {
     }
 
     /**
-     * @return {@link HealthPermissionCategory} for a READ {@code permissionName}. -1 if permission
-     *     category for {@code permissionName} is not found (or if {@code permissionName} is WRITE)
+     * @return {@link HealthPermissionCategory} for a READ {@code permissionName}. {@link
+     *     HealthPermissionCategory#UNKNOWN} if permission category for {@code permissionName} is
+     *     not found (or if {@code permissionName} is WRITE)
      */
     @Hide
     @HealthPermissionCategory.Type
     public int getHealthPermissionCategoryForReadPermission(@Nullable String permissionName) {
-        return mReadPermissionToPermissionCategoryMap.getOrDefault(permissionName, DEFAULT_INT);
+        return mReadPermissionToPermissionCategoryMap.getOrDefault(
+                permissionName, HealthPermissionCategory.UNKNOWN);
+    }
+
+    /**
+     * @return a permission category for given write permission or {@link
+     *     HealthPermissionCategory#UNKNOWN} if there is no corresponding category.
+     */
+    @Hide
+    @HealthPermissionCategory.Type
+    public int getHealthPermissionCategoryForWritePermission(@Nullable String permissionName) {
+        return mWritePermissionToPermissionCategoryMap.getOrDefault(
+                permissionName, HealthPermissionCategory.UNKNOWN);
     }
 
     /**
@@ -257,11 +272,31 @@ public final class HealthConnectMappings {
             return WRITE_EXERCISE_ROUTE;
         }
         int permissionCategory = getHealthPermissionCategoryForReadPermission(readPermission);
-        if (permissionCategory == DEFAULT_INT) {
+        if (permissionCategory == HealthPermissionCategory.UNKNOWN) {
             return null;
         }
 
         return getHealthWritePermission(permissionCategory);
+    }
+
+    /**
+     * @return a read permission for given write permission or null if there is no corresponding
+     *     read permission.
+     *     <p>Note: This method contains a special case for {@code WRITE_EXERCISE_ROUTE} which is
+     *     mapped to {@code READ_EXERCISE_ROUTES}.
+     */
+    @Hide
+    @Nullable
+    public String getReadPermissionForWritePermission(String writePermission) {
+        if (WRITE_EXERCISE_ROUTE.equals(writePermission)) {
+            return READ_EXERCISE_ROUTES;
+        }
+        int permissionCategory = getHealthPermissionCategoryForWritePermission(writePermission);
+        if (permissionCategory == HealthPermissionCategory.UNKNOWN) {
+            return null;
+        }
+
+        return getHealthReadPermission(permissionCategory);
     }
 
     /**
@@ -406,6 +441,18 @@ public final class HealthConnectMappings {
                 .collect(
                         toMap(
                                 PermissionCategory::readPermission,
+                                PermissionCategory::permissionCategoryId,
+                                (permission1, permission2) -> permission1,
+                                ArrayMap::new));
+    }
+
+    private static ArrayMap<String, Integer> createWritePermissionToPermissionCategoryMap(
+            List<DataTypeDescriptor> descriptors) {
+        return descriptors.stream()
+                .flatMap(descriptor -> descriptor.getPermissionCategories().stream())
+                .collect(
+                        toMap(
+                                PermissionCategory::writePermission,
                                 PermissionCategory::permissionCategoryId,
                                 (permission1, permission2) -> permission1,
                                 ArrayMap::new));

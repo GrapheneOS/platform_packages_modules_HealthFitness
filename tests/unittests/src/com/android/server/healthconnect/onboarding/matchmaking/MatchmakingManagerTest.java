@@ -30,6 +30,8 @@ import static android.health.connect.HealthPermissions.READ_SLEEP;
 import static android.health.connect.HealthPermissions.READ_STEPS;
 import static android.health.connect.HealthPermissions.READ_SYMPTOM_ACNE;
 import static android.health.connect.HealthPermissions.READ_SYMPTOM_FATIGUE;
+import static android.health.connect.HealthPermissions.READ_SYMPTOM_HEADACHE;
+import static android.health.connect.HealthPermissions.READ_SYMPTOM_NAUSEA;
 import static android.health.connect.HealthPermissions.WRITE_DISTANCE;
 import static android.health.connect.HealthPermissions.WRITE_EXERCISE;
 import static android.health.connect.HealthPermissions.WRITE_HEART_RATE;
@@ -60,6 +62,7 @@ import android.content.pm.PackageManager;
 import android.health.connect.DeviceDataProviderInfo;
 import android.health.connect.DeviceDataSourceInfo;
 import android.health.connect.HealthApp;
+import android.health.connect.MatchmakingRequest;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.DistanceRecord;
@@ -176,7 +179,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_noReadPermissionsRequested_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, Collections.emptyList());
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
@@ -186,7 +189,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_noMatchingWritePermission_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
 
         PackageInfo nonMatchingApp =
                 createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_HEART_RATE});
@@ -203,7 +206,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_matchExists_returnsMatchingApp() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
@@ -218,7 +221,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_matchExists_paused_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         when(mMatchmakingDenialStateManager.isMatchmakingPaused(
                         PACKAGE_NAME, PACKAGE_NAME_2, ACTIVITY))
                 .thenReturn(true);
@@ -236,7 +239,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_systemAppWouldMatch_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ true);
@@ -251,7 +254,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_matchingWritePermissionAlreadyGranted_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
@@ -266,7 +269,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_matchingWritePermissionUserFixed_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
@@ -281,7 +284,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_matchingWritePermissionUserSet_returnsMatchingApp() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
@@ -298,7 +301,7 @@ public class MatchmakingManagerTest {
     public void
             fetchMatchingApps_querySymptomsRecordType_noMatchForSymptomPermission_returnsEmpty() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
         // Writing app can write SYMPTOM_HEADACHE and SYMPTOM_NAUSEA
         PackageInfo matchingApp =
                 createPackageInfo(
@@ -321,7 +324,7 @@ public class MatchmakingManagerTest {
     @Test
     public void fetchMatchingApps_querySymptomsRecordType_matchExists_returnMatchingApp() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
         // Writing app 1 can write SYMPTOM_HEADACHE and SYMPTOM_NAUSEA
         PackageInfo matchingApp =
                 createPackageInfo(
@@ -356,7 +359,7 @@ public class MatchmakingManagerTest {
     @Test
     public void fetchMatchingApps_queryMixedRecordTypes_matchExists_returnMatchingApp() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_SLEEP
-        mockReadingApp(
+        mockCallerApp(
                 PACKAGE_NAME,
                 ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_SLEEP));
         // Writing app 1 can write SYMPTOM_HEADACHE and SYMPTOM_NAUSEA and SLEEP
@@ -395,9 +398,122 @@ public class MatchmakingManagerTest {
     }
 
     @Test
+    @EnableFlags({com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS})
+    public void fetchMatchingApps_discoverReaders_querySymptoms_noPermissionMatch_returnsEmpty() {
+        // Calling app can write WRITE_SYMPTOM_HEADACHE, WRITE_SYMPTOM_NAUSEA
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_SYMPTOM_HEADACHE, WRITE_SYMPTOM_NAUSEA));
+        // Reading app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
+        PackageInfo matchingApp =
+                createPackageInfo(
+                        PACKAGE_NAME_2, new String[] {READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_SYMPTOM_ACNE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_SYMPTOM_ACNE, 0);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_SYMPTOM_FATIGUE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_SYMPTOM_FATIGUE, 0);
+
+        // SYMPTOMS requested.
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Set.of(SymptomRecord.class),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags({com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS})
+    public void fetchMatchingApps_discoverReaders_querySymptoms_matchExists_returnsApp() {
+        // Calling app can write WRITE_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE));
+        // Reading app 1 can read READ_SYMPTOM_HEADACHE and READ_SYMPTOM_NAUSEA
+        PackageInfo matchingApp =
+                createPackageInfo(
+                        PACKAGE_NAME_2, new String[] {READ_SYMPTOM_HEADACHE, READ_SYMPTOM_NAUSEA});
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_SYMPTOM_HEADACHE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_SYMPTOM_HEADACHE, 0);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_SYMPTOM_NAUSEA, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_SYMPTOM_NAUSEA, 0);
+
+        // Reading app 2 can read READ_SYMPTOM_ACNE and READ_SYMPTOM_FATIGUE
+        PackageInfo matchingApp2 =
+                createPackageInfo(
+                        PACKAGE_NAME_3, new String[] {READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp, matchingApp2));
+        mockAppSystemStatus(PACKAGE_NAME_3, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_3, READ_SYMPTOM_ACNE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_3, READ_SYMPTOM_ACNE, 0);
+        mockPermissionCheckResult(PACKAGE_NAME_3, READ_SYMPTOM_FATIGUE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_3, READ_SYMPTOM_FATIGUE, 0);
+
+        // SYMPTOMS requested.
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Set.of(SymptomRecord.class),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result)
+                .containsExactly(
+                        PACKAGE_NAME_3, ImmutableSet.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
+    }
+
+    @Test
+    @EnableFlags({com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS})
+    public void fetchMatchingApps_mixedSymptomPermissions_directionDeterminesMatch() {
+        // Calling app has mixed permissions: reads ACNE, writes FATIGUE
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE));
+
+        // App 1 is a writer: writes ACNE (matches caller's READ)
+        PackageInfo appWriter =
+                createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_SYMPTOM_ACNE});
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, WRITE_SYMPTOM_ACNE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, WRITE_SYMPTOM_ACNE, 0);
+
+        // App 2 is a reader: reads FATIGUE (matches caller's WRITE)
+        PackageInfo appReader =
+                createPackageInfo(PACKAGE_NAME_3, new String[] {READ_SYMPTOM_FATIGUE});
+        mockAppSystemStatus(PACKAGE_NAME_3, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_3, READ_SYMPTOM_FATIGUE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_3, READ_SYMPTOM_FATIGUE, 0);
+
+        mockCompatibleHealthConnectApps(ImmutableList.of(appWriter, appReader));
+
+        // Case 1: Discover Writers (caller reads -> matches writers)
+        Map<String, Set<String>> resultWriters =
+                mMatchmakingManager.fetchMatchingApps(
+                        Set.of(SymptomRecord.class),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS);
+        assertThat(resultWriters)
+                .containsExactly(PACKAGE_NAME_2, ImmutableSet.of(WRITE_SYMPTOM_ACNE));
+
+        // Case 2: Discover Readers (caller writes -> matches readers)
+        Map<String, Set<String>> resultReaders =
+                mMatchmakingManager.fetchMatchingApps(
+                        Set.of(SymptomRecord.class),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+        assertThat(resultReaders)
+                .containsExactly(PACKAGE_NAME_3, ImmutableSet.of(READ_SYMPTOM_FATIGUE));
+    }
+
+    @Test
     public void fetchMatchingApps_queryOneRecordType_matchExists_returnMatchingApp() {
         // Calling app can read HEART_RATE, DISTANCE and STEPS.
-        mockReadingApp(
+        mockCallerApp(
                 PACKAGE_NAME,
                 ImmutableList.of(
                         READ_HEART_RATE, READ_DISTANCE, READ_STEPS, WRITE_STEPS, WRITE_DISTANCE));
@@ -425,7 +541,7 @@ public class MatchmakingManagerTest {
     @Test
     public void fetchMatchingApps_queryMultipleRecordTypes_matchExists_returnMatchingApp() {
         // Calling app can read HEART_RATE, DISTANCE and STEPS.
-        mockReadingApp(
+        mockCallerApp(
                 PACKAGE_NAME,
                 ImmutableList.of(
                         READ_HEART_RATE, READ_DISTANCE, READ_STEPS, WRITE_STEPS, WRITE_DISTANCE));
@@ -462,7 +578,7 @@ public class MatchmakingManagerTest {
     @Test
     public void fetchMatchingApps_multipleWritingApps_oneMatching_returnMatchingApp() {
         // Calling app can read HEART_RATE and DISTANCE.
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_HEART_RATE, READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_HEART_RATE, READ_DISTANCE));
 
         PackageInfo matchingApp =
                 createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_HEART_RATE});
@@ -492,7 +608,7 @@ public class MatchmakingManagerTest {
     @Test
     public void fetchMatchingApps_multipleWritingApps_multipleMatching_returnMatchingApps() {
         // Calling app can read HEART_RATE and DISTANCE.
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_HEART_RATE, READ_DISTANCE, READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_HEART_RATE, READ_DISTANCE, READ_STEPS));
 
         PackageInfo matchingApp =
                 createPackageInfo(
@@ -531,7 +647,7 @@ public class MatchmakingManagerTest {
     @Test
     public void fetchMatchingApps_oneAppMorePermissions_oneUserFixed_returnsFilteredPermissions() {
         // Calling app can read HEART_RATE and DISTANCE.
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE, READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE, READ_DISTANCE));
 
         PackageInfo matchingApp =
                 createPackageInfo(
@@ -561,7 +677,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_oneCategoryPaused_returnsSuggestionsForOtherCategories() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
         // Matchmaking is paused for ACTIVITY category.
         when(mMatchmakingDenialStateManager.isMatchmakingPaused(
                         PACKAGE_NAME, PACKAGE_NAME_2, ACTIVITY))
@@ -584,7 +700,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_allCategoriesPaused_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
         when(mMatchmakingDenialStateManager.isMatchmakingPaused(
                         eq(PACKAGE_NAME), eq(PACKAGE_NAME_2), anyInt()))
                 .thenReturn(true);
@@ -599,6 +715,87 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
+    public void fetchMatchingApps_discoverReaders_matchExists_returnsMatchingApp() {
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS));
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_STEPS, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(READ_STEPS));
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
+    public void fetchMatchingApps_discoverReaders_queryRecordType_matchExists_returnsApp() {
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS, WRITE_HEART_RATE));
+        PackageInfo matchingApp =
+                createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS, READ_HEART_RATE});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_STEPS, 0);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_HEART_RATE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_HEART_RATE, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Set.of(StepsRecord.class),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(READ_STEPS));
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW
+    })
+    @DisableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
+    public void fetchMatchingApps_discoverReaders_flagDisabled_returnsEmpty() {
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS));
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_STEPS, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
 
         assertThat(result).isEmpty();
     }
@@ -619,12 +816,14 @@ public class MatchmakingManagerTest {
                                 Collections.emptySet(),
                                 PACKAGE_NAME,
                                 includeDataSources,
-                                excludeDataSources));
+                                excludeDataSources,
+                                android.health.connect.MatchmakingRequest
+                                        .MATCHMAKING_MODE_DISCOVER_WRITERS));
     }
 
     @Test
     public void fetchMatchingApps_includeFilterProvided_returnsOnlyAppsInIncludeFilter() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
 
         PackageInfo matchingApp1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo matchingApp2 =
@@ -646,14 +845,19 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(
-                        Collections.emptySet(), PACKAGE_NAME, includeDataSources, Set.of());
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        includeDataSources,
+                        Set.of(),
+                        android.health.connect.MatchmakingRequest
+                                .MATCHMAKING_MODE_DISCOVER_WRITERS);
 
         assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(WRITE_STEPS));
     }
 
     @Test
     public void fetchMatchingApps_includeFilterProvided_noMatchingAppsReturned() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
 
         PackageInfo matchingApp1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo matchingApp2 =
@@ -676,14 +880,19 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(
-                        Collections.emptySet(), PACKAGE_NAME, includeDataSources, Set.of());
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        includeDataSources,
+                        Set.of(),
+                        android.health.connect.MatchmakingRequest
+                                .MATCHMAKING_MODE_DISCOVER_WRITERS);
 
         assertThat(result).isEmpty();
     }
 
     @Test
     public void fetchMatchingApps_includeFilterProvided_hidesPackagesWithoutVisibility() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
 
         PackageInfo matchingApp1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo matchingApp2 =
@@ -706,14 +915,19 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(
-                        Collections.emptySet(), PACKAGE_NAME, includeDataSources, Set.of());
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        includeDataSources,
+                        Set.of(),
+                        android.health.connect.MatchmakingRequest
+                                .MATCHMAKING_MODE_DISCOVER_WRITERS);
 
         assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(WRITE_STEPS));
     }
 
     @Test
     public void fetchMatchingApps_excludeFilterProvided_skipsAppsInFilter() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
 
         PackageInfo matchingApp1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo matchingApp2 =
@@ -735,14 +949,19 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(
-                        Collections.emptySet(), PACKAGE_NAME, Set.of(), excludeDataSources);
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        excludeDataSources,
+                        android.health.connect.MatchmakingRequest
+                                .MATCHMAKING_MODE_DISCOVER_WRITERS);
 
         assertThat(result).containsExactly(PACKAGE_NAME_3, ImmutableSet.of(WRITE_HEART_RATE));
     }
 
     @Test
     public void fetchMatchingApps_excludeFilterProvided_noMatchingApps() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
 
         PackageInfo matchingApp1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo matchingApp2 =
@@ -766,14 +985,19 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(
-                        Collections.emptySet(), PACKAGE_NAME, Set.of(), excludeDataSources);
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        excludeDataSources,
+                        android.health.connect.MatchmakingRequest
+                                .MATCHMAKING_MODE_DISCOVER_WRITERS);
 
         assertThat(result).isEmpty();
     }
 
     @Test
     public void fetchMatchingApps_excludeFilterProvided_returnsPackagesWithoutVisibility() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_HEART_RATE));
 
         PackageInfo matchingApp1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo matchingApp2 =
@@ -799,7 +1023,12 @@ public class MatchmakingManagerTest {
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingApps(
-                        Collections.emptySet(), PACKAGE_NAME, Set.of(), excludeDataSources);
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        excludeDataSources,
+                        android.health.connect.MatchmakingRequest
+                                .MATCHMAKING_MODE_DISCOVER_WRITERS);
 
         assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(WRITE_STEPS));
     }
@@ -835,7 +1064,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_noReadPermissionsRequested_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, Collections.emptyList());
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
 
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingDevices(
@@ -851,7 +1080,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_noMatchingWritePermissions_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
 
         Device device = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin = new DataOrigin.Builder().setPackageName("device.package").build();
@@ -887,7 +1116,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_noDevicesExist_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
         mockCompatibleDevices(ImmutableList.of());
         Map<String, Set<String>> result =
                 mMatchmakingManager.fetchMatchingDevices(
@@ -899,7 +1128,7 @@ public class MatchmakingManagerTest {
     @Test
     @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void fetchMatchingDevices_flagOff_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
         Device device = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -932,7 +1161,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_matchingWritePermissionsAreUserEnabled_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -975,7 +1204,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_matchExists_returnsMatchingDevice() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1014,7 +1243,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_matchExists_paused_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1054,7 +1283,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_matchExists_oneCategoryPaused_returnsMatchingDevices() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE, READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE, READ_SLEEP));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1117,7 +1346,7 @@ public class MatchmakingManagerTest {
     })
     public void
             fetchMatchingDevices_matchExists_oneCategoryPausedForDevice_returnsMatchingPermissions() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE, READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE, READ_SLEEP));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1175,7 +1404,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_queryOneRecordType_multipleMatches_returnsMatchingDevices() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1233,7 +1462,7 @@ public class MatchmakingManagerTest {
     public void
             fetchMatchingDevices_querySymptomsRecordType_noMatchForSymptomPermission_returnsEmpty() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
         // Writing device can write SYMPTOM_HEADACHE and SYMPTOM_NAUSEA
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
@@ -1274,7 +1503,7 @@ public class MatchmakingManagerTest {
     })
     public void fetchMatchingDevices_querySymptomRecordType_matchExists_returnMatchingDevice() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
         // Writing device 1 can write SYMPTOM_HEADACHE and SYMPTOM_NAUSEA and STEPS
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
@@ -1342,7 +1571,7 @@ public class MatchmakingManagerTest {
     })
     public void
             fetchMatchingDevices_queryAllRecordTypes_filtersOutAdvertisementsNotVisibleByDefault() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE, READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE, READ_STEPS));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1401,7 +1630,7 @@ public class MatchmakingManagerTest {
     })
     public void
             fetchMatchingDevices_querySpecificRecordTypes_includesAdvertisementsNotVisibleByDefault() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE, READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE, READ_STEPS));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1463,7 +1692,7 @@ public class MatchmakingManagerTest {
     })
     public void fetchMatchingDevices_queryMixedRecordType_matchExists_returnMatchingDevices() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_STEPS
-        mockReadingApp(
+        mockCallerApp(
                 PACKAGE_NAME,
                 ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_STEPS));
         // Writing device 1 can write SYMPTOM_HEADACHE and SYMPTOM_NAUSEA and STEPS
@@ -1543,7 +1772,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_multipleDDPsPerDevice_returnsMatchingDevices() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1599,7 +1828,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_multipleDDPsPerDevice_excludesDeviceWhenNoMatchingDDP() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1670,7 +1899,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_includeOneDataSource_matchExists() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1724,7 +1953,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_includeMultipleDataSources_matchExists() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1784,7 +2013,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_includeMultipleDataSources_noMatch() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1839,7 +2068,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_excludeOneDataSource_returnsMatches() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1892,7 +2121,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_excludeMultipleDataSources_returnsMatches() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -1947,7 +2176,7 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
     public void fetchMatchingDevices_excludeMultipleDataSources_returnsEmpty() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
         DeviceDataTypeAdvertisement stepsAdvertisement =
@@ -2106,7 +2335,7 @@ public class MatchmakingManagerTest {
     @Test
     @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void fetchMatchingApps_sharedUid_candidateExcludesNonDeclaringPartner() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
 
         PackageInfo candidate1 = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo candidate2 = createPackageInfo(PACKAGE_NAME_3, new String[] {});
@@ -2132,7 +2361,7 @@ public class MatchmakingManagerTest {
     @Test
     @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
     public void fetchMatchingApps_sharedUid_callerPartnersFilteredOut() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
 
         PackageInfo candidate = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
         PackageInfo callerPartner = createPackageInfo(PACKAGE_NAME_3, new String[] {WRITE_STEPS});
@@ -2157,7 +2386,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_readingPackageFilteredOut() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME, new String[] {WRITE_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME, /* isSystemApp= */ false);
@@ -2172,7 +2401,7 @@ public class MatchmakingManagerTest {
 
     @Test
     public void fetchMatchingApps_nonCompliantAppFilteredOut() {
-        mockReadingApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
 
         // Mock compatible apps to include it
@@ -2249,7 +2478,7 @@ public class MatchmakingManagerTest {
         assertThat(result).containsExactly(WRITE_EXERCISE);
     }
 
-    private void mockReadingApp(String packageName, List<String> permissions) {
+    private void mockCallerApp(String packageName, List<String> permissions) {
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(eq(packageName), any()))
                 .thenReturn(permissions);
     }
