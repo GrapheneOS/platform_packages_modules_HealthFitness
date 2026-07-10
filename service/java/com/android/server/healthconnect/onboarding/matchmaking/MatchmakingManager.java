@@ -34,6 +34,7 @@ import android.health.connect.internal.datatypes.utils.SymptomTypePermissionMapp
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.GuardedBy;
+import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
 import com.android.server.healthconnect.permission.PackageInfoUtils;
@@ -41,11 +42,13 @@ import com.android.server.healthconnect.storage.HealthConnectContext;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -193,19 +196,30 @@ public final class MatchmakingManager {
         for (Map.Entry<String, List<String>> entry : deniedApps.entrySet()) {
             String matchingPackageName = entry.getKey();
             List<String> permissions = entry.getValue();
-            Set<Integer> writeCategories = getUniqueWriteCategories(permissions);
-            for (int category : writeCategories) {
+            Set<Integer> categories =
+                    AconfigFlagHelper.isMatchmakingReadsEnabled()
+                            ? getUniqueCategories(permissions)
+                            : getUniqueWriteCategories(permissions);
+            for (int category : categories) {
                 mMatchmakingDenialStateManager.recordMatchmakingDenial(
                         callingPackageName, matchingPackageName, category);
             }
         }
     }
 
-    private Set<Integer> getUniqueWriteCategories(List<String> permissions) {
+    private Set<Integer> getUniqueWriteCategories(Collection<String> permissions) {
         return permissions.stream()
                 .distinct()
                 .filter(mHealthConnectMappings::isWritePermission)
                 .map(mHealthConnectMappings::getHealthDataCategoryForWritePermission)
+                .filter(category -> category != HealthDataCategory.UNKNOWN)
+                .collect(Collectors.toSet());
+    }
+
+    private Set<Integer> getUniqueCategories(Collection<String> permissions) {
+        return permissions.stream()
+                .distinct()
+                .map(mHealthConnectMappings::getHealthDataCategoryForPermission)
                 .filter(category -> category != HealthDataCategory.UNKNOWN)
                 .collect(Collectors.toSet());
     }
@@ -299,17 +313,16 @@ public final class MatchmakingManager {
                 .filter(includeExcludeFilter(includeDataSources, excludeDataSources))
                 .map(
                         packageInfo -> {
-                            Set<String> unpausedWritePermissions =
-                                    getUnpausedWritePermissions(
+                            Set<String> unpausedPermissions =
+                                    getUnpausedPermissions(
                                             writePermissions,
                                             readingAppPackageName,
                                             packageInfo.packageName);
-                            if (unpausedWritePermissions.isEmpty()) {
+                            if (unpausedPermissions.isEmpty()) {
                                 return Map.entry(packageInfo.packageName, Set.<String>of());
                             }
                             Set<String> grantablePermissions =
-                                    allGrantableWritePermission(
-                                            unpausedWritePermissions, packageInfo);
+                                    allGrantableWritePermission(unpausedPermissions, packageInfo);
                             return Map.entry(packageInfo.packageName, grantablePermissions);
                         })
                 .filter(entry -> !entry.getValue().isEmpty())
@@ -402,7 +415,7 @@ public final class MatchmakingManager {
                                             recordTypesExplicitlyRequested);
 
                             Set<String> unpausedWritePermissionsForDevice =
-                                    getUnpausedWritePermissionsForDevice(
+                                    getUnpausedPermissionsForDevice(
                                             writePermissionsForDevice,
                                             readingAppPackageName,
                                             deviceDataSourceInfo);
@@ -503,42 +516,16 @@ public final class MatchmakingManager {
                 .collect(Collectors.toSet());
     }
 
-    private Set<String> getUnpausedWritePermissionsForDevice(
-            Set<String> writePermissions,
-            String readingAppPackageName,
-            DeviceDataSourceInfo device) {
-        Set<Integer> unpausedDataCategories =
-                writePermissions.stream()
-                        .map(mHealthConnectMappings::getHealthDataCategoryForWritePermission)
-                        .filter(category -> category != HealthDataCategory.UNKNOWN)
-                        .distinct()
-                        .filter(
-                                category -> {
-                                    return !mMatchmakingDenialStateManager.isMatchmakingPaused(
-                                            readingAppPackageName,
-                                            device.getDeviceDataOrigin().getPackageName(),
-                                            category);
-                                })
-                        .collect(Collectors.toSet());
-        return writePermissions.stream()
-                .filter(
-                        permission -> {
-                            return unpausedDataCategories.contains(
-                                    mHealthConnectMappings.getHealthDataCategoryForWritePermission(
-                                            permission));
-                        })
-                .collect(Collectors.toSet());
-    }
+    @VisibleForTesting
+    Set<String> getUnpausedPermissions(
+            Set<String> permissions, String readingAppPackageName, String matchingPackageName) {
+        Set<Integer> categories =
+                AconfigFlagHelper.isMatchmakingReadsEnabled()
+                        ? getUniqueCategories(permissions)
+                        : getUniqueWriteCategories(permissions);
 
-    private Set<String> getUnpausedWritePermissions(
-            Set<String> writePermissions,
-            String readingAppPackageName,
-            String matchingPackageName) {
         Set<Integer> unpausedDataCategories =
-                writePermissions.stream()
-                        .map(mHealthConnectMappings::getHealthDataCategoryForWritePermission)
-                        .filter(category -> category != HealthDataCategory.UNKNOWN)
-                        .distinct()
+                categories.stream()
                         .filter(
                                 category ->
                                         !mMatchmakingDenialStateManager.isMatchmakingPaused(
@@ -547,14 +534,23 @@ public final class MatchmakingManager {
                                                 category))
                         .collect(Collectors.toSet());
 
-        return writePermissions.stream()
+        Function<String, Integer> permissionToCategoryMapper =
+                AconfigFlagHelper.isMatchmakingReadsEnabled()
+                        ? mHealthConnectMappings::getHealthDataCategoryForPermission
+                        : mHealthConnectMappings::getHealthDataCategoryForWritePermission;
+
+        return permissions.stream()
                 .filter(
                         permission ->
                                 unpausedDataCategories.contains(
-                                        mHealthConnectMappings
-                                                .getHealthDataCategoryForWritePermission(
-                                                        permission)))
+                                        permissionToCategoryMapper.apply(permission)))
                 .collect(Collectors.toSet());
+    }
+
+    private Set<String> getUnpausedPermissionsForDevice(
+            Set<String> permissions, String readingAppPackageName, DeviceDataSourceInfo device) {
+        return getUnpausedPermissions(
+                permissions, readingAppPackageName, device.getDeviceDataOrigin().getPackageName());
     }
 
     private Set<String> allGrantableWritePermission(
