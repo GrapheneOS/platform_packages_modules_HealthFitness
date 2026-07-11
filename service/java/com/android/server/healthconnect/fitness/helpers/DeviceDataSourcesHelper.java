@@ -60,9 +60,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-/**
- * A class to help with the DB transaction for storing device data source metadata and state.
- */
+/** A class to help with the DB transaction for storing device data source metadata and state. */
 @Hide
 public class DeviceDataSourcesHelper extends DatabaseHelper {
     private static final String TAG = "DeviceDataSourcesHelper";
@@ -227,9 +225,13 @@ public class DeviceDataSourcesHelper extends DatabaseHelper {
      */
     public synchronized List<Integer> getAdvertisedDataTypes(
             String sourcePackageName, long appInfoId) {
-        return getExistingAdvertisements(sourcePackageName, appInfoId).stream()
-                .map(key -> key.dataType)
-                .collect(Collectors.toList());
+        List<Integer> dataTypes = new ArrayList<>();
+        for (DeviceDataProviderKey key : getDdpMap().keySet()) {
+            if (key.sourcePackageName.equals(sourcePackageName) && key.appInfoId == appInfoId) {
+                dataTypes.add(key.dataType);
+            }
+        }
+        return dataTypes;
     }
 
     /** Returns a list of all {@code appInfoId}s for the sourcePackageName. */
