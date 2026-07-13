@@ -549,7 +549,7 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
             logger.logInteraction(PermissionsElement.ALLOW_PERMISSIONS_BUTTON)
             allowButton.isEnabled = false
             dontAllowButton.isEnabled = false
-            viewModel.grantPermissions()
+            viewModel.processMatchmakingAppsAndDevices()
         }
 
         dontAllowButton.setOnClickListener {

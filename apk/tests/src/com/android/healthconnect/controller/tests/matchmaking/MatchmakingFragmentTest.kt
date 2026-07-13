@@ -396,7 +396,7 @@ class MatchmakingFragmentTest {
                 onView(allOf(withText("Allow"), isDescendantOfA(withId(R.id.action_container))))
                     .perform(click())
 
-                verify(viewModel).grantPermissions()
+                verify(viewModel).processMatchmakingAppsAndDevices()
                 verify(logger).logInteraction(MatchmakingElement.MATCHMAKING_EXPANDABLE_PREFERENCE)
                 verify(logger)
                     .logInteraction(PermissionsElement.PERMISSION_SWITCH, UIAction.ACTION_TOGGLE_ON)
@@ -1206,7 +1206,7 @@ class MatchmakingFragmentTest {
                 }
 
                 onView(withText("Allow and continue")).perform(click())
-                verify(viewModel).grantPermissions()
+                verify(viewModel).processMatchmakingAppsAndDevices()
                 verify(logger).logInteraction(PermissionsElement.ALLOW_PERMISSIONS_BUTTON)
             }
     }
