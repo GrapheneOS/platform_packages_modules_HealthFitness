@@ -58,6 +58,7 @@ public final class HealthConnectMappings {
     private final ArrayMap<String, Integer> mReadPermissionToPermissionCategoryMap;
     private final ArrayMap<Integer, String> mPermissionCategoryToWritePermissionMap;
     private final ArrayMap<String, Integer> mWritePermissionToDataCategoryMap;
+    private final ArrayMap<String, Integer> mReadPermissionToDataCategoryMap;
     private final ArrayMap<Integer, String[]> mDataCategoryToWritePermissionsMap;
     private final Map<Integer, Class<? extends RecordInternal<?>>>
             mRecordIdToInternalRecordClassMap;
@@ -109,6 +110,8 @@ public final class HealthConnectMappings {
                 createReadPermissionToPermissionCategoryMap(dataTypeDescriptors);
         mWritePermissionToDataCategoryMap =
                 createWritePermissionToDataCategoryMap(dataTypeDescriptors);
+        mReadPermissionToDataCategoryMap =
+                createReadPermissionToDataCategoryMap(dataTypeDescriptors);
 
         mDataCategoryToWritePermissionsMap =
                 getDataCategoryToWritePermissionsMap(dataTypeDescriptors);
@@ -193,18 +196,47 @@ public final class HealthConnectMappings {
     }
 
     /**
-     * @return {@link HealthDataCategory} for a WRITE {@code permissionName}. -1 if permission
-     *     category for {@code permissionName} is not found (or if {@code permissionName} is READ)
+     * @return {@link HealthDataCategory} for a WRITE {@code permissionName}. {@link
+     *     HealthDataCategory#UNKNOWN} if permission category for {@code permissionName} is not
+     *     found (or if {@code permissionName} is READ)
      */
     @Hide
     @HealthDataCategory.Type
     public int getHealthDataCategoryForWritePermission(@Nullable String permissionName) {
-        return mWritePermissionToDataCategoryMap.getOrDefault(permissionName, DEFAULT_INT);
+        return mWritePermissionToDataCategoryMap.getOrDefault(
+                permissionName, HealthDataCategory.UNKNOWN);
     }
 
     /**
-     * @return {@link HealthDataCategory} for a READ {@code permissionName}. -1 if permission
-     *     category for {@code permissionName} is not found (or if {@code permissionName} is READ)
+     * @return {@link HealthDataCategory} for a READ {@code permissionName}. {@link
+     *     HealthDataCategory#UNKNOWN} if permission category for {@code permissionName} is not
+     *     found (or if {@code permissionName} is WRITE)
+     */
+    @Hide
+    @HealthDataCategory.Type
+    public int getHealthDataCategoryForReadPermission(@Nullable String permissionName) {
+        return mReadPermissionToDataCategoryMap.getOrDefault(
+                permissionName, HealthDataCategory.UNKNOWN);
+    }
+
+    /**
+     * @return {@link HealthDataCategory} for a {@code permissionName} (READ or WRITE). {@link
+     *     HealthDataCategory#UNKNOWN} if permission category for {@code permissionName} is not
+     *     found.
+     */
+    @Hide
+    @HealthDataCategory.Type
+    public int getHealthDataCategoryForPermission(@Nullable String permissionName) {
+        int category = getHealthDataCategoryForWritePermission(permissionName);
+        if (category == HealthDataCategory.UNKNOWN) {
+            category = getHealthDataCategoryForReadPermission(permissionName);
+        }
+        return category;
+    }
+
+    /**
+     * @return {@link HealthPermissionCategory} for a READ {@code permissionName}. -1 if permission
+     *     category for {@code permissionName} is not found (or if {@code permissionName} is WRITE)
      */
     @Hide
     @HealthPermissionCategory.Type
@@ -385,6 +417,17 @@ public final class HealthConnectMappings {
         for (DataTypeDescriptor descriptor : descriptors) {
             for (PermissionCategory mapping : descriptor.getPermissionCategories()) {
                 map.put(mapping.writePermission(), descriptor.getDataCategory());
+            }
+        }
+        return map;
+    }
+
+    private static ArrayMap<String, Integer> createReadPermissionToDataCategoryMap(
+            List<DataTypeDescriptor> descriptors) {
+        ArrayMap<String, Integer> map = new ArrayMap<>();
+        for (DataTypeDescriptor descriptor : descriptors) {
+            for (PermissionCategory mapping : descriptor.getPermissionCategories()) {
+                map.put(mapping.readPermission(), descriptor.getDataCategory());
             }
         }
         return map;
