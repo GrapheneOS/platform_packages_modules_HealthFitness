@@ -44,3 +44,11 @@ flag {
     is_exported: true
 }
 
+flag {
+    name: "matchmaking_onboarding"
+    namespace: "com_android_healthfitness"
+    description: "Guards app onboarding intent orchestration inside Matchmaking"
+    bug: "530577380"
+}
+
+
