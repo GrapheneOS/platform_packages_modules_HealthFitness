@@ -139,3 +139,29 @@ android_test {
     manifest: "AndroidManifest_DataTests.xml",
     test_config: "AndroidTest_DataTests.xml",
 }
+
+// Fallback module. This empty test suite exists to ensure old CTS clients don't fall
+// back to the deleted tests during dynamic download (this test suite was removed from CTS).
+// It acts as a fallback for old CTS libraries that use xTS dynamic downloaders.
+android_test {
+    name: "CtsHealthConnectControllerTestCases",
+    defaults: ["cts_defaults"],
+    min_sdk_version: "34",
+    sdk_version: "test_current",
+    manifest: "AndroidManifest_Fallback.xml",
+    test_config: "AndroidTest_Fallback.xml",
+
+    srcs: ["fallback/src/**/*.java"],
+
+    static_libs: [
+        "androidx.test.ext.junit",
+        "ctstestrunner-axt",
+    ],
+
+    test_suites: [
+        "cts",
+        "general-tests",
+        "mts-healthfitness",
+        "mcts-healthfitness",
+    ],
+}
