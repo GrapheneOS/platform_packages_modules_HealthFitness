@@ -189,4 +189,9 @@ public final class AconfigFlagHelper {
     public static boolean isEntriesPaginationEnabled() {
         return com.android.healthfitness.beta.Flags.entriesPagination();
     }
+
+    /** Returns a boolean indicating whether matchmaking reads is enabled. */
+    public static boolean isMatchmakingReadsEnabled() {
+        return com.android.healthfitness.beta.Flags.matchmakingReads();
+    }
 }

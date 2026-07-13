@@ -50,6 +50,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -71,9 +72,9 @@ import android.health.connect.datatypes.StepsRecord;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
+import android.os.UserHandle;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
-import android.os.UserHandle;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.InstrumentationRegistry;
@@ -2079,12 +2080,22 @@ public class MatchmakingManagerTest {
     }
 
     @Test
+    @DisableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
     public void recordMatchmakingDenial_filtersNonWritePermissions() {
         mMatchmakingManager.recordMatchmakingDenial(
-                PACKAGE_NAME,
-                Map.of(
-                        PACKAGE_NAME_2,
-                        List.of(WRITE_EXERCISE, READ_STEPS, WRITE_SLEEP, READ_SLEEP)));
+                PACKAGE_NAME, Map.of(PACKAGE_NAME_2, List.of(WRITE_EXERCISE, READ_SLEEP)));
+
+        verify(mMatchmakingDenialStateManager)
+                .recordMatchmakingDenial(PACKAGE_NAME, PACKAGE_NAME_2, ACTIVITY);
+        verify(mMatchmakingDenialStateManager, never())
+                .recordMatchmakingDenial(any(), any(), eq(SLEEP));
+    }
+
+    @Test
+    @EnableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
+    public void recordMatchmakingDenial_matchmakingReadsEnabled_doesNotFilterReadPermissions() {
+        mMatchmakingManager.recordMatchmakingDenial(
+                PACKAGE_NAME, Map.of(PACKAGE_NAME_2, List.of(WRITE_EXERCISE, READ_SLEEP)));
 
         verify(mMatchmakingDenialStateManager)
                 .recordMatchmakingDenial(PACKAGE_NAME, PACKAGE_NAME_2, ACTIVITY);
@@ -2180,6 +2191,62 @@ public class MatchmakingManagerTest {
                 mMatchmakingManager.fetchMatchingApps(Collections.emptySet(), PACKAGE_NAME);
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
+    public void getUnpausedPermissions_flagEnabled_paused_filtersReadPermissions() {
+        when(mMatchmakingDenialStateManager.isMatchmakingPaused(
+                        eq(PACKAGE_NAME), eq(PACKAGE_NAME_2), eq(ACTIVITY)))
+                .thenReturn(true);
+
+        Set<String> result =
+                mMatchmakingManager.getUnpausedPermissions(
+                        Set.of(READ_STEPS), PACKAGE_NAME, PACKAGE_NAME_2);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
+    public void getUnpausedPermissions_flagEnabled_notPaused_returnsReadPermissions() {
+        when(mMatchmakingDenialStateManager.isMatchmakingPaused(
+                        eq(PACKAGE_NAME), eq(PACKAGE_NAME_2), eq(ACTIVITY)))
+                .thenReturn(false);
+
+        Set<String> result =
+                mMatchmakingManager.getUnpausedPermissions(
+                        Set.of(READ_STEPS), PACKAGE_NAME, PACKAGE_NAME_2);
+
+        assertThat(result).containsExactly(READ_STEPS);
+    }
+
+    @Test
+    @DisableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
+    public void getUnpausedPermissions_flagDisabled_returnsEmptyForReadPermissions() {
+        when(mMatchmakingDenialStateManager.isMatchmakingPaused(
+                        eq(PACKAGE_NAME), eq(PACKAGE_NAME_2), eq(ACTIVITY)))
+                .thenReturn(false);
+
+        Set<String> result =
+                mMatchmakingManager.getUnpausedPermissions(
+                        Set.of(READ_STEPS), PACKAGE_NAME, PACKAGE_NAME_2);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
+    public void getUnpausedPermissions_flagDisabled_mixedPermissions_filtersReadPermissions() {
+        when(mMatchmakingDenialStateManager.isMatchmakingPaused(
+                        eq(PACKAGE_NAME), eq(PACKAGE_NAME_2), eq(ACTIVITY)))
+                .thenReturn(false);
+
+        Set<String> result =
+                mMatchmakingManager.getUnpausedPermissions(
+                        Set.of(WRITE_EXERCISE, READ_STEPS), PACKAGE_NAME, PACKAGE_NAME_2);
+
+        assertThat(result).containsExactly(WRITE_EXERCISE);
     }
 
     private void mockReadingApp(String packageName, List<String> permissions) {
