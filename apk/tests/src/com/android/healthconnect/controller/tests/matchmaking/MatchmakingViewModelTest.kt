@@ -982,6 +982,13 @@ class MatchmakingViewModelTest {
     }
 
     @Test
+    fun consumeAppOnboardingEvent_resetsStateToSetup() = runTest {
+        viewModel.consumeAppOnboardingEvent()
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(MatchmakingViewModel.AppOnboardingState.Setup)
+    }
+
+    @Test
     fun selectionState_isCorrectlyUpdated_reactive() = runTest {
         setupWithData()
         val permission =
