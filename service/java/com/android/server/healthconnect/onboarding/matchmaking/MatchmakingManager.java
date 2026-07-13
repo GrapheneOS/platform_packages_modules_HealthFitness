@@ -23,15 +23,14 @@ import android.content.pm.PackageManager;
 import android.health.connect.DeviceDataProviderInfo;
 import android.health.connect.DeviceDataSourceInfo;
 import android.health.connect.HealthApp;
-import android.health.connect.HealthConnectManager;
+import android.health.connect.HealthDataCategory;
+import android.health.connect.common.PermissionUtils;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.SymptomRecord;
 import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.health.connect.internal.datatypes.utils.SymptomTypePermissionMapper;
-
-import android.health.connect.common.PermissionUtils;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.GuardedBy;
@@ -207,7 +206,7 @@ public final class MatchmakingManager {
                 .distinct()
                 .filter(mHealthConnectMappings::isWritePermission)
                 .map(mHealthConnectMappings::getHealthDataCategoryForWritePermission)
-                .filter(category -> category != -1)
+                .filter(category -> category != HealthDataCategory.UNKNOWN)
                 .collect(Collectors.toSet());
     }
 
@@ -511,7 +510,7 @@ public final class MatchmakingManager {
         Set<Integer> unpausedDataCategories =
                 writePermissions.stream()
                         .map(mHealthConnectMappings::getHealthDataCategoryForWritePermission)
-                        .filter(category -> category != -1)
+                        .filter(category -> category != HealthDataCategory.UNKNOWN)
                         .distinct()
                         .filter(
                                 category -> {
@@ -538,7 +537,7 @@ public final class MatchmakingManager {
         Set<Integer> unpausedDataCategories =
                 writePermissions.stream()
                         .map(mHealthConnectMappings::getHealthDataCategoryForWritePermission)
-                        .filter(category -> category != -1)
+                        .filter(category -> category != HealthDataCategory.UNKNOWN)
                         .distinct()
                         .filter(
                                 category ->

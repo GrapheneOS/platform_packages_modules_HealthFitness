@@ -17,6 +17,8 @@
 package android.health.connect.internal.datatypes.utils;
 
 import static android.health.connect.Constants.DEFAULT_INT;
+import static android.health.connect.HealthPermissions.READ_ACTIVITY_INTENSITY;
+import static android.health.connect.HealthPermissions.READ_NICOTINE_INTAKE;
 import static android.health.connect.HealthPermissions.WRITE_ACTIVITY_INTENSITY;
 import static android.health.connect.HealthPermissions.WRITE_NICOTINE_INTAKE;
 import static android.health.connect.HealthPermissions.WRITE_STEPS;
@@ -183,14 +185,64 @@ public class HealthConnectMappingsTest {
                         .that(
                                 healthConnectMappings.getHealthDataCategoryForWritePermission(
                                         category.readPermission()))
-                        .isEqualTo(DEFAULT_INT);
+                        .isEqualTo(HealthDataCategory.UNKNOWN);
             }
         }
 
         assertThat(healthConnectMappings.getHealthDataCategoryForWritePermission(null))
-                .isEqualTo(DEFAULT_INT);
+                .isEqualTo(HealthDataCategory.UNKNOWN);
         assertThat(healthConnectMappings.getHealthDataCategoryForWritePermission("foo.bar"))
-                .isEqualTo(DEFAULT_INT);
+                .isEqualTo(HealthDataCategory.UNKNOWN);
+    }
+
+    @Test
+    public void getHealthDataCategoryForReadPermission() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+        for (DataTypeDescriptor descriptor : getAllDataTypeDescriptors()) {
+            for (DataTypeDescriptor.PermissionCategory category :
+                    descriptor.getPermissionCategories()) {
+                assertWithMessage(category.readPermission())
+                        .that(
+                                healthConnectMappings.getHealthDataCategoryForReadPermission(
+                                        category.readPermission()))
+                        .isEqualTo(descriptor.getDataCategory());
+                assertWithMessage(category.writePermission())
+                        .that(
+                                healthConnectMappings.getHealthDataCategoryForReadPermission(
+                                        category.writePermission()))
+                        .isEqualTo(HealthDataCategory.UNKNOWN);
+            }
+        }
+
+        assertThat(healthConnectMappings.getHealthDataCategoryForReadPermission(null))
+                .isEqualTo(HealthDataCategory.UNKNOWN);
+        assertThat(healthConnectMappings.getHealthDataCategoryForReadPermission("foo.bar"))
+                .isEqualTo(HealthDataCategory.UNKNOWN);
+    }
+
+    @Test
+    public void getHealthDataCategoryForPermission() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+        for (DataTypeDescriptor descriptor : getAllDataTypeDescriptors()) {
+            for (DataTypeDescriptor.PermissionCategory category :
+                    descriptor.getPermissionCategories()) {
+                assertWithMessage(category.readPermission())
+                        .that(
+                                healthConnectMappings.getHealthDataCategoryForPermission(
+                                        category.readPermission()))
+                        .isEqualTo(descriptor.getDataCategory());
+                assertWithMessage(category.writePermission())
+                        .that(
+                                healthConnectMappings.getHealthDataCategoryForPermission(
+                                        category.writePermission()))
+                        .isEqualTo(descriptor.getDataCategory());
+            }
+        }
+
+        assertThat(healthConnectMappings.getHealthDataCategoryForPermission(null))
+                .isEqualTo(HealthDataCategory.UNKNOWN);
+        assertThat(healthConnectMappings.getHealthDataCategoryForPermission("foo.bar"))
+                .isEqualTo(HealthDataCategory.UNKNOWN);
     }
 
     @Test
@@ -232,6 +284,23 @@ public class HealthConnectMappingsTest {
         assertThat(
                         healthConnectMappings.getHealthDataCategoryForWritePermission(
                                 WRITE_NICOTINE_INTAKE))
+                .isEqualTo(HealthDataCategory.WELLNESS);
+    }
+
+    @RequiresFlagsEnabled({Flags.FLAG_SMOKING})
+    @Test
+    public void getHealthDataCategoryForReadPermission_supportsNewDataTypes() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+        assertThat(healthConnectMappings.getAllRecordTypeIdentifiers())
+                .containsAtLeast(RECORD_TYPE_ACTIVITY_INTENSITY, RECORD_TYPE_NICOTINE_INTAKE);
+
+        assertThat(
+                        healthConnectMappings.getHealthDataCategoryForReadPermission(
+                                READ_ACTIVITY_INTENSITY))
+                .isEqualTo(HealthDataCategory.ACTIVITY);
+        assertThat(
+                        healthConnectMappings.getHealthDataCategoryForReadPermission(
+                                READ_NICOTINE_INTAKE))
                 .isEqualTo(HealthDataCategory.WELLNESS);
     }
 
