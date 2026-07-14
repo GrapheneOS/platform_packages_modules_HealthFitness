@@ -1332,7 +1332,7 @@
     <string name="devices_current_device" msgid="6388308185566619743">"Jelenlegi eszköz"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"Ismeretlen eszköz"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"Eszközadatok"</string>
-    <string name="device_management_screen_footer" msgid="6798880518173922679">"Az eszköz által gyűjtött adatokat a Health Connect tárolja, és a társított alkalmazások itt férnek hozzájuk"</string>
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"Az eszköz által gyűjtött adatokat a Health Connect tárolja, és a társított alkalmazások itt férnek hozzájuk."</string>
     <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Ez az eszköz nem támogatja a lépésszámlálást, de továbbra is tárol adatokat a Health Connect szolgáltatásban"</string>
     <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Ez az eszköz nem számolja a lépéseket"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"Írhat"</string>

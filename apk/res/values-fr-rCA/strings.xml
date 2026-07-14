@@ -1347,7 +1347,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Les pas sont maintenant stockés dans Connexion santé"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Les pas suivis par cet appareil sont désormais stockés dans Connexion santé afin que les applis connectées puissent y accéder"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Nouvelles mesures d\'activité suivies"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Cet appareil suit et stocke désormais les données d\'activité, telles que les pas, la distance et les calories. Gérez ces données dans Connexion santé et choisissez les applis qui peuvent les afficher."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Cet appareil suit et stocke désormais les données d\'activité telles que les pas, la distance et les calories. Gérez ces données dans Connexion santé et choisissez les applis qui peuvent les afficher."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vos applis de santé"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Vos données relatives à la santé"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Préférences"</string>
@@ -1365,7 +1365,7 @@
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Activé"</string>
     <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Non activé"</string>
     <string name="devices_this_phone" msgid="2739727630674436885">"Ce téléphone"</string>
-    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Accès aux appareils"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Accès à l\'appareil"</string>
     <string name="manage_device_settings" msgid="5021760675216854323">"Paramètres de <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
     <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Types de données activées : <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> sur <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
     <string name="device_type_unknown" msgid="3897304904166713087">"Inconnu"</string>

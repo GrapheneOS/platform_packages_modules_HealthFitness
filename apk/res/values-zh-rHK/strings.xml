@@ -137,13 +137,13 @@
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"進一步瞭解權限"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"在背景存取所有資料"</string>
     <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"在背景存取醫療記錄"</string>
-    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"在背景存取健身與健康資料"</string>
+    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"在背景存取健身和健康資料"</string>
     <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"允許此應用程式在你不使用時存取健身與健康資料及醫療記錄"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"允許此應用程式在你不使用時存取這些資料"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"允許此應用程式在你不使用時存取這些資料"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"在背景存取資料"</string>
     <string name="background_read_access_description" msgid="2360433029368320323">"允許此應用程式在你不使用時存取「健康資料同步」資料"</string>
-    <string name="history_read_medical_access_title" msgid="1375462150672418692">"存取過往的健身與健康資料"</string>
+    <string name="history_read_medical_access_title" msgid="1375462150672418692">"存取過往的健身和健康資料"</string>
     <string name="history_read_medical_access_description" msgid="5615959269427106141">"允許此應用程式存取 <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g>前加入的資料"</string>
     <string name="history_read_medical_access_description_fallback" msgid="3888547064992673535">"允許此應用程式存取所有過往資料"</string>
     <string name="history_read_access_title" msgid="870048398702887144">"存取過往資料"</string>
@@ -1332,7 +1332,7 @@
     <string name="devices_current_device" msgid="6388308185566619743">"目前使用的裝置"</string>
     <string name="devices_unknown_device" msgid="8830092952740474454">"不明裝置"</string>
     <string name="device_management_screen_title" msgid="504259497211017622">"裝置資訊"</string>
-    <string name="device_management_screen_footer" msgid="6798880518173922679">"此裝置收集的資料會儲存於「健康資料同步」，然後連結的應用程式會在「健康資料同步」中存取有關資料"</string>
+    <string name="device_management_screen_footer" msgid="6798880518173922679">"此裝置收集的資料會儲存於「健康資料同步」，供連結的應用程式存取"</string>
     <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"此裝置不支援步數追蹤功能，但仍有資料儲存於「健康資料同步」中"</string>
     <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"此裝置不追蹤步數"</string>
     <string name="device_settings_label" msgid="9053791237491247819">"允許寫入"</string>
