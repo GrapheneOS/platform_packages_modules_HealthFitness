@@ -88,6 +88,9 @@ constructor(
 
     private val _queryParameters = MutableStateFlow<QueryParameters?>(null)
 
+    val hasQueriedData: Boolean
+        get() = _queryParameters.value != null
+
     /**
      * Since we load data in pages, we might not know the total amount of records from the start. We
      * use this value in combination with [markEndOfPaginationReached] (set by the fragment
