@@ -117,6 +117,12 @@ constructor(
     val ddpOnboardingState: LiveData<DdpOnboardingState>
         get() = _ddpOnboardingState
 
+    @get:VisibleForTesting val appOnboardingIntentQueue = MutableLiveData<List<Intent>>(emptyList())
+
+    private val _appOnboardingState = MutableLiveData<AppOnboardingState>(AppOnboardingState.Setup)
+    val appOnboardingState: LiveData<AppOnboardingState>
+        get() = _appOnboardingState
+
     private var _atLeastOneGrantSucceeded = false
 
     val expandedPreferenceKeys: MutableLiveData<Set<String>> =
@@ -126,6 +132,10 @@ constructor(
 
     fun consumeDdpOnboardingEvent() {
         _ddpOnboardingState.value = DdpOnboardingState.Setup
+    }
+
+    fun consumeAppOnboardingEvent() {
+        _appOnboardingState.value = AppOnboardingState.Setup
     }
 
     fun updateExpandedPreferenceKey(key: String, isExpanded: Boolean) {
@@ -489,6 +499,14 @@ constructor(
             val matchingApps: List<MatchmakingAppData>,
             val matchingDevices: List<MatchmakingDeviceData>,
         ) : MatchmakingState()
+    }
+
+    sealed class AppOnboardingState {
+        object Setup : AppOnboardingState()
+
+        data class Onboarding(val intent: Intent) : AppOnboardingState()
+
+        data class Finished(val resultCode: Int) : AppOnboardingState()
     }
 
     sealed class DdpOnboardingState {
