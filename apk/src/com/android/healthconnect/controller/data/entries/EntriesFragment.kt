@@ -242,7 +242,7 @@ class EntriesFragment : Hilt_EntriesFragment() {
             childFragmentManager.commitNow { add(DeletionFragment(), DELETION_TAG) }
         }
 
-        if (savedInstanceState == null) {
+        if (!entriesViewModel.hasQueriedData) {
             // Force-load the latest record date when entering the screen
             entriesViewModel.loadLatestRecordDayEntries(
                 timeSource.currentTimeMillis().toInstant(),

@@ -93,6 +93,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.atLeast
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.reset
@@ -130,6 +132,7 @@ class EntriesFragmentTest {
 
         whenever(viewModel.pagingDataFlow).thenReturn(pagingDataFlow)
         whenever(viewModel.entriesFragmentState).thenReturn(entriesFragmentState)
+        whenever(viewModel.hasQueriedData).thenReturn(false)
 
         whenever(viewModel.isInViewMode()).thenAnswer {
             val state = entriesFragmentState.value
@@ -563,6 +566,23 @@ class EntriesFragmentTest {
         launchFragment(MedicalPermissionType.VACCINES.name).use {
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.TAB_MEDICAL_ENTRIES_PAGE)
             verify(healthConnectLogger).logPageImpression()
+        }
+    }
+
+    @Test
+    fun whenFragmentRecreated_hadQueriedData_doesNotReload() {
+        setWithDataState(data = PagingData.from(FORMATTED_STEPS_LIST))
+        whenever(viewModel.hasQueriedData).thenReturn(false)
+
+        launchFragment(STEPS.name).use { scenario ->
+            verify(viewModel, times(1)).loadLatestRecordDayEntries(any(), any(), anyOrNull(), any())
+
+            whenever(viewModel.hasQueriedData).thenReturn(true)
+
+            scenario.recreate()
+            onIdle()
+
+            verify(viewModel, times(1)).loadLatestRecordDayEntries(any(), any(), anyOrNull(), any())
         }
     }
 
