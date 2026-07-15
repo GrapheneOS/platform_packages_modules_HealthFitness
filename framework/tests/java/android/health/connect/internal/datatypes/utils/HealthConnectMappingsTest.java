@@ -16,7 +16,6 @@
 
 package android.health.connect.internal.datatypes.utils;
 
-import static android.health.connect.Constants.DEFAULT_INT;
 import static android.health.connect.HealthPermissions.READ_ACTIVITY_INTENSITY;
 import static android.health.connect.HealthPermissions.READ_NICOTINE_INTAKE;
 import static android.health.connect.HealthPermissions.WRITE_ACTIVITY_INTENSITY;
@@ -255,7 +254,7 @@ public class HealthConnectMappingsTest {
                         .that(
                                 healthConnectMappings.getHealthPermissionCategoryForReadPermission(
                                         category.writePermission()))
-                        .isEqualTo(DEFAULT_INT);
+                        .isEqualTo(HealthPermissionCategory.UNKNOWN);
                 assertWithMessage(category.readPermission())
                         .that(
                                 healthConnectMappings.getHealthPermissionCategoryForReadPermission(
@@ -265,9 +264,34 @@ public class HealthConnectMappingsTest {
         }
 
         assertThat(healthConnectMappings.getHealthPermissionCategoryForReadPermission(null))
-                .isEqualTo(DEFAULT_INT);
+                .isEqualTo(HealthPermissionCategory.UNKNOWN);
         assertThat(healthConnectMappings.getHealthPermissionCategoryForReadPermission("foo.bar"))
-                .isEqualTo(DEFAULT_INT);
+                .isEqualTo(HealthPermissionCategory.UNKNOWN);
+    }
+
+    @Test
+    public void getHealthPermissionCategoryForWritePermission() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+        for (DataTypeDescriptor descriptor : getAllDataTypeDescriptors()) {
+            for (DataTypeDescriptor.PermissionCategory category :
+                    descriptor.getPermissionCategories()) {
+                assertWithMessage(category.readPermission())
+                        .that(
+                                healthConnectMappings.getHealthPermissionCategoryForWritePermission(
+                                        category.readPermission()))
+                        .isEqualTo(HealthPermissionCategory.UNKNOWN);
+                assertWithMessage(category.writePermission())
+                        .that(
+                                healthConnectMappings.getHealthPermissionCategoryForWritePermission(
+                                        category.writePermission()))
+                        .isEqualTo(category.permissionCategoryId());
+            }
+        }
+
+        assertThat(healthConnectMappings.getHealthPermissionCategoryForWritePermission(null))
+                .isEqualTo(HealthPermissionCategory.UNKNOWN);
+        assertThat(healthConnectMappings.getHealthPermissionCategoryForWritePermission("foo.bar"))
+                .isEqualTo(HealthPermissionCategory.UNKNOWN);
     }
 
     @RequiresFlagsEnabled({Flags.FLAG_SMOKING})
@@ -355,6 +379,62 @@ public class HealthConnectMappingsTest {
         HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
 
         assertThat(healthConnectMappings.getWritePermissionForReadPermission(WRITE_STEPS)).isNull();
+    }
+
+    @Test
+    public void getReadPermissionForWritePermission_validWritePermission() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+
+        for (DataTypeDescriptor descriptor : getAllDataTypeDescriptors()) {
+            for (DataTypeDescriptor.PermissionCategory category :
+                    descriptor.getPermissionCategories()) {
+                assertThat(
+                                healthConnectMappings.getReadPermissionForWritePermission(
+                                        category.writePermission()))
+                        .isEqualTo(category.readPermission());
+            }
+        }
+    }
+
+    @Test
+    public void getReadPermissionForWritePermission_mapsExerciseRoutesCorrectly() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+
+        assertThat(
+                        healthConnectMappings.getReadPermissionForWritePermission(
+                                HealthPermissions.WRITE_EXERCISE_ROUTE))
+                .isEqualTo(HealthPermissions.READ_EXERCISE_ROUTES);
+    }
+
+    @Test
+    public void getReadPermissionForWritePermission_invalidWritePermission() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+
+        assertThat(
+                        healthConnectMappings.getReadPermissionForWritePermission(
+                                "com.some.app.WRITE_UNKNOWN"))
+                .isNull();
+        assertThat(
+                        healthConnectMappings.getReadPermissionForWritePermission(
+                                "com.android.health.NOT_A_PERMISSION"))
+                .isNull();
+    }
+
+    @Test
+    public void getReadPermissionForWritePermission_nullInput() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+
+        assertThat(healthConnectMappings.getReadPermissionForWritePermission(null)).isNull();
+    }
+
+    @Test
+    public void getReadPermissionForWritePermission_readPermissionAsInput() {
+        HealthConnectMappings healthConnectMappings = new HealthConnectMappings();
+
+        assertThat(
+                        healthConnectMappings.getReadPermissionForWritePermission(
+                                HealthPermissions.READ_STEPS))
+                .isNull();
     }
 
     @Test

@@ -81,6 +81,7 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.getUpsertM
 import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 import static android.permission.PermissionManager.PERMISSION_HARD_DENIED;
 
+import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
@@ -3413,6 +3414,7 @@ public class HealthConnectServiceImplTest {
         Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW
     })
+    @DisableFlags(FLAG_MATCHMAKING_READS)
     public void
             getMatchingDataSources_withDevices_emptyRecordTypesRequest_emptyMapReturned_success()
                     throws Exception {
@@ -3421,7 +3423,11 @@ public class HealthConnectServiceImplTest {
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of()))
@@ -3433,6 +3439,72 @@ public class HealthConnectServiceImplTest {
         verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
                 .onResult(new GetMatchingDataSourcesResponse(Map.of(), Map.of()));
         verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        FLAG_MATCHMAKING_READS
+    })
+    public void getMatchingDataSources_discoverReaders_emptyDevicesMapReturned() throws Exception {
+        setDataManagementPermission(PERMISSION_DENIED);
+        doReturn(true)
+                .when(mDeviceDataProviderManager)
+                .isPermittedToProvideDeviceData(eq(mTestPackageName), anyInt(), anyInt());
+        Set<Class<? extends Record>> recordTypes = Set.of();
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .addRecordTypes(recordTypes)
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+        when(mMatchmakingManager.fetchMatchingApps(
+                        recordTypes,
+                        mTestPackageName,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS))
+                .thenReturn(Map.of());
+
+        mHealthConnectService.getMatchingDataSources(
+                mAttributionSource, request, mGetMatchingDataSourcesCallback);
+
+        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
+                .onResult(new GetMatchingDataSourcesResponse(Map.of(), Map.of()));
+        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
+        verify(mMatchmakingManager, never()).fetchMatchingDevices(any(), any(), any(), any());
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        FLAG_MATCHMAKING_READS
+    })
+    public void getMatchingDataSources_discoverReaders_notPermitted_throwsSecurityException()
+            throws Exception {
+        setDataManagementPermission(PERMISSION_DENIED);
+        doReturn(false)
+                .when(mDeviceDataProviderManager)
+                .isPermittedToProvideDeviceData(eq(mTestPackageName), anyInt(), anyInt());
+        Set<Class<? extends Record>> recordTypes = Set.of();
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .addRecordTypes(recordTypes)
+                        .setMatchmakingMode(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+
+        mHealthConnectService.getMatchingDataSources(
+                mAttributionSource, request, mGetMatchingDataSourcesCallback);
+
+        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
+                .onError(mErrorCaptor.capture());
+        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
+                .isEqualTo(ERROR_SECURITY);
+        verify(mMatchmakingManager, never())
+                .fetchMatchingApps(any(), any(), any(), any(), anyInt());
     }
 
     @Test
@@ -3466,7 +3538,11 @@ public class HealthConnectServiceImplTest {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of()))
@@ -3517,7 +3593,11 @@ public class HealthConnectServiceImplTest {
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_DISTANCE, WRITE_STEPS));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of()))
@@ -3570,7 +3650,11 @@ public class HealthConnectServiceImplTest {
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_SLEEP, WRITE_STEPS));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of()))
@@ -3604,7 +3688,11 @@ public class HealthConnectServiceImplTest {
         Map<String, Set<String>> matchingDevices =
                 Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_SLEEP));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, includeDataOrigins, Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(includeDataOrigins),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, includeDataOrigins, Set.of()))
@@ -3640,7 +3728,11 @@ public class HealthConnectServiceImplTest {
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_SLEEP, WRITE_STEPS));
 
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of(excludeDataOrigin)))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of(excludeDataOrigin)),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of(excludeDataOrigin)))
@@ -3734,7 +3826,11 @@ public class HealthConnectServiceImplTest {
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_SLEEP));
         Map<String, Set<String>> matchingDevices = Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_SLEEP));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, includeDataOrigins, Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(includeDataOrigins),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, includeDataOrigins, Set.of()))
@@ -3885,7 +3981,11 @@ public class HealthConnectServiceImplTest {
                         "package.name.b",
                         Set.of(WRITE_SLEEP));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of(excludeDataOrigin)))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of(excludeDataOrigin)),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of(excludeDataOrigin)))
@@ -3987,7 +4087,11 @@ public class HealthConnectServiceImplTest {
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         Map<String, Set<String>> matchingDevices = Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_STEPS));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of()))
@@ -4042,7 +4146,11 @@ public class HealthConnectServiceImplTest {
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         Map<String, Set<String>> matchingDevices = Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_STEPS));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of(excludeDataOrigin)))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of(excludeDataOrigin)),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of(excludeDataOrigin)))
@@ -4143,7 +4251,11 @@ public class HealthConnectServiceImplTest {
                         .build();
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, Set.of(), Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, Set.of(), Set.of()))
@@ -4287,7 +4399,11 @@ public class HealthConnectServiceImplTest {
                 Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_SLEEP));
 
         when(mMatchmakingManager.fetchMatchingApps(
-                        recordTypes, mTestPackageName, includeDataOrigins, Set.of()))
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(includeDataOrigins),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
         when(mMatchmakingManager.fetchMatchingDevices(
                         recordTypes, mTestPackageName, includeDataOrigins, Set.of()))
