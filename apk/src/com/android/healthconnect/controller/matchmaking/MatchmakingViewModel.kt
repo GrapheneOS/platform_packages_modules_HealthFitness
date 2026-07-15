@@ -40,11 +40,13 @@ import com.android.healthconnect.controller.matchmaking.api.RecordMatchmakingDen
 import com.android.healthconnect.controller.matchmaking.api.RecordMatchmakingDenialUseCase.RecordMatchmakingDenialInput
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
+import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.LocaleSorter.sortByLocale
 import com.android.healthconnect.controller.utils.toDeviceTypeString
+import com.android.healthfitness.beta.Flags.matchmakingOnboarding
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -61,6 +63,7 @@ constructor(
     private val appInfoReader: AppInfoReader,
     private val savedStateHandle: SavedStateHandle,
     private val healthPermissionManager: HealthPermissionManager,
+    private val healthPermissionReader: HealthPermissionReader,
 ) : ViewModel() {
 
     companion object {
@@ -301,7 +304,7 @@ constructor(
         return allGrantedApps && allGrantedDevices
     }
 
-    fun grantPermissions() {
+    fun processMatchmakingAppsAndDevices() {
         viewModelScope.launch {
             _atLeastOneGrantSucceeded = false
             val grantedPermissionsSnapshot = grantedPermissions.value ?: emptyMap()
@@ -310,17 +313,68 @@ constructor(
                 grantedPermissionsSnapshot,
                 enabledDevicePackagesSnapshot,
             )
-            grantAppPermissions(grantedPermissionsSnapshot)
-            if (deviceDataProvidersApi()) {
-                grantDevicePermissions(enabledDevicePackagesSnapshot)
+
+            if (matchmakingOnboarding()) {
+                grantAppPermissions(grantedPermissionsSnapshot)
+                prepareAppsForOnboarding(grantedPermissionsSnapshot)
+                if (deviceDataProvidersApi()) {
+                    prepareDevicesForOnboarding(enabledDevicePackagesSnapshot)
+                } else {
+                    _ddpOnboardingState.value =
+                        DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
+                }
             } else {
-                _ddpOnboardingState.value =
-                    DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
+                grantAppPermissionsLegacy(grantedPermissionsSnapshot)
+                if (deviceDataProvidersApi()) {
+                    prepareDevicesForOnboarding(enabledDevicePackagesSnapshot)
+                } else {
+                    _ddpOnboardingState.value =
+                        DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
+                }
             }
         }
     }
 
+    @Deprecated("Use processMatchmakingAppsAndDevices()")
+    fun grantPermissions() = processMatchmakingAppsAndDevices()
+
     private suspend fun grantAppPermissions(
+        grantedPermissionsMap: Map<String, List<FitnessPermission>>
+    ) {
+        grantedPermissionsMap.forEach { (packageName, permissions) ->
+            if (healthPermissionReader.getOnboardingActivityIntent(context, packageName) == null) {
+                if (permissions.isNotEmpty()) {
+                    _atLeastOneGrantSucceeded = true
+                }
+                permissions.forEach { permission ->
+                    healthPermissionManager.grantHealthPermission(
+                        packageName,
+                        permission.toString(),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun prepareAppsForOnboarding(
+        grantedPermissionsMap: Map<String, List<FitnessPermission>>
+    ) {
+        val onboardingIntents = mutableListOf<Intent>()
+        grantedPermissionsMap.forEach { (packageName, _) ->
+            val onboardingIntent =
+                healthPermissionReader.getOnboardingActivityIntent(context, packageName)
+            if (onboardingIntent != null) {
+                onboardingIntents.add(onboardingIntent)
+            }
+        }
+        if (onboardingIntents.isNotEmpty()) {
+            appOnboardingIntentQueue.value = onboardingIntents
+        } else {
+            grantedPermissions.value = emptyMap()
+        }
+    }
+
+    private suspend fun grantAppPermissionsLegacy(
         grantedPermissionsMap: Map<String, List<FitnessPermission>>
     ) {
         if (grantedPermissionsMap.isNotEmpty()) {
@@ -334,7 +388,7 @@ constructor(
         grantedPermissions.value = emptyMap()
     }
 
-    private fun grantDevicePermissions(enabledDevicePackagesSnapshot: Set<String>) {
+    private fun prepareDevicesForOnboarding(enabledDevicePackagesSnapshot: Set<String>) {
         if (enabledDevicePackagesSnapshot.isEmpty()) {
             _ddpOnboardingState.value = DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
             return
