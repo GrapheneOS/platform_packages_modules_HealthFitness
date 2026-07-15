@@ -124,11 +124,11 @@
     <string name="background_read_medical_combined_request_title_fitness_granted" msgid="2639416977416876229">"دسترسی به داده‌های تناسب اندام و تندرستی در پس‌زمینه"</string>
     <string name="background_read_medical_combined_request_description_both_types_granted" msgid="1552208401309746060">"به این برنامه اجازه داده می‌شود وقتی‌که از آن استفاده نمی‌کنید به داده‌های تناسب اندام و تندرستی و سوابق پزشکی دسترسی داشته باشد"</string>
     <string name="background_read_medical_combined_request_description_medical_granted" msgid="5140647084504657934">"به این برنامه اجازه داده می‌شود وقتی از آن استفاده نمی‌کنید به این داده‌ها دسترسی داشته باشد"</string>
-    <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"به این برنامه اجازه داده می‌شود وقتی از آن استفاده نمی‌کنید به این داده‌ها دسترسی داشته باشد"</string>
+    <string name="background_read_medical_combined_request_description_fitness_granted" msgid="919785628751851996">"به این برنامه اجازه می‌دهید هنگامی که از برنامه استفاده نمی‌کنید به این داده‌ها دست یابد"</string>
     <string name="background_read_combined_request_title" msgid="4184649296697480520">"دسترسی به داده‌ها در پس‌زمینه"</string>
     <string name="background_read_combined_request_description" msgid="2423480522986545286">"به این برنامه اجازه داده می‌شود وقتی از آن استفاده نمی‌کنید به داده‌های Health Connect دسترسی داشته باشد"</string>
     <string name="history_read_medical_combined_request_title" msgid="1262267962861942478">"دسترسی به داده‌های تناسب اندام و تندرستی قبلی"</string>
-    <string name="history_read_medical_combined_request_description" msgid="7550922315652791771">"به این برنامه اجازه داده می‌شود به داده‌های اضافه‌شده قبل‌از <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> دسترسی داشته باشد"</string>
+    <string name="history_read_medical_combined_request_description" msgid="7550922315652791771">"به این برنامه اجازه می‌دهید به داده‌های اضافه‌شده قبل‌از <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> دست یابد"</string>
     <string name="history_read_medical_combined_request_description_fallback" msgid="3567968660826834911">"به این برنامه اجازه داده می‌شود به همه داده‌های قبلی دسترسی داشته باشد"</string>
     <string name="history_read_combined_request_title" msgid="9023811767370482028">"دسترسی به داده‌های قبلی"</string>
     <string name="history_read_combined_request_description" msgid="1437787086896636484">"به این برنامه اجازه داده می‌شود به داده‌های Health Connect اضافه‌شده قبل‌از <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> دسترسی داشته باشد"</string>
@@ -139,12 +139,12 @@
     <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"دسترسی یافتن به سوابق پزشکی در پس‌زمینه"</string>
     <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"دسترسی به داده‌های تناسب اندام و تندرستی در پس‌زمینه"</string>
     <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"به این برنامه اجازه داده می‌شود وقتی‌که از آن استفاده نمی‌کنید به داده‌های تناسب اندام و تندرستی و سوابق پزشکی دسترسی داشته باشد"</string>
-    <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"به این برنامه اجازه داده می‌شود وقتی از آن استفاده نمی‌کنید به این داده‌ها دسترسی داشته باشد"</string>
+    <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"به این برنامه اجازه می‌دهید هنگامی که از برنامه استفاده نمی‌کنید به این داده‌ها دست یابد"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"به این برنامه اجازه داده می‌شود وقتی از آن استفاده نمی‌کنید به این داده‌ها دسترسی داشته باشد"</string>
     <string name="background_read_access_title" msgid="4184498185599147117">"دسترسی به داده‌ها در پس‌زمینه"</string>
     <string name="background_read_access_description" msgid="2360433029368320323">"به این برنامه اجازه داده می‌شود وقتی از آن استفاده نمی‌کنید به داده‌های Health Connect دسترسی داشته باشد"</string>
     <string name="history_read_medical_access_title" msgid="1375462150672418692">"دسترسی به داده‌های تناسب اندام و تندرستی قبلی"</string>
-    <string name="history_read_medical_access_description" msgid="5615959269427106141">"به این برنامه اجازه داده می‌شود به داده‌های اضافه‌شده قبل‌از <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> دسترسی داشته باشد"</string>
+    <string name="history_read_medical_access_description" msgid="5615959269427106141">"به این برنامه اجازه می‌دهید به داده‌های اضافه‌شده قبل‌از <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> دست یابد"</string>
     <string name="history_read_medical_access_description_fallback" msgid="3888547064992673535">"به این برنامه اجازه داده می‌شود به همه داده‌های قبلی دسترسی داشته باشد"</string>
     <string name="history_read_access_title" msgid="870048398702887144">"دسترسی به داده‌های قبلی"</string>
     <string name="history_read_access_description" msgid="800722432229526128">"به این برنامه اجازه داده می‌شود به داده‌های Health Connect اضافه‌شده قبل‌از <xliff:g id="DATA_ACCESS_DATE">%1$s</xliff:g> دسترسی داشته باشد"</string>
@@ -1343,7 +1343,7 @@
     <string name="native_steps_banner_title" msgid="8990874387340782536">"تعداد قدم‌های ثبت‌شده در تلفن شما در Health Connect نمایش داده خواهند شد"</string>
     <string name="native_steps_banner_summary" msgid="8255767487167444809">"تعداد قدم‌های ثبت‌شده توسط این دستگاه اکنون در Health Connect ذخیره می‌شوند تا برنامه‌های متصل‌شده بتوانند به آن‌ها دسترسی داشته باشند"</string>
     <string name="native_steps_banner_dismiss_button" msgid="6585196620402280635">"بستن"</string>
-    <string name="native_steps_banner_review_button" msgid="2811510255869744799">"مرور"</string>
+    <string name="native_steps_banner_review_button" msgid="2811510255869744799">"بازبینی"</string>
     <string name="native_steps_notification_title" msgid="9173169256837064455">"تعداد قدم‌ها اکنون در Health Connect است"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"تعداد قدم‌های ردگیری‌شده توسط این دستگاه اکنون در Health Connect ذخیره می‌شوند تا برنامه‌های متصل‌شده بتوانند به آن‌ها دسترسی داشته باشند"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"سنجه‌های فعالیت جدید ردگیری شد"</string>
@@ -1365,7 +1365,7 @@
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"فعال"</string>
     <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"فعال نیست"</string>
     <string name="devices_this_phone" msgid="2739727630674436885">"این تلفن"</string>
-    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"دسترسی به دستگاه"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"دسترسی دستگاه"</string>
     <string name="manage_device_settings" msgid="5021760675216854323">"تنظیمات <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
     <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"‫<xliff:g id="ENABLED_TYPES">%1$d</xliff:g> از <xliff:g id="ALL_TYPES">%2$d</xliff:g> فعال شد"</string>
     <string name="device_type_unknown" msgid="3897304904166713087">"نامشخص"</string>

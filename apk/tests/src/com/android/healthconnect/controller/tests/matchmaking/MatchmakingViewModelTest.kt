@@ -16,6 +16,7 @@
 
 package com.android.healthconnect.controller.tests.matchmaking
 
+import android.content.Intent
 import android.health.connect.DeviceDataProviderInfo
 import android.health.connect.DeviceDataSourceInfo
 import android.health.connect.HealthConnectManager.RESULT_DEVICE_ONBOARDING_ABORTED
@@ -48,6 +49,7 @@ import com.android.healthconnect.controller.permissions.api.HealthPermissionMana
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
+import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
@@ -58,6 +60,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_3
 import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
+import com.android.healthfitness.beta.Flags as BetaFlags
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
@@ -73,6 +76,7 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.reset
@@ -92,6 +96,7 @@ class MatchmakingViewModelTest {
     private val getMatchingDataSourcesUseCase: GetMatchingDataSourcesUseCase = mock()
     private val recordMatchmakingDenialUseCase: RecordMatchmakingDenialUseCase = mock()
     private val healthPermissionManager: HealthPermissionManager = mock()
+    private val healthPermissionReader: HealthPermissionReader = mock()
 
     private lateinit var viewModel: MatchmakingViewModel
 
@@ -111,6 +116,7 @@ class MatchmakingViewModelTest {
                 appInfoReader,
                 SavedStateHandle(),
                 healthPermissionManager,
+                healthPermissionReader,
             )
         viewModel.matchingAppsCount.postValue(0)
 
@@ -979,6 +985,55 @@ class MatchmakingViewModelTest {
 
         assertThat(viewModel.ddpOnboardingState.value)
             .isEqualTo(MatchmakingViewModel.DdpOnboardingState.Setup)
+    }
+
+    @Test
+    fun consumeAppOnboardingEvent_resetsStateToSetup() = runTest {
+        viewModel.consumeAppOnboardingEvent()
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(MatchmakingViewModel.AppOnboardingState.Setup)
+    }
+
+    @Test
+    @EnableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun grantAppPermissions_noOnboarding_grantsDirectly() = runTest {
+        setupWithData()
+        whenever(healthPermissionReader.getOnboardingActivityIntent(any(), any())).thenReturn(null)
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME_3,
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+        )
+
+        viewModel.processMatchmakingAppsAndDevices()
+
+        verify(healthPermissionManager).grantHealthPermission(TEST_APP_PACKAGE_NAME_3, WRITE_STEPS)
+        assertThat(viewModel.appOnboardingIntentQueue.value).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun grantAppPermissions_withOnboarding_enqueuesWithoutDirectGrant() = runTest {
+        setupWithData()
+        val fakeIntent =
+            Intent("android.health.connect.action.SHOW_ONBOARDING")
+                .setPackage(TEST_APP_PACKAGE_NAME_3)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(
+                    any(),
+                    eq(TEST_APP_PACKAGE_NAME_3),
+                )
+            )
+            .thenReturn(fakeIntent)
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME_3,
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+        )
+
+        viewModel.processMatchmakingAppsAndDevices()
+
+        verify(healthPermissionManager, never())
+            .grantHealthPermission(eq(TEST_APP_PACKAGE_NAME_3), any())
+        assertThat(viewModel.appOnboardingIntentQueue.value).containsExactly(fakeIntent)
     }
 
     @Test

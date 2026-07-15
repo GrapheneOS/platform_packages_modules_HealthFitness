@@ -1347,7 +1347,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Los pasos ahora están en Salud conectada"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Los pasos registrados por este dispositivo ahora se almacenan en Salud conectada para que las aplicaciones conectadas puedan acceder a ellos"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Nuevas métricas de actividad monitorizadas"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Este dispositivo ahora monitoriza y almacena datos de actividad, como pasos, distancia y calorías. Gestiona estos datos en Salud conectada y elige qué aplicaciones pueden verlos."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Este dispositivo ahora monitoriza y almacena datos de actividad, como pasos, distancia y calorías. Gestiona estos datos en Salud conectada y elige qué aplicaciones tienen acceso a ellos."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Tus aplicaciones de salud"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Tus datos de salud"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Preferencias"</string>

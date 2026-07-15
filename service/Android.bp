@@ -22,6 +22,11 @@ filegroup {
         "java/**/*.java",
     ],
     path: "java",
+    visibility: [
+        "//packages/modules/HealthFitness:__subpackages__",
+        // To help detect shell commands -> API calls in xTS tests.
+        "//cts/tools/shell-api-extractor",
+    ],
 }
 
 java_sdk_library {

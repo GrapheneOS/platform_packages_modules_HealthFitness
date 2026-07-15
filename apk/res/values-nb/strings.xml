@@ -137,7 +137,7 @@
     <string name="history_read_medical_combined_request_footer_link" msgid="355676489585738987">"Les mer om tillatelser"</string>
     <string name="background_read_medical_access_title_both_types_granted" msgid="4475972082863444603">"bruke alle data i bakgrunnen"</string>
     <string name="background_read_medical_access_title_medical_granted" msgid="4595850721639536407">"bruke medisinske journaler i bakgrunnen"</string>
-    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"bruke trenings- og velværedata i bakgrunnen"</string>
+    <string name="background_read_medical_access_title_fitness_granted" msgid="8691675952190647227">"Bruk trenings- og velværedata i bakgrunnen"</string>
     <string name="background_read_medical_access_description_both_types_granted" msgid="9156377686028948011">"gi denne appen tilgang til trenings- og velværedata og data fra den medisinske journalen din når du ikke bruker appen"</string>
     <string name="background_read_medical_access_description_medical_granted" msgid="8570683510275055450">"Gi denne appen tilgang til disse dataene når du ikke bruker appen"</string>
     <string name="background_read_medical_access_description_fitness_granted" msgid="2584567718805499407">"Gi denne appen tilgang til disse dataene når du ikke bruker appen"</string>

@@ -472,7 +472,7 @@
     <string name="settings_and_help_header" msgid="5749710693017621168">"Instellingen en hulp"</string>
     <string name="disconnect_all_apps" msgid="748945115977534726">"Toegang voor alle apps intrekken"</string>
     <string name="manage_permissions_read_header" msgid="2031153753057983683">"Toestemming om te lezen"</string>
-    <string name="manage_permissions_write_header" msgid="6876806848658168370">"Toestemming om te schrijven"</string>
+    <string name="manage_permissions_write_header" msgid="6876806848658168370">"Heeft schrijftoegang"</string>
     <string name="no_apps_allowed" msgid="5794833581324128108">"Geen apps toegestaan"</string>
     <string name="no_apps_denied" msgid="743327680286446017">"Geen apps geweigerd"</string>
     <string name="permissions_disconnect_all_dialog_title" msgid="27474286046207122">"Toegang voor alle apps intrekken?"</string>
@@ -1335,7 +1335,7 @@
     <string name="device_management_screen_footer" msgid="6798880518173922679">"Gegevens die door dit apparaat worden verzameld, worden opgeslagen in Health Connect, waar gekoppelde apps er toegang toe hebben"</string>
     <string name="device_management_screen_no_step_sensor_footer" msgid="1907424903465905829">"Dit apparaat houdt geen stappen bij, maar heeft wel gegevens opgeslagen in Health Connect"</string>
     <string name="device_management_screen_no_step_sensor_header" msgid="7517509284321019072">"Dit apparaat houdt geen stappen bij"</string>
-    <string name="device_settings_label" msgid="9053791237491247819">"Toestemming om te schrijven"</string>
+    <string name="device_settings_label" msgid="9053791237491247819">"Heeft schrijftoegang"</string>
     <string name="device_data_screen_title" msgid="2443821236974714385">"Apparaatgegevens"</string>
     <string name="device_data_label" msgid="2056618513138892435">"Apparaat beheren"</string>
     <string name="device_data_button" msgid="8002406105399136401">"Apparaatgegevens bekijken"</string>
@@ -1347,7 +1347,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Stappen staan nu in Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Stappen die door dit apparaat worden bijgehouden, worden nu opgeslagen in Health Connect, zodat gekoppelde apps er toegang toe hebben"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Nieuwe activiteits­statistieken bijgehouden"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Dit apparaat kan nu activiteitsgegevens, zoals stappen, afstand en calorieën, bijhouden en opslaan. Beheer deze gegevens in Health Connect en kies welke apps ze kunnen bekijken."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Dit apparaat kan nu activiteitsgegevens, zoals stappen, afstand en calorieën, bijhouden en opslaan. Beheer deze gegevens in Health Connect en kies welke apps er toegang tot hebben."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Je gezondheidsapps"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Je gezondheidsgegevens"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Voorkeuren"</string>
