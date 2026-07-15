@@ -16,11 +16,15 @@
 
 package android.health.connect;
 
+import static android.health.connect.HealthConnectManager.EXTRA_MATCHMAKING_MODE;
 import static android.health.connect.HealthPermissions.WRITE_EXERCISE;
 import static android.health.connect.HealthPermissions.WRITE_SLEEP;
 import static android.health.connect.HealthPermissions.WRITE_STEPS;
+import static android.health.connect.MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.DATA_SOURCE_ID;
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.getMedicalResourceId;
+
+import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -35,6 +39,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
+import android.content.Intent;
 import android.health.connect.aidl.HealthConnectExceptionParcel;
 import android.health.connect.aidl.IDeviceDataSourceCapabilitiesCallback;
 import android.health.connect.aidl.IEmptyResponseCallback;
@@ -55,6 +60,7 @@ import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.healthconnect.testing.shared.phr.PhrDataFactory;
 import android.os.OutcomeReceiver;
 import android.os.RemoteException;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -464,6 +470,38 @@ public class HealthConnectManagerTest {
                 request, Executors.newSingleThreadExecutor(), receiver);
 
         assertThat(receiver.getResponse().isMatchmakingPossible()).isFalse();
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    public void testCreateMatchmakingIntent_flagEnabled_includesMode() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .addRecordTypes(ImmutableSet.of(StepsRecord.class))
+                        .setMatchmakingMode(MATCHMAKING_MODE_DISCOVER_READERS)
+                        .build();
+
+        Intent intent = healthConnectManager.createMatchmakingIntent(request);
+
+        assertThat(intent.getIntExtra(EXTRA_MATCHMAKING_MODE, -1))
+                .isEqualTo(MATCHMAKING_MODE_DISCOVER_READERS);
+    }
+
+    @Test
+    @DisableFlags(FLAG_MATCHMAKING_READS)
+    public void testCreateMatchmakingIntent_flagDisabled_doesNotIncludeMode() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        HealthConnectManager healthConnectManager = newHealthConnectManager(context, mService);
+        MatchmakingRequest request =
+                new MatchmakingRequest.Builder()
+                        .addRecordTypes(ImmutableSet.of(StepsRecord.class))
+                        .build();
+
+        Intent intent = healthConnectManager.createMatchmakingIntent(request);
+
+        assertThat(intent.hasExtra(EXTRA_MATCHMAKING_MODE)).isFalse();
     }
 
     @Test
