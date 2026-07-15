@@ -94,6 +94,10 @@ class MatchmakingActivityTest {
         MutableLiveData<MatchmakingViewModel.DdpOnboardingState>(
             MatchmakingViewModel.DdpOnboardingState.Setup
         )
+    private val appOnboardingState =
+        MutableLiveData<MatchmakingViewModel.AppOnboardingState>(
+            MatchmakingViewModel.AppOnboardingState.Setup
+        )
     private val matchingAppsCount = MutableLiveData(0)
     private lateinit var context: Context
     private var bottomSheetIdlingResource: BottomSheetIdlingResource? = null
@@ -112,6 +116,7 @@ class MatchmakingActivityTest {
         whenever(viewModel.hasSelectedDevice).thenReturn(hasSelectedDevice)
         whenever(viewModel.hasSelectedApp).thenReturn(hasSelectedApp)
         whenever(viewModel.ddpOnboardingState).thenReturn(ddpOnboardingState)
+        whenever(viewModel.appOnboardingState).thenReturn(appOnboardingState)
         setUpMatchingApps()
     }
 
@@ -218,9 +223,7 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingActivity_bothIncludedAndExcludedSources_finishesWithCanceledResult() {
         val intent =
             Intent(context, MatchmakingActivity::class.java).apply {
