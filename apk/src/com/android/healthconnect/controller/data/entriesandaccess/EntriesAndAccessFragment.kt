@@ -74,7 +74,13 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View? {
-        return inflater.inflate(R.layout.fragment_entries_access, container, false)
+        val layout =
+            if (AconfigFlagHelper.isEntriesPaginationEnabled()) {
+                R.layout.fragment_entries_access_paginated
+            } else {
+                R.layout.fragment_entries_access
+            }
+        return inflater.inflate(layout, container, false)
     }
 
     override fun onResume() {

@@ -250,4 +250,8 @@
     <style name="Theme.HealthConnect.PermissionsActivity.Overlay" parent="Theme.HealthConnect.PermissionsActivity">
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
+    <style name="Theme.HealthConnect.AppBarLayout" parent="Theme.HealthConnect">
+        <item name="colorPrimary">?android:attr/colorPrimary</item>
+        <item name="colorSurface">?android:attr/colorBackground</item>
+    </style>
 </resources>

@@ -219,7 +219,7 @@ class EntriesFragment : Hilt_EntriesFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View? {
-        val view = inflater.inflate(R.layout.fragment_entries, container, false)
+        val view = inflater.inflate(R.layout.fragment_entries_paginated, container, false)
         val isExpressiveThemeEnabled = SettingsThemeHelper.isExpressiveTheme(requireContext())
 
         delegate.setLoggerPageId(logger, permissionType)
