@@ -290,17 +290,15 @@ constructor(
         val allApps = state.matchingApps
         val allDevices = state.matchingDevices
         val allAppPermissionsMap = allApps.associate { it.metadata.packageName to it.permissions }
-        val allGrantedApps =
-            allAppPermissionsMap.all { (packageName, allPerms) ->
-                val grantedPerms = grantedMap[packageName]
-                grantedPerms?.toSet() == allPerms.toSet()
-            }
-        val allGrantedDevices =
-            allDevices.all { deviceData ->
-                enabledDevicePackages.value?.contains(
-                    deviceData.deviceDataSourceInfo.deviceDataOrigin.packageName
-                ) == true
-            }
+        val allGrantedApps = allAppPermissionsMap.all { (packageName, allPerms) ->
+            val grantedPerms = grantedMap[packageName]
+            grantedPerms?.toSet() == allPerms.toSet()
+        }
+        val allGrantedDevices = allDevices.all { deviceData ->
+            enabledDevicePackages.value?.contains(
+                deviceData.deviceDataSourceInfo.deviceDataOrigin.packageName
+            ) == true
+        }
         return allGrantedApps && allGrantedDevices
     }
 
@@ -390,12 +388,12 @@ constructor(
 
     private fun prepareDevicesForOnboarding(enabledDevicePackagesSnapshot: Set<String>) {
         if (enabledDevicePackagesSnapshot.isEmpty()) {
-            _ddpOnboardingState.value = DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
+            startAppOnboardingQueue()
             return
         }
         val state = (_matchmakingState.value as? MatchmakingState.WithData)
         if (state == null) {
-            _ddpOnboardingState.value = DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
+            startAppOnboardingQueue()
             return
         }
         val intents =
@@ -416,7 +414,7 @@ constructor(
             ddpIntentQueue.value = intents
             _ddpOnboardingState.value = DdpOnboardingState.Onboarding(intents.first())
         } else {
-            _ddpOnboardingState.value = DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
+            startAppOnboardingQueue()
         }
     }
 
@@ -426,24 +424,25 @@ constructor(
             android.app.Activity.RESULT_OK,
             RESULT_DEVICE_ONBOARDING_ALLOWED -> {
                 _atLeastOneGrantSucceeded = true
-                moveToNextOnboardingIntent()
+                moveToNextDdpOnboardingIntent()
             }
             RESULT_DEVICE_ONBOARDING_ABORTED -> {
                 recordDeviceDenial(ddpPackageName)
                 ddpIntentQueue.value = emptyList()
+                appOnboardingIntentQueue.value = emptyList()
                 finishOnboardingFlow()
             }
             RESULT_DEVICE_ONBOARDING_DENIED -> {
                 recordDeviceDenial(ddpPackageName)
-                moveToNextOnboardingIntent()
+                moveToNextDdpOnboardingIntent()
             }
             else -> {
-                moveToNextOnboardingIntent()
+                moveToNextDdpOnboardingIntent()
             }
         }
     }
 
-    private fun moveToNextOnboardingIntent() {
+    private fun moveToNextDdpOnboardingIntent() {
         val currentQueue = ddpIntentQueue.value.orEmpty().toMutableList()
         currentQueue.removeFirstOrNull()
         ddpIntentQueue.value = currentQueue
@@ -451,18 +450,45 @@ constructor(
         if (nextIntent != null) {
             _ddpOnboardingState.value = DdpOnboardingState.Onboarding(nextIntent)
         } else {
+            startAppOnboardingQueue()
+        }
+    }
+
+    private fun startAppOnboardingQueue() {
+        if (!matchmakingOnboarding()) {
+            finishOnboardingFlow()
+            return
+        }
+        val nextIntent = appOnboardingIntentQueue.value?.firstOrNull()
+        if (nextIntent != null) {
+            _appOnboardingState.value = AppOnboardingState.Onboarding(nextIntent)
+        } else {
+            finishOnboardingFlow()
+        }
+    }
+
+    fun moveToNextAppOnboardingIntent() {
+        val currentQueue = appOnboardingIntentQueue.value.orEmpty().toMutableList()
+        currentQueue.removeFirstOrNull()
+        appOnboardingIntentQueue.value = currentQueue
+        val nextIntent = currentQueue.firstOrNull()
+        if (nextIntent != null) {
+            _appOnboardingState.value = AppOnboardingState.Onboarding(nextIntent)
+        } else {
             finishOnboardingFlow()
         }
     }
 
     private fun finishOnboardingFlow() {
         enabledDevicePackages.value = emptySet()
+        grantedPermissions.value = emptyMap()
         val finalResultCode =
             if (_atLeastOneGrantSucceeded) {
                 android.app.Activity.RESULT_OK
             } else {
                 android.app.Activity.RESULT_CANCELED
             }
+        _appOnboardingState.value = AppOnboardingState.Finished(finalResultCode)
         _ddpOnboardingState.value = DdpOnboardingState.Finished(finalResultCode)
     }
 
