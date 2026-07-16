@@ -37,6 +37,7 @@ import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -583,6 +584,20 @@ class EntriesFragmentTest {
             onIdle()
 
             verify(viewModel, times(1)).loadLatestRecordDayEntries(any(), any(), anyOrNull(), any())
+        }
+    }
+
+    @Test
+    fun whenNoData_recreate_doesNotShowDeletionButton() {
+        setWithDataState(data = PagingData.empty())
+
+        launchFragment(STEPS.name).use { scenario ->
+            onView(withId(R.id.menu_enter_deletion_state)).check(doesNotExist())
+
+            scenario.recreate()
+            onIdle()
+
+            onView(withId(R.id.menu_enter_deletion_state)).check(doesNotExist())
         }
     }
 

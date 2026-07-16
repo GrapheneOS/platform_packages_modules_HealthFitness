@@ -312,10 +312,20 @@ class EntriesFragment : Hilt_EntriesFragment() {
     private fun updateMenu(
         isInViewMode: Boolean,
         hasSelectedItems: Boolean,
-        hasData: Boolean = true,
+        hasData: Boolean = false,
     ) {
-        if (permissionType is MedicalPermissionType || !hasData) {
+        if (permissionType is MedicalPermissionType) {
             setupSharedMenu(viewLifecycleOwner, logger)
+            return
+        }
+
+        if (!hasData) {
+            setupSharedMenu(
+                viewLifecycleOwner,
+                logger,
+                menuRes = R.menu.set_data_units_with_send_feedback_and_help,
+                onMenuItemSelected = onViewModeMenuSetup,
+            )
             return
         }
 
@@ -344,6 +354,7 @@ class EntriesFragment : Hilt_EntriesFragment() {
         updateMenu(
             isInViewMode = entriesViewModel.isInViewMode(),
             hasSelectedItems = entriesViewModel.hasSelectedItems(),
+            hasData = entriesViewModel.isInDeletionMode() || entriesAdapter.pagedItemCount > 0,
         )
         if (!entriesViewModel.isInViewMode()) {
             logger.logImpression(EntriesElement.SELECT_ALL_BUTTON)
@@ -573,6 +584,9 @@ class EntriesFragment : Hilt_EntriesFragment() {
                         updateMenu(
                             isInViewMode = entriesViewModel.isInViewMode(),
                             hasSelectedItems = entriesViewModel.hasSelectedItems(),
+                            hasData =
+                                entriesViewModel.isInDeletionMode() ||
+                                    entriesAdapter.pagedItemCount > 0,
                         )
 
                         if (selectionState != null) {

@@ -136,6 +136,10 @@ class MatchmakingFragmentTest {
         MutableLiveData<MatchmakingViewModel.DdpOnboardingState>(
             MatchmakingViewModel.DdpOnboardingState.Setup
         )
+    private val appOnboardingState =
+        MutableLiveData<MatchmakingViewModel.AppOnboardingState>(
+            MatchmakingViewModel.AppOnboardingState.Setup
+        )
     private val grantedPermissions =
         MutableLiveData<Map<String, List<FitnessPermission>>>(emptyMap())
 
@@ -154,6 +158,7 @@ class MatchmakingFragmentTest {
         whenever(viewModel.hasSelectedDevice).thenReturn(hasSelectedDevice)
         whenever(viewModel.hasSelectedApp).thenReturn(hasSelectedApp)
         whenever(viewModel.ddpOnboardingState).thenReturn(ddpOnboardingState)
+        whenever(viewModel.appOnboardingState).thenReturn(appOnboardingState)
         whenever(deviceUtils.isHealthConnectFullyAvailable(any())).thenReturn(true)
         whenever(viewModel.enabledDevicePackages).thenReturn(MutableLiveData(emptySet()))
     }
@@ -837,10 +842,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_deviceSwitchOn_notifiesViewModel() {
         val deviceData =
             MatchmakingDeviceData(
@@ -887,10 +889,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_deviceSwitchOff_notifiesViewModel() {
         val deviceData =
             MatchmakingDeviceData(
@@ -939,9 +938,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_withDdpFlagDisabled_hidesDevicesSection() {
         val apps =
             listOf(
@@ -1007,10 +1004,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_withDdpFlagEnabled_showsDevicesSection() {
         val apps =
             listOf(
@@ -1079,10 +1073,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun deviceSwitch_statePreservedOnRotation() {
         val devices =
             listOf(
@@ -1212,10 +1203,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_ddpIntentResult_notifiesViewModel() {
         val ddpIntent = Intent(ACTION_SHOW_DEVICE_ONBOARDING)
         ddpIntent.setPackage("com.example.provider")
@@ -1264,10 +1252,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_ddpFlowFinished_finishesActivity() {
         ActivityScenario.launchActivityForResult<TestActivity>(
                 Intent(context, TestActivity::class.java).apply {
@@ -1300,10 +1285,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_buttonText_updatesCorrectly() {
         val app =
             MatchmakingAppData(
@@ -1377,10 +1359,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_withOneDeviceAndZeroApps_hidesAllowAll() {
         val selectedDevice =
             MatchmakingDeviceData(
@@ -1487,10 +1466,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_showsCorrectDeviceIcon() {
         val watchPackageName = "com.example.watchdevice"
         val deviceData =
@@ -1575,10 +1551,7 @@ class MatchmakingFragmentTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_MATCHMAKING,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_MATCHMAKING, Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingFragment_devicePreference_telemetryLogged() {
         val deviceData =
             MatchmakingDeviceData(

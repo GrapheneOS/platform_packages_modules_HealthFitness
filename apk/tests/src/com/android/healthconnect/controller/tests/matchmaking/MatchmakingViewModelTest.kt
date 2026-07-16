@@ -190,9 +190,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadMatchmakingData_withDdpApis_withSuccess_updatesStateToWithData() = runTest {
         setupLoadMatchmakingDataWithSuccess()
 
@@ -204,9 +202,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadMatchmakingData_withoutDdpApis_withSuccess_updatesStateToWithData() = runTest {
         val packageName = TEST_APP_PACKAGE_NAME
         val recordTypeNames = arrayOf(StepsRecord::class.java.name)
@@ -223,9 +219,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadMatchmakingData_withIncludedAndExcludedSources_callsUseCaseWithCorrectOrigins() =
         runTest {
             val packageName = TEST_APP_PACKAGE_NAME
@@ -444,9 +438,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun addAllPermissionsToGrantedList_addsAllPermissionsToGrantedPermissions() = runTest {
         setupWithData()
 
@@ -474,9 +466,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun addAllPermissionsToGrantedList_withoutDdpApis_addsAllPermissionsToGrantedPermissions() =
         runTest {
             setupWithData()
@@ -548,9 +538,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withoutDdpApis_withNoPermissionsGranted_recordsDenialForAppsOnly() =
         runTest {
             setupWithData()
@@ -569,9 +557,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withoutDdpApis_allFromOneAppAndSomeFromAnother_recordsDenialCorrectly() =
         runTest {
             setupWithDataForGrantPermissions()
@@ -650,9 +636,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun recordMatchmakingDenial_withoutDdpApis_callsUseCaseWithCorrectParameters() = runTest {
         setupWithDataForGrantPermissions()
         val captor = argumentCaptor<RecordMatchmakingDenialInput>()
@@ -670,9 +654,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun recordMatchmakingDenial_withoutDdpApis_grantedListNonEmpty_callsUseCaseWithCorrectPermissions() =
         runTest {
             setupWithDataForGrantPermissions()
@@ -690,9 +672,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withMultipleDevices_postsIntentsToQueue() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList(TEST_WATCH_DEVICE_PACKAGE_NAME)
@@ -705,9 +685,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun grantPermissions_withNoPermissionsGranted_recordsDenialForAllAppsAndDevices() = runTest {
         setupWithData()
         val captor = argumentCaptor<RecordMatchmakingDenialInput>()
@@ -726,9 +704,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun recordMatchmakingDenial_withNoSelections_recordsDenialForAllAppsAndDevices() = runTest {
         setupWithData()
         val captor = argumentCaptor<RecordMatchmakingDenialInput>()
@@ -743,9 +719,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultAllowed_setsAtLeastOneGrantSucceededAndPostsNextIntent() =
         runTest {
             setupWithData()
@@ -762,9 +736,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultAborted_recordsDenialAndFinishesWithPreviousResult() =
         runTest {
             setupWithData()
@@ -789,9 +761,7 @@ class MatchmakingViewModelTest {
         }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultDenied_recordsDenialAndPostsNextIntent() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList("com.example.watchdevice")
@@ -813,9 +783,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultAborted_withPreviousGrants_returnsResultOk() = runTest {
         setupWithData()
         // Grant all app permissions so no app denial is recorded during grantPermissions
@@ -828,8 +796,10 @@ class MatchmakingViewModelTest {
 
         viewModel.onDdpIntentFinished(RESULT_DEVICE_ONBOARDING_ABORTED)
 
-        // Verify denial recorded for the aborted device
+        // Verify denial recorded for the aborted device and both intent queues cleared
         verify(recordMatchmakingDenialUseCase, times(1)).invoke(any())
+        assertThat(viewModel.ddpIntentQueue.value).isEmpty()
+        assertThat(viewModel.appOnboardingIntentQueue.value).isEmpty()
         assertThat(viewModel.ddpOnboardingState.value)
             .isEqualTo(
                 MatchmakingViewModel.DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
@@ -837,9 +807,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultCanceled_withPreviousGrants_returnsResultOk() = runTest {
         setupWithData()
         // Grant an app permission to set _atLeastOneGrantSucceeded to true
@@ -881,9 +849,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withResultOkAndEmptyQueue_postsNullAndOkToFinishedEvent() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList(TEST_WATCH_DEVICE_PACKAGE_NAME)
@@ -904,6 +870,8 @@ class MatchmakingViewModelTest {
 
         viewModel.grantPermissions()
 
+        viewModel.onDdpIntentFinished(android.app.Activity.RESULT_OK)
+
         assertThat(viewModel.ddpOnboardingState.value)
             .isEqualTo(
                 MatchmakingViewModel.DdpOnboardingState.Finished(android.app.Activity.RESULT_OK)
@@ -911,9 +879,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun onDdpIntentFinished_withMultipleIntents_progressesThroughQueueCorrectly() = runTest {
         // Setup with 2 providers for one device
         val packageName = TEST_APP_PACKAGE_NAME_3
@@ -970,9 +936,7 @@ class MatchmakingViewModelTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun consumeDdpOnboardingEvent_resetsStateToSetup() = runTest {
         setupWithData()
         viewModel.addDevicePermissionToGrantedList(TEST_WATCH_DEVICE_PACKAGE_NAME)
@@ -1034,6 +998,95 @@ class MatchmakingViewModelTest {
         verify(healthPermissionManager, never())
             .grantHealthPermission(eq(TEST_APP_PACKAGE_NAME_3), any())
         assertThat(viewModel.appOnboardingIntentQueue.value).containsExactly(fakeIntent)
+    }
+
+    @Test
+    @EnableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun prepareDevicesForOnboarding_withNoDevices_startsAppOnboardingQueue() = runTest {
+        setupWithData()
+        val fakeIntent =
+            Intent("android.health.connect.action.SHOW_ONBOARDING")
+                .setPackage(TEST_APP_PACKAGE_NAME_3)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(
+                    any(),
+                    eq(TEST_APP_PACKAGE_NAME_3),
+                )
+            )
+            .thenReturn(fakeIntent)
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME_3,
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+        )
+
+        viewModel.processMatchmakingAppsAndDevices()
+
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(MatchmakingViewModel.AppOnboardingState.Onboarding(fakeIntent))
+    }
+
+    @Test
+    @DisableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun prepareDevicesForOnboarding_withNoDevicesAndFlagDisabled_emitsDdpFinished() = runTest {
+        setupWithData()
+        viewModel.processMatchmakingAppsAndDevices()
+
+        assertThat(viewModel.ddpOnboardingState.value)
+            .isInstanceOf(MatchmakingViewModel.DdpOnboardingState.Finished::class.java)
+    }
+
+    @Test
+    @EnableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun moveToNextAppOnboardingIntent_dequeuesAndEmitsNextIntentOrFinished() = runTest {
+        setupWithData()
+        val fakeIntent1 =
+            Intent("android.health.connect.action.SHOW_ONBOARDING")
+                .setPackage(TEST_APP_PACKAGE_NAME)
+        val fakeIntent2 =
+            Intent("android.health.connect.action.SHOW_ONBOARDING")
+                .setPackage(TEST_APP_PACKAGE_NAME_2)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(any(), eq(TEST_APP_PACKAGE_NAME))
+            )
+            .thenReturn(fakeIntent1)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(
+                    any(),
+                    eq(TEST_APP_PACKAGE_NAME_2),
+                )
+            )
+            .thenReturn(fakeIntent2)
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME,
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+        )
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME_2,
+            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+                as HealthPermission.FitnessPermission,
+        )
+
+        viewModel.processMatchmakingAppsAndDevices()
+
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(MatchmakingViewModel.AppOnboardingState.Onboarding(fakeIntent1))
+        assertThat(viewModel.appOnboardingIntentQueue.value)
+            .containsExactly(fakeIntent1, fakeIntent2)
+
+        viewModel.moveToNextAppOnboardingIntent()
+
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(MatchmakingViewModel.AppOnboardingState.Onboarding(fakeIntent2))
+        assertThat(viewModel.appOnboardingIntentQueue.value).containsExactly(fakeIntent2)
+
+        viewModel.moveToNextAppOnboardingIntent()
+
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(
+                MatchmakingViewModel.AppOnboardingState.Finished(
+                    android.app.Activity.RESULT_CANCELED
+                )
+            )
     }
 
     @Test

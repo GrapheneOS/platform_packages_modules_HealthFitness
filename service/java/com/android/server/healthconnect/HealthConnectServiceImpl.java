@@ -304,9 +304,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * IHealthConnectService's implementation
- */
+/** IHealthConnectService's implementation */
 @Hide
 final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     private static final String TAG = "HealthConnectService";
@@ -1280,12 +1278,25 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     // Read upserted medical resources.
                     List<MedicalResourceId> upsertedMedicalResourceIds =
                             changeLogsResponse.getUpsertedMedicalResourceIds();
-                    List<MedicalResource> upsertedMedicalResources =
-                            (!upsertedMedicalResourceIds.isEmpty())
-                                    ? mMedicalResourceHelper
-                                            .readMedicalResourcesByIdsWithoutPermissionChecks(
-                                                    upsertedMedicalResourceIds)
-                                    : List.of();
+                    List<MedicalResource> upsertedMedicalResources;
+                    if (!upsertedMedicalResourceIds.isEmpty()) {
+                        Set<String> grantedMedicalPermissions =
+                                mMedicalDataPermissionEnforcer
+                                        .getGrantedMedicalPermissionsForPreflight(
+                                                attributionSource);
+                        upsertedMedicalResources =
+                                mMedicalResourceHelper
+                                        .readMedicalResourcesByIdsWithPermissionChecks(
+                                                upsertedMedicalResourceIds,
+                                                getPopulatedMedicalResourceTypesWithReadPermissions(
+                                                        grantedMedicalPermissions),
+                                                callerPackageName,
+                                                grantedMedicalPermissions.contains(
+                                                        WRITE_MEDICAL_DATA),
+                                                /* isCalledFromBgWithoutBgRead= */ false);
+                    } else {
+                        upsertedMedicalResources = List.of();
+                    }
                     List<DeletedMedicalResource> deletedMedicalResources =
                             changeLogsResponse.getDeletedMedicalResources();
 
@@ -3620,6 +3631,13 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                                     ? requestPackageName
                                     : attributionPackageName;
                     Set<Class<? extends Record>> recordTypes = unmaskedRequest.getRecordTypes();
+                    if (unmaskedRequest.getMatchmakingMode()
+                                    == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS
+                            && !mDeviceDataProviderManager.isPermittedToProvideDeviceData(
+                                    packageName, uid, pid)) {
+                        throw new SecurityException(
+                                "Caller " + packageName + " is not permitted to discover readers");
+                    }
 
                     Map<String, Set<String>> matchingApps;
                     GetMatchingDataSourcesResponse maskedResponse;
@@ -3635,15 +3653,20 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                                         recordTypes,
                                         packageName,
                                         includeDataSources,
-                                        excludeDataSources);
+                                        excludeDataSources,
+                                        unmaskedRequest.getMatchmakingMode());
 
                         // Also look for devices
-                        Map<String, Set<String>> matchingDevices =
-                                mMatchmakingManager.fetchMatchingDevices(
-                                        recordTypes,
-                                        packageName,
-                                        includeDataSources,
-                                        excludeDataSources);
+                        Map<String, Set<String>> matchingDevices = Map.of();
+                        if (unmaskedRequest.getMatchmakingMode()
+                                == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS) {
+                            matchingDevices =
+                                    mMatchmakingManager.fetchMatchingDevices(
+                                            recordTypes,
+                                            packageName,
+                                            includeDataSources,
+                                            excludeDataSources);
+                        }
                         maskedResponse =
                                 new GetMatchingDataSourcesResponse(matchingApps, matchingDevices)
                                         // the masking package name is always the caller of this API
@@ -4068,17 +4091,17 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
             pw.printf(
                     Locale.ROOT,
                     """
-                              Last Successful Export Time : %s
-                              Last Failed Export Time     : %s
-                              Last Export Error           : %d
-                              Period In Days              : %d
-                              Last Export File Name       : %s
-                              Last Export App Name        : %s
-                              Next Export File Name       : %s
-                              Next Export App Name        : %s
-                              Next Export Seq Number      : %d
+                      Last Successful Export Time : %s
+                      Last Failed Export Time     : %s
+                      Last Export Error           : %d
+                      Period In Days              : %d
+                      Last Export File Name       : %s
+                      Last Export App Name        : %s
+                      Next Export File Name       : %s
+                      Next Export App Name        : %s
+                      Next Export Seq Number      : %d
 
-                            """,
+                    """,
                     exportStatus.getLastSuccessfulExportTime(),
                     exportStatus.getLastFailedExportTime(),
                     exportStatus.getDataExportError(),
@@ -4588,7 +4611,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                             + HealthConnectManager.ACTION_SHOW_MIGRATION_INFO);
         }
     }
-
 
     private Map<Integer, List<DataOrigin>> getPopulatedRecordTypeInfoResponses() {
         Map<Integer, Class<? extends Record>> recordIdToExternalRecordClassMap =
