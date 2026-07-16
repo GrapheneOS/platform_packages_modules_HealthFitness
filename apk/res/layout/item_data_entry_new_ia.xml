@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
   ~ Copyright (C) 2025 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -48,9 +47,10 @@
         android:layout_height="wrap_content"
         android:layout_weight="0"
         android:layout_gravity="center_vertical"
+        android:paddingStart="0dp"
         android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
         android:background="?android:attr/selectableItemBackground"
         android:minHeight="@dimen/button_size"
         android:scaleType="center"
-        android:src="?attr/checkboxUncheckedIcon"/>
+        android:src="?attr/checkboxUncheckedIcon" />
 </LinearLayout>
