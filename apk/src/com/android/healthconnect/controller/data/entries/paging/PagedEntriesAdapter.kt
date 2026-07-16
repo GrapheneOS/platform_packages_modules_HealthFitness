@@ -176,9 +176,11 @@ class PagedEntriesAdapter(
     private fun updateBackground(holder: ViewHolder, position: Int) {
         val backgroundRes = getRoundCornerDrawableRes(position)
         val v = holder.itemView
+        val paddingTop = v.paddingTop
+        val paddingBottom = v.paddingBottom
         v.setBackgroundResource(backgroundRes)
         val (paddingStart, paddingEnd) = getStartEndPadding(backgroundRes)
-        v.setPaddingRelative(paddingStart, v.paddingTop, paddingEnd, v.paddingBottom)
+        v.setPaddingRelative(paddingStart, paddingTop, paddingEnd, paddingBottom)
         v.clipToOutline = backgroundRes != 0
     }
 

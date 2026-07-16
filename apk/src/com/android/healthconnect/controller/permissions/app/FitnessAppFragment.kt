@@ -87,6 +87,7 @@ class FitnessAppFragment : Hilt_FitnessAppFragment() {
         private const val MANAGE_DATA_PREFERENCE_KEY = "manage_app"
         private const val FOOTER_KEY = "connected_app_footer"
         private const val KEY_ADDITIONAL_ACCESS = "additional_access"
+        private const val KEY_SEE_APP_DATA = "see_app_data"
         private const val DISABLE_EXERCISE_ROUTE_DIALOG_TAG = "disable_exercise_route"
         private const val FRAGMENT_TAG_DELETION = "FRAGMENT_TAG_DELETION"
         private const val PARAGRAPH_SEPARATOR = "\n\n"
@@ -270,7 +271,34 @@ class FitnessAppFragment : Hilt_FitnessAppFragment() {
 
         additionalAccessViewModel.loadAdditionalAccessPreferences(packageName)
         additionalAccessViewModel.additionalAccessState.observe(viewLifecycleOwner) { state ->
-            if (state.isAvailable() && shouldAddAdditionalAccessPref()) {
+            manageDataCategory.removeAll()
+            customStylePreferences.removeAll {
+                it.key == KEY_ADDITIONAL_ACCESS || it.key == KEY_SEE_APP_DATA
+            }
+
+            val preferencesToAdd = mutableListOf<HealthPreference>()
+
+            val seeAppDataPref =
+                HealthPreference(requireContext()).also {
+                    it.key = KEY_SEE_APP_DATA
+                    it.logName = AppAccessElement.SEE_APP_DATA_BUTTON
+                    it.title = getString(R.string.see_app_data)
+                    it.setOnPreferenceClickListener {
+                        findNavController()
+                            .navigateSafe(
+                                R.id.fitnessAppFragment,
+                                R.id.action_fitnessApp_to_appData,
+                                Bundle().apply {
+                                    putString(EXTRA_PACKAGE_NAME, packageName)
+                                    putString(EXTRA_APP_NAME, appName)
+                                },
+                            )
+                        true
+                    }
+                }
+            preferencesToAdd.add(seeAppDataPref)
+
+            if (state.isAvailable()) {
                 val additionalAccessPref =
                     HealthPreference(requireContext()).also {
                         it.key = KEY_ADDITIONAL_ACCESS
@@ -288,34 +316,23 @@ class FitnessAppFragment : Hilt_FitnessAppFragment() {
                             true
                         }
                     }
-                manageDataCategory.addPreference(additionalAccessPref)
+                preferencesToAdd.add(additionalAccessPref)
             }
-            manageDataCategory.children.find { it.key == KEY_ADDITIONAL_ACCESS }?.isVisible =
-                state.isAvailable()
+            if (preferencesToAdd.size == 1) {
+                preferencesToAdd[0].isFirstInGroup = true
+                preferencesToAdd[0].isLastInGroup = true
+            } else if (preferencesToAdd.size == 2) {
+                preferencesToAdd[0].isFirstInGroup = true
+                preferencesToAdd[0].isLastInGroup = false
+                preferencesToAdd[1].isFirstInGroup = false
+                preferencesToAdd[1].isLastInGroup = true
+            }
+
+            preferencesToAdd.forEach { preference ->
+                manageDataCategory.addPreference(preference)
+                customStylePreferences.add(preference)
+            }
         }
-
-        manageDataCategory.addPreference(
-            HealthPreference(requireContext()).also {
-                it.logName = AppAccessElement.SEE_APP_DATA_BUTTON
-                it.title = getString(R.string.see_app_data)
-                it.setOnPreferenceClickListener {
-                    findNavController()
-                        .navigateSafe(
-                            R.id.fitnessAppFragment,
-                            R.id.action_fitnessApp_to_appData,
-                            Bundle().apply {
-                                putString(EXTRA_PACKAGE_NAME, packageName)
-                                putString(EXTRA_APP_NAME, appName)
-                            },
-                        )
-                    true
-                }
-            }
-        )
-    }
-
-    private fun shouldAddAdditionalAccessPref(): Boolean {
-        return manageDataCategory.children.none { it.key == KEY_ADDITIONAL_ACCESS }
     }
 
     private fun setupAllowAllPreference() {

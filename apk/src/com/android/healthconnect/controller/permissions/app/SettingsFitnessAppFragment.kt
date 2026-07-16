@@ -268,12 +268,15 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
         additionalAccessViewModel.additionalAccessState.observe(viewLifecycleOwner) { state ->
             manageAppCategory.isVisible = state.isAvailable()
             manageAppCategory.removeAll()
+            expandableParentPreferences.removeAll { it.key == KEY_ADDITIONAL_ACCESS }
             if (state.isAvailable()) {
                 val additionalAccessPref =
                     HealthPreference(requireContext()).also {
                         it.key = KEY_ADDITIONAL_ACCESS
                         it.logName = ADDITIONAL_ACCESS_BUTTON
                         it.setTitle(R.string.additional_access_label)
+                        it.isFirstInGroup = true
+                        it.isLastInGroup = true
                         it.setOnPreferenceClickListener { _ ->
                             val extras =
                                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, packageName) }
@@ -287,6 +290,7 @@ class SettingsFitnessAppFragment : Hilt_SettingsFitnessAppFragment() {
                         }
                     }
                 manageAppCategory.addPreference(additionalAccessPref)
+                expandableParentPreferences.add(additionalAccessPref)
             }
         }
     }

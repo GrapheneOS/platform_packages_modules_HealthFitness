@@ -68,9 +68,11 @@ class ExpressiveEntriesAdapter(
         val backgroundRes = getRoundCornerDrawableRes(position)
         val v = holder.itemView
         val (paddingStart, paddingEnd) = getStartEndPadding(backgroundRes)
-        v.setPaddingRelative(paddingStart, v.paddingTop, paddingEnd, v.paddingBottom)
-        v.clipToOutline = backgroundRes != 0
+        val paddingTop = v.paddingTop
+        val paddingBottom = v.paddingBottom
         holder.itemView.setBackgroundResource(backgroundRes)
+        v.setPaddingRelative(paddingStart, paddingTop, paddingEnd, paddingBottom)
+        v.clipToOutline = backgroundRes != 0
     }
 
     private fun getStartEndPadding(backgroundRes: Int): Pair<Int, Int> {
