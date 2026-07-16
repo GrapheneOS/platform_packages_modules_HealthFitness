@@ -626,6 +626,15 @@ public class HealthConnectManager {
             "android.health.connect.extra.EXCLUDED_DATA_SOURCES";
 
     /**
+     * Intent extra: The matchmaking mode (e.g. discover readers or discover writers matchmaking).
+     *
+     * <p>Type: {@code int}
+     */
+    @Hide
+    public static final String EXTRA_MATCHMAKING_MODE =
+            "android.health.connect.extra.MATCHMAKING_MODE";
+
+    /**
      * A string ID of a device to be used with {@link #ACTION_SHOW_DEVICE_ONBOARDING} and {@link
      * #ACTION_SHOW_DEVICE_MANAGEMENT}.
      *
@@ -4039,6 +4048,9 @@ public class HealthConnectManager {
                             .toArray(String[]::new);
             intent.putExtra(EXTRA_INCLUDED_DATA_SOURCES, includedDataSources);
             intent.putExtra(EXTRA_EXCLUDED_DATA_SOURCES, excludedDataSources);
+        }
+        if (AconfigFlagHelper.isMatchmakingReadsEnabled()) {
+            intent.putExtra(EXTRA_MATCHMAKING_MODE, request.getMatchmakingMode());
         }
         return intent;
     }
