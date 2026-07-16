@@ -24,14 +24,21 @@ import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.UnknownGenericElement
 import com.android.settingslib.widget.GroupSectionDividerMixin
 
+interface GroupablePreference {
+    var isFirstInGroup: Boolean
+    var isLastInGroup: Boolean
+}
+
 /** A [Preference] that allows logging. */
 open class HealthPreference
 @JvmOverloads
 constructor(context: Context, attrs: AttributeSet? = null) :
-    Preference(context, attrs), ComparablePreference {
+    Preference(context, attrs), ComparablePreference, GroupablePreference {
 
     private var logger: HealthConnectLogger = HealthPreferenceUtils.initializeLogger(context)
     open var logName: ElementName = UnknownGenericElement.UNKNOWN_HEALTH_PREFERENCE
+    override var isFirstInGroup: Boolean = false
+    override var isLastInGroup: Boolean = false
 
     override fun onAttached() {
         super.onAttached()

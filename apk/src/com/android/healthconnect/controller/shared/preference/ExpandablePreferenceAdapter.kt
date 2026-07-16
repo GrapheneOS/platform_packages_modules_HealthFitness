@@ -67,8 +67,20 @@ class ExpandablePreferenceAdapter(
                         preference is MatchmakingDevicePreference ->
                             SettingsLibResources.drawable.settingslib_round_background
 
-                        preference is HealthSwitchPreference && preference.isLastInGroup ->
-                            SettingsLibResources.drawable.settingslib_round_background_bottom
+                        preference is GroupablePreference -> {
+                            when {
+                                preference.isFirstInGroup && preference.isLastInGroup ->
+                                    SettingsLibResources.drawable.settingslib_round_background
+                                preference.isFirstInGroup ->
+                                    SettingsLibResources.drawable.settingslib_round_background_top
+                                preference.isLastInGroup ->
+                                    SettingsLibResources.drawable
+                                        .settingslib_round_background_bottom
+                                else ->
+                                    SettingsLibResources.drawable
+                                        .settingslib_round_background_center
+                            }
+                        }
 
                         else -> SettingsLibResources.drawable.settingslib_round_background_center
                     }
