@@ -337,6 +337,7 @@ android_app {
     libs: [
         "framework-healthfitness.impl",
         "framework-annotations-lib",
+        "wear-sdk.stubs",
     ],
     optional_uses_libs: [
         "wear-sdk",
