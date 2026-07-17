@@ -176,9 +176,11 @@ class PagedEntriesAdapter(
     private fun updateBackground(holder: ViewHolder, position: Int) {
         val backgroundRes = getRoundCornerDrawableRes(position)
         val v = holder.itemView
+        val paddingTop = v.paddingTop
+        val paddingBottom = v.paddingBottom
         v.setBackgroundResource(backgroundRes)
         val (paddingStart, paddingEnd) = getStartEndPadding(backgroundRes)
-        v.setPaddingRelative(paddingStart, v.paddingTop, paddingEnd, v.paddingBottom)
+        v.setPaddingRelative(paddingStart, paddingTop, paddingEnd, paddingBottom)
         v.clipToOutline = backgroundRes != 0
     }
 
@@ -272,7 +274,10 @@ fun PagedEntriesAdapter.Builder.registerHealthBinders(
 ): PagedEntriesAdapter.Builder {
     return this.setViewBinder(
             FormattedEntry.FormattedDataEntry::class.java,
-            EntryItemViewBinder(selectEntryListener),
+            EntryItemViewBinder(
+                onItemClickedListener = clickEntryListener,
+                onSelectEntryListener = selectEntryListener,
+            ),
         )
         .setViewBinder(
             FormattedEntry.FormattedMedicalDataEntry::class.java,
@@ -288,7 +293,10 @@ fun PagedEntriesAdapter.Builder.registerHealthBinders(
         )
         .setViewBinder(
             FormattedEntry.SymptomEntry::class.java,
-            SymptomItemViewBinder(selectEntryListener),
+            SymptomItemViewBinder(
+                onSelectEntryListener = selectEntryListener,
+                onItemClickedListener = clickEntryListener,
+            ),
         )
         .setViewBinder(
             FormattedEntry.SeriesDataEntry::class.java,

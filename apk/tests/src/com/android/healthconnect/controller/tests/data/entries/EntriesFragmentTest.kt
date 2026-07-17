@@ -463,13 +463,14 @@ class EntriesFragmentTest {
     }
 
     @Test
-    fun clickOnSteps_doesNotNavigate() {
+    fun clickOnSteps_navigatesToEntryDetailsFragment() {
         setWithDataState(data = PagingData.from(FORMATTED_STEPS_LIST))
 
         launchFragmentWithPackageAndNavigation(STEPS.name).use {
             onView(withText("12 steps")).perform(click())
 
-            assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.entriesFragment)
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
         }
     }
 
@@ -479,6 +480,54 @@ class EntriesFragmentTest {
 
         launchFragmentWithPackageAndNavigation(SLEEP.name).use {
             onView(withText("7 hours")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnSymptom_navigateToEntryDetailsFragment() {
+        setWithDataState(data = PagingData.from(FORMATTED_SYMPTOMS_LIST))
+
+        launchFragmentWithPackageAndNavigation(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("Mild cough")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnExercise_navigateToEntryDetailsFragment() {
+        setWithDataState(data = PagingData.from(FORMATTED_EXERCISE_SESSION_LIST))
+
+        launchFragmentWithPackageAndNavigation(EXERCISE.name).use {
+            onView(withText("Biking")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnPlannedExercise_navigateToEntryDetailsFragment() {
+        setWithDataState(data = PagingData.from(FORMATTED_PLANNED_EXERCISE_LIST))
+
+        launchFragmentWithPackageAndNavigation(PLANNED_EXERCISE.name).use {
+            onView(withText("Workout")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnSeries_navigateToEntryDetailsFragment() {
+        setWithDataState(data = PagingData.from(FORMATTED_HEART_RATE_LIST))
+
+        launchFragmentWithPackageAndNavigation(HEART_RATE.name).use {
+            onView(withText("128 - 140 bpm")).perform(click())
 
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.dataEntryDetailsFragment)

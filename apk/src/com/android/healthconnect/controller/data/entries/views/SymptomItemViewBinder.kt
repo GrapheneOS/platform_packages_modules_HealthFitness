@@ -23,6 +23,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.entries.FormattedEntry.SymptomEntry
+import com.android.healthconnect.controller.data.entries.OnClickEntryListener
 import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
 import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBinder
 import com.android.healthconnect.controller.utils.getA11ySelectionPrefix
@@ -34,8 +35,11 @@ import dagger.hilt.android.EntryPointAccessors
 
 // TODO(b/446846882): Refactor view binders so that we have a single view binder for similar entries
 //  with notes like symptoms and mindfulness.
-class SymptomItemViewBinder(private val onSelectEntryListener: OnSelectEntryListener) :
-    DeletionViewBinder<SymptomEntry, View> {
+// TODO(b/533402841): Refactor view binders to share clickable/selectable logic.
+class SymptomItemViewBinder(
+    private val onSelectEntryListener: OnSelectEntryListener,
+    private val onItemClickedListener: OnClickEntryListener? = null,
+) : DeletionViewBinder<SymptomEntry, View> {
 
     private lateinit var logger: HealthConnectLogger
 
@@ -82,24 +86,28 @@ class SymptomItemViewBinder(private val onSelectEntryListener: OnSelectEntryList
         val divider = view.findViewById<View>(R.id.item_data_entry_divider)
         divider.isVisible = false // Always hide for symptom entries
 
-        // The view is only clickable in deletion state.
-        view.isClickable = isDeletionState
-        if (isDeletionState) {
+        if (isDeletionState || onItemClickedListener != null) {
+            view.isClickable = true
             view.setOnClickListener {
-                logger.logInteraction(logNameWithCheckbox)
-                checkbox.toggle()
-                onSelectEntryListener.onSelectEntry(
-                    id = data.uuid,
-                    dataType = data.dataType,
-                    index = index,
-                )
+                if (isDeletionState) {
+                    logger.logInteraction(logNameWithCheckbox)
+                    checkbox.toggle()
+                    onSelectEntryListener.onSelectEntry(
+                        id = data.uuid,
+                        dataType = data.dataType,
+                        index = index,
+                    )
 
-                val prefix = getA11ySelectionPrefix(view.context, checkbox.isChecked)
-                view.contentDescription = "$prefix, ${data.headerA11y}, ${data.titleA11y}"
-                retriggerFocus(view)
+                    val prefix = getA11ySelectionPrefix(view.context, checkbox.isChecked)
+                    view.contentDescription = "$prefix, ${data.headerA11y}, ${data.titleA11y}"
+                    retriggerFocus(view)
+                } else {
+                    logger.logInteraction(logNameWithoutCheckbox)
+                    onItemClickedListener?.onItemClicked(data.uuid, index)
+                }
             }
         } else {
-            // Remove any previous listeners to ensure it's not clickable.
+            view.isClickable = false
             view.setOnClickListener(null)
         }
 

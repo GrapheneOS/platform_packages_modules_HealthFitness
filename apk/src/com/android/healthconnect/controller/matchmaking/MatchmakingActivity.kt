@@ -27,6 +27,9 @@ import android.view.WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERL
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DEFAULT_ARGS_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.MutableCreationExtras
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
@@ -41,6 +44,18 @@ class MatchmakingActivity :
     @Inject lateinit var deviceUtils: DeviceUtils
 
     private val viewModel: MatchmakingViewModel by viewModels()
+
+    /**
+     * Proactively isolates the ViewModel's state from external input. Because this Activity is
+     * exported, the incoming Intent extras are untrusted. To prevent ComponentActivity's default
+     * behavior from seeding the Hilt ViewModel's SavedStateHandle (via DEFAULT_ARGS_KEY), we clear
+     * the default arguments bundle during creation.
+     */
+    override val defaultViewModelCreationExtras: CreationExtras
+        get() =
+            MutableCreationExtras(super.defaultViewModelCreationExtras).apply {
+                set(DEFAULT_ARGS_KEY, Bundle.EMPTY)
+            }
 
     private var bottomSheet: HealthConnectBottomSheetDialogFragment? = null
 

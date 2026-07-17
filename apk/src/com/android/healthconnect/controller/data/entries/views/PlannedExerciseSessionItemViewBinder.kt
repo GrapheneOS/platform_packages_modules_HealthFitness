@@ -36,6 +36,7 @@ import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForC
 import dagger.hilt.android.EntryPointAccessors
 
 /** ViewBinder for PlannedExerciseSessionEntry. */
+// TODO(b/533402841): Refactor view binders to share clickable/selectable logic.
 class PlannedExerciseSessionItemViewBinder(
     private val onItemClickedListener: OnClickEntryListener?,
     private val onSelectEntryListener: OnSelectEntryListener? = null,

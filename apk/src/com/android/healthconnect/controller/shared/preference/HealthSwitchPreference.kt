@@ -44,12 +44,13 @@ import dagger.hilt.android.EntryPointAccessors
 open class HealthSwitchPreference
 @JvmOverloads
 constructor(context: Context, attrs: AttributeSet? = null) :
-    SwitchPreferenceCompat(context, attrs) {
+    SwitchPreferenceCompat(context, attrs), GroupablePreference {
 
     var logNameActive: ElementName = UnknownGenericElement.UNKNOWN_SWITCH_ACTIVE_PREFERENCE
     var logNameInactive: ElementName = UnknownGenericElement.UNKNOWN_SWITCH_INACTIVE_PREFERENCE
     var permission: HealthPermission? = null
-    var isLastInGroup: Boolean = false
+    override var isFirstInGroup: Boolean = false
+    override var isLastInGroup: Boolean = false
     private var logger: HealthConnectLogger
     private var loggingClickListener: OnPreferenceChangeListener? = null
 

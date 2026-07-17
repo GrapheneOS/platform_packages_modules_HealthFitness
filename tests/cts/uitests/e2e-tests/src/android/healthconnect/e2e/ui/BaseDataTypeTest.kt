@@ -151,11 +151,8 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
 
             findText(expectedRecordToBeDeletedHeader)
 
-            // Check that clicking on the entry does not open the details screen.
-            if (!hasDetailsScreen) {
-                findTextAndClick(expectedRecordToBeDeletedTitle)
-            }
             findText(expectedRecordTitle)
+
             findDesc("Previous day")
 
             findDescAndClick("Enter deletion")

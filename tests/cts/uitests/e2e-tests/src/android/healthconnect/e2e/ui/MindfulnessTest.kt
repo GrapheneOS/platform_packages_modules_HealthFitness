@@ -34,7 +34,6 @@ class MindfulnessTest : BaseDataTypeTest<MindfulnessSessionRecord>() {
     override val permissions = listOf(READ_MINDFULNESS, WRITE_MINDFULNESS)
     override val sameCategoryDataTypeString = null
     override val anotherCategoryString = "Activity"
-
     override val hasDetailsScreen = false
     override val expectedRecordDetailsHeader = null
     override val expectedRecordDetailsTitle = null

@@ -595,6 +595,34 @@ class MatchmakingViewModelTest {
     }
 
     @Test
+    fun grantPermissions_filtersOutUndeclaredAndUnrecognizedPermissions() = runTest {
+        setupWithData()
+        val writeStepsPermission =
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+        val writeExercisePermission =
+            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+                as HealthPermission.FitnessPermission
+
+        // Attempt to grant WRITE_EXERCISE to TEST_APP_PACKAGE_NAME (only declared WRITE_STEPS)
+        viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME, writeExercisePermission)
+        // Attempt to grant WRITE_STEPS to an unrecognized package name
+        viewModel.addAppPermissionToGrantedList("com.unrecognized.app", writeStepsPermission)
+        // Attempt to grant valid permission
+        viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME_2, writeExercisePermission)
+
+        viewModel.grantPermissions()
+
+        // Valid permission should be granted
+        verify(healthPermissionManager)
+            .grantHealthPermission(TEST_APP_PACKAGE_NAME_2, WRITE_EXERCISE)
+        // Invalid grants should be filtered out and never called
+        verify(healthPermissionManager, never())
+            .grantHealthPermission(TEST_APP_PACKAGE_NAME, WRITE_EXERCISE)
+        verify(healthPermissionManager, never())
+            .grantHealthPermission(eq("com.unrecognized.app"), any())
+    }
+
+    @Test
     fun recordMatchmakingDenial_notWithData_doesNothing() = runTest {
         viewModel.recordMatchmakingDenial()
 
@@ -964,13 +992,13 @@ class MatchmakingViewModelTest {
         setupWithData()
         whenever(healthPermissionReader.getOnboardingActivityIntent(any(), any())).thenReturn(null)
         viewModel.addAppPermissionToGrantedList(
-            TEST_APP_PACKAGE_NAME_3,
+            TEST_APP_PACKAGE_NAME,
             HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
         )
 
         viewModel.processMatchmakingAppsAndDevices()
 
-        verify(healthPermissionManager).grantHealthPermission(TEST_APP_PACKAGE_NAME_3, WRITE_STEPS)
+        verify(healthPermissionManager).grantHealthPermission(TEST_APP_PACKAGE_NAME, WRITE_STEPS)
         assertThat(viewModel.appOnboardingIntentQueue.value).isEmpty()
     }
 

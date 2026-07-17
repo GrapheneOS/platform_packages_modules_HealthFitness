@@ -37,6 +37,7 @@ import com.android.healthconnect.controller.utils.setupAccessibilityDelegateForC
 import dagger.hilt.android.EntryPointAccessors
 
 /** ViewBinder for ExerciseSessionEntry. */
+// TODO(b/533402841): Refactor view binders to share clickable/selectable logic.
 class ExerciseSessionItemViewBinder(
     private val onItemClickedListener: OnClickEntryListener?,
     private val onSelectEntryListener: OnSelectEntryListener? = null,
@@ -65,6 +66,7 @@ class ExerciseSessionItemViewBinder(
     ) {
         val container = view.findViewById<View>(R.id.item_data_entry_container)
         val divider = view.findViewById<LinearLayout>(R.id.item_data_entry_divider)
+        val buttonAndMapContainer = view.findViewById<LinearLayout>(R.id.button_and_map_container)
         val header = view.findViewById<TextView>(R.id.item_data_entry_header)
         val title = view.findViewById<TextView>(R.id.item_data_entry_title)
         val notes = view.findViewById<TextView>(R.id.item_data_entry_notes)
@@ -102,8 +104,8 @@ class ExerciseSessionItemViewBinder(
                 container.isClickable = false
             }
         }
-
         checkBox.isVisible = isDeletionState
+        buttonAndMapContainer.isVisible = mapContainer.isVisible || checkBox.isVisible
         if (isDeletionState) {
             logger.logImpression(logNameWithCheckbox)
         } else {

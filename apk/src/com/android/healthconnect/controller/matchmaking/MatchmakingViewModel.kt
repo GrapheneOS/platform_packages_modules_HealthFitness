@@ -339,17 +339,21 @@ constructor(
     private suspend fun grantAppPermissions(
         grantedPermissionsMap: Map<String, List<FitnessPermission>>
     ) {
+        val state = _matchmakingState.value as? MatchmakingState.WithData ?: return
+        val allowedByPackage =
+            state.matchingApps.associate { it.metadata.packageName to it.permissions.toSet() }
         grantedPermissionsMap.forEach { (packageName, permissions) ->
             if (healthPermissionReader.getOnboardingActivityIntent(context, packageName) == null) {
-                if (permissions.isNotEmpty()) {
-                    _atLeastOneGrantSucceeded = true
-                }
-                permissions.forEach { permission ->
-                    healthPermissionManager.grantHealthPermission(
-                        packageName,
-                        permission.toString(),
-                    )
-                }
+                val allowed = allowedByPackage[packageName] ?: return@forEach
+                permissions
+                    .filter { it in allowed }
+                    .forEach { permission ->
+                        healthPermissionManager.grantHealthPermission(
+                            packageName,
+                            permission.toString(),
+                        )
+                        _atLeastOneGrantSucceeded = true
+                    }
             }
         }
     }
@@ -375,13 +379,20 @@ constructor(
     private suspend fun grantAppPermissionsLegacy(
         grantedPermissionsMap: Map<String, List<FitnessPermission>>
     ) {
-        if (grantedPermissionsMap.isNotEmpty()) {
-            _atLeastOneGrantSucceeded = true
-        }
+        val state = _matchmakingState.value as? MatchmakingState.WithData ?: return
+        val allowedByPackage =
+            state.matchingApps.associate { it.metadata.packageName to it.permissions.toSet() }
         grantedPermissionsMap.forEach { (packageName, permissions) ->
-            permissions.forEach { permission ->
-                healthPermissionManager.grantHealthPermission(packageName, permission.toString())
-            }
+            val allowed = allowedByPackage[packageName] ?: return@forEach
+            permissions
+                .filter { it in allowed }
+                .forEach { permission ->
+                    healthPermissionManager.grantHealthPermission(
+                        packageName,
+                        permission.toString(),
+                    )
+                    _atLeastOneGrantSucceeded = true
+                }
         }
         grantedPermissions.value = emptyMap()
     }
