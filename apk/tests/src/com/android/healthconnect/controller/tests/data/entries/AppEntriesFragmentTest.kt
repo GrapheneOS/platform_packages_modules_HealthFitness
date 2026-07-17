@@ -470,25 +470,81 @@ class AppEntriesFragmentTest {
     }
 
     @Test
-    fun clickOnFitnessPermission_notClickable() {
+    fun clickOnSteps_navigateToEntryDetailsFragment() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
-        whenever(viewModel.getEntriesList())
-            .thenReturn(FORMATTED_PLANNED_EXERCISE_LIST.toMutableList())
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_STEPS_LIST.toMutableList())
 
         launchAppEntriesFragmentWithNavigation(STEPS.name).use {
             onView(withText("12 steps")).perform(click())
 
-            assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.appEntriesFragment)
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
         }
     }
 
     @Test
-    fun clickOnFitnessPermission_navigateToEntryDetailsFragment() {
+    fun clickOnSleep_navigateToEntryDetailsFragment() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SLEEP_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SLEEP_LIST.toMutableList())
 
         launchAppEntriesFragmentWithNavigation(SLEEP.name).use {
             onView(withText("7 hours")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnSymptom_navigateToEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
+
+        launchAppEntriesFragmentWithNavigation(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("Mild cough")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnExercise_navigateToEntryDetailsFragment() {
+        whenever(viewModel.entries)
+            .thenReturn(MutableLiveData(With(FORMATTED_EXERCISE_SESSION_LIST)))
+        whenever(viewModel.getEntriesList())
+            .thenReturn(FORMATTED_EXERCISE_SESSION_LIST.toMutableList())
+
+        launchAppEntriesFragmentWithNavigation(EXERCISE.name).use {
+            onView(withText("Biking")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnPlannedExercise_navigateToEntryDetailsFragment() {
+        whenever(viewModel.entries)
+            .thenReturn(MutableLiveData(With(FORMATTED_PLANNED_EXERCISE_LIST)))
+        whenever(viewModel.getEntriesList())
+            .thenReturn(FORMATTED_PLANNED_EXERCISE_LIST.toMutableList())
+
+        launchAppEntriesFragmentWithNavigation(PLANNED_EXERCISE.name).use {
+            onView(withText("Workout")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun clickOnSeries_navigateToEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_HEART_RATE_LIST)))
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_HEART_RATE_LIST.toMutableList())
+
+        launchAppEntriesFragmentWithNavigation(HEART_RATE.name).use {
+            onView(withText("128 - 140 bpm")).perform(click())
 
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.dataEntryDetailsFragment)

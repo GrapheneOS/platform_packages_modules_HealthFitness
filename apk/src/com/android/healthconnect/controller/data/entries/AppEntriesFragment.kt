@@ -187,7 +187,10 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
     }
     private val aggregationViewBinder by lazy { AggregationViewBinder() }
     private val entryViewBinder by lazy {
-        EntryItemViewBinder(onSelectEntryListener = onSelectEntryListener)
+        EntryItemViewBinder(
+            onItemClickedListener = onClickEntryListener,
+            onSelectEntryListener = onSelectEntryListener,
+        )
     }
     private val medicalEntryViewBinder by lazy {
         MedicalEntryItemViewBinder(onClickMedicalEntryListener = onClickMedicalEntryListener)
@@ -206,7 +209,10 @@ class AppEntriesFragment : Hilt_AppEntriesFragment() {
         )
     }
     private val symptomItemViewBinder by lazy {
-        SymptomItemViewBinder(onSelectEntryListener = onSelectEntryListener)
+        SymptomItemViewBinder(
+            onItemClickedListener = onClickEntryListener,
+            onSelectEntryListener = onSelectEntryListener,
+        )
     }
     private val seriesDataItemViewBinder by lazy {
         SeriesDataItemViewBinder(

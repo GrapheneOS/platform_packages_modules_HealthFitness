@@ -57,7 +57,6 @@ class MenstrualCyclePhaseTest : BaseDataTypeTest<MenstrualCyclePhaseRecord>() {
 
     override val sameCategoryDataTypeString = "Menstruation"
     override val anotherCategoryString = "Vitals"
-
     override val hasDetailsScreen = false
     override val expectedRecordDetailsHeader = null
     override val expectedRecordDetailsTitle = null

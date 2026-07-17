@@ -13,11 +13,13 @@
  */
 package com.android.healthconnect.controller.data.entrydetails
 
+import android.content.Context
 import android.health.connect.HealthConnectManager
 import android.health.connect.ReadRecordsRequestUsingIds
 import android.health.connect.ReadRecordsResponse
 import android.health.connect.datatypes.Record
 import androidx.core.os.asOutcomeReceiver
+import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.entries.FormattedEntry
 import com.android.healthconnect.controller.data.formatters.shared.HealthDataEntryDetailsFormatter
 import com.android.healthconnect.controller.data.formatters.shared.HealthDataEntryFormatter
@@ -25,6 +27,7 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -32,6 +35,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LoadEntryDetailsUseCase
 @Inject
 constructor(
+    @ApplicationContext private val context: Context,
     private val healthConnectManager: HealthConnectManager,
     private val entryFormatter: HealthDataEntryFormatter,
     private val entryDetailsFormatter: HealthDataEntryDetailsFormatter,
@@ -65,6 +69,12 @@ constructor(
 
     private suspend fun formatEntry(record: Record, showDataOrigin: Boolean): List<FormattedEntry> {
         return buildList {
+            // header title
+            add(
+                FormattedEntry.FormattedSectionTitle(
+                    context.getString(R.string.entry_data_section_title)
+                )
+            )
             // header
             add(entryFormatter.format(record, showDataOrigin))
             // details

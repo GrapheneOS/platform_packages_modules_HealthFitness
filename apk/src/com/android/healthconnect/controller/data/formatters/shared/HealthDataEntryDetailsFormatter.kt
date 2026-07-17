@@ -18,6 +18,7 @@
 
 package com.android.healthconnect.controller.data.formatters.shared
 
+import android.content.Context
 import android.health.connect.datatypes.AlcoholConsumptionRecord
 import android.health.connect.datatypes.CyclingPedalingCadenceRecord
 import android.health.connect.datatypes.ExerciseSessionRecord
@@ -40,6 +41,7 @@ import com.android.healthconnect.controller.data.formatters.SkinTemperatureForma
 import com.android.healthconnect.controller.data.formatters.SleepSessionFormatter
 import com.android.healthconnect.controller.data.formatters.SpeedFormatter
 import com.android.healthconnect.controller.data.formatters.StepsCadenceFormatter
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,6 +49,7 @@ import javax.inject.Singleton
 class HealthDataEntryDetailsFormatter
 @Inject
 constructor(
+    @param:ApplicationContext private val context: Context,
     private val sleepSessionFormatter: SleepSessionFormatter,
     private val exerciseSessionFormatter: ExerciseSessionFormatter,
     private val heartRateFormatter: HeartRateFormatter,
@@ -57,22 +60,32 @@ constructor(
     private val skinTemperatureFormatter: SkinTemperatureFormatter,
     private val plannedExerciseSessionRecordFormatter: PlannedExerciseSessionRecordFormatter,
     private val alcoholConsumptionFormatter: AlcoholConsumptionFormatter,
+    private val sourceInfoFormatter: HealthDataEntrySourceInfoFormatter,
 ) {
     suspend fun formatDetails(record: Record): List<FormattedEntry> {
-        return when (record) {
-            is SleepSessionRecord -> sleepSessionFormatter.formatRecordDetails(record)
-            is ExerciseSessionRecord -> exerciseSessionFormatter.formatRecordDetails(record)
-            is HeartRateRecord -> heartRateFormatter.formatRecordDetails(record)
-            is SpeedRecord -> speedRecordFormatter.formatRecordDetails(record)
-            is StepsCadenceRecord -> stepsCadenceFormatter.formatRecordDetails(record)
-            is PowerRecord -> powerFormatter.formatRecordDetails(record)
-            is CyclingPedalingCadenceRecord ->
-                cyclingPedalingCadenceFormatter.formatRecordDetails(record)
-            is SkinTemperatureRecord -> skinTemperatureFormatter.formatRecordDetails(record)
-            is PlannedExerciseSessionRecord ->
-                plannedExerciseSessionRecordFormatter.formatRecordDetails(record)
-            is AlcoholConsumptionRecord -> alcoholConsumptionFormatter.formatRecordDetails(record)
-            else -> throw IllegalArgumentException("${record::class.java} Not supported!")
+        val recordSpecificDetails =
+            when (record) {
+                is SleepSessionRecord -> sleepSessionFormatter.formatRecordDetails(record)
+                is ExerciseSessionRecord -> exerciseSessionFormatter.formatRecordDetails(record)
+                is HeartRateRecord -> heartRateFormatter.formatRecordDetails(record)
+                is SpeedRecord -> speedRecordFormatter.formatRecordDetails(record)
+                is StepsCadenceRecord -> stepsCadenceFormatter.formatRecordDetails(record)
+                is PowerRecord -> powerFormatter.formatRecordDetails(record)
+                is CyclingPedalingCadenceRecord ->
+                    cyclingPedalingCadenceFormatter.formatRecordDetails(record)
+                is SkinTemperatureRecord -> skinTemperatureFormatter.formatRecordDetails(record)
+                is PlannedExerciseSessionRecord ->
+                    plannedExerciseSessionRecordFormatter.formatRecordDetails(record)
+                is AlcoholConsumptionRecord ->
+                    alcoholConsumptionFormatter.formatRecordDetails(record)
+                else -> emptyList()
+            }
+
+        return buildList {
+            if (recordSpecificDetails.isNotEmpty()) {
+                addAll(recordSpecificDetails)
+            }
+            addAll(sourceInfoFormatter.formatSourceInfo(record))
         }
     }
 }

@@ -63,7 +63,6 @@ constructor(
             titleA11y = formatA11yValue(record),
             dataType = record::class,
             notes = record.notes?.toString(),
-            isClickable = false,
         )
     }
 

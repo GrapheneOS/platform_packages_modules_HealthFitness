@@ -30,6 +30,7 @@ import com.android.healthconnect.controller.data.entries.EntriesViewModel
 import com.android.healthconnect.controller.data.entries.ExpressiveEntriesAdapter
 import com.android.healthconnect.controller.data.entries.FormattedEntry.ExercisePerformanceGoalEntry
 import com.android.healthconnect.controller.data.entries.FormattedEntry.ExerciseSessionEntry
+import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedDataEntry
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedHeaderlessSessionDetail
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedSectionTitle
 import com.android.healthconnect.controller.data.entries.FormattedEntry.FormattedSegment
@@ -44,17 +45,22 @@ import com.android.healthconnect.controller.data.entries.FormattedEntry.ReverseS
 import com.android.healthconnect.controller.data.entries.FormattedEntry.SeriesDataEntry
 import com.android.healthconnect.controller.data.entries.FormattedEntry.SessionHeader
 import com.android.healthconnect.controller.data.entries.FormattedEntry.SleepSessionEntry
+import com.android.healthconnect.controller.data.entries.FormattedEntry.SymptomEntry
+import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
+import com.android.healthconnect.controller.data.entries.views.EntryItemViewBinder
 import com.android.healthconnect.controller.data.entries.views.ExerciseSessionItemViewBinder
 import com.android.healthconnect.controller.data.entries.views.MarginItemDecoration
 import com.android.healthconnect.controller.data.entries.views.PlannedExerciseSessionItemViewBinder
 import com.android.healthconnect.controller.data.entries.views.SeriesDataItemViewBinder
 import com.android.healthconnect.controller.data.entries.views.SleepSessionItemViewBinder
+import com.android.healthconnect.controller.data.entries.views.SymptomItemViewBinder
 import com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsViewModel.DateEntryFragmentState
 import com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsViewModel.DateEntryFragmentState.Loading
 import com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsViewModel.DateEntryFragmentState.LoadingFailed
 import com.android.healthconnect.controller.data.entrydetails.DataEntryDetailsViewModel.DateEntryFragmentState.WithData
 import com.android.healthconnect.controller.navigation.PERMISSION_TYPE_KEY
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.shared.DataType
 import com.android.healthconnect.controller.shared.recyclerview.RecyclerViewAdapter
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
@@ -62,6 +68,7 @@ import com.android.healthconnect.controller.utils.logging.ToolbarElement
 import com.android.healthconnect.controller.utils.setupSharedMenu
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
+import java.time.Instant
 import javax.inject.Inject
 
 @AndroidEntryPoint(Fragment::class)
@@ -96,8 +103,24 @@ class DataEntryDetailsFragment : Hilt_DataEntryDetailsFragment() {
     private lateinit var errorView: View
     private lateinit var detailsAdapter: RecyclerViewAdapter
     private var showDataOrigin: Boolean = false
+    private val entryItemViewBinder by lazy { EntryItemViewBinder(onItemClickedListener = null) }
     private val sleepSessionViewBinder by lazy {
         SleepSessionItemViewBinder(onItemClickedListener = null)
+    }
+    private val symptomItemViewBinder by lazy {
+        SymptomItemViewBinder(
+            onSelectEntryListener =
+                object : OnSelectEntryListener {
+                    override fun onSelectEntry(
+                        id: String,
+                        dataType: DataType,
+                        index: Int,
+                        startTime: Instant?,
+                        endTime: Instant?,
+                    ) {}
+                },
+            onItemClickedListener = null,
+        )
     }
     private val plannedExerciseSessionViewBinder by lazy {
         PlannedExerciseSessionItemViewBinder(onItemClickedListener = null)
@@ -189,7 +212,9 @@ class DataEntryDetailsFragment : Hilt_DataEntryDetailsFragment() {
 
     private fun getExpressiveEntriesAdapter(): ExpressiveEntriesAdapter {
         return ExpressiveEntriesAdapter.Builder()
+            .setViewBinder(FormattedDataEntry::class.java, entryItemViewBinder)
             .setViewBinder(SleepSessionEntry::class.java, sleepSessionViewBinder)
+            .setViewBinder(SymptomEntry::class.java, symptomItemViewBinder)
             .setViewBinder(ExerciseSessionEntry::class.java, exerciseSessionItemViewBinder)
             .setViewBinder(SeriesDataEntry::class.java, heartRateItemViewBinder)
             .setViewBinder(FormattedSessionDetail::class.java, sessionDetailViewBinder)
@@ -226,7 +251,9 @@ class DataEntryDetailsFragment : Hilt_DataEntryDetailsFragment() {
 
     private fun getEntriesAdapter(): EntriesAdapter {
         return EntriesAdapter.Builder()
+            .setViewBinder(FormattedDataEntry::class.java, entryItemViewBinder)
             .setViewBinder(SleepSessionEntry::class.java, sleepSessionViewBinder)
+            .setViewBinder(SymptomEntry::class.java, symptomItemViewBinder)
             .setViewBinder(ExerciseSessionEntry::class.java, exerciseSessionItemViewBinder)
             .setViewBinder(SeriesDataEntry::class.java, heartRateItemViewBinder)
             .setViewBinder(FormattedSessionDetail::class.java, sessionDetailViewBinder)

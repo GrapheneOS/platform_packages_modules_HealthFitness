@@ -587,6 +587,80 @@ class AllEntriesFragmentTest {
         }
     }
 
+    @Test
+    fun whenClickOnDataEntry_navigatesToDataEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
+
+        launchNestedEntriesFragmentWithNavigation(FitnessPermissionType.STEPS.name).use {
+            onView(withText("12 steps")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun whenClickOnSymptomEntry_navigatesToDataEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
+
+        launchNestedEntriesFragmentWithNavigation(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("Mild cough")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun whenClickOnSleepSessionEntry_navigatesToDataEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SLEEP_LIST)))
+
+        launchNestedEntriesFragmentWithNavigation(SLEEP.name).use {
+            onView(withText("7 hours")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun whenClickOnExerciseSessionEntry_navigatesToDataEntryDetailsFragment() {
+        whenever(viewModel.entries)
+            .thenReturn(MutableLiveData(With(FORMATTED_EXERCISE_SESSION_LIST)))
+
+        launchNestedEntriesFragmentWithNavigation(EXERCISE.name).use {
+            onView(withText("Biking")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun whenClickOnPlannedExerciseSessionEntry_navigatesToDataEntryDetailsFragment() {
+        whenever(viewModel.entries)
+            .thenReturn(MutableLiveData(With(FORMATTED_PLANNED_EXERCISE_LIST)))
+
+        launchNestedEntriesFragmentWithNavigation(PLANNED_EXERCISE.name).use {
+            onView(withText("Workout")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    fun whenClickOnSeriesDataEntry_navigatesToDataEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_HEART_RATE_LIST)))
+
+        launchNestedEntriesFragmentWithNavigation(HEART_RATE.name).use {
+            onView(withText("128 - 140 bpm")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
     private fun launchNestedEntriesFragment(
         permissionName: String
     ): ActivityScenario<TestActivity> {

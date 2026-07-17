@@ -274,7 +274,10 @@ fun PagedEntriesAdapter.Builder.registerHealthBinders(
 ): PagedEntriesAdapter.Builder {
     return this.setViewBinder(
             FormattedEntry.FormattedDataEntry::class.java,
-            EntryItemViewBinder(selectEntryListener),
+            EntryItemViewBinder(
+                onItemClickedListener = clickEntryListener,
+                onSelectEntryListener = selectEntryListener,
+            ),
         )
         .setViewBinder(
             FormattedEntry.FormattedMedicalDataEntry::class.java,
@@ -290,7 +293,10 @@ fun PagedEntriesAdapter.Builder.registerHealthBinders(
         )
         .setViewBinder(
             FormattedEntry.SymptomEntry::class.java,
-            SymptomItemViewBinder(selectEntryListener),
+            SymptomItemViewBinder(
+                onSelectEntryListener = selectEntryListener,
+                onItemClickedListener = clickEntryListener,
+            ),
         )
         .setViewBinder(
             FormattedEntry.SeriesDataEntry::class.java,
