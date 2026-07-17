@@ -41,14 +41,19 @@ sealed class FormattedEntry(
     sealed class FormattedDataTypeEntry(
         override val uuid: String,
         override val dataType: DataType,
-    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType
+    ) : FormattedEntry(uuid, GROUP_ITEM), HasDataType {
+        abstract val headerA11y: String
+        abstract val titleA11y: String
+        open val isClickable: Boolean
+            get() = true
+    }
 
     data class FormattedDataEntry(
         override val uuid: String,
         val header: String,
-        val headerA11y: String,
+        override val headerA11y: String,
         val title: String,
-        val titleA11y: String,
+        override val titleA11y: String,
         override val dataType: DataType,
         val startTime: Instant? = null,
         val endTime: Instant? = null,
@@ -66,9 +71,9 @@ sealed class FormattedEntry(
     data class SleepSessionEntry(
         override val uuid: String,
         val header: String,
-        val headerA11y: String,
+        override val headerA11y: String,
         val title: String,
-        val titleA11y: String,
+        override val titleA11y: String,
         override val dataType: DataType,
         val notes: String?,
     ) : FormattedDataTypeEntry(uuid, dataType)
@@ -76,9 +81,9 @@ sealed class FormattedEntry(
     data class SymptomEntry(
         override val uuid: String,
         val header: String,
-        val headerA11y: String,
+        override val headerA11y: String,
         val title: String,
-        val titleA11y: String,
+        override val titleA11y: String,
         override val dataType: DataType,
         val notes: String?,
     ) : FormattedDataTypeEntry(uuid, dataType)
@@ -86,21 +91,21 @@ sealed class FormattedEntry(
     data class ExerciseSessionEntry(
         override val uuid: String,
         val header: String,
-        val headerA11y: String,
+        override val headerA11y: String,
         val title: String,
-        val titleA11y: String,
+        override val titleA11y: String,
         override val dataType: DataType,
         val notes: String?,
         val route: ExerciseRoute? = null,
-        val isClickable: Boolean = true,
+        override val isClickable: Boolean = true,
     ) : FormattedDataTypeEntry(uuid, dataType)
 
     data class SeriesDataEntry(
         override val uuid: String,
         val header: String,
-        val headerA11y: String,
+        override val headerA11y: String,
         val title: String,
-        val titleA11y: String,
+        override val titleA11y: String,
         override val dataType: DataType,
     ) : FormattedDataTypeEntry(uuid, dataType)
 
@@ -169,10 +174,10 @@ sealed class FormattedEntry(
     data class PlannedExerciseSessionEntry(
         override val uuid: String,
         val header: String,
-        val headerA11y: String,
+        override val headerA11y: String,
         val title: String,
         override val dataType: DataType,
-        val titleA11y: String,
+        override val titleA11y: String,
         val notes: String?,
     ) : FormattedDataTypeEntry(uuid, dataType)
 
