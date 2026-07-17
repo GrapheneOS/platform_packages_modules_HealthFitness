@@ -674,11 +674,6 @@ android_app {
     static_libs: [
         "HealthConnectLibrary",
     ],
-    libs: [
-        "android.test.runner.stubs",
-        "org.apache.http.legacy.stubs",
-        "wear-sdk.stubs",
-    ],
     // Even though this is never run on the device, Soong complains if the libraries don't match
     // the manifest. Add the libraries here.
     // https://source.android.com/docs/core/runtime/art-class-loader-context
