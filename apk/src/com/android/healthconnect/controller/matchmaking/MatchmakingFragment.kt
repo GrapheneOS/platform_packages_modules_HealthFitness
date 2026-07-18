@@ -81,6 +81,7 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
     private var loadingIndicator: View? = null
 
     private lateinit var ddpActivityResultLauncher: ActivityResultLauncher<Intent>
+    private lateinit var appActivityResultLauncher: ActivityResultLauncher<Intent>
 
     private val header: MatchmakingHeaderPreference by pref(HEADER)
     private val allowAllPreference: HealthMainSwitchPreference by pref(ALLOW_ALL_PREFERENCE)
@@ -105,6 +106,13 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
         ddpActivityResultLauncher =
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 viewModel.onDdpIntentFinished(result.resultCode)
+            }
+        appActivityResultLauncher =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                val currentIntent = viewModel.appOnboardingIntentQueue.value?.firstOrNull()
+                val appPackageName =
+                    currentIntent?.`package` ?: currentIntent?.component?.packageName
+                viewModel.onAppOnboardingFinished(result.resultCode, appPackageName)
             }
     }
 
@@ -182,6 +190,33 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
             }
         }
 
+        viewModel.appOnboardingState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is MatchmakingViewModel.AppOnboardingState.Onboarding -> {
+                    // Clear task flags to ensure we receive ActivityResult to advance the queue.
+                    val onboardingIntent =
+                        Intent(state.intent).apply {
+                            flags =
+                                flags and
+                                    Intent.FLAG_ACTIVITY_NEW_TASK.inv() and
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK.inv()
+                        }
+                    appActivityResultLauncher.launch(onboardingIntent)
+                    viewModel.consumeAppOnboardingEvent()
+                }
+
+                is MatchmakingViewModel.AppOnboardingState.Finished -> {
+                    viewModel.consumeAppOnboardingEvent()
+                    activity?.setResult(state.resultCode)
+                    activity?.finish()
+                }
+
+                else -> {
+                    /* Idle in Setup state */
+                }
+            }
+        }
+
         setupButtons(view)
     }
 
@@ -220,10 +255,9 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
                     // Update child switch states
                     preference.children.forEach { child ->
                         if (child is HealthSwitchPreference) {
-                            child.isChecked =
-                                grantedPermissions.any {
-                                    getPermissionKey(packageName, it.toString()) == child.key
-                                }
+                            child.isChecked = grantedPermissions.any {
+                                getPermissionKey(packageName, it.toString()) == child.key
+                            }
                         }
                     }
                 }
@@ -283,10 +317,7 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
 
         matchmakingAppsCategory.isVisible = apps.isNotEmpty()
         apps.forEach { appData -> addAppPreference(appData) }
-        if (
-            deviceDataProvidersApi() &&
-                devices.isNotEmpty()
-        ) {
+        if (deviceDataProvidersApi() && devices.isNotEmpty()) {
             matchmakingDevicesCategory.isVisible = true
             devices.forEach { deviceData -> addDevicePreference(deviceData) }
         } else {

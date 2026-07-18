@@ -39,6 +39,7 @@ import com.android.healthconnect.controller.matchmaking.api.MatchmakingDeviceDat
 import com.android.healthconnect.controller.matchmaking.api.RecordMatchmakingDenialUseCase
 import com.android.healthconnect.controller.matchmaking.api.RecordMatchmakingDenialUseCase.RecordMatchmakingDenialInput
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
+import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
@@ -343,7 +344,11 @@ constructor(
         val allowedByPackage =
             state.matchingApps.associate { it.metadata.packageName to it.permissions.toSet() }
         grantedPermissionsMap.forEach { (packageName, permissions) ->
-            if (healthPermissionReader.getOnboardingActivityIntent(context, packageName) == null) {
+            val hasGrantedPermissions =
+                healthPermissionManager.getGrantedHealthPermissions(packageName).isNotEmpty()
+            val onboardingIntent =
+                healthPermissionReader.getOnboardingActivityIntent(context, packageName)
+            if (onboardingIntent == null || hasGrantedPermissions) {
                 val allowed = allowedByPackage[packageName] ?: return@forEach
                 permissions
                     .filter { it in allowed }
@@ -363,9 +368,11 @@ constructor(
     ) {
         val onboardingIntents = mutableListOf<Intent>()
         grantedPermissionsMap.forEach { (packageName, _) ->
+            val hasGrantedPermissions =
+                healthPermissionManager.getGrantedHealthPermissions(packageName).isNotEmpty()
             val onboardingIntent =
                 healthPermissionReader.getOnboardingActivityIntent(context, packageName)
-            if (onboardingIntent != null) {
+            if (onboardingIntent != null && !hasGrantedPermissions) {
                 onboardingIntents.add(onboardingIntent)
             }
         }
@@ -475,6 +482,43 @@ constructor(
             _appOnboardingState.value = AppOnboardingState.Onboarding(nextIntent)
         } else {
             finishOnboardingFlow()
+        }
+    }
+
+    fun onAppOnboardingFinished(resultCode: Int, appPackageName: String?) {
+        if (resultCode == android.app.Activity.RESULT_OK) {
+            _atLeastOneGrantSucceeded = true
+        }
+        viewModelScope.launch {
+            val state = _matchmakingState.value as? MatchmakingState.WithData
+            if (state != null && appPackageName != null) {
+                val originallyRequested =
+                    grantedPermissions.value?.get(appPackageName) ?: emptyList()
+                val grantedByApp =
+                    healthPermissionManager
+                        .getGrantedHealthPermissions(appPackageName)
+                        .map { permissionString ->
+                            HealthPermission.fromPermissionString(permissionString)
+                        }
+                        .toSet()
+                val ungrantedPermissions =
+                    originallyRequested.filter { it !in grantedByApp }.map { it.toString() }
+                if (
+                    resultCode != android.app.Activity.RESULT_OK &&
+                        ungrantedPermissions.isNotEmpty()
+                ) {
+                    recordMatchmakingDenialUseCase.invoke(
+                        RecordMatchmakingDenialInput(
+                            callingPackageName = state.callingAppMetaData.packageName,
+                            deniedDataSources = mapOf(appPackageName to ungrantedPermissions),
+                        )
+                    )
+                }
+                if (originallyRequested.any { it in grantedByApp }) {
+                    _atLeastOneGrantSucceeded = true
+                }
+            }
+            moveToNextAppOnboardingIntent()
         }
     }
 
