@@ -1054,6 +1054,38 @@ class MatchmakingViewModelTest {
     }
 
     @Test
+    @EnableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun prepareAppsForOnboarding_withOnboardingIntentButAlreadyHasGrantedPermissions_grantsDirectlyAndDoesNotEmitOnboarding() =
+        runTest {
+            setupWithData()
+            val fakeIntent =
+                Intent("android.health.connect.action.SHOW_ONBOARDING")
+                    .setPackage(TEST_APP_PACKAGE_NAME)
+            whenever(
+                    healthPermissionReader.getOnboardingActivityIntent(
+                        any(),
+                        eq(TEST_APP_PACKAGE_NAME),
+                    )
+                )
+                .thenReturn(fakeIntent)
+            whenever(healthPermissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+                .thenReturn(listOf(WRITE_EXERCISE))
+
+            viewModel.addAppPermissionToGrantedList(
+                TEST_APP_PACKAGE_NAME,
+                HealthPermission.fromPermissionString(WRITE_STEPS)
+                    as HealthPermission.FitnessPermission,
+            )
+
+            viewModel.processMatchmakingAppsAndDevices()
+
+            verify(healthPermissionManager)
+                .grantHealthPermission(TEST_APP_PACKAGE_NAME, WRITE_STEPS)
+            assertThat(viewModel.appOnboardingState.value)
+                .isInstanceOf(MatchmakingViewModel.AppOnboardingState.Finished::class.java)
+        }
+
+    @Test
     @DisableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
     fun prepareDevicesForOnboarding_withNoDevicesAndFlagDisabled_emitsDdpFinished() = runTest {
         setupWithData()
@@ -1115,6 +1147,69 @@ class MatchmakingViewModelTest {
                     android.app.Activity.RESULT_CANCELED
                 )
             )
+    }
+
+    @Test
+    @EnableFlags(BetaFlags.FLAG_MATCHMAKING_ONBOARDING)
+    fun onAppOnboardingFinished_recordsDenialsForUngrantedPermissionsAndAdvancesQueue() = runTest {
+        setupWithData()
+        val fakeIntent1 =
+            Intent("android.health.connect.action.SHOW_ONBOARDING")
+                .setPackage(TEST_APP_PACKAGE_NAME)
+        val fakeIntent2 =
+            Intent("android.health.connect.action.SHOW_ONBOARDING")
+                .setPackage(TEST_APP_PACKAGE_NAME_2)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(any(), eq(TEST_APP_PACKAGE_NAME))
+            )
+            .thenReturn(fakeIntent1)
+        whenever(
+                healthPermissionReader.getOnboardingActivityIntent(
+                    any(),
+                    eq(TEST_APP_PACKAGE_NAME_2),
+                )
+            )
+            .thenReturn(fakeIntent2)
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME,
+            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+        )
+        viewModel.addAppPermissionToGrantedList(
+            TEST_APP_PACKAGE_NAME_2,
+            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+                as HealthPermission.FitnessPermission,
+        )
+
+        viewModel.processMatchmakingAppsAndDevices()
+
+        // App 1 finishes without granting any permissions
+        whenever(healthPermissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+            .thenReturn(emptyList())
+        viewModel.onAppOnboardingFinished(
+            android.app.Activity.RESULT_CANCELED,
+            TEST_APP_PACKAGE_NAME,
+        )
+
+        verify(recordMatchmakingDenialUseCase)
+            .invoke(
+                RecordMatchmakingDenialInput(
+                    callingPackageName = TEST_APP_PACKAGE_NAME_3,
+                    deniedDataSources = mapOf(TEST_APP_PACKAGE_NAME to listOf(WRITE_STEPS)),
+                )
+            )
+        assertThat(viewModel.appOnboardingState.value)
+            .isEqualTo(MatchmakingViewModel.AppOnboardingState.Onboarding(fakeIntent2))
+
+        // App 2 finishes and granted its requested permission
+        whenever(healthPermissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME_2))
+            .thenReturn(listOf(WRITE_EXERCISE))
+        viewModel.onAppOnboardingFinished(android.app.Activity.RESULT_OK, TEST_APP_PACKAGE_NAME_2)
+
+        assertThat(viewModel.appOnboardingState.value)
+            .isInstanceOf(MatchmakingViewModel.AppOnboardingState.Finished::class.java)
+        val finalState =
+            viewModel.appOnboardingState.value as MatchmakingViewModel.AppOnboardingState.Finished
+        assertThat(finalState.resultCode).isEqualTo(android.app.Activity.RESULT_OK)
     }
 
     @Test
