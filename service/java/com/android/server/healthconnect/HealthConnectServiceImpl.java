@@ -3601,10 +3601,10 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         ErrorCallback errorCallback = callback::onError;
 
         final String unmaskingPackageName;
-        if (holdsDataManagementPermission) {
+        if (holdsDataManagementPermission && request.getCallingPackageName() != null) {
             unmaskingPackageName = request.getCallingPackageName();
         } else {
-            unmaskingPackageName = attributionSource.getPackageName();
+            unmaskingPackageName = attributionPackageName;
         }
         final MatchmakingRequest unmaskedRequest =
                 request.toUnmasked(getUnmaskingFunction(unmaskingPackageName));
@@ -3615,6 +3615,9 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     throwExceptionIfDataSyncInProgress();
                     String requestPackageName = request.getCallingPackageName();
                     if (holdsDataManagementPermission) {
+                        if (requestPackageName == null) {
+                            requestPackageName = attributionPackageName;
+                        }
                         checkArgument(requestPackageName != null, "package name must be provided");
                     } else {
                         checkArgument(

@@ -770,6 +770,28 @@ public class DeviceDataProviderManager {
         return result;
     }
 
+    /**
+     * Retrieves the list of all device data provider infos throughout all advertised
+     * DeviceDataSourceInfos.
+     */
+    @NonNull
+    public synchronized List<DeviceDataProviderInfo> getDeviceDataProviderInfos(
+            String ddpPackageName) {
+        List<DeviceDataSourceInfo> deviceDataSourceInfos = getDeviceDataSourceInfos();
+        List<DeviceDataProviderInfo> result = new ArrayList<>();
+
+        for (DeviceDataSourceInfo deviceDataSourceInfo : deviceDataSourceInfos) {
+            for (DeviceDataProviderInfo deviceDataProviderInfo :
+                    deviceDataSourceInfo.getDeviceDataProviderInfos()) {
+                if (deviceDataProviderInfo.getPackageName().equals(ddpPackageName)) {
+                    result.add(deviceDataProviderInfo);
+                }
+            }
+        }
+
+        return result;
+    }
+
     private DeviceDataSourceInfo createDeviceDataSourceInfo(
             long deviceInfoId,
             AppInfoInternal appInfo,
