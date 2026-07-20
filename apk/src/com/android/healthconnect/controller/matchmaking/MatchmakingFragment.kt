@@ -18,6 +18,8 @@ package com.android.healthconnect.controller.matchmaking
 
 import android.app.Activity.RESULT_CANCELED
 import android.content.Intent
+import android.health.connect.MatchmakingRequest
+import android.health.connect.datatypes.Device.DEVICE_TYPE_UNKNOWN
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -55,6 +57,7 @@ import com.android.healthconnect.controller.utils.logging.MatchmakingElement
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.PermissionsElement
 import com.android.healthconnect.controller.utils.pref
+import com.android.healthconnect.controller.utils.toDeviceIconRes
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import com.android.settingslib.widget.FooterPreference
 import com.android.settingslib.widget.SettingsThemeHelper
@@ -317,11 +320,23 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
 
         matchmakingAppsCategory.isVisible = apps.isNotEmpty()
         apps.forEach { appData -> addAppPreference(appData) }
-        if (deviceDataProvidersApi() && devices.isNotEmpty()) {
-            matchmakingDevicesCategory.isVisible = true
-            devices.forEach { deviceData -> addDevicePreference(deviceData) }
-        } else {
-            matchmakingDevicesCategory.isVisible = false
+
+        when (viewModel.matchmakingMode) {
+            MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS -> {
+                matchmakingAppsCategory.title =
+                    getString(R.string.matchmaking_screen_apps_read_category_title)
+                matchmakingDevicesCategory.isVisible = false
+            }
+            else -> {
+                matchmakingAppsCategory.title =
+                    getString(R.string.matchmaking_screen_apps_category_title)
+                if (deviceDataProvidersApi() && devices.isNotEmpty()) {
+                    matchmakingDevicesCategory.isVisible = true
+                    devices.forEach { deviceData -> addDevicePreference(deviceData) }
+                } else {
+                    matchmakingDevicesCategory.isVisible = false
+                }
+            }
         }
     }
 
@@ -416,10 +431,25 @@ class MatchmakingFragment : Hilt_MatchmakingFragment() {
         }
         logger.logImpression(MatchmakingElement.MATCHMAKING_SCREEN_HEADER)
         logger.logImpression(MatchmakingElement.MATCHMAKING_SCREEN_HEADER_ICON_VIEW)
-        header.headerTitle = getString(R.string.matchmaking_screen_title)
-        header.headerSummary =
-            getString(R.string.matchmaking_screen_summary, callingAppMetaData.appName)
-        header.requestingAppIcon = callingAppMetaData.icon
+
+        when (viewModel.matchmakingMode) {
+            MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS -> {
+                header.headerTitle = getString(R.string.matchmaking_screen_title_read_mode)
+                header.headerSummary = getString(R.string.matchmaking_screen_summary_read_mode)
+                header.requestingAppIcon =
+                    ContextCompat.getDrawable(
+                        requireContext(),
+                        DEVICE_TYPE_UNKNOWN.toDeviceIconRes(),
+                    )
+            }
+            else -> {
+                header.headerTitle = getString(R.string.matchmaking_screen_title)
+                header.headerSummary =
+                    getString(R.string.matchmaking_screen_summary, callingAppMetaData.appName)
+                header.requestingAppIcon = callingAppMetaData.icon
+            }
+        }
+
         header.matchedAppIcons =
             if (deviceDataProvidersApi()) {
                 matchingApps.mapNotNull { it.metadata.icon } +

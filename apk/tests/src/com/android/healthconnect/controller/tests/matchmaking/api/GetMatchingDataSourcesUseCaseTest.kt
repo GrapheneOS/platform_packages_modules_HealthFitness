@@ -41,6 +41,7 @@ import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.tests.utils.TEST_PHONE_SPN
 import com.android.healthconnect.controller.tests.utils.TEST_WATCH_SPN
+import com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
@@ -112,9 +113,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_withDeviceFlagsEnabled_sendsIncludedDataSourcesInRequest() = runTest {
         val appPackageName = "com.example.app"
         val devicePackageName = "com.example.device"
@@ -165,9 +164,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_withDeviceFlagsEnabled_sendsExcludedDataSourcesInRequest() = runTest {
         val appPackageName = "com.example.app"
         val devicePackageName = "com.example.device"
@@ -218,9 +215,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_withDeviceFlagsDisabled_ignoresIncludedDataSources() = runTest {
         val appPackageName = "com.example.app"
         val response =
@@ -270,9 +265,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_withDeviceFlagsDisabled_ignoresExcludedDataSources() = runTest {
         val appPackageName = "com.example.app"
         val response =
@@ -352,9 +345,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_getMatchingDeviceDataSourcesUseCaseReturnsFailed_returnsFailed() = runTest {
         val exception = RuntimeException("Test exception")
         whenever(healthConnectManager.getMatchingDataSources(any(), any(), any())).thenAnswer {
@@ -382,9 +373,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    )
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_filtersOutSystemAdvertisedDevices() = runTest {
         val appPackageName = "com.example.app"
         val response =
@@ -467,5 +456,99 @@ class GetMatchingDataSourcesUseCaseTest {
 
         assertThat(result.data.matchingDevices).hasSize(1)
         assertThat(result.data.matchingDevices[0].deviceDataSourceInfo).isEqualTo(byDdpDevice)
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    fun execute_withMatchmakingReadsFlagEnabled_sendsMatchmakingModeInRequest() = runTest {
+        val appPackageName = "com.example.app"
+        val response =
+            GetMatchingDataSourcesResponse(
+                mapOf(appPackageName to setOf(HealthPermissions.READ_STEPS)),
+                mapOf(),
+            )
+        val matchmakingRequestCaptor = argumentCaptor<MatchmakingRequest>()
+        whenever(
+                healthConnectManager.getMatchingDataSources(
+                    matchmakingRequestCaptor.capture(),
+                    any(),
+                    any(),
+                )
+            )
+            .thenAnswer {
+                val receiver =
+                    it.arguments[2]
+                        as
+                        android.os.OutcomeReceiver<
+                            GetMatchingDataSourcesResponse,
+                            HealthConnectException,
+                        >
+                receiver.onResult(response)
+                null
+            }
+        whenever(appInfoReader.getAppMetadata(appPackageName))
+            .thenReturn(AppMetadata(appPackageName, "App", null))
+        whenever(getMatchingDeviceDataSourcesUseCase.invoke(any()))
+            .thenReturn(UseCaseResults.Success(emptyList()))
+
+        val input =
+            GetMatchingDataSourcesUseCase.GetMatchingDataSourcesInput(
+                "calling.app",
+                setOf(StepsRecord::class.java),
+                matchmakingMode = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS,
+            )
+        val result = useCase.invoke(input) as UseCaseResults.Success
+
+        assertThat(result.data.matchingApps).hasSize(1)
+        assertThat(matchmakingRequestCaptor.firstValue.getMatchmakingMode())
+            .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+    }
+
+    @Test
+    @DisableFlags(FLAG_MATCHMAKING_READS)
+    fun execute_withMatchmakingReadsFlagDisabled_ignoresMatchmakingMode() = runTest {
+        val appPackageName = "com.example.app"
+        val response =
+            GetMatchingDataSourcesResponse(
+                mapOf(appPackageName to setOf(HealthPermissions.READ_STEPS)),
+                mapOf(),
+            )
+        val matchmakingRequestCaptor = argumentCaptor<MatchmakingRequest>()
+        whenever(
+                healthConnectManager.getMatchingDataSources(
+                    matchmakingRequestCaptor.capture(),
+                    any(),
+                    any(),
+                )
+            )
+            .thenAnswer {
+                val receiver =
+                    it.arguments[2]
+                        as
+                        android.os.OutcomeReceiver<
+                            GetMatchingDataSourcesResponse,
+                            HealthConnectException,
+                        >
+                receiver.onResult(response)
+                null
+            }
+        whenever(appInfoReader.getAppMetadata(appPackageName))
+            .thenReturn(AppMetadata(appPackageName, "App", null))
+        whenever(getMatchingDeviceDataSourcesUseCase.invoke(any()))
+            .thenReturn(UseCaseResults.Success(emptyList()))
+
+        val input =
+            GetMatchingDataSourcesUseCase.GetMatchingDataSourcesInput(
+                "calling.app",
+                setOf(StepsRecord::class.java),
+                matchmakingMode = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS,
+            )
+        val result = useCase.invoke(input) as UseCaseResults.Success
+
+        assertThat(result.data.matchingApps).hasSize(1)
+        // Since the flag is off, it should not set the mode, which means it should remain the
+        // default (DISCOVER_WRITERS)
+        assertThat(matchmakingRequestCaptor.firstValue.getMatchmakingMode())
+            .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)
     }
 }

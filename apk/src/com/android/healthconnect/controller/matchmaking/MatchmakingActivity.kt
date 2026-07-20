@@ -18,7 +18,9 @@ package com.android.healthconnect.controller.matchmaking
 
 import android.health.connect.HealthConnectManager.EXTRA_EXCLUDED_DATA_SOURCES
 import android.health.connect.HealthConnectManager.EXTRA_INCLUDED_DATA_SOURCES
+import android.health.connect.HealthConnectManager.EXTRA_MATCHMAKING_MODE
 import android.health.connect.HealthConnectManager.EXTRA_RECORD_TYPES
+import android.health.connect.MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS
 import android.health.connect.common.DeviceUtils
 import android.os.Bundle
 import android.util.Log
@@ -33,6 +35,7 @@ import androidx.lifecycle.viewmodel.MutableCreationExtras
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
+import com.android.healthfitness.beta.Flags.matchmakingReads
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
@@ -120,6 +123,13 @@ class MatchmakingActivity :
             }
         }
 
+        val matchmakingMode =
+            if (matchmakingReads()) {
+                intent.getIntExtra(EXTRA_MATCHMAKING_MODE, MATCHMAKING_MODE_DISCOVER_WRITERS)
+            } else {
+                MATCHMAKING_MODE_DISCOVER_WRITERS
+            }
+
         setContentView(R.layout.activity_matchmaking)
         loadingView = findViewById(R.id.loading)
         errorView = findViewById(R.id.error_view)
@@ -130,6 +140,7 @@ class MatchmakingActivity :
                 recordTypeNames,
                 includedDataSources,
                 excludedDataSources,
+                matchmakingMode,
             )
         }
 

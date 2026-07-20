@@ -31,6 +31,7 @@ import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
 import com.android.healthconnect.controller.utils.findSystemInfo
+import com.android.healthfitness.beta.Flags.matchmakingReads
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
 import java.util.concurrent.Executor
 import javax.inject.Inject
@@ -57,6 +58,9 @@ constructor(
         if (deviceDataProvidersApi()) {
             requestBuilder.setIncludedDataSources(input.includedDataOrigins)
             requestBuilder.setExcludedDataSources(input.excludedDataOrigins)
+        }
+        if (matchmakingReads()) {
+            requestBuilder.setMatchmakingMode(input.matchmakingMode)
         }
         val result =
             suspendCancellableCoroutine<GetMatchingDataSourcesResponse> { continuation ->
@@ -125,6 +129,7 @@ constructor(
         val recordTypes: Set<Class<out Record>>,
         val includedDataOrigins: Set<DataOrigin> = emptySet(),
         val excludedDataOrigins: Set<DataOrigin> = emptySet(),
+        val matchmakingMode: Int = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS,
     )
 
     data class MatchingDataSources(

@@ -23,6 +23,7 @@ import android.health.connect.HealthConnectManager.EXTRA_DEVICE_ID
 import android.health.connect.HealthConnectManager.RESULT_DEVICE_ONBOARDING_ABORTED
 import android.health.connect.HealthConnectManager.RESULT_DEVICE_ONBOARDING_ALLOWED
 import android.health.connect.HealthConnectManager.RESULT_DEVICE_ONBOARDING_DENIED
+import android.health.connect.MatchmakingRequest
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.Record
 import androidx.annotation.VisibleForTesting
@@ -71,7 +72,16 @@ constructor(
         private const val EXPANDED_PREFERENCE_KEYS = "expanded_preference_keys"
         private const val GRANTED_PERMISSIONS_KEY = "granted_permissions"
         private const val ENABLED_DEVICES_KEY = "enabled_devices"
+        private const val MATCHMAKING_MODE_KEY = "matchmaking_mode"
     }
+
+    var matchmakingMode: Int
+        get() =
+            savedStateHandle[MATCHMAKING_MODE_KEY]
+                ?: MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS
+        set(value) {
+            savedStateHandle[MATCHMAKING_MODE_KEY] = value
+        }
 
     private val _matchmakingState = MutableLiveData<MatchmakingState>()
     val matchmakingState: LiveData<MatchmakingState>
@@ -157,10 +167,12 @@ constructor(
         recordTypeNames: Array<String>?,
         includedDataSources: Array<String>? = null,
         excludedDataSources: Array<String>? = null,
+        mode: Int = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS,
     ) {
         if (_matchmakingState.value is MatchmakingState.WithData) {
             return
         }
+        matchmakingMode = mode
 
         viewModelScope.launch {
             _matchmakingState.value = MatchmakingState.Loading
@@ -182,6 +194,7 @@ constructor(
                             recordTypes,
                             includedOrigins,
                             excludedOrigins,
+                            matchmakingMode,
                         )
                     )
             ) {

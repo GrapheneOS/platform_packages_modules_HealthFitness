@@ -25,6 +25,7 @@ import android.health.connect.HealthConnectManager.RESULT_DEVICE_ONBOARDING_DENI
 import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_SLEEP
 import android.health.connect.HealthPermissions.WRITE_STEPS
+import android.health.connect.MatchmakingRequest
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.StepsRecord
@@ -264,6 +265,41 @@ class MatchmakingViewModelTest {
         viewModel.loadMatchmakingData(packageName, null)
 
         assertThat(captor.firstValue.recordTypes).isEmpty()
+    }
+
+    @Test
+    fun loadMatchmakingData_withoutMatchmakingMode_usesDefaultModeWriters() = runTest {
+        val packageName = TEST_APP_PACKAGE_NAME
+        val recordTypeNames = arrayOf(StepsRecord::class.java.name)
+
+        val captor = argumentCaptor<GetMatchingDataSourcesInput>()
+        whenever(getMatchingDataSourcesUseCase.invoke(captor.capture()))
+            .doReturn(UseCaseResults.Success(MatchingDataSources(emptyList(), emptyList())))
+
+        viewModel.loadMatchmakingData(packageName, recordTypeNames)
+
+        assertThat(viewModel.matchmakingMode)
+            .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)
+        val input = captor.firstValue
+        assertThat(input.matchmakingMode)
+            .isEqualTo(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)
+    }
+
+    @Test
+    fun loadMatchmakingData_withMatchmakingMode_setsMode() = runTest {
+        val packageName = TEST_APP_PACKAGE_NAME
+        val recordTypeNames = arrayOf(StepsRecord::class.java.name)
+        val mode = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS
+
+        val captor = argumentCaptor<GetMatchingDataSourcesInput>()
+        whenever(getMatchingDataSourcesUseCase.invoke(captor.capture()))
+            .doReturn(UseCaseResults.Success(MatchingDataSources(emptyList(), emptyList())))
+
+        viewModel.loadMatchmakingData(packageName, recordTypeNames, mode = mode)
+
+        assertThat(viewModel.matchmakingMode).isEqualTo(mode)
+        val input = captor.firstValue
+        assertThat(input.matchmakingMode).isEqualTo(mode)
     }
 
     @Test
