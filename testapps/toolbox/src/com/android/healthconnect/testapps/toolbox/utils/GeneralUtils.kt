@@ -43,6 +43,7 @@ import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.asOutcomeReceiver
 import com.android.healthconnect.testapps.toolbox.R
+import com.android.healthfitness.beta.Flags.matchmakingReads
 import java.io.Serializable
 import java.lang.reflect.Modifier
 import kotlin.reflect.KClass
@@ -248,10 +249,17 @@ class GeneralUtils {
             }
         }
 
-        suspend fun isMatchmakingPossible(manager: HealthConnectManager): MatchmakingResponse {
+        suspend fun isMatchmakingPossible(
+            manager: HealthConnectManager,
+            mode: Int = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS,
+        ): MatchmakingResponse {
             return suspendCancellableCoroutine { continuation ->
+                val request = MatchmakingRequest.Builder()
+                if (matchmakingReads()) {
+                    request.setMatchmakingMode(mode)
+                }
                 manager.isMatchmakingPossible(
-                    MatchmakingRequest.Builder().build(),
+                    request.build(),
                     Runnable::run,
                     continuation.asOutcomeReceiver(),
                 )
