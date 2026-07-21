@@ -64,6 +64,22 @@ public class GrantTimeIntegrationTest {
     private static final String DEFAULT_PERM = HealthPermissions.READ_ACTIVE_CALORIES_BURNED;
     private static final String DEFAULT_PERM_2 = HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED;
 
+    // All health permissions declared in TestApp/AndroidManifest.xml for
+    // android.healthconnect.test.app
+    private static final List<String> ALL_PERMISSIONS =
+            List.of(
+                    HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
+                    HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED,
+                    HealthPermissions.READ_STEPS,
+                    HealthPermissions.WRITE_STEPS,
+                    HealthPermissions.READ_EXERCISE,
+                    HealthPermissions.WRITE_EXERCISE,
+                    HealthPermissions.READ_PLANNED_EXERCISE,
+                    HealthPermissions.WRITE_PLANNED_EXERCISE,
+                    HealthPermissions.WRITE_WEIGHT,
+                    HealthPermissions.WRITE_NUTRITION,
+                    HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND);
+
     private static final Period GRANT_TIME_TO_START_ACCESS_DATE = Period.ofDays(30);
 
     private Context mContext;
@@ -83,11 +99,14 @@ public class GrantTimeIntegrationTest {
         mContext = InstrumentationRegistry.getTargetContext();
         mHealthConnectManager = mContext.getSystemService(HealthConnectManager.class);
 
-        revokePermissionWithDelay(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
-        revokePermissionWithDelay(DEFAULT_APP_PACKAGE, DEFAULT_PERM_2);
-
-        revokePermissionWithDelay(SHARED_USER_APP, DEFAULT_PERM);
-        revokePermissionWithDelay(SHARED_USER_APP, DEFAULT_PERM_2);
+        revokeHealthPermissions(DEFAULT_APP_PACKAGE, ALL_PERMISSIONS, "");
+        revokeHealthPermissions(SHARED_USER_APP, ALL_PERMISSIONS, "");
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNull());
+        eventually(
+                () -> assertThat(getHealthDataHistoricalAccessStartDate(SHARED_USER_APP)).isNull());
     }
 
     @Test(expected = NullPointerException.class)
@@ -183,9 +202,15 @@ public class GrantTimeIntegrationTest {
     public void testGrantHealthPermission_permissionGrantedAndRevoked_resetGrantTime()
             throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
-        revokePermissionWithDelay(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
-        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-        assertThat(grantTime).isNull();
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNotNull());
+        revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM), "");
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNull());
     }
 
     @Test
@@ -193,7 +218,11 @@ public class GrantTimeIntegrationTest {
     public void testGrantHealthPermission_permissionWasRegranted_timeChanged() throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-        revokePermissionWithDelay(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
+        revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM), "");
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNull());
         grantHealthPermission(DEFAULT_APP_PACKAGE, DEFAULT_PERM);
 
         eventually(
@@ -301,10 +330,15 @@ public class GrantTimeIntegrationTest {
     @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermissions_allPermissionsRevoked_resetGrantTime() throws Exception {
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2));
-        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2));
-
-        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-        assertThat(grantTime).isNull();
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNotNull());
+        revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM, DEFAULT_PERM_2), "");
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNull());
     }
 
     @Test
@@ -312,10 +346,15 @@ public class GrantTimeIntegrationTest {
     public void testGrantHealthPermissions_permissionGrantedAndRevoked_resetGrantTime()
             throws Exception {
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
-        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
-
-        Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-        assertThat(grantTime).isNull();
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNotNull());
+        revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM), "");
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNull());
     }
 
     @Test
@@ -323,7 +362,11 @@ public class GrantTimeIntegrationTest {
     public void testGrantHealthPermissions_permissionWasRegranted_timeChanged() throws Exception {
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
         Instant grantTime = getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE);
-        revokePermissionsWithDelay(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
+        revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM), "");
+        eventually(
+                () ->
+                        assertThat(getHealthDataHistoricalAccessStartDate(DEFAULT_APP_PACKAGE))
+                                .isNull());
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(DEFAULT_PERM));
 
         eventually(
@@ -373,26 +416,13 @@ public class GrantTimeIntegrationTest {
     }
 
     private void revokePermissionWithDelay(String packageName, String permName) throws Exception {
-        try {
-            runWithShellPermissionIdentity(
-                    () -> {
-                        mHealthConnectManager.revokeHealthPermission(packageName, permName, "");
-                    },
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-        // Wait some time for callbacks to propagate.
-        Thread.sleep(50);
+        revokePermissionsWithDelay(packageName, List.of(permName));
     }
 
     private void revokePermissionsWithDelay(String packageName, List<String> permNames)
             throws Exception {
         revokeHealthPermissions(packageName, permNames, "");
-        // Wait some time for callbacks to propagate.
-        Thread.sleep(50);
+        // Wait 100ms for debounced callbacks to propagate.
+        Thread.sleep(100);
     }
 }
