@@ -43,6 +43,7 @@ import com.android.healthconnect.controller.tests.data.entries.api.FakeLoadDataA
 import com.android.healthconnect.controller.tests.data.entries.api.FakeLoadLatestEntryDateUseCase
 import com.android.healthconnect.controller.tests.data.entries.api.FakeLoadPagingEntriesUseCase
 import com.android.healthconnect.controller.tests.utils.*
+import com.android.healthconnect.controller.units.UnitPreferences
 import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.toInstant
 import com.android.healthfitness.flags.Flags
@@ -51,6 +52,7 @@ import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.time.Instant
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -149,6 +151,7 @@ class NewEntriesViewModelTest {
         )
 
     @BindValue lateinit var appInfoReader: AppInfoReader
+    @Inject lateinit var unitPreferences: UnitPreferences
     private val timeSource: TimeSource = TestTimeSource
 
     private lateinit var viewModel: NewEntriesViewModel
@@ -168,6 +171,7 @@ class NewEntriesViewModelTest {
                     fakeLoadLatestEntryDateUseCase,
                     fakeLoadPagingEntriesUseCase,
                     loadEntriesHelper,
+                    unitPreferences,
                 )
         }
 

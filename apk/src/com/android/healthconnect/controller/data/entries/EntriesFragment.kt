@@ -266,6 +266,8 @@ class EntriesFragment : Hilt_EntriesFragment() {
     override fun onResume() {
         super.onResume()
 
+        entriesViewModel.refreshIfUnitsChanged()
+
         delegate.setLoggerPageId(logger, permissionType)
         logger.logPageImpression()
 
@@ -410,18 +412,20 @@ class EntriesFragment : Hilt_EntriesFragment() {
 
         val isError = isFragmentError || isPagingError
         val isLoading = isFragmentLoading || isPagingLoading
+        val hasData = entriesAdapter.pagedItemCount > 0
+        val isShowingContent = !isLoading || hasData
 
         errorView?.isVisible = isError
         noDataView?.isVisible = isListEmpty && !isError
-        loadingView?.isVisible = isLoading && !isError
-        entriesRecyclerView?.isVisible = !isError && !isListEmpty && !isLoading
+        loadingView?.isVisible = isLoading && !isError && !hasData
+        entriesRecyclerView?.isVisible = !isError && !isListEmpty && isShowingContent
 
-        if (isLoading && !isError) {
+        if (isLoading && !isError && !hasData) {
             dateNavigationView?.isVisible = false
         } else if (isListEmpty && !isError) {
             dateNavigationView?.isVisible = getNavigationVisibility()
             updateMenu(isInViewMode = true, hasSelectedItems = false, hasData = false)
-        } else if (!isError && !isLoading && !isListEmpty) {
+        } else if (!isError && isShowingContent && !isListEmpty) {
             dateNavigationView?.isVisible = getNavigationVisibility()
             updateMenu(
                 isInViewMode = entriesViewModel.isInViewMode(),

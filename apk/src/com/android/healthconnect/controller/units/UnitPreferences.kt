@@ -67,3 +67,20 @@ enum class TemperatureUnit : UnitPreference {
     FAHRENHEIT,
     KELVIN,
 }
+
+data class UnitPreferencesSnapshot(
+    val distanceUnit: DistanceUnit,
+    val heightUnit: HeightUnit,
+    val weightUnit: WeightUnit,
+    val energyUnit: EnergyUnit,
+    val temperatureUnit: TemperatureUnit,
+)
+
+fun UnitPreferences.getSnapshot() =
+    UnitPreferencesSnapshot(
+        distanceUnit = distanceUnit,
+        heightUnit = heightUnit,
+        weightUnit = weightUnit,
+        energyUnit = energyUnit,
+        temperatureUnit = temperatureUnit,
+    )
