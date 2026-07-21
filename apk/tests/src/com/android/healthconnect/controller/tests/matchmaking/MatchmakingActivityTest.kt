@@ -21,12 +21,16 @@ import android.app.Activity.RESULT_CANCELED
 import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager
+import android.health.connect.HealthConnectManager.EXTRA_MATCHMAKING_MODE
 import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_STEPS
+import android.health.connect.MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS
+import android.health.connect.MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS
 import android.health.connect.common.DeviceUtils
 import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.StepsRecord
 import android.healthconnect.testing.unittest.FakeDeviceUtils
+import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
@@ -51,6 +55,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
+import com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
@@ -166,7 +171,14 @@ class MatchmakingActivityTest {
     fun matchmakingActivity_nullRecordTypes_loadsAppsWithNull() {
         val intent = Intent(context, MatchmakingActivity::class.java)
         launchActivityForResult<MatchmakingActivity>(intent).use {
-            verify(viewModel).loadMatchmakingData(any(), eq(null), eq(null), eq(null))
+            verify(viewModel)
+                .loadMatchmakingData(
+                    any(),
+                    eq(null),
+                    eq(null),
+                    eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_WRITERS),
+                )
         }
     }
 
@@ -178,7 +190,13 @@ class MatchmakingActivityTest {
             }
         launchActivityForResult<MatchmakingActivity>(intent).use {
             verify(viewModel)
-                .loadMatchmakingData(any(), eq(arrayOf("invalid.record.type")), eq(null), eq(null))
+                .loadMatchmakingData(
+                    any(),
+                    eq(arrayOf("invalid.record.type")),
+                    eq(null),
+                    eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_WRITERS),
+                )
         }
     }
 
@@ -198,6 +216,7 @@ class MatchmakingActivityTest {
                     eq(arrayOf(HeartRateRecord::class.java.name, StepsRecord::class.java.name)),
                     eq(null),
                     eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_WRITERS),
                 )
         }
     }
@@ -218,6 +237,7 @@ class MatchmakingActivityTest {
                     eq(arrayOf(HeartRateRecord::class.java.name, "invalid.record.type")),
                     eq(null),
                     eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_WRITERS),
                 )
         }
     }
@@ -264,6 +284,74 @@ class MatchmakingActivityTest {
             bottomSheetIdlingResource =
                 BottomSheetIdlingResource(activity, "MatchmakingBottomSheet")
             IdlingRegistry.getInstance().register(bottomSheetIdlingResource)
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    fun matchmakingActivity_withMatchmakingReadsFlagEnabled_loadsDataWithModeFromIntent() {
+        val intent =
+            Intent(context, MatchmakingActivity::class.java).apply {
+                putExtra(
+                    HealthConnectManager.EXTRA_RECORD_TYPES,
+                    arrayOf(StepsRecord::class.java.name),
+                )
+                putExtra(EXTRA_MATCHMAKING_MODE, MATCHMAKING_MODE_DISCOVER_READERS)
+            }
+        launchActivityForResult<MatchmakingActivity>(intent).use {
+            verify(viewModel)
+                .loadMatchmakingData(
+                    any(),
+                    eq(arrayOf(StepsRecord::class.java.name)),
+                    eq(null),
+                    eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_READERS),
+                )
+        }
+    }
+
+    @Test
+    @EnableFlags(FLAG_MATCHMAKING_READS)
+    fun matchmakingActivity_withMatchmakingReadsFlagEnabled_noModeInIntent_loadsDataWithDefaultMode() {
+        val intent =
+            Intent(context, MatchmakingActivity::class.java).apply {
+                putExtra(
+                    HealthConnectManager.EXTRA_RECORD_TYPES,
+                    arrayOf(StepsRecord::class.java.name),
+                )
+            }
+        launchActivityForResult<MatchmakingActivity>(intent).use {
+            verify(viewModel)
+                .loadMatchmakingData(
+                    any(),
+                    eq(arrayOf(StepsRecord::class.java.name)),
+                    eq(null),
+                    eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_WRITERS),
+                )
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_MATCHMAKING_READS)
+    fun matchmakingActivity_withMatchmakingReadsFlagDisabled_ignoresModeInIntent() {
+        val intent =
+            Intent(context, MatchmakingActivity::class.java).apply {
+                putExtra(
+                    HealthConnectManager.EXTRA_RECORD_TYPES,
+                    arrayOf(StepsRecord::class.java.name),
+                )
+                putExtra(EXTRA_MATCHMAKING_MODE, MATCHMAKING_MODE_DISCOVER_READERS)
+            }
+        launchActivityForResult<MatchmakingActivity>(intent).use {
+            verify(viewModel)
+                .loadMatchmakingData(
+                    any(),
+                    eq(arrayOf(StepsRecord::class.java.name)),
+                    eq(null),
+                    eq(null),
+                    eq(MATCHMAKING_MODE_DISCOVER_WRITERS),
+                )
         }
     }
 }

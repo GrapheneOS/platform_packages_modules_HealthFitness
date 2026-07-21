@@ -3899,25 +3899,28 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    public void getMatchingDataSources_hasDMPermission_noPackageNameInRequest_throws()
-            throws Exception {
+    public void
+            getMatchingDataSources_hasDMPermission_noPackageNameInRequest_takesAttributionInstead()
+                    throws Exception {
         setDataManagementPermission(PERMISSION_GRANTED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, THIS_TEST_PACKAGE_NAME))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(THIS_TEST_PACKAGE_NAME),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
 
         mHealthConnectService.getMatchingDataSources(
                 mAttributionSource, request, mGetMatchingDataSourcesCallback);
 
-        verify(mGetMatchingDataSourcesCallback, timeout(TIMEOUT_MILLIS))
-                .onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_INVALID_ARGUMENT);
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getMessage())
-                .contains("package name must be provided");
+        verify(mGetMatchingDataSourcesCallback, timeout(TIMEOUT_MILLIS).times(1))
+                .onResult(new GetMatchingDataSourcesResponse(matchingApps));
+        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
     }
 
     @Test
@@ -4335,25 +4338,28 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    public void isMatchmakingPossible_hasDMPermission_noPackageNameInRequest_throws()
-            throws Exception {
+    public void
+            isMatchmakingPossible_hasDMPermission_noPackageNameInRequest_takesAttributionInstead()
+                    throws Exception {
         setDataManagementPermission(PERMISSION_GRANTED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, THIS_TEST_PACKAGE_NAME))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(THIS_TEST_PACKAGE_NAME),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
 
         mHealthConnectService.isMatchmakingPossible(
                 mAttributionSource, request, mIsMatchmakingPossibleCallback);
 
-        verify(mIsMatchmakingPossibleCallback, timeout(TIMEOUT_MILLIS))
-                .onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_INVALID_ARGUMENT);
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getMessage())
-                .contains("package name must be provided");
+        verify(mIsMatchmakingPossibleCallback, timeout(TIMEOUT_MILLIS).times(1))
+                .onResult(new MatchmakingResponse.Builder(true).build());
+        verifyNoMoreInteractions(mIsMatchmakingPossibleCallback);
     }
 
     @Test

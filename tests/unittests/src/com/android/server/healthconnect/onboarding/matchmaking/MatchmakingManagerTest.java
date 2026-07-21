@@ -400,8 +400,12 @@ public class MatchmakingManagerTest {
     @Test
     @EnableFlags({com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS})
     public void fetchMatchingApps_discoverReaders_querySymptoms_noPermissionMatch_returnsEmpty() {
-        // Calling app can write WRITE_SYMPTOM_HEADACHE, WRITE_SYMPTOM_NAUSEA
-        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_SYMPTOM_HEADACHE, WRITE_SYMPTOM_NAUSEA));
+        // Calling app advertised WRITE_SYMPTOM_HEADACHE, WRITE_SYMPTOM_NAUSEA
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpSymptomAdvertisements(
+                PACKAGE_NAME,
+                List.of(SymptomRecord.SYMPTOM_TYPE_HEADACHE, SymptomRecord.SYMPTOM_TYPE_NAUSEA));
+
         // Reading app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
         PackageInfo matchingApp =
                 createPackageInfo(
@@ -428,8 +432,12 @@ public class MatchmakingManagerTest {
     @Test
     @EnableFlags({com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS})
     public void fetchMatchingApps_discoverReaders_querySymptoms_matchExists_returnsApp() {
-        // Calling app can write WRITE_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE
-        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE));
+        // Calling app advertised WRITE_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpSymptomAdvertisements(
+                PACKAGE_NAME,
+                List.of(SymptomRecord.SYMPTOM_TYPE_ACNE, SymptomRecord.SYMPTOM_TYPE_FATIGUE));
+
         // Reading app 1 can read READ_SYMPTOM_HEADACHE and READ_SYMPTOM_NAUSEA
         PackageInfo matchingApp =
                 createPackageInfo(
@@ -469,7 +477,8 @@ public class MatchmakingManagerTest {
     @EnableFlags({com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS})
     public void fetchMatchingApps_mixedSymptomPermissions_directionDeterminesMatch() {
         // Calling app has mixed permissions: reads ACNE, writes FATIGUE
-        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, WRITE_SYMPTOM_FATIGUE));
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE));
+        mockDdpSymptomAdvertisements(PACKAGE_NAME, List.of(SymptomRecord.SYMPTOM_TYPE_FATIGUE));
 
         // App 1 is a writer: writes ACNE (matches caller's READ)
         PackageInfo appWriter =
@@ -727,7 +736,8 @@ public class MatchmakingManagerTest {
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
     public void fetchMatchingApps_discoverReaders_matchExists_returnsMatchingApp() {
-        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS));
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpAdvertisementsForRecordTypes(PACKAGE_NAME, List.of(StepsRecord.class));
         PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
         mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
@@ -752,8 +762,154 @@ public class MatchmakingManagerTest {
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
+    public void fetchMatchingApps_discoverReaders_advertisementDisabled_returnsEmpty() {
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        DeviceDataTypeAdvertisement stepsAd = createAdvertisement(StepsRecord.class, false);
+        mockDdpAdvertisements(PACKAGE_NAME, List.of(stepsAd));
+
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_STEPS, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
+    public void fetchMatchingApps_discoverReaders_noAdvertisement_returnsEmpty() {
+        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS));
+        mockDdpAdvertisements(PACKAGE_NAME, List.of());
+
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_STEPS, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
+    public void fetchMatchingApps_discoverReaders_doesNotMatchOtherDdpAdvertisements() {
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpAdvertisementsForRecordTypes(PACKAGE_NAME, List.of(StepsRecord.class));
+
+        mockDdpAdvertisementsForRecordTypes(PACKAGE_NAME_3, List.of(HeartRateRecord.class));
+
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_HEART_RATE});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_HEART_RATE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_HEART_RATE, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
+    public void fetchMatchingApps_discoverReaders_takesIntersection() {
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpAdvertisementsForRecordTypes(
+                PACKAGE_NAME, List.of(StepsRecord.class, HeartRateRecord.class));
+
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {READ_HEART_RATE});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, READ_HEART_RATE, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, READ_HEART_RATE, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).containsExactly(PACKAGE_NAME_2, ImmutableSet.of(READ_HEART_RATE));
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
+    public void fetchMatchingApps_discoverReaders_candidateIsWriter_returnsEmpty() {
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpAdvertisementsForRecordTypes(PACKAGE_NAME, List.of(StepsRecord.class));
+
+        PackageInfo matchingApp = createPackageInfo(PACKAGE_NAME_2, new String[] {WRITE_STEPS});
+        mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
+        mockAppSystemStatus(PACKAGE_NAME_2, /* isSystemApp= */ false);
+        mockPermissionCheckResult(PACKAGE_NAME_2, WRITE_STEPS, PERMISSION_DENIED);
+        mockHealthPermissionFlags(PACKAGE_NAME_2, WRITE_STEPS, 0);
+
+        Map<String, Set<String>> result =
+                mMatchmakingManager.fetchMatchingApps(
+                        Collections.emptySet(),
+                        PACKAGE_NAME,
+                        Set.of(),
+                        Set.of(),
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags({
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
+        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
+        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
+        com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
+    })
     public void fetchMatchingApps_discoverReaders_queryRecordType_matchExists_returnsApp() {
-        mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS, WRITE_HEART_RATE));
+        mockCallerApp(PACKAGE_NAME, Collections.emptyList());
+        mockDdpAdvertisementsForRecordTypes(
+                PACKAGE_NAME, List.of(StepsRecord.class, HeartRateRecord.class));
         PackageInfo matchingApp =
                 createPackageInfo(PACKAGE_NAME_2, new String[] {READ_STEPS, READ_HEART_RATE});
         mockCompatibleHealthConnectApps(ImmutableList.of(matchingApp));
@@ -2481,6 +2637,52 @@ public class MatchmakingManagerTest {
     private void mockCallerApp(String packageName, List<String> permissions) {
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(eq(packageName), any()))
                 .thenReturn(permissions);
+    }
+
+    private void mockDdpAdvertisements(
+            String packageName, List<DeviceDataTypeAdvertisement> advertisements) {
+        DeviceDataProviderInfo providerInfo =
+                new DeviceDataProviderInfo(
+                        packageName, DEVICE_ID, "", "", ImmutableSet.copyOf(advertisements));
+        when(mDeviceDataProviderManager.getDeviceDataProviderInfos(packageName))
+                .thenReturn(ImmutableList.of(providerInfo));
+    }
+
+    private void mockDdpAdvertisementsForRecordTypes(
+            String packageName, List<Class<? extends Record>> recordTypes) {
+        List<DeviceDataTypeAdvertisement> ads =
+                recordTypes.stream()
+                        .map(
+                                recordType -> {
+                                    if (recordType.equals(SymptomRecord.class)) {
+                                        throw new UnsupportedOperationException(
+                                                "Use mockDdpAdvertisements with"
+                                                        + " DeviceDataTypeAdvertisement for"
+                                                        + " SymptomRecord");
+                                    }
+                                    return createAdvertisement(recordType, true);
+                                })
+                        .toList();
+        mockDdpAdvertisements(packageName, ads);
+    }
+
+    private void mockDdpSymptomAdvertisements(String packageName, List<Integer> symptomTypes) {
+        List<DeviceDataTypeAdvertisement> ads =
+                symptomTypes.stream().map(st -> createSymptomAdvertisement(st, true)).toList();
+        mockDdpAdvertisements(packageName, ads);
+    }
+
+    private DeviceDataTypeAdvertisement createAdvertisement(
+            Class<? extends Record> recordType, boolean enabled) {
+        return new DeviceDataTypeAdvertisement.Builder(recordType).setUserEnabled(enabled).build();
+    }
+
+    private DeviceDataTypeAdvertisement createSymptomAdvertisement(
+            int symptomType, boolean enabled) {
+        return new DeviceDataTypeAdvertisement.Builder(SymptomRecord.class)
+                .setSymptomType(symptomType)
+                .setUserEnabled(enabled)
+                .build();
     }
 
     private void mockCompatibleHealthConnectApps(List<PackageInfo> apps) {

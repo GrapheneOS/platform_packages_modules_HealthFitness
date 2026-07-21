@@ -69,6 +69,20 @@ constructor(
         private const val TAG = "LoadPagingEntriesUseCase"
     }
 
+    // These fitness permission types might contain a larger amount of data for each entry.
+    // When a request is for one of those permission types, we load fewer entries on initial load
+    // as an optimization.
+    // See constructFitnessPager
+    private val largeSeriesTypes =
+        arrayOf(
+            FitnessPermissionType.EXERCISE, // Cycling Cadence
+            FitnessPermissionType.EXERCISE_ROUTE, // Segments, Laps
+            FitnessPermissionType.STEPS, // Step Cadence
+            FitnessPermissionType.SPEED,
+            FitnessPermissionType.SKIN_TEMPERATURE,
+            FitnessPermissionType.HEART_RATE,
+        )
+
     override suspend fun execute(input: LoadPagingEntriesInput): Flow<PagingData<FormattedEntry>> {
         return when (input) {
             is LoadPagingEntriesInput.Fitness -> {
@@ -210,7 +224,14 @@ constructor(
         val timeFilter = LoadEntriesHelper.getTimeFilter(startTime, period, endTimeExclusive = true)
         val recordTypes = HealthPermissionToDatatypeMapper.getDataTypes(permissionType)
 
-        return Pager(getDefaultPagingConfig(pageSize)) {
+        val wantsAdditionalInitialLoad = permissionType in largeSeriesTypes
+
+        return Pager(
+            getDefaultPagingConfig(
+                pageSize,
+                wantsAdditionalInitialLoad = wantsAdditionalInitialLoad,
+            )
+        ) {
             FitnessEntriesPageSource(
                 healthConnectManager = healthConnectManager,
                 recordTypes = recordTypes,
@@ -235,7 +256,9 @@ constructor(
                 emptySet()
             }
 
-        return Pager(getDefaultPagingConfig(pageSize)) {
+        // Medical entries are larger by default, loading fewer when navigating to that page
+        // is beneficial for loading times.
+        return Pager(getDefaultPagingConfig(pageSize, wantsAdditionalInitialLoad = false)) {
             MedicalEntriesPageSource(
                 healthConnectManager = healthConnectManager,
                 medicalResourceType = medicalResourceType,
@@ -245,15 +268,23 @@ constructor(
         }
     }
 
-    private fun getDefaultPagingConfig(pageSize: Int, prefetchDistance: Int = 30) =
+    private fun getDefaultPagingConfig(
+        pageSize: Int,
+        wantsAdditionalInitialLoad: Boolean = false,
+    ): PagingConfig {
         // See https://developer.android.com/reference/kotlin/androidx/paging/PagingConfig
-        PagingConfig(
+        val prefetchDistance = if (wantsAdditionalInitialLoad) 2 * pageSize else pageSize
+        val initialLoadSize = if (wantsAdditionalInitialLoad) 3 * pageSize else pageSize
+
+        return PagingConfig(
             pageSize = pageSize,
-            initialLoadSize = 3 * pageSize,
+            initialLoadSize = initialLoadSize,
             // should be set several times the number of visible items onscreen
             prefetchDistance = prefetchDistance,
+            maxSize = initialLoadSize + (2 * prefetchDistance),
             enablePlaceholders = false,
         )
+    }
 }
 
 sealed interface LoadPagingEntriesInput {

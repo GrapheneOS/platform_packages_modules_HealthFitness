@@ -1625,4 +1625,24 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"쌕쌕거림"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>개 중 <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g>개 선택됨"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"이 집계 카드의 데이터 카테고리"</string>
+    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
+    <skip />
+    <!-- no translation found for source_info_section_title (2928543287601025980) -->
+    <skip />
+    <!-- no translation found for device_model_label (6439540035575720374) -->
+    <skip />
+    <!-- no translation found for device_name_label (8471216119844640214) -->
+    <skip />
+    <!-- no translation found for device_udi_label (370647754312654175) -->
+    <skip />
+    <!-- no translation found for device_type_label (4151000488925974448) -->
+    <skip />
+    <!-- no translation found for recording_method_label (1435926860914554993) -->
+    <skip />
+    <!-- no translation found for recording_method_active (6294289403223315931) -->
+    <skip />
+    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
+    <skip />
+    <!-- no translation found for recording_method_manual (3648541345764752630) -->
+    <skip />
 </resources>

@@ -1625,4 +1625,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"wheezing"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> of <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> selected"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Data category for this aggregation card"</string>
+    <string name="entry_data_section_title" msgid="6680140897476393003">"Entry data"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"Source info"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"Device model"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"Device name"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"Device UDI"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"Device type"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"Recording method"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"Actively recorded"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"Automatically recorded"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"Manual entry"</string>
 </resources>

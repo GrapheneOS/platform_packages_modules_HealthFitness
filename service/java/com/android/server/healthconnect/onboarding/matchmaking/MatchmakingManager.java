@@ -253,6 +253,12 @@ public final class MatchmakingManager {
             String packageName,
             @MatchmakingRequest.MatchmakingMode int matchmakingMode) {
         boolean isRead = matchmakingMode == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS;
+
+        if (!isRead) {
+            // TODO(b/536779426): Support granular symptom types for Matchmaking Reads
+            return getGrantedDevicePermissions(recordTypes, packageName);
+        }
+
         Set<String> permissionsFilter =
                 recordTypes.stream()
                         .map(mHealthConnectMappings::getRecordType)
@@ -262,15 +268,37 @@ public final class MatchmakingManager {
                                                 .getHealthPermissionCategoriesForRecordType(
                                                         recordType)
                                                 .stream())
-                        .map(
-                                category ->
-                                        isRead
-                                                ? mHealthConnectMappings.getHealthReadPermission(
-                                                        category)
-                                                : mHealthConnectMappings.getHealthWritePermission(
-                                                        category))
+                        .map(mHealthConnectMappings::getHealthReadPermission)
                         .collect(Collectors.toSet());
-        return getGrantedPermissions(permissionsFilter, packageName, isRead);
+
+        return getGrantedPermissions(permissionsFilter, packageName, /* isRead= */ true);
+    }
+
+    private synchronized Set<String> getGrantedDevicePermissions(
+            Set<Class<? extends Record>> recordTypes, String ddpPackageName) {
+        List<DeviceDataProviderInfo> allCallerProviderInfos =
+                mDeviceDataProviderManager.getDeviceDataProviderInfos(ddpPackageName);
+
+        Set<String> aggregatedWritePermissions = new HashSet<>();
+
+        for (DeviceDataProviderInfo specificAdInfo : allCallerProviderInfos) {
+            Set<DeviceDataTypeAdvertisement> typeAds =
+                    specificAdInfo.getDeviceDataTypeAdvertisements();
+            for (DeviceDataTypeAdvertisement typeAd : typeAds) {
+                if (!typeAd.isUserEnabled()) {
+                    continue;
+                }
+
+                Class<? extends Record> dataType = typeAd.getDataType();
+                if (!recordTypes.isEmpty() && !recordTypes.contains(dataType)) {
+                    continue;
+                }
+
+                aggregatedWritePermissions.addAll(getWritePermissionsForAdvertisement(typeAd));
+            }
+        }
+
+        return aggregatedWritePermissions;
     }
 
     private synchronized Set<String> getGrantedPermissions(
@@ -287,6 +315,14 @@ public final class MatchmakingManager {
                         permission ->
                                 permissionFilter.isEmpty() || permissionFilter.contains(permission))
                 .collect(Collectors.toSet());
+    }
+
+    private Set<String> getWritePermissionsForAdvertisement(DeviceDataTypeAdvertisement ad) {
+        if (ad.getDataType().equals(SymptomRecord.class)) {
+            return Set.of(SymptomTypePermissionMapper.getWritePermission(ad.getSymptomType()));
+        } else {
+            return getWritePermissionsFromRecordTypes(Set.of(ad.getDataType()));
+        }
     }
 
     private Set<String> mapPermissions(

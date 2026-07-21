@@ -437,7 +437,7 @@
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"<xliff:g id="APP_NAME">%1$s</xliff:g> ne pourra plus lire ni écrire de données dans Connexion santé, y compris les données en arrière-plan ou antérieures.\n\nCela n\'a aucune incidence sur d\'autres autorisations dont peut disposer cette appli, comme celles relatives à la position, à l\'appareil photo ou au microphone."</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Supprimer également les données de <xliff:g id="APP_NAME">%1$s</xliff:g> de Connexion santé"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Retirer toutes les autorisations liées à l\'activité physique et au bien-être?"</string>
-    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Supprimer également les données d\'activité physique de <xliff:g id="APP_NAME">%1$s</xliff:g> à partir de Connexion santé"</string>
+    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Supprimer également les données d\'activité physique de <xliff:g id="APP_NAME">%1$s</xliff:g> de Connexion santé"</string>
     <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Retirer toutes les autorisations liées aux dossiers médicaux?"</string>
     <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Supprimer également les dossiers médicaux de <xliff:g id="APP_NAME">%1$s</xliff:g> dans Connexion santé"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"<xliff:g id="APP_NAME">%1$s</xliff:g> ne pourra plus lire ni écrire ces données dans Connexion santé.\n\nCela n\'a aucune incidence sur d\'autres autorisations dont peut disposer cette appli, comme l\'appareil photo, le microphone ou la position."</string>
@@ -1625,4 +1625,24 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"respiration sifflante"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> autorisation(s) sélectionnée(s) sur <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Catégorie de données pour cette carte d\'agrégation"</string>
+    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
+    <skip />
+    <!-- no translation found for source_info_section_title (2928543287601025980) -->
+    <skip />
+    <!-- no translation found for device_model_label (6439540035575720374) -->
+    <skip />
+    <!-- no translation found for device_name_label (8471216119844640214) -->
+    <skip />
+    <!-- no translation found for device_udi_label (370647754312654175) -->
+    <skip />
+    <!-- no translation found for device_type_label (4151000488925974448) -->
+    <skip />
+    <!-- no translation found for recording_method_label (1435926860914554993) -->
+    <skip />
+    <!-- no translation found for recording_method_active (6294289403223315931) -->
+    <skip />
+    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
+    <skip />
+    <!-- no translation found for recording_method_manual (3648541345764752630) -->
+    <skip />
 </resources>

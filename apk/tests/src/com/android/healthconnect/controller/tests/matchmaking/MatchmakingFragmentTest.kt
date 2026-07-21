@@ -27,6 +27,7 @@ import android.health.connect.DeviceDataProviderInfo
 import android.health.connect.DeviceDataSourceInfo
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_DEVICE_ONBOARDING
+import android.health.connect.MatchmakingRequest
 import android.health.connect.common.DeviceUtils
 import android.health.connect.datatypes.DataOrigin
 import android.health.connect.datatypes.Device
@@ -65,6 +66,7 @@ import com.android.healthconnect.controller.matchmaking.api.MatchmakingDeviceDat
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.READ
+import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.WRITE
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
@@ -1651,6 +1653,146 @@ class MatchmakingFragmentTest {
 
                 // Verify the allow button becomes enabled
                 onView(withId(R.id.primary_button_outline)).check(matches(isEnabled()))
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    fun matchmakingFragment_readMode_showsReadModeContentAndHidesDevices() {
+        whenever(viewModel.matchmakingMode)
+            .thenReturn(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS)
+        val apps =
+            listOf(
+                MatchmakingAppData(
+                    AppMetadata(TEST_APP_PACKAGE_NAME, TEST_APP_NAME, null),
+                    listOf(FitnessPermission(FitnessPermissionType.EXERCISE, READ)),
+                )
+            )
+        val deviceData =
+            MatchmakingDeviceData(
+                DeviceDataSourceInfo(
+                    DataOrigin.Builder().setPackageName("pkg.device").build(),
+                    Device.Builder()
+                        .setManufacturer("Manufacturer")
+                        .setDisplayName("Watch")
+                        .build(),
+                    false,
+                    emptyList(),
+                ),
+                emptyList(),
+            )
+        matchmakingState.postValue(
+            MatchmakingViewModel.MatchmakingState.WithData(
+                AppMetadata(CALLING_PACKAGE_NAME, CALLING_APP_NAME, null),
+                apps,
+                listOf(deviceData),
+            )
+        )
+
+        ActivityScenario.launch<TestActivity>(
+                Intent(context, TestActivity::class.java).apply {
+                    putExtra(
+                        HealthConnectManager.EXTRA_RECORD_TYPES,
+                        arrayOf(StepsRecord::class.java.name),
+                    )
+                }
+            )
+            .use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.supportFragmentManager
+                        .beginTransaction()
+                        .add(android.R.id.content, MatchmakingFragment())
+                        .commitNow()
+                }
+
+                checkTextIsDisplayed(context.getString(R.string.matchmaking_screen_title_read_mode))
+                checkTextIsDisplayed(
+                    context.getString(R.string.matchmaking_screen_summary_read_mode)
+                )
+                checkTextIsDisplayed(
+                    context.getString(R.string.matchmaking_screen_apps_read_category_title)
+                )
+                onView(withText(context.getString(R.string.matchmaking_screen_title)))
+                    .check(doesNotExist())
+                onView(
+                        withText(
+                            context.getString(R.string.matchmaking_screen_summary, CALLING_APP_NAME)
+                        )
+                    )
+                    .check(doesNotExist())
+                onView(withText(context.getString(R.string.matchmaking_screen_apps_category_title)))
+                    .check(doesNotExist())
+                onView(withText("Watch")).check(doesNotExist())
+            }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
+    fun matchmakingFragment_writerMode_showsWriterModeContentAndShowsDevices() {
+        whenever(viewModel.matchmakingMode)
+            .thenReturn(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)
+        val apps =
+            listOf(
+                MatchmakingAppData(
+                    AppMetadata(TEST_APP_PACKAGE_NAME, TEST_APP_NAME, null),
+                    listOf(FitnessPermission(FitnessPermissionType.EXERCISE, WRITE)),
+                )
+            )
+        val deviceData =
+            MatchmakingDeviceData(
+                DeviceDataSourceInfo(
+                    DataOrigin.Builder().setPackageName("pkg.device").build(),
+                    Device.Builder()
+                        .setManufacturer("Manufacturer")
+                        .setDisplayName("Watch")
+                        .build(),
+                    false,
+                    emptyList(),
+                ),
+                emptyList(),
+            )
+        matchmakingState.postValue(
+            MatchmakingViewModel.MatchmakingState.WithData(
+                AppMetadata(CALLING_PACKAGE_NAME, CALLING_APP_NAME, null),
+                apps,
+                listOf(deviceData),
+            )
+        )
+
+        ActivityScenario.launch<TestActivity>(
+                Intent(context, TestActivity::class.java).apply {
+                    putExtra(
+                        HealthConnectManager.EXTRA_RECORD_TYPES,
+                        arrayOf(StepsRecord::class.java.name),
+                    )
+                }
+            )
+            .use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.supportFragmentManager
+                        .beginTransaction()
+                        .add(android.R.id.content, MatchmakingFragment())
+                        .commitNow()
+                }
+
+                checkTextIsDisplayed(context.getString(R.string.matchmaking_screen_title))
+                checkTextIsDisplayed(
+                    context.getString(R.string.matchmaking_screen_summary, CALLING_APP_NAME)
+                )
+                checkTextIsDisplayed(
+                    context.getString(R.string.matchmaking_screen_apps_category_title)
+                )
+                checkTextIsDisplayed("Watch")
+                onView(withText(context.getString(R.string.matchmaking_screen_title_read_mode)))
+                    .check(doesNotExist())
+                onView(withText(context.getString(R.string.matchmaking_screen_summary_read_mode)))
+                    .check(doesNotExist())
+                onView(
+                        withText(
+                            context.getString(R.string.matchmaking_screen_apps_read_category_title)
+                        )
+                    )
+                    .check(doesNotExist())
             }
     }
 }
