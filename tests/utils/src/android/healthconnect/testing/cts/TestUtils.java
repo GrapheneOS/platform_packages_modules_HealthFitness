@@ -460,6 +460,29 @@ public final class TestUtils {
         return receiver.getResponse();
     }
 
+    /**
+     * Executes {@code request} and returns the {@link ReadRecordsResponse}. Fails if no response is
+     * received within {@code timeoutSeconds}.
+     */
+    public static <T extends Record> ReadRecordsResponse<T> getReadRecordsResponse(
+            ReadRecordsRequest<T> request, int timeoutSeconds) throws InterruptedException {
+        return getReadRecordsResponse(
+                request, ApplicationProvider.getApplicationContext(), timeoutSeconds);
+    }
+
+    /**
+     * Executes {@code request} using {@code context} and returns the {@link ReadRecordsResponse}.
+     * Fails if no response is received within {@code timeoutSeconds}.
+     */
+    public static <T extends Record> ReadRecordsResponse<T> getReadRecordsResponse(
+            ReadRecordsRequest<T> request, Context context, int timeoutSeconds)
+            throws InterruptedException {
+        assertThat(request.getRecordType()).isNotNull();
+        HealthConnectReceiver<ReadRecordsResponse<T>> receiver = new HealthConnectReceiver<>();
+        getHealthConnectManager(context).readRecords(request, outcomeExecutor(), receiver);
+        return receiver.getResponse(timeoutSeconds);
+    }
+
     public static <T extends Record> void assertRecordNotFound(String uuid, Class<T> recordType)
             throws InterruptedException {
         assertThat(

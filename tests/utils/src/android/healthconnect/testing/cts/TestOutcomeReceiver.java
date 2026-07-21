@@ -17,6 +17,7 @@
 package android.healthconnect.testing.cts;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.UiAutomation;
 import android.os.OutcomeReceiver;
@@ -83,7 +84,12 @@ public class TestOutcomeReceiver<T, E extends RuntimeException> implements Outco
      * @throws InterruptedException if this is interrupted before any response received
      */
     public E assertAndGetException() throws InterruptedException {
-        assertThat(mLatch.await(DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS)).isTrue();
+        assertWithMessage(
+                        "Timed out waiting for response after "
+                                + DEFAULT_TIMEOUT_SECONDS
+                                + " seconds")
+                .that(mLatch.await(DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS))
+                .isTrue();
         assertThat(mResponse.get()).isNull();
         return mException.get();
     }
@@ -101,7 +107,9 @@ public class TestOutcomeReceiver<T, E extends RuntimeException> implements Outco
      * it is rethrown by this method.
      */
     public void verifyNoExceptionOrThrow(int timeoutSeconds) throws InterruptedException {
-        assertThat(mLatch.await(timeoutSeconds, TimeUnit.SECONDS)).isTrue();
+        assertWithMessage("Timed out waiting for response after " + timeoutSeconds + " seconds")
+                .that(mLatch.await(timeoutSeconds, TimeUnit.SECONDS))
+                .isTrue();
         if (mException.get() != null) {
             throw mException.get();
         }
@@ -113,7 +121,12 @@ public class TestOutcomeReceiver<T, E extends RuntimeException> implements Outco
      * @throws InterruptedException if this is interrupted before any response received
      */
     public void awaitUnchecked() throws InterruptedException {
-        assertThat(mLatch.await(DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS)).isTrue();
+        assertWithMessage(
+                        "Timed out waiting for response after "
+                                + DEFAULT_TIMEOUT_SECONDS
+                                + " seconds")
+                .that(mLatch.await(DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS))
+                .isTrue();
     }
 
     @Override

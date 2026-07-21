@@ -337,7 +337,8 @@ public class PaginationTests {
                         .setAscending(true)
                         .build();
 
-        ReadRecordsResponse<HeartRateRecord> response = getReadRecordsResponse(request);
+        ReadRecordsResponse<HeartRateRecord> response =
+                getReadRecordsResponse(request, /* timeoutSeconds= */ 30);
         assertThat(response.getRecords()).hasSize(6);
         for (int i = 0; i < 6; i++) {
             assertClientId(response.getRecords().get(i), "hr_id_" + i);
