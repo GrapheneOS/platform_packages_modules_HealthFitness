@@ -96,6 +96,50 @@ android_test {
 }
 
 android_test {
+    name: "HealthFitnessWorkProfilePermissionTests",
+    team: "trendy_team_android_health",
+    test_suites: [
+        "device-tests",
+        "general-tests",
+        "mts-healthfitness",
+    ],
+    test_config: "HealthFitnessWorkProfilePermissionTests.xml",
+    libs: [
+        "framework-healthfitness.impl",
+    ],
+    static_libs: [
+        "androidx.test.rules",
+        "compatibility-device-util-axt",
+        "androidx.test.ext.truth",
+        "android.permission.flags-aconfig-java-export",
+        "healthfitness-testing-cts",
+        "healthfitness-testing-integration",
+        "healthfitness-testing-shared",
+    ],
+    srcs: [
+        "src/android/healthconnect/tests/permissions/*.java",
+    ],
+    exclude_srcs: [
+        "src/android/healthconnect/tests/permissions/HealthConnectPriorityTest.java",
+        "src/android/healthconnect/tests/permissions/GrantTimeIntegrationTest.java",
+    ],
+    min_sdk_version: "34",
+    target_sdk_version: "34",
+    sdk_version: "module_current",
+    data: [
+        ":HealthFitnessPermsTestApp",
+        ":HCPermsTestAppNoUsageIntent",
+        ":HCSharedUserPermsTestApp",
+        ":RequestReadHeartRateTestApp",
+        ":RequestBodySensorsTestApp",
+        ":RequestOldHealthPermissionsTestApp",
+        ":RequestNoHealthPermissionsTestApp",
+        ":RequestMedicalPermissionsTestApp",
+        ":RequestWearTestApp",
+    ],
+}
+
+android_test {
     name: "HealthFitnessIntegrationExportImportTests",
     team: "trendy_team_android_health",
     test_suites: [
