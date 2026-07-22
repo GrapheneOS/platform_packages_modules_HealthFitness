@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.healthconnect.testapps.toolbox.seed.SeedData
 import com.android.healthconnect.testapps.toolbox.utils.GeneralUtils.Companion.isMatchmakingPossible
+import com.android.healthfitness.beta.Flags.matchmakingReads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,10 +52,13 @@ class HomeFragmentViewModel : ViewModel() {
         }
     }
 
-    fun loadMatchmakingStatus(manager: HealthConnectManager) {
+    fun loadMatchmakingStatus(
+        manager: HealthConnectManager,
+        mode: Int = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS,
+    ) {
         viewModelScope.launch {
             try {
-                val matchmakingResponse = isMatchmakingPossible(manager)
+                val matchmakingResponse = isMatchmakingPossible(manager, mode)
                 _isMatchmakingPossible.postValue(matchmakingResponse.isMatchmakingPossible)
             } catch (ex: Exception) {
                 _isMatchmakingPossible.postValue(false)
@@ -63,10 +67,15 @@ class HomeFragmentViewModel : ViewModel() {
         }
     }
 
-    fun createMatchmakingIntent(manager: HealthConnectManager): Intent {
-        return manager.createMatchmakingIntent(
-            MatchmakingRequest.Builder().addRecordTypes(emptySet()).build()
-        )
+    fun createMatchmakingIntent(
+        manager: HealthConnectManager,
+        mode: Int = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS,
+    ): Intent {
+        val request = MatchmakingRequest.Builder().addRecordTypes(emptySet())
+        if (matchmakingReads()) {
+            request.setMatchmakingMode(mode)
+        }
+        return manager.createMatchmakingIntent(request.build())
     }
 
     sealed class SeedAllDataState {

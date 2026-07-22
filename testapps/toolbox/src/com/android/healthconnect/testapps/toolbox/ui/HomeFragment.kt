@@ -23,6 +23,7 @@ import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 import android.health.connect.HealthConnectManager
+import android.health.connect.MatchmakingRequest
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -194,6 +195,17 @@ class HomeFragment : Fragment() {
         matchmakingButton.setOnClickListener {
             matchmakingActivityResultLauncher.launch(matchingAppsIntent)
         }
+
+        val matchmakingReadsButton = view.requireViewById<Button>(R.id.matchmaking_reads_button)
+        matchmakingReadsButton.isVisible = true
+        matchmakingReadsButton.setOnClickListener {
+            val intent =
+                homeFragmentViewModel.createMatchmakingIntent(
+                    manager,
+                    MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS,
+                )
+            matchmakingActivityResultLauncher.launch(intent)
+        }
     }
 
     private val matchmakingActivityResultLauncher: ActivityResultLauncher<Intent> =
@@ -207,7 +219,11 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        homeFragmentViewModel.loadMatchmakingStatus(manager)
+        val isDdp = requireContext().packageName == "com.android.healthconnect.testapps.toolboxddp"
+        val mode =
+            if (isDdp) MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS
+            else MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS
+        homeFragmentViewModel.loadMatchmakingStatus(manager, mode)
     }
 
     private fun launchHealthConnect() {

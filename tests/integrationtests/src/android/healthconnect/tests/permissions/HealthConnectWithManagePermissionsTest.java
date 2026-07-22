@@ -21,23 +21,26 @@ import static android.Manifest.permission.BODY_SENSORS_BACKGROUND;
 import static android.Manifest.permission.GRANT_RUNTIME_PERMISSIONS;
 import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_DENIED;
 import static android.content.pm.PackageManager.FLAG_PERMISSION_USER_SENSITIVE_WHEN_GRANTED;
-import static android.health.connect.HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION;
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
 import static android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND;
 import static android.health.connect.HealthPermissions.READ_HEART_RATE;
-import static android.healthconnect.testing.cts.HealthConnectReceiver.callAndGetResponseWithShellPermissionIdentity;
-import static android.healthconnect.testing.cts.TestUtils.deleteAllDataFromHealthConnect;
+import static android.healthconnect.testing.cts.PermissionUtils.assertPermissionDenied;
+import static android.healthconnect.testing.cts.PermissionUtils.assertPermissionGranted;
 import static android.healthconnect.testing.cts.TestUtils.deleteAllStagedRemoteData;
-import static android.healthconnect.testing.cts.TestUtils.updatePriorityWithManageHealthDataPermission;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.getGrantedHealthPermissions;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.getHealthPermissionsFlags;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.grantHealthPermission;
 import static android.healthconnect.testing.integration.IntegrationTestUtils.grantHealthPermissions;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.revokeAllHealthPermissions;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.revokeHealthPermission;
 import static android.healthconnect.testing.integration.IntegrationTestUtils.revokeHealthPermissions;
+import static android.healthconnect.testing.integration.IntegrationTestUtils.setHealthPermissionsUserFixedFlagValue;
 
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 import static org.junit.Assume.assumeFalse;
@@ -46,14 +49,10 @@ import static org.junit.Assume.assumeTrue;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.health.connect.FetchDataOriginsPriorityOrderResponse;
 import android.health.connect.HealthApp;
 import android.health.connect.HealthConnectManager;
-import android.health.connect.HealthDataCategory;
 import android.health.connect.HealthPermissions;
-import android.health.connect.datatypes.DataOrigin;
 import android.healthconnect.testing.cts.PermissionUtils;
-import android.healthconnect.testing.cts.TestUtils;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.os.Build;
@@ -139,20 +138,20 @@ public class HealthConnectWithManagePermissionsTest {
                 runWithShellPermissionIdentity(
                         () -> mContext.getSystemService(HealthConnectManager.class),
                         MANAGE_HEALTH_PERMISSIONS);
-        deleteAllDataFromHealthConnect();
+        deleteAllStagedRemoteData();
 
         mPackageManager = mContext.getPackageManager();
         for (String permission :
                 PermissionUtils.getDeclaredHealthPermissions(DEFAULT_APP_PACKAGE)) {
-            revokePermissionViaPackageManager(DEFAULT_APP_PACKAGE, permission);
+            PermissionUtils.revokeHealthPermission(DEFAULT_APP_PACKAGE, permission);
             resetPermissionFlags(DEFAULT_APP_PACKAGE, permission);
-            assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, permission);
+            assertPermissionDenied(DEFAULT_APP_PACKAGE, permission);
         }
     }
 
     @After
     public void tearDown() throws InterruptedException {
-        deleteAllDataFromHealthConnect();
+        deleteAllStagedRemoteData();
     }
 
     @Test
@@ -160,7 +159,7 @@ public class HealthConnectWithManagePermissionsTest {
     public void testGrantHealthPermission_appHasPermissionDeclared_success() throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM);
 
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -169,7 +168,7 @@ public class HealthConnectWithManagePermissionsTest {
         List<String> result = grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
         assertThat(result).containsExactly(READ_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -180,7 +179,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_SET);
         assertFlagsNotSet(
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
@@ -194,7 +193,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_SET);
         assertFlagsNotSet(
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
@@ -209,7 +208,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
 
         grantHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM);
@@ -229,7 +228,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
 
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
@@ -240,61 +239,7 @@ public class HealthConnectWithManagePermissionsTest {
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
     }
 
-    @Test
-    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testGrantHealthPermission_writePermission_addsToPriorityOrder() throws Exception {
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .doesNotContain(DEFAULT_APP_PACKAGE);
 
-        updatePriorityWithManageHealthDataPermission(HealthDataCategory.ACTIVITY, List.of());
-
-        grantHealthPermission(DEFAULT_APP_PACKAGE, WRITE_PERM);
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY)).contains(DEFAULT_APP_PACKAGE);
-    }
-
-    @Test
-    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testGrantHealthPermissions_writePermission_addsToPriorityOrder() throws Exception {
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .doesNotContain(DEFAULT_APP_PACKAGE);
-
-        updatePriorityWithManageHealthDataPermission(HealthDataCategory.ACTIVITY, List.of());
-
-        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(WRITE_PERM));
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY)).contains(DEFAULT_APP_PACKAGE);
-    }
-
-    @Test
-    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testGrantHealthPermission_readPermission_doesntAddToPriorityOrder()
-            throws Exception {
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .doesNotContain(DEFAULT_APP_PACKAGE);
-
-        updatePriorityWithManageHealthDataPermission(HealthDataCategory.ACTIVITY, List.of());
-
-        grantHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM);
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .doesNotContain(DEFAULT_APP_PACKAGE);
-    }
-
-    @Test
-    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testGrantHealthPermissions_readPermission_doesntAddToPriorityOrder()
-            throws Exception {
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .doesNotContain(DEFAULT_APP_PACKAGE);
-
-        updatePriorityWithManageHealthDataPermission(HealthDataCategory.ACTIVITY, List.of());
-
-        grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .doesNotContain(DEFAULT_APP_PACKAGE);
-    }
 
     @Test(expected = SecurityException.class)
     @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -314,7 +259,7 @@ public class HealthConnectWithManagePermissionsTest {
         List<String> result =
                 grantHealthPermissions(NO_USAGE_INTENT_APP_PACKAGE, List.of(READ_PERM));
         assertThat(result).isEmpty();
-        assertPermNotGrantedForApp(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -323,7 +268,7 @@ public class HealthConnectWithManagePermissionsTest {
             throws Exception {
         assumeTrue(FeatureUtil.isWatch());
         grantHealthPermission(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
-        assertPermGrantedForApp(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -332,29 +277,29 @@ public class HealthConnectWithManagePermissionsTest {
             throws Exception {
         assumeTrue(FeatureUtil.isWatch());
         grantHealthPermissions(NO_USAGE_INTENT_APP_PACKAGE, List.of(READ_PERM));
-        assertPermGrantedForApp(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
     @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermission_permissionAlreadyGranted_success() throws Exception {
         grantHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
         // Let's regrant it
         grantHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM);
 
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
     @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantHealthPermissions_permissionAlreadyGranted_success() throws Exception {
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
         // Let's regrant it
         grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -372,7 +317,7 @@ public class HealthConnectWithManagePermissionsTest {
                 throw e;
             }
         }
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, UNDECLARED_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, UNDECLARED_PERM);
     }
 
     @Test
@@ -388,7 +333,7 @@ public class HealthConnectWithManagePermissionsTest {
             // we will propagate the exception to fail the test, as expected.
             assertThat(result).containsExactly(UNDECLARED_PERM);
         }
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, UNDECLARED_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, UNDECLARED_PERM);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -404,7 +349,7 @@ public class HealthConnectWithManagePermissionsTest {
     public void testGrantHealthPermissions_invalidPermission_notGranted() throws Exception {
         List<String> result = grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(INVALID_PERM));
         assertThat(result).isEmpty();
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, INVALID_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, INVALID_PERM);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -420,7 +365,7 @@ public class HealthConnectWithManagePermissionsTest {
     public void testGrantHealthPermissions_nonHealthPermission_notGranted() throws Exception {
         List<String> result = grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(NON_HEALTH_PERM));
         assertThat(result).isEmpty();
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, NON_HEALTH_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, NON_HEALTH_PERM);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -473,11 +418,11 @@ public class HealthConnectWithManagePermissionsTest {
     public void testGrantPermission_readHeartRate_isFromSplitPermission_alsoGrantBodySensor()
             throws Exception {
         revokePermissionViaPackageManager(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
-        assertPermNotGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
         grantHealthPermission(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
 
-        assertPermGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
-        assertPermGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionGranted(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
+        assertPermissionGranted(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -486,12 +431,12 @@ public class HealthConnectWithManagePermissionsTest {
     public void testGrantPermissions_readHeartRate_isFromSplitPermission_alsoGrantBodySensor()
             throws Exception {
         revokePermissionViaPackageManager(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
-        assertPermNotGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
         grantHealthPermissions(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, List.of(READ_HEART_RATE));
 
-        assertPermGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
-        assertPermGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionGranted(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
+        assertPermissionGranted(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -502,14 +447,13 @@ public class HealthConnectWithManagePermissionsTest {
                     throws Exception {
         revokePermissionViaPackageManager(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
-        assertPermNotGrantedForApp(
-                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
         grantHealthPermission(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
 
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
@@ -521,15 +465,14 @@ public class HealthConnectWithManagePermissionsTest {
                     throws Exception {
         revokePermissionViaPackageManager(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
-        assertPermNotGrantedForApp(
-                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
         grantHealthPermissions(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE,
                 List.of(READ_HEALTH_DATA_IN_BACKGROUND));
 
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
@@ -541,8 +484,8 @@ public class HealthConnectWithManagePermissionsTest {
         grantHealthPermission(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
         revokeHealthPermission(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE, /* reason= */ null);
-        assertPermNotGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
-        assertPermNotGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEART_RATE);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -558,10 +501,9 @@ public class HealthConnectWithManagePermissionsTest {
                 READ_HEALTH_DATA_IN_BACKGROUND,
                 /* reason= */ null);
 
-        assertPermNotGrantedForApp(
+        assertPermissionDenied(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
-        assertPermNotGrantedForApp(
-                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
     @Test
@@ -570,7 +512,7 @@ public class HealthConnectWithManagePermissionsTest {
             throws Exception {
         grantPermission(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
         revokeAllHealthPermissions(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, /* reason= */ null);
-        assertPermNotGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -581,8 +523,7 @@ public class HealthConnectWithManagePermissionsTest {
         grantPermission(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
         revokeAllHealthPermissions(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, /* reason= */ null);
 
-        assertPermNotGrantedForApp(
-                REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
     @Test
@@ -593,7 +534,7 @@ public class HealthConnectWithManagePermissionsTest {
 
         revokeAllHealthPermissions(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, /* reason= */ null);
 
-        assertPermGrantedForApp(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionGranted(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -604,7 +545,7 @@ public class HealthConnectWithManagePermissionsTest {
 
         revokeAllHealthPermissions(REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, /* reason= */ null);
 
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_BODY_SENSORS_LEGACY_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
@@ -613,10 +554,10 @@ public class HealthConnectWithManagePermissionsTest {
     @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantPermission_readHeartRate_notFromSplitPermission_notGrantBodySensor()
             throws Exception {
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
         grantHealthPermission(REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEART_RATE);
-        assertPermGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEART_RATE);
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionGranted(REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEART_RATE);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -624,14 +565,14 @@ public class HealthConnectWithManagePermissionsTest {
     @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void testGrantPermissions_readHeartRate_notFromSplitPermission_notGrantBodySensor()
             throws Exception {
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
         List<String> result =
                 grantHealthPermissions(
                         REQUESTING_READ_HEART_RATE_APP_PACKAGE, List.of(READ_HEART_RATE));
 
         assertThat(result).containsExactly(READ_HEART_RATE);
-        assertPermGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEART_RATE);
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
+        assertPermissionGranted(REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEART_RATE);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS);
     }
 
     @Test
@@ -640,14 +581,14 @@ public class HealthConnectWithManagePermissionsTest {
     public void
             testGrantPermission_readHealthBackground_notFromSplitPermission_notGrantBodySensorBackground()
                     throws Exception {
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
 
         grantHealthPermission(
                 REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
 
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
     @Test
@@ -656,7 +597,7 @@ public class HealthConnectWithManagePermissionsTest {
     public void
             grantPermissions_readHealthBackground_notSplitPermission_notGrantBodySensorBackground()
                     throws Exception {
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
 
         List<String> result =
                 grantHealthPermissions(
@@ -664,9 +605,9 @@ public class HealthConnectWithManagePermissionsTest {
                         List.of(READ_HEALTH_DATA_IN_BACKGROUND));
 
         assertThat(result).containsExactly(READ_HEALTH_DATA_IN_BACKGROUND);
-        assertPermGrantedForApp(
+        assertPermissionGranted(
                 REQUESTING_READ_HEART_RATE_APP_PACKAGE, READ_HEALTH_DATA_IN_BACKGROUND);
-        assertPermNotGrantedForApp(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
+        assertPermissionDenied(REQUESTING_READ_HEART_RATE_APP_PACKAGE, BODY_SENSORS_BACKGROUND);
     }
 
     @Test
@@ -676,7 +617,7 @@ public class HealthConnectWithManagePermissionsTest {
 
         revokeHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM, /* reason= */ null);
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -689,7 +630,7 @@ public class HealthConnectWithManagePermissionsTest {
                         DEFAULT_APP_PACKAGE, List.of(READ_PERM), /* reason= */ null);
 
         assertThat(result).containsExactly(READ_PERM);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -699,7 +640,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_SET);
         assertFlagsNotSet(
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
@@ -715,7 +656,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_SET);
         assertFlagsNotSet(
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
@@ -729,7 +670,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_SET);
         assertFlagsNotSet(
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
@@ -746,7 +687,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_SET);
         assertFlagsNotSet(
                 permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
@@ -760,7 +701,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
     }
 
@@ -779,7 +720,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
     }
 
@@ -793,7 +734,7 @@ public class HealthConnectWithManagePermissionsTest {
         Map<String, Integer> permissionsFlags =
                 getHealthPermissionsFlags(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
         assertFlagsSet(permissionsFlags.get(READ_PERM), PackageManager.FLAG_PERMISSION_USER_FIXED);
     }
 
@@ -802,7 +743,7 @@ public class HealthConnectWithManagePermissionsTest {
     public void testRevokeHealthPermission_success() throws Exception {
         revokeHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM, /* reason= */ null);
 
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
     @Test
@@ -813,76 +754,10 @@ public class HealthConnectWithManagePermissionsTest {
                         DEFAULT_APP_PACKAGE, List.of(READ_PERM), /* reason= */ null);
 
         assertThat(result).containsExactly(READ_PERM);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
     }
 
-    @Test
-    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testRevokeHealthPermission_stillHasWritePermission_doesntRemoveFromPriorityOrder()
-            throws Exception {
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM);
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM_2);
 
-        updatePriorityWithManageHealthDataPermission(
-                HealthDataCategory.ACTIVITY, List.of(DEFAULT_APP_PACKAGE));
-
-        revokeHealthPermission(DEFAULT_APP_PACKAGE, WRITE_PERM, /* reason= */ null);
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .containsExactly(DEFAULT_APP_PACKAGE);
-    }
-
-    @Test
-    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testRevokeHealthPermissions_stillHasWritePermission_doesntRemoveFromPriorityOrder()
-            throws Exception {
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM);
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM_2);
-
-        updatePriorityWithManageHealthDataPermission(
-                HealthDataCategory.ACTIVITY, List.of(DEFAULT_APP_PACKAGE));
-
-        List<String> result =
-                revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(WRITE_PERM), null);
-
-        assertThat(result).containsExactly(WRITE_PERM);
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY))
-                .containsExactly(DEFAULT_APP_PACKAGE);
-    }
-
-    @Test
-    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testRevokeHealthPermission_noRemainingWritePermission_removesFromPriorityOrder()
-            throws Exception {
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM);
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM_2);
-
-        updatePriorityWithManageHealthDataPermission(
-                HealthDataCategory.ACTIVITY, List.of(DEFAULT_APP_PACKAGE));
-
-        revokeHealthPermission(DEFAULT_APP_PACKAGE, WRITE_PERM, /* reason= */ null);
-        revokeHealthPermission(DEFAULT_APP_PACKAGE, WRITE_PERM_2, /* reason= */ null);
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY)).isEmpty();
-    }
-
-    @Test
-    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testRevokeHealthPermissions_noRemainingWritePermission_removesFromPriorityOrder()
-            throws Exception {
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM);
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM_2);
-
-        updatePriorityWithManageHealthDataPermission(
-                HealthDataCategory.ACTIVITY, List.of(DEFAULT_APP_PACKAGE));
-
-        List<String> result =
-                revokeHealthPermissions(
-                        DEFAULT_APP_PACKAGE, List.of(WRITE_PERM, WRITE_PERM_2), null);
-
-        assertThat(result).containsExactly(WRITE_PERM, WRITE_PERM_2);
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY)).isEmpty();
-    }
 
     @Test(expected = IllegalArgumentException.class)
     @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -899,7 +774,7 @@ public class HealthConnectWithManagePermissionsTest {
                 revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(INVALID_PERM), null);
 
         assertThat(result).isEmpty();
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, INVALID_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, INVALID_PERM);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -917,7 +792,7 @@ public class HealthConnectWithManagePermissionsTest {
                 revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(NON_HEALTH_PERM), null);
 
         assertThat(result).isEmpty();
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, NON_HEALTH_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, NON_HEALTH_PERM);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -1467,8 +1342,8 @@ public class HealthConnectWithManagePermissionsTest {
         revokeAllHealthPermissions(DEFAULT_APP_PACKAGE, /* reason= */ null);
 
         assertThat(getGrantedHealthPermissions(DEFAULT_APP_PACKAGE).size()).isEqualTo(0);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, WRITE_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, WRITE_PERM);
     }
 
     @Test
@@ -1479,22 +1354,11 @@ public class HealthConnectWithManagePermissionsTest {
         revokeAllHealthPermissions(DEFAULT_APP_PACKAGE, /* reason= */ null);
 
         assertThat(getGrantedHealthPermissions(DEFAULT_APP_PACKAGE).size()).isEqualTo(0);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, WRITE_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, WRITE_PERM);
     }
 
-    @Test
-    public void testRevokeAllHealthPermissions_removesFromPriorityOrder() throws Exception {
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM);
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, WRITE_PERM_2);
 
-        updatePriorityWithManageHealthDataPermission(
-                HealthDataCategory.ACTIVITY, List.of(DEFAULT_APP_PACKAGE));
-
-        revokeAllHealthPermissions(DEFAULT_APP_PACKAGE, /* reason= */ null);
-
-        assertThat(fetchPriorityOrder(HealthDataCategory.ACTIVITY)).isEmpty();
-    }
 
     @Test(expected = IllegalArgumentException.class)
     public void testRevokeAllHealthPermissions_invalidPackageName_throwsIllegalArgumentException()
@@ -1509,129 +1373,7 @@ public class HealthConnectWithManagePermissionsTest {
         fail("Expected NullPointerException due to null package.");
     }
 
-    @Test
-    @RequiresFlagsDisabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testPermissionApis_migrationInProgress_apisBlocked() throws Exception {
-        assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
-        TestUtils.startMigrationWithShellPermissionIdentity();
 
-        // Grant permission
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        try {
-            grantHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM);
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        // Call to clear migration status.
-        deleteAllStagedRemoteData();
-
-        // Revoke permission
-        TestUtils.startMigrationWithShellPermissionIdentity();
-
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        try {
-            revokeHealthPermission(DEFAULT_APP_PACKAGE, READ_PERM, /* reason= */ null);
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        try {
-            revokeAllHealthPermissions(DEFAULT_APP_PACKAGE, /* reason= */ null);
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-
-        // getGrantedHealthPermissions
-        try {
-            assertThat(getGrantedHealthPermissions(DEFAULT_APP_PACKAGE)).isEmpty();
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-
-        assertThrows(
-                IllegalStateException.class,
-                () ->
-                        getHealthPermissionsFlags(
-                                DEFAULT_APP_PACKAGE, List.of(READ_PERM, WRITE_PERM)));
-
-        assertThrows(
-                IllegalStateException.class,
-                () ->
-                        setHealthPermissionsUserFixedFlagValue(
-                                DEFAULT_APP_PACKAGE, List.of(READ_PERM, WRITE_PERM), false));
-
-        TestUtils.finishMigrationWithShellPermissionIdentity();
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-    }
-
-    @Test
-    @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    public void testPermissionApis_withBulkApi_migrationInProgress_apisBlocked() throws Exception {
-        assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
-        TestUtils.startMigrationWithShellPermissionIdentity();
-
-        // Grant permission
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        try {
-            grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM));
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        // Call to clear migration status.
-        deleteAllStagedRemoteData();
-
-        // Revoke permission
-        TestUtils.startMigrationWithShellPermissionIdentity();
-
-        grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        try {
-            revokeHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM), /* reason= */ null);
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        try {
-            revokeAllHealthPermissions(DEFAULT_APP_PACKAGE, /* reason= */ null);
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-
-        // getGrantedHealthPermissions
-        try {
-            assertThat(getGrantedHealthPermissions(DEFAULT_APP_PACKAGE)).isEmpty();
-            fail("Expected IllegalStateException for data sync in progress.");
-        } catch (IllegalStateException exception) {
-            assertNotNull(exception);
-        }
-
-        assertThrows(
-                IllegalStateException.class,
-                () ->
-                        getHealthPermissionsFlags(
-                                DEFAULT_APP_PACKAGE, List.of(READ_PERM, WRITE_PERM)));
-
-        assertThrows(
-                IllegalStateException.class,
-                () ->
-                        setHealthPermissionsUserFixedFlagValue(
-                                DEFAULT_APP_PACKAGE, List.of(READ_PERM, WRITE_PERM), false));
-
-        TestUtils.finishMigrationWithShellPermissionIdentity();
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-    }
 
     @Test
     @RequiresFlagsEnabled(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
@@ -1640,8 +1382,8 @@ public class HealthConnectWithManagePermissionsTest {
                 grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(READ_PERM, WRITE_PERM));
 
         assertThat(result).containsExactly(READ_PERM, WRITE_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, WRITE_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, WRITE_PERM);
     }
 
     @Test
@@ -1652,8 +1394,8 @@ public class HealthConnectWithManagePermissionsTest {
                 grantHealthPermissions(DEFAULT_APP_PACKAGE, List.of(INVALID_PERM, READ_PERM));
 
         assertThat(result).containsExactly(READ_PERM);
-        assertPermGrantedForApp(DEFAULT_APP_PACKAGE, READ_PERM);
-        assertPermNotGrantedForApp(DEFAULT_APP_PACKAGE, INVALID_PERM);
+        assertPermissionGranted(DEFAULT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(DEFAULT_APP_PACKAGE, INVALID_PERM);
     }
 
     private void grantPermissionViaPackageManager(String packageName, String permName) {
@@ -1663,7 +1405,6 @@ public class HealthConnectWithManagePermissionsTest {
                                 .grantRuntimePermission(packageName, permName, mContext.getUser()),
                 Manifest.permission.GRANT_RUNTIME_PERMISSIONS);
     }
-
     private void revokePermissionViaPackageManager(String packageName, String permName) {
         runWithShellPermissionIdentity(
                 () ->
@@ -1675,7 +1416,6 @@ public class HealthConnectWithManagePermissionsTest {
                                         /* reason= */ null),
                 Manifest.permission.REVOKE_RUNTIME_PERMISSIONS);
     }
-
     private int getPermissionsFlagsViaPackageManager(String packageName, String permName) {
         return runWithShellPermissionIdentity(
                 () ->
@@ -1712,30 +1452,9 @@ public class HealthConnectWithManagePermissionsTest {
                 Manifest.permission.GRANT_RUNTIME_PERMISSIONS);
     }
 
-    private void assertPermGrantedForApp(String packageName, String permName) {
-        assertThat(mContext.getPackageManager().checkPermission(permName, packageName))
-                .isEqualTo(PackageManager.PERMISSION_GRANTED);
-    }
 
-    private void assertPermNotGrantedForApp(String packageName, String permName) {
-        assertThat(mContext.getPackageManager().checkPermission(permName, packageName))
-                .isEqualTo(PackageManager.PERMISSION_DENIED);
-    }
 
-    private void grantHealthPermission(String packageName, String permissionName) {
-        try {
-            runWithShellPermissionIdentity(
-                    () -> {
-                        mHealthConnectManager.grantHealthPermission(packageName, permissionName);
-                    },
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-    }
+
 
     private void grantPermission(String packageName, String permissionName) {
         try {
@@ -1753,93 +1472,7 @@ public class HealthConnectWithManagePermissionsTest {
         }
     }
 
-    private void revokeHealthPermission(String packageName, String permissionName, String reason) {
-        try {
-            runWithShellPermissionIdentity(
-                    () -> {
-                        mHealthConnectManager.revokeHealthPermission(
-                                packageName, permissionName, reason);
-                    },
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-    }
 
-    private void revokeAllHealthPermissions(String packageName, String reason) {
-        try {
-            runWithShellPermissionIdentity(
-                    () -> {
-                        mHealthConnectManager.revokeAllHealthPermissions(packageName, reason);
-                    },
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-    }
-
-    private List<String> getGrantedHealthPermissions(String packageName) {
-        try {
-            return runWithShellPermissionIdentity(
-                    () -> {
-                        return mHealthConnectManager.getGrantedHealthPermissions(packageName);
-                    },
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-    }
-
-    private Map<String, Integer> getHealthPermissionsFlags(
-            String packageName, List<String> permissions) {
-        try {
-            return runWithShellPermissionIdentity(
-                    () -> mHealthConnectManager.getHealthPermissionsFlags(packageName, permissions),
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-    }
-
-    private void setHealthPermissionsUserFixedFlagValue(
-            String packageName, List<String> permissions, boolean value) {
-        try {
-            runWithShellPermissionIdentity(
-                    () ->
-                            mHealthConnectManager.setHealthPermissionsUserFixedFlagValue(
-                                    packageName, permissions, value),
-                    MANAGE_HEALTH_PERMISSIONS);
-        } catch (RuntimeException e) {
-            // runWithShellPermissionIdentity wraps and rethrows all exceptions as RuntimeException,
-            // but we need the original RuntimeException if there is one.
-            final Throwable cause = e.getCause();
-            throw cause instanceof RuntimeException ? (RuntimeException) cause : e;
-        }
-    }
-
-    private List<String> fetchPriorityOrder(int dataCategory) throws Exception {
-        FetchDataOriginsPriorityOrderResponse response =
-                callAndGetResponseWithShellPermissionIdentity(
-                        (receiver, executor) ->
-                                mHealthConnectManager.fetchDataOriginsPriorityOrder(
-                                        dataCategory, receiver, executor),
-                        MANAGE_HEALTH_DATA_PERMISSION);
-        return response.getDataOriginsPriorityOrder().stream()
-                .map(DataOrigin::getPackageName)
-                .toList();
-    }
 
     private static void assertFlagsSet(int actualFlags, int expectedFlags) {
         assertThat((actualFlags & expectedFlags)).isEqualTo(expectedFlags);

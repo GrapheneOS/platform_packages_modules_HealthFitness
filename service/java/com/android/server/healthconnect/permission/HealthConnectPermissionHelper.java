@@ -862,8 +862,9 @@ public final class HealthConnectPermissionHelper {
                             mPackageManager, packageName, mContext);
             for (String permission : aggregatedPermissions) {
                 int permissionFlag = getHealthPermissionFlags(packageName, user, permission);
+                Context userContext = mContext.createContextAsUser(user, /* flags= */ 0);
                 boolean isGranted =
-                        mPackageManager.checkPermission(permission, packageName)
+                        userContext.getPackageManager().checkPermission(permission, packageName)
                                 == PERMISSION_GRANTED;
                 if (!isUserSensitive(isGranted, permissionFlag)) {
                     return true;
@@ -1270,8 +1271,11 @@ public final class HealthConnectPermissionHelper {
         for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
             String currentPermission = packageInfo.requestedPermissions[i];
             if (mHealthConnectMappings.isFitnessPermission(currentPermission)) {
+                Context userContext = mContext.createContextAsUser(userHandle, /* flags= */ 0);
                 boolean isAlreadyDenied =
-                        mPackageManager.checkPermission(currentPermission, packageInfo.packageName)
+                        userContext
+                                        .getPackageManager()
+                                        .checkPermission(currentPermission, packageInfo.packageName)
                                 == PackageManager.PERMISSION_DENIED;
                 int permissionFlags =
                         getHealthPermissionFlags(
@@ -1632,7 +1636,8 @@ public final class HealthConnectPermissionHelper {
             int permissionFlags,
             @Nullable String reason) {
         boolean revoked = false;
-        if (mPackageManager.checkPermission(legacyPermission, packageName)
+        Context userContext = mContext.createContextAsUser(user, /* flags= */ 0);
+        if (userContext.getPackageManager().checkPermission(legacyPermission, packageName)
                 != PackageManager.PERMISSION_DENIED) {
             mPackageManager.revokeRuntimePermission(packageName, legacyPermission, user, reason);
             revoked = true;

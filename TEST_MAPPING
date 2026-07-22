@@ -34,6 +34,9 @@
       "name": "HealthFitnessIntegrationTests"
     },
     {
+      "name": "HealthFitnessWorkProfilePermissionTests"
+    },
+    {
       "name": "HealthFitnessUnitTests"
     },
     {
@@ -111,6 +114,9 @@
     },
     {
       "name": "HealthFitnessIntegrationTests"
+    },
+    {
+      "name": "HealthFitnessWorkProfilePermissionTests"
     },
     {
       "name": "HealthFitnessUnitTests"

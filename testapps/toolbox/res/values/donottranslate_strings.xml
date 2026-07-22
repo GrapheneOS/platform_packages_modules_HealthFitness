@@ -54,6 +54,7 @@
     <string name="toast_permission_filter_disabled">Intent Filter Disabled</string>
     <string name="toast_seed_data_success">Data inserted successfully</string>
     <string name="matchmaking_button">Matchmaking</string>
+    <string name="matchmaking_reads_button">Matchmaking READS</string>
     <string name="access_log_button">Seed Access Logs</string>
     <string name="insert_large_hr_data">Insert Large HR Data</string>
     <string name="advertise_devices">Advertise Devices</string>

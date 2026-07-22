@@ -35,6 +35,7 @@ android_library {
     ],
     static_libs: [
         "kotlin-stdlib",
+        "healthfitness-mainline-beta-aconfig-flags-lib",
         "kotlinx-coroutines-android",
         "kotlinx_serialization_core",
         "androidx.documentfile_documentfile",
