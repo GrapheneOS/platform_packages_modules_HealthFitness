@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"允许“<xliff:g id="APP_NAME">%1$s</xliff:g>”应用使用“健康数据共享”读取此设备上其他应用或关联设备中的数据。您授予访问权限的其他应用也可以读取这些数据。"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"可以同步这些数据的应用"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"可以同步这些数据的设备"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"继续前往设备偏好设置以启用"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"允许<xliff:g id="APP_NAME">%1$s</xliff:g>的全部权限"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"如需了解“<xliff:g id="APP_NAME">%1$s</xliff:g>”如何使用您的数据，请参阅其《<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>》。"</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"哮鸣"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"已选择 <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> 项（共 <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> 项）"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"此汇总卡片的数据类别"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"录入数据"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"来源信息"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"设备型号"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"设备名称"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"设备 UDI"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"设备类型"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"录制方法"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"主动录制"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"自动录制"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"手动输入"</string>
 </resources>

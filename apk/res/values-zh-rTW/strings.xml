@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"允許「<xliff:g id="APP_NAME">%1$s</xliff:g>」應用程式透過「健康資料同步」，讀取這部裝置上其他應用程式或裝置的資料。你授予存取權的其他應用程式也能讀取這類資料。"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"可同步處理這類資料的應用程式"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"可同步處理這類資料的裝置"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"前往裝置偏好設定啟用"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"允許所有「<xliff:g id="APP_NAME">%1$s</xliff:g>」權限"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"如要瞭解「<xliff:g id="APP_NAME">%1$s</xliff:g>」如何使用你的資料，請參閱對方的《<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>》。"</string>
@@ -436,8 +442,8 @@
     <string name="permissions_disconnect_dialog_message_history" msgid="3793206180295111081">"「<xliff:g id="APP_NAME">%1$s</xliff:g>」將無法在「健康資料同步」中讀取或寫入任何資料，包括過去的資料。\n\n這不會影響這個應用程式可能擁有的其他權限，例如位置、相機或麥克風存取權。"</string>
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"「<xliff:g id="APP_NAME">%1$s</xliff:g>」將無法在「健康資料同步」中讀取或寫入任何資料，包括背景資料和過去的資料。\n\n這不會影響這個應用程式可能擁有的其他權限，例如位置、相機或麥克風存取權。"</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"一併刪除「健康資料同步」內的「<xliff:g id="APP_NAME">%1$s</xliff:g>」資料"</string>
-    <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"要移除所有健身與健康權限嗎？"</string>
-    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"一併刪除「<xliff:g id="APP_NAME">%1$s</xliff:g>」在「健康資料同步」中的健身資料"</string>
+    <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"要移除所有運動和保健權限嗎？"</string>
+    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"一併刪除「<xliff:g id="APP_NAME">%1$s</xliff:g>」在「健康資料同步」中的運動資料"</string>
     <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"要移除所有病歷權限嗎？"</string>
     <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"一併刪除「<xliff:g id="APP_NAME">%1$s</xliff:g>」寫入「健康資料同步」的病歷"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"「<xliff:g id="APP_NAME">%1$s</xliff:g>」將無法繼續在「健康資料同步」中讀取或寫入這類資料\n\n這不會影響這個應用程式可能擁有的其他權限，例如相機、麥克風或位置資訊存取權。"</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"喘鳴"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"已選取 <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> 個，共 <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> 個"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"這個匯總資訊卡的資料類別"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"項目資料"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"來源資訊"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"裝置型號"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"裝置名稱"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"裝置 UDI"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"裝置類型"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"記錄方式"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"使用者主動記錄"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"自動記錄"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"手動輸入"</string>
 </resources>

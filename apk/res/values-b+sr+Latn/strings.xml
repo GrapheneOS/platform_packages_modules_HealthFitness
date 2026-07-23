@@ -409,6 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Dozvolite aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> da pomoću Povezivanja zdravlja čita podatke iz drugih aplikacija ili uređaja na ovom uređaju. Ove podatke mogu da čitaju i druge aplikacije kojima omogućite pristup."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikacije koje mogu da sinhronizuju ove podatke"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Uređaji koji mogu da sinhronizuju ove podatke"</string>
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Povežite aplikacije za čitanje"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktivirajte aplikacije koje mogu da čitaju podatke sa ovog uređaja."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Aplikacije koje mogu da čitaju ove podatke"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pređite na podešavanja uređaja da biste omogućili"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Dozvoli sve dozvole za aplikaciju <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Saznajte kako <xliff:g id="APP_NAME">%1$s</xliff:g> koristi vaše podatke u dokumentu <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
@@ -1625,24 +1628,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"zviždanje u grudima"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Izabrano: <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> od <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Kategorija podataka za ovu karticu za grupisanje"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"Podaci o unosu"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"Informacije o izvoru"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"Model uređaja"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"Naziv uređaja"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"Jedinstveni identifikator uređaja"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"Tip uređaja"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"Metod snimanja"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"Aktivno se snima"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"Automatski snimljeno"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"Ručni unos"</string>
 </resources>

@@ -409,6 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Предоставьте приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" право на чтение данных из других приложений или с других устройств с помощью сервиса \"Здоровье и спорт\". Доступ к этим данным могут получить и другие приложения, если его предоставить."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Приложения, которые могут синхронизировать эти данные"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Устройства, которые могут синхронизировать эти данные"</string>
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Подключите приложения для чтения"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Активируйте приложения, которые могут считывать данные с этого устройства."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Приложения, которые могут считывать эти данные"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Чтобы включить, перейдите к настройкам устройства."</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Предоставить приложению \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" все разрешения"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Узнать, как приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" использует ваши данные, можно в <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
@@ -436,7 +439,7 @@
     <string name="permissions_disconnect_dialog_message_history" msgid="3793206180295111081">"Приложение <xliff:g id="APP_NAME">%1$s</xliff:g> больше не сможет читать и записывать данные на платформе \"Здоровье и спорт\", включая сохраненные данные.\n\nЭто не повлияет на другие разрешения, такие как доступ к данным о местоположении, камере или микрофону."</string>
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"Приложение \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" больше не сможет читать и записывать данные на платформе \"Здоровье и спорт\", в том числе сохраненные ранее или в фоновом режиме.\n\nЭто не повлияет на другие разрешения, которые есть у приложения, например на доступ к сведениям о местоположении, камере или микрофону."</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Также удалить данные приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\" из Здоровья и спорта"</string>
-    <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Удалить разрешения в области физ. активности и самочувствия?"</string>
+    <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Удалить все разрешения для данных об активности и самочувствии?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Также удалить с платформы \"Здоровье и спорт\" данные о физической активности, полученные от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
     <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Удалить все разрешения на доступ к медицинским данным?"</string>
     <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Также удалить с платформы \"Здоровье и спорт\" медицинские данные, полученные от приложения \"<xliff:g id="APP_NAME">%1$s</xliff:g>\""</string>
@@ -1625,24 +1628,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"свистящее дыхание"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"Выбрано: <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> из <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Категория данных для этой карточки агрегирования"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"Сведения о записи"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"Информация об источнике"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"Модель устройства"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"Название устройства"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"UDI устройства"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"Тип устройства"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"Способ записи"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"Активная запись"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"Автоматическая запись"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"Ввод вручную"</string>
 </resources>
