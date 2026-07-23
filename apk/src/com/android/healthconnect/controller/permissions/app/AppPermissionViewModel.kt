@@ -52,6 +52,7 @@ import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthfitness.beta.Flags.deviceUtilsProfileFix
 import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -293,7 +294,7 @@ constructor(
         // On devices that support permissions only, like Wear devices, there are only a subset
         // of permissions supported.
         val onlySupportsSystemHealthPermissions =
-            if (Flags.deviceUtilsProfileFix()) {
+            if (deviceUtilsProfileFix()) {
                 deviceUtils.areOnlyHealthPermissionsAvailable(context)
             } else {
                 deviceUtils.isWearPermissionsMode(context)
@@ -352,7 +353,7 @@ constructor(
         var grantedPermissions =
             loadAppPermissionsStatusUseCase.invoke(packageName).filter { it.isGranted }
         val onlySupportsSystemHealthPermissions =
-            if (Flags.deviceUtilsProfileFix()) {
+            if (deviceUtilsProfileFix()) {
                 deviceUtils.areOnlyHealthPermissionsAvailable(context)
             } else {
                 deviceUtils.isWearPermissionsMode(context)

@@ -30,7 +30,7 @@ import android.safetycenter.SafetyEvent
 import android.safetycenter.SafetyEvent.SAFETY_EVENT_TYPE_DEVICE_REBOOTED
 import android.safetycenter.SafetyEvent.SAFETY_EVENT_TYPE_REFRESH_REQUESTED
 import com.android.healthconnect.controller.safetycenter.HealthConnectSafetySource.Companion.HEALTH_CONNECT_SOURCE_ID
-import com.android.healthfitness.flags.Flags
+import com.android.healthfitness.beta.Flags.deviceUtilsProfileFix
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -59,7 +59,7 @@ class SafetySourceBroadcastReceiver : Hilt_SafetySourceBroadcastReceiver() {
         setLegacySettingsEntryPointEnabled(context = context, enabled = false)
 
         val isHealthConnectAvailable =
-            if (Flags.deviceUtilsProfileFix()) {
+            if (deviceUtilsProfileFix()) {
                 deviceUtils.isHealthConnectFullyAvailable(context)
             } else {
                 !deviceUtils.isProfile(context)

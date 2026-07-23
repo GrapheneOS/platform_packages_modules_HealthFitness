@@ -47,6 +47,7 @@ import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.dialog.HealthConnectBottomSheetDialogFragment
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.android.healthfitness.beta.Flags.deviceUtilsProfileFix
 import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.SettingsThemeHelper
@@ -113,7 +114,7 @@ class PermissionsActivity :
         window.addSystemFlags(SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS)
 
         // Handles unsupported devices and user profiles.
-        if (!Flags.deviceUtilsProfileFix() && !deviceUtils.isHealthConnectFullyAvailable(this)) {
+        if (!deviceUtilsProfileFix() && !deviceUtils.isHealthConnectFullyAvailable(this)) {
             Log.e(TAG, "Health connect is not available for this user or hardware, finishing!")
             finish()
             return
