@@ -100,6 +100,7 @@ import com.android.server.healthconnect.permission.FirstGrantTimeDatastoreXmlPer
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
+import com.android.server.healthconnect.permission.HealthPermissionComplianceEvaluator;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
 import com.android.server.healthconnect.permission.MedicalDataPermissionEnforcer;
 import com.android.server.healthconnect.permission.PackageInfoUtils;
@@ -166,6 +167,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     private final HealthPermissionIntentAppsTracker mPermissionIntentAppsTracker;
     private final PermissionPackageChangesOrchestrator mPermissionPackageChangesOrchestrator;
     private final HealthConnectPermissionHelper mHealthConnectPermissionHelper;
+    private final HealthPermissionComplianceEvaluator mComplianceEvaluator;
     private final MigrationCleaner mMigrationCleaner;
     private final TimeSource mTimeSource;
     private final FitnessRecordUpsertHelper mFitnessRecordUpsertHelper;
@@ -429,6 +431,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                         ? new MedicalDataSourceHelper(
                                 mTransactionManager, mAppInfoHelper, mTimeSource, mAccessLogsHelper)
                         : builder.mMedicalDataSourceHelper;
+        mComplianceEvaluator =
+                builder.mComplianceEvaluator == null
+                        ? new HealthPermissionComplianceEvaluator(
+                                context, mPackageInfoUtils, mPermissionIntentAppsTracker)
+                        : builder.mComplianceEvaluator;
         mHealthConnectPermissionHelper =
                 builder.mHealthConnectPermissionHelper == null
                         ? new HealthConnectPermissionHelper(
@@ -441,7 +448,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mHealthConnectMappings,
                                 mPackageInfoUtils,
                                 mDeviceUtils,
-                                mMedicalDataSourceHelper)
+                                mMedicalDataSourceHelper,
+                                mComplianceEvaluator)
                         : builder.mHealthConnectPermissionHelper;
         mMigrationCleaner =
                 builder.mMigrationCleaner == null
@@ -903,6 +911,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     }
 
     @Override
+    public HealthPermissionComplianceEvaluator getHealthPermissionComplianceEvaluator() {
+        return mComplianceEvaluator;
+    }
+
+    @Override
     public MigrationCleaner getMigrationCleaner() {
         return mMigrationCleaner;
     }
@@ -1230,6 +1243,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         private PermissionPackageChangesOrchestrator mPermissionPackageChangesOrchestrator;
 
         @Nullable private HealthConnectPermissionHelper mHealthConnectPermissionHelper;
+        @Nullable private HealthPermissionComplianceEvaluator mComplianceEvaluator;
         @Nullable private HealthConnectNotificationSender mExportImportNotificationSender;
         @Nullable private MigrationCleaner mMigrationCleaner;
         @Nullable private TimeSource mTimeSource;
@@ -1467,6 +1481,14 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                 HealthConnectPermissionHelper healthConnectPermissionHelper) {
             Objects.requireNonNull(healthConnectPermissionHelper);
             mHealthConnectPermissionHelper = healthConnectPermissionHelper;
+            return this;
+        }
+
+        /** Set fake or custom {@link HealthPermissionComplianceEvaluator} */
+        public Builder setHealthPermissionComplianceEvaluator(
+                HealthPermissionComplianceEvaluator complianceEvaluator) {
+            Objects.requireNonNull(complianceEvaluator);
+            mComplianceEvaluator = complianceEvaluator;
             return this;
         }
 
