@@ -86,13 +86,11 @@ public final class DeviceDataAdvertisement implements Parcelable {
         return mDeviceDataTypeAdvertisements;
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         dest.writeParcelable(new DeviceParcel(mDevice), flags);
