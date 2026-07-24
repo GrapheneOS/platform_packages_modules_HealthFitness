@@ -51,4 +51,14 @@ flag {
     bug: "530577380"
 }
 
+flag {
+    name: "device_utils_profile_fix"
+    namespace: "com_android_healthfitness"
+    description: "Fixes DeviceUtils usage to ensure health permissions work on user profiles."
+    bug: "513533287"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
 

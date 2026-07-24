@@ -368,15 +368,6 @@ flag {
     bug: "507335848"
 }
 
-flag {
-    name: "device_utils_profile_fix"
-    namespace: "health_fitness_aconfig"
-    description: "Fixes DeviceUtils usage to ensure health permissions work on user profiles."
-    bug: "513533287"
-    metadata {
-        purpose: PURPOSE_BUGFIX
-    }
-}
 
 flag {
     name: "app_info_reader_improvements"

@@ -24,7 +24,7 @@ import android.health.connect.aidl.IHealthConnectService;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.common.DeviceUtilsImpl;
 
-import com.android.healthfitness.flags.Flags;
+import com.android.healthfitness.beta.Flags;
 
 /** Class for performing registration for Health services. */
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)

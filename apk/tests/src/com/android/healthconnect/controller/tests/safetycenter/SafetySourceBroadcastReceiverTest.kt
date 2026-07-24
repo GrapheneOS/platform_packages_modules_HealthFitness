@@ -38,9 +38,9 @@ import com.android.healthconnect.controller.safetycenter.HealthConnectSafetySour
 import com.android.healthconnect.controller.safetycenter.HealthConnectSafetySource.Companion.HEALTH_CONNECT_SOURCE_ID
 import com.android.healthconnect.controller.safetycenter.SafetyCenterManagerWrapper
 import com.android.healthconnect.controller.safetycenter.SafetySourceBroadcastReceiver
-import com.android.healthfitness.flags.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
+import com.android.healthfitness.beta.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
