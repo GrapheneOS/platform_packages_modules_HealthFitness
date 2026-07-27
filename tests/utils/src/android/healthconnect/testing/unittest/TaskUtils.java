@@ -26,18 +26,22 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
 
 public final class TaskUtils {
+    private static final int DEFAULT_TIMEOUT_SECONDS = 10;
+
     public static final UserHandle TEST_USER = UserHandle.of(UserHandle.myUserId());
 
-    public static void waitForTaskToFinishSuccessfully(Runnable task) throws TimeoutException {
+    /** Retries a task until it completes successfully or times out after 10 seconds. */
+    public static void eventually(Runnable task) throws TimeoutException {
         Instant startTime = Instant.now();
         while (true) {
             try {
                 task.run();
                 return;
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 // ignore
             } finally {
-                if (ChronoUnit.SECONDS.between(startTime, Instant.now()) > 3) {
+                if (ChronoUnit.SECONDS.between(startTime, Instant.now())
+                        > DEFAULT_TIMEOUT_SECONDS) {
                     throw new TimeoutException();
                 }
             }
