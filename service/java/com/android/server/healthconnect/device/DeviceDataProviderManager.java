@@ -47,6 +47,7 @@ import android.health.connect.device.DeviceDataTypeAdvertisement;
 import android.health.connect.internal.datatypes.AppInfoInternal;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
+import android.os.Binder;
 import android.os.Build;
 import android.util.Pair;
 import android.util.Slog;
@@ -197,10 +198,8 @@ public class DeviceDataProviderManager {
      *
      * <p>Note: the serial number for the current device is a sensitive value and requires {@code
      * android.permission.READ_PRIVILEGED_PHONE_STATE} to read.
-     *
-     * <p>This method is called at device startup, as the generated ID is required by {@link
-     * #getCurrentDeviceId}.
      */
+    @VisibleForTesting
     public synchronized void initializeOrRefreshCurrentDeviceIds() {
         mStableCurrentDeviceId =
                 mSyntheticPackageNameCreator.createCanonical(Device.DEVICE_TYPE_PHONE, getSerial());
@@ -216,12 +215,12 @@ public class DeviceDataProviderManager {
      * each device boot.
      */
     @NonNull
-    public synchronized String getCurrentDeviceId() throws IllegalStateException {
+    public synchronized String getCurrentDeviceId() {
         if (mRuntimeCurrentDeviceId == null) {
-            throw new IllegalStateException(
-                    "Current device id has not been initialized yet.Ensure to call"
-                            + " initializeOrRefreshCurrentDeviceIds before calling this"
-                            + " method.");
+            initializeOrRefreshCurrentDeviceIds();
+            if (mRuntimeCurrentDeviceId == null) {
+                throw new IllegalStateException("Failed to initialize current device ID.");
+            }
         }
         return mRuntimeCurrentDeviceId;
     }
@@ -233,10 +232,10 @@ public class DeviceDataProviderManager {
     @NonNull
     public synchronized String getStableCurrentDeviceId() {
         if (mStableCurrentDeviceId == null) {
-            throw new IllegalStateException(
-                    "Current device id has not been initialized yet.Ensure to call"
-                            + " initializeOrRefreshCurrentDeviceIds before calling this"
-                            + " method.");
+            initializeOrRefreshCurrentDeviceIds();
+            if (mStableCurrentDeviceId == null) {
+                throw new IllegalStateException("Failed to initialize stable current device ID.");
+            }
         }
         return mStableCurrentDeviceId;
     }
@@ -254,7 +253,12 @@ public class DeviceDataProviderManager {
     @SuppressLint("MissingPermission")
     @VisibleForTesting
     String getSerial() {
-        return Build.getSerial();
+        final long token = Binder.clearCallingIdentity();
+        try {
+            return Build.getSerial();
+        } finally {
+            Binder.restoreCallingIdentity(token);
+        }
     }
 
     private long handleAdvertisement(
@@ -445,11 +449,7 @@ public class DeviceDataProviderManager {
 
         List<RecordInternal<?>> ddpFilteredRecords =
                 result.first.stream()
-                        .filter(
-                                record ->
-                                        Objects.equals(
-                                                callingDdpPackageId,
-                                                record.getDeviceDataProviderId()))
+                        .filter(record -> callingDdpPackageId == record.getDeviceDataProviderId())
                         .toList();
 
         return Pair.create(ddpFilteredRecords, result.second);

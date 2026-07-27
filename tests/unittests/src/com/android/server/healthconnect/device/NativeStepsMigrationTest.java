@@ -169,6 +169,8 @@ public class NativeStepsMigrationTest {
                         mDeviceDataProviderManager,
                         mAppInfoHelper,
                         mHealthDataCategoryPriorityHelper);
+        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
+        clearInvocations(mPreferenceHelper);
     }
 
     @After
@@ -206,6 +208,7 @@ public class NativeStepsMigrationTest {
                 .thenReturn(String.valueOf(false));
         when(mPreferenceHelper.getPreference(STEPS_MIGRATION_ATTEMPTS_PREFERENCE_KEY))
                 .thenReturn(String.valueOf(0));
+        mFitnessTestUtils.insertApp(LEGACY_DDP_PACKAGE);
 
         mNativeStepsMigration.migrate();
 
