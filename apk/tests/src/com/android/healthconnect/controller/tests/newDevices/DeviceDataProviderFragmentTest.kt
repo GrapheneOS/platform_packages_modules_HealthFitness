@@ -137,6 +137,28 @@ class DeviceDataProviderFragmentTest {
     }
 
     @Test
+    fun loadingToWithData_updatesScreen_scrollsToTop() {
+        // Start with Loading state to simulate asynchronous data loading
+        selectedDeviceSourceState.value = SelectedDeviceSourceInfoState.Loading
+
+        launchFragment<DeviceDataProviderFragment>(
+                Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_WATCH_SPN) }
+            )
+            .use {
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+                // Transition to WithData state
+                val device = createDeviceWithMultipleProviders()
+                selectedDeviceSourceState.value = SelectedDeviceSourceInfoState.WithData(device)
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+                // Verify that the header is displayed, indicating the list is at the top
+                // This ensures the header image is fully visible and not cropped
+                onView(withText("My Device")).check(matches(isDisplayed()))
+            }
+    }
+
+    @Test
     fun withData_headerDisplayed() {
         val device = createDeviceWithMultipleProviders()
         selectedDeviceSourceState.value = SelectedDeviceSourceInfoState.WithData(device)

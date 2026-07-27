@@ -118,6 +118,8 @@ class DeviceDataProviderFragment : Hilt_DeviceDataProviderFragment() {
         updateManageDeviceCategory(selectedDeviceInfo.deviceDataProviderInfos, deviceAppMetadata)
 
         updateDeviceDataButton(deviceAppMetadata)
+
+        listView.post { listView.scrollToPosition(0) }
     }
 
     private fun updateHeader(deviceAppMetadata: AppMetadata) =
