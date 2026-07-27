@@ -31,6 +31,7 @@ import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.navigation.Navigation
 import androidx.navigation.testing.TestNavHostController
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -136,6 +137,32 @@ class CurrentDeviceManagementFragmentTest {
 
         launchCurrentDeviceManagementFragment(phoneDevice).use {
             onView(withId(R.id.error_view)).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun updateScreen_asyncDataLoad_scrollsToTopOfListView() {
+        // Start with a loading state to simulate asynchronous data fetching
+        selectedDeviceSourceState.value = SelectedDeviceSourceInfoState.Loading
+
+        launchCurrentDeviceManagementFragment(phoneDevice).use { scenario ->
+            // Simulate the async data load completing
+            selectedDeviceSourceState.value = SelectedDeviceSourceInfoState.WithData(phoneDevice)
+
+            // Wait for the UI to settle and the header to be displayed
+            onView(withText("Some phone")).check(matches(isDisplayed()))
+
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentByTag("")
+                        as CurrentDeviceManagementFragment
+                val recyclerView = fragment.listView
+                val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+
+                // Verify that the RecyclerView has scrolled back to the top (position 0)
+                // ensuring the header image is not sliced off.
+                assertThat(layoutManager.findFirstCompletelyVisibleItemPosition()).isEqualTo(0)
+            }
         }
     }
 

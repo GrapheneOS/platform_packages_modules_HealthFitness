@@ -150,6 +150,8 @@ class CurrentDeviceManagementFragment : Hilt_CurrentDeviceManagementFragment() {
         updateDeviceDataButton(deviceAppMetadata)
 
         updateFooter(hasStepsSensor)
+
+        listView.post { listView.scrollToPosition(0) }
     }
 
     private fun setPreferenceTitles() {
