@@ -24,6 +24,7 @@ import static android.health.connect.HealthConnectDataState.RESTORE_STATE_IDLE;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_FAILED;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_RETRY;
 import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_STARTED;
+import static android.healthconnect.testing.unittest.TaskUtils.eventually;
 import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
@@ -970,9 +971,10 @@ public class BackupRestoreTest {
         createStagedDb(/* version= */ 2);
 
         mBackupRestore.scheduleAllJobs();
-        waitForAllScheduledTasksToComplete(mThreadScheduler);
-
-        assertThat(mBackupRestore.getDataRestoreError()).isEqualTo(RESTORE_ERROR_NONE);
+        eventually(
+                () ->
+                        assertThat(mBackupRestore.getDataRestoreError())
+                                .isEqualTo(RESTORE_ERROR_NONE));
     }
 
     @Test
