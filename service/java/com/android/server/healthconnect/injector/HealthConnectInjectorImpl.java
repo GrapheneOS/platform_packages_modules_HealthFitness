@@ -673,6 +673,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mFirstGrantTimeManager,
                                 mTrackerManager,
                                 mHealthConnectPermissionHelper,
+                                mComplianceEvaluator,
                                 userHandle,
                                 mHealthDataCategoryPriorityHelper,
                                 mThreadScheduler)

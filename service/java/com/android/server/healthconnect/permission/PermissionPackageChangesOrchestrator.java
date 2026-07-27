@@ -28,6 +28,7 @@ import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
 
+import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.modules.utils.BackgroundThread;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
@@ -45,6 +46,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
     private final FirstGrantTimeManager mFirstGrantTimeManager;
     private final TrackerManager mTrackerManager;
     private final HealthConnectPermissionHelper mPermissionHelper;
+    private final HealthPermissionComplianceEvaluator mComplianceEvaluator;
     private UserHandle mCurrentForegroundUser;
     private final HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     private final HealthConnectThreadScheduler mThreadScheduler;
@@ -54,6 +56,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
             FirstGrantTimeManager grantTimeManager,
             TrackerManager trackerManager,
             HealthConnectPermissionHelper permissionHelper,
+            HealthPermissionComplianceEvaluator complianceEvaluator,
             UserHandle userHandle,
             HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
             HealthConnectThreadScheduler threadScheduler) {
@@ -61,6 +64,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
         mFirstGrantTimeManager = grantTimeManager;
         mTrackerManager = trackerManager;
         mPermissionHelper = permissionHelper;
+        mComplianceEvaluator = complianceEvaluator;
         mCurrentForegroundUser = userHandle;
         mHealthDataCategoryPriorityHelper = healthDataCategoryPriorityHelper;
         mThreadScheduler = threadScheduler;
@@ -135,10 +139,18 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
             return;
         }
 
-        // If the package supports the intent, or we shouldn't enforce it, we are done.
-        if (supportsIntent
-                || !mPermissionHelper.shouldEnforcePermissionUsageIntent(packageName, userHandle)) {
+        if (!mComplianceEvaluator.shouldEnforcePermissionUsageIntent(packageName, userHandle)) {
             return;
+        }
+
+        if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
+            if (mComplianceEvaluator.isUidGroupCompliant(packageName, userHandle)) {
+                return;
+            }
+        } else {
+            if (supportsIntent) {
+                return;
+            }
         }
 
         // Revoke all health permissions as we don't grant health permissions if permissions
