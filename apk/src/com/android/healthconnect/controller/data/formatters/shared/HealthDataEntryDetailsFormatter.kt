@@ -41,6 +41,7 @@ import com.android.healthconnect.controller.data.formatters.SkinTemperatureForma
 import com.android.healthconnect.controller.data.formatters.SleepSessionFormatter
 import com.android.healthconnect.controller.data.formatters.SpeedFormatter
 import com.android.healthconnect.controller.data.formatters.StepsCadenceFormatter
+import com.android.healthfitness.beta.Flags.sourceInfoUi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -85,7 +86,9 @@ constructor(
             if (recordSpecificDetails.isNotEmpty()) {
                 addAll(recordSpecificDetails)
             }
-            addAll(sourceInfoFormatter.formatSourceInfo(record))
+            if (sourceInfoUi()) {
+                addAll(sourceInfoFormatter.formatSourceInfo(record))
+            }
         }
     }
 }
