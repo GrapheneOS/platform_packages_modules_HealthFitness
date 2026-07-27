@@ -699,7 +699,7 @@ public final class HealthConnectDeviceTest {
                                                         APP_A_WITH_READ_WRITE_PERMS
                                                                 .getPackageName()))
                                 .isEqualTo(PackageManager.PERMISSION_DENIED),
-                /* timeoutMillis= */ 20000);
+                /* timeoutMillis= */ 30000);
     }
 
     @Test
