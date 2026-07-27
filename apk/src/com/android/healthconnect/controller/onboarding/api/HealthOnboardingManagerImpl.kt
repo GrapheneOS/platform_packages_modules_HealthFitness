@@ -20,15 +20,17 @@ import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectOnboardingState
 import android.os.OutcomeReceiver
+import com.android.healthconnect.controller.shared.usecase.requireAvailable
 import java.util.concurrent.Executor
 import javax.inject.Inject
 
-class HealthOnboardingManagerImpl @Inject constructor(private val manager: HealthConnectManager) :
+class HealthOnboardingManagerImpl @Inject constructor(private val manager: HealthConnectManager?) :
     HealthOnboardingManager {
+
     override fun getHealthConnectOnboardingState(
         executor: Executor,
         callback: OutcomeReceiver<HealthConnectOnboardingState, HealthConnectException>,
     ) {
-        manager.getHealthConnectOnboardingState(executor, callback)
+        manager.requireAvailable().getHealthConnectOnboardingState(executor, callback)
     }
 }

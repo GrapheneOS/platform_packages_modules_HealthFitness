@@ -21,18 +21,19 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.exportimport.ImportStatus
 import android.net.Uri
 import android.os.OutcomeReceiver
+import com.android.healthconnect.controller.shared.usecase.requireAvailable
 import java.util.concurrent.Executor
 import javax.inject.Inject
 
 /** Implementation of the HealthImportManager interface. */
-class HealthDataImportManagerImpl @Inject constructor(private val manager: HealthConnectManager) :
+class HealthDataImportManagerImpl @Inject constructor(private val manager: HealthConnectManager?) :
     HealthDataImportManager {
 
     override fun getImportStatus(
         executor: Executor,
         outcomeReceiver: OutcomeReceiver<ImportStatus, HealthConnectException>
     ) {
-        return manager.getImportStatus(executor, outcomeReceiver)
+        return manager.requireAvailable().getImportStatus(executor, outcomeReceiver)
     }
 
     override fun runImport(
@@ -40,6 +41,6 @@ class HealthDataImportManagerImpl @Inject constructor(private val manager: Healt
         executor: Executor,
         outcomeReceiver: OutcomeReceiver<Void, HealthConnectException>
     ) {
-        return manager.runImport(uri, executor, outcomeReceiver)
+        return manager.requireAvailable().runImport(uri, executor, outcomeReceiver)
     }
 }

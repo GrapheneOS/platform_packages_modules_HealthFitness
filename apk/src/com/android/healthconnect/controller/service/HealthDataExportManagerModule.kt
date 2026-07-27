@@ -29,7 +29,7 @@ import dagger.hilt.components.SingletonComponent
 class HealthDataExportManagerModule {
     @Provides
     fun providesHealthDataExportManager(
-        healthConnectManager: HealthConnectManager
+        healthConnectManager: HealthConnectManager?
     ): HealthDataExportManager {
         return HealthDataExportManagerImpl(healthConnectManager)
     }
