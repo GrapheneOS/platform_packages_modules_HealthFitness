@@ -409,6 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Povolit aplikaci <xliff:g id="APP_NAME">%1$s</xliff:g> číst na tomto zařízení pomocí aplikace Health Connect data z jiných aplikací nebo zařízení. Tato data můžou číst i jiné aplikace, kterým udělíte přístup."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikace, které tato data mohou synchronizovat"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Zařízení, která tato data můžou synchronizovat"</string>
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Připojit aplikace pro čtení"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktivujte aplikace, které můžou číst data z tohoto zařízení."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Aplikace, které tato data můžou číst"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Pokračujte do předvoleb zařízení a povolte požadovaná oprávnění"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Povolit aplikaci <xliff:g id="APP_NAME">%1$s</xliff:g> všechna oprávnění"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Informace o tom, jak aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> používá vaše data, popisují její <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
@@ -437,7 +440,7 @@
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"Aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> už nebude moct číst ani zapisovat žádná data ze služby Health Connect, včetně dat na pozadí a dřívějších dat.\n\nTato akce nebude mít vliv na ostatní oprávnění, která aplikace má, jako je přístup k poloze, fotoaparátu nebo mikrofonu."</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Také vymazat data aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> ze služby Health Connect"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Odebrat všechna oprávnění pro fitness a kvalitu života?"</string>
-    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Také ze služby Health Connect vymazat údaje o kondici z aplikace <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
+    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Ze služby Health Connect vymazat taky údaje o kondici z aplikace <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Odebrat všechna oprávnění ke zdravotním záznamům?"</string>
     <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Také z Health Connect vymazat zdravotní záznamy z aplikace <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"Aplikace <xliff:g id="APP_NAME">%1$s</xliff:g> už nebude moct číst ani zapisovat tato data ze služby Health Connect.\n\nTato akce nemá vliv na ostatní oprávnění, která aplikace může mít, jako je přístup k fotoaparátu, mikrofonu nebo poloze."</string>

@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Payagan ang <xliff:g id="APP_NAME">%1$s</xliff:g> app na mag-read ng data mula sa iba pang app o device sa device na ito gamit ang Health Connect. Puwede ring ma-read ng iba pang app na bibigyan mo ng access ang data na ito."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Mga app na nakakapag-sync ng data na ito"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Mga device na puwedeng mag-sync ng data na ito"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Magpatuloy sa mga preference sa device para i-enable"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Payagan ang lahat ng pahintulot para sa <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Alamin kung paano ginagamit ng <xliff:g id="APP_NAME">%1$s</xliff:g> ang iyong data sa <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> nito."</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"maingay na paghinga"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> sa <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> ang napili"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Kategorya ng data para sa card ng pag-aggregate na ito"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"Data ng entry"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"Impormasyon ng source"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"Modelo ng device"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"Pangalan ng device"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"UDI ng Device"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"Uri ng device"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"Paraan ng pagtatala"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"Aktibong itinatala"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"Awtomatikong itinatala"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"Manual na paglalagay"</string>
 </resources>

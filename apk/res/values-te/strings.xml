@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connectను ఉపయోగించి, ఈ డివైజ్‌లోని ఇతర యాప్‌లు లేదా డివైజ్‌ల నుండి డేటాను యాక్సెస్ చేయడానికి, <xliff:g id="APP_NAME">%1$s</xliff:g> యాప్‌ను అనుమతించండి. మీరు యాక్సెస్ ఇచ్చిన ఇతర యాప్‌లు కూడా ఈ డేటాను చదవగలవు."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"ఈ డేటాను సింక్ చేయగల యాప్‌లు"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ఈ డేటాను సింక్ చేయగల డివైజ్‌లు"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ఎనేబుల్ చేయడానికి డివైజ్ ప్రాధాన్యతలకు కొనసాగించండి"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"అన్ని <xliff:g id="APP_NAME">%1$s</xliff:g> అనుమతులను అనుమతించండి"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g>, మీ డేటాను వారి <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>లో ఎలా ఉపయోగిస్తారో తెలుసుకోండి."</string>
@@ -1281,7 +1287,7 @@
     <string name="view_permissions_description_all_the_time" msgid="3434945199164069475">"మీ వెల్‌నెస్ డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఎల్లప్పుడూ యాక్సెస్ చేయగలదు"</string>
     <string name="view_permissions_description_while_in_use" msgid="507698943902581557">"మీ వెల్‌నెస్ డేటాను <xliff:g id="APP_NAME">%1$s</xliff:g> ఉపయోగంలో ఉన్నప్పుడు మాత్రమే యాక్సెస్ చేయగలదు"</string>
     <string name="allowed_to_access" msgid="4179317387300812335">"యాక్సెస్ చేయడానికి అనుమతించబడ్డాయి"</string>
-    <string name="allowed_to_read" msgid="2775365229411407406">"రీడ్ చేయడానికి అనుమతించబడినవి"</string>
+    <string name="allowed_to_read" msgid="2775365229411407406">"రీడ్ చేయడానికి అనుమతించండి"</string>
     <string name="give_permission_prompt" msgid="5788144216023065504">"ఈ అనుమతులు, మీ డివైజ్ సెన్సార్‌ల నుండి <xliff:g id="APP_NAME">%1$s</xliff:g>కు డేటా యాక్సెస్‌ను ఇస్తాయి."</string>
     <string name="write_access" msgid="571547306854732263">"రైట్ యాక్సెస్"</string>
     <string name="read_access" msgid="3317759826769372785">"రీడ్ యాక్సెస్"</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"ఊపిరి పీల్చుకుంటున్నప్పుడు వచ్చే ఈల శబ్దం"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>లో <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> ఎంచుకోబడ్డాయి"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"ఈ అగ్రిగేషన్ కార్డ్ కోసం డేటా కేటగిరీ"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"ఎంట్రీ డేటా"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"సోర్స్ సమాచారం"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"డివైజ్ మోడల్"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"డివైజ్ పేరు"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"డివైజ్ UDI"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"డివైజ్ రకం"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"రికార్డింగ్ పద్ధతి"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"యాక్టివ్‌గా రికార్డ్ చేసిన డేటా"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"ఆటోమేటిక్‌గా రికార్డ్ చేసిన డేటా"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"మాన్యువల్ ఎంట్రీ"</string>
 </resources>
