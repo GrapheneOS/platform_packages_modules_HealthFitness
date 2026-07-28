@@ -21,6 +21,7 @@ import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.MenstrualCyclePhaseRecord
 import android.health.connect.datatypes.PlannedExerciseSessionRecord
 import android.health.connect.datatypes.StepsRecord
+import android.health.connect.internal.datatypes.utils.HealthConnectMappings
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.data.entries.FormattedEntry
@@ -32,10 +33,12 @@ import com.android.healthconnect.controller.tests.utils.createFakeAppInfoReader
 import com.android.healthconnect.controller.tests.utils.getBasalMetabolicRateRecord
 import com.android.healthconnect.controller.tests.utils.getHeartRateRecord
 import com.android.healthconnect.controller.tests.utils.getMenstrualCyclePhaseRecord
+import com.android.healthconnect.controller.tests.utils.getMetaData
 import com.android.healthconnect.controller.tests.utils.getSamplePlannedExerciseSessionRecord
 import com.android.healthconnect.controller.tests.utils.getStepsRecord
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -43,12 +46,15 @@ import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Answers.RETURNS_DEEP_STUBS
+import org.mockito.kotlin.whenever
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -161,6 +167,34 @@ class HealthDataEntryFormatterTest {
                         dataType = MenstrualCyclePhaseRecord::class,
                     )
                 )
+        }
+    }
+
+    @Test
+    fun format_supportsAllRegisteredRecordTypes() = runBlocking {
+        val mappings = HealthConnectMappings.getInstance()
+        val allRecordClasses =
+            mappings.allRecordTypeIdentifiers.mapNotNull { recordTypeId ->
+                mappings.recordIdToExternalRecordClassMap[recordTypeId]
+            }
+
+        for (recordClass in allRecordClasses) {
+            val recordMock = org.mockito.Mockito.mock(recordClass, RETURNS_DEEP_STUBS)
+            whenever(recordMock.metadata).thenReturn(getMetaData())
+            try {
+                formatter.format(recordMock)
+            } catch (e: IllegalArgumentException) {
+                assertWithMessage(
+                        "HealthDataEntryFormatter is missing support for record type: ${recordClass.simpleName}"
+                    )
+                    .that(e.message)
+                    .doesNotContain("Not supported!")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Downstream formatting errors from un-stubbed mock fields do not indicate a
+                // missing record handler.
+            }
         }
     }
 }

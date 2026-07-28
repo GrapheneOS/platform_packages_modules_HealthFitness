@@ -43,6 +43,7 @@ import android.health.connect.datatypes.IntermenstrualBleedingRecord
 import android.health.connect.datatypes.LeanBodyMassRecord
 import android.health.connect.datatypes.MenstrualCyclePhaseRecord
 import android.health.connect.datatypes.MenstruationFlowRecord
+import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.MindfulnessSessionRecord
 import android.health.connect.datatypes.NicotineIntakeRecord
 import android.health.connect.datatypes.NutritionRecord
@@ -90,6 +91,7 @@ import com.android.healthconnect.controller.data.formatters.IntermenstrualBleedi
 import com.android.healthconnect.controller.data.formatters.LeanBodyMassFormatter
 import com.android.healthconnect.controller.data.formatters.MenstrualCyclePhaseFormatter
 import com.android.healthconnect.controller.data.formatters.MenstruationFlowFormatter
+import com.android.healthconnect.controller.data.formatters.MenstruationPeriodFormatter
 import com.android.healthconnect.controller.data.formatters.MindfulnessSessionFormatter
 import com.android.healthconnect.controller.data.formatters.NicotineIntakeFormatter
 import com.android.healthconnect.controller.data.formatters.NutritionFormatter
@@ -164,6 +166,7 @@ constructor(
     private val symptomFormatter: SymptomFormatter,
     private val alcoholConsumptionFormatter: AlcoholConsumptionFormatter,
     private val menstrualCyclePhaseFormatter: MenstrualCyclePhaseFormatter,
+    private val menstruationPeriodFormatter: MenstruationPeriodFormatter,
 ) {
 
     suspend fun format(record: Record, showDataOrigin: Boolean = true): FormattedEntry {
@@ -203,6 +206,7 @@ constructor(
             is OvulationTestRecord -> ovulationTestFormatter.format(record, appName)
             is MenstruationFlowRecord -> menstruationFlowFormatter.format(record, appName)
             is MenstrualCyclePhaseRecord -> menstrualCyclePhaseFormatter.format(record, appName)
+            is MenstruationPeriodRecord -> menstruationPeriodFormatter.format(record, appName)
             is SleepSessionRecord -> sleepSessionFormatter.format(record, appName)
             is ExerciseSessionRecord -> exerciseSessionFormatter.format(record, appName)
             is BodyWaterMassRecord -> bodyWaterMassFormatter.format(record, appName)

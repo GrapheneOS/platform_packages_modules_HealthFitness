@@ -39,6 +39,7 @@ import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.time.Duration.ofDays
+import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
@@ -165,6 +166,90 @@ class MenstruationPeriodFormatterTest {
                     headerA11y = header,
                     title = "Period (1 day)",
                     titleA11y = "Period (1 day)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = start,
+                    endTime = end,
+                )
+            )
+    }
+
+    @Test
+    fun format_withAppName_formatsMenstruationPeriod() = runBlocking {
+        val start = NOW
+        val end = NOW.plus(ofDays(5))
+        val record = MenstruationPeriodRecord.Builder(getMetaData(), start, end).build()
+        val header = "Oct 20 – 25 • $TEST_APP_NAME"
+        assertThat(formatter.format(record, TEST_APP_NAME))
+            .isEqualTo(
+                FormattedEntry.FormattedDataEntry(
+                    uuid = record.metadata.id,
+                    header = header,
+                    headerA11y = header,
+                    title = "Period (6 days)",
+                    titleA11y = "Period (6 days)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = start,
+                    endTime = end,
+                )
+            )
+    }
+
+    @Test
+    fun format_withoutAppName_formatsMenstruationPeriod() = runBlocking {
+        val start = NOW
+        val end = NOW.plus(ofDays(5))
+        val record = MenstruationPeriodRecord.Builder(getMetaData(), start, end).build()
+        val header = "Oct 20 – 25"
+        assertThat(formatter.format(record, ""))
+            .isEqualTo(
+                FormattedEntry.FormattedDataEntry(
+                    uuid = record.metadata.id,
+                    header = header,
+                    headerA11y = header,
+                    title = "Period (6 days)",
+                    titleA11y = "Period (6 days)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = start,
+                    endTime = end,
+                )
+            )
+    }
+
+    @Test
+    fun format_overOneYearAgo_singleDay_formatsWithYear() = runBlocking {
+        val start = Instant.parse("2021-10-10T07:06:05.432Z")
+        val end = Instant.parse("2021-10-10T07:06:05.432Z")
+        val record = MenstruationPeriodRecord.Builder(getMetaData(), start, end).build()
+        val header = "October 10, 2021 • $TEST_APP_NAME"
+        assertThat(formatter.format(record, TEST_APP_NAME))
+            .isEqualTo(
+                FormattedEntry.FormattedDataEntry(
+                    uuid = record.metadata.id,
+                    header = header,
+                    headerA11y = header,
+                    title = "Period (1 day)",
+                    titleA11y = "Period (1 day)",
+                    dataType = MenstruationPeriodRecord::class,
+                    startTime = start,
+                    endTime = end,
+                )
+            )
+    }
+
+    @Test
+    fun format_overOneYearAgo_dateRange_formatsWithYear() = runBlocking {
+        val start = Instant.parse("2021-10-10T07:06:05.432Z")
+        val end = Instant.parse("2021-10-15T07:06:05.432Z")
+        val record = MenstruationPeriodRecord.Builder(getMetaData(), start, end).build()
+        val header = "Oct 10 – 15, 2021 • $TEST_APP_NAME"
+        assertThat(formatter.format(record, TEST_APP_NAME))
+            .isEqualTo(
+                FormattedEntry.FormattedDataEntry(
+                    uuid = record.metadata.id,
+                    header = header,
+                    headerA11y = header,
+                    title = "Period (6 days)",
+                    titleA11y = "Period (6 days)",
                     dataType = MenstruationPeriodRecord::class,
                     startTime = start,
                     endTime = end,
