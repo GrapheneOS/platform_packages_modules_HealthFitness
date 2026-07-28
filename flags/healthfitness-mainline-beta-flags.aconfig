@@ -61,4 +61,11 @@ flag {
     }
 }
 
+flag {
+    name: "shared_uid_support"
+    namespace: "com_android_healthfitness"
+    description: "Enables support for shared UID in Health Connect"
+    bug: "507335848"
+}
+
 
