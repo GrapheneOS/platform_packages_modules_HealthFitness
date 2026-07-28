@@ -172,20 +172,30 @@ class FakeLoadOnboardingStateUseCase :
     }
 }
 
-class FakeLoadMigrationStateUseCase :
-    FakeUseCase<Unit, MigrationRestoreState>(dispatcher = Dispatchers.Unconfined) {
+class FakeLoadMigrationStateUseCase(
+    dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Unconfined
+) : FakeUseCase<Unit, MigrationRestoreState>(dispatcher) {
     private var migrationState = DEFAULT_MIGRATION_RESTORE_STATE
+    private var delayMillis = 0L
 
     fun setMigrationState(migrationState: MigrationRestoreState) {
         this.migrationState = migrationState
     }
 
+    fun setDelay(delayMillis: Long) {
+        this.delayMillis = delayMillis
+    }
+
     override suspend fun successValue(input: Unit): MigrationRestoreState {
+        if (delayMillis > 0) {
+            kotlinx.coroutines.delay(delayMillis)
+        }
         return migrationState
     }
 
     override fun reset() {
         super.reset()
         migrationState = DEFAULT_MIGRATION_RESTORE_STATE
+        delayMillis = 0L
     }
 }
