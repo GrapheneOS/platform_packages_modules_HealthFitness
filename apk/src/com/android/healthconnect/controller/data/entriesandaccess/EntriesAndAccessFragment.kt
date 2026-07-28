@@ -87,8 +87,6 @@ class EntriesAndAccessFragment : Hilt_EntriesAndAccessFragment() {
         super.onResume()
         if (!AconfigFlagHelper.isEntriesPaginationEnabled()) {
             legacyEntriesViewModel.shouldReloadEntries = true
-        } else {
-            newEntriesViewModel.refresh()
         }
     }
 

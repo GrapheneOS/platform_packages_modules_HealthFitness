@@ -44,6 +44,9 @@ import com.android.healthconnect.controller.shared.DataType
 import com.android.healthconnect.controller.shared.app.AppInfoReader
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.usecase.UseCaseResults
+import com.android.healthconnect.controller.units.UnitPreferences
+import com.android.healthconnect.controller.units.UnitPreferencesSnapshot
+import com.android.healthconnect.controller.units.getSnapshot
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
@@ -70,6 +73,7 @@ constructor(
     private val loadLatestDateUseCase: ILoadLatestEntryDateUseCase,
     private val loadPagingEntriesUseCase: ILoadPagingEntriesUseCase,
     private val loadEntriesHelper: LoadEntriesHelper,
+    private val unitPreferences: UnitPreferences,
 ) : ViewModel() {
 
     companion object {
@@ -79,6 +83,7 @@ constructor(
             listOf(STEPS, DISTANCE, TOTAL_CALORIES_BURNED, MINDFULNESS)
     }
 
+    private var loadedUnitsSnapshot: UnitPreferencesSnapshot? = null
     private val _selectionState = MutableStateFlow<SelectionState?>(null)
     private val _appInfo = MutableStateFlow<AppMetadata?>(null)
     private val _timeFrame = MutableStateFlow<TimeFrame?>(null)
@@ -210,13 +215,14 @@ constructor(
         permissionType: HealthPermissionType,
         forceRefresh: Boolean = false,
     ) {
+        loadedUnitsSnapshot = unitPreferences.getSnapshot()
         totalItemsCount = Int.MAX_VALUE
         _loadedEntriesCache.clear()
 
         _timeFrame.value = TimeFrame(selectedDate, period)
 
         val trigger =
-            if (forceRefresh) System.currentTimeMillis()
+            if (forceRefresh) (_queryParameters.value?.refreshTrigger ?: 0L) + 1L
             else _queryParameters.value?.refreshTrigger ?: 0L
 
         _queryParameters.value =
@@ -333,6 +339,17 @@ constructor(
             currentParams.permissionType,
             forceRefresh = true,
         )
+    }
+
+    fun refreshIfUnitsChanged() {
+        if (!hasQueriedData) {
+            return
+        }
+
+        val currentSnapshot = unitPreferences.getSnapshot()
+        if (loadedUnitsSnapshot != null && loadedUnitsSnapshot != currentSnapshot) {
+            refresh()
+        }
     }
 
     suspend fun getDeletionType(): DeletionType {

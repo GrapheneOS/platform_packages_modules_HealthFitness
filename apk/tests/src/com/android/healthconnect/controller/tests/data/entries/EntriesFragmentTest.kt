@@ -175,6 +175,22 @@ class EntriesFragmentTest {
     }
 
     @Test
+    fun whenRefreshingWithData_doesNotShowLoading_showsRecyclerView() {
+        setWithDataState(data = PagingData.from(FORMATTED_STEPS_LIST))
+
+        launchFragment(STEPS.name).use { scenario ->
+            onView(withText("12 steps")).check(matches(isDisplayed()))
+
+            scenario.onActivity { setLoadingState() }
+            onIdle()
+
+            onView(withId(R.id.loading)).check(matches(not(isDisplayed())))
+            onView(withId(R.id.data_entries_list)).check(matches(isDisplayed()))
+            onView(withId(R.id.date_navigation_view)).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
     fun whenMedicalError_showsErrorView() {
         setErrorState()
 
