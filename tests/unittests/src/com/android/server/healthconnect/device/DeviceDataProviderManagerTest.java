@@ -583,7 +583,7 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
-    public void withoutInit_getStableCurrentDeviceId_throws() {
+    public void withoutInit_getStableCurrentDeviceId_lazyInitializes() {
         HealthConnectInjector healthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setAppOpLogsHelper(mAppOpLogsHelper)
@@ -608,7 +608,8 @@ public class DeviceDataProviderManagerTest {
                         healthConnectInjector.getHealthConnectMappings(),
                         true);
 
-        assertThrows(IllegalStateException.class, newManager::getStableCurrentDeviceId);
+        String deviceId = newManager.getStableCurrentDeviceId();
+        assertTrue(SyntheticPackageNameMatcher.matchesCanonical(deviceId));
     }
 
     @Test
@@ -699,7 +700,7 @@ public class DeviceDataProviderManagerTest {
     }
 
     @Test
-    public void withoutInitialization_getCurrentDeviceId_throws() {
+    public void withoutInitialization_getCurrentDeviceId_lazyInitializes() {
         HealthConnectInjector healthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setAppOpLogsHelper(mAppOpLogsHelper)
@@ -723,7 +724,9 @@ public class DeviceDataProviderManagerTest {
                         healthConnectInjector.getInternalHealthConnectMappings(),
                         healthConnectInjector.getHealthConnectMappings(),
                         true);
-        assertThrows(IllegalStateException.class, () -> newManager.getCurrentDeviceId());
+
+        String deviceId = newManager.getCurrentDeviceId();
+        assertTrue(SyntheticPackageNameMatcher.matchesCanonical(deviceId));
     }
 
     @Test

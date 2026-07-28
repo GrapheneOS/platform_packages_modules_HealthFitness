@@ -16,13 +16,14 @@
 
 package com.android.server.healthconnect;
 
+import static android.healthconnect.testing.unittest.TaskUtils.eventually;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.content.Context;
-import android.healthconnect.testing.unittest.TaskUtils;
 import android.os.Process;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -83,25 +84,19 @@ public class HealthConnectThreadSchedulerTest {
     @Test
     public void testSchedulerScheduleInternal() throws Exception {
         mHealthConnectThreadScheduler.scheduleInternalTask(() -> {});
-        TaskUtils.waitForTaskToFinishSuccessfully(
-                () -> {
-                    if (mInternalTaskScheduler.getCompletedTaskCount()
-                            != mInternalTaskSchedulerCompletedJobs + 1) {
-                        throw new RuntimeException();
-                    }
-                });
+        eventually(
+                () ->
+                        assertThat(mInternalTaskScheduler.getCompletedTaskCount())
+                                .isEqualTo(mInternalTaskSchedulerCompletedJobs + 1));
     }
 
     @Test
     public void testScheduleControllerTask() throws Exception {
         mHealthConnectThreadScheduler.scheduleControllerTask(() -> {});
-        TaskUtils.waitForTaskToFinishSuccessfully(
-                () -> {
-                    if (mControllerTaskScheduler.getCompletedTaskCount()
-                            != mControllerTaskSchedulerCompletedJobs + 1) {
-                        throw new RuntimeException();
-                    }
-                });
+        eventually(
+                () ->
+                        assertThat(mControllerTaskScheduler.getCompletedTaskCount())
+                                .isEqualTo(mControllerTaskSchedulerCompletedJobs + 1));
     }
 
     @Test
@@ -109,13 +104,10 @@ public class HealthConnectThreadSchedulerTest {
         mockCurrentProcessImportance(ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED);
 
         mHealthConnectThreadScheduler.schedule(mMockContext, () -> {}, Process.myUid(), false);
-        TaskUtils.waitForTaskToFinishSuccessfully(
-                () -> {
-                    if (mBackgroundTaskScheduler.getCompletedTaskCount()
-                            != mBackgroundTaskSchedulerCompletedJobs + 1) {
-                        throw new RuntimeException();
-                    }
-                });
+        eventually(
+                () ->
+                        assertThat(mBackgroundTaskScheduler.getCompletedTaskCount())
+                                .isEqualTo(mBackgroundTaskSchedulerCompletedJobs + 1));
     }
 
     @Test
@@ -123,25 +115,19 @@ public class HealthConnectThreadSchedulerTest {
         mockCurrentProcessImportance(ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND);
 
         mHealthConnectThreadScheduler.schedule(mMockContext, () -> {}, Process.myUid(), false);
-        TaskUtils.waitForTaskToFinishSuccessfully(
-                () -> {
-                    if (mForegroundTaskScheduler.getCompletedTaskCount()
-                            != mForegroundTaskSchedulerCompletedJobs + 1) {
-                        throw new RuntimeException();
-                    }
-                });
+        eventually(
+                () ->
+                        assertThat(mForegroundTaskScheduler.getCompletedTaskCount())
+                                .isEqualTo(mForegroundTaskSchedulerCompletedJobs + 1));
     }
 
     @Test
     public void testSchedulePassiveTrackerTask() throws Exception {
         mHealthConnectThreadScheduler.schedulePassiveTrackerTask(() -> {});
-        TaskUtils.waitForTaskToFinishSuccessfully(
-                () -> {
-                    if (mPassiveTrackerTaskScheduler.getCompletedTaskCount()
-                            != mPassiveTrackerTaskSchedulerCompletedJobs + 1) {
-                        throw new RuntimeException();
-                    }
-                });
+        eventually(
+                () ->
+                        assertThat(mPassiveTrackerTaskScheduler.getCompletedTaskCount())
+                                .isEqualTo(mPassiveTrackerTaskSchedulerCompletedJobs + 1));
     }
 
     @Test
@@ -169,13 +155,10 @@ public class HealthConnectThreadSchedulerTest {
         when(mActivityManager.getRunningAppProcesses()).thenReturn(null);
 
         mHealthConnectThreadScheduler.scheduleInternalTask(() -> {});
-        TaskUtils.waitForTaskToFinishSuccessfully(
-                () -> {
-                    if (mInternalTaskScheduler.getCompletedTaskCount()
-                            != mInternalTaskSchedulerCompletedJobs + 1) {
-                        throw new RuntimeException();
-                    }
-                });
+        eventually(
+                () ->
+                        assertThat(mInternalTaskScheduler.getCompletedTaskCount())
+                                .isEqualTo(mInternalTaskSchedulerCompletedJobs + 1));
     }
 
     @Test

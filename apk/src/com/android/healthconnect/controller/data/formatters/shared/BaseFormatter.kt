@@ -51,7 +51,7 @@ abstract class BaseFormatter<T : Record>(
         }
     }
 
-    private fun getHeader(record: T, appName: String): String {
+    protected open fun getHeader(record: T, appName: String): String {
         if (appName == "")
             return context.getString(
                 R.string.data_entry_header_without_source_app,
@@ -64,7 +64,7 @@ abstract class BaseFormatter<T : Record>(
         )
     }
 
-    private fun getHeaderA11y(record: T, appName: String): String {
+    protected open fun getHeaderA11y(record: T, appName: String): String {
         if (appName == "")
             return context.getString(
                 R.string.data_entry_header_without_source_app,

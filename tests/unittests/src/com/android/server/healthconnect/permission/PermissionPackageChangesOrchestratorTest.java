@@ -62,6 +62,7 @@ public class PermissionPackageChangesOrchestratorTest {
     private PermissionPackageChangesOrchestrator mOrchestrator;
 
     @Mock private HealthConnectPermissionHelper mHelper;
+    @Mock private HealthPermissionComplianceEvaluator mComplianceEvaluator;
     @Mock private HealthPermissionIntentAppsTracker mTracker;
     @Mock private FirstGrantTimeManager mFirstGrantTimeManager;
     @Mock private TrackerManager mTrackerManager;
@@ -87,6 +88,7 @@ public class PermissionPackageChangesOrchestratorTest {
                         mFirstGrantTimeManager,
                         mTrackerManager,
                         mHelper,
+                        mComplianceEvaluator,
                         mUserHandle,
                         mHealthDataCategoryPriorityHelper,
                         mThreadScheduler);
@@ -205,6 +207,24 @@ public class PermissionPackageChangesOrchestratorTest {
                 .revokeAllHealthPermissions(eq(SELF_PACKAGE_NAME), anyString(), eq(CURRENT_USER));
     }
 
+    @Test
+    public void testPackageChanged_sharedUidSupportEnabled_groupIsCompliant_doesNotRevokePerms() {
+        when(mComplianceEvaluator.isUidGroupCompliant(eq(SELF_PACKAGE_NAME), eq(CURRENT_USER)))
+                .thenReturn(true);
+        mOrchestrator.onReceive(mContext, buildPackageIntent(Intent.ACTION_PACKAGE_CHANGED));
+        verify(mHelper, never())
+                .revokeAllHealthPermissions(eq(SELF_PACKAGE_NAME), anyString(), eq(CURRENT_USER));
+    }
+
+    @Test
+    public void testPackageChanged_sharedUidSupportEnabled_groupIsNonCompliant_revokesPerms() {
+        when(mComplianceEvaluator.isUidGroupCompliant(eq(SELF_PACKAGE_NAME), eq(CURRENT_USER)))
+                .thenReturn(false);
+        mOrchestrator.onReceive(mContext, buildPackageIntent(Intent.ACTION_PACKAGE_CHANGED));
+        verify(mHelper)
+                .revokeAllHealthPermissions(eq(SELF_PACKAGE_NAME), anyString(), eq(CURRENT_USER));
+    }
+
     private Intent buildPackageIntent(String action) {
         return buildPackageIntent(action, /* isReplaced= */ false);
     }
@@ -220,10 +240,14 @@ public class PermissionPackageChangesOrchestratorTest {
     private void setIntentIsPresent(boolean isIntentPresent) {
         when(mTracker.updateAndGetSupportsPermissionUsageIntent(SELF_PACKAGE_NAME, CURRENT_USER))
                 .thenReturn(isIntentPresent);
+        when(mComplianceEvaluator.isUidGroupCompliant(eq(SELF_PACKAGE_NAME), eq(CURRENT_USER)))
+                .thenReturn(isIntentPresent);
     }
 
     private void setShouldEnforcePermissionUsageIntent(boolean shouldEnforce) {
         when(mHelper.shouldEnforcePermissionUsageIntent(anyString(), any()))
+                .thenReturn(shouldEnforce);
+        when(mComplianceEvaluator.shouldEnforcePermissionUsageIntent(anyString(), any()))
                 .thenReturn(shouldEnforce);
     }
 }

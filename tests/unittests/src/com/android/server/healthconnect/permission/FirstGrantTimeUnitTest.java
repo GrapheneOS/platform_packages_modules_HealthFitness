@@ -322,6 +322,42 @@ public class FirstGrantTimeUnitTest {
         assertThat(state.getPackageGrantTimes().get(SELF_PACKAGE_NAME)).isEqualTo(stateTime);
     }
 
+    @Test
+    public void testSharedUidPackages_shareSameFirstGrantTime()
+            throws PackageManager.NameNotFoundException {
+        Instant instant = Instant.parse("2023-02-11T10:00:00Z");
+        String package1 = "shared.package1";
+        String package2 = "shared.package2";
+        int sharedUid = CURRENT_USER.getUid(789);
+
+        when(mPackageManager.getPackageUid(eq(package1), any())).thenReturn(sharedUid);
+        when(mPackageManager.getPackageUid(eq(package2), any())).thenReturn(sharedUid);
+        when(mPackageManager.getPackagesForUid(sharedUid))
+                .thenReturn(new String[] {package1, package2});
+
+        PackageInfo info1 = new PackageInfo();
+        info1.packageName = package1;
+        info1.sharedUserId = "shared.user.id";
+        info1.requestedPermissions = new String[] {HealthPermissions.WRITE_STEPS};
+        info1.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        PackageInfo info2 = new PackageInfo();
+        info2.packageName = package2;
+        info2.sharedUserId = "shared.user.id";
+        info2.requestedPermissions = new String[] {HealthPermissions.READ_STEPS};
+        info2.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        when(mPackageManager.getPackageInfo(eq(package1), any())).thenReturn(info1);
+        when(mPackageManager.getPackageInfo(eq(package2), any())).thenReturn(info2);
+
+        mFirstGrantTimeManager.setFirstGrantTime(package1, instant, CURRENT_USER);
+
+        assertThat(mFirstGrantTimeManager.getFirstGrantTime(package1, CURRENT_USER))
+                .hasValue(instant);
+        assertThat(mFirstGrantTimeManager.getFirstGrantTime(package2, CURRENT_USER))
+                .hasValue(instant);
+    }
+
     private UserGrantTimeState setupGrantTimeState(Instant currentTime, Instant stagedTime) {
         if (currentTime != null) {
             UserGrantTimeState state = new UserGrantTimeState(DEFAULT_VERSION);
