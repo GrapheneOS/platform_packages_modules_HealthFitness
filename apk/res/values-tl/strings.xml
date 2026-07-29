@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Payagan ang <xliff:g id="APP_NAME">%1$s</xliff:g> app na mag-read ng data mula sa iba pang app o device sa device na ito gamit ang Health Connect. Puwede ring ma-read ng iba pang app na bibigyan mo ng access ang data na ito."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Mga app na nakakapag-sync ng data na ito"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Mga device na puwedeng mag-sync ng data na ito"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Ikonekta ang mga app sa pag-read"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"I-activate ang iyong mga app na makakapag-read ng data mula sa device na ito."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Mga app na makakapag-read ng data na ito"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Magpatuloy sa mga preference sa device para i-enable"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Payagan ang lahat ng pahintulot para sa <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Alamin kung paano ginagamit ng <xliff:g id="APP_NAME">%1$s</xliff:g> ang iyong data sa <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> nito."</string>

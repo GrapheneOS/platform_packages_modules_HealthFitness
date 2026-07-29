@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connectનો ઉપયોગ કરીને આ ડિવાઇસ પરની અન્ય ઍપ અથવા ડિવાઇસમાંથી <xliff:g id="APP_NAME">%1$s</xliff:g> ઍપને ડેટા વાંચવાની મંજૂરી આપો. તમે જે અન્ય ઍપને ઍક્સેસ આપો છો, તે પણ આ ડેટા વાંચી શકે છે."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"આ ડેટા સિંક કરી શકે તેવી ઍપ"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"આ ડેટા સિંક કરી શકે તેવા ડિવાઇસ"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"વાંચન ઍપ કનેક્ટ કરો"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"તમારી એવી ઍપને સક્રિય કરો જે આ ડિવાઇસમાંથી ડેટા વાંચી શકે."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"આ ડેટા વાંચી શકે તેવી ઍપ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ચાલુ કરવા માટે ડિવાઇસની પસંદગીઓ પર ચાલુ રાખો"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g>ની બધી પરવાનગીઓની મંજૂરી આપો"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g>ની તમારા ડેટાનો ઉપયોગ કરવાની રીત વિશે તેમની <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>માં જાણો."</string>

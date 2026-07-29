@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Annak engedélyezése, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazás a Health Connect használatával beolvassa a más alkalmazásokból vagy eszközökről származó adatokat ezen az eszközön. Ezeket az adatokat más alkalmazások is olvashatják, amelyeknek hozzáférést ad."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Azok az alkalmazások, amelyek szinkronizálhatják ezeket az adatokat"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Eszközök, amelyek szinkronizálhatják ezeket az adatokat"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Olvasóalkalmazások összekapcsolása"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktiválja azokat az alkalmazásokat, amelyek olvashatják az eszköz adatait."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Azok az alkalmazások, amelyek olvashatják ezeket az adatokat"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Az engedélyezéshez lépjen az eszközbeállításokhoz"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Az összes engedély bekapcsolása a következőhöz: <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"További információ arról, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> hogyan használja fel az Ön adatait: <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>

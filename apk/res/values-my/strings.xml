@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connect ကိုအသုံးပြု၍ ဤစက်ပစ္စည်းရှိ အခြားအက်ပ်များ (သို့) စက်ပစ္စည်းများမှ ဒေတာကို ဖတ်ရန် <xliff:g id="APP_NAME">%1$s</xliff:g> အက်ပ်အား ခွင့်ပြုပါ။ ဤဒေတာကို သင်ခွင့်ပြုပေးထားသည့် အခြားအက်ပ်များကလည်း ဖတ်ရှုနိုင်ပါသည်။"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"ဤဒေတာကို စင့်ခ်လုပ်နိုင်သော အက်ပ်များ"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ဤဒေတာကို စင့်ခ်လုပ်နိုင်သော စက်များ"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"ဖတ်ရှုအက်ပ်များ ချိတ်ဆက်ရန်"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"ဤစက်မှ ဒေတာကို ဖတ်နိုင်သော အက်ပ်များကို စတင်ပါ။"</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"ဤဒေတာကို ဖတ်နိုင်သော အက်ပ်များ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ဖွင့်ရန်အတွက် စက်ပစ္စည်းသတ်မှတ်ချက်များသို့ သွားပါ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> ခွင့်ပြုချက်အားလုံးကို ခွင့်ပြုရန်"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> က သင့်ဒေတာအသုံးပြုပုံကို ၎င်း၏ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> တွင် လေ့လာနိုင်သည်။"</string>

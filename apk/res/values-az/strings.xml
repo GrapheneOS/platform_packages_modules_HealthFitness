@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"<xliff:g id="APP_NAME">%1$s</xliff:g> tətbiqinin Health Connect-dən istifadə edərək bu cihazdakı digər tətbiqlərdən və ya cihazlardan data oxumasına icazə verin. Bu data giriş icazəsi verdiyiniz digər tətbiqlər tərəfindən də oxuna bilər."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Bu datanı sinxronlaşdıra bilən tətbiqlər"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Bu datanı sinxronlaşdıra bilən cihazlar"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Oxu tətbiqlərini qoşun"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Bu cihazdakı datanı oxuya bilən tətbiqləri aktiv edin."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Bu datanı oxuya bilən tətbiqlər"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Aktivləşdirmək üçün cihaz tərcihlərinə keçin"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Bütün <xliff:g id="APP_NAME">%1$s</xliff:g> icazələrinə icazə verin"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> bölməsində <xliff:g id="APP_NAME">%1$s</xliff:g> tətbiqinin datanı necə istifadə etdiyini öyrənin."</string>

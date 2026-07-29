@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Eman Health Connect bidez gailu honetako beste aplikazio edo gailuetako datuak irakurtzeko baimena <xliff:g id="APP_NAME">%1$s</xliff:g> aplikazioari. Sarbidea duten beste aplikazioek ere irakur ditzakete datuok."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Datu hauek sinkroniza ditzaketen aplikazioak"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Datu hauek sinkroniza ditzaketen gailuak"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Konektatu irakurtzeko aplikazioak"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktibatu gailu honetako datuak irakur ditzaketen aplikazioak."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Datu hauek irakur ditzaketen aplikazioak"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Gaitzeko, joan gailuaren hobespenetara"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Eman <xliff:g id="APP_NAME">%1$s</xliff:g> aplikazioaren baimen guztiak"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Lortu <xliff:g id="APP_NAME">%1$s</xliff:g> aplikazioak zure datuak erabiltzeko duen moduari buruzko informazio gehiago haren <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> atalean."</string>

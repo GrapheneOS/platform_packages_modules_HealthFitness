@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Zezwalaj aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> na odczytywanie danych z innych aplikacji lub urządzeń na tym urządzeniu za pomocą Health Connect. Te dane będą też mogły odczytywać inne aplikacje, którym przyznasz dostęp."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikacje, które mogą synchronizować te dane"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Urządzenia, które mogą synchronizować te dane"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Połącz aplikacje do czytania"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktywuj aplikacje, które mogą odczytywać dane z tego urządzenia."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Aplikacje, które mogą odczytywać te dane"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Aby włączyć uprawnienie, przejdź do ustawień urządzenia"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Przyznaj aplikacji <xliff:g id="APP_NAME">%1$s</xliff:g> wszystkie uprawnienia"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Informacje o tym, jak aplikacja <xliff:g id="APP_NAME">%1$s</xliff:g> wykorzystuje Twoje dane, zawiera jej <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>

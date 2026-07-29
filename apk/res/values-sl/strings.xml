@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Aplikaciji <xliff:g id="APP_NAME">%1$s</xliff:g> dovolite branje podatkov iz drugih aplikacij ali naprav v tej napravi s storitvijo Health Connect. Te podatke lahko berejo tudi druge aplikacije, ki jim odobrite dostop."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikacije, ki lahko sinhronizirajo te podatke"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Naprave, ki lahko sinhronizirajo te podatke"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Povezovanje aplikacij za branje"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktivirajte aplikacije, ki lahko berejo podatke iz te naprave."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Aplikacije, ki lahko berejo te podatke"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Če želite omogočiti, nadaljujte na nastavitve naprave"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Odobritev vseh dovoljenj za aplikacijo <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"V dokumentu <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> preberite, kako <xliff:g id="APP_NAME">%1$s</xliff:g> uporablja vaše podatke."</string>
