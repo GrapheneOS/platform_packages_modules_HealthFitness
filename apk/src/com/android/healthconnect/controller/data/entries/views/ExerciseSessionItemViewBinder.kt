@@ -72,6 +72,10 @@ class ExerciseSessionItemViewBinder(
 
         header.text = data.header
         title.text = data.title
+        title.movementMethod = null
+        title.isVerticalScrollBarEnabled = false
+        title.isHorizontalScrollBarEnabled = false
+
         notes.isVisible = !data.notes.isNullOrBlank()
         notes.text = data.notes
         divider.isVisible = false

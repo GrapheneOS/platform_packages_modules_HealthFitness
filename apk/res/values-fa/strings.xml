@@ -76,8 +76,8 @@
     <string name="sleep_category_lowercase" msgid="842609634386839011">"خواب"</string>
     <string name="vitals_category_uppercase" msgid="8982333138032938623">"علائم حیاتی"</string>
     <string name="vitals_category_lowercase" msgid="4664457787866407963">"علائم حیاتی"</string>
-    <string name="cycle_tracking_category_uppercase" msgid="4723200714782660489">"پیگیری قاعدگی"</string>
-    <string name="cycle_tracking_category_lowercase" msgid="5245446435975317209">"پیگیری قاعدگی"</string>
+    <string name="cycle_tracking_category_uppercase" msgid="4723200714782660489">"ردگیری قاعدگی"</string>
+    <string name="cycle_tracking_category_lowercase" msgid="5245446435975317209">"ردگیری قاعدگی"</string>
     <string name="nutrition_category_uppercase" msgid="6665096097987741036">"تغذیه"</string>
     <string name="nutrition_category_lowercase" msgid="7804134941649488990">"تغذیه"</string>
     <string name="wellness_category_uppercase" msgid="5900304317921557780">"تندرستی"</string>
@@ -409,6 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"به برنامه «<xliff:g id="APP_NAME">%1$s</xliff:g>» اجازه دهید تا داده‌ها را بااستفاده از Health Connect از برنامه‌ها یا دستگاه‌های دیگر در این دستگاه بخواند. برنامه‌های دیگری که به آن‌ها دسترسی می‌دهید نیز می‌توانند این داده‌ها را بخوانند."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"برنامه‌هایی که می‌توانند این داده‌ها را همگام‌سازی کنند"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"دستگاه‌هایی که می‌توانند این داده‌ها را همگام‌سازی کنند"</string>
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"متصل کردن برنامه‌های خواندن"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"برنامه‌هایی را که می‌توانند داده‌های این دستگاه را بخوانند فعال کنید."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"برنامه‌هایی که می‌توانند این داده‌ها را بخوانند"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"برای فعال کردن، به اولویت‌های دستگاه بروید"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"مجاز کردن همه اجازه‌های <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"ببینید «<xliff:g id="APP_NAME">%1$s</xliff:g>» چگونه از داده‌هایتان در <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> استفاده می‌کند."</string>
@@ -437,7 +440,7 @@
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"‫<xliff:g id="APP_NAME">%1$s</xliff:g> دیگر نمی‌تواند هیچ‌کدام از داده‌های Health Connect ازجمله داده‌های پس‌زمینه و داده‌های قبلی را بخواند یا بنویسد.\n\nاین تنظیم بر دیگر اجازه‌هایی که این برنامه ممکن است داشته باشد (مثلاً مکان، دوربین، یا میکروفون) اثر نمی‌گذارد."</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"داده‌های <xliff:g id="APP_NAME">%1$s</xliff:g> نیز از Health Connect حذف شود"</string>
     <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"همه اجازه‌های تناسب اندام و سلامتی برداشته شود؟"</string>
-    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"داده‌های تناسب اندام <xliff:g id="APP_NAME">%1$s</xliff:g> نیز از Health Connect حذف شود"</string>
+    <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"همچنین حذف کردن داده‌های تناسب اندام <xliff:g id="APP_NAME">%1$s</xliff:g> از Health Connect"</string>
     <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"همه اجازه‌های سابقه پزشکی برداشته شوند؟"</string>
     <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"سوابق پزشکی <xliff:g id="APP_NAME">%1$s</xliff:g> نیز از Health Connect حذف شوند"</string>
     <string name="disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message" msgid="6610810945930258582">"‫<xliff:g id="APP_NAME">%1$s</xliff:g> دیگر نمی‌تواند این داده‌های Health Connect را بخواند یا بنویسد.\n\nاین تنظیم بر دیگر اجازه‌هایی که این برنامه ممکن است داشته باشد (مثلاً دوربین، میکروفون، یا مکان) اثر نمی‌گذارد."</string>
@@ -1109,7 +1112,7 @@
     <string name="priority_list_item_content_description" msgid="8792727829749801217">"‫<xliff:g id="POSITION">%1$s</xliff:g> در فهرست <xliff:g id="SELECTED_APP">%2$s</xliff:g>"</string>
     <string name="search_keywords_home" msgid="5386515593026555327">"تناسب اندام، تندرستی"</string>
     <string name="search_keywords_permissions" msgid="7821010295153350533">"اجازه‌ها"</string>
-    <string name="search_keywords_data" msgid="5359602744325490523">"health connect، داده‌های سلامت، دسته‌های سلامت، دسترسی به داده‌ها، فعالیت، سنجه‌های بدن، پیگیری قاعدگی، تغذیه، خواب، علائم حیاتی"</string>
+    <string name="search_keywords_data" msgid="5359602744325490523">"‫health connect، داده‌های سلامت، دسته‌های سلامت، دسترسی به داده‌ها، فعالیت، سنجه‌های بدن، ردگیری قاعدگی، تغذیه، خواب، علائم حیاتی"</string>
     <string name="search_breadcrumbs_permissions" msgid="2667471090347475796">"Health Connect &gt; اجازه‌های برنامه"</string>
     <string name="search_breadcrumbs_data" msgid="6635428480372024040">"Health Connect &gt; داده‌ها و دسترسی"</string>
     <string name="search_connected_apps" msgid="8180770761876928851">"جستجوی برنامه‌ها"</string>
@@ -1623,26 +1626,16 @@
     <string name="water_retention_lowercase_label" msgid="3738721149186742861">"احتباس آب"</string>
     <string name="wheezing_uppercase_label" msgid="2837114949197811787">"خس‌خس سینه"</string>
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"خس‌خس سینه"</string>
-    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"‫<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> مورد از <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> مورد انتخاب شده است"</string>
+    <string name="app_permissions_granted_summary" msgid="4303703603708332836">"‫<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> مورد از <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g> مورد انتخاب شده"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"دسته داده برای این کارت تجمیع"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"داده‌های ورودی"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"اطلاعات منبع"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"مدل دستگاه"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"نام دستگاه"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"شناسه یکتای دستگاه"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"نوع دستگاه"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"روش ضبط"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"به‌طور فعال ضبط‌شده"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"به‌طور خودکار ضبط‌شده"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"به‌طور دستی واردشده"</string>
 </resources>

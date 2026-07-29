@@ -26,6 +26,7 @@ import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
+import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -79,6 +80,7 @@ import com.android.healthconnect.controller.utils.logging.DataEntriesElement
 import com.android.healthconnect.controller.utils.logging.EntriesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
+import com.android.healthfitness.beta.Flags.FLAG_SOURCE_INFO_UI
 import com.android.healthfitness.flags.Flags
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.google.common.truth.Truth.assertThat
@@ -171,6 +173,22 @@ class EntriesFragmentTest {
 
         launchFragment(STEPS.name).use {
             onView(withId(R.id.loading)).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun whenRefreshingWithData_doesNotShowLoading_showsRecyclerView() {
+        setWithDataState(data = PagingData.from(FORMATTED_STEPS_LIST))
+
+        launchFragment(STEPS.name).use { scenario ->
+            onView(withText("12 steps")).check(matches(isDisplayed()))
+
+            scenario.onActivity { setLoadingState() }
+            onIdle()
+
+            onView(withId(R.id.loading)).check(matches(not(isDisplayed())))
+            onView(withId(R.id.data_entries_list)).check(matches(isDisplayed()))
+            onView(withId(R.id.date_navigation_view)).check(matches(isDisplayed()))
         }
     }
 
@@ -463,6 +481,7 @@ class EntriesFragmentTest {
     }
 
     @Test
+    @EnableFlags(FLAG_SOURCE_INFO_UI)
     fun clickOnSteps_navigatesToEntryDetailsFragment() {
         setWithDataState(data = PagingData.from(FORMATTED_STEPS_LIST))
 
@@ -471,6 +490,19 @@ class EntriesFragmentTest {
 
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_SOURCE_INFO_UI)
+    fun clickOnSteps_flagDisabled_doesNotNavigateToEntryDetailsFragment() {
+        setWithDataState(data = PagingData.from(FORMATTED_STEPS_LIST))
+
+        launchFragmentWithPackageAndNavigation(STEPS.name).use {
+            onView(withText("12 steps")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isNotEqualTo(R.id.dataEntryDetailsFragment)
         }
     }
 
@@ -487,6 +519,7 @@ class EntriesFragmentTest {
     }
 
     @Test
+    @EnableFlags(FLAG_SOURCE_INFO_UI)
     fun clickOnSymptom_navigateToEntryDetailsFragment() {
         setWithDataState(data = PagingData.from(FORMATTED_SYMPTOMS_LIST))
 
@@ -495,6 +528,19 @@ class EntriesFragmentTest {
 
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_SOURCE_INFO_UI)
+    fun clickOnSymptom_flagDisabled_doesNotNavigateToEntryDetailsFragment() {
+        setWithDataState(data = PagingData.from(FORMATTED_SYMPTOMS_LIST))
+
+        launchFragmentWithPackageAndNavigation(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("Mild cough")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isNotEqualTo(R.id.dataEntryDetailsFragment)
         }
     }
 

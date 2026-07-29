@@ -68,4 +68,9 @@ flag {
     bug: "507335848"
 }
 
-
+flag {
+    name: "source_info_ui"
+    namespace: "com_android_healthfitness"
+    description: "Enables source info section in entry details and entry list clickability."
+    bug: "538583915"
+}

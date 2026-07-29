@@ -281,7 +281,8 @@ constructor(
             initialLoadSize = initialLoadSize,
             // should be set several times the number of visible items onscreen
             prefetchDistance = prefetchDistance,
-            maxSize = initialLoadSize + (2 * prefetchDistance),
+            // Uncomment to enable page dropping
+            // maxSize = initialLoadSize + (2 * prefetchDistance),
             enablePlaceholders = false,
         )
     }

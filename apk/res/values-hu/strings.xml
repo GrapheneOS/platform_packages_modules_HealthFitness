@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Annak engedélyezése, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> alkalmazás a Health Connect használatával beolvassa a más alkalmazásokból vagy eszközökről származó adatokat ezen az eszközön. Ezeket az adatokat más alkalmazások is olvashatják, amelyeknek hozzáférést ad."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Azok az alkalmazások, amelyek szinkronizálhatják ezeket az adatokat"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Eszközök, amelyek szinkronizálhatják ezeket az adatokat"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Az engedélyezéshez lépjen az eszközbeállításokhoz"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Az összes engedély bekapcsolása a következőhöz: <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"További információ arról, hogy a(z) <xliff:g id="APP_NAME">%1$s</xliff:g> hogyan használja fel az Ön adatait: <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"zihálás"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>/<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> kijelölve"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Az összesítési kártya adatkategóriája"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"Beviteli adatok"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"Forrásadatok"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"Eszközmodell"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"Eszköznév"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"Eszköz-UDI"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"Eszköztípus"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"Rögzítési módszer"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"Aktívan rögzítve"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"Automatikusan rögzítve"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"Manuális bevitel"</string>
 </resources>

@@ -27,10 +27,12 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.shared.HealthPermissionToDatatypeMapper
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import com.android.healthfitness.beta.Flags.sourceInfoUi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
+
 
 class LoadEntryDetailsUseCase
 @Inject
@@ -69,12 +71,14 @@ constructor(
 
     private suspend fun formatEntry(record: Record, showDataOrigin: Boolean): List<FormattedEntry> {
         return buildList {
-            // header title
-            add(
-                FormattedEntry.FormattedSectionTitle(
-                    context.getString(R.string.entry_data_section_title)
+            if (sourceInfoUi()) {
+                // header title
+                add(
+                    FormattedEntry.FormattedSectionTitle(
+                        context.getString(R.string.entry_data_section_title)
+                    )
                 )
-            )
+            }
             // header
             add(entryFormatter.format(record, showDataOrigin))
             // details

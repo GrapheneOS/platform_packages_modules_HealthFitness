@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connectનો ઉપયોગ કરીને આ ડિવાઇસ પરની અન્ય ઍપ અથવા ડિવાઇસમાંથી <xliff:g id="APP_NAME">%1$s</xliff:g> ઍપને ડેટા વાંચવાની મંજૂરી આપો. તમે જે અન્ય ઍપને ઍક્સેસ આપો છો, તે પણ આ ડેટા વાંચી શકે છે."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"આ ડેટા સિંક કરી શકે તેવી ઍપ"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"આ ડેટા સિંક કરી શકે તેવા ડિવાઇસ"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ચાલુ કરવા માટે ડિવાઇસની પસંદગીઓ પર ચાલુ રાખો"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g>ની બધી પરવાનગીઓની મંજૂરી આપો"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g>ની તમારા ડેટાનો ઉપયોગ કરવાની રીત વિશે તેમની <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>માં જાણો."</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"ઘરઘરાટી"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>માંથી <xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> પસંદ કરી"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"આ ઍગ્રિગેશન કાર્ડ માટે ડેટા કૅટેગરી"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"એન્ટ્રીનો ડેટા"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"સૉર્સની માહિતી"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"ડિવાઇસનું મૉડલ"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"ડિવાઇસનું નામ"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"ડિવાઇસનું UDI"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"ડિવાઇસનો પ્રકાર"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"રેકોર્ડિંગની પદ્ધતિ"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"સક્રિય રીતે રેકોર્ડ કરેલો"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"ઑટોમૅટિક રીતે રેકોર્ડ કરેલો"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"મેન્યુઅલ એન્ટ્રી"</string>
 </resources>

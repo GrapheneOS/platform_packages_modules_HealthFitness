@@ -409,6 +409,12 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Autorisez l\'appli <xliff:g id="APP_NAME">%1$s</xliff:g> à lire les données d\'autres applis ou appareils sur cet appareil en passant par Santé Connect. Ces données peuvent aussi être lues par d\'autres applis auxquelles vous accordez l\'accès."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Applis pouvant synchroniser ces données"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Appareils pouvant synchroniser ces données"</string>
+    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
+    <skip />
+    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
+    <skip />
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Accédez aux préférences de l\'appareil pour l\'activer"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Accorder toutes les autorisations de <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Découvrez comment <xliff:g id="APP_NAME">%1$s</xliff:g> utilise vos données dans ses <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>
@@ -436,7 +442,7 @@
     <string name="permissions_disconnect_dialog_message_history" msgid="3793206180295111081">"<xliff:g id="APP_NAME">%1$s</xliff:g> ne pourra plus consulter ni modifier les données dans Santé Connect, y compris les données déjà enregistrées.\n\nCela n\'affecte pas les autres autorisations de cette appli, comme l\'accès à la position, à l\'appareil photo ou au micro."</string>
     <string name="permissions_disconnect_dialog_message_combined" msgid="4163369526932602203">"<xliff:g id="APP_NAME">%1$s</xliff:g> ne pourra plus consulter ni modifier les données dans Santé Connect, y compris les données en arrière-plan et les données déjà enregistrées.\n\nCela n\'affectera pas les autres autorisations de cette appli, comme l\'accès à la position, à l\'appareil photo ou au micro."</string>
     <string name="permissions_disconnect_dialog_checkbox" msgid="8646951566431872823">"Supprimer également les données <xliff:g id="APP_NAME">%1$s</xliff:g> de Santé Connect"</string>
-    <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Supprimer toutes les autorisations \"forme et au bien-être\" ?"</string>
+    <string name="disconnect_all_fitness_permissions_title" msgid="7612364222525900592">"Supprimer toutes les autorisations \"forme et bien-être\" ?"</string>
     <string name="disconnect_all_fitness_permissions_dialog_checkbox" msgid="8808559689899914478">"Supprimer également de Santé Connect les données de fitness issues de l\'appli <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="disconnect_all_medical_permissions_title" msgid="5160539156614173855">"Supprimer toutes les autorisations d\'accès au dossiers médicaux ?"</string>
     <string name="disconnect_all_medical_permissions_dialog_checkbox" msgid="9016154186179314983">"Supprimer également de Santé Connect les dossiers médicaux issus de l\'appli <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
@@ -1625,24 +1631,14 @@
     <string name="wheezing_lowercase_label" msgid="1278548371813007771">"respiration sifflante"</string>
     <string name="app_permissions_granted_summary" msgid="4303703603708332836">"<xliff:g id="GRANTED_PERMISSIONS">%1$d</xliff:g> sur <xliff:g id="TOTAL_PERMISSIONS">%2$d</xliff:g>"</string>
     <string name="a11y_aggregation_card_content_desc" msgid="6092767340989271591">"Catégorie de données pour cette fiche d\'agrégation"</string>
-    <!-- no translation found for entry_data_section_title (6680140897476393003) -->
-    <skip />
-    <!-- no translation found for source_info_section_title (2928543287601025980) -->
-    <skip />
-    <!-- no translation found for device_model_label (6439540035575720374) -->
-    <skip />
-    <!-- no translation found for device_name_label (8471216119844640214) -->
-    <skip />
-    <!-- no translation found for device_udi_label (370647754312654175) -->
-    <skip />
-    <!-- no translation found for device_type_label (4151000488925974448) -->
-    <skip />
-    <!-- no translation found for recording_method_label (1435926860914554993) -->
-    <skip />
-    <!-- no translation found for recording_method_active (6294289403223315931) -->
-    <skip />
-    <!-- no translation found for recording_method_automatic (6440280590006926072) -->
-    <skip />
-    <!-- no translation found for recording_method_manual (3648541345764752630) -->
-    <skip />
+    <string name="entry_data_section_title" msgid="6680140897476393003">"Données d\'entrée"</string>
+    <string name="source_info_section_title" msgid="2928543287601025980">"Informations sur la source"</string>
+    <string name="device_model_label" msgid="6439540035575720374">"Modèle de l\'appareil"</string>
+    <string name="device_name_label" msgid="8471216119844640214">"Nom de l\'appareil"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"IUD de l\'appareil"</string>
+    <string name="device_type_label" msgid="4151000488925974448">"Type d\'appareil"</string>
+    <string name="recording_method_label" msgid="1435926860914554993">"Méthode d\'enregistrement"</string>
+    <string name="recording_method_active" msgid="6294289403223315931">"Enregistrement actif"</string>
+    <string name="recording_method_automatic" msgid="6440280590006926072">"Enregistrement automatique"</string>
+    <string name="recording_method_manual" msgid="3648541345764752630">"Saisie manuelle"</string>
 </resources>
