@@ -66,6 +66,7 @@ import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -311,6 +312,7 @@ class PermissionsActivityTest {
             onView(withText("Allow"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
+                .check(matches(isEnabled()))
                 .perform(click())
             onIdle()
 
@@ -400,8 +402,8 @@ class PermissionsActivityTest {
             onView(withText("Allow"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
+                .check(matches(isEnabled()))
                 .perform(click())
-
             onIdle()
 
             onView(withId(androidx.preference.R.id.recycler_view))
@@ -499,11 +501,12 @@ class PermissionsActivityTest {
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
                 .perform(click())
+            onIdle()
             onView(withText("Allow"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
+                .check(matches(isEnabled()))
                 .perform(click())
-
             onIdle()
 
             onView(withId(androidx.preference.R.id.recycler_view))
@@ -676,9 +679,11 @@ class PermissionsActivityTest {
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
                 .perform(click())
+            onIdle()
             onView(withText("Allow"))
                 .inRoot(isDialog())
                 .check(matches(isDisplayingAtLeast(90)))
+                .check(matches(isEnabled()))
                 .perform(click())
 
             assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
