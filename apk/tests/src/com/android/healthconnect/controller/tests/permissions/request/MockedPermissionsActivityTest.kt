@@ -197,6 +197,7 @@ class MockedPermissionsActivityTest {
     @Test
     fun whenHealthConnectNotAvailable_sendsResultCanceled() = runTest {
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
+        (deviceUtils as FakeDeviceUtils).setAreHealthPermissionsAvailable(false)
 
         launchActivityForResult<TrampolineActivity>(getPermissionScreenIntent(arrayOf(READ_STEPS)))
             .use { scenario -> assertThat(scenario.result.resultCode).isEqualTo(RESULT_CANCELED) }
