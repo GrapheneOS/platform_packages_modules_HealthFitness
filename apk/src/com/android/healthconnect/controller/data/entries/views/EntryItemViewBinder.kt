@@ -28,6 +28,7 @@ import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
 import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBinder
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthfitness.beta.Flags.sourceInfoUi
 import dagger.hilt.android.EntryPointAccessors
 
 /** ViewBinder for FormattedDataEntry. */
@@ -65,6 +66,8 @@ class EntryItemViewBinder(
         title.text = data.title
         header.text = data.header
 
+        val clickListener = if (sourceInfoUi()) onItemClickedListener else null
+
         bindClickableAndSelectable(
             clickableContainer = container,
             checkBox = checkBox,
@@ -72,7 +75,7 @@ class EntryItemViewBinder(
             index = index,
             isDeletionState = isDeletionState,
             isChecked = isChecked,
-            onItemClickedListener = onItemClickedListener,
+            onItemClickedListener = clickListener,
             onSelectEntryListener = onSelectEntryListener,
             logger = logger,
         )

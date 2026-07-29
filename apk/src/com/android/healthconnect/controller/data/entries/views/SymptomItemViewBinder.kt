@@ -28,6 +28,7 @@ import com.android.healthconnect.controller.data.entries.OnSelectEntryListener
 import com.android.healthconnect.controller.shared.recyclerview.DeletionViewBinder
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.HealthConnectLoggerEntryPoint
+import com.android.healthfitness.beta.Flags.sourceInfoUi
 import dagger.hilt.android.EntryPointAccessors
 
 // TODO(b/446846882): Refactor view binders so that we have a single view binder for similar entries
@@ -75,6 +76,8 @@ class SymptomItemViewBinder(
         val divider = view.findViewById<View>(R.id.item_data_entry_divider)
         divider.isVisible = false // Always hide for symptom entries
 
+        val clickListener = if (sourceInfoUi()) onItemClickedListener else null
+
         bindClickableAndSelectable(
             clickableContainer = view,
             checkBox = checkbox,
@@ -82,7 +85,7 @@ class SymptomItemViewBinder(
             index = index,
             isDeletionState = isDeletionState,
             isChecked = isChecked,
-            onItemClickedListener = onItemClickedListener,
+            onItemClickedListener = clickListener,
             onSelectEntryListener = onSelectEntryListener,
             logger = logger,
         )

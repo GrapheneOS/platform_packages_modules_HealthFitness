@@ -25,6 +25,7 @@ import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.SymptomRecord
 import android.os.Bundle
 import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
@@ -77,6 +78,7 @@ import com.android.healthconnect.controller.utils.logging.EntriesElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthfitness.beta.Flags
+import com.android.healthfitness.beta.Flags.FLAG_SOURCE_INFO_UI
 import com.android.settingslib.widget.SettingsThemeHelper
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
@@ -470,6 +472,7 @@ class AppEntriesFragmentTest {
     }
 
     @Test
+    @EnableFlags(FLAG_SOURCE_INFO_UI)
     fun clickOnSteps_navigateToEntryDetailsFragment() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_STEPS_LIST.toMutableList())
@@ -479,6 +482,20 @@ class AppEntriesFragmentTest {
 
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_SOURCE_INFO_UI)
+    fun clickOnSteps_flagDisabled_doesNotNavigateToEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_STEPS_LIST)))
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_STEPS_LIST.toMutableList())
+
+        launchAppEntriesFragmentWithNavigation(STEPS.name).use {
+            onView(withText("12 steps")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isNotEqualTo(R.id.dataEntryDetailsFragment)
         }
     }
 
@@ -496,6 +513,7 @@ class AppEntriesFragmentTest {
     }
 
     @Test
+    @EnableFlags(FLAG_SOURCE_INFO_UI)
     fun clickOnSymptom_navigateToEntryDetailsFragment() {
         whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
         whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
@@ -505,6 +523,20 @@ class AppEntriesFragmentTest {
 
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.dataEntryDetailsFragment)
+        }
+    }
+
+    @Test
+    @DisableFlags(FLAG_SOURCE_INFO_UI)
+    fun clickOnSymptom_flagDisabled_doesNotNavigateToEntryDetailsFragment() {
+        whenever(viewModel.entries).thenReturn(MutableLiveData(With(FORMATTED_SYMPTOMS_LIST)))
+        whenever(viewModel.getEntriesList()).thenReturn(FORMATTED_SYMPTOMS_LIST.toMutableList())
+
+        launchAppEntriesFragmentWithNavigation(FitnessPermissionType.SYMPTOM_COUGH.name).use {
+            onView(withText("Mild cough")).perform(click())
+
+            assertThat(navHostController.currentDestination?.id)
+                .isNotEqualTo(R.id.dataEntryDetailsFragment)
         }
     }
 
