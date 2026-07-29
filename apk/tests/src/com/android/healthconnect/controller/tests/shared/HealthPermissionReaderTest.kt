@@ -59,6 +59,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
 import com.android.healthconnect.controller.tests.utils.UNSUPPORTED_TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.WEAR_TEST_APP_PACKAGE_NAME
+import com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT
 import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -218,20 +219,20 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     fun isRationalIntentDeclared_withIntent_returnsTrue() {
         assertThat(permissionReader.isRationaleIntentDeclared(TEST_APP_PACKAGE_NAME)).isTrue()
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     fun isRationalIntentDeclared_noIntent_returnsTrue() {
         assertThat(permissionReader.isRationaleIntentDeclared(UNSUPPORTED_TEST_APP_PACKAGE_NAME))
             .isFalse()
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_returnsSupportedApps() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -246,7 +247,7 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_replaceBodySensors_returnsSplitPermissionApps() =
         runTest {
@@ -266,7 +267,7 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_returnWithIsSystemApp() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -304,7 +305,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_returnsDistinctApps() = runTest {
         runWithShellPermissionIdentity(
@@ -318,7 +319,7 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(maxSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_doesNotReturnUnsupportedOrSplitPermissionApps() =
         runTest {
@@ -335,7 +336,7 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_handHeldDevices_doesNotReturnUnsupportedApps() = runTest {
         assumeFalse(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -350,7 +351,7 @@ class HealthPermissionReaderTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT)
     // TODO(b/516739915): Remove test app installation if test removal results in unused callers
     fun getAppsWithHealthPermissions_returnAppsRequestingHealthPermissions_wearDevices() = runTest {
         assumeTrue(context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH))
@@ -689,7 +690,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     fun getDeclaredHealthPermissions_sharedUid_aggregatesAcrossUid() {
         val pkg1 = "pkg1"
         val pkg2 = "pkg2"
@@ -706,7 +707,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     fun isRationaleIntentDeclared_sharedUid_returnsFalseIfAnyAppLacksIt() {
         val pkg1 = "pkg1"
         val pkg2 = "pkg2"
@@ -721,7 +722,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     fun getAppsWithHealthPermissions_sharedUid_selectiveVeto_hidesGroupIfIntentMissing() {
         val pkg1 = "pkg1"
         val pkg2 = "pkg2"
@@ -748,7 +749,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     fun getAppsWithHealthPermissions_sharedUid_selectiveVeto_hidesGroupIfPartnerLacksIntent() {
         val pkg1 = "pkg1"
         val pkg2 = "pkg2"
@@ -775,7 +776,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     fun getAppsWithHealthPermissions_sharedUid_inheritance_addsNonHealthApp() {
         val pkg1 = "pkg1"
         val pkg2 = "pkg2"
@@ -806,7 +807,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     fun getAppsWithHealthPermissions_sharedUid_systemAppExemption_showsAllPackages() {
         val systemPkg = "com.google.android.gms"
         val partnerPkg = "com.google.android.gms.partner"
@@ -870,7 +871,7 @@ class HealthPermissionReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT, Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT, Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun getValidHealthPermissions_sharedUid_aggregatesAcrossUid() {
         val pkg1 = "pkg1"
         val pkg2 = "pkg2"

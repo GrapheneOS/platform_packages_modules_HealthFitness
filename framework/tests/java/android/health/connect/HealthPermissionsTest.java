@@ -40,6 +40,8 @@ import static android.health.connect.HealthPermissions.READ_VO2_MAX;
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 import static android.health.connect.HealthPermissions.isValidHealthPermission;
 
+import static com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT;
+
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
@@ -455,7 +457,7 @@ public class HealthPermissionsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void testGetDataCategoriesWithWritePermissions_sharedUid_aggregatesAcrossGroup()
             throws Exception {
         mPackageInfo1.packageName = "pkg1";

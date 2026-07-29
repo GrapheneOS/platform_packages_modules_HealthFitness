@@ -44,6 +44,8 @@ import static android.health.connect.HealthPermissions.WRITE_SYMPTOM_FATIGUE;
 import static android.health.connect.HealthPermissions.WRITE_SYMPTOM_HEADACHE;
 import static android.health.connect.HealthPermissions.WRITE_SYMPTOM_NAUSEA;
 
+import static com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
@@ -2489,7 +2491,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void fetchMatchingApps_sharedUid_candidateExcludesNonDeclaringPartner() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
 
@@ -2515,7 +2517,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void fetchMatchingApps_sharedUid_callerPartnersFilteredOut() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS));
 
