@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connectను ఉపయోగించి, ఈ డివైజ్‌లోని ఇతర యాప్‌లు లేదా డివైజ్‌ల నుండి డేటాను యాక్సెస్ చేయడానికి, <xliff:g id="APP_NAME">%1$s</xliff:g> యాప్‌ను అనుమతించండి. మీరు యాక్సెస్ ఇచ్చిన ఇతర యాప్‌లు కూడా ఈ డేటాను చదవగలవు."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"ఈ డేటాను సింక్ చేయగల యాప్‌లు"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ఈ డేటాను సింక్ చేయగల డివైజ్‌లు"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"రీడింగ్ యాప్‌లను కనెక్ట్ చేయండి"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"ఈ డివైజ్‌లోని డేటాను రీడ్ చేయగల మీ యాప్‌లను యాక్టివేట్ చేయండి."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"ఈ డేటాను రీడ్ చేయగల యాప్‌లు"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ఎనేబుల్ చేయడానికి డివైజ్ ప్రాధాన్యతలకు కొనసాగించండి"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"అన్ని <xliff:g id="APP_NAME">%1$s</xliff:g> అనుమతులను అనుమతించండి"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g>, మీ డేటాను వారి <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>లో ఎలా ఉపయోగిస్తారో తెలుసుకోండి."</string>

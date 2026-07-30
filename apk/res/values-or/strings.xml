@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Health Connectକୁ ବ୍ୟବହାର କରି ଏହି ଡିଭାଇସରେ ଥିବା ଅନ୍ୟ ଆପ୍ସ କିମ୍ବା ଡିଭାଇସରୁ ଡାଟା ପଢ଼ିବାକୁ <xliff:g id="APP_NAME">%1$s</xliff:g> ଆପକୁ ଅନୁମତି ଦିଅନ୍ତୁ। ଆପଣ ଆକ୍ସେସ ଦେଇଥିବା ଅନ୍ୟ ଆପ୍ସ ଦ୍ୱାରା ମଧ୍ୟ ଏହି ଡାଟାକୁ ପଢ଼ାଯାଇପାରିବ।"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"ଏହି ଡାଟାକୁ ସିଙ୍କ କରିପାରୁଥିବା ଆପ୍ସ"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ଏହି ଡାଟାକୁ ସିଙ୍କ କରିପାରୁଥିବା ଡିଭାଇସ"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"ରିଡିଂ ଆପ୍ସକୁ କନେକ୍ଟ କରନ୍ତୁ"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"ଏହି ଡିଭାଇସରୁ ଡାଟା ପଢ଼ିପାରୁଥିବା ଆପଣଙ୍କ ଆପ୍ସକୁ ସକ୍ରିୟ କରନ୍ତୁ।"</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"ଏହି ଡାଟାକୁ ପଢ଼ିପାରୁଥିବା ଆପ୍ସ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ସକ୍ଷମ କରିବାକୁ ଡିଭାଇସ ପସନ୍ଦଗୁଡ଼ିକରେ ଜାରି ରଖନ୍ତୁ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ସମସ୍ତ <xliff:g id="APP_NAME">%1$s</xliff:g> ଅନୁମତି ଦିଅନ୍ତୁ"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> ଆପଣଙ୍କ ଡାଟାକୁ କିପରି ଏହାର <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>ରେ ବ୍ୟବହାର କରେ ତାହା ଜାଣନ୍ତୁ।"</string>

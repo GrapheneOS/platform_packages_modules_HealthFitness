@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Geef de app <xliff:g id="APP_NAME">%1$s</xliff:g> toestemming om gegevens van andere apps of apparaten op dit apparaat te lezen via Health Connect. Deze gegevens kunnen ook worden gelezen door andere apps waaraan je toegang geeft."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Apps die deze gegevens kunnen synchroniseren"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Apparaten die deze gegevens kunnen synchroniseren"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Lees-apps koppelen"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Activeer de apps die de gegevens van dit apparaat kunnen lezen."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Apps die deze gegevens kunnen lezen"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Ga naar apparaatvoorkeuren om dit aan te zetten"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> alle rechten geven"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Meer informatie over hoe <xliff:g id="APP_NAME">%1$s</xliff:g> je gegevens gebruikt vind je in het <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>

@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"<xliff:g id="APP_NAME">%1$s</xliff:g> ਐਪ ਨੂੰ Health Connect ਦੀ ਵਰਤੋਂ ਕਰ ਕੇ ਇਸ ਡੀਵਾਈਸ \'ਤੇ ਹੋਰ ਐਪਾਂ ਜਾਂ ਡੀਵਾਈਸਾਂ ਤੋਂ ਡਾਟਾ ਪੜ੍ਹਨ ਦੀ ਆਗਿਆ ਦਿਓ। ਇਸ ਡਾਟੇ ਨੂੰ ਉਨ੍ਹਾਂ ਹੋਰ ਐਪਾਂ ਵੱਲੋਂ ਵੀ ਪੜ੍ਹਿਆ ਜਾ ਸਕਦਾ ਹੈ, ਜਿਨ੍ਹਾਂ ਨੂੰ ਤੁਸੀਂ ਪਹੁੰਚ ਦਿੱਤੀ ਹੈ।"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"ਇਸ ਡਾਟੇ ਨੂੰ ਸਿੰਕ ਕਰ ਸਕਣ ਵਾਲੀਆਂ ਐਪਾਂ"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ਇਸ ਡਾਟੇ ਨੂੰ ਸਿੰਕ ਕਰ ਸਕਣ ਵਾਲੇ ਡੀਵਾਈਸ"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"ਪੜ੍ਹਨ ਸੰਬੰਧੀ ਐਪਾਂ ਨੂੰ ਕਨੈਕਟ ਕਰੋ"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"ਆਪਣੀਆਂ ਉਨ੍ਹਾਂ ਐਪਾਂ ਨੂੰ ਕਿਰਿਆਸ਼ੀਲ ਕਰੋ, ਜੋ ਇਸ ਡੀਵਾਈਸ ਤੋਂ ਡਾਟਾ ਪੜ੍ਹ ਸਕਦੀਆਂ ਹਨ।"</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"ਇਸ ਡਾਟੇ ਨੂੰ ਪੜ੍ਹ ਸਕਣ ਵਾਲੀਆਂ ਐਪਾਂ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ਚਾਲੂ ਕਰਨ ਲਈ ਡੀਵਾਈਸ ਤਰਜੀਹਾਂ \'ਤੇ ਜਾਓ"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ਸਾਰੀਆਂ <xliff:g id="APP_NAME">%1$s</xliff:g> ਇਜਾਜ਼ਤਾਂ ਦਿਓ"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"<xliff:g id="APP_NAME">%1$s</xliff:g> ਵੱਲੋਂ ਤੁਹਾਡੇ ਡਾਟਾ ਦੀ ਵਰਤੋਂ ਕਰਨ ਦੇ ਤਰੀਕੇ ਬਾਰੇ ਜਾਣਨ ਲਈ, ਇਸਦੀ <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> ਪੜ੍ਹੋ।"</string>

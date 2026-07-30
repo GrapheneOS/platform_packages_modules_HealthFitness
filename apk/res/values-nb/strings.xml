@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"La appen <xliff:g id="APP_NAME">%1$s</xliff:g> lese data fra andre apper eller enheter på denne enheten via Health Connect. Disse dataene kan også leses av andre apper du gir tilgang."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Apper som kan synkronisere disse dataene"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Enheter som kan synkronisere disse dataene"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Koble til leseapper"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktiver appene dine som kan lese dataene fra denne enheten."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Apper som kan lese disse dataene"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Gå til enhetinnstillinger for å slå på"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Gi alle <xliff:g id="APP_NAME">%1$s</xliff:g>-tillatelser"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Finn ut hvordan <xliff:g id="APP_NAME">%1$s</xliff:g> bruker dataene dine, i <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>

@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Разрешете на приложението <xliff:g id="APP_NAME">%1$s</xliff:g> да чете данни от други приложения или устройства на това устройство чрез Health Connect. Тези данни могат да се четат и от други приложения, на които предоставите достъп."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Приложения, които могат да синхронизират тези данни"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Устройства, които могат да синхронизират тези данни"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Свързване на приложения с достъп за четене"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Активирайте приложенията, които могат да четат данните от това устройство."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Приложения, които могат да четат тези данни"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Продължете към предпочитанията за устройството, за да активирате"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Предоставяне на всички разрешения за <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Научете как <xliff:g id="APP_NAME">%1$s</xliff:g> използва данните ви, в <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> на приложението."</string>

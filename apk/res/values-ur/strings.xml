@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"‫Health Connect کا استعمال کر کے <xliff:g id="APP_NAME">%1$s</xliff:g> ایپ کو اس آلہ پر موجود دیگر ایپس یا آلات کا ڈیٹا پڑھنے کی اجازت دیں۔ یہ ڈیٹا ان دیگر ایپس کے ذریعے بھی پڑھا جا سکتا ہے جنہیں آپ رسائی فراہم کرتے ہیں۔"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"وہ ایپس جو اس ڈیٹا کو مطابقت پذیر بنا سکتی ہیں"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"وہ آلات جو اس ڈیٹا کو مطابقت پذیر بنا سکتے ہیں"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"پڑھنے کی ایپس کو منسلک کریں"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"اپنی ان ایپس کو فعال کریں جو اس آلہ سے ڈیٹا پڑھ سکتی ہیں۔"</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"وہ ایپس جو اس ڈیٹا کو پڑھ سکتی ہیں"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"فعال کرنے کے لیے آلہ کی ترجیحات پر جائیں"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"‫<xliff:g id="APP_NAME">%1$s</xliff:g> کی تمام اجازتوں کی اجازت دیں"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"جانیں کہ <xliff:g id="APP_NAME">%1$s</xliff:g> اپنے <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> میں آپ کا ڈیٹا کیسے استعمال کرتی ہے۔"</string>

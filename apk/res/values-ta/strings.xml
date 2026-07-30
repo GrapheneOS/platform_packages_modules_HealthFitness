@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"இந்தச் சாதனத்திலுள்ள பிற ஆப்ஸ் அல்லது சாதனங்களின் தரவை Health Connect மூலம் படிக்க <xliff:g id="APP_NAME">%1$s</xliff:g> ஆப்ஸை அனுமதியுங்கள். நீங்கள் அணுகல் வழங்கும் பிற ஆப்ஸாலும் இந்தத் தரவைப் படிக்க முடியும்."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"இந்தத் தரவை ஒத்திசைக்கக்கூடிய ஆப்ஸ்"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"இந்தத் தரவை ஒத்திசைக்கக்கூடிய சாதனங்கள்"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"படிக்கக்கூடிய ஆப்ஸை இணைத்தல்"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"இந்தச் சாதனத்தில் இருந்து தரவைப் படிக்கக்கூடிய ஆப்ஸைச் செயல்படுத்துங்கள்."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"இந்தத் தரவைப் படிக்கக்கூடிய ஆப்ஸ்"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"ஆன் செய்ய, சாதன விருப்பத்தேர்வுகளுக்குச் செல்லவும்"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"<xliff:g id="APP_NAME">%1$s</xliff:g> அனுமதிகள் அனைத்தையும் வழங்கும்"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"உங்கள் தரவை <xliff:g id="APP_NAME">%1$s</xliff:g> எப்படிப் பயன்படுத்துகிறது என்பதை அதன் <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> இல் தெரிந்துகொள்ளுங்கள்."</string>
