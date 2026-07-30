@@ -19,6 +19,7 @@ import android.app.Activity
 import android.content.Intent
 import android.health.connect.HealthConnectManager.EXTRA_EXERCISE_ROUTE
 import android.health.connect.HealthConnectManager.EXTRA_SESSION_ID
+import android.health.connect.common.DeviceUtils
 import android.health.connect.datatypes.ExerciseRoute
 import android.os.Bundle
 import android.util.Log
@@ -48,6 +49,7 @@ import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.boldAppName
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.RouteRequestElement
+import com.android.healthfitness.beta.Flags.deviceUtilsProfileFix
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -62,6 +64,7 @@ class RouteRequestActivity : Hilt_RouteRequestActivity() {
     }
 
     @Inject lateinit var appInfoReader: AppInfoReader
+    @Inject lateinit var deviceUtils: DeviceUtils
 
     @VisibleForTesting var dialog: AlertDialog? = null
 
@@ -85,6 +88,13 @@ class RouteRequestActivity : Hilt_RouteRequestActivity() {
         window.addSystemFlags(
             WindowManager.LayoutParams.SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS
         )
+
+        if (deviceUtilsProfileFix() && !deviceUtils.isHealthConnectFullyAvailable(this)) {
+            Log.e(TAG, "Health Connect is not available for this hardware, finishing.")
+            finishCancelled()
+            return
+        }
+
         if (sessionIdExtra == null || callingPackage == null) {
             Log.e(TAG, "Invalid Intent Extras, finishing.")
             finishCancelled()
