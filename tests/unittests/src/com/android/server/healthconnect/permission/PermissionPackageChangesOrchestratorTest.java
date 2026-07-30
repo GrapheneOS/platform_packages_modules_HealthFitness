@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.permission;
 
+import static com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -40,7 +42,6 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
@@ -212,7 +213,7 @@ public class PermissionPackageChangesOrchestratorTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void testPackageChanged_sharedUidSupportEnabled_groupIsCompliant_doesNotRevokePerms() {
         when(mComplianceEvaluator.isUidGroupCompliant(eq(SELF_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(true);
@@ -222,7 +223,7 @@ public class PermissionPackageChangesOrchestratorTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void testPackageChanged_sharedUidSupportEnabled_groupIsNonCompliant_revokesPerms() {
         when(mComplianceEvaluator.isUidGroupCompliant(eq(SELF_PACKAGE_NAME), eq(CURRENT_USER)))
                 .thenReturn(false);

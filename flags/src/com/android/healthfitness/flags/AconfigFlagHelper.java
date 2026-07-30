@@ -16,6 +16,7 @@
 
 package com.android.healthfitness.flags;
 
+import static com.android.healthfitness.beta.Flags.sharedUidSupport;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_CHANGELOGS_ROW_OFFSET;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
@@ -164,7 +165,7 @@ public final class AconfigFlagHelper {
 
     /** Returns a boolean indicating whether shared UID support is enabled. */
     public static boolean isSharedUidSupportEnabled() {
-        return Flags.sharedUidSupport();
+        return sharedUidSupport();
     }
 
     /** Returns a boolean indicating whether distance and calories from step tracking is enabled. */
