@@ -83,7 +83,6 @@ java_defaults {
         "androidx.test.rules",
         "androidx.test.monitor",
         "healthfitness-testing-unittest",
-        "HealthConnectPermissionsApis",
         "HealthConnectLibrary",
         "SettingsLibSettingsTheme",
         "kotlin-stdlib",
@@ -266,9 +265,6 @@ filegroup {
 android_test {
     name: "HealthConnectControllerExportTests",
     srcs: [":export-tests-srcs"],
-    static_libs: [
-        "HealthConnectExportApis",
-    ],
     defaults: ["health-connect-controller-tests-default"],
     manifest_values: {
         applicationId: "com.android.healthconnect.controller.tests.exportimport",
@@ -294,9 +290,6 @@ filegroup {
 android_test {
     name: "HealthConnectControllerHomePageAndOnboardingTests",
     srcs: [":home-and-onboarding-tests-srcs"],
-    static_libs: [
-        "HealthConnectOnboardingApis",
-    ],
     defaults: ["health-connect-controller-tests-default"],
     manifest_values: {
         applicationId: "com.android.healthconnect.controller.tests.home.and.onboarding",
@@ -337,9 +330,6 @@ filegroup {
 android_test {
     name: "HealthConnectControllerMigrationTests",
     srcs: [":migration-tests-srcs"],
-    static_libs: [
-        "HealthConnectMigrationApis",
-    ],
     defaults: ["health-connect-controller-tests-default"],
     manifest_values: {
         applicationId: "com.android.healthconnect.controller.tests.migration",
@@ -448,9 +438,6 @@ android_test {
     defaults: ["health-connect-controller-tests-default"],
     static_libs: [
         "SafetyCenterTests",
-        "HealthConnectMigrationApis",
-        "HealthConnectExportApis",
-        "HealthConnectOnboardingApis",
     ],
     test_suites: [
         "general-tests",
@@ -563,10 +550,6 @@ android_robolectric_test {
         "androidx.test.monitor",
         "framework-healthfitness.impl",
         "healthfitness-testing-unittest",
-        "HealthConnectPermissionsApis",
-        "HealthConnectOnboardingApis",
-        "HealthConnectMigrationApis",
-        "HealthConnectExportApis",
         "HealthConnectLibrary",
         "hilt_android_testing",
         "kotlinx_coroutines_test",
@@ -633,10 +616,6 @@ android_robolectric_test {
         "androidx.test.monitor",
         "framework-healthfitness.impl",
         "healthfitness-testing-unittest",
-        "HealthConnectPermissionsApis",
-        "HealthConnectOnboardingApis",
-        "HealthConnectMigrationApis",
-        "HealthConnectExportApis",
         "HealthConnectLibrary",
         "hilt_android_testing",
         "kotlinx_coroutines_test",
@@ -710,9 +689,6 @@ android_test {
     defaults: ["health-connect-controller-tests-default"],
     static_libs: [
         "SafetyCenterTests",
-        "HealthConnectMigrationApis",
-        "HealthConnectExportApis",
-        "HealthConnectOnboardingApis",
     ],
     test_suites: [
         "general-tests",

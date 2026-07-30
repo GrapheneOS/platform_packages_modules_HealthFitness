@@ -18,6 +18,8 @@ package com.android.server.healthconnect.permission;
 
 import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
 
+import static com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertFalse;
@@ -163,8 +165,7 @@ public class HealthConnectPermissionHelperTest {
                                     ? new String[] {pkg}
                                     : new String[] {TEST_PACKAGE_NAME};
                         });
-        when(mPackageManager.getPackageUid(
-                        anyString(), any(PackageManager.PackageInfoFlags.class)))
+        when(mPackageManager.getPackageUid(anyString(), any(PackageManager.PackageInfoFlags.class)))
                 .thenAnswer(
                         invocation -> {
                             String pkg = invocation.getArgument(0);
@@ -4538,7 +4539,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, Flags.FLAG_SHARED_UID_SUPPORT})
+    @EnableFlags({Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS, FLAG_SHARED_UID_SUPPORT})
     public void getHealthApps_inactiveAppWithData_returnsAsInactiveHealthApp()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
@@ -4740,7 +4741,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void grantHealthPermission_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -4784,7 +4785,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void grantHealthPermission_sharedUid_missingIntentOnEmptyPartner_fails()
             throws Exception {
         String app1 = "app1";
@@ -4830,7 +4831,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     public void grantHealthPermission_sharedUid_flagOff_standardBehavior() throws Exception {
         String app2 = "app2";
         PackageInfo info2 = new PackageInfo();
@@ -4852,7 +4853,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void revokeHealthPermission_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -4886,7 +4887,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void enforceSupportPermissionsUsageIntent_sharedUid_missingPartnerIntent_throws()
             throws Exception {
         String app1 = "app1";
@@ -4953,7 +4954,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getHealthApps_sharedUid_partnerAppInheritsStatus() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -5010,7 +5011,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPermissionFlags_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -5051,7 +5052,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getHealthPermissionsFlags_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -5092,7 +5093,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void setHealthPermissionsUserFixedFlagValue_sharedUid_routesToDeclarer()
             throws Exception {
         String app1 = "app1";
@@ -5133,7 +5134,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getHealthPermissionFlags_sharedUid_nonDeclarerDirectCall_doesNotThrow()
             throws Exception {
         String app1 = "app1";
@@ -5511,7 +5512,7 @@ public class HealthConnectPermissionHelperTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void revokeAllHealthPermissions_sharedUid_routesToDeclarer() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -5564,7 +5565,7 @@ public class HealthConnectPermissionHelperTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void shouldEnforcePermissionUsageIntent_standaloneSystemApp_shouldEnforce()
             throws PackageManager.NameNotFoundException {
         PackageInfo mockPackageInfo = new PackageInfo();
@@ -5589,7 +5590,7 @@ public class HealthConnectPermissionHelperTest {
 
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void grantHealthPermission_noIntent_sharedUid_withCompliantSystemApp() throws Exception {
         String app1 = "app1"; // requests permission, no intent support
         String app2 = "app2"; // system app, compliant (has intent support)

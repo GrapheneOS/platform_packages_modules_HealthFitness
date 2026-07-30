@@ -16,6 +16,7 @@
 
 package com.android.server.healthconnect.permission;
 
+import static com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT;
 import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY;
 import static com.android.server.healthconnect.permission.HealthConnectPermissionHelper.OLD_PERMISSIONS_RATIONALE;
 
@@ -116,7 +117,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_returnsAllApps() throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
                 Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT),
@@ -144,7 +145,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_returnsAllApps_sharedUid() throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
                 Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT),
@@ -176,7 +177,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_filtersImplicit_whenIncludeImplicitFalse()
             throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
@@ -207,7 +208,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatible_filtersImplicit_sharedUid() throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
                 Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT), Set.of());
@@ -241,7 +242,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatibleWithHealthConnect_includeImplicit_whenIncludeImplicitTrue()
             throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
@@ -272,7 +273,7 @@ public class PackageInfoUtilsTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getPackagesCompatible_includeImplicit_sharedUid() throws Exception {
         HealthPermissionsMocker.setHealthPermissionsCache(
                 Set.of(HealthPermissions.READ_HEIGHT, HealthPermissions.WRITE_HEIGHT), Set.of());
@@ -472,7 +473,7 @@ public class PackageInfoUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @EnableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getGrantedHealthPermissions_flagOn_checksDeclarerGrantStatus() throws Exception {
         String app1 = "app1";
         String app2 = "app2";
@@ -514,7 +515,7 @@ public class PackageInfoUtilsTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_SHARED_UID_SUPPORT)
+    @DisableFlags(FLAG_SHARED_UID_SUPPORT)
     public void getGrantedHealthPermissions_flagOff_standardBehavior() throws Exception {
         String app2 = "app2";
 

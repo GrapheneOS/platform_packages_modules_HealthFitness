@@ -16,154 +16,6 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-filegroup {
-    name: "healthConnectController-sources",
-    srcs: [
-        "src/**/*.java",
-        "src/**/*.kt",
-    ],
-    exclude_srcs: [
-        ":healthconnectController-permissions-apis",
-        ":healthconnectController-migration-apis",
-        ":healthconnectController-exportimport-apis",
-        ":healthconnectController-onboarding-apis",
-        ":healthConnectController-useCase",
-        "src/**/HealthConnectApplication.kt",
-    ],
-}
-
-filegroup {
-    name: "healthConnectController-useCase",
-    srcs: [
-        "src/com/android/healthconnect/controller/shared/usecase/**/*.kt",
-    ],
-}
-
-filegroup {
-    name: "healthconnectController-permissions-apis",
-    srcs: [
-        "src/com/android/healthconnect/controller/permissions/api/**/*.kt",
-    ],
-}
-
-filegroup {
-    name: "healthconnectController-migration-apis",
-    srcs: [
-        "src/com/android/healthconnect/controller/migration/api/**/*.kt",
-    ],
-}
-
-filegroup {
-    name: "healthconnectController-exportimport-apis",
-    srcs: [
-        "src/com/android/healthconnect/controller/exportimport/api/**/*.kt",
-    ],
-}
-
-filegroup {
-    name: "healthconnectController-onboarding-apis",
-    srcs: [
-        "src/com/android/healthconnect/controller/onboarding/api/**/*.kt",
-    ],
-}
-
-java_library {
-    name: "HealthConnectUseCase",
-    enable_ksp: true,
-    srcs: [":healthConnectController-useCase"],
-    sdk_version: "module_current",
-    min_sdk_version: "34",
-    static_libs: [
-        "androidx.test.espresso.idling-resource",
-        "kotlin-stdlib",
-        "hilt_android",
-    ],
-    kotlincflags: ["-Xjvm-default=all"],
-    apex_available: ["com.android.healthfitness"],
-    plugins: ["dagger2-compiler"],
-}
-
-java_library {
-    name: "HealthConnectPermissionsApis",
-    enable_ksp: true,
-    srcs: [":healthconnectController-permissions-apis"],
-    sdk_version: "module_current",
-    min_sdk_version: "34",
-    libs: [
-        "kotlin-annotations",
-        "framework-healthfitness.impl", // permissions ui needs access to healthfitness hidden apis.
-    ],
-    static_libs: [
-        "kotlin-stdlib",
-        "hilt_android",
-        "HealthConnectUseCase",
-    ],
-    kotlincflags: ["-Xjvm-default=all"],
-    apex_available: ["com.android.healthfitness"],
-    plugins: ["dagger2-compiler"],
-}
-
-java_library {
-    name: "HealthConnectMigrationApis",
-    enable_ksp: true,
-    srcs: [":healthconnectController-migration-apis"],
-    sdk_version: "module_current",
-    min_sdk_version: "34",
-    libs: [
-        "kotlin-annotations",
-        "framework-healthfitness.impl", // migration ui needs access to healthfitness hidden apis.
-    ],
-    static_libs: [
-        "kotlin-stdlib",
-        "hilt_android",
-        "kotlinx-coroutines-android",
-        "HealthConnectUseCase",
-    ],
-    kotlincflags: ["-Xjvm-default=all"],
-    apex_available: ["com.android.healthfitness"],
-}
-
-java_library {
-    name: "HealthConnectExportApis",
-    enable_ksp: true,
-    srcs: [":healthconnectController-exportimport-apis"],
-    sdk_version: "module_current",
-    min_sdk_version: "34",
-    libs: [
-        "kotlin-annotations",
-        "framework-healthfitness.impl", // export ui needs access to healthfitness hidden apis.
-    ],
-    static_libs: [
-        "androidx.test.espresso.idling-resource",
-        "kotlin-stdlib",
-        "hilt_android",
-        "kotlinx-coroutines-android",
-        "HealthConnectUseCase",
-    ],
-    kotlincflags: ["-Xjvm-default=all"],
-    apex_available: ["com.android.healthfitness"],
-}
-
-java_library {
-    name: "HealthConnectOnboardingApis",
-    enable_ksp: true,
-    srcs: [":healthconnectController-onboarding-apis"],
-    sdk_version: "module_current",
-    min_sdk_version: "34",
-    libs: [
-        "kotlin-annotations",
-        "framework-healthfitness.impl", // export ui needs access to healthfitness hidden apis.
-    ],
-    static_libs: [
-        "kotlin-stdlib",
-        "hilt_android",
-        "kotlinx-coroutines-android",
-        "HealthConnectUseCase",
-    ],
-    kotlincflags: ["-Xjvm-default=all"],
-    apex_available: ["com.android.healthfitness"],
-}
-
 // To generate HealthFitnessUiStatsLog for logging.
 // DO NOT CHANGE
 
@@ -188,7 +40,14 @@ android_app_certificate {
 android_library {
     name: "HealthConnectLibrary",
     enable_ksp: true,
-    srcs: [":healthConnectController-sources"],
+    manifest: "LibraryAndroidManifest.xml",
+    srcs: [
+        "src/**/*.java",
+        "src/**/*.kt",
+    ],
+    exclude_srcs: [
+        "src/**/HealthConnectApplication.kt",
+    ],
     visibility: [
         ":__subpackages__",
         "//vendor:__subpackages__",
@@ -207,11 +66,6 @@ android_library {
         "com.google.android.material_material",
         "healthfitness-aconfig-flags-lib",
         "healthfitness-mainline-beta-aconfig-flags-lib",
-        "HealthConnectPermissionsApis",
-        "HealthConnectMigrationApis",
-        "HealthConnectExportApis",
-        "HealthConnectOnboardingApis",
-        "HealthConnectUseCase",
         "SettingsLibSettingsTheme",
         "kotlin-stdlib",
         "kotlinx-coroutines-android",
@@ -317,21 +171,9 @@ android_app {
     preinstall_allowlist: ":preinstalled-packages-com.android.healthconnect.controller.xml",
     rename_resources_package: false,
     updatable: true,
-    additional_manifests: [
-        "HealthPermissionsManifest.xml",
-        "ManageHealthPermissionsManifest.xml",
-        "ManageHealthDataManifest.xml",
-        "StartCloudBackupAndRestoreSettingsManifest.xml",
-        "StartOnboardingManifest.xml",
-    ],
     certificate: ":com.android.healthconnect.controller.certificate",
     static_libs: [
         "HealthConnectLibrary",
-        "HealthConnectPermissionsApis",
-        "HealthConnectMigrationApis",
-        "HealthConnectExportApis",
-        "HealthConnectOnboardingApis",
-        "HealthConnectUseCase",
         "hilt_android",
     ],
     libs: [
@@ -349,7 +191,7 @@ android_app {
 
 android_library {
     name: "HealthConnectLibraryAndApplication",
-    enable_ksp: true,
+    manifest: "LibraryAndroidManifest.xml",
     srcs: ["src/**/HealthConnectApplication.kt"],
     static_libs: [
         "HealthConnectLibrary",
