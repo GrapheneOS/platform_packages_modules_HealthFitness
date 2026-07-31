@@ -21,23 +21,24 @@ import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.migration.HealthConnectMigrationUiState
 import android.os.OutcomeReceiver
+import com.android.healthconnect.controller.shared.usecase.requireAvailable
 import java.util.concurrent.Executor
 import javax.inject.Inject
 
-class HealthMigrationManagerImpl @Inject constructor(private val manager: HealthConnectManager) :
+class HealthMigrationManagerImpl @Inject constructor(private val manager: HealthConnectManager?) :
     HealthMigrationManager {
 
     override fun getHealthDataState(
         executor: Executor,
         callback: OutcomeReceiver<HealthConnectDataState, HealthConnectException>
     ) {
-        manager.getHealthConnectDataState(executor, callback)
+        manager.requireAvailable().getHealthConnectDataState(executor, callback)
     }
 
     override fun getHealthConnectMigrationUiState(
         executor: Executor,
         callback: OutcomeReceiver<HealthConnectMigrationUiState, HealthConnectException>
     ) {
-        manager.getHealthConnectMigrationUiState(executor, callback)
+        manager.requireAvailable().getHealthConnectMigrationUiState(executor, callback)
     }
 }

@@ -18,20 +18,22 @@ package com.android.healthconnect.controller.permissions.api
 
 import android.health.connect.HealthApp
 import android.health.connect.HealthConnectManager
+import com.android.healthconnect.controller.shared.usecase.requireAvailable
 import java.time.Instant
 import javax.inject.Inject
 
-class HealthPermissionManagerImpl @Inject constructor(private val manager: HealthConnectManager) :
+class HealthPermissionManagerImpl @Inject constructor(private val manager: HealthConnectManager?) :
     HealthPermissionManager {
+
     override fun getGrantedHealthPermissions(packageName: String): List<String> {
-        return manager.getGrantedHealthPermissions(packageName)
+        return manager.requireAvailable().getGrantedHealthPermissions(packageName)
     }
 
     override fun getHealthPermissionsFlags(
         packageName: String,
         permissions: List<String>,
     ): Map<String, Int> {
-        return manager.getHealthPermissionsFlags(packageName, permissions)
+        return manager.requireAvailable().getHealthPermissionsFlags(packageName, permissions)
     }
 
     override fun setHealthPermissionsUserFixedFlagValue(
@@ -39,44 +41,52 @@ class HealthPermissionManagerImpl @Inject constructor(private val manager: Healt
         permissions: List<String>,
         value: Boolean,
     ) {
-        manager.setHealthPermissionsUserFixedFlagValue(packageName, permissions, value)
+        manager
+            .requireAvailable()
+            .setHealthPermissionsUserFixedFlagValue(packageName, permissions, value)
     }
 
     override fun grantHealthPermission(packageName: String, permissionName: String) {
-        manager.grantHealthPermission(packageName, permissionName)
+        manager.requireAvailable().grantHealthPermission(packageName, permissionName)
     }
 
     override fun grantHealthPermissions(
         packageName: String,
         permissions: List<String>,
     ): List<String> {
-        return manager.grantHealthPermissions(packageName, permissions)
+        return manager.requireAvailable().grantHealthPermissions(packageName, permissions)
     }
 
     override fun getHealthApps(): List<HealthApp> {
-        return manager.getHealthApps()
+        return manager.requireAvailable().getHealthApps()
     }
 
     override fun isBodySensorSplitPermissionApp(packageName: String): Boolean {
-        return manager.isBodySensorSplitPermissionApp(packageName)
+        return manager.requireAvailable().isBodySensorSplitPermissionApp(packageName)
     }
 
     override fun revokeHealthPermission(packageName: String, permissionName: String) {
-        manager.revokeHealthPermission(packageName, permissionName, /* reason= */ "")
+        manager
+            .requireAvailable()
+            .revokeHealthPermission(packageName, permissionName, /* reason= */ "")
     }
 
     override fun revokeHealthPermissions(
         packageName: String,
         permissions: List<String>,
     ): List<String> {
-        return manager.revokeHealthPermissions(packageName, permissions, /* reason= */ "")
+        return manager
+            .requireAvailable()
+            .revokeHealthPermissions(packageName, permissions, /* reason= */ "")
     }
 
     override fun revokeAllHealthPermissions(packageName: String) {
-        manager.revokeAllHealthPermissions(packageName, /* reason= */ "")
+        manager.requireAvailable().revokeAllHealthPermissions(packageName, /* reason= */ "")
     }
 
     override fun loadStartAccessDate(packageName: String?): Instant? {
-        return packageName?.let { manager.getHealthDataHistoricalAccessStartDate(it) }
+        return packageName?.let {
+            manager.requireAvailable().getHealthDataHistoricalAccessStartDate(it)
+        }
     }
 }
