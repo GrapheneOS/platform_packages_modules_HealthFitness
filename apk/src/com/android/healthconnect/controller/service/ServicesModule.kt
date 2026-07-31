@@ -32,6 +32,6 @@ object HealthManagerModule {
     fun provideHealthConnectManager(@ApplicationContext context: Context): HealthConnectManager {
         val userHandle = Process.myUserHandle()
         val contextAsUser = context.createContextAsUser(userHandle, 0)
-        return requireNotNull(contextAsUser.getSystemService(HealthConnectManager::class.java))
+        return contextAsUser.getSystemService(HealthConnectManager::class.java)
     }
 }

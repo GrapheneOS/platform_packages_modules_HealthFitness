@@ -21,6 +21,7 @@ import android.database.MatrixCursor
 import android.health.connect.HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS
 import android.health.connect.HealthConnectManager.ACTION_MANAGE_HEALTH_DATA
 import android.health.connect.HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS
+import android.health.connect.common.DeviceUtilsImpl
 import android.provider.SearchIndexablesContract.COLUMN_INDEX_RAW_INTENT_ACTION
 import android.provider.SearchIndexablesContract.COLUMN_INDEX_RAW_INTENT_TARGET_PACKAGE
 import android.provider.SearchIndexablesContract.COLUMN_INDEX_RAW_KEY
@@ -81,7 +82,13 @@ class HealthConnectSearchIndexablesProvider : SearchIndexablesProvider() {
     }
 
     override fun queryNonIndexableKeys(projection: Array<out String>?): Cursor {
-        // Unused. Return empty cursor.
-        return MatrixCursor(NON_INDEXABLES_KEYS_COLUMNS)
+        val cursor = MatrixCursor(NON_INDEXABLES_KEYS_COLUMNS)
+        val ctx = context ?: return cursor
+        val deviceUtils = DeviceUtilsImpl()
+        if (!deviceUtils.isHealthConnectFullyAvailable(ctx)) {
+            cursor.addRow(arrayOf(INDEX_KEY_HOME))
+            cursor.addRow(arrayOf(INDEX_KEY_DATA))
+        }
+        return cursor
     }
 }

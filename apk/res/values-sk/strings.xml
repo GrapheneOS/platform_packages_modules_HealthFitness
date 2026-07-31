@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Povoľte aplikácii <xliff:g id="APP_NAME">%1$s</xliff:g> čítať údaje z iných aplikácií alebo zariadení v tomto zariadení pomocou Dát o zdraví. Tieto údaje budú môcť čítať aj iné aplikácie, ktorým udelíte prístup."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Aplikácie, ktoré môžu synchronizovať tieto údaje"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Zariadenia, ktoré môžu synchronizovať tieto údaje"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Pripojenie aplikácií na čítanie"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktivujte aplikácie, ktoré môžu čítať údaje z tohto zariadenia."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Aplikácie, ktoré môžu čítať tieto údaje"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Toto povolíte v nastaveniach zariadenia"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Povoliť všetky povolenia aplikácie <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Prečítajte si, ako aplikácia <xliff:g id="APP_NAME">%1$s</xliff:g> používa vaše údaje, v jej dokumente <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g>."</string>

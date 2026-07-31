@@ -29,7 +29,7 @@ import dagger.hilt.components.SingletonComponent
 class HealthPermissionManagerModule {
     @Provides
     fun providesHealthPermissionManager(
-        healthConnectManager: HealthConnectManager
+        healthConnectManager: HealthConnectManager?
     ): HealthPermissionManager {
         return HealthPermissionManagerImpl(healthConnectManager)
     }

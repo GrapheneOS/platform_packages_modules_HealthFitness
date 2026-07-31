@@ -21,9 +21,13 @@ import android.content.Context
 import android.content.Intent
 import android.health.connect.HealthConnectManager.EXTRA_EXERCISE_ROUTE
 import android.health.connect.HealthConnectManager.EXTRA_SESSION_ID
+import android.health.connect.common.DeviceUtils
 import android.health.connect.datatypes.ExerciseRoute
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.ExerciseSessionType
+import android.healthconnect.testing.unittest.FakeDeviceUtils
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import android.widget.Button
 import android.widget.LinearLayout
 import androidx.lifecycle.MutableLiveData
@@ -51,16 +55,21 @@ import com.android.healthconnect.controller.route.RouteRequestActivity
 import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
 import com.android.healthconnect.controller.tests.utils.TEST_APP
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME_2
+import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.getMetaData
 import com.android.healthconnect.controller.tests.utils.setLocale
+import com.android.healthconnect.controller.utils.DeviceInfoUtils
+import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
 import com.android.healthconnect.controller.utils.logging.DataRestoreElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.MigrationElement
 import com.android.healthconnect.controller.utils.logging.RouteRequestElement
+import com.android.healthfitness.beta.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -77,6 +86,7 @@ import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@UninstallModules(DeviceInfoUtilsModule::class)
 @ExperimentalCoroutinesApi
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -126,8 +136,11 @@ class RouteRequestActivityTest {
             .build()
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val setFlagsRule = SetFlagsRule()
     @BindValue val viewModel: ExerciseRouteViewModel = mock()
     @BindValue val migrationViewModel: MigrationViewModel = mock()
+    @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
+    @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     private lateinit var context: Context
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
 
@@ -158,6 +171,19 @@ class RouteRequestActivityTest {
     @After
     fun tearDown() {
         reset(healthConnectLogger)
+    }
+
+    @Test
+    @EnableFlags(FLAG_DEVICE_UTILS_PROFILE_FIX)
+    fun whenHealthConnectNotAvailable_finishesActivity() = runTest {
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(false)
+        val intent =
+            Intent(context, RouteRequestActivity::class.java).apply {
+                putExtra(EXTRA_SESSION_ID, "session_id")
+            }
+        launchActivityForResult<RouteRequestActivity>(intent).use { scenario ->
+            assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_CANCELED)
+        }
     }
 
     @Test

@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"Der <xliff:g id="APP_NAME">%1$s</xliff:g> App erlauben, auf diesem Gerät Daten aus anderen Apps oder Geräten über Health Connect zu lesen. Diese Daten können auch von anderen Apps gelesen werden, denen du Zugriff darauf gewährst."</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"Apps, die diese Daten synchronisieren können"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"Geräte, die diese Daten synchronisieren können"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"Apps mit Leseberechtigung verbinden"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"Aktiviere Apps, die Daten von diesem Gerät lesen können."</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"Apps, die diese Daten lesen können"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"Rufe zur Aktivierung die Geräteeinstellungen auf"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"Alle Berechtigungen für <xliff:g id="APP_NAME">%1$s</xliff:g> zulassen"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"Informationen dazu, wie <xliff:g id="APP_NAME">%1$s</xliff:g> deine Daten verwendet, findest du in der <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> dieser App."</string>
@@ -1102,7 +1099,7 @@
     <string name="auto_delete_off_toast" msgid="6530926709108821768">"Automatisches Löschen ist deaktiviert"</string>
     <string name="plus_n_matched_apps_format" msgid="5447899782883252148">"+<xliff:g id="COUNT">%s</xliff:g>"</string>
     <string name="priority_dialog_title" msgid="7360654442596118085">"App-Priorität festlegen"</string>
-    <string name="priority_dialog_message" msgid="6971250365335018184">"Wenn Daten vom Typ „<xliff:g id="DATA_TYPE">%s</xliff:g>“ von mehr als einer App hinzugefügt werden, priorisiert Health Connect die in dieser Liste an oberster Position aufgeführte App. Du kannst Apps per Drag-and-drop neu anordnen."</string>
+    <string name="priority_dialog_message" msgid="6971250365335018184">"Wenn Daten vom Typ „<xliff:g id="DATA_TYPE">%s</xliff:g>“ von mehr als einer App hinzugefügt werden, priorisiert Health Connect die in dieser Liste an oberster Position aufgeführte App. Du kannst Apps per Drag and Drop neu anordnen."</string>
     <string name="priority_dialog_positive_button" msgid="2503570694373675092">"Speichern"</string>
     <string name="action_drag_label_move_up" msgid="4221641798253080966">"Nach oben verschieben"</string>
     <string name="action_drag_label_move_down" msgid="3448000958912947588">"Nach unten verschieben"</string>

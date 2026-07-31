@@ -409,12 +409,9 @@
     <string name="matchmaking_screen_summary" msgid="252103453254608305">"អនុញ្ញាតឱ្យកម្មវិធី<xliff:g id="APP_NAME">%1$s</xliff:g>អានទិន្នន័យពីកម្មវិធី ឬឧបករណ៍ផ្សេងទៀតនៅលើឧបករណ៍នេះដោយប្រើ Health Connect។ កម្មវិធីផ្សេងទៀតដែលអ្នកផ្ដល់សិទ្ធិចូលប្រើក៏អាចអានទិន្នន័យនេះបានផងដែរ។"</string>
     <string name="matchmaking_screen_apps_category_title" msgid="8512041649876090322">"កម្មវិធីដែលអាចធ្វើ​សម​កាល​កម្មទិន្នន័យនេះ"</string>
     <string name="matchmaking_screen_devices_category_title" msgid="1866041904661763630">"ឧបករណ៍ដែលអាចធ្វើ​សម​កាល​កម្មទិន្នន័យនេះ"</string>
-    <!-- no translation found for matchmaking_screen_title_read_mode (3046297524108417266) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_summary_read_mode (3930945667306549214) -->
-    <skip />
-    <!-- no translation found for matchmaking_screen_apps_read_category_title (6050048749475585529) -->
-    <skip />
+    <string name="matchmaking_screen_title_read_mode" msgid="3046297524108417266">"ភ្ជាប់កម្មវិធីអាន"</string>
+    <string name="matchmaking_screen_summary_read_mode" msgid="3930945667306549214">"បើកដំណើរការកម្មវិធីរបស់អ្នកដែលអាចអានទិន្នន័យពីឧបករណ៍នេះ។"</string>
+    <string name="matchmaking_screen_apps_read_category_title" msgid="6050048749475585529">"កម្មវិធីដែលអាចអានទិន្នន័យនេះ"</string>
     <string name="matchmaking_screen_continue_to_device_preferences_to_enable" msgid="2917826310622439910">"បន្តទៅចំណូលចិត្តឧបករណ៍ ដើម្បីបើក"</string>
     <string name="matchmaking_allow_all_app_permissions_content_description" msgid="7450664840474294719">"ផ្ដល់ការអនុញ្ញាតទាំងអស់ឱ្យ <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
     <string name="app_privacy_policy_footer" msgid="5207153080695929800">"ស្វែងយល់អំពីរបៀបដែល <xliff:g id="APP_NAME">%1$s</xliff:g> ប្រើទិន្នន័យរបស់អ្នកនៅក្នុង <xliff:g id="PRIVACY_POLICY_LINK">%2$s</xliff:g> របស់កម្មវិធី។"</string>

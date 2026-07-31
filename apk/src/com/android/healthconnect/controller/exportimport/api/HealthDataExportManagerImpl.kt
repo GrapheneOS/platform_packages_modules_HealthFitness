@@ -22,32 +22,33 @@ import android.health.connect.exportimport.ExportImportDocumentProvider
 import android.health.connect.exportimport.ScheduledExportSettings
 import android.health.connect.exportimport.ScheduledExportStatus
 import android.os.OutcomeReceiver
+import com.android.healthconnect.controller.shared.usecase.requireAvailable
 import java.util.concurrent.Executor
 import javax.inject.Inject
 
 /** Implementation of the HealthExportManager interface. */
-class HealthDataExportManagerImpl @Inject constructor(private val manager: HealthConnectManager) :
+class HealthDataExportManagerImpl @Inject constructor(private val manager: HealthConnectManager?) :
     HealthDataExportManager {
 
     override fun getScheduledExportPeriodInDays(): Int {
-        return manager.scheduledExportPeriodInDays
+        return manager.requireAvailable().scheduledExportPeriodInDays
     }
 
     override fun configureScheduledExport(settings: ScheduledExportSettings) {
-        return manager.configureScheduledExport(settings)
+        return manager.requireAvailable().configureScheduledExport(settings)
     }
 
     override fun getScheduledExportStatus(
         executor: Executor,
         outcomeReceiver: OutcomeReceiver<ScheduledExportStatus, HealthConnectException>
     ) {
-        return manager.getScheduledExportStatus(executor, outcomeReceiver)
+        return manager.requireAvailable().getScheduledExportStatus(executor, outcomeReceiver)
     }
 
     override fun queryDocumentProviders(
         executor: Executor,
         outcomeReceiver: OutcomeReceiver<List<ExportImportDocumentProvider>, HealthConnectException>
     ) {
-        return manager.queryDocumentProviders(executor, outcomeReceiver)
+        return manager.requireAvailable().queryDocumentProviders(executor, outcomeReceiver)
     }
 }
