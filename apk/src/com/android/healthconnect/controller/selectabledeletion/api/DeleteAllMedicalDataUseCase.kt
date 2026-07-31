@@ -40,7 +40,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteAllMedicalDataUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val healthPermissionReader: HealthPermissionReader,
     private val medicalDataSourceReader: MedicalDataSourceReader,
     private val getHealthAppsUseCase: IGetHealthAppsUseCase,
@@ -48,6 +48,7 @@ constructor(
 ) : BaseUseCase<Unit, Unit>(dispatcher), IDeleteAllMedicalDataUseCase {
 
     override suspend fun execute(input: Unit) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         appsWithMedicalPermissions()
             .flatMap { medicalDataSourceReader.fromPackageName(it) }
             .forEach { dataSource ->

@@ -38,10 +38,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class HasFitnessDataUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, Boolean>(dispatcher), IHasFitnessDataUseCase {
     override suspend fun execute(input: Unit): Boolean {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             suspendCancellableCoroutine { continuation ->
                 healthConnectManager.queryAllRecordTypesInfo(

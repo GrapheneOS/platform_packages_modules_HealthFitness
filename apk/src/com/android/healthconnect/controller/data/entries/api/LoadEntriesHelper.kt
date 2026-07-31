@@ -76,7 +76,7 @@ constructor(
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
     private val healthDataEntryFormatter: HealthDataEntryFormatter,
     private val menstruationPeriodFormatter: MenstruationPeriodFormatter,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val dataSourceReader: MedicalDataSourceReader,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     private val timeSource: TimeSource = SystemTimeSource,
@@ -216,6 +216,9 @@ constructor(
             )
         val records =
             suspendCancellableCoroutine<ReadRecordsResponse<*>> { continuation ->
+                    checkNotNull(healthConnectManager) {
+                        "Health Connect is not available on this device"
+                    }
                     healthConnectManager.readRecords(
                         filter,
                         dispatcher.asExecutor(),
@@ -304,6 +307,9 @@ constructor(
             } ?: buildMedicalResourceRequest(medicalResourceType)
         val medicalResources =
             suspendCancellableCoroutine<ReadMedicalResourcesResponse> { continuation ->
+                    checkNotNull(healthConnectManager) {
+                        "Health Connect is not available on this device"
+                    }
                     healthConnectManager.readMedicalResources(
                         filter,
                         dispatcher.asExecutor(),

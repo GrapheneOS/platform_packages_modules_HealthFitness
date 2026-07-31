@@ -38,11 +38,12 @@ class LoadSymptomContributorAppsUseCase
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, List<AppMetadata>>(dispatcher), ILoadSymptomContributorAppsUseCase {
 
     override suspend fun execute(input: Unit): List<AppMetadata> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             suspendCancellableCoroutine { continuation ->
                 healthConnectManager.queryAllRecordTypesInfo(

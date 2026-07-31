@@ -35,13 +35,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteAllSymptomsDataFromInactiveAppUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<DeletionType.DeleteAllSymptomsDataFromInactiveApp, Unit>(dispatcher),
     IDeleteAllSymptomsDataFromInactiveAppUseCase {
 
     override suspend fun execute(input: DeletionType.DeleteAllSymptomsDataFromInactiveApp) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val deleteRequest =
             DeleteUsingFiltersRequest.Builder()
                 .addRecordType(SymptomRecord::class.java)

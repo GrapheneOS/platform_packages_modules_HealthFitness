@@ -44,13 +44,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class GetMatchingDataSourcesUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val appInfoReader: AppInfoReader,
     private val getMatchingDeviceDataSourcesUseCase: GetMatchingDeviceDataSourcesUseCase,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : BaseUseCase<GetMatchingDataSourcesInput, MatchingDataSources>(ioDispatcher) {
 
     override suspend fun execute(input: GetMatchingDataSourcesInput): MatchingDataSources {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val requestBuilder =
             MatchmakingRequest.Builder()
                 .addRecordTypes(input.recordTypes)

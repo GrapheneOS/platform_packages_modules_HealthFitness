@@ -29,7 +29,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 class GetCurrentDeviceIdUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, String>(dispatcher), IGetCurrentDeviceIdUseCase {
 
@@ -38,6 +38,7 @@ constructor(
     private var cachedDeviceId: String? = null
 
     override suspend fun execute(input: Unit): String {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         cachedDeviceId?.let {
             return it
         }

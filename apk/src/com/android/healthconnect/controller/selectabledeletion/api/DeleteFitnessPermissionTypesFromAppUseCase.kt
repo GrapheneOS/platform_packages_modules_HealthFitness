@@ -41,7 +41,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteFitnessPermissionTypesFromAppUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
@@ -51,6 +51,7 @@ constructor(
     data class Input(val packageName: String, val permissions: Set<FitnessPermissionType>)
 
     override suspend fun execute(input: Input) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val deleteRequest = DeleteUsingFiltersRequest.Builder()
 
         input.permissions.map { permission ->

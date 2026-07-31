@@ -37,11 +37,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteEntriesUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<DeleteEntries, Unit>(dispatcher), IDeleteEntriesUseCase {
 
     override suspend fun execute(input: DeleteEntries) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         if (input.idsToDataTypes.isEmpty()) {
             return
         }
@@ -88,6 +89,7 @@ constructor(
 
     private suspend fun deleteRecordsByFilterRequest(request: DeleteUsingFiltersRequest) {
         suspendCancellableCoroutine<Void?> { continuation ->
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             healthConnectManager.deleteRecords(
                 request,
                 dispatcher.asExecutor(),
@@ -98,6 +100,7 @@ constructor(
 
     private suspend fun deleteRecordsByIds(recordIdFilters: List<RecordIdFilter>) {
         suspendCancellableCoroutine<Void?> { continuation ->
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             healthConnectManager.deleteRecords(
                 recordIdFilters,
                 dispatcher.asExecutor(),

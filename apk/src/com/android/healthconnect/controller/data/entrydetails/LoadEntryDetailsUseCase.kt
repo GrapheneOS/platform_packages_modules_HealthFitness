@@ -33,18 +33,18 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-
 class LoadEntryDetailsUseCase
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val entryFormatter: HealthDataEntryFormatter,
     private val entryDetailsFormatter: HealthDataEntryDetailsFormatter,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<LoadDataEntryInput, List<FormattedEntry>>(dispatcher) {
 
     override suspend fun execute(input: LoadDataEntryInput): List<FormattedEntry> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val dataTypes = HealthPermissionToDatatypeMapper.getDataTypes(input.permissionType)
         val results = dataTypes.map { record -> readDataType(record, input.entryId) }.flatten()
         return if (results.isEmpty()) {
@@ -60,6 +60,9 @@ constructor(
         val filter = ReadRecordsRequestUsingIds.Builder(record).addId(id).build()
         val response =
             suspendCancellableCoroutine<ReadRecordsResponse<*>> { continuation ->
+                checkNotNull(healthConnectManager) {
+                    "Health Connect is not available on this device"
+                }
                 healthConnectManager.readRecords(
                     filter,
                     Runnable::run,

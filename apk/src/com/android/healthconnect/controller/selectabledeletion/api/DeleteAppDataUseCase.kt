@@ -41,7 +41,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteAppDataUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val medicalDataSourceReader: MedicalDataSourceReader,
     private val revokeAllHealthPermissionsUseCase: RevokeAllHealthPermissionsUseCase,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
@@ -54,6 +54,7 @@ constructor(
     )
 
     override suspend fun execute(input: Input) = coroutineScope {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val packageName = input.deleteAppData.packageName
 
         val deleteFitnessData = async {

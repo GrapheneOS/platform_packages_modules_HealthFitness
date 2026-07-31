@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 class MedicalDataSourceReader
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
     companion object {
@@ -44,6 +44,7 @@ constructor(
 
     suspend fun fromPackageName(packageName: String): List<MedicalDataSource> =
         withContext(dispatcher) {
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             val request = GetMedicalDataSourcesRequest.Builder().addPackageName(packageName).build()
             try {
                 val medicalDataSources =
@@ -63,6 +64,7 @@ constructor(
 
     suspend fun fromDataSourceId(dataSourceId: String): List<MedicalDataSource> =
         withContext(dispatcher) {
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             try {
                 val medicalDataSources =
                     suspendCancellableCoroutine<List<MedicalDataSource>> { continuation ->

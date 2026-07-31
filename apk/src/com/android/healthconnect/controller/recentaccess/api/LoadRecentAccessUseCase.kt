@@ -34,13 +34,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LoadRecentAccessUseCase
 @Inject
 constructor(
-    private val manager: HealthConnectManager,
+    private val manager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
     private val timeSource: TimeSource,
 ) : BaseUseCase<Unit, List<AccessLog>>(dispatcher), ILoadRecentAccessUseCase {
 
     /** Returns a list of apps that have recently accessed Health Connect */
     override suspend fun execute(input: Unit): List<AccessLog> {
+        checkNotNull(manager) { "Health Connect is not available on this device" }
         val accessLogs =
             suspendCancellableCoroutine<List<AccessLog>> { continuation ->
                 manager.queryAccessLogs(Runnable::run, continuation.asOutcomeReceiver())

@@ -30,7 +30,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class UpdateAutoDeleteUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Int, Unit>(dispatcher), IUpdateAutoDeleteUseCase {
 
@@ -40,6 +40,7 @@ constructor(
 
     /** Updates the stored auto-delete range. */
     override suspend fun execute(numberOfMonths: Int) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         suspendCancellableCoroutine<Void?> { continuation ->
             healthConnectManager.setRecordRetentionPeriodInDays(
                 numberOfMonths * DAYS_IN_MONTH,

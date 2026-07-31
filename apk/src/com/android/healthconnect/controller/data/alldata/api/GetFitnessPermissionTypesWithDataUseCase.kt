@@ -42,7 +42,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class GetFitnessPermissionTypesWithDataUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
@@ -50,6 +50,7 @@ constructor(
     IGetFitnessPermissionTypesWithDataUseCase {
 
     override suspend fun execute(input: Unit): List<PermissionTypesPerCategory> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
             suspendCancellableCoroutine { continuation ->
                 healthConnectManager.queryAllRecordTypesInfo(
