@@ -17,11 +17,10 @@
 
     <style name="Theme.HealthConnect" parent="Base.Theme.HealthConnect" />
 
-    <style name="ThemeOverlay.HealthConnect.ActionBar" parent="@*android:style/ThemeOverlay.DeviceDefault" />
+    <style name="ThemeOverlay.HealthConnect.ActionBar" parent="@style/ThemeOverlay.AppCompat.DayNight.ActionBar" />
 
     <style name="SettingsLibTheme.CollapsingToolbar.Expressive" parent="@style/Theme.Settings.MaterialComponents.DayNight.FocusRings">
         <item name="android:actionBarTheme">@style/ThemeOverlay.HealthConnect.ActionBar</item>
-        <item name="android:popupTheme">@*android:style/ThemeOverlay.DeviceDefault</item>
     </style>
 
     <style name="Theme.HealthConnect.Expressive" parent="Theme.SubSettingsBase.Expressive">
