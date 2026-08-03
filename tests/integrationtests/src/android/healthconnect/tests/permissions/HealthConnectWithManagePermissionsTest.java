@@ -138,7 +138,7 @@ public class HealthConnectWithManagePermissionsTest {
                 runWithShellPermissionIdentity(
                         () -> mContext.getSystemService(HealthConnectManager.class),
                         MANAGE_HEALTH_PERMISSIONS);
-        deleteAllStagedRemoteData();
+        deleteAllStagedRemoteData(mHealthConnectManager);
 
         mPackageManager = mContext.getPackageManager();
         for (String permission :
@@ -151,7 +151,7 @@ public class HealthConnectWithManagePermissionsTest {
 
     @After
     public void tearDown() throws InterruptedException {
-        deleteAllStagedRemoteData();
+        deleteAllStagedRemoteData(mHealthConnectManager);
     }
 
     @Test

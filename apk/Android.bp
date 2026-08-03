@@ -45,9 +45,6 @@ android_library {
         "src/**/*.java",
         "src/**/*.kt",
     ],
-    exclude_srcs: [
-        "src/**/HealthConnectApplication.kt",
-    ],
     visibility: [
         ":__subpackages__",
         "//vendor:__subpackages__",
@@ -163,7 +160,7 @@ android_app {
     defaults: [
         "HealthConnectController_optimized_defaults",
     ],
-    srcs: ["src/**/HealthConnectApplication.kt"],
+    srcs: ["src_app/**/*.kt"],
     sdk_version: "module_current",
     min_sdk_version: "34",
     privileged: true,
@@ -179,6 +176,7 @@ android_app {
     libs: [
         "framework-healthfitness.impl",
         "framework-annotations-lib",
+        "wear-sdk-latest-stubs",
     ],
     optional_uses_libs: [
         "wear-sdk",

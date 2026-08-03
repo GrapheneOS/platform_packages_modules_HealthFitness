@@ -42,6 +42,7 @@ import com.android.healthconnect.controller.shared.app.GetContributorAppInfoUseC
 import com.android.healthconnect.controller.shared.app.IGetContributorAppInfoUseCase
 import com.android.healthconnect.controller.shared.usecase.BaseUseCase
 import com.android.healthconnect.controller.shared.usecase.IoDispatcher
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -51,97 +52,50 @@ import kotlinx.coroutines.CoroutineDispatcher
 
 @Module
 @InstallIn(SingletonComponent::class)
-class UseCaseModule {
+interface UseCaseModule {
 
-    @Provides
-    fun providesLoadHealthPermissionAppsUseCase(
-        healthPermissionReader: HealthPermissionReader,
-        loadGrantedPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
-        getContributorAppInfoUseCase: GetContributorAppInfoUseCase,
-        queryRecentAccessUseCase: QueryRecentAccessLogsUseCase,
-        getHealthAppsUseCase: GetHealthAppsUseCase,
-        appInfoReader: AppInfoReader,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): ILoadHealthPermissionApps {
-        return LoadHealthPermissionApps(
-            healthPermissionReader,
-            loadGrantedPermissionsUseCase,
-            getContributorAppInfoUseCase,
-            queryRecentAccessUseCase,
-            getHealthAppsUseCase,
-            appInfoReader,
-            dispatcher,
-        )
-    }
-
-    @Provides
-    fun providesLoadAppPermissionsStatusUseCase(
-        loadGrantedHealthPermissionsUseCase: IGetGrantedHealthPermissionsUseCase,
-        healthPermissionReader: HealthPermissionReader,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): ILoadAppPermissionsStatusUseCase {
-        return LoadAppPermissionsStatusUseCase(
-            loadGrantedHealthPermissionsUseCase,
-            healthPermissionReader,
-            dispatcher,
-        )
-    }
-
-    @Provides
-    fun providesGetGrantedHealthPermissionsUseCase(
-        healthPermissionManager: HealthPermissionManager
-    ): IGetGrantedHealthPermissionsUseCase {
-        return GetGrantedHealthPermissionsUseCase(healthPermissionManager)
-    }
-
-    @Provides
-    fun providesQueryRecentAccessLogsUseCase(
-        healthConnectManager: HealthConnectManager,
-        healthPermissionReader: HealthPermissionReader,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): IQueryRecentAccessLogsUseCase {
-        return QueryRecentAccessLogsUseCase(
-            healthConnectManager,
-            healthPermissionReader,
-            dispatcher,
-        )
-    }
-
-    @Provides
-    fun providesGetContributorAppInfoUseCase(
-        healthConnectManager: HealthConnectManager,
-        @ApplicationContext context: Context,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): IGetContributorAppInfoUseCase {
-        return GetContributorAppInfoUseCase(healthConnectManager, context, dispatcher)
-    }
-
-    @Provides
-    fun providesLoadFitnessPermissionAppsUseCase(
+    @Binds
+    fun bindLoadFitnessPermissionAppsUseCase(
         useCase: LoadFitnessPermissionAppsUseCase
-    ): ILoadFitnessPermissionAppsUseCase {
-        return useCase
-    }
+    ): ILoadFitnessPermissionAppsUseCase
 
-    @Provides
-    fun providesUpdateExportSettingsUseCase(
-        healthDataExportManager: HealthDataExportManager,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): IUpdateExportSettingsUseCase {
-        return UpdateExportSettingsUseCase(healthDataExportManager, dispatcher)
-    }
-
-    @Provides
-    fun provideLoadOnboardingStateUseCase(
+    @Binds
+    fun bindLoadOnboardingStateUseCase(
         useCase: LoadOnboardingStateUseCase
-    ): BaseUseCase<Unit, OnboardingState> {
-        return useCase
-    }
+    ): BaseUseCase<Unit, OnboardingState>
 
-    @Provides
-    fun provideLoadMigrationRestoreStateUseCase(
+    @Binds
+    fun bindLoadMigrationRestoreStateUseCase(
         useCase: LoadMigrationRestoreStateUseCase
-    ): BaseUseCase<Unit, MigrationRestoreState> {
-        return useCase
-    }
+    ): BaseUseCase<Unit, MigrationRestoreState>
+
+    @Binds
+    fun bindLoadHealthPermissionAppsUseCase(
+        useCase: LoadHealthPermissionApps
+    ): ILoadHealthPermissionApps
+
+    @Binds
+    fun bindLoadAppPermissionsStatusUseCase(
+        useCase: LoadAppPermissionsStatusUseCase
+    ): ILoadAppPermissionsStatusUseCase
+
+    @Binds
+    fun bindGetGrantedHealthPermissionsUseCase(
+        useCase: GetGrantedHealthPermissionsUseCase
+    ): IGetGrantedHealthPermissionsUseCase
+
+    @Binds
+    fun bindQueryRecentAccessLogsUseCase(
+        useCase: QueryRecentAccessLogsUseCase
+    ): IQueryRecentAccessLogsUseCase
+
+    @Binds
+    fun bindGetContributorAppInfoUseCase(
+        useCase: GetContributorAppInfoUseCase
+    ): IGetContributorAppInfoUseCase
+
+    @Binds
+    fun bindUpdateExportSettingsUseCase(
+        useCase: UpdateExportSettingsUseCase
+    ): IUpdateExportSettingsUseCase
 }

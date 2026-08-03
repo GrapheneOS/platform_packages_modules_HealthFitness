@@ -21,6 +21,7 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.HealthPermissions.READ_EXERCISE_ROUTES
 import android.health.connect.HealthPermissions.READ_HEALTH_DATA_HISTORY
 import android.health.connect.HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND
+import android.health.connect.HealthPermissions.WRITE_DEVICE_UDI
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,11 +87,6 @@ class PermissionsRepository(context: Context) {
                                     nameId = R.string.background_read_permission,
                                     permissions = listOf(READ_HEALTH_DATA_IN_BACKGROUND),
                                 ),
-                                TreeNode(
-                                    nameId = R.string.write_device_udi_permission,
-                                    permissions =
-                                        listOf("android.permission.health.WRITE_DEVICE_UDI"),
-                                ),
                             ),
                     ),
                 ),
@@ -132,7 +128,8 @@ class PermissionsRepository(context: Context) {
     private fun isFitnessPermission(permission: String) =
         !(isMedicalPermission(permission) ||
             isAdditionalPermission(permission) ||
-            READ_EXERCISE_ROUTES == permission)
+            READ_EXERCISE_ROUTES == permission ||
+            WRITE_DEVICE_UDI == permission)
 
     private fun getDeclaredHealthPermissions(
         context: Context,
