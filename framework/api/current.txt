@@ -222,7 +222,7 @@ package android.health.connect {
     field public static final String READ_RESPIRATORY_RATE = "android.permission.health.READ_RESPIRATORY_RATE";
     field public static final String READ_RESTING_HEART_RATE = "android.permission.health.READ_RESTING_HEART_RATE";
     field public static final String READ_SEXUAL_ACTIVITY = "android.permission.health.READ_SEXUAL_ACTIVITY";
-    field @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public static final String READ_SKIN_TEMPERATURE = "android.permission.health.READ_SKIN_TEMPERATURE";
+    field public static final String READ_SKIN_TEMPERATURE = "android.permission.health.READ_SKIN_TEMPERATURE";
     field public static final String READ_SLEEP = "android.permission.health.READ_SLEEP";
     field public static final String READ_SPEED = "android.permission.health.READ_SPEED";
     field public static final String READ_STEPS = "android.permission.health.READ_STEPS";
@@ -328,7 +328,7 @@ package android.health.connect {
     field public static final String WRITE_RESPIRATORY_RATE = "android.permission.health.WRITE_RESPIRATORY_RATE";
     field public static final String WRITE_RESTING_HEART_RATE = "android.permission.health.WRITE_RESTING_HEART_RATE";
     field public static final String WRITE_SEXUAL_ACTIVITY = "android.permission.health.WRITE_SEXUAL_ACTIVITY";
-    field @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public static final String WRITE_SKIN_TEMPERATURE = "android.permission.health.WRITE_SKIN_TEMPERATURE";
+    field public static final String WRITE_SKIN_TEMPERATURE = "android.permission.health.WRITE_SKIN_TEMPERATURE";
     field public static final String WRITE_SLEEP = "android.permission.health.WRITE_SLEEP";
     field public static final String WRITE_SPEED = "android.permission.health.WRITE_SPEED";
     field public static final String WRITE_STEPS = "android.permission.health.WRITE_STEPS";
@@ -1983,7 +1983,7 @@ package android.health.connect.datatypes {
     field public static final int PROTECTION_USED_UNPROTECTED = 2; // 0x2
   }
 
-  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public final class SkinTemperatureRecord extends android.health.connect.datatypes.IntervalRecord {
+  public final class SkinTemperatureRecord extends android.health.connect.datatypes.IntervalRecord {
     method @Nullable public android.health.connect.datatypes.units.Temperature getBaseline();
     method @NonNull public java.util.List<android.health.connect.datatypes.SkinTemperatureRecord.Delta> getDeltas();
     method public int getMeasurementLocation();
@@ -1996,7 +1996,7 @@ package android.health.connect.datatypes {
     field @NonNull public static final android.health.connect.datatypes.AggregationType<android.health.connect.datatypes.units.TemperatureDelta> SKIN_TEMPERATURE_DELTA_MIN;
   }
 
-  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public static final class SkinTemperatureRecord.Builder {
+  public static final class SkinTemperatureRecord.Builder {
     ctor public SkinTemperatureRecord.Builder(@NonNull android.health.connect.datatypes.Metadata, @NonNull java.time.Instant, @NonNull java.time.Instant);
     method @NonNull public android.health.connect.datatypes.SkinTemperatureRecord build();
     method @NonNull public android.health.connect.datatypes.SkinTemperatureRecord.Builder clearEndZoneOffset();
@@ -2008,7 +2008,7 @@ package android.health.connect.datatypes {
     method @NonNull public android.health.connect.datatypes.SkinTemperatureRecord.Builder setStartZoneOffset(@NonNull java.time.ZoneOffset);
   }
 
-  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public static final class SkinTemperatureRecord.Delta {
+  public static final class SkinTemperatureRecord.Delta {
     ctor public SkinTemperatureRecord.Delta(@NonNull android.health.connect.datatypes.units.TemperatureDelta, @NonNull java.time.Instant);
     method @NonNull public android.health.connect.datatypes.units.TemperatureDelta getDelta();
     method @NonNull public java.time.Instant getTime();
@@ -2312,7 +2312,7 @@ package android.health.connect.datatypes.units {
     method public double getInCelsius();
   }
 
-  @FlaggedApi("com.android.healthconnect.flags.skin_temperature") public final class TemperatureDelta implements Comparable<android.health.connect.datatypes.units.TemperatureDelta> {
+  public final class TemperatureDelta implements Comparable<android.health.connect.datatypes.units.TemperatureDelta> {
     method public int compareTo(@NonNull android.health.connect.datatypes.units.TemperatureDelta);
     method @NonNull public static android.health.connect.datatypes.units.TemperatureDelta fromCelsius(double);
     method public double getInCelsius();
