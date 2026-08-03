@@ -74,3 +74,11 @@ flag {
     description: "Enables source info section in entry details and entry list clickability."
     bug: "538583915"
 }
+
+flag {
+    name: "show_health_permissions"
+    namespace: "com_android_healthfitness"
+    description: "Enables public ACTION_SHOW_HEALTH_PERMISSIONS intent for third-party app navigation and row highlighting."
+    bug: "542146418"
+    is_exported: true
+}

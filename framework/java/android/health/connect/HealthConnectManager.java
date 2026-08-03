@@ -28,6 +28,7 @@ import static android.health.connect.HealthPermissions.START_BACKUP_RESTORE_SETT
 import static android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA;
 import static android.health.connect.datatypes.RecordTypeSensitivity.SENSITIVE;
 
+import static com.android.healthfitness.beta.Flags.FLAG_SHOW_HEALTH_PERMISSIONS;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
@@ -278,6 +279,17 @@ public class HealthConnectManager {
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
     public static final String ACTION_REQUEST_HEALTH_PERMISSIONS =
             "android.health.connect.action.REQUEST_HEALTH_PERMISSIONS";
+
+    /**
+     * Activity action: Launch UI to show Health Connect permissions management screen.
+     *
+     * <p>Input: {@link android.content.Intent#EXTRA_PACKAGE_NAME} optional string extra to
+     * highlight a specific application in the connected apps list.
+     */
+    @FlaggedApi(FLAG_SHOW_HEALTH_PERMISSIONS)
+    @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
+    public static final String ACTION_SHOW_HEALTH_PERMISSIONS =
+            "android.health.connect.action.SHOW_HEALTH_PERMISSIONS";
 
     /**
      * Activity action: Launch UI to health connect home settings screen.
