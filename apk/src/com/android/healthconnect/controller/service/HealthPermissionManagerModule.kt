@@ -16,21 +16,16 @@
 
 package com.android.healthconnect.controller.service
 
-import android.health.connect.HealthConnectManager
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManagerImpl
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-class HealthPermissionManagerModule {
-    @Provides
-    fun providesHealthPermissionManager(
-        healthConnectManager: HealthConnectManager?
-    ): HealthPermissionManager {
-        return HealthPermissionManagerImpl(healthConnectManager)
-    }
+interface HealthPermissionManagerModule {
+    @Binds
+    fun bindHealthPermissionManager(impl: HealthPermissionManagerImpl): HealthPermissionManager
 }

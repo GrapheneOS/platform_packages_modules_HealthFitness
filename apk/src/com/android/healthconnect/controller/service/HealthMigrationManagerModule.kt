@@ -16,21 +16,15 @@
 
 package com.android.healthconnect.controller.service
 
-import android.health.connect.HealthConnectManager
 import com.android.healthconnect.controller.migration.api.HealthMigrationManager
 import com.android.healthconnect.controller.migration.api.HealthMigrationManagerImpl
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-class HealthMigrationManagerModule {
-    @Provides
-    fun providesHealthMigrationManager(
-        healthConnectManager: HealthConnectManager?
-    ): HealthMigrationManager {
-        return HealthMigrationManagerImpl(healthConnectManager)
-    }
+interface HealthMigrationManagerModule {
+    @Binds fun bindHealthMigrationManager(impl: HealthMigrationManagerImpl): HealthMigrationManager
 }

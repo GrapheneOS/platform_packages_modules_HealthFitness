@@ -18,8 +18,8 @@ package com.android.healthconnect.controller.utils
 
 import android.content.Context
 import android.widget.Toast
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
@@ -45,9 +45,6 @@ class ToastManagerImpl @Inject constructor() : ToastManager {
 
 @Module
 @InstallIn(SingletonComponent::class)
-class ToastManagerModule {
-    @Provides
-    fun provideToastManager(): ToastManager {
-        return ToastManagerImpl()
-    }
+interface ToastManagerModule {
+    @Binds fun bindToastManager(impl: ToastManagerImpl): ToastManager
 }
