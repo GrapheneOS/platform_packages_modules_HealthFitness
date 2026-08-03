@@ -3,5 +3,6 @@
     package="com.android.healthconnect.testapps.toolbox">
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <uses-permission android:name="android.permission.health.WRITE_DEVICE_UDI" />
 
 </manifest>
