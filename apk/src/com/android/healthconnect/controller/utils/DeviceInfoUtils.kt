@@ -14,6 +14,7 @@ import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.shared.HelpAndFeedbackFragment.Companion.FEEDBACK_INTENT_RESULT_CODE
 import com.android.healthconnect.controller.permissions.shared.HelpAndFeedbackFragment.Companion.USER_INITIATED_FEEDBACK_BUCKET_ID
 import com.android.settingslib.HelpUtils
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.EntryPoint
@@ -143,14 +144,13 @@ interface DeviceInfoUtilsEntryPoint {
 
 @Module
 @InstallIn(SingletonComponent::class)
-class DeviceInfoUtilsModule {
-    @Provides
-    fun providesDeviceInfoUtils(): DeviceInfoUtils {
-        return DeviceInfoUtilsImpl()
-    }
+interface DeviceInfoUtilsModule {
+    @Binds fun bindDeviceInfoUtils(impl: DeviceInfoUtilsImpl): DeviceInfoUtils
 
-    @Provides
-    fun providesDeviceUtils(): DeviceUtils {
-        return DeviceUtilsImpl()
+    companion object {
+        @Provides
+        fun providesDeviceUtils(): DeviceUtils {
+            return DeviceUtilsImpl()
+        }
     }
 }

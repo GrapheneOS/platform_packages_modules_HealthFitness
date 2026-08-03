@@ -20,8 +20,8 @@ package com.android.healthconnect.controller.shared.app
 
 import android.content.Context
 import android.content.res.Resources
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
@@ -48,9 +48,6 @@ class AppUtilsImpl @Inject constructor() : AppUtils {
 
 @Module
 @InstallIn(SingletonComponent::class)
-class AppUtilsModule {
-    @Provides
-    fun providesAppUtils(): AppUtils {
-        return AppUtilsImpl()
-    }
+interface AppUtilsModule {
+    @Binds fun bindAppUtils(impl: AppUtilsImpl): AppUtils
 }

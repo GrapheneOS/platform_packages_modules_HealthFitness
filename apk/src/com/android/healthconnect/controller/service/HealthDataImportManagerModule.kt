@@ -16,21 +16,16 @@
 
 package com.android.healthconnect.controller.service
 
-import android.health.connect.HealthConnectManager
 import com.android.healthconnect.controller.exportimport.api.HealthDataImportManager
 import com.android.healthconnect.controller.exportimport.api.HealthDataImportManagerImpl
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-class HealthDataImportManagerModule {
-    @Provides
-    fun providesHealthDataImportManager(
-        healthConnectManager: HealthConnectManager?
-    ): HealthDataImportManager {
-        return HealthDataImportManagerImpl(healthConnectManager)
-    }
+interface HealthDataImportManagerModule {
+    @Binds
+    fun bindHealthDataImportManager(impl: HealthDataImportManagerImpl): HealthDataImportManager
 }
