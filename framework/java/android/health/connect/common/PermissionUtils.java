@@ -355,6 +355,7 @@ public final class PermissionUtils {
             PackageManager packageManager, String packageName, Context context) {
         String[] packagesInUid = getPackagesWithSharedUid(packageManager, packageName);
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
+        Set<String> normalHealthPermissions = HealthPermissions.getNormalHealthPermissions();
         Set<String> allGranted = new ArraySet<>();
 
         for (String pkg : packagesInUid) {
@@ -369,6 +370,7 @@ public final class PermissionUtils {
                     for (int i = 0; i < info.requestedPermissions.length; i++) {
                         String perm = info.requestedPermissions[i];
                         if (healthPermissions.contains(perm)
+                                && !normalHealthPermissions.contains(perm)
                                 && (info.requestedPermissionsFlags[i]
                                                 & PackageInfo.REQUESTED_PERMISSION_GRANTED)
                                         != 0) {
