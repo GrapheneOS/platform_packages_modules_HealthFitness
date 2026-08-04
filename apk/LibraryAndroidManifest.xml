@@ -57,6 +57,7 @@
                 <action android:name="android.health.connect.action.HEALTH_HOME_SETTINGS" />
                 <action android:name="android.health.connect.action.MANAGE_HEALTH_DATA" />
                 <action android:name="android.health.connect.action.SYNC_MORE_APPS"/>
+                <action android:name="android.health.connect.action.SHOW_HEALTH_PERMISSIONS" />
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.DEFAULT" />

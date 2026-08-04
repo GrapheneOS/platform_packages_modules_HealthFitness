@@ -29,6 +29,7 @@ import com.android.healthconnect.controller.MainActivity
 import com.android.healthconnect.controller.data.DataManagementActivity
 import com.android.healthconnect.controller.onboarding.ConnectAppsOnboardingActivity
 import com.android.healthconnect.controller.utils.activity.EmbeddingUtils.maybeRedirectIntoTwoPaneSettings
+import com.android.healthfitness.beta.Flags.showHealthPermissions
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -74,6 +75,19 @@ class TrampolineActivity : Hilt_TrampolineActivity() {
                 }
                 HealthConnectManager.ACTION_SYNC_MORE_APPS -> {
                     Intent(this, ConnectAppsOnboardingActivity::class.java)
+                }
+                HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS -> {
+                    if (showHealthPermissions()) {
+                        Intent(this, MainActivity::class.java).apply {
+                            val packageName =
+                                intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME) ?: callingPackage
+                            if (!packageName.isNullOrEmpty()) {
+                                putExtra(Intent.EXTRA_PACKAGE_NAME, packageName)
+                            }
+                        }
+                    } else {
+                        Intent(this, MainActivity::class.java)
+                    }
                 }
                 else -> {
                     // Default to open Health Connect MainActivity
