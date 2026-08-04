@@ -16,13 +16,11 @@
 
 package android.health.connect.datatypes.units;
 
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 
 import java.util.Objects;
 
 /** Represents a unit of temperature difference. Supported units: Celsius */
-@FlaggedApi("com.android.healthconnect.flags.skin_temperature")
 public final class TemperatureDelta implements Comparable<TemperatureDelta> {
     private final double mInCelsius;
 
