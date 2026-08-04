@@ -3647,6 +3647,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_noApps_returnsEmptyList() {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
                 .thenReturn(List.of());
 
@@ -3659,6 +3660,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onNonWear_permissionWithoutIntent_filteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3689,6 +3691,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onNonWear_permissionWithIntent_notFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3715,6 +3718,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onWear_permissionWithoutIntent_notFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         PackageInfo app =
                 getMockPackageInfo(
@@ -3740,6 +3744,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_splitPermissionHrWithoutIntent_onNonWear_notFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.VANILLA_ICE_CREAM,
@@ -3770,6 +3775,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_splitPermissionHrWithoutIntent_onWear_notFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         PackageInfo app =
                 getMockPackageInfo(
@@ -3800,6 +3806,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_filtersNormalHealthPermissions()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         // WRITE_DEVICE_UDI is normal
         PackageInfo app =
                 getMockPackageInfo(
@@ -3824,6 +3831,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_fitnessStatus_none() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3870,6 +3878,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_fitnessStatus_declared() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3894,6 +3903,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_fitnessStatus_granted() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3916,6 +3926,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_medicalStatus_none() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3938,6 +3949,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_medicalStatus_declared() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3962,6 +3974,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_medicalStatus_granted() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -3984,6 +3997,7 @@ public class HealthConnectPermissionHelperTest {
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_additionalStatus_none() throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4007,6 +4021,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_additionalStatus_declared()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4034,6 +4049,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_additionalStatus_granted()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4062,6 +4078,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_withNewAndLegacyDefinition_returnsOnlyFitnessPermissionStatus()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4106,6 +4123,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_withOnlyLegacyDefinition_returnsLegacyPermissionStatus()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {}, new int[] {});
         app.packageName = "legacy_app";
@@ -4150,6 +4168,7 @@ public class HealthConnectPermissionHelperTest {
             getHealthApps_withLegacyDefinitionAndData_returnsLegacyPermissionStatusAndContributor()
                     throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {}, new int[] {});
         app.packageName = "legacy_app";
@@ -4199,6 +4218,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_hasNonUserSensitivePermission_setsIsSystemAppToTrue()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4225,6 +4245,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_hasOnlyUserSensitivePermissions_setsIsSystemAppToFalse()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4251,6 +4272,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_hasContributedData_setsContributedDataToTrue()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4280,6 +4302,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_hasNotContributedData_setsContributedDataToFalse()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4310,6 +4333,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onWear_onlyMedicalApp_notFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         PackageInfo app =
                 getMockPackageInfo(
@@ -4335,6 +4359,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_backgroundRead_noHealthRead_additionalStatusNone()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4371,6 +4396,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_backgroundRead_withFitnessRead_additionalStatusGranted()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4405,6 +4431,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_backgroundRead_withMedicalRead_additionalStatusGranted()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4440,6 +4467,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_readHistory_withFitnessRead_additionalStatusGranted()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4473,6 +4501,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_readHistory_noRead_additionalStatusNone()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4509,6 +4538,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_readHistory_withOnlyMedicalRead_additionalStatusNone()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
         PackageInfo app =
                 getMockPackageInfo(
                         Build.VERSION_CODES.BAKLAVA,
@@ -4543,6 +4573,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_inactiveAppWithData_returnsAsInactiveHealthApp()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
 
         // No compatible packages installed
         when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), anyBoolean()))
@@ -5190,6 +5221,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_isContributorAndNoPermissions_returnsHealthApp()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
 
         PackageInfo app =
                 getMockPackageInfo(Build.VERSION_CODES.BAKLAVA, new String[] {}, new int[] {});
@@ -5231,6 +5263,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_isCompatibleAndContributor_isNotAddedTwice()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
 
         PackageInfo app =
                 getMockPackageInfo(
@@ -5272,6 +5305,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_uninstalledContributorAndNoPermissions_returnsHealthApp()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
 
         String uninstalledApp = "uninstalled_contributor_app";
         // Simulate package not found on package manager (uninstalled)
@@ -5319,6 +5353,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_deviceContributor_isFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
 
         String deviceName = "com.android.healthconnect.phone.d926dbcda6b98307b9f0dad66e739530d";
 
@@ -5347,6 +5382,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onWear_nonSystemFitnessPermissionsFilteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         HealthPermissionsMocker.setHealthPermissionsCache(
                 HealthConnectManager.getHealthPermissions(mContext),
@@ -5391,6 +5427,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onWear_appWithMedicalPermissions_medicalStatusNone()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         HealthPermissionsMocker.setHealthPermissionsCache(
                 HealthConnectManager.getHealthPermissions(mContext),
@@ -5436,6 +5473,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onWear_backgroundReadWithValidForegroundPermission_kept()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         HealthPermissionsMocker.setHealthPermissionsCache(
                 HealthConnectManager.getHealthPermissions(mContext),
@@ -5481,6 +5519,7 @@ public class HealthConnectPermissionHelperTest {
     public void getHealthApps_onWear_backgroundReadWithoutValidForegroundPermission_filteredOut()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(true);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(true);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         HealthPermissionsMocker.setHealthPermissionsCache(
                 HealthConnectManager.getHealthPermissions(mContext),
