@@ -16,6 +16,10 @@
 
 package android.health.connect;
 
+import static com.android.healthconnect.flags.Flags.FLAG_BACKGROUND_READ;
+import static com.android.healthconnect.flags.Flags.FLAG_HISTORY_READ;
+import static com.android.healthconnect.flags.Flags.FLAG_READ_EXERCISE_ROUTES_ALL_ENABLED;
+import static com.android.healthconnect.flags.Flags.FLAG_TRAINING_PLANS;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
 import static com.android.healthfitness.flags.Flags.FLAG_CYCLE_PHASES_FLAG;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
@@ -174,7 +178,7 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi("com.android.healthconnect.flags.background_read")
+    @FlaggedApi(FLAG_BACKGROUND_READ)
     public static final String READ_HEALTH_DATA_IN_BACKGROUND =
             "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND";
 
@@ -183,7 +187,7 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi("com.android.healthconnect.flags.history_read")
+    @FlaggedApi(FLAG_HISTORY_READ)
     public static final String READ_HEALTH_DATA_HISTORY =
             "android.permission.health.READ_HEALTH_DATA_HISTORY";
 
@@ -248,7 +252,7 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi("com.android.healthconnect.flags.read_exercise_routes_all_enabled")
+    @FlaggedApi(FLAG_READ_EXERCISE_ROUTES_ALL_ENABLED)
     public static final String READ_EXERCISE_ROUTES =
             "android.permission.health.READ_EXERCISE_ROUTES";
 
@@ -508,7 +512,7 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi("com.android.healthconnect.flags.training_plans")
+    @FlaggedApi(FLAG_TRAINING_PLANS)
     public static final String READ_PLANNED_EXERCISE =
             "android.permission.health.READ_PLANNED_EXERCISE";
 

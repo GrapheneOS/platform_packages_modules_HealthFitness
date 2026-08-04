@@ -32,6 +32,7 @@ java_aconfig_library {
     apex_available: [
         "com.android.healthfitness",
     ],
+    defaults: ["framework-minus-apex-aconfig-java-defaults"],
     visibility: [
         "//packages/modules/HealthFitness:__subpackages__",
     ],

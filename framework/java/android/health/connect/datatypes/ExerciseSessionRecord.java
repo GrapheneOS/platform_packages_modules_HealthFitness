@@ -28,6 +28,8 @@ import android.annotation.Nullable;
 import android.health.connect.datatypes.validation.ExerciseSessionTypesValidation;
 import android.health.connect.internal.datatypes.ExerciseSessionRecordInternal;
 
+import com.android.healthconnect.flags.Flags;
+
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -191,7 +193,7 @@ public final class ExerciseSessionRecord extends IntervalRecord {
      * If not set, returns null.
      */
     @Nullable
-    @FlaggedApi("com.android.healthconnect.flags.training_plans")
+    @FlaggedApi(Flags.FLAG_TRAINING_PLANS)
     public String getPlannedExerciseSessionId() {
         return mPlannedExerciseSessionId;
     }
@@ -403,7 +405,7 @@ public final class ExerciseSessionRecord extends IntervalRecord {
 
         /** Sets the {@link PlannedExerciseSessionRecord} that this session was based upon. */
         @NonNull
-        @FlaggedApi("com.android.healthconnect.flags.training_plans")
+        @FlaggedApi(Flags.FLAG_TRAINING_PLANS)
         public Builder setPlannedExerciseSessionId(@Nullable String id) {
             mPlannedExerciseSessionId = id;
             return this;
