@@ -169,7 +169,6 @@ public class HealthPermissionCategory {
     public static final int RESTING_HEART_RATE = 34;
 
     /** Permission category for {SkinTemperature} */
-    @FlaggedApi("com.android.healthconnect.flags.skin_temperature")
     public static final int SKIN_TEMPERATURE = 39;
 
     /** Permission category for {PlannedExerciseSession} */

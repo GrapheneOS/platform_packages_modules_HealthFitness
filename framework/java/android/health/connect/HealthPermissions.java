@@ -500,7 +500,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi("com.android.healthconnect.flags.skin_temperature")
     public static final String READ_SKIN_TEMPERATURE =
             "android.permission.health.READ_SKIN_TEMPERATURE";
 
@@ -1301,7 +1300,6 @@ public final class HealthPermissions {
      *
      * <p>Protection level: dangerous.
      */
-    @FlaggedApi("com.android.healthconnect.flags.skin_temperature")
     public static final String WRITE_SKIN_TEMPERATURE =
             "android.permission.health.WRITE_SKIN_TEMPERATURE";
 

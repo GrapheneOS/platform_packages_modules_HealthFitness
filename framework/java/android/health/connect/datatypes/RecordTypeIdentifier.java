@@ -351,7 +351,6 @@ public final class RecordTypeIdentifier {
      */
     public static final int RECORD_TYPE_SLEEP_SESSION = 38;
 
-    @FlaggedApi("com.android.healthconnect.flags.skin_temperature")
     public static final int RECORD_TYPE_SKIN_TEMPERATURE = 39;
 
     /**

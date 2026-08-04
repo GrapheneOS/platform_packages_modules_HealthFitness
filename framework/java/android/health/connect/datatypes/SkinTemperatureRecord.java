@@ -22,7 +22,6 @@ import static android.health.connect.datatypes.validation.ValidationUtils.valida
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toList;
 
-import android.annotation.FlaggedApi;
 import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
@@ -53,7 +52,6 @@ import java.util.stream.Collectors;
  * temperature differences.
  */
 @Identifier(recordIdentifier = RECORD_TYPE_SKIN_TEMPERATURE)
-@FlaggedApi("com.android.healthconnect.flags.skin_temperature")
 public final class SkinTemperatureRecord extends IntervalRecord {
     /** Skin temperature measurement location unknown. */
     public static final int MEASUREMENT_LOCATION_UNKNOWN = 0;
