@@ -17,6 +17,8 @@
 package android.healthconnect.cts.ui.permissions
 
 import android.content.pm.PackageManager
+import android.health.connect.HealthPermissions.READ_BODY_FAT
+import android.health.connect.HealthPermissions.READ_HEIGHT
 import android.health.connect.HealthPermissions.WRITE_BODY_FAT
 import android.health.connect.HealthPermissions.WRITE_HEIGHT
 import android.healthconnect.cts.ui.HealthConnectBaseTest
@@ -80,6 +82,8 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
 
     @Test
     fun revokePermission_updatesAppPermissions() {
+        revokePermissionViaPackageManager(context, TEST_APP_PACKAGE_NAME, READ_BODY_FAT)
+        revokePermissionViaPackageManager(context, TEST_APP_PACKAGE_NAME, READ_HEIGHT)
         context.launchMainActivity {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
@@ -122,6 +126,8 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
 
     @Test
     fun revokeAllPermissionsForCategory_updatesAppPermissions() {
+        revokePermissionViaPackageManager(context, TEST_APP_PACKAGE_NAME, READ_BODY_FAT)
+        revokePermissionViaPackageManager(context, TEST_APP_PACKAGE_NAME, READ_HEIGHT)
         context.launchMainActivity {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
