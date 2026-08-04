@@ -121,6 +121,7 @@ class AppDataFragmentIntegrationTest {
     @BindValue lateinit var appInfoReader: AppInfoReader
     private lateinit var navHostController: TestNavHostController
     private lateinit var context: Context
+    private lateinit var targetContext: Context
     private val fakeGetCurrentDeviceIdUseCase =
         fakeUseCaseRule.watch(FakeGetCurrentDeviceIdUseCase())
 
@@ -139,6 +140,7 @@ class AppDataFragmentIntegrationTest {
         hiltRule.inject()
         Dispatchers.setMain(testDispatcher)
         context = InstrumentationRegistry.getInstrumentation().context
+        targetContext = InstrumentationRegistry.getInstrumentation().targetContext
         navHostController = TestNavHostController(context)
         appDataViewModel =
             AppDataViewModel(
@@ -170,10 +172,12 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use {
-                onView(withText("No data")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Data from Health Connect test app will show here"))
+                val expectedText =
+                    targetContext.getString(R.string.app_data_no_data_footer, TEST_APP_NAME)
+                onView(withText(targetContext.getString(R.string.no_data)))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
+                onView(withText(expectedText)).perform(scrollTo()).check(matches(isDisplayed()))
             }
     }
 
@@ -196,10 +200,12 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use {
-                onView(withText("No data")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Data from Pixel 9 will show here"))
+                val expectedText =
+                    targetContext.getString(R.string.device_data_no_data_footer, "Pixel 9")
+                onView(withText(targetContext.getString(R.string.no_data)))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
+                onView(withText(expectedText)).perform(scrollTo()).check(matches(isDisplayed()))
             }
     }
 
@@ -221,26 +227,77 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use {
-                onView(withText("Activity")).check(matches(isDisplayed()))
-                onView(withText("Distance")).check(matches(isDisplayed()))
-                onView(withText("Exercise")).check(matches(isDisplayed()))
-                onView(withText("Steps")).check(matches(isDisplayed()))
+                onView(withText(targetContext.getString(R.string.activity_category_uppercase)))
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.EXERCISE.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
 
-                onView(withText("Cycle tracking")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Menstruation")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Sexual activity"))
+                onView(
+                        withText(
+                            targetContext.getString(R.string.cycle_tracking_category_uppercase)
+                        )
+                    )
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(
+                                FitnessPermissionType.MENSTRUATION.upperCaseLabel()
+                            )
+                        )
+                    )
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(
+                                FitnessPermissionType.SEXUAL_ACTIVITY.upperCaseLabel()
+                            )
+                        )
+                    )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
 
-                onView(withText("Body measurements")).check(doesNotExist())
-                onView(withText("Nutrition")).check(doesNotExist())
-                onView(withText("Sleep")).check(doesNotExist())
-                onView(withText("Vitals")).check(doesNotExist())
-                onView(withText("Medical records")).check(doesNotExist())
-                onView(withText("Vaccines")).check(doesNotExist())
-                onView(withText("No data")).check(doesNotExist())
-                onView(withText("Data from Health Connect test app will show here"))
+                onView(
+                        withText(
+                            targetContext.getString(R.string.body_measurements_category_uppercase)
+                        )
+                    )
                     .check(doesNotExist())
+                onView(withText(targetContext.getString(R.string.nutrition_category_uppercase)))
+                    .check(doesNotExist())
+                onView(withText(targetContext.getString(R.string.sleep_category_uppercase)))
+                    .check(doesNotExist())
+                onView(withText(targetContext.getString(R.string.vitals_category_uppercase)))
+                    .check(doesNotExist())
+                onView(withText(targetContext.getString(R.string.medical_permissions)))
+                    .check(doesNotExist())
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .check(doesNotExist())
+                val expectedText =
+                    targetContext.getString(R.string.app_data_no_data_footer, TEST_APP_NAME)
+                onView(withText(targetContext.getString(R.string.no_data))).check(doesNotExist())
+                onView(withText(expectedText)).check(doesNotExist())
 
                 verify(healthConnectLogger, atLeast(1)).setPageId(PageName.APP_DATA_PAGE)
                 verify(healthConnectLogger).logPageImpression()
@@ -271,8 +328,18 @@ class AppDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                onView(withText("Steps")).check(matches(isDisplayed()))
-                onView(withText("Steps")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id)
@@ -302,8 +369,18 @@ class AppDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                onView(withText("Steps")).check(matches(isDisplayed()))
-                onView(withText("Steps")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.entriesFragment)
@@ -324,8 +401,18 @@ class AppDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                onView(withText("Vaccines")).check(matches(isDisplayed()))
-                onView(withText("Vaccines")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id)
@@ -347,8 +434,18 @@ class AppDataFragmentIntegrationTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                onView(withText("Vaccines")).check(matches(isDisplayed()))
-                onView(withText("Vaccines")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_NO_CHECKBOX)
                 assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.entriesFragment)
@@ -372,21 +469,54 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use {
-                onView(withText("Activity")).check(matches(isDisplayed()))
-                onView(withText("Distance")).check(matches(isDisplayed()))
-                onView(withText("Exercise")).check(matches(isDisplayed()))
+                onView(withText(targetContext.getString(R.string.activity_category_uppercase)))
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.EXERCISE.upperCaseLabel())
+                        )
+                    )
+                    .check(matches(isDisplayed()))
 
-                onView(withText("Medical records"))
+                onView(withText(targetContext.getString(R.string.medical_permissions)))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Vaccines")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
 
-                onView(withText("Steps")).check(doesNotExist())
-                onView(withText("Body measurements")).check(doesNotExist())
-                onView(withText("Cycle tracking")).check(doesNotExist())
-                onView(withText("No data")).check(doesNotExist())
-                onView(withText("Data from Health Connect test app will show here"))
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                        )
+                    )
                     .check(doesNotExist())
+                onView(
+                        withText(
+                            targetContext.getString(R.string.body_measurements_category_uppercase)
+                        )
+                    )
+                    .check(doesNotExist())
+                onView(
+                        withText(
+                            targetContext.getString(R.string.cycle_tracking_category_uppercase)
+                        )
+                    )
+                    .check(doesNotExist())
+                val expectedText =
+                    targetContext.getString(R.string.app_data_no_data_footer, TEST_APP_NAME)
+                onView(withText(targetContext.getString(R.string.no_data))).check(doesNotExist())
+                onView(withText(expectedText)).check(doesNotExist())
             }
     }
 
@@ -400,15 +530,32 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use {
-                onView(withText("Activity")).check(doesNotExist())
-                onView(withText("Distance")).check(doesNotExist())
+                onView(withText(targetContext.getString(R.string.activity_category_uppercase)))
+                    .check(doesNotExist())
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .check(doesNotExist())
 
-                onView(withText("Medical records"))
+                onView(withText(targetContext.getString(R.string.medical_permissions)))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Vaccines")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
 
-                onView(withText("Body measurements")).check(doesNotExist())
+                onView(
+                        withText(
+                            targetContext.getString(R.string.body_measurements_category_uppercase)
+                        )
+                    )
+                    .check(doesNotExist())
             }
     }
 
@@ -423,8 +570,12 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use { scenario ->
-                assertCheckboxNotShown("Distance")
-                assertCheckboxNotShown("Steps")
+                assertCheckboxNotShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxNotShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
 
                 scenario.onActivity { activity ->
                     val fragment = activity.supportFragmentManager.findFragmentByTag("")
@@ -432,8 +583,12 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
 
                 verify(healthConnectLogger).logImpression(AppDataElement.SELECT_ALL_BUTTON)
                 verify(healthConnectLogger, atLeast(2))
@@ -459,10 +614,20 @@ class AppDataFragmentIntegrationTest {
                 }
             )
             .use { scenario ->
-                assertCheckboxNotShown("Distance")
-                assertCheckboxNotShown("Steps")
-                assertCheckboxNotShown("Allergies")
-                assertCheckboxNotShown("Vaccines")
+                assertCheckboxNotShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxNotShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
+                assertCheckboxNotShown(
+                    targetContext.getString(
+                        MedicalPermissionType.ALLERGIES_INTOLERANCES.upperCaseLabel()
+                    )
+                )
+                assertCheckboxNotShown(
+                    targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                )
 
                 scenario.onActivity { activity ->
                     val fragment = activity.supportFragmentManager.findFragmentByTag("")
@@ -470,10 +635,20 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Allergies")
-                assertCheckboxShown("Vaccines")
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
+                assertCheckboxShown(
+                    targetContext.getString(
+                        MedicalPermissionType.ALLERGIES_INTOLERANCES.upperCaseLabel()
+                    )
+                )
+                assertCheckboxShown(
+                    targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
                 verify(healthConnectLogger).logImpression(AppDataElement.SELECT_ALL_BUTTON)
                 verify(healthConnectLogger, atLeast(4))
                     .logImpression(AppDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
@@ -497,13 +672,23 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                onView(withText("Distance")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .containsExactlyElementsIn(setOf(FitnessPermissionType.DISTANCE))
                 verify(healthConnectLogger)
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
-                onView(withText("Distance")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
             }
@@ -533,13 +718,24 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                onView(withText("Vaccines")).perform(scrollTo()).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .perform(scrollTo())
+                    .perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .containsExactlyElementsIn(setOf(MedicalPermissionType.VACCINES))
                 verify(healthConnectLogger)
                     .logInteraction(AppDataElement.PERMISSION_TYPE_BUTTON_WITH_CHECKBOX)
-                onView(withText("Vaccines")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value).isEmpty()
             }
@@ -562,9 +758,18 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
-                onView(withText("Distance")).perform(click())
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 onIdle()
 
                 scenario.recreate()
@@ -596,8 +801,12 @@ class AppDataFragmentIntegrationTest {
                         }
                     }
                 }
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
             }
     }
 
@@ -624,11 +833,30 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
-                assertCheckboxShown("Pregnancy")
-                onView(withText("Distance")).perform(click())
-                onView(withText("Pregnancy")).perform(scrollTo()).perform(click())
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(MedicalPermissionType.PREGNANCY.upperCaseLabel())
+                )
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(
+                                MedicalPermissionType.PREGNANCY.upperCaseLabel()
+                            )
+                        )
+                    )
+                    .perform(scrollTo())
+                    .perform(click())
                 onIdle()
 
                 scenario.recreate()
@@ -665,9 +893,15 @@ class AppDataFragmentIntegrationTest {
                         }
                     }
                 }
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
-                assertCheckboxShown("Pregnancy")
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(MedicalPermissionType.PREGNANCY.upperCaseLabel())
+                )
             }
     }
 
@@ -687,7 +921,7 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Select all")
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
             }
     }
 
@@ -715,7 +949,7 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Select all")
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
             }
     }
 
@@ -758,8 +992,8 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
+                onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                 onIdle()
 
                 scenario.onActivity { activity ->
@@ -844,8 +1078,8 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
+                onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                 onIdle()
 
                 scenario.onActivity { activity ->
@@ -905,14 +1139,14 @@ class AppDataFragmentIntegrationTest {
                     fragment.triggerDeletionState(DELETE)
                 }
                 onIdle()
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
+                onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .containsExactlyElementsIn(
                         setOf(FitnessPermissionType.DISTANCE, FitnessPermissionType.STEPS)
                     )
-                onView(withText("Select all")).perform(click())
+                onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                 onIdle()
 
                 scenario.onActivity { activity ->
@@ -969,8 +1203,8 @@ class AppDataFragmentIntegrationTest {
                         fragment.triggerDeletionState(DELETE)
                     }
                     onIdle()
-                    assertCheckboxShown("Select all")
-                    onView(withText("Select all")).perform(click())
+                    assertCheckboxShown(targetContext.getString(R.string.select_all))
+                    onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                     onIdle()
                     assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value)
                         .containsExactlyElementsIn(
@@ -981,7 +1215,7 @@ class AppDataFragmentIntegrationTest {
                                 MedicalPermissionType.VACCINES,
                             )
                         )
-                    onView(withText("Select all")).perform(click())
+                    onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                     onIdle()
 
                     scenario.onActivity { activity ->
@@ -1037,13 +1271,13 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
+                onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                 onIdle()
 
                 scenario.recreate()
                 onIdle()
-                onView(withText("Select all")).perform(scrollTo())
+                onView(withText(targetContext.getString(R.string.select_all))).perform(scrollTo())
                 scenario.onActivity { activity ->
                     val fragment =
                         activity.supportFragmentManager.findFragmentByTag("") as AppDataFragment
@@ -1061,8 +1295,12 @@ class AppDataFragmentIntegrationTest {
                         }
                     }
                 }
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Steps")
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                )
             }
     }
 
@@ -1092,13 +1330,14 @@ class AppDataFragmentIntegrationTest {
                     }
                     onIdle()
 
-                    assertCheckboxShown("Select all")
-                    onView(withText("Select all")).perform(click())
+                    assertCheckboxShown(targetContext.getString(R.string.select_all))
+                    onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                     onIdle()
 
                     scenario.recreate()
                     onIdle()
-                    onView(withText("Select all")).perform(scrollTo())
+                    onView(withText(targetContext.getString(R.string.select_all)))
+                        .perform(scrollTo())
                     scenario.onActivity { activity ->
                         val fragment =
                             activity.supportFragmentManager.findFragmentByTag("") as AppDataFragment
@@ -1119,10 +1358,20 @@ class AppDataFragmentIntegrationTest {
                             }
                         }
                     }
-                    assertCheckboxShown("Distance")
-                    assertCheckboxShown("Steps")
-                    assertCheckboxShown("Allergies")
-                    assertCheckboxShown("Vital signs")
+                    assertCheckboxShown(
+                        targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                    )
+                    assertCheckboxShown(
+                        targetContext.getString(FitnessPermissionType.STEPS.upperCaseLabel())
+                    )
+                    assertCheckboxShown(
+                        targetContext.getString(
+                            MedicalPermissionType.ALLERGIES_INTOLERANCES.upperCaseLabel()
+                        )
+                    )
+                    assertCheckboxShown(
+                        targetContext.getString(MedicalPermissionType.VITAL_SIGNS.upperCaseLabel())
+                    )
                 }
         }
 
@@ -1143,10 +1392,15 @@ class AppDataFragmentIntegrationTest {
                     fragment.triggerDeletionState(DELETE)
                 }
                 onIdle()
-                assertCheckboxShown("Select all")
-                onView(withText("Select all")).perform(click())
+                assertCheckboxShown(targetContext.getString(R.string.select_all))
+                onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                 onIdle()
-                onView(withText("Distance")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 onIdle()
                 scenario.onActivity { activity ->
                     val fragment =
@@ -1183,10 +1437,18 @@ class AppDataFragmentIntegrationTest {
                         fragment.triggerDeletionState(DELETE)
                     }
                     onIdle()
-                    assertCheckboxShown("Select all")
-                    onView(withText("Select all")).perform(click())
+                    assertCheckboxShown(targetContext.getString(R.string.select_all))
+                    onView(withText(targetContext.getString(R.string.select_all))).perform(click())
                     onIdle()
-                    onView(withText("Pregnancy")).perform(scrollTo()).perform(click())
+                    onView(
+                            withText(
+                                targetContext.getString(
+                                    MedicalPermissionType.PREGNANCY.upperCaseLabel()
+                                )
+                            )
+                        )
+                        .perform(scrollTo())
+                        .perform(click())
                     onIdle()
                     scenario.onActivity { activity ->
                         val fragment =
@@ -1217,11 +1479,27 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                assertCheckboxShown("Distance")
-                assertCheckboxShown("Menstruation")
-                onView(withText("Distance")).perform(click())
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                )
+                assertCheckboxShown(
+                    targetContext.getString(FitnessPermissionType.MENSTRUATION.upperCaseLabel())
+                )
+                onView(
+                        withText(
+                            targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                        )
+                    )
+                    .perform(click())
                 onIdle()
-                onView(withText("Menstruation")).perform(click())
+                onView(
+                        withText(
+                            targetContext.getString(
+                                FitnessPermissionType.MENSTRUATION.upperCaseLabel()
+                            )
+                        )
+                    )
+                    .perform(click())
                 onIdle()
                 scenario.onActivity { activity ->
                     val fragment =
@@ -1259,14 +1537,45 @@ class AppDataFragmentIntegrationTest {
                     }
                     onIdle()
 
-                    assertCheckboxShown("Distance")
-                    assertCheckboxShown("Menstruation")
-                    assertCheckboxShown("Social history")
-                    onView(withText("Distance")).perform(click())
+                    assertCheckboxShown(
+                        targetContext.getString(FitnessPermissionType.DISTANCE.upperCaseLabel())
+                    )
+                    assertCheckboxShown(
+                        targetContext.getString(FitnessPermissionType.MENSTRUATION.upperCaseLabel())
+                    )
+                    assertCheckboxShown(
+                        targetContext.getString(
+                            MedicalPermissionType.SOCIAL_HISTORY.upperCaseLabel()
+                        )
+                    )
+                    onView(
+                            withText(
+                                targetContext.getString(
+                                    FitnessPermissionType.DISTANCE.upperCaseLabel()
+                                )
+                            )
+                        )
+                        .perform(click())
                     onIdle()
-                    onView(withText("Menstruation")).perform(scrollTo()).perform(click())
+                    onView(
+                            withText(
+                                targetContext.getString(
+                                    FitnessPermissionType.MENSTRUATION.upperCaseLabel()
+                                )
+                            )
+                        )
+                        .perform(scrollTo())
+                        .perform(click())
                     onIdle()
-                    onView(withText("Social history")).perform(scrollTo()).perform(click())
+                    onView(
+                            withText(
+                                targetContext.getString(
+                                    MedicalPermissionType.SOCIAL_HISTORY.upperCaseLabel()
+                                )
+                            )
+                        )
+                        .perform(scrollTo())
+                        .perform(click())
                     onIdle()
                     scenario.onActivity { activity ->
                         val fragment =
@@ -1298,12 +1607,15 @@ class AppDataFragmentIntegrationTest {
                 }
                 onIdle()
 
-                onView(withText("All symptoms")).perform(scrollTo()).perform(click())
+                onView(withText(targetContext.getString(R.string.all_symptoms_uppercase_label)))
+                    .perform(scrollTo())
+                    .perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .contains(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
 
-                onView(withText("All symptoms")).perform(click())
+                onView(withText(targetContext.getString(R.string.all_symptoms_uppercase_label)))
+                    .perform(click())
                 onIdle()
                 assertThat(appDataViewModel.setOfPermissionTypesToBeDeleted.value)
                     .doesNotContain(FitnessPermissionType.SYMPTOM_ABDOMINAL_PAIN)
