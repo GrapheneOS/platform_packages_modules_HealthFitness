@@ -37,6 +37,8 @@ import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -60,6 +62,7 @@ private const val DEVICE_DATA_PROVIDER_LABEL = "Device data provider label"
 private const val TEST_SYNTHETIC_PACKAGE =
     "com.android.healthconnect.watch.jae97b731dde83745b62b9111deee3456"
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class AppInfoReaderTest {
 
@@ -68,12 +71,16 @@ class AppInfoReaderTest {
     private val mockPackageManager = mock<PackageManager>()
     private val mockContext =
         mock<Context>() { on { getPackageManager() } doReturn mockPackageManager }
+    private val testDispatcher = UnconfinedTestDispatcher()
     private val getContributorAppInfoUseCase = FakeGetContributorAppInfoUseCase()
-    private val appInfoReader = AppInfoReader(mockContext, getContributorAppInfoUseCase)
+    private val appInfoReader =
+        AppInfoReader(mockContext, getContributorAppInfoUseCase, testDispatcher)
     private val emptyGetContributorAppInfoUseCase = FakeGetContributorAppInfoUseCase()
-    private val emptyInfoReader = AppInfoReader(mockContext, emptyGetContributorAppInfoUseCase)
+    private val emptyInfoReader =
+        AppInfoReader(mockContext, emptyGetContributorAppInfoUseCase, testDispatcher)
     private val mockUseCase = mock<IGetContributorAppInfoUseCase>()
-    private val appInfoReaderWithMockUseCase = AppInfoReader(mockContext, mockUseCase)
+    private val appInfoReaderWithMockUseCase =
+        AppInfoReader(mockContext, mockUseCase, testDispatcher)
 
     @Before
     fun setup() {
@@ -467,56 +474,54 @@ class AppInfoReaderTest {
 
     @Test
     @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
-    fun getAppMetadata_concurrentCalls_invokesUseCaseOnlyOnce() = runBlocking {
-        mockPackageManager.stub {
-            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doThrow
-                NameNotFoundException()
+    fun getAppMetadata_concurrentCalls_invokesUseCaseOnlyOnce() =
+        runTest(testDispatcher) {
+            mockPackageManager.stub {
+                on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doThrow
+                    NameNotFoundException()
+            }
+            val appMetadata =
+                AppMetadata(packageName = PACKAGE_NAME, appName = STORED_LABEL, icon = null)
+
+            whenever(mockUseCase.invoke()).thenAnswer { mapOf(PACKAGE_NAME to appMetadata) }
+
+            val deferred1 = async { appInfoReaderWithMockUseCase.getAppMetadata(PACKAGE_NAME) }
+            val deferred2 = async { appInfoReaderWithMockUseCase.getAppMetadata(PACKAGE_NAME) }
+
+            val result1 = deferred1.await()
+            val result2 = deferred2.await()
+
+            verify(mockUseCase, times(1)).invoke()
+            assertThat(result1).isEqualTo(appMetadata)
+            assertThat(result2).isEqualTo(appMetadata)
         }
-        val appMetadata =
-            AppMetadata(packageName = PACKAGE_NAME, appName = STORED_LABEL, icon = null)
-
-        whenever(mockUseCase.invoke()).thenAnswer {
-            Thread.sleep(100)
-            mapOf(PACKAGE_NAME to appMetadata)
-        }
-
-        val deferred1 = async { appInfoReaderWithMockUseCase.getAppMetadata(PACKAGE_NAME) }
-        val deferred2 = async { appInfoReaderWithMockUseCase.getAppMetadata(PACKAGE_NAME) }
-
-        val result1 = deferred1.await()
-        val result2 = deferred2.await()
-
-        verify(mockUseCase, times(1)).invoke()
-        assertThat(result1).isEqualTo(appMetadata)
-        assertThat(result2).isEqualTo(appMetadata)
-    }
 
     @Test
     @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
-    fun getAppMetadata_concurrentCalls_invokesPackageManagerOnlyOnce(): Unit = runBlocking {
-        val applicationInfo =
-            ApplicationInfo().apply {
-                packageName = PACKAGE_NAME
-                enabled = true
-            }
-        mockPackageManager.stub {
-            on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doAnswer
-                {
-                    Thread.sleep(100)
-                    applicationInfo
+    fun getAppMetadata_concurrentCalls_invokesPackageManagerOnlyOnce(): Unit =
+        runTest(testDispatcher) {
+            val applicationInfo =
+                ApplicationInfo().apply {
+                    packageName = PACKAGE_NAME
+                    enabled = true
                 }
-            on { getApplicationLabel(applicationInfo) } doReturn PACKAGE_MANAGER_LABEL
+            mockPackageManager.stub {
+                on { getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>()) } doAnswer
+                    {
+                        applicationInfo
+                    }
+                on { getApplicationLabel(applicationInfo) } doReturn PACKAGE_MANAGER_LABEL
+            }
+
+            val deferred1 = async { appInfoReader.getAppMetadata(PACKAGE_NAME) }
+            val deferred2 = async { appInfoReader.getAppMetadata(PACKAGE_NAME) }
+
+            deferred1.await()
+            deferred2.await()
+
+            verify(mockPackageManager, times(1))
+                .getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>())
         }
-
-        val deferred1 = async { appInfoReader.getAppMetadata(PACKAGE_NAME) }
-        val deferred2 = async { appInfoReader.getAppMetadata(PACKAGE_NAME) }
-
-        deferred1.await()
-        deferred2.await()
-
-        verify(mockPackageManager, times(1))
-            .getApplicationInfo(eq(PACKAGE_NAME), any<ApplicationInfoFlags>())
-    }
 
     private suspend fun assertRegularPackageIsCached() {
         // Arrange: Force fallback to use case and setup mock response

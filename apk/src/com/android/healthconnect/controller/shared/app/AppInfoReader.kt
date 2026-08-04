@@ -24,6 +24,7 @@ import android.content.pm.PackageManager.ApplicationInfoFlags
 import android.health.connect.device.SyntheticPackageNameMatcher
 import android.provider.Settings
 import com.android.healthconnect.controller.shared.Constants.DEVICE_DATA_PROVIDER_PACKAGE
+import com.android.healthconnect.controller.shared.usecase.IoDispatcher
 import com.android.healthconnect.controller.utils.isDevicePackage
 import com.android.healthfitness.flags.AconfigFlagHelper
 import com.android.healthfitness.flags.Flags.deviceDataProvidersApi
@@ -31,8 +32,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 @Singleton
 class AppInfoReader
@@ -40,6 +43,7 @@ class AppInfoReader
 constructor(
     @ApplicationContext private val context: Context,
     private val applicationsInfoUseCase: IGetContributorAppInfoUseCase,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     private val legacyCache = HashMap<String, AppMetadata>()
@@ -49,13 +53,12 @@ constructor(
     private val locks = ConcurrentHashMap<String, Mutex>()
     private val contributorAppsLock = Mutex()
 
-    suspend fun getAppMetadata(packageName: String): AppMetadata {
-        return if (AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
-            newGetAppMetadata(packageName)
+    suspend fun getAppMetadata(packageName: String): AppMetadata =
+        if (AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
+            dispatchedNewGetAppMetadata(packageName)
         } else {
             legacyGetAppMetadata(packageName)
         }
-    }
 
     suspend fun legacyGetAppMetadata(packageName: String): AppMetadata {
         legacyCache[packageName]?.let {
@@ -101,7 +104,10 @@ constructor(
         }
     }
 
-    suspend fun newGetAppMetadata(packageName: String): AppMetadata {
+    suspend fun dispatchedNewGetAppMetadata(packageName: String): AppMetadata =
+        withContext(ioDispatcher) { directNewGetAppMetadata(packageName) }
+
+    private suspend fun directNewGetAppMetadata(packageName: String): AppMetadata {
         val lock = locks.computeIfAbsent(packageName) { Mutex() }
         return lock.withLock {
             cache[packageName]?.let {
