@@ -261,15 +261,6 @@ flag {
 }
 
 flag {
-    name: "alcohol_consumption_db_changes"
-    namespace: "health_fitness_aconfig"
-    description: "Flag to update alcohol consumption db to new schema changes."
-    bug: "454020026"
-    is_fixed_read_only: false
-    is_exported: false
-}
-
-flag {
     # This flag should NEVER be turned on in prod / release for real users.
     # This flag turns on development only features to dump database content for debugging.
     name: "ddp_debug_util"
@@ -340,34 +331,12 @@ flag {
 }
 
 flag {
-    name: "ui_architecture_improvements"
-    namespace: "health_fitness_aconfig"
-    description: "Improves data flow in the UI layer and guards navigation to the updated screens."
-    bug: "481356187"
-}
-
-flag {
-    name: "entries_pagination"
-    namespace: "health_fitness_aconfig"
-    description: "Enables data pagination for entries screen."
-    bug: "384028690"
-}
-
-flag {
     name: "distance_and_calories_tracking_enabled"
     namespace: "health_fitness_aconfig"
     description: "Enables native distance and calories tracking within Health Connect"
     bug: "485496373"
     is_exported: false
 }
-
-flag {
-    name: "shared_uid_support"
-    namespace: "health_fitness_aconfig"
-    description: "Enables support for shared UID in Health Connect"
-    bug: "507335848"
-}
-
 
 flag {
     name: "app_info_reader_improvements"
@@ -391,25 +360,3 @@ flag {
     bug: "459388902"
 }
 
-flag {
-    name: "hc_toolbox_flagging_api"
-    namespace: "health_fitness_aconfig"
-    description: "enables viewing of flags in HC toolbox."
-    bug: "474079155"
-    is_exported: false
-}
-
-flag {
-    name: "hc_toolbox_read_only_test"
-    namespace: "health_fitness_aconfig"
-    description: "This is used to test the flags menu in HC toolbox."
-    bug: "474079155"
-    is_fixed_read_only: true
-}
-
-flag {
-    name: "hc_toolbox_test"
-    namespace: "health_fitness_aconfig"
-    description: "This is used to test the flags menu in HC toolbox."
-    bug: "474079155"
-}
