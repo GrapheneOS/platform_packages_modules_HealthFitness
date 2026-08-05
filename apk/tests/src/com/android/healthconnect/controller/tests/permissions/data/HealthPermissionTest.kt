@@ -201,6 +201,8 @@ class HealthPermissionTest {
     fun isFitnessPermission_whenNotFitnessPermission_returnsFalse() {
         val perm = AdditionalPermission(HealthPermissions.READ_EXERCISE_ROUTES)
         assertThat(isFitnessPermission(perm.toString())).isFalse()
+        assertThat(isFitnessPermission(HealthPermissions.WRITE_DEVICE_UDI)).isFalse()
+        assertThat(isFitnessPermission("Unsupported_permission")).isFalse()
     }
 
     @Test
@@ -215,6 +217,8 @@ class HealthPermissionTest {
         val perm = FitnessPermission.fromPermissionString(HealthPermissions.WRITE_SLEEP)
         assertThat(isFitnessReadPermission(perm)).isFalse()
         assertThat(isFitnessReadPermission(perm.toString())).isFalse()
+        assertThat(isFitnessReadPermission(HealthPermissions.WRITE_DEVICE_UDI)).isFalse()
+        assertThat(isFitnessReadPermission("Unsupported_permission")).isFalse()
     }
 
     @Test
@@ -229,5 +233,7 @@ class HealthPermissionTest {
         val perm = MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
         assertThat(isMedicalReadPermission(perm)).isFalse()
         assertThat(isMedicalReadPermission(perm.toString())).isFalse()
+        assertThat(isMedicalReadPermission(HealthPermissions.WRITE_DEVICE_UDI)).isFalse()
+        assertThat(isMedicalReadPermission("Unsupported_permission")).isFalse()
     }
 }

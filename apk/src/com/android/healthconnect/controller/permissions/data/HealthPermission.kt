@@ -35,13 +35,21 @@ sealed class HealthPermission : Serializable {
         }
 
         fun isFitnessReadPermission(permission: String): Boolean {
-            val healthPermission = fromPermissionString(permission)
-            return isFitnessReadPermission(healthPermission)
+            return try {
+                val healthPermission = fromPermissionString(permission)
+                isFitnessReadPermission(healthPermission)
+            } catch (exception: IllegalArgumentException) {
+                false
+            }
         }
 
         fun isMedicalReadPermission(permission: String): Boolean {
-            val healthPermission = fromPermissionString(permission)
-            return isMedicalReadPermission(healthPermission)
+            return try {
+                val healthPermission = fromPermissionString(permission)
+                isMedicalReadPermission(healthPermission)
+            } catch (exception: IllegalArgumentException) {
+                false
+            }
         }
 
         fun isFitnessReadPermission(permission: HealthPermission): Boolean {
@@ -73,7 +81,11 @@ sealed class HealthPermission : Serializable {
         }
 
         fun isFitnessPermission(permission: String): Boolean {
-            return !isAdditionalPermission(permission) && !isMedicalPermission(permission)
+            return try {
+                fromPermissionString(permission) is FitnessPermission
+            } catch (exception: IllegalArgumentException) {
+                false
+            }
         }
     }
 
