@@ -31,6 +31,7 @@ import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.data.formatters.ExerciseSessionFormatter
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.maybeShowWhatsNewDialog
@@ -53,7 +54,7 @@ import com.android.healthfitness.beta.Flags.deviceUtilsProfileFix
 import com.android.settingslib.widget.SettingsThemeHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 
 /** Request route activity for Health Connect. */
 @AndroidEntryPoint(FragmentActivity::class)
@@ -80,7 +81,6 @@ class RouteRequestActivity : Hilt_RouteRequestActivity() {
 
     private var requester: String? = null
     private var migrationRestoreState = MigrationUiState.UNKNOWN
-    private var sessionWithAttribution: SessionWithAttribution? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,22 +110,27 @@ class RouteRequestActivity : Hilt_RouteRequestActivity() {
         }
 
         viewModel.getExerciseWithRoute(sessionIdExtra!!)
-        runBlocking { requester = appInfoReader.getAppMetadata(callingPackageName).appName }
-        viewModel.exerciseSession.observe(this) { session ->
-            this.sessionWithAttribution = session
-            setupRequestDialog(session, callingPackageName)
-        }
 
-        migrationViewModel.migrationState.observe(this) { migrationState ->
-            when (migrationState) {
-                is MigrationViewModel.MigrationFragmentState.WithData -> {
-                    maybeShowMigrationDialog(migrationState.migrationRestoreState)
-                    this.migrationRestoreState =
-                        migrationState.migrationRestoreState.migrationUiState
-                }
-                else -> {
-                    // do nothing
-                }
+        lifecycleScope.launch {
+            requester = appInfoReader.getAppMetadata(callingPackageName).appName
+
+            viewModel.exerciseSession.observe(this@RouteRequestActivity) { session ->
+                setupRequestDialog(session, callingPackageName)
+            }
+            migrationViewModel.migrationState.observe(this@RouteRequestActivity) { migrationState ->
+                handleMigrationState(migrationState)
+            }
+        }
+    }
+
+    private fun handleMigrationState(migrationState: MigrationViewModel.MigrationFragmentState) {
+        when (migrationState) {
+            is MigrationViewModel.MigrationFragmentState.WithData -> {
+                maybeShowMigrationDialog(migrationState.migrationRestoreState)
+                this.migrationRestoreState = migrationState.migrationRestoreState.migrationUiState
+            }
+            else -> {
+                // do nothing
             }
         }
     }
