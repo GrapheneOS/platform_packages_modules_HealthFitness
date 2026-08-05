@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/spacing_small"
             android:layout_marginTop="@dimen/spacing_normal"
-            android:maxLines="4"
+            android:maxLines="6"
             android:singleLine="false"
             android:textAlignment="?attr/alertDialogTitleTextAlignment"
             android:textAppearance="?attr/textAppearanceHeadline4" />
