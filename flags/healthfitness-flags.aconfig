@@ -49,6 +49,15 @@ flag {
 }
 
 flag {
+    name: "personal_health_record"
+    namespace: "health_fitness_aconfig"
+    description: "Flag for adding new PHR features."
+    bug: "329271826"
+    is_fixed_read_only: true
+    is_exported: true
+}
+
+flag {
     name: "phr_change_logs"
     namespace: "health_fitness_aconfig"
     description: "Enables PHR support in change logs API"
@@ -138,15 +147,6 @@ flag {
 }
 
 flag {
-    name: "personal_health_record"
-    namespace: "health_fitness_aconfig"
-    description: "Flag for adding new PHR features."
-    bug: "329271826"
-    is_fixed_read_only: true
-    is_exported: true
-}
-
-flag {
     name: "cloud_backup_and_restore"
     namespace: "health_fitness_aconfig"
     description: "Enables cloud B&R."
@@ -229,15 +229,6 @@ flag {
     namespace: "health_fitness_aconfig"
     description: "Support the Device FHIR Resource type in PHR."
     bug: "399727839"
-    is_fixed_read_only: true
-    is_exported: false
-}
-
-flag {
-    name: "phr_xhtml_validation"
-    namespace: "health_fitness_aconfig"
-    description: "Enable xhtml datatype validation in FHIR resources"
-    bug: "402780942"
     is_fixed_read_only: true
     is_exported: false
 }

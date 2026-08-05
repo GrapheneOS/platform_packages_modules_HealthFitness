@@ -36,7 +36,6 @@ import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.util.Xml;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.proto.R4FhirType;
 
 import org.xmlpull.v1.XmlPullParser;
@@ -171,9 +170,7 @@ public class FhirPrimitiveTypeValidator {
                 break;
             case R4_FHIR_TYPE_XHTML:
                 validateStringType(fieldObject, fullFieldName);
-                if (Flags.phrXhtmlValidation()) {
-                    validateXhtmlString((String) fieldObject, fullFieldName);
-                }
+                validateXhtmlString((String) fieldObject, fullFieldName);
                 break;
             default:
                 throw new IllegalStateException(
