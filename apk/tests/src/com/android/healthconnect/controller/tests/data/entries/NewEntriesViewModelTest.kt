@@ -46,7 +46,7 @@ import com.android.healthconnect.controller.tests.utils.*
 import com.android.healthconnect.controller.units.UnitPreferences
 import com.android.healthconnect.controller.utils.TimeSource
 import com.android.healthconnect.controller.utils.toInstant
-import com.android.healthfitness.flags.Flags
+import com.android.healthfitness.beta.Flags.FLAG_ENTRIES_PAGINATION
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -73,7 +73,7 @@ import org.mockito.kotlin.whenever
 @ExperimentalCoroutinesApi
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
-@EnableFlags(Flags.FLAG_ENTRIES_PAGINATION)
+@EnableFlags(FLAG_ENTRIES_PAGINATION)
 class NewEntriesViewModelTest {
 
     companion object {
