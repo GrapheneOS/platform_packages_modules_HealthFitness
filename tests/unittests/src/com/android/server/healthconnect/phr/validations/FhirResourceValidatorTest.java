@@ -26,7 +26,6 @@ import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSI
 import static android.healthconnect.testing.shared.phr.PhrDataFactory.FHIR_VERSION_R4B;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_RESOURCE;
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_XHTML_VALIDATION;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -1368,7 +1367,6 @@ public class FhirResourceValidatorTest {
                 immunizationJson, FHIR_RESOURCE_TYPE_IMMUNIZATION, FHIR_VERSION_R4);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidateFhirResource_narrativeHasInvalidXhtml_throws() throws JSONException {
         FhirResourceValidator validator = new FhirResourceValidator();

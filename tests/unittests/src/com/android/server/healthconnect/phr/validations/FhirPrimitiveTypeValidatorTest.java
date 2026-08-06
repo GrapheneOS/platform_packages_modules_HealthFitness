@@ -15,7 +15,6 @@
  */
 package com.android.server.healthconnect.phr.validations;
 
-import static com.android.healthfitness.flags.Flags.FLAG_PHR_XHTML_VALIDATION;
 import static com.android.server.healthconnect.phr.validations.FhirPrimitiveTypeValidator.validate;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_BOOLEAN;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_CANONICAL;
@@ -44,8 +43,6 @@ import android.healthconnect.testing.shared.phr.MedicationsBuilder;
 import android.healthconnect.testing.shared.phr.ObservationBuilder;
 import android.healthconnect.testing.shared.phr.PractitionerBuilder;
 import android.healthconnect.testing.shared.phr.ProcedureBuilder;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -1135,7 +1132,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains(STRING_TYPE_EXCEPTION_MESSAGE + "text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_containsDoctypeDeclaration_throws()
             throws JSONException {
@@ -1165,7 +1161,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml containing DOCTYPE declaration in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_containsProcessingInstruction_throws()
             throws JSONException {
@@ -1195,7 +1190,6 @@ public class FhirPrimitiveTypeValidatorTest {
                         "Found invalid xhtml containing processing instruction in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWithCDATA_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1224,22 +1218,7 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml containing CDATA section in field: text.div");
     }
 
-    @DisableFlags({FLAG_PHR_XHTML_VALIDATION})
-    @Test
-    public void testValidate_r4XhtmlInvalidMissingClosingTag_flagDisabled_succeeds()
-            throws JSONException {
-        JSONObject jsonObjectNarrative =
-                new JSONObject()
-                        .put("status", "generated")
-                        // Missing </p> closing tab
-                        .put(
-                                "div",
-                                "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Narrative</div>");
 
-        validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
-    }
-
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_missingClosingTag_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1261,7 +1240,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_mismatchingClosingTag_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1287,7 +1265,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_unquotedAttributeValue_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1313,7 +1290,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_unterminatedCharacterReference_throws()
             throws JSONException {
@@ -1339,7 +1315,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4Xhtml_unknownCharacterReference_succeeds() throws JSONException {
         // TODO (b/402780942) Right now unknown character references (such as html entity `&nbsp;`)
@@ -1358,7 +1333,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlInvalid_invalidCharacter_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1384,7 +1358,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlCharacterReference_succeeds() throws JSONException {
         // &#160; character reference resolves to a space, so should be valid
@@ -1402,7 +1375,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlNamespacePrefix_resolvesAndSucceeds() throws JSONException {
         // myprefix:p namespace prefix should resolve to the declared prefix
@@ -1420,7 +1392,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWithComment_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1437,7 +1408,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWithSelfClosingTag_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1454,7 +1424,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XhtmlWitOpenTagLeftAtEnd_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1480,7 +1449,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Missing closing tag for xhtml element in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlIllegalAttributeFormat_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1508,7 +1476,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .isEqualTo("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithDisallowedTag_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1537,7 +1504,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithIncorrectCase_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1564,7 +1530,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml containing disallowed element P in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithDisallowedAttribute_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1593,7 +1558,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlAllowedAttributeOnDifferentElement_throws()
             throws JSONException {
@@ -1626,7 +1590,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlAttributeAllowedOnAllElements_succeeds() throws JSONException {
         // The class attribute is allowed on all elements
@@ -1644,7 +1607,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsRelativeUri() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1687,7 +1649,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link containing '../' in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsHttpScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1704,7 +1665,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsHttpsScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1721,7 +1681,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsMailToScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1738,7 +1697,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLink_allowsTelScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1755,7 +1713,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkUnknownScheme_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1784,7 +1741,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkJavascriptScheme_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1813,7 +1769,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkInvalidUriChar_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1840,7 +1795,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link uri in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkImgLongDesc_doesNotAllowDataScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1869,7 +1823,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkAHref_doesNotAllowDataScheme() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1898,7 +1851,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkImgSrc_allowsDataScheme() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithImgSrc("data:image/png,ABCD");
@@ -1906,7 +1858,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkImgSrc_dataUrlMediaTypeNotCaseSensitive()
             throws JSONException {
@@ -1915,7 +1866,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_nonImageMediaType_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1936,7 +1886,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_svgMediaType_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -1957,7 +1906,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " data url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_svgMediaTypeWithParams_throws()
             throws JSONException {
@@ -1979,7 +1927,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " data url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_invalidUriFormat_throws() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithImgSrc("data://image/png;base64,ABCD");
@@ -2000,7 +1947,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_emptyMediaType_throws() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithImgSrc("data:,ABCD");
@@ -2020,7 +1966,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_emptyMediaTypeNoContent_throws()
             throws JSONException {
@@ -2041,7 +1986,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlImgSrcDataUrl_emptyMediaTypeNoParameters_throws()
             throws JSONException {
@@ -2062,7 +2006,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " url in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlNotStartingWithDiv_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2091,7 +2034,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " element");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithTwoRootElements_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2120,7 +2062,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml with more than one root element in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithUnterminatedEntityRefInPath_throws()
             throws JSONException {
@@ -2147,7 +2088,6 @@ public class FhirPrimitiveTypeValidatorTest {
         assertThat(exception).hasMessageThat().contains("Failed to parse xhtml in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithHtmlEntityRefInPath_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2176,7 +2116,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link due to `&` in the path in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlRelativeLinkWithAndInQueryParams_succeeds()
             throws JSONException {
@@ -2196,7 +2135,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithHtmlEntityColon_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2226,7 +2164,6 @@ public class FhirPrimitiveTypeValidatorTest {
                 .contains("Found invalid xhtml link due to `&` in the path in field: text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithUnicodeNumericCharRefColon_detectsDisallowedScheme()
             throws JSONException {
@@ -2258,7 +2195,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithHexaDecNumericCharRefColon_detectsDisallowedScheme()
             throws JSONException {
@@ -2290,7 +2226,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlLinkWithUrlEncodedColon_throws() throws JSONException {
         JSONObject jsonObjectNarrative =
@@ -2321,7 +2256,6 @@ public class FhirPrimitiveTypeValidatorTest {
                                 + " text.div");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithUnresolvedHtmlEntityInStyleAttr_throws()
             throws JSONException {
@@ -2341,7 +2275,6 @@ public class FhirPrimitiveTypeValidatorTest {
                         "Found invalid xhtml due to disallowed `&` in style attribute in field: ");
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithResolvedAmpersand_throws() throws JSONException {
         for (String styleString :
@@ -2366,7 +2299,6 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlWithResolvedAmpersandAndSpace_succeeds() throws JSONException {
         for (String styleString : List.of("&amp; ", "cssString&amp; ", "&amp; cssString&amp; ")) {
@@ -2376,7 +2308,6 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithEmptyString_succeeds() throws JSONException {
         JSONObject jsonObjectNarrative = buildNarrativeWithParagraphStyle("");
@@ -2384,7 +2315,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithDisallowedFunction_throws()
             throws JSONException {
@@ -2410,7 +2340,6 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithOpenParenAfterSymbol_throws()
             throws JSONException {
@@ -2435,7 +2364,6 @@ public class FhirPrimitiveTypeValidatorTest {
         }
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithAllowedFunction_succeeds()
             throws JSONException {
@@ -2444,7 +2372,6 @@ public class FhirPrimitiveTypeValidatorTest {
         validate(jsonObjectNarrative.get("div"), "text.div", R4_FHIR_TYPE_XHTML);
     }
 
-    @EnableFlags({FLAG_PHR_XHTML_VALIDATION})
     @Test
     public void testValidate_r4XHtmlStyleAttributeWithCssEncodedParentheses_throws()
             throws JSONException {
