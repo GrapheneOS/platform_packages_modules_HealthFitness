@@ -50,7 +50,10 @@ import android.health.connect.HealthPermissions.WRITE_SLEEP
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Build
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -86,6 +89,7 @@ import com.android.healthconnect.controller.service.HealthPermissionManagerModul
 import com.android.healthconnect.controller.tests.shared.BottomSheetIdlingResource
 import com.android.healthconnect.controller.tests.utils.BODY_SENSORS_TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.BODY_SENSORS_TEST_APP_PACKAGE_NAME
+import com.android.healthconnect.controller.tests.utils.CoroutineTestRule
 import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -94,11 +98,14 @@ import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.tests.utils.di.FakeHealthPermissionManager
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
+import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Ignore
@@ -109,6 +116,7 @@ import org.mockito.Mockito.any
 import org.mockito.Mockito.mock
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @UninstallModules(HealthPermissionManagerModule::class, DeviceInfoUtilsModule::class)
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -120,7 +128,9 @@ class PermissionsActivityTest {
     }
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
+    @get:Rule val coroutineTestRule = CoroutineTestRule()
     @get:Rule val checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule()
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     @BindValue val permissionManager: HealthPermissionManager = FakeHealthPermissionManager()
     @BindValue val deviceInfoUtils: DeviceInfoUtils = FakeDeviceInfoUtils()
@@ -374,7 +384,62 @@ class PermissionsActivityTest {
     }
 
     @Test
-    fun requestMedicalAndFitness_clickOnAllow_grantsMedical_showsFitness() {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestMedicalAndFitness_clickOnAllow_grantsMedical_showsFitness_flagsEnabled() = runTest {
+        val permissions =
+            arrayOf(
+                READ_MEDICAL_DATA_CONDITIONS,
+                READ_MEDICAL_DATA_VACCINES,
+                READ_ACTIVE_CALORIES_BURNED,
+                WRITE_EXERCISE,
+                WRITE_MEDICAL_DATA,
+            )
+        val startActivityIntent = getPermissionScreenIntent(permissions)
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_MEDICAL_DATA_VACCINES),
+        )
+
+        launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
+            registerBottomSheetIdlingResource(scenario)
+            onView(withId(androidx.preference.R.id.recycler_view))
+                .inRoot(isDialog())
+                .perform(scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText("Conditions"))))
+            onView(withText("Conditions"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .check(matches(isEnabled()))
+                .perform(click())
+            onIdle()
+
+            onView(withId(androidx.preference.R.id.recycler_view))
+                .inRoot(isDialog())
+                .perform(
+                    scrollTo<RecyclerView.ViewHolder>(
+                        hasDescendant(withText("Active calories burned"))
+                    )
+                )
+            onView(withText("Active calories burned"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+
+            assertThat(permissionManager.revokeHealthPermissionInvocations).isEqualTo(1)
+            assertThat(permissionManager.grantHealthPermissionInvocations).isEqualTo(2)
+            assertThat(permissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+                .containsExactlyElementsIn(
+                    listOf(READ_MEDICAL_DATA_VACCINES, READ_MEDICAL_DATA_CONDITIONS)
+                )
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestMedicalAndFitness_clickOnAllow_grantsMedical_showsFitness_flagsDisabled() {
         val permissions =
             arrayOf(
                 READ_MEDICAL_DATA_CONDITIONS,
