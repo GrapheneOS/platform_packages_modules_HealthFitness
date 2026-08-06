@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.healthconnect.controller.tests.newhome
+package com.android.healthconnect.controller.tests.home
 
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
@@ -91,7 +91,7 @@ class HomeViewModelTest {
     private val deviceUtils = FakeDeviceUtils()
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val loadMigrationRestoreStateUseCase = FakeLoadMigrationStateUseCase()
+    private val loadMigrationRestoreStateUseCase = FakeLoadMigrationStateUseCase(testDispatcher)
     private val loadScheduledExportStatusUseCase =
         fakeUseCaseRule.watch(FakeLoadScheduledExportStatusUseCase())
     private val loadOnboardingStateUseCase = fakeUseCaseRule.watch(FakeLoadOnboardingStateUseCase())
@@ -511,6 +511,57 @@ class HomeViewModelTest {
         assertThat(finalDialogState)
             .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
         assertPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN)
+    }
+
+    @Test
+    fun loadInitialData_afterDismissal_doesNotShowDialogAgain() = runTest {
+        setPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN, false)
+        loadMigrationRestoreStateUseCase.setMigrationState(
+            MigrationRestoreState(
+                migrationUiState = MigrationUiState.COMPLETE,
+                dataRestoreState = MigrationRestoreState.DataRestoreUiState.IDLE,
+                dataRestoreError = MigrationRestoreState.DataRestoreUiError.ERROR_NONE,
+            )
+        )
+
+        val (_, dialogState) = loadMigrationData()
+        assertThat(dialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.MigrationCompleteDialog::class.java)
+
+        viewModel.onDismissDialog(HomeViewModel.MigrationDialog.MigrationCompleteDialog)
+        advanceUntilIdle()
+
+        val finalDialogState = viewModel.showMigrationDialog.value
+        assertThat(finalDialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
+        assertPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN)
+
+        val (_, dialogState2) = loadMigrationData()
+        assertThat(dialogState2)
+            .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
+    }
+
+    @Test
+    fun loadInitialData_raceCondition_doesNotShowDialogIfSeen() = runTest {
+        setPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN, false)
+        loadMigrationRestoreStateUseCase.setMigrationState(
+            MigrationRestoreState(
+                migrationUiState = MigrationUiState.COMPLETE,
+                dataRestoreState = MigrationRestoreState.DataRestoreUiState.IDLE,
+                dataRestoreError = MigrationRestoreState.DataRestoreUiError.ERROR_NONE,
+            )
+        )
+        // Set delay to allow us to modify SharedPreferences while it is loading
+        loadMigrationRestoreStateUseCase.setDelay(1000L)
+
+        viewModel.loadInitialData()
+        setPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN, true)
+        advanceUntilIdle()
+
+        assertThat(loadMigrationRestoreStateUseCase.numberOfInvocations).isEqualTo(1)
+        val finalDialogState = viewModel.showMigrationDialog.value
+        assertThat(finalDialogState)
+            .isInstanceOf(HomeViewModel.MigrationDialog.NoMigrationDialog::class.java)
     }
 
     @Test

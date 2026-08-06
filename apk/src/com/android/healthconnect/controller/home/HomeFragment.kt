@@ -16,6 +16,7 @@
 
 package com.android.healthconnect.controller.home
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -231,6 +232,14 @@ class HomeFragment : Hilt_HomeFragment() {
     }
 
     private fun showMigrationCompleteDialog() {
+        val dialogSeen =
+            requireContext()
+                .getSharedPreferences(Constants.USER_ACTIVITY_TRACKER, Context.MODE_PRIVATE)
+                .getBoolean(Constants.WHATS_NEW_DIALOG_SEEN, false)
+        if (dialogSeen) {
+            homeViewModel.onDismissDialog(HomeViewModel.MigrationDialog.MigrationCompleteDialog)
+            return
+        }
         AlertDialogBuilder(this, MigrationElement.MIGRATION_DONE_DIALOG_CONTAINER)
             .setTitle(R.string.migration_whats_new_dialog_title)
             .setMessage(R.string.migration_whats_new_dialog_content)
@@ -246,6 +255,14 @@ class HomeFragment : Hilt_HomeFragment() {
     }
 
     private fun showMigrationNotCompleteDialog() {
+        val dialogSeen =
+            requireContext()
+                .getSharedPreferences(Constants.USER_ACTIVITY_TRACKER, Context.MODE_PRIVATE)
+                .getBoolean(Constants.MIGRATION_NOT_COMPLETE_DIALOG_SEEN, false)
+        if (dialogSeen) {
+            homeViewModel.onDismissDialog(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog)
+            return
+        }
         AlertDialogBuilder(this, MigrationElement.MIGRATION_NOT_COMPLETE_DIALOG_CONTAINER)
             .setTitle(R.string.migration_not_complete_dialog_title)
             .setMessage(R.string.migration_not_complete_dialog_content)

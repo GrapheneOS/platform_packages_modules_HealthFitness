@@ -16,6 +16,7 @@
 
 package com.android.healthconnect.controller.tests.onboarding
 
+import android.content.Context
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
@@ -108,12 +109,13 @@ class FitnessAppOnboardingFragmentTest {
     @BindValue val deviceUtils: DeviceUtils = FakeDeviceUtils()
     @BindValue val healthConnectLogger: HealthConnectLogger = mock()
     private lateinit var navHostController: TestNavHostController
+    private lateinit var context: Context
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         hiltRule.inject()
         navHostController = TestNavHostController(context)
 
@@ -195,8 +197,12 @@ class FitnessAppOnboardingFragmentTest {
 
                 onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
                 scrollToBottomOfPreferenceScreen()
-                onView(withText("Distance")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(context.getString(DISTANCE.upperCaseLabel())))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText(context.getString(EXERCISE.upperCaseLabel())))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger, atLeast(1))
                     .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
                 verify(healthConnectLogger).logPageImpression()
@@ -239,8 +245,12 @@ class FitnessAppOnboardingFragmentTest {
 
                 onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
                 scrollToBottomOfPreferenceScreen()
-                onView(withText("Distance")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(context.getString(DISTANCE.upperCaseLabel())))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText(context.getString(EXERCISE.upperCaseLabel())))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger, atLeast(1))
                     .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
                 verify(healthConnectLogger).logPageImpression()
@@ -285,8 +295,12 @@ class FitnessAppOnboardingFragmentTest {
 
                 onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
                 scrollToBottomOfPreferenceScreen()
-                onView(withText("Distance")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Exercise")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(context.getString(DISTANCE.upperCaseLabel())))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText(context.getString(EXERCISE.upperCaseLabel())))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger, atLeast(1))
                     .setPageId(PageName.FITNESS_APP_ONBOARDING_PAGE)
                 verify(healthConnectLogger).logPageImpression()
@@ -321,10 +335,28 @@ class FitnessAppOnboardingFragmentTest {
             )
             .use { scenario ->
                 scrollToBottomOfPreferenceScreen()
-                onView(withContentDescription("Exercise. Write Access. On"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(EXERCISE.upperCaseLabel()),
+                                context.getString(R.string.write_access),
+                                context.getString(R.string.on),
+                            )
+                        )
+                    )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withContentDescription("Distance. Read Access. On"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(DISTANCE.upperCaseLabel()),
+                                context.getString(R.string.read_access),
+                                context.getString(R.string.on),
+                            )
+                        )
+                    )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }
@@ -354,10 +386,28 @@ class FitnessAppOnboardingFragmentTest {
             )
             .use { scenario ->
                 scrollToBottomOfPreferenceScreen()
-                onView(withContentDescription("Exercise. Write Access. Off"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(EXERCISE.upperCaseLabel()),
+                                context.getString(R.string.write_access),
+                                context.getString(R.string.off),
+                            )
+                        )
+                    )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withContentDescription("Distance. Read Access. Off"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(DISTANCE.upperCaseLabel()),
+                                context.getString(R.string.read_access),
+                                context.getString(R.string.off),
+                            )
+                        )
+                    )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }
@@ -475,7 +525,8 @@ class FitnessAppOnboardingFragmentTest {
                 }
             )
             .use { scenario ->
-                onView(withText("Allow all")).perform(click())
+                onView(withText(context.getString(R.string.request_permissions_allow_all)))
+                    .perform(click())
                 verify(viewModel).updateAllPermissions(false)
                 verify(healthConnectLogger)
                     .logInteraction(
@@ -508,7 +559,8 @@ class FitnessAppOnboardingFragmentTest {
                 }
             )
             .use { scenario ->
-                onView(withText("Allow all")).perform(click())
+                onView(withText(context.getString(R.string.request_permissions_allow_all)))
+                    .perform(click())
                 verify(viewModel).updateAllPermissions(true)
                 verify(healthConnectLogger)
                     .logInteraction(
@@ -547,7 +599,7 @@ class FitnessAppOnboardingFragmentTest {
             }
             .use {
                 onIdle()
-                onView(withText("Back")).perform(click())
+                onView(withText(context.getString(R.string.back_button))).perform(click())
                 verify(viewModel, never()).legacyDone()
                 verify(healthConnectLogger)
                     .logImpression(
@@ -593,7 +645,7 @@ class FitnessAppOnboardingFragmentTest {
             }
             .use {
                 onIdle()
-                onView(withText("Back")).perform(click())
+                onView(withText(context.getString(R.string.back_button))).perform(click())
                 verify(viewModel, never()).done()
                 verify(healthConnectLogger)
                     .logImpression(
@@ -639,7 +691,8 @@ class FitnessAppOnboardingFragmentTest {
             }
             .use {
                 onIdle()
-                onView(withText("Done")).perform(click())
+                onView(withText(context.getString(R.string.delete_dialog_done_button)))
+                    .perform(click())
                 verify(viewModel).legacyDone()
                 verify(healthConnectLogger)
                     .logImpression(
@@ -685,7 +738,8 @@ class FitnessAppOnboardingFragmentTest {
             }
             .use {
                 onIdle()
-                onView(withText("Done")).perform(click())
+                onView(withText(context.getString(R.string.delete_dialog_done_button)))
+                    .perform(click())
                 verify(viewModel).done()
                 verify(healthConnectLogger)
                     .logImpression(

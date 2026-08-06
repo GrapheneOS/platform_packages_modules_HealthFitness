@@ -223,16 +223,12 @@ constructor(
 
     private fun loadMigrationData() {
         viewModelScope.launch {
-            val migrationNotCompleteDialogSeen =
-                sharedPreferences.getBoolean(Constants.MIGRATION_NOT_COMPLETE_DIALOG_SEEN, false)
-            val migrationCompleteDialogSeen =
-                sharedPreferences.getBoolean(Constants.WHATS_NEW_DIALOG_SEEN, false)
-
             // migration and restore banners cannot be dismissed
             when (val migrationResult = loadMigrationRestoreStateUseCase.invoke(Unit)) {
                 is UseCaseResults.Success -> {
                     val (migrationUiState, dataRestoreUiState, dataRestoreError) =
                         migrationResult.data
+
                     if (
                         dataRestoreUiState == DataRestoreUiState.PENDING &&
                             dataRestoreError ==
@@ -249,16 +245,25 @@ constructor(
                             )
                     ) {
                         addBanner(BannerData.MigrationBanner)
-                    } else if (
-                        migrationUiState == MigrationUiState.COMPLETE &&
-                            !migrationCompleteDialogSeen
-                    ) {
-                        _showMigrationDialog.value = MigrationDialog.MigrationCompleteDialog
-                    } else if (
-                        migrationUiState == MigrationUiState.ALLOWED_ERROR &&
-                            !migrationNotCompleteDialogSeen
-                    ) {
-                        _showMigrationDialog.value = MigrationDialog.MigrationNotCompleteDialog
+                    } else if (migrationUiState == MigrationUiState.COMPLETE) {
+                        val migrationCompleteDialogSeen =
+                            sharedPreferences.getBoolean(Constants.WHATS_NEW_DIALOG_SEEN, false)
+                        if (!migrationCompleteDialogSeen) {
+                            _showMigrationDialog.value = MigrationDialog.MigrationCompleteDialog
+                        } else {
+                            _showMigrationDialog.value = MigrationDialog.NoMigrationDialog
+                        }
+                    } else if (migrationUiState == MigrationUiState.ALLOWED_ERROR) {
+                        val migrationNotCompleteDialogSeen =
+                            sharedPreferences.getBoolean(
+                                Constants.MIGRATION_NOT_COMPLETE_DIALOG_SEEN,
+                                false,
+                            )
+                        if (!migrationNotCompleteDialogSeen) {
+                            _showMigrationDialog.value = MigrationDialog.MigrationNotCompleteDialog
+                        } else {
+                            _showMigrationDialog.value = MigrationDialog.NoMigrationDialog
+                        }
                     }
                 }
                 is UseCaseResults.Failed -> {

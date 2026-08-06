@@ -1007,7 +1007,13 @@ constructor(
 
     private fun hasGrantedPermissions(packageName: String): Boolean {
         return loadGrantedHealthPermissionsUseCase(packageName)
-            .map { permission -> fromPermissionString(permission) }
+            .mapNotNull { permission ->
+                try {
+                    fromPermissionString(permission)
+                } catch (e: IllegalArgumentException) {
+                    null
+                }
+            }
             .isNotEmpty()
     }
 
