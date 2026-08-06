@@ -19,7 +19,6 @@ package android.health.connect.datatypes;
 import static android.health.connect.datatypes.MenstrualCyclePhaseRecord.PHASE_FOLLICULAR;
 import static android.health.connect.datatypes.MenstrualCyclePhaseRecord.PHASE_LUTEAL;
 import static android.health.connect.datatypes.MenstrualCyclePhaseRecord.PHASE_UNKNOWN;
-import static android.health.connect.datatypes.RecordUtils.getDefaultZoneOffset;
 import static android.healthconnect.testing.shared.DataFactory.generateMetadata;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -108,12 +107,15 @@ public class MenstrualCyclePhaseRecordTest {
                         .setStartZoneOffset(TEST_OFFSET)
                         .clearStartZoneOffset()
                         .buildWithoutValidation();
-        assertThat(record.getStartZoneOffset()).isEqualTo(getDefaultZoneOffset());
-        assertThat(record.getEndZoneOffset()).isEqualTo(getDefaultZoneOffset());
+        ZoneOffset defaultOffset =
+                ZoneId.systemDefault().getRules().getOffset(TEST_DATE.atStartOfDay());
+
+        assertThat(record.getStartZoneOffset()).isEqualTo(defaultOffset);
+        assertThat(record.getEndZoneOffset()).isEqualTo(defaultOffset);
         assertThat(record.getStartTime())
-                .isEqualTo(TEST_DATE.atStartOfDay().toInstant(getDefaultZoneOffset()));
+                .isEqualTo(TEST_DATE.atStartOfDay().toInstant(defaultOffset));
         assertThat(record.getEndTime())
-                .isEqualTo(TEST_DATE.atTime(LocalTime.MAX).toInstant(getDefaultZoneOffset()));
+                .isEqualTo(TEST_DATE.atTime(LocalTime.MAX).toInstant(defaultOffset));
     }
 
     @Test
