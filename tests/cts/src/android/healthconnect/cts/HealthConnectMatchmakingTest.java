@@ -28,8 +28,6 @@ import static android.healthconnect.testing.cts.TestUtils.createMatchmakingInten
 import static android.healthconnect.testing.cts.TestUtils.deleteAllDataFromHealthConnect;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
@@ -46,7 +44,6 @@ import android.health.connect.datatypes.StepsRecord;
 import android.healthconnect.testing.cts.testapphelpers.TestAppProxy;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
-import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -104,25 +101,7 @@ public class HealthConnectMatchmakingTest {
         grantAllHealthPermissions(APP_WITH_WRITE_PERMS_ONLY.getPackageName());
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_hasMatchingApp_returnTrue() throws Exception {
-        // APP_A_WITH_READ_WRITE_PERMS has all permissions granted
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response = MatchmakingHelper.getMatchmakingResponse();
-
-        assertWithMessage("%s.isMatchmakingPossible(empty_set)", APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isTrue();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_hasMatchingApp_returnTrue() throws Exception {
         // APP_A_WITH_READ_WRITE_PERMS has all permissions granted
@@ -136,26 +115,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_callingAppHasNoReadPermission_returnFalse() throws Exception {
-        revokeAllHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response = MatchmakingHelper.getMatchmakingResponse();
-
-        assertWithMessage("%s.isMatchmakingPossible(empty_set)", APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isFalse();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_callingAppHasNoReadPermission_returnFalse()
             throws Exception {
@@ -171,31 +131,7 @@ public class HealthConnectMatchmakingTest {
                 .isFalse();
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_sleepRequested_noReadSleepPermission_returnFalse()
-            throws Exception {
-        revokeAllHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-        grantHealthPermission(APP_A_WITH_READ_WRITE_PERMS.getPackageName(), READ_STEPS);
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response =
-                MatchmakingHelper.getMatchmakingResponse(SleepSessionRecord.class);
-
-        assertWithMessage(
-                        "%s.isMatchmakingPossible([SleepSessionRecord])",
-                        APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isFalse();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_sleepRequested_noReadSleepPermission_returnFalse()
             throws Exception {
@@ -215,30 +151,7 @@ public class HealthConnectMatchmakingTest {
                 .isFalse();
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_sleepRequested_hasReadSleepPermission_returnTrue()
-            throws Exception {
-        revokeAllHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-        grantHealthPermission(APP_A_WITH_READ_WRITE_PERMS.getPackageName(), READ_SLEEP);
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response = MatchmakingHelper.getMatchmakingResponse();
-
-        assertWithMessage(
-                        "%s.isMatchmakingPossible([SleepSessionRecord])",
-                        APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isTrue();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_sleepRequested_hasReadSleepPermission_returnTrue()
             throws Exception {
@@ -257,33 +170,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_multipleRequested_noReadPermission_returnFalse() throws Exception {
-        revokeAllHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-        grantHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(),
-                List.of(READ_STEPS, READ_EXERCISE, WRITE_DISTANCE));
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response =
-                MatchmakingHelper.getMatchmakingResponse(
-                        Set.of(DistanceRecord.class, SleepSessionRecord.class));
-
-        assertWithMessage(
-                        "%s.isMatchmakingPossible([DistanceRecord, SleepSessionRecord])",
-                        APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isFalse();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_multipleRequested_noReadPermission_returnFalse()
             throws Exception {
@@ -306,35 +193,7 @@ public class HealthConnectMatchmakingTest {
                 .isFalse();
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_multipleRequested_readPermissionForOne_returnTrue()
-            throws Exception {
-        revokeAllHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-        grantHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(),
-                List.of(READ_STEPS, READ_EXERCISE, READ_SLEEP, WRITE_DISTANCE));
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response =
-                MatchmakingHelper.getMatchmakingResponse(
-                        Set.of(SleepSessionRecord.class, StepsRecord.class, HeartRateRecord.class));
-
-        assertWithMessage(
-                        "%s.isMatchmakingPossible([SleepSessionRecord, StepsRecord,"
-                                + " HeartRateRecord])",
-                        APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isTrue();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_multipleRequested_readPermissionForOne_returnTrue()
             throws Exception {
@@ -358,41 +217,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
-    @Test
-    public void testMatchingApps_multipleRequested_readPermissionForAll_returnTrue()
-            throws Exception {
-        revokeAllHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-        grantHealthPermissions(
-                APP_A_WITH_READ_WRITE_PERMS.getPackageName(),
-                List.of(
-                        READ_STEPS,
-                        READ_EXERCISE,
-                        READ_SLEEP,
-                        WRITE_DISTANCE,
-                        READ_HEART_RATE,
-                        READ_SLEEP));
-        revokeAllHealthPermissions(
-                APP_B_WITH_READ_WRITE_PERMS.getPackageName(), "HealthConnectDeviceTest");
-
-        MatchmakingResponse response =
-                MatchmakingHelper.getMatchmakingResponse(
-                        Set.of(SleepSessionRecord.class, StepsRecord.class, HeartRateRecord.class));
-
-        assertWithMessage(
-                        "%s.isMatchmakingPossible([SleepSessionRecord, StepsRecord,"
-                                + " HeartRateRecord])",
-                        APP_A_WITH_READ_WRITE_PERMS)
-                .that(response.isMatchmakingPossible())
-                .isTrue();
-    }
-
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_multipleRequested_readPermissionForAll_returnTrue()
             throws Exception {
@@ -422,11 +247,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_includedSourcesNotVisible_matchingSources_returnTrue()
             throws Exception {
@@ -448,11 +269,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_includedSourcesVisible_matchingSources_returnTrue()
             throws Exception {
@@ -477,11 +294,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_includedSourcesVisible_noMatchingSources_returnFalse()
             throws Exception {
@@ -506,11 +319,7 @@ public class HealthConnectMatchmakingTest {
                 .isFalse();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_excludedSourcesNotVisible_matchingSources_returnTrue()
             throws Exception {
@@ -532,11 +341,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_excludedSourcesVisible_matchingSources_returnTrue()
             throws Exception {
@@ -562,11 +367,7 @@ public class HealthConnectMatchmakingTest {
                 .isTrue();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testMatchingDataSources_excludedSourcesVisible_noMatchingSources_returnTrue()
             throws Exception {
@@ -606,11 +407,7 @@ public class HealthConnectMatchmakingTest {
         assertThat(matchingAppsIntent.getStringArrayExtra(EXTRA_RECORD_TYPES)).isEmpty();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testCreateEmptyMatchingAppsIntent_withDevices_success() {
         Intent matchingAppsIntent = createMatchmakingIntent(Set.of());
@@ -636,11 +433,7 @@ public class HealthConnectMatchmakingTest {
                         SleepSessionRecord.class.getCanonicalName());
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testCreateMatchingAppsIntent_multipleIncludeDataSources_success() {
         Intent matchingAppsIntent =
@@ -657,11 +450,7 @@ public class HealthConnectMatchmakingTest {
         assertThat(matchingAppsIntent.getStringArrayExtra(EXTRA_EXCLUDED_DATA_SOURCES)).isEmpty();
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     @Test
     public void testCreateMatchingAppsIntent_multipleExcludeDataSources_success() {
         Intent matchingAppsIntent =
@@ -700,11 +489,7 @@ public class HealthConnectMatchmakingTest {
         }
     }
 
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     private static class MatchmakingWithDevicesHelper {
         private static MatchmakingResponse getMatchmakingResponseWithIncludedDataSources(
                 Set<DataOrigin> includedDataSources) throws Exception {

@@ -33,7 +33,6 @@ import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_NICOTI
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_SYMPTOMS;
 import static com.android.healthfitness.flags.DatabaseVersions.MIN_SUPPORTED_DB_VERSION;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.healthfitness.flags.Flags.FLAG_SMOKING;
@@ -109,7 +108,6 @@ public class DatabaseUpgradeHelperTest {
      * specifying e.g. 'IF NOT EXISTS'.
      */
     @Test
-    @EnableFlags(FLAG_DEVICE_DATA_PROVIDERS_DB)
     public void onUpgrade_calledMultipleTimes_eachOneIsIdempotent() {
         onUpgrade(mSQLiteDatabase, 0, LATEST_DB_VERSION_IN_STAGING);
 
@@ -128,7 +126,6 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVICE_DATA_PROVIDERS_DB)
     public void onUpgrade_newVersionGreaterThanMaxSupportedVersion_upgradeToMaxSupportedVersion() {
         onUpgrade(mSQLiteDatabase, 0, Integer.MAX_VALUE);
         assertNumberOfTables(mSQLiteDatabase, NUM_OF_TABLES_IN_STAGING);
@@ -289,7 +286,6 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags(FLAG_DEVICE_DATA_PROVIDERS_DB)
     public void onUpgrade_deviceDataProviders_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
             onUpgrade(db, 0, DB_VERSION_DEVICE_DATA_PROVIDERS);
@@ -342,7 +338,7 @@ public class DatabaseUpgradeHelperTest {
     }
 
     @Test
-    @EnableFlags({FLAG_DEVICE_DATA_PROVIDERS_DB, FLAG_DEVICE_UDI_DB})
+    @EnableFlags({FLAG_DEVICE_UDI_DB})
     public void onUpgrade_udiColumn_schemaUpToDate() {
         try (var db = createEmptyDatabase()) {
             onUpgrade(db, 0, DB_VERSION_DEVICE_UDI);

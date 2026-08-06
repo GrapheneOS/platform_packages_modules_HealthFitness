@@ -54,14 +54,11 @@ import android.healthconnect.testing.unittest.TaskUtils;
 import android.healthconnect.testing.unittest.mocks.HealthPermissionsMocker;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserManager;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
@@ -382,7 +379,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void maybeRemoveAppFromPriorityList_legacyPackage_doesNotRemoveApp() {
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
                 DEVICE_DATA_PROVIDER_PACKAGE, HealthDataCategory.ACTIVITY, mContext.getUser());
@@ -400,7 +396,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void maybeRemoveAppFromPriorityList_devicePackage_removesApp() {
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
                 WATCH_SPN, HealthDataCategory.ACTIVITY, mContext.getUser());
@@ -416,46 +411,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
-    public void maybeRemoveAppFromPriorityList_legacyInNew_doesNotRemove() {
-        mHealthDataCategoryPriorityHelper.appendToPriorityList(
-                DEVICE_DATA_PROVIDER_PACKAGE, HealthDataCategory.ACTIVITY, mContext.getUser());
-        assertThat(
-                        mHealthDataCategoryPriorityHelper.appHasDataInCategory(
-                                DEVICE_DATA_PROVIDER_PACKAGE, HealthDataCategory.ACTIVITY))
-                .isFalse();
-
-        mHealthDataCategoryPriorityHelper.maybeRemoveAppFromPriorityList(
-                DEVICE_DATA_PROVIDER_PACKAGE);
-
-        // DDP package is still present.
-        assertAppIdPriorityOrderIsEqualTo(
-                HealthDataCategory.ACTIVITY, List.of(mDeviceDataProviderId));
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void maybeRemoveAppFromPriorityList_flagsDisabled_removesWatch() {
-        mHealthDataCategoryPriorityHelper.appendToPriorityList(
-                WATCH_SPN, HealthDataCategory.ACTIVITY, mContext.getUser());
-        assertThat(
-                        mHealthDataCategoryPriorityHelper.appHasDataInCategory(
-                                WATCH_SPN, HealthDataCategory.ACTIVITY))
-                .isFalse();
-
-        mHealthDataCategoryPriorityHelper.maybeRemoveAppFromPriorityList(WATCH_SPN);
-
-        assertThat(
-                        mHealthDataCategoryPriorityHelper.getAppIdPriorityOrder(
-                                HealthDataCategory.ACTIVITY))
-                .isEmpty();
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void maybeRemoveAppFromPriorityList_device_ifNoData_removesDevice() {
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
                 WATCH_SPN, HealthDataCategory.ACTIVITY, mContext.getUser());
@@ -474,7 +429,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void maybeRemoveAppFromPriorityList_device_ifDataExists_doesNotRemoveDevice() {
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
                 WATCH_SPN, HealthDataCategory.ACTIVITY, mContext.getUser());
@@ -493,8 +447,8 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void maybeRemoveAppFromPriorityList_device_allCategories_ifNoData_removesDevice() {
+
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
                 WATCH_SPN, HealthDataCategory.ACTIVITY, mContext.getUser());
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
@@ -1459,7 +1413,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetAllInactiveApps_doesNotConsiderLegacyDdpPackageInactive() {
         // Include DDP package, but don't grant any permissions.
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
@@ -1473,24 +1426,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
-    public void testGetAllInactiveApps_legacyInNewSystem_doesNotConsiderLegacyDdpPackageInactive() {
-        // Include DDP package, but don't grant any permissions.
-        mHealthDataCategoryPriorityHelper.appendToPriorityList(
-                DEVICE_DATA_PROVIDER_PACKAGE, HealthDataCategory.ACTIVITY, mContext.getUser());
-
-        assertThat(mHealthDataCategoryPriorityHelper.getAllInactiveApps()).isEmpty();
-        assertThat(
-                        mHealthDataCategoryPriorityHelper.getAppIdPriorityOrder(
-                                HealthDataCategory.ACTIVITY))
-                .containsExactly(mDeviceDataProviderId);
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetAllInactiveApps_doesNotConsiderDdpPackageInactive() {
         // Include watch package, but don't grant any permissions.
         mHealthDataCategoryPriorityHelper.appendToPriorityList(
@@ -1504,20 +1439,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void watchPackagePreviouslyAdded_flagDisabled_removesFromPriorityOnResync() {
-        mHealthDataCategoryPriorityHelper.appendToPriorityList(
-                WATCH_SPN, HealthDataCategory.ACTIVITY, mContext.getUser());
-        mHealthDataCategoryPriorityHelper.reSyncHealthDataPriorityTable();
-
-        assertThat(
-                        mHealthDataCategoryPriorityHelper.getAppIdPriorityOrder(
-                                HealthDataCategory.ACTIVITY))
-                .isEmpty();
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void
             ddpLegacyPackagePreviouslyAdded_setPriorityOrderWithoutDdpPackage_removesDdpPackage() {
         mAppInfoHelper.updateAppInfoRecordTypesUsedOnInsert(
@@ -1555,7 +1476,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void
             watchPackagePreviouslyAdded_setPriorityOrderWithoutWatchPackage_removesWatchPackage() {
         mAppInfoHelper.updateAppInfoRecordTypesUsedOnInsert(
@@ -1598,7 +1518,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void hasAdvertisedCategory_nonSpn_returnsFalse() {
         // App package exists but is not an SPN
         assertThat(
@@ -1608,7 +1527,6 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void hasAdvertisedCategory_spnWithNoAds_returnsFalse() {
         // WATCH_SPN exists but has no advertisements mocked in this test state
         assertThat(
@@ -1618,8 +1536,8 @@ public class HealthDataCategoryPriorityHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void hasAdvertisedCategory_spnWithAds_returnsTrue() {
+
         String deviceId = "testDeviceId";
         long deviceInfoId = insertDeviceInfo();
         String canonicalSpn = mSyntheticPackageNameCreator.createCanonical(1, deviceId);

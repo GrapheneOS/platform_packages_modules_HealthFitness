@@ -436,10 +436,6 @@ public class BackupRestoreE2ETest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
     public void testBackupThenRestore_ddpAdvertisements_expectDataIsRestoredCorrectly()
             throws Exception {
         assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
@@ -584,10 +580,6 @@ public class BackupRestoreE2ETest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
     public void testBackupThenRestore_ddpRecords_expectDataIsRestoredCorrectly() throws Exception {
         assumeTrue(DeviceSupportUtils.isHealthConnectFullySupported());
 
@@ -754,8 +746,6 @@ public class BackupRestoreE2ETest {
 
     @Test
     @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVICE_UDI,
         Flags.FLAG_DEVICE_UDI_DB
     })

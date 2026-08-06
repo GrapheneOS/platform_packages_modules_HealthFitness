@@ -107,7 +107,6 @@ class AppInfoReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun getAppMetadata_legacy_syntheticPackage_notCached() = runBlocking {
         val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
@@ -129,7 +128,7 @@ class AppInfoReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun getAppMetadata_syntheticPackage_notCached() = runBlocking {
         val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
         assertThat(oldMetaData.appName).isEqualTo("Some device")
@@ -150,7 +149,6 @@ class AppInfoReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun getAppMetadata_legacy_syntheticPackage_packageManagerNotCalled(): Unit = runBlocking {
         val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
@@ -160,7 +158,7 @@ class AppInfoReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
+    @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
     fun getAppMetadata_syntheticPackage_packageManagerNotCalled(): Unit = runBlocking {
         val oldMetaData = appInfoReader.getAppMetadata(TEST_SYNTHETIC_PACKAGE)
         assertThat(oldMetaData.appName).isEqualTo("Some device")
@@ -447,30 +445,14 @@ class AppInfoReaderTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
-    fun getAppMetadata_legacy_ddpFlagOn_regularPackage_isCached() = runBlocking {
-        assertRegularPackageIsCached()
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
-    fun getAppMetadata_ddpFlagOn_regularPackage_isCached() = runBlocking {
-        assertRegularPackageIsCached()
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
-    fun getAppMetadata_legacy_ddpFlagOff_regularPackage_isCached() = runBlocking {
+    fun getAppMetadata_legacy_regularPackage_isCached() = runBlocking {
         assertRegularPackageIsCached()
     }
 
     @Test
     @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun getAppMetadata_ddpFlagOff_regularPackage_isCached() = runBlocking {
-        assertRegularPackageIsCached()
-    }
+    fun getAppMetadata_regularPackage_isCached() = runBlocking { assertRegularPackageIsCached() }
 
     @Test
     @EnableFlags(Flags.FLAG_APP_INFO_READER_IMPROVEMENTS)

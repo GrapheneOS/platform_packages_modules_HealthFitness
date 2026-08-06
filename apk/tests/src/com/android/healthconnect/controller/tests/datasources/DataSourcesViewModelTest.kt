@@ -172,8 +172,7 @@ class DataSourcesViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadPotentialAppSources_ddpFlagEnabled_filtersLegacyDeviceDataProvider() = runTest {
+    fun loadPotentialAppSources_filtersLegacyDeviceDataProvider() = runTest {
         val potentialAppSources = listOf(TEST_APP, DEVICE_DATA_PROVIDER_APP)
         loadPotentialAppSourcesUseCase.setPotentialPriorityList(potentialAppSources)
         val testObserver = TestObserver<DataSourcesAndAggregationsInfo>()
@@ -188,24 +187,7 @@ class DataSourcesViewModelTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadPotentialAppSources_ddpFlagDisabled_includesLegacyDeviceDataProvider() = runTest {
-        val potentialAppSources = listOf(TEST_APP, DEVICE_DATA_PROVIDER_APP)
-        loadPotentialAppSourcesUseCase.setPotentialPriorityList(potentialAppSources)
-        val testObserver = TestObserver<DataSourcesAndAggregationsInfo>()
-        viewModel.dataSourcesAndAggregationsInfo.observeForever(testObserver)
-
-        viewModel.loadPotentialAppSources(HealthDataCategory.ACTIVITY)
-        advanceUntilIdle()
-
-        val actual = testObserver.getLastValue()?.potentialAppSourcesState
-        val expected = PotentialAppSourcesState.WithData(true, potentialAppSources)
-        assertThat(actual).isEqualTo(expected)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadCurrentPriorityList_ddpFlagEnabled_filtersLegacyDeviceDataProvider() = runTest {
+    fun loadCurrentPriorityList_filtersLegacyDeviceDataProvider() = runTest {
         val priorityList = listOf(TEST_APP, DEVICE_DATA_PROVIDER_APP)
         loadPriorityListUseCase.setPriorityList(priorityList)
         val testObserver = TestObserver<DataSourcesAndAggregationsInfo>()
@@ -220,39 +202,7 @@ class DataSourcesViewModelTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadCurrentPriorityList_ddpFlagDisabled_includesLegacyDeviceDataProvider() = runTest {
-        val priorityList = listOf(TEST_APP, DEVICE_DATA_PROVIDER_APP)
-        loadPriorityListUseCase.setPriorityList(priorityList)
-        val testObserver = TestObserver<DataSourcesAndAggregationsInfo>()
-        viewModel.dataSourcesAndAggregationsInfo.observeForever(testObserver)
-
-        viewModel.loadData(HealthDataCategory.ACTIVITY)
-        advanceUntilIdle()
-
-        val actual = testObserver.getLastValue()?.priorityListState
-        val expected = PriorityListState.WithData(true, priorityList)
-        assertThat(actual).isEqualTo(expected)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun updatePriorityList_ddpFlagDisabled_withCurrentDevice_noChange() = runTest {
-        viewModel.loadData(HealthDataCategory.ACTIVITY)
-        advanceUntilIdle()
-
-        val newPriorityList = listOf(TEST_APP_3.packageName, TEST_APP.packageName, TEST_PHONE_SPN)
-        val category = HealthDataCategory.ACTIVITY
-
-        viewModel.updatePriorityList(newPriorityList, category)
-        advanceUntilIdle()
-
-        assertThat(updatePriorityListUseCase.priorityList).isEqualTo(newPriorityList)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun updatePriorityList_ddpFlagEnabled_withCurrentDevice_addsLegacyDevice() = runTest {
+    fun updatePriorityList_withCurrentDevice_addsLegacyDevice() = runTest {
         viewModel.loadData(HealthDataCategory.ACTIVITY)
         advanceUntilIdle()
 
@@ -273,8 +223,7 @@ class DataSourcesViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun updatePriorityList_ddpFlagEnabled_removesLegacyDevice_whenCurrentDeviceMissing() = runTest {
+    fun updatePriorityList_removesLegacyDevice_whenCurrentDeviceMissing() = runTest {
         viewModel.loadData(HealthDataCategory.ACTIVITY)
         advanceUntilIdle()
 

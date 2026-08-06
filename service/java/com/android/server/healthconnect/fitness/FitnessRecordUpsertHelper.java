@@ -362,8 +362,7 @@ public class FitnessRecordUpsertHelper {
         // https://sqlite.org/autoinc.html).
         // Any value values below 1 (e.g., the internal initialization value DEFAULT_LONG) suggests
         // that an id is not set / invalid and should be ignored.
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                && recordInternal.getDeviceDataProviderId() > 0) {
+        if (recordInternal.getDeviceDataProviderId() > 0) {
             whereClauseForUpdateRequest.addWhereEqualsClause(
                     RecordHelper.DDP_ID_COLUMN_NAME,
                     String.valueOf(recordInternal.getDeviceDataProviderId()));

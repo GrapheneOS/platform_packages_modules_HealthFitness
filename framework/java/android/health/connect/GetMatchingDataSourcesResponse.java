@@ -26,8 +26,6 @@ import android.os.Bundle;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -68,11 +66,7 @@ public final class GetMatchingDataSourcesResponse
             @NonNull Map<String, Set<String>> matchingApps,
             @NonNull Map<String, Set<String>> matchingDevices) {
         mMatchingApps = Map.copyOf(requireNonNull(matchingApps));
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            mMatchingDevices = Map.copyOf(requireNonNull(matchingDevices));
-        } else {
-            mMatchingDevices = Map.of();
-        }
+        mMatchingDevices = Map.copyOf(requireNonNull(matchingDevices));
     }
 
     /**

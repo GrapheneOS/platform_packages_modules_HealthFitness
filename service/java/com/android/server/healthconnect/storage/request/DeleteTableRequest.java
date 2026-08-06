@@ -25,7 +25,6 @@ import android.annotation.Nullable;
 import android.health.connect.Constants;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.storage.utils.StorageUtils;
 import com.android.server.healthconnect.storage.utils.WhereClauses;
 
@@ -140,7 +139,7 @@ public class DeleteTableRequest {
 
         // SQLite starts ids at 1 (see https://sqlite.org/autoinc.html), any other value means the
         // ddp ID has not been set and should be ignored
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled() && mDeviceDataProviderId > 0) {
+        if (mDeviceDataProviderId > 0) {
             Objects.requireNonNull(mDeviceDataProviderIdColumnName);
             whereClauses.addWhereEqualsClause(
                     mDeviceDataProviderIdColumnName, String.valueOf(mDeviceDataProviderId));

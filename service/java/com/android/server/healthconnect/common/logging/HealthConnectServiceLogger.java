@@ -131,7 +131,6 @@ import android.health.connect.device.SyntheticPackageNameMatcher;
 import android.health.connect.internal.datatypes.RecordInternal;
 import android.health.connect.ratelimiter.RateLimiter;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.fitness.mappings.InternalHealthConnectMappings;
 
@@ -653,9 +652,7 @@ public final class HealthConnectServiceLogger {
                 mNumberOfRecords,
                 mRateLimit,
                 mCallerForegroundState,
-                AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                        ? SyntheticPackageNameMatcher.replaceAllCanonicalIn(mPackageName)
-                        : mPackageName);
+                SyntheticPackageNameMatcher.replaceAllCanonicalIn(mPackageName));
 
         boolean isPhrApi = PHR_APIS.contains(mHealthDataServiceApiMethod);
         if (isPhrApi || !mMedicalResourceTypes.isEmpty()) {

@@ -152,24 +152,19 @@ public final class MatchmakingRequest implements Parcelable {
                         .collect(Collectors.toUnmodifiableSet());
         mCallingPackageName = in.readString();
 
-        if (Flags.deviceDataProvidersApi()) {
-            List<String> includePackages = new ArrayList<>();
-            in.readStringList(includePackages);
-            mIncludedDataSources =
-                    includePackages.stream()
-                            .map(p -> new DataOrigin.Builder().setPackageName(p).build())
-                            .collect(Collectors.toUnmodifiableSet());
+        List<String> includePackages = new ArrayList<>();
+        in.readStringList(includePackages);
+        mIncludedDataSources =
+                includePackages.stream()
+                        .map(p -> new DataOrigin.Builder().setPackageName(p).build())
+                        .collect(Collectors.toUnmodifiableSet());
 
-            List<String> excludePackages = new ArrayList<>();
-            in.readStringList(excludePackages);
-            mExcludedDataSources =
-                    excludePackages.stream()
-                            .map(p -> new DataOrigin.Builder().setPackageName(p).build())
-                            .collect(Collectors.toUnmodifiableSet());
-        } else {
-            mIncludedDataSources = Set.of();
-            mExcludedDataSources = Set.of();
-        }
+        List<String> excludePackages = new ArrayList<>();
+        in.readStringList(excludePackages);
+        mExcludedDataSources =
+                excludePackages.stream()
+                        .map(p -> new DataOrigin.Builder().setPackageName(p).build())
+                        .collect(Collectors.toUnmodifiableSet());
 
         int matchmakingMode = in.readInt();
         mMatchmakingMode =
@@ -244,12 +239,10 @@ public final class MatchmakingRequest implements Parcelable {
                         .toArray());
         dest.writeString(mCallingPackageName);
 
-        if (Flags.deviceDataProvidersApi()) {
-            dest.writeStringList(
-                    mIncludedDataSources.stream().map(DataOrigin::getPackageName).toList());
-            dest.writeStringList(
-                    mExcludedDataSources.stream().map(DataOrigin::getPackageName).toList());
-        }
+        dest.writeStringList(
+                mIncludedDataSources.stream().map(DataOrigin::getPackageName).toList());
+        dest.writeStringList(
+                mExcludedDataSources.stream().map(DataOrigin::getPackageName).toList());
 
         dest.writeInt(mMatchmakingMode);
     }
@@ -281,12 +274,10 @@ public final class MatchmakingRequest implements Parcelable {
         sb.append(this.getClass().getSimpleName()).append("{");
         sb.append("recordTypes=").append(mRecordTypes);
         sb.append(",callingPackageName=").append(mCallingPackageName);
-        if (Flags.deviceDataProvidersApi()) {
-            sb.append(",includedDataSources=")
-                    .append(convertDataOriginSetToString(mIncludedDataSources));
-            sb.append(",excludedDataSources=")
-                    .append(convertDataOriginSetToString(mExcludedDataSources));
-        }
+        sb.append(",includedDataSources=")
+                .append(convertDataOriginSetToString(mIncludedDataSources));
+        sb.append(",excludedDataSources=")
+                .append(convertDataOriginSetToString(mExcludedDataSources));
         if (com.android.healthfitness.beta.Flags.matchmakingReads()) {
             sb.append(",matchmakingMode=").append(mMatchmakingMode);
         }

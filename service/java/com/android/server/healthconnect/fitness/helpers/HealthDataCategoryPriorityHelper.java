@@ -43,8 +43,6 @@ import android.util.Slog;
 
 import androidx.annotation.Nullable;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -289,8 +287,7 @@ public class HealthDataCategoryPriorityHelper extends DatabaseHelper {
      */
     @VisibleForTesting
     boolean hasAdvertisedCategory(String packageName, int dataCategory) {
-        if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                || !SyntheticPackageNameMatcher.matches(packageName)) {
+        if (!SyntheticPackageNameMatcher.matches(packageName)) {
             return false;
         }
 
@@ -675,7 +672,6 @@ public class HealthDataCategoryPriorityHelper extends DatabaseHelper {
 
     private boolean isDevicePackage(String packageName) {
         return DEVICE_DATA_PROVIDER_PACKAGE.equals(packageName)
-                || (AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                        && SyntheticPackageNameMatcher.matches(packageName));
+                || (SyntheticPackageNameMatcher.matches(packageName));
     }
 }

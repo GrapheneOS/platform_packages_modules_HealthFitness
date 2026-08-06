@@ -47,11 +47,8 @@ import android.healthconnect.testing.cts.testapphelpers.TestAppProxy;
 import android.healthconnect.testing.cts.testapphelpers.TestAppRule;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.platform.app.InstrumentationRegistry;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.After;
 import org.junit.Before;
@@ -91,10 +88,6 @@ public class ReadByFilterTests {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
     public void readDataWithDataOriginsAndDeviceId_throws() {
         ReadRecordsRequestUsingFilters.Builder<DistanceRecord> requestBuilder =
                 new ReadRecordsRequestUsingFilters.Builder<>(DistanceRecord.class)

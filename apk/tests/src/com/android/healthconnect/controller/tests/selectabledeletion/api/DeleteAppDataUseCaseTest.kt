@@ -118,92 +118,51 @@ class DeleteAppDataUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_deleteAppData_ddpFlagsOn_withCurrentDevicePackage_addsAndroidPackageToFilter() =
-        runTest {
-            val currentDeviceId = TEST_WATCH_SPN
-            fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-            dataManager.stub {
-                on {
-                    deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-                } doReturnResult Result.success(null)
-                on {
-                    getMedicalDataSources(
-                        any(GetMedicalDataSourcesRequest::class.java),
-                        any(),
-                        any(),
-                    )
-                } doReturnResult
-                    Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
-            }
-
-            val deleteAppData = DeleteAppData(packageName = currentDeviceId, appName = "App Name")
-
-            useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
-
-            verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
-            assertThat(filtersCaptor.value.dataOrigins)
-                .containsExactly(
-                    DataOrigin.Builder().setPackageName(currentDeviceId).build(),
-                    DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build(),
-                )
+    fun invoke_deleteAppData_withCurrentDevicePackage_addsAndroidPackageToFilter() = runTest {
+        val currentDeviceId = TEST_WATCH_SPN
+        fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
+        dataManager.stub {
+            on {
+                deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+            } doReturnResult Result.success(null)
+            on {
+                getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            } doReturnResult
+                Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
         }
+
+        val deleteAppData = DeleteAppData(packageName = currentDeviceId, appName = "App Name")
+
+        useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
+
+        verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
+        assertThat(filtersCaptor.value.dataOrigins)
+            .containsExactly(
+                DataOrigin.Builder().setPackageName(currentDeviceId).build(),
+                DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build(),
+            )
+    }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_deleteAppData_ddpFlagsOff_withCurrentDevicePackage_doesNotAddAndroidPackage() =
-        runTest {
-            val currentDeviceId = TEST_WATCH_SPN
-            fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-            dataManager.stub {
-                on {
-                    deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-                } doReturnResult Result.success(null)
-                on {
-                    getMedicalDataSources(
-                        any(GetMedicalDataSourcesRequest::class.java),
-                        any(),
-                        any(),
-                    )
-                } doReturnResult
-                    Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
-            }
-
-            val deleteAppData = DeleteAppData(packageName = currentDeviceId, appName = "App Name")
-
-            useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
-
-            verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
-            assertThat(filtersCaptor.value.dataOrigins)
-                .containsExactly(DataOrigin.Builder().setPackageName(currentDeviceId).build())
+    fun invoke_deleteAppData_withRandomDevice_doesNotAddAndroidPackageToFilter() = runTest {
+        val deviceId = TEST_WATCH_SPN
+        fakeGetCurrentDeviceIdUseCase.updateDeviceId(TEST_PHONE_SPN)
+        dataManager.stub {
+            on {
+                deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
+            } doReturnResult Result.success(null)
+            on {
+                getMedicalDataSources(any(GetMedicalDataSourcesRequest::class.java), any(), any())
+            } doReturnResult
+                Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
         }
 
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_deleteAppData_ddpFlagsOn_withRandomDevice_doesNotAddAndroidPackageToFilter() =
-        runTest {
-            val deviceId = TEST_WATCH_SPN
-            fakeGetCurrentDeviceIdUseCase.updateDeviceId(TEST_PHONE_SPN)
-            dataManager.stub {
-                on {
-                    deleteRecords(any(DeleteUsingFiltersRequest::class.java), any(), any())
-                } doReturnResult Result.success(null)
-                on {
-                    getMedicalDataSources(
-                        any(GetMedicalDataSourcesRequest::class.java),
-                        any(),
-                        any(),
-                    )
-                } doReturnResult
-                    Result.success(listOf(TEST_MEDICAL_DATA_SOURCE, TEST_MEDICAL_DATA_SOURCE_2))
-            }
+        val deleteAppData = DeleteAppData(packageName = deviceId, appName = "App Name")
 
-            val deleteAppData = DeleteAppData(packageName = deviceId, appName = "App Name")
+        useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
 
-            useCase.invoke(DeleteAppDataUseCase.Input(deleteAppData))
-
-            verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
-            assertThat(filtersCaptor.value.dataOrigins)
-                .containsExactly(DataOrigin.Builder().setPackageName(deviceId).build())
-        }
+        verify(dataManager).deleteRecords(filtersCaptor.capture(), any(), any())
+        assertThat(filtersCaptor.value.dataOrigins)
+            .containsExactly(DataOrigin.Builder().setPackageName(deviceId).build())
+    }
 }

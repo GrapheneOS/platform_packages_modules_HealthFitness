@@ -732,8 +732,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -759,8 +757,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -788,8 +784,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -816,8 +810,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -846,8 +838,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -875,8 +865,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -903,8 +891,6 @@ public class MatchmakingManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DEVELOPMENT_DATABASE_RW,
         com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS
     })
@@ -933,11 +919,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     @DisableFlags(com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS)
     public void fetchMatchingApps_discoverReaders_flagDisabled_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(WRITE_STEPS));
@@ -1192,11 +1174,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_includeAndExcludeFiltersProvided_throws() {
         Set<DataOrigin> includeDataSources =
                 Set.of(
@@ -1216,11 +1194,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_noReadPermissionsRequested_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, Collections.emptyList());
 
@@ -1232,11 +1206,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_noMatchingWritePermissions_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
 
@@ -1268,11 +1238,7 @@ public class MatchmakingManagerTest {
     // TODO (b/462180668) fetchMatchingDevices_noMatchingWritePermissionsForSymptom_returnsEmpty
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_noDevicesExist_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
         mockCompatibleDevices(ImmutableList.of());
@@ -1284,40 +1250,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void fetchMatchingDevices_flagOff_returnsEmpty() {
-        mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SLEEP));
-        Device device = new Device.Builder().setManufacturer("Man1").build();
-        DataOrigin origin = new DataOrigin.Builder().setPackageName(DEVICE_PACKAGE_NAME).build();
-        DeviceDataTypeAdvertisement stepsAdvertisement =
-                new DeviceDataTypeAdvertisement.Builder(StepsRecord.class).build();
-
-        DeviceDataProviderInfo providerInfo =
-                new DeviceDataProviderInfo(
-                        DEVICE_DATA_PROVIDER_PACKAGE_NAME,
-                        DEVICE_ID,
-                        "",
-                        "",
-                        ImmutableSet.of(stepsAdvertisement));
-
-        DeviceDataSourceInfo nonMatchingDeviceInfo =
-                new DeviceDataSourceInfo(origin, device, true, List.of(providerInfo));
-
-        mockCompatibleDevices(ImmutableList.of(nonMatchingDeviceInfo));
-
-        Map<String, Set<String>> result =
-                mMatchmakingManager.fetchMatchingDevices(
-                        Collections.emptySet(), PACKAGE_NAME, Set.of(), Set.of());
-
-        assertThat(result).isEmpty();
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_matchingWritePermissionsAreUserEnabled_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device = new Device.Builder().setManufacturer("Man1").build();
@@ -1356,11 +1289,7 @@ public class MatchmakingManagerTest {
     // fetchMatchingDevices_matchingWritePermissionsNotVisibleByDefault_withIncludeFilter_returnsMatch
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_matchExists_returnsMatchingDevice() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device = new Device.Builder().setManufacturer("Man1").build();
@@ -1395,11 +1324,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_matchExists_paused_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device = new Device.Builder().setManufacturer("Man1").build();
@@ -1435,11 +1360,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_matchExists_oneCategoryPaused_returnsMatchingDevices() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE, READ_SLEEP));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -1497,11 +1418,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void
             fetchMatchingDevices_matchExists_oneCategoryPausedForDevice_returnsMatchingPermissions() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE, READ_SLEEP));
@@ -1556,11 +1473,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_queryOneRecordType_multipleMatches_returnsMatchingDevices() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -1612,11 +1525,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void
             fetchMatchingDevices_querySymptomsRecordType_noMatchForSymptomPermission_returnsEmpty() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
@@ -1654,11 +1563,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_querySymptomRecordType_matchExists_returnMatchingDevice() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE));
@@ -1722,11 +1627,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void
             fetchMatchingDevices_queryAllRecordTypes_filtersOutAdvertisementsNotVisibleByDefault() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE, READ_STEPS));
@@ -1781,11 +1682,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void
             fetchMatchingDevices_querySpecificRecordTypes_includesAdvertisementsNotVisibleByDefault() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE, READ_STEPS));
@@ -1843,11 +1740,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_queryMixedRecordType_matchExists_returnMatchingDevices() {
         // Calling app can read READ_SYMPTOM_ACNE, READ_SYMPTOM_FATIGUE, READ_STEPS
         mockCallerApp(
@@ -1924,11 +1817,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_multipleDDPsPerDevice_returnsMatchingDevices() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -1980,11 +1869,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_multipleDDPsPerDevice_excludesDeviceWhenNoMatchingDDP() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_STEPS, READ_SLEEP));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -2051,11 +1936,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_includeOneDataSource_matchExists() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -2105,11 +1986,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_includeMultipleDataSources_matchExists() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -2165,11 +2042,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_includeMultipleDataSources_noMatch() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -2220,11 +2093,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_excludeOneDataSource_returnsMatches() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -2273,11 +2142,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_excludeMultipleDataSources_returnsMatches() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();
@@ -2328,11 +2193,7 @@ public class MatchmakingManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void fetchMatchingDevices_excludeMultipleDataSources_returnsEmpty() {
         mockCallerApp(PACKAGE_NAME, ImmutableList.of(READ_DISTANCE));
         Device device1 = new Device.Builder().setManufacturer("Man1").build();

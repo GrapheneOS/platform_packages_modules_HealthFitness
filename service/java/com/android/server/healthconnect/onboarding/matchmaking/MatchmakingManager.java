@@ -192,9 +192,6 @@ public final class MatchmakingManager {
             if (writePermissions.isEmpty()) {
                 return Map.of();
             }
-            if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                return Map.of();
-            }
             boolean recordTypesExplicitlyRequested = !recordTypes.isEmpty();
             return getAllAvailableWritingDevicesMap(
                     writePermissions,

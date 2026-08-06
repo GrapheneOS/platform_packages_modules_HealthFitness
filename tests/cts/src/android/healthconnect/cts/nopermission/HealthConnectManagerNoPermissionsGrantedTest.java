@@ -49,8 +49,6 @@ import static android.healthconnect.testing.shared.DataFactory.getTotalCaloriesB
 import static android.healthconnect.testing.shared.DataFactory.getTotalCaloriesBurnedRecordWithEmptyMetadata;
 import static android.healthconnect.testing.shared.recordfactory.RecordFactory.newEmptyMetadataWithClientId;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -82,7 +80,6 @@ import android.healthconnect.testing.shared.DataFactory;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
 import android.healthconnect.testing.shared.recordfactory.MindfulnessSessionRecordFactory;
 import android.platform.test.annotations.AppModeFull;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.util.Pair;
@@ -392,10 +389,6 @@ public class HealthConnectManagerNoPermissionsGrantedTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getCurrentDeviceDataSource_withNoPermission_throwSecurityException()
             throws InterruptedException {
         HealthConnectReceiver<DeviceDataSource> receiver = new HealthConnectReceiver<>();

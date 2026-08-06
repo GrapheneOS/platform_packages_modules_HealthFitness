@@ -34,8 +34,6 @@ import android.health.connect.internal.PackageNameMasker;
 import android.health.connect.internal.PackageNameUnmasker;
 import android.os.Parcel;
 
-import com.android.healthfitness.flags.Flags;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -375,9 +373,7 @@ public abstract class RecordInternal<T extends Record>
                         .setManufacturer(getManufacturer())
                         .setType(getDeviceType())
                         .setModel(getModel());
-        if (Flags.deviceDataProvidersApi()) {
-            deviceBuilder.setDisplayName(getDisplayName());
-        }
+        deviceBuilder.setDisplayName(getDisplayName());
         if (isDeviceUdiEnabled()) {
             deviceBuilder.setUdi(getUdi());
         }
@@ -408,9 +404,7 @@ public abstract class RecordInternal<T extends Record>
                 .setModel(metaData.getDevice().getModel())
                 .setDeviceType(metaData.getDevice().getType())
                 .setRecordingMethod(metaData.getRecordingMethod());
-        if (Flags.deviceDataProvidersApi()) {
-            this.setDisplayName(metaData.getDevice().getDisplayName());
-        }
+        this.setDisplayName(metaData.getDevice().getDisplayName());
         if (isDeviceUdiEnabled()) {
             this.setUdi(metaData.getDevice().getUdi());
         }

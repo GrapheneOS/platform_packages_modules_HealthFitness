@@ -27,7 +27,6 @@ import static android.health.connect.HealthConnectManager.DATA_DOWNLOAD_STARTED;
 import static android.healthconnect.testing.unittest.TaskUtils.eventually;
 import static android.healthconnect.testing.unittest.TaskUtils.waitForAllScheduledTasksToComplete;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.EXTRA_JOB_NAME_KEY;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_STATE_KEY;
@@ -172,11 +171,7 @@ public class BackupRestoreTest {
         HealthConnectInjector healthConnectInjector = createHealthConnectInjector();
         mThreadScheduler = healthConnectInjector.getThreadScheduler();
 
-        if (isDeviceDataProvidersEnabled()) {
-            healthConnectInjector
-                    .getDeviceDataProviderManager()
-                    .initializeOrRefreshCurrentDeviceIds();
-        }
+        healthConnectInjector.getDeviceDataProviderManager().initializeOrRefreshCurrentDeviceIds();
 
         mBackupRestore =
                 new BackupRestore(

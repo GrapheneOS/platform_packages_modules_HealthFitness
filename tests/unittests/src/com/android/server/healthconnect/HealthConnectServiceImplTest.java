@@ -84,7 +84,6 @@ import static android.permission.PermissionManager.PERMISSION_HARD_DENIED;
 import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE;
 import static com.android.healthfitness.flags.Flags.FLAG_CLOUD_BACKUP_AND_RESTORE_INTENT_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 import static com.android.healthfitness.flags.Flags.FLAG_PHR_CHANGE_LOGS;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.DATA_DOWNLOAD_STATE_KEY;
@@ -252,7 +251,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.appop.AppOpsManagerLocal;
 import com.android.server.healthconnect.backuprestore.BackupRestore;
@@ -591,29 +589,27 @@ public class HealthConnectServiceImplTest {
 
         mInternalTaskScheduler = mThreadScheduler.mInternalBackgroundExecutor;
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            mDeviceDataProviderManager =
-                    spy(
-                            new FakeSerialDeviceDataProviderManager(
-                                    mHcContext,
-                                    healthConnectInjector.getDeviceInfoHelper(),
-                                    healthConnectInjector.getAppInfoHelper(),
-                                    healthConnectInjector.getDeviceDataSourceHelper(),
-                                    healthConnectInjector.getDeviceDataSourcesHelper(),
-                                    healthConnectInjector.getDeviceDataProviderMetadataHelper(),
-                                    healthConnectInjector.getFitnessRecordUpsertHelper(),
-                                    healthConnectInjector.getFitnessRecordReadHelper(),
-                                    healthConnectInjector.getFitnessRecordDeleteHelper(),
-                                    healthConnectInjector.getSyntheticPackageNameCreator(),
-                                    mPreferenceHelper,
-                                    healthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                                    healthConnectInjector.getInternalHealthConnectMappings(),
-                                    healthConnectInjector.getHealthConnectMappings(),
-                                    true));
+        mDeviceDataProviderManager =
+                spy(
+                        new FakeSerialDeviceDataProviderManager(
+                                mHcContext,
+                                healthConnectInjector.getDeviceInfoHelper(),
+                                healthConnectInjector.getAppInfoHelper(),
+                                healthConnectInjector.getDeviceDataSourceHelper(),
+                                healthConnectInjector.getDeviceDataSourcesHelper(),
+                                healthConnectInjector.getDeviceDataProviderMetadataHelper(),
+                                healthConnectInjector.getFitnessRecordUpsertHelper(),
+                                healthConnectInjector.getFitnessRecordReadHelper(),
+                                healthConnectInjector.getFitnessRecordDeleteHelper(),
+                                healthConnectInjector.getSyntheticPackageNameCreator(),
+                                mPreferenceHelper,
+                                healthConnectInjector.getHealthDataCategoryPriorityHelper(),
+                                healthConnectInjector.getInternalHealthConnectMappings(),
+                                healthConnectInjector.getHealthConnectMappings(),
+                                true));
 
-            mDeviceDataSourcesHelper = spy(healthConnectInjector.getDeviceDataSourcesHelper());
-            mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
-        }
+        mDeviceDataSourcesHelper = spy(healthConnectInjector.getDeviceDataSourcesHelper());
+        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
 
         mSyntheticPackageNameResolver =
                 new SyntheticPackageNameResolver(mAppInfoHelper, mDeviceDataProviderManager);
@@ -3444,34 +3440,9 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
+    @DisableFlags(FLAG_MATCHMAKING_READS)
     public void getMatchingDataSources_emptyRecordTypesRequest_emptyMapReturned_success()
             throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of();
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(Map.of());
-
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
-                .onResult(new GetMatchingDataSourcesResponse(Map.of()));
-        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    @DisableFlags(FLAG_MATCHMAKING_READS)
-    public void
-            getMatchingDataSources_withDevices_emptyRecordTypesRequest_emptyMapReturned_success()
-                    throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of();
         MatchmakingRequest request =
@@ -3496,12 +3467,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
-        FLAG_MATCHMAKING_READS
-    })
+    @EnableFlags(FLAG_MATCHMAKING_READS)
     public void getMatchingDataSources_discoverReaders_emptyDevicesMapReturned() throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         doReturn(true)
@@ -3531,12 +3497,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW,
-        FLAG_MATCHMAKING_READS
-    })
+    @EnableFlags(FLAG_MATCHMAKING_READS)
     public void getMatchingDataSources_discoverReaders_notPermitted_throwsSecurityException()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
@@ -3562,33 +3523,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_nonEmptyRecordTypeRequest_emptyMapReturned_success()
             throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(Map.of());
-
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
-                .onResult(new GetMatchingDataSourcesResponse(Map.of()));
-        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void
-            getMatchingDataSources_withDevices_nonEmptyRecordTypeRequest_emptyMapReturned_success()
-                    throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         when(mMatchmakingManager.fetchMatchingApps(
@@ -3613,34 +3549,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_emptyRecordTypeRequest_nonEmptyMapReturned_success()
             throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
-                .onResult(new GetMatchingDataSourcesResponse(matchingApps));
-        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void
-            getMatchingDataSources_withDevices_emptyRecordTypeRequest_nonEmptyMapReturned_success()
-                    throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of();
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
@@ -3668,34 +3578,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_nonEmptyRecordTypeRequest_nonEmptyMapReturned_success()
             throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
-                .onResult(new GetMatchingDataSourcesResponse(matchingApps));
-        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void
-            getMatchingDataSources_withDevices_nonEmptyRecordTypeRequest_nonEmptyMapReturned_success()
-                    throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         MatchmakingRequest request =
@@ -3723,13 +3607,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void getMatchingDataSources_withDevices_nonEmptyIncludeRequest_success()
-            throws Exception {
+    public void getMatchingDataSources_nonEmptyIncludeRequest_success() throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         Set<DataOrigin> includeDataOrigins =
@@ -3761,13 +3639,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void getMatchingDataSources_withDevices_nonEmptyExcludeRequest_success()
-            throws Exception {
+    public void getMatchingDataSources_nonEmptyExcludeRequest_success() throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         DataOrigin excludeDataOrigin =
@@ -3810,9 +3682,6 @@ public class HealthConnectServiceImplTest {
                         .setCallingPackageName("invalid.package.name")
                         .addRecordTypes(recordTypes)
                         .build();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
 
         mHealthConnectService.getMatchingDataSources(
                 mAttributionSource, request, mGetMatchingDataSourcesCallback);
@@ -3837,35 +3706,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_noDMPermission_packageNameSameAsCalling_success()
-            throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder()
-                        .addRecordTypes(recordTypes)
-                        .setCallingPackageName(mTestPackageName)
-                        .build();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        verify(mGetMatchingDataSourcesCallback, timeout(5000).times(1))
-                .onResult(new GetMatchingDataSourcesResponse(matchingApps));
-        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void getMatchingDataSources_withDevices_noDMPermission_packageNameSameAsCalling_success()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
@@ -3934,7 +3775,12 @@ public class HealthConnectServiceImplTest {
                         .setCallingPackageName(THIS_TEST_PACKAGE_NAME)
                         .addRecordTypes(recordTypes)
                         .build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, THIS_TEST_PACKAGE_NAME))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(THIS_TEST_PACKAGE_NAME),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
 
         mHealthConnectService.getMatchingDataSources(
@@ -3954,7 +3800,12 @@ public class HealthConnectServiceImplTest {
                         .setCallingPackageName(mTestPackageName)
                         .addRecordTypes(recordTypes)
                         .build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
 
         mHealthConnectService.getMatchingDataSources(
@@ -3972,55 +3823,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void getMatchingDataSources_packageProvided_areAvailableApps_success() throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder()
-                        .setCallingPackageName(mTestPackageName)
-                        .addRecordTypes(recordTypes)
-                        .build();
-        Map<String, Set<String>> matchingApps =
-                Map.of(
-                        "package.name.a",
-                        Set.of(WRITE_STEPS, WRITE_NUTRITION),
-                        "package.name.b",
-                        Set.of(WRITE_SLEEP));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.getMatchingDataSources(
-                mAttributionSource, request, mGetMatchingDataSourcesCallback);
-
-        ArgumentCaptor<GetMatchingDataSourcesResponse> responseCaptor =
-                ArgumentCaptor.forClass(GetMatchingDataSourcesResponse.class);
-        verify(mGetMatchingDataSourcesCallback, timeout(TIMEOUT_MILLIS))
-                .onResult(responseCaptor.capture());
-        GetMatchingDataSourcesResponse actualResponse = responseCaptor.getValue();
-        assertThat(actualResponse.getMatchingApps()).isEqualTo(matchingApps);
-        verifyNoMoreInteractions(mGetMatchingDataSourcesCallback);
-        verify(mHealthFitnessStatsLog, times(1))
-                .write(
-                        eq(HEALTH_CONNECT_API_CALLED),
-                        eq(GET_MATCHING_DATA_SOURCES),
-                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__SUCCESS),
-                        anyInt(),
-                        anyLong(),
-                        anyInt(),
-                        anyInt(),
-                        anyInt(),
-                        eq(mTestPackageName));
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void getMatchingDataSources_withDevices_packageProvided_areAvailableApps_success()
-            throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         DataOrigin excludeDataOrigin =
@@ -4079,7 +3882,12 @@ public class HealthConnectServiceImplTest {
         Set<Class<? extends Record>> recordTypes = Set.of();
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
 
         mHealthConnectService.isMatchmakingPossible(
@@ -4097,7 +3905,12 @@ public class HealthConnectServiceImplTest {
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
 
         mHealthConnectService.isMatchmakingPossible(
@@ -4109,34 +3922,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_noDMPermission_emptySetRequest_nonEmptyMapReturned_true()
             throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of();
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.isMatchmakingPossible(
-                mAttributionSource, request, mIsMatchmakingPossibleCallback);
-
-        verify(mIsMatchmakingPossibleCallback, timeout(5000).times(1))
-                .onResult(new MatchmakingResponse.Builder(true).build());
-        verifyNoMoreInteractions(mIsMatchmakingPossibleCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void
-            isMatchmakingPossible_withDevices_noDMPermission_emptyRequest_nonEmptyMapReturned_true()
-                    throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of();
         MatchmakingRequest request =
@@ -4163,34 +3950,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_noDMPermission_nonEmptySetRequest_nonEmptyMapReturned_true()
             throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.isMatchmakingPossible(
-                mAttributionSource, request, mIsMatchmakingPossibleCallback);
-
-        verify(mIsMatchmakingPossibleCallback, timeout(5000).times(1))
-                .onResult(new MatchmakingResponse.Builder(true).build());
-        verifyNoMoreInteractions(mIsMatchmakingPossibleCallback);
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void
-            isMatchmakingPossible_withDevices_noDMPermission_nonEmptySetRequest_nonEmptyMapReturned_true()
-                    throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of();
         DataOrigin excludeDataOrigin =
@@ -4232,7 +3993,12 @@ public class HealthConnectServiceImplTest {
                         .addRecordTypes(recordTypes)
                         .build();
         Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(matchingApps);
 
         mHealthConnectService.isMatchmakingPossible(
@@ -4258,46 +4024,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void isMatchmakingPossible_noDMPermission_packageNameSameAsCalling_true()
-            throws Exception {
-        setDataManagementPermission(PERMISSION_DENIED);
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder()
-                        .addRecordTypes(recordTypes)
-                        .setCallingPackageName(mTestPackageName)
-                        .build();
-        Map<String, Set<String>> matchingApps = Map.of(THIS_TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.isMatchmakingPossible(
-                mAttributionSource, request, mIsMatchmakingPossibleCallback);
-
-        verify(mIsMatchmakingPossibleCallback, timeout(5000).times(1))
-                .onResult(new MatchmakingResponse.Builder(true).build());
-        verifyNoMoreInteractions(mIsMatchmakingPossibleCallback);
-        verify(mHealthFitnessStatsLog, times(1))
-                .write(
-                        eq(HEALTH_CONNECT_API_CALLED),
-                        eq(GET_MATCHING_DATA_SOURCES),
-                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__SUCCESS),
-                        anyInt(),
-                        anyLong(),
-                        anyInt(),
-                        anyInt(),
-                        anyInt(),
-                        eq(mTestPackageName));
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void isMatchmakingPossible_withDevices_noDMPermission_packageNameSameAsCalling_true()
             throws Exception {
         setDataManagementPermission(PERMISSION_DENIED);
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
@@ -4373,7 +4100,12 @@ public class HealthConnectServiceImplTest {
                         .setCallingPackageName(THIS_TEST_PACKAGE_NAME)
                         .addRecordTypes(recordTypes)
                         .build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, THIS_TEST_PACKAGE_NAME))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(THIS_TEST_PACKAGE_NAME),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
 
         mHealthConnectService.isMatchmakingPossible(
@@ -4392,7 +4124,12 @@ public class HealthConnectServiceImplTest {
                         .setCallingPackageName(mTestPackageName)
                         .addRecordTypes(recordTypes)
                         .build();
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
+        when(mMatchmakingManager.fetchMatchingApps(
+                        eq(recordTypes),
+                        eq(mTestPackageName),
+                        eq(Set.of()),
+                        eq(Set.of()),
+                        eq(MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS)))
                 .thenReturn(Map.of());
 
         mHealthConnectService.isMatchmakingPossible(
@@ -4405,37 +4142,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void isMatchmakingPossible_packageProvided_areAvailableApps_true() throws Exception {
-        Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
-        MatchmakingRequest request =
-                new MatchmakingRequest.Builder()
-                        .setCallingPackageName(mTestPackageName)
-                        .addRecordTypes(recordTypes)
-                        .build();
-        Map<String, Set<String>> matchingApps =
-                Map.of(
-                        "package.name.a",
-                        Set.of(WRITE_STEPS, WRITE_NUTRITION),
-                        "package.name.b",
-                        Set.of(WRITE_SLEEP));
-        when(mMatchmakingManager.fetchMatchingApps(recordTypes, mTestPackageName))
-                .thenReturn(matchingApps);
-
-        mHealthConnectService.isMatchmakingPossible(
-                mAttributionSource, request, mIsMatchmakingPossibleCallback);
-
-        verify(mIsMatchmakingPossibleCallback, timeout(TIMEOUT_MILLIS))
-                .onResult(new MatchmakingResponse.Builder(true).build());
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void isMatchmakingPossible_withDevices_packageProvided_areAvailableAppsAndDevices_true()
+    public void isMatchmakingPossible_packageProvided_areAvailableAppsAndDevices_true()
             throws Exception {
         Set<Class<? extends Record>> recordTypes = Set.of(SleepSessionRecord.class);
         Set<DataOrigin> includeDataOrigins =
@@ -4508,7 +4215,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void recordMatchmakingDenial_withMaskedNames_unmasks() throws RemoteException {
         setDataManagementPermission(PackageManager.PERMISSION_GRANTED);
 
@@ -4633,7 +4339,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void setTrackingEnabled_withFlags_refreshesSystemAdvertisement() throws Exception {
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
                         eq(mTestPackageName), any()))
@@ -4657,7 +4362,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void setTrackingEnabled_withTwoSubsequentUpdates_updatesUserEnabled() throws Exception {
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
                         eq(mTestPackageName), any()))
@@ -4714,31 +4418,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void deviceDataProviderManagerIsNull_advertiseDeviceDataSources_throwsException()
-            throws RemoteException {
-        mHealthConnectService.advertiseDeviceDataSources(
-                mAttributionSource, Collections.emptyList(), mEmptyResponseCallback);
-
-        verify(mEmptyResponseCallback, timeout(5000).times(1)).onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-        verify(mHealthFitnessStatsLog, times(1))
-                .write(
-                        eq(HEALTH_CONNECT_API_CALLED),
-                        eq(ADVERTISE_DEVICE_DATA_SOURCES),
-                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__ERROR),
-                        anyInt(),
-                        anyLong(),
-                        anyInt(),
-                        anyInt(),
-                        anyInt(),
-                        eq(mTestPackageName));
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void advertiseDeviceDataSources_doesNotThrow() throws RemoteException {
+
         Device device =
                 new Device.Builder()
                         .setManufacturer("TestManufacturer")
@@ -4772,7 +4453,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void advertiseDeviceDataSources_withCurrentDeviceId_unmasks() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -4794,7 +4474,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void insertDeviceRecords_withoutAdvertisement_throws() throws RemoteException {
         Instant now = mFakeTimeSource.getInstantNow();
         String recordId = UUID.randomUUID().toString();
@@ -4844,44 +4523,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void ddpApisDisabled_insertDeviceRecords_throwsException() throws RemoteException {
-        Instant now = mFakeTimeSource.getInstantNow();
-        String recordId = UUID.randomUUID().toString();
-        String deviceId = "TestDeviceId";
-        Device device =
-                new Device.Builder()
-                        .setManufacturer("TestManufacturer")
-                        .setModel("TestModel")
-                        .setType(Device.DEVICE_TYPE_PHONE)
-                        .setDisplayName("Test Device")
-                        .build();
-        StepsRecord stepsRecord =
-                new StepsRecord.Builder(
-                                new Metadata.Builder().setId(recordId).setDevice(device).build(),
-                                now,
-                                now.plusSeconds(1),
-                                100)
-                        .build();
-        RecordsParcel recordsParcel = getRestoredStepsRecordsParcel(stepsRecord);
-        IInsertRecordsResponseCallback.Stub callback =
-                mock(IInsertRecordsResponseCallback.Stub.class);
-        when(mPreferenceHelper.getPreference(eq(SYNTHETIC_PACKAGE_NAME_SALT_PREFERENCE_KEY)))
-                .thenReturn(UUID.randomUUID().toString());
-
-        // Normally, advertisement should be made first, however that API would also throw
-        // unsupported operation exception, so we skip that and just verify this API correctly
-        // throws.
-        mHealthConnectService.insertDeviceRecords(
-                mAttributionSource, deviceId, recordsParcel, callback);
-
-        verify(callback, timeout(5000).times(1)).onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void insertDeviceRecords_afterAdvertisement_doesNotThrow() throws RemoteException {
         Instant now = mFakeTimeSource.getInstantNow();
         String recordId = UUID.randomUUID().toString();
@@ -4925,7 +4566,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void updateDeviceRecords_afterAdvertisementAndInsert_doesNotThrow() throws Exception {
         Instant now = mFakeTimeSource.getInstantNow();
         String recordId = UUID.randomUUID().toString();
@@ -4983,7 +4623,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void updateDeviceRecords_wrongUuidInUpdatedRecord_throws() throws Exception {
         Instant now = mFakeTimeSource.getInstantNow();
         String recordId = UUID.randomUUID().toString();
@@ -5038,7 +4677,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void updateDeviceRecords_withoutInsert_throws() throws RemoteException {
         Instant now = mFakeTimeSource.getInstantNow();
         String recordId = UUID.randomUUID().toString();
@@ -5087,42 +4725,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void deviceDataProviderManagerIsNull_updateDeviceRecords_throwsException()
-            throws RemoteException {
-        Instant now = mFakeTimeSource.getInstantNow();
-        String recordId = UUID.randomUUID().toString();
-        String deviceId = "TestDeviceId";
-        Device device =
-                new Device.Builder()
-                        .setManufacturer("TestManufacturer")
-                        .setModel("TestModel")
-                        .setType(Device.DEVICE_TYPE_PHONE)
-                        .setDisplayName("Test Device")
-                        .build();
-        StepsRecord stepsRecord =
-                new StepsRecord.Builder(
-                                new Metadata.Builder().setId(recordId).setDevice(device).build(),
-                                now,
-                                now.plusSeconds(1),
-                                100)
-                        .build();
-        RecordsParcel recordsParcel = getRestoredStepsRecordsParcel(stepsRecord);
-        IEmptyResponseCallback.Stub callback = mock(IEmptyResponseCallback.Stub.class);
-        when(mPreferenceHelper.getPreference(eq(SYNTHETIC_PACKAGE_NAME_SALT_PREFERENCE_KEY)))
-                .thenReturn(UUID.randomUUID().toString());
-
-        mHealthConnectService.updateDeviceRecords(
-                mAttributionSource, deviceId, recordsParcel, callback);
-
-        verify(callback, timeout(TIMEOUT_MILLIS)).onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void updateDeviceRecords_withCurrentDeviceId_unmasks() throws RemoteException {
+
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
         Device device = buildDevice();
@@ -5150,7 +4754,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void insertDeviceRecords_withCurrentDeviceId_unmasks() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5212,23 +4815,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
-    public void hasUserEnabledTrackingWithDisabledFlags_NullException_throwsUnsupportedError() {
-        assertThrows(
-                UnsupportedOperationException.class,
-                () ->
-                        mHealthConnectService.hasUserEnabledTracking(
-                                mAttributionSource, "TRACKING_PREF_1"));
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void hasUserEnabledTrackingWithoutPermission_SecurityException_throwsSecurityError() {
         setDeviceDataProviderPermission(PackageManager.PERMISSION_DENIED);
 
@@ -5240,10 +4826,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void hasUserEnabledTrackingWithoutPermission_logsApiCallError() {
         setDeviceDataProviderPermission(PackageManager.PERMISSION_DENIED);
 
@@ -5266,10 +4848,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void hasUserEnabledTracking_withPreferencesSet_returnsPreferences() {
         when(mPreferenceHelper.getPreference("TRACKING_PREF_1")).thenReturn("true");
         when(mPreferenceHelper.getPreference("TRACKING_PREF_2")).thenReturn("false");
@@ -5284,10 +4862,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void hasUserEnabledTracking_noPreferenceSet_defaultsToTrue() {
         when(mPreferenceHelper.getPreference("TRACKING_PREF_1")).thenReturn(null);
 
@@ -5298,11 +4872,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void hasUserEnabledTracking_logsApiCall() {
+
         when(mServiceContext.checkPermission(eq(MANAGE_HEALTH_DATA_PERMISSION), anyInt(), anyInt()))
                 .thenReturn(PackageManager.PERMISSION_DENIED);
         doReturn(true)
@@ -5325,15 +4896,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void getCurrentDeviceIdWithDisabledFlags_NullException_throwsUnsupportedError() {
-        assertThrows(
-                UnsupportedOperationException.class,
-                () -> mHealthConnectService.getCurrentDeviceId(mAttributionSource));
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getCurrentDeviceIdWithoutPermission_SecurityException_throwsSecurityError() {
         setDeviceDataProviderPermission(PackageManager.PERMISSION_DENIED);
 
@@ -5343,7 +4905,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getCurrentDeviceId_returnsMaskedSpn() throws Exception {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5354,7 +4915,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getCurrentDeviceId_multipleCalls_returnsSameSpn() throws Exception {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5367,8 +4927,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getCurrentDeviceId_returnValue_resolvesToStableIdWhenUnmasked() throws Exception {
+
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
         String maskedRuntimeId = mHealthConnectService.getCurrentDeviceId(mAttributionSource);
@@ -5382,37 +4942,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void readDeviceRecords_disabledDdpFlags_exception() throws RemoteException {
-        setDeviceDataProviderPermission(PERMISSION_GRANTED);
-
-        mHealthConnectService.readDeviceRecords(
-                mAttributionSource,
-                new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
-                        .setDeviceId("some id")
-                        .build()
-                        .toReadRecordsRequestParcel(),
-                mReadRecordsResponseCallback);
-
-        verify(mReadRecordsResponseCallback, timeout(TIMEOUT_MILLIS))
-                .onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-        verify(mHealthFitnessStatsLog, times(1))
-                .write(
-                        eq(HEALTH_CONNECT_API_CALLED),
-                        eq(READ_DEVICE_RECORDS),
-                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__ERROR),
-                        anyInt(),
-                        anyLong(),
-                        anyInt(),
-                        anyInt(),
-                        anyInt(),
-                        eq(mTestPackageName));
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void readDeviceRecords_noDdpPermission_exception() throws RemoteException {
         setDeviceDataProviderPermission(PackageManager.PERMISSION_DENIED);
 
@@ -5431,7 +4960,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void readDeviceRecords_noAdvertising_exception() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5461,7 +4989,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void readDeviceRecords_advertised_noData_emptyListReturned_success()
             throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
@@ -5497,7 +5024,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void readDeviceRecords_currentDeviceId_unmasksId() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5523,35 +5049,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void deleteDeviceRecords_disabledDdpFlags_throws() throws RemoteException {
-        setDeviceDataProviderPermission(PERMISSION_GRANTED);
-
-        mHealthConnectService.deleteDeviceRecords(
-                mAttributionSource,
-                "some device id",
-                new DeleteUsingFiltersRequestParcel(
-                        new DeleteUsingFiltersRequest.Builder().build()),
-                mEmptyResponseCallback);
-
-        verify(mEmptyResponseCallback, timeout(TIMEOUT_MILLIS)).onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-        verify(mHealthFitnessStatsLog, times(1))
-                .write(
-                        eq(HEALTH_CONNECT_API_CALLED),
-                        eq(DELETE_DEVICE_RECORDS),
-                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__ERROR),
-                        anyInt(),
-                        anyLong(),
-                        anyInt(),
-                        anyInt(),
-                        anyInt(),
-                        eq(mTestPackageName));
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecords_npDdpPermission_throws() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_DENIED);
 
@@ -5579,7 +5076,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecords_noAdvertising_throws() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5607,7 +5103,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecords_withPackageNameFilter_throws() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5627,7 +5122,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecords_advertised_emptyRequest_success() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5665,7 +5159,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecords_currentDeviceId_unmasks() throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
 
@@ -5687,7 +5180,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteUsingFilters_syntheticPackage_noManageHealthDataPermission_noDeletion()
             throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
@@ -5710,6 +5202,7 @@ public class HealthConnectServiceImplTest {
                 .thenReturn(PERMISSION_GRANTED);
         when(mServiceContext.checkPermission(eq(READ_STEPS), anyInt(), anyInt()))
                 .thenReturn(PERMISSION_GRANTED);
+
         when(mServiceContext.checkPermission(eq(MANAGE_HEALTH_DATA_PERMISSION), anyInt(), anyInt()))
                 .thenReturn(PERMISSION_DENIED);
 
@@ -5732,7 +5225,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteUsingFilters_syntheticPackage_manageHealthDataPermission_deletes()
             throws RemoteException {
         setDeviceDataProviderPermission(PERMISSION_GRANTED);
@@ -5798,7 +5290,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getDeviceDataSourceCapabilities_noAdvertisedData_returnsOnlySteps()
             throws Exception {
         IDeviceDataSourceCapabilitiesCallback.Stub callback =
@@ -5816,9 +5307,9 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getDeviceDataSourceCapabilities_withAdvertisedData_returnsCapabilities()
             throws Exception {
+
         IDeviceDataSourceCapabilitiesCallback.Stub callback =
                 mock(IDeviceDataSourceCapabilitiesCallback.Stub.class);
 
@@ -5839,11 +5330,10 @@ public class HealthConnectServiceImplTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void getDeviceDataSourceCapabilities_noAds_flagEnabled_returnsAllNativeCaps()
+
             throws Exception {
         IDeviceDataSourceCapabilitiesCallback.Stub callback =
                 mock(IDeviceDataSourceCapabilitiesCallback.Stub.class);
@@ -5864,21 +5354,6 @@ public class HealthConnectServiceImplTest {
                         RECORD_TYPE_STEPS,
                         RECORD_TYPE_DISTANCE,
                         RECORD_TYPE_ACTIVE_CALORIES_BURNED);
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void getDeviceDataSourceCapabilities_flagDisabled_throwsUnsupportedOperation()
-            throws Exception {
-        IDeviceDataSourceCapabilitiesCallback.Stub callback =
-                mock(IDeviceDataSourceCapabilitiesCallback.Stub.class);
-
-        mHealthConnectService.getDeviceDataSourceCapabilities(mAttributionSource, callback);
-        awaitAllExecutorsIdle();
-
-        verify(callback).onError(mErrorCaptor.capture());
-        assertThat(mErrorCaptor.getValue().getHealthConnectException().getErrorCode())
-                .isEqualTo(ERROR_UNSUPPORTED_OPERATION);
     }
 
     private void setUpCreateMedicalDataSourceDefaultMocks() {
@@ -6108,7 +5583,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetDeviceDataSourceInfos_masksDataOrigin() throws RemoteException {
         setDataManagementPermission(PackageManager.PERMISSION_GRANTED);
 
@@ -6136,10 +5610,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getDeviceDataSourceInfos_withCurrentDeviceId_setsIsCurrentDevice()
             throws RemoteException {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
@@ -6167,10 +5637,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void advertiseTwoDevices_withCurrentDeviceId_throws() throws RemoteException {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
         setDataManagementPermission(PackageManager.PERMISSION_GRANTED);
@@ -6215,10 +5681,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void advertiseCurrentDeviceId_noPriorAdvertisements_watchDevice_isSupported()
             throws RemoteException {
         // As the system advertises the current device on startup, this is a hypothetical scenario
@@ -6248,11 +5710,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void advertiseCurrentDeviceId_currentDeviceAdvertisedBefore_watchDevice_isNotSupported()
+
             throws RemoteException {
         mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
         setDataManagementPermission(PackageManager.PERMISSION_GRANTED);
@@ -6286,7 +5745,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetDeviceDataSourceInfos_populatesActivityLabels() throws RemoteException {
         setDataManagementPermission(PackageManager.PERMISSION_GRANTED);
 
@@ -6336,20 +5794,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void getDeviceDataSources_flagDisabled_throwsUnsupportedOperationException()
-            throws RemoteException {
-        mHealthConnectService.getDeviceDataSources(
-                mAttributionSource, mGetDeviceDataSourcesCallback);
-
-        verify(mGetDeviceDataSourcesCallback, timeout(5000).times(1))
-                .onError(mErrorCaptor.capture());
-        HealthConnectException exception = mErrorCaptor.getValue().getHealthConnectException();
-        assertThat(exception.getErrorCode()).isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getDeviceDataSources_success_returnsOnlyVisibleDataSources() throws Exception {
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
                         eq(mTestPackageName), any()))
@@ -6396,7 +5840,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getDeviceDataSources_noPermissions_returnsEmptyList() throws RemoteException {
         Device device =
                 new Device.Builder()
@@ -6420,8 +5863,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getDeviceDataSources_masksDataOrigin() throws RemoteException {
+
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
                         eq(mTestPackageName), any()))
                 .thenReturn(List.of(READ_STEPS));
@@ -6451,34 +5894,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void getCurrentDeviceDataSource_flagDisabled_throwsUnsupportedOperationException()
-            throws RemoteException {
-        mHealthConnectService.getCurrentDeviceDataSource(
-                mAttributionSource, mGetCurrentDeviceDataSourceCallback);
-
-        verify(mGetCurrentDeviceDataSourceCallback, timeout(5000).times(1))
-                .onError(mErrorCaptor.capture());
-        HealthConnectException exception = mErrorCaptor.getValue().getHealthConnectException();
-        assertThat(exception.getErrorCode()).isEqualTo(ERROR_UNSUPPORTED_OPERATION);
-        verify(mHealthFitnessStatsLog, times(1))
-                .write(
-                        eq(HEALTH_CONNECT_API_CALLED),
-                        eq(GET_CURRENT_DEVICE_DATA_SOURCE),
-                        eq(HEALTH_CONNECT_API_CALLED__API_STATUS__ERROR),
-                        anyInt(),
-                        anyLong(),
-                        anyInt(),
-                        anyInt(),
-                        anyInt(),
-                        eq(mTestPackageName));
-    }
-
-    @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getCurrentDeviceDataSource_returnsCurrentDevice() throws Exception {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
@@ -6521,10 +5936,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void
             getCurrentDeviceDataSource_currentDeviceNotAdvertised_returnsEmptyDeviceDataTypeSource()
                     throws RemoteException {
@@ -6553,10 +5964,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getCurrentDeviceDataSource_noPermissions_throwsSecurityException()
             throws RemoteException {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
@@ -6581,10 +5988,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getCurrentDeviceDataSource_hasDifferentHealthPermission_returnsCurrentDevice()
             throws Exception {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
@@ -6617,10 +6020,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getCurrentDeviceDataSource_withTwoDevices_returnsOnlyCurrentDeviceDataSource()
             throws RemoteException {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
@@ -6663,10 +6062,6 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-    })
     public void getCurrentDeviceDataSource_masksDataOrigin() throws RemoteException {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
@@ -6715,8 +6110,8 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetDeviceDataSources_mergesAvailabilityAndEnabledState()
+
             throws RemoteException {
         when(mHealthConnectPermissionHelper.getGrantedHealthPermissions(
                         eq(mTestPackageName), any()))
@@ -6775,11 +6170,7 @@ public class HealthConnectServiceImplTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_SYMPTOMS
-    })
+    @EnableFlags({Flags.FLAG_SYMPTOMS})
     public void getDeviceDataSources_handlesSymptomTypes_returnsCorrectSymptomTypes()
             throws RemoteException {
         mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();

@@ -192,7 +192,6 @@ class LoadEntriesHelperUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun readRecords_withCurrentDevicePackage_addsAndroidPackageToFilter() = runTest {
         val deviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(deviceId)
@@ -231,46 +230,6 @@ class LoadEntriesHelperUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun readRecords_flagsOff_withCurrentDevicePackage_doesNotAddAndroidPackage() = runTest {
-        val deviceId = "test_device_id"
-        fakeGetCurrentDeviceIdUseCase.updateDeviceId(deviceId)
-
-        val input =
-            LoadDataEntriesInput(
-                displayedStartTime = NOW.atStartOfDay(),
-                packageName = deviceId,
-                period = DateNavigationPeriod.PERIOD_DAY,
-                showDataOrigin = true,
-                permissionType = FitnessPermissionType.STEPS,
-            )
-
-        healthConnectManager.stub {
-            on {
-                readRecords(
-                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                        request
-                            ?.dataOrigins
-                            ?.contains(
-                                DataOrigin.Builder()
-                                    .setPackageName(DEVICE_DATA_PROVIDER_PACKAGE)
-                                    .build()
-                            ) == false &&
-                            request.dataOrigins.contains(
-                                DataOrigin.Builder().setPackageName(deviceId).build()
-                            )
-                    },
-                    any(),
-                    any(),
-                )
-            } doReturnResult Result.success(ReadRecordsResponse(emptyList(), -1))
-        }
-
-        loadEntriesHelper.readRecords(input)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun readRecords_withDevicePackage_doesNotAddAndroidPackage() = runTest {
         val deviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId("not_test_device_id")
@@ -309,7 +268,6 @@ class LoadEntriesHelperUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun readRecords_withAndroid_addsCurrentDeviceToFilter() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
@@ -337,45 +295,6 @@ class LoadEntriesHelperUseCaseTest {
                             request.dataOrigins.contains(
                                 DataOrigin.Builder().setPackageName(currentDeviceId).build()
                             )
-                    },
-                    any(),
-                    any(),
-                )
-            } doReturnResult Result.success(ReadRecordsResponse(emptyList(), -1))
-        }
-
-        loadEntriesHelper.readRecords(input)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun readRecords_flagsOff_withAndroid_doesNotAddCurrentDevicePackage() = runTest {
-        val currentDeviceId = "test_device_id"
-        fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-
-        val input =
-            LoadDataEntriesInput(
-                displayedStartTime = NOW.atStartOfDay(),
-                packageName = DEVICE_DATA_PROVIDER_PACKAGE,
-                period = DateNavigationPeriod.PERIOD_DAY,
-                showDataOrigin = true,
-                permissionType = FitnessPermissionType.STEPS,
-            )
-
-        healthConnectManager.stub {
-            on {
-                readRecords(
-                    argThat<ReadRecordsRequestUsingFilters<Record>> { request ->
-                        request
-                            ?.dataOrigins
-                            ?.contains(
-                                DataOrigin.Builder()
-                                    .setPackageName(DEVICE_DATA_PROVIDER_PACKAGE)
-                                    .build()
-                            ) == true &&
-                            request.dataOrigins.contains(
-                                DataOrigin.Builder().setPackageName(currentDeviceId).build()
-                            ) == false
                     },
                     any(),
                     any(),

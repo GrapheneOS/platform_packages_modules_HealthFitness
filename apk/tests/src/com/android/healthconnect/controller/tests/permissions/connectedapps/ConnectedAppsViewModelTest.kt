@@ -316,7 +316,6 @@ class ConnectedAppsViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun loadConnectedApps_filtersOutSyntheticPackage() = runTest {
         (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).updateList(
             listOf(
@@ -345,7 +344,6 @@ class ConnectedAppsViewModelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun searchConnectedApps_filtersOutSyntheticPackage() = runTest {
         (loadHealthPermissionApps as FakeHealthPermissionAppsUseCase).updateList(
             listOf(

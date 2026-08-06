@@ -1633,13 +1633,11 @@ public class HealthConnectManager {
         Objects.requireNonNull(request);
         Objects.requireNonNull(executor);
         Objects.requireNonNull(callback);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            if (request instanceof ReadRecordsRequestUsingFilters<?> filteredReq
-                    && Objects.nonNull(filteredReq.getDeviceId())) {
-                throw new IllegalArgumentException(
-                        "Field validation failed: 'deviceId' is forbidden in this context. "
-                                + "Use the dedicated readDeviceRecords API for this operation.");
-            }
+        if (request instanceof ReadRecordsRequestUsingFilters<?> filteredReq
+                && Objects.nonNull(filteredReq.getDeviceId())) {
+            throw new IllegalArgumentException(
+                    "Field validation failed: 'deviceId' is forbidden in this context. "
+                            + "Use the dedicated readDeviceRecords API for this operation.");
         }
 
         try {
@@ -4048,19 +4046,17 @@ public class HealthConnectManager {
                         .distinct()
                         .toArray(String[]::new);
         intent.putExtra(EXTRA_RECORD_TYPES, recordTypeNames);
-        if (Flags.deviceDataProvidersApi()) {
-            String[] includedDataSources =
-                    request.getIncludedDataSources().stream()
-                            .map(DataOrigin::getPackageName)
-                            .toArray(String[]::new);
+        String[] includedDataSources =
+                request.getIncludedDataSources().stream()
+                        .map(DataOrigin::getPackageName)
+                        .toArray(String[]::new);
 
-            String[] excludedDataSources =
-                    request.getExcludedDataSources().stream()
-                            .map(DataOrigin::getPackageName)
-                            .toArray(String[]::new);
-            intent.putExtra(EXTRA_INCLUDED_DATA_SOURCES, includedDataSources);
-            intent.putExtra(EXTRA_EXCLUDED_DATA_SOURCES, excludedDataSources);
-        }
+        String[] excludedDataSources =
+                request.getExcludedDataSources().stream()
+                        .map(DataOrigin::getPackageName)
+                        .toArray(String[]::new);
+        intent.putExtra(EXTRA_INCLUDED_DATA_SOURCES, includedDataSources);
+        intent.putExtra(EXTRA_EXCLUDED_DATA_SOURCES, excludedDataSources);
         if (AconfigFlagHelper.isMatchmakingReadsEnabled()) {
             intent.putExtra(EXTRA_MATCHMAKING_MODE, request.getMatchmakingMode());
         }

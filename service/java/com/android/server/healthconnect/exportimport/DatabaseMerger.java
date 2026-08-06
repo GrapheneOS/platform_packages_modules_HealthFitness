@@ -735,7 +735,6 @@ public final class DatabaseMerger {
 
     private static boolean canMergeDdpData(HealthConnectDatabase stagedDatabase) {
         return stagedDatabase.getReadableDatabase().getVersion()
-                        >= DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS
-                && AconfigFlagHelper.isDeviceDataProvidersEnabled();
+                >= DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
     }
 }

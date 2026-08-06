@@ -24,12 +24,10 @@ import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.StepsRecord;
 import android.os.Parcel;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 
 import com.google.common.collect.ImmutableSet;
 
@@ -42,7 +40,6 @@ import java.util.List;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
 public class DeviceDataSourceInfoTest {
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
