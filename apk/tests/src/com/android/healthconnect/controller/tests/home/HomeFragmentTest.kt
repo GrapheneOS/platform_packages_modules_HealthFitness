@@ -48,6 +48,7 @@ import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.home.HomeFragment
 import com.android.healthconnect.controller.home.HomeViewModel
 import com.android.healthconnect.controller.home.HomeViewModel.BannerData
+import com.android.healthconnect.controller.shared.Constants
 import com.android.healthconnect.controller.shared.HealthPermissionReader
 import com.android.healthconnect.controller.shared.app.AppPermissionsType
 import com.android.healthconnect.controller.shared.app.ConnectedAppMetadata
@@ -137,6 +138,11 @@ class HomeFragmentTest {
 
     @After
     fun tearDown() {
+        context
+            .getSharedPreferences(Constants.USER_ACTIVITY_TRACKER, Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .apply()
         Intents.release()
         reset(healthConnectLogger)
         TimeZone.setDefault(previousDefaultTimeZone)
@@ -1244,6 +1250,54 @@ class HomeFragmentTest {
         }
     }
 
+    @Test
+    fun migrationCompleteDialog_whenDialogSeen_doesNotShowDialog() {
+        setPreferenceSeen(context, Constants.WHATS_NEW_DIALOG_SEEN, true)
+        val stateFlow =
+            MutableStateFlow<HomeViewModel.HomeFragmentState>(
+                HomeViewModel.HomeFragmentState.WithData(
+                    connectedApps = listOf(),
+                    bannerState =
+                        HomeViewModel.HomeBannerState.ShowBanners(
+                            listOf(BannerData.OneAppOnboardingBanner)
+                        ),
+                )
+            )
+        whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        whenever(homeViewModel.showMigrationDialog)
+            .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationCompleteDialog))
+
+        launchFragmentWithNavigation().use {
+            onView(withText("What's new")).check(doesNotExist())
+            verify(homeViewModel)
+                .onDismissDialog(HomeViewModel.MigrationDialog.MigrationCompleteDialog)
+        }
+    }
+
+    @Test
+    fun migrationNotCompleteDialog_whenDialogSeen_doesNotShowDialog() {
+        setPreferenceSeen(context, Constants.MIGRATION_NOT_COMPLETE_DIALOG_SEEN, true)
+        val stateFlow =
+            MutableStateFlow<HomeViewModel.HomeFragmentState>(
+                HomeViewModel.HomeFragmentState.WithData(
+                    connectedApps = listOf(),
+                    bannerState =
+                        HomeViewModel.HomeBannerState.ShowBanners(
+                            listOf(BannerData.OneAppOnboardingBanner)
+                        ),
+                )
+            )
+        whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
+        whenever(homeViewModel.showMigrationDialog)
+            .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog))
+
+        launchFragmentWithNavigation().use {
+            onView(withText("Health Connect integration didn't complete")).check(doesNotExist())
+            verify(homeViewModel)
+                .onDismissDialog(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog)
+        }
+    }
+
     // endregion
 
     private fun setupFragmentForNavigation(): ActivityScenario<TestActivity> {
@@ -1262,4 +1316,12 @@ class HomeFragmentTest {
             navHostController.setCurrentDestination(R.id.newHomeFragment)
             Navigation.setViewNavController(this.requireView(), navHostController)
         }
+
+    private fun setPreferenceSeen(context: Context, preferenceName: String, seen: Boolean) {
+        val sharedPreference =
+            context.getSharedPreferences(Constants.USER_ACTIVITY_TRACKER, Context.MODE_PRIVATE)
+        val editor = sharedPreference.edit()
+        editor.putBoolean(preferenceName, seen)
+        editor.apply()
+    }
 }
