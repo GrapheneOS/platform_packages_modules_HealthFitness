@@ -27,7 +27,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 class LoadAutoDeleteUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, Int>(dispatcher), ILoadAutoDeleteUseCase {
 
@@ -37,6 +37,7 @@ constructor(
 
     /** Returns the number of months that is the auto-delete range. */
     override suspend fun execute(input: Unit): Int {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         return (healthConnectManager.recordRetentionPeriodInDays / DAYS_IN_MONTH).toInt()
     }
 }

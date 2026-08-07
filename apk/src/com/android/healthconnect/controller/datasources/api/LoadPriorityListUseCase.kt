@@ -35,7 +35,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LoadPriorityListUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val appInfoReader: AppInfoReader,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
@@ -44,6 +44,7 @@ constructor(
 
     /** Returns list of [AppMetadata]s for given [HealthDataCategory] in priority order. */
     override suspend fun execute(input: @HealthDataCategoryInt Int): List<AppMetadata> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val dataOriginPriorityOrderResponse: FetchDataOriginsPriorityOrderResponse =
             suspendCancellableCoroutine { continuation ->
                 healthConnectManager.fetchDataOriginsPriorityOrder(

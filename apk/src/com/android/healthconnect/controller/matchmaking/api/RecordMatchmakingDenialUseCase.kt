@@ -33,11 +33,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class RecordMatchmakingDenialUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @IoDispatcher dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<RecordMatchmakingDenialInput, Unit>(dispatcher) {
 
     override suspend fun execute(input: RecordMatchmakingDenialInput) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         suspendCancellableCoroutine<Unit> { continuation ->
             healthConnectManager.recordMatchmakingDenial(
                 input.callingPackageName,

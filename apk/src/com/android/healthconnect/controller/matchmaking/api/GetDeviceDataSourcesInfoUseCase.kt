@@ -33,11 +33,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class GetDeviceDataSourcesInfoUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, Set<DeviceDataSourceInfo>>(ioDispatcher), IGetDeviceDataSourcesInfoUseCase {
 
     override suspend fun execute(input: Unit): Set<DeviceDataSourceInfo> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         return suspendCancellableCoroutine { continuation ->
             healthConnectManager.getDeviceDataSourceInfos(
                 Executor { it.run() },

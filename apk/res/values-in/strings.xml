@@ -1632,7 +1632,7 @@
     <string name="source_info_section_title" msgid="2928543287601025980">"Info sumber"</string>
     <string name="device_model_label" msgid="6439540035575720374">"Model perangkat"</string>
     <string name="device_name_label" msgid="8471216119844640214">"Nama perangkat"</string>
-    <string name="device_udi_label" msgid="370647754312654175">"UDI Perangkat"</string>
+    <string name="device_udi_label" msgid="370647754312654175">"UDI perangkat"</string>
     <string name="device_type_label" msgid="4151000488925974448">"Jenis perangkat"</string>
     <string name="recording_method_label" msgid="1435926860914554993">"Metode perekaman"</string>
     <string name="recording_method_active" msgid="6294289403223315931">"Direkam secara aktif"</string>

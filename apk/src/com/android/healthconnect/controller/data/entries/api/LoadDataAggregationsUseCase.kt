@@ -69,7 +69,7 @@ constructor(
     private val distanceFormatter: DistanceFormatter,
     private val sleepSessionFormatter: SleepSessionFormatter,
     private val mindfulnessSessionFormatter: MindfulnessSessionFormatter,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val appInfoReader: AppInfoReader,
     private val getCurrentDeviceIdUseCase: IGetCurrentDeviceIdUseCase,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
@@ -78,6 +78,7 @@ constructor(
     ILoadDataAggregationsUseCase {
 
     override suspend fun execute(input: LoadAggregationInput): FormattedAggregation {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val timeFilterRange =
             when (input) {
                 is LoadAggregationInput.PeriodAggregation -> {
@@ -173,6 +174,9 @@ constructor(
 
         val response =
             suspendCancellableCoroutine<AggregateRecordsResponse<T>> { continuation ->
+                checkNotNull(healthConnectManager) {
+                    "Health Connect is not available on this device"
+                }
                 healthConnectManager.aggregate(
                     request.build(),
                     dispatcher.asExecutor(),

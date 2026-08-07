@@ -37,13 +37,14 @@ class LoadMedicalTypeContributorAppsUseCase
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<MedicalPermissionType, List<AppMetadata>>(dispatcher),
     ILoadMedicalTypeContributorAppsUseCase {
 
     override suspend fun execute(input: MedicalPermissionType): List<AppMetadata> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val recordTypeInfoMap: List<MedicalResourceTypeInfo> =
             suspendCancellableCoroutine { continuation ->
                 healthConnectManager.queryAllMedicalResourceTypeInfos(

@@ -35,10 +35,11 @@ class LoadDeviceDataSourcesUseCase
 @Inject
 constructor(
     @param:ApplicationContext private val context: Context,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, List<DeviceDataSource>>(dispatcher), ILoadDeviceDataSourcesUseCase {
     override suspend fun execute(input: Unit): List<DeviceDataSource> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         // TODO(b/421131223): Fetch the actual device data sources from the service.
         val currentDeviceName =
             Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)

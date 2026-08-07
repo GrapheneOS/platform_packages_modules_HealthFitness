@@ -81,7 +81,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * included on all days they were ongoing.
  */
 class FitnessEntriesPageSource(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val recordTypes: Collection<Class<out Record>>,
     private val filter: TimeInstantRangeFilter,
     private val packageName: String? = null,
@@ -257,6 +257,9 @@ class FitnessEntriesPageSource(
     ): ReadRecordsResponse<out Record> {
         val response =
             suspendCancellableCoroutine<ReadRecordsResponse<*>> { continuation ->
+                checkNotNull(healthConnectManager) {
+                    "Health Connect is not available on this device"
+                }
                 healthConnectManager.readRecords(
                     request,
                     executor,

@@ -56,7 +56,7 @@ class LoadPagingEntriesUseCase
 @Inject
 constructor(
     private val loadEntriesHelper: LoadEntriesHelper,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val medicalEntryFormatter: MedicalEntryFormatter,
     private val dataSourceReader: MedicalDataSourceReader,
     private val menstruationPeriodFormatter: MenstruationPeriodFormatter,
@@ -84,6 +84,7 @@ constructor(
         )
 
     override suspend fun execute(input: LoadPagingEntriesInput): Flow<PagingData<FormattedEntry>> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         return when (input) {
             is LoadPagingEntriesInput.Fitness -> {
                 loadFitnessEntries(input)
@@ -233,7 +234,7 @@ constructor(
             )
         ) {
             FitnessEntriesPageSource(
-                healthConnectManager = healthConnectManager,
+                healthConnectManager = checkNotNull(healthConnectManager),
                 recordTypes = recordTypes,
                 filter = timeFilter,
                 packageName = packageName,
@@ -260,7 +261,7 @@ constructor(
         // is beneficial for loading times.
         return Pager(getDefaultPagingConfig(pageSize, wantsAdditionalInitialLoad = false)) {
             MedicalEntriesPageSource(
-                healthConnectManager = healthConnectManager,
+                healthConnectManager = checkNotNull(healthConnectManager),
                 medicalResourceType = medicalResourceType,
                 dataSourceIds = dataSourceIds,
                 dispatcher = dispatcher,

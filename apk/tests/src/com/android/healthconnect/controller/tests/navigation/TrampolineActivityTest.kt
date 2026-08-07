@@ -295,6 +295,21 @@ class TrampolineActivityTest {
             }
     }
 
+    @Test
+    fun showHealthPermissionsIntent_launchesMainActivity() = runTest {
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
+
+        launchActivityForResult<TrampolineActivity>(
+                createStartIntent(
+                    android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS
+                )
+            )
+            .use {
+                onIdle()
+                checkTextIsDisplayed("Your health apps")
+            }
+    }
+
     private fun createStartIntent(action: String = ACTION_HEALTH_HOME_SETTINGS): Intent {
         return makeMainActivity(ComponentName(context, TrampolineActivity::class.java))
             .addFlags(FLAG_ACTIVITY_NEW_TASK)

@@ -31,11 +31,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class SetTrackingEnabledUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<SetTrackingEnabledUseCase.Input, Unit>(dispatcher), ISetTrackingEnabledUseCase {
 
     override suspend fun execute(input: Input) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         suspendCancellableCoroutine { continuation: CancellableContinuation<Void> ->
             healthConnectManager.setTrackingEnabled(
                 input.recordType,

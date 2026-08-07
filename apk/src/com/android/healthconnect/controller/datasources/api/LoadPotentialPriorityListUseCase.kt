@@ -49,7 +49,7 @@ class LoadPotentialPriorityListUseCase
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val healthPermissionReader: HealthPermissionReader,
     private val loadGrantedHealthPermissionsUseCase: GetGrantedHealthPermissionsUseCase,
     private val loadPriorityListUseCase: ILoadPriorityListUseCase,
@@ -63,6 +63,7 @@ constructor(
 
     /** Returns a list of unique [AppMetadata]s that are potential priority list candidates. */
     override suspend fun execute(input: @HealthDataCategoryInt Int): List<AppMetadata> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val appsWithDataResult = getAppsWithData(input)
         val appsWithWritePermissionResult = getAppsWithWritePermission(input)
         val appsOnPriorityListResult = loadPriorityListUseCase.invoke(input)
@@ -101,6 +102,9 @@ constructor(
             try {
                 val recordTypeInfoMap: Map<Class<out Record>, RecordTypeInfoResponse> =
                     suspendCancellableCoroutine { continuation ->
+                        checkNotNull(healthConnectManager) {
+                            "Health Connect is not available on this device"
+                        }
                         healthConnectManager.queryAllRecordTypesInfo(
                             dispatcher.asExecutor(),
                             continuation.asOutcomeReceiver(),

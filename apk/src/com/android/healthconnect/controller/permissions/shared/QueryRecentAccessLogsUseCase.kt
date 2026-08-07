@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 class QueryRecentAccessLogsUseCase
 @Inject
 constructor(
-    private val manager: HealthConnectManager,
+    private val manager: HealthConnectManager?,
     private val healthPermissionReader: HealthPermissionReader,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : IQueryRecentAccessLogsUseCase {
@@ -63,6 +63,7 @@ constructor(
 
     override suspend fun invoke(): Map<String, Instant> =
         withContext(dispatcher) {
+            checkNotNull(manager) { "Health Connect is not available on this device" }
             try {
                 val accessLogs =
                     suspendCancellableCoroutine<List<AccessLog>> { continuation ->

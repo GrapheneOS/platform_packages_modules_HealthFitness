@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 class GetContributorAppInfoUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @ApplicationContext private val context: Context,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : IGetContributorAppInfoUseCase {
@@ -55,6 +55,7 @@ constructor(
 
     override suspend fun invoke(): Map<String, AppMetadata> =
         withContext(dispatcher) {
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             try {
                 val appInfoList =
                     suspendCancellableCoroutine<ApplicationInfoResponse> { continuation ->
