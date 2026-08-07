@@ -40,13 +40,14 @@ class LoadFitnessTypeContributorAppsUseCase
 @Inject
 constructor(
     private val appInfoReader: AppInfoReader,
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<FitnessPermissionType, List<AppMetadata>>(dispatcher),
     ILoadFitnessTypeContributorAppsUseCase {
 
     override suspend fun execute(input: FitnessPermissionType): List<AppMetadata> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         if (input.isSymptom()) {
             throw IllegalArgumentException(
                 "Symptoms are not supported in this use case, please use LoadSymptomContributorAppsUseCase"

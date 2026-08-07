@@ -32,12 +32,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class UpdatePriorityListUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<UpdatePriorityListInput, Unit>(dispatcher), IUpdatePriorityListUseCase {
 
     /** Updates the priority list of the stored [DataOrigin]s for given [HealthDataCategory]. */
     override suspend fun execute(input: UpdatePriorityListInput): Unit {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val dataOrigins: List<DataOrigin> =
             input.priorityList
                 .stream()

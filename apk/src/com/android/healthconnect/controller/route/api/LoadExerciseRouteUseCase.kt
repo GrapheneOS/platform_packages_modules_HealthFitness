@@ -35,12 +35,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LoadExerciseRouteUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<String, ExerciseSessionRecord?>(dispatcher), ILoadExerciseRouteUseCase {
 
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE") // for readability
     override suspend fun execute(sessionId: String): ExerciseSessionRecord? {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val request =
             ReadRecordsRequestUsingIds.Builder(ExerciseSessionRecord::class.java)
                 .addId(sessionId)

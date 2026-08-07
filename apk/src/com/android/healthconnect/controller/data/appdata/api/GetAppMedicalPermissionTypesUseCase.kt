@@ -40,13 +40,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class GetAppMedicalPermissionTypesUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<String, List<PermissionTypesPerCategory>>(dispatcher),
     IGetAppMedicalPermissionTypesUseCase {
 
     override suspend fun execute(input: String): List<PermissionTypesPerCategory> {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val medicalResourceTypeInfos = suspendCancellableCoroutine { continuation ->
             healthConnectManager.queryAllMedicalResourceTypeInfos(
                 dispatcher.asExecutor(),

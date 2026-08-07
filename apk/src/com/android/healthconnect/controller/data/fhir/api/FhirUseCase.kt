@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
 class FhirUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
     /**
@@ -43,6 +43,7 @@ constructor(
         medicalResourceId: MedicalResourceId
     ): UseCaseResults<FhirResource> =
         withContext(dispatcher) {
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             try {
                 val medicalResources = suspendCancellableCoroutine { continuation ->
                     healthConnectManager.readMedicalResources(

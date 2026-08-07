@@ -38,13 +38,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteFitnessPermissionTypesUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
     BaseUseCase<DeleteHealthPermissionTypes, Unit>(dispatcher),
     IDeleteFitnessPermissionTypesUseCase {
 
     override suspend fun execute(input: DeleteHealthPermissionTypes) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val deleteRequest = DeleteUsingFiltersRequest.Builder()
         var deleteAllSymptoms = false
 

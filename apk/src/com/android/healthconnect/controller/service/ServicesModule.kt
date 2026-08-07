@@ -29,7 +29,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object HealthManagerModule {
     @Provides
-    fun provideHealthConnectManager(@ApplicationContext context: Context): HealthConnectManager {
+    fun provideHealthConnectManager(@ApplicationContext context: Context): HealthConnectManager? {
         val userHandle = Process.myUserHandle()
         val contextAsUser = context.createContextAsUser(userHandle, 0)
         return contextAsUser.getSystemService(HealthConnectManager::class.java)

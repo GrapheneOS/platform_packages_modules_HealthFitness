@@ -33,7 +33,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** A [PagingSource] for medical entries (PHR) that loads [MedicalResource]s. */
 class MedicalEntriesPageSource(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val medicalResourceType: Int,
     private val dataSourceIds: Set<String> = emptySet(),
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
@@ -91,6 +91,7 @@ class MedicalEntriesPageSource(
         request: ReadMedicalResourcesRequest
     ): ReadMedicalResourcesResponse {
         return suspendCancellableCoroutine { continuation ->
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             healthConnectManager.readMedicalResources(
                 request,
                 executor,

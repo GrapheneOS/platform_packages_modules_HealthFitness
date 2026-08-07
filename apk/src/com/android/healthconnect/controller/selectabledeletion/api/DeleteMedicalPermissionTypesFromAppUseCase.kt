@@ -38,7 +38,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class DeleteMedicalPermissionTypesFromAppUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val medicalDataSourceReader: MedicalDataSourceReader,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) :
@@ -48,6 +48,7 @@ constructor(
     data class Input(val packageName: String, val dataTypes: Set<MedicalPermissionType>)
 
     override suspend fun execute(input: Input) {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val deleteRequest = DeleteMedicalResourcesRequest.Builder()
 
         input.dataTypes.map { permissionType ->

@@ -36,10 +36,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class HasMedicalDataUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     @param:IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, Boolean>(dispatcher), IHasMedicalDataUseCase {
     override suspend fun execute(input: Unit): Boolean {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         val medicalResourceTypeInfos = suspendCancellableCoroutine { continuation ->
             healthConnectManager.queryAllMedicalResourceTypeInfos(
                 dispatcher.asExecutor(),

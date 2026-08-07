@@ -40,7 +40,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class LoadLastDateWithPriorityDataUseCase
 @Inject
 constructor(
-    private val healthConnectManager: HealthConnectManager,
+    private val healthConnectManager: HealthConnectManager?,
     private val loadEntriesHelper: LoadEntriesHelper,
     private val loadPriorityListUseCase: ILoadPriorityListUseCase,
     private val timeSource: TimeSource,
@@ -54,6 +54,7 @@ constructor(
      * apps on the priority list.
      */
     override suspend fun execute(input: FitnessPermissionType): LocalDate? {
+        checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
         var latestDateWithData: LocalDate? = null
         when (
             val priorityAppsResult =
@@ -93,6 +94,7 @@ constructor(
         val recordTypes = HealthPermissionToDatatypeMapper.getDataTypes(fitnessPermissionType)
 
         val datesWithData = suspendCancellableCoroutine { continuation ->
+            checkNotNull(healthConnectManager) { "Health Connect is not available on this device" }
             healthConnectManager.queryActivityDates(
                 recordTypes,
                 dispatcher.asExecutor(),
@@ -101,10 +103,9 @@ constructor(
         }
 
         val today = timeSource.currentLocalDateTime().toLocalDate()
-        val recentDates =
-            datesWithData.filter { date ->
-                date.isAfter(today.minusMonths(1)) && !date.isAfter(today)
-            }
+        val recentDates = datesWithData.filter { date ->
+            date.isAfter(today.minusMonths(1)) && !date.isAfter(today)
+        }
 
         // Activity dates are not kept during B&R, so it's possible to have data
         // even without activity dates.
