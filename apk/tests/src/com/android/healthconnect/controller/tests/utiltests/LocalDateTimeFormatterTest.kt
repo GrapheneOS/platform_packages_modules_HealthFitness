@@ -103,6 +103,18 @@ class LocalDateTimeFormatterTest {
     }
 
     @Test
+    fun formatShortDate_arLocale() {
+        val formatter = setLocaleAndCreateFormatter(Locale.forLanguageTag("ar-u-nu-latn"))
+        assertThat(formatter.formatShortDate(time)).isEqualTo("20 أكتوبر")
+    }
+
+    @Test
+    fun formatShortDate_arEasternArabicNumeralsLocale() {
+        val formatter = setLocaleAndCreateFormatter(Locale.forLanguageTag("ar-u-nu-arab"))
+        assertThat(formatter.formatShortDate(time)).isEqualTo("٢٠ أكتوبر")
+    }
+
+    @Test
     fun formatShortDateWithoutYear_localDate_ukLocale() {
         val formatter = setLocaleAndCreateFormatter(Locale.UK)
         val date = java.time.LocalDate.of(2022, 10, 20)
@@ -128,6 +140,18 @@ class LocalDateTimeFormatterTest {
     fun formatDateAndTime_usLocale() {
         val formatter = setLocaleAndCreateFormatter(Locale.US)
         assertThat(formatter.formatDateAndTime(time)).isEqualTo("Oct 20, 2:06 PM")
+    }
+
+    @Test
+    fun formatDateAndTime_arLocale() {
+        val formatter = setLocaleAndCreateFormatter(Locale.forLanguageTag("ar-u-nu-latn"))
+        assertThat(formatter.formatDateAndTime(time)).isEqualTo("20 أكتوبر، 2:06 م")
+    }
+
+    @Test
+    fun formatDateAndTime_arEasternArabicNumeralsLocale() {
+        val formatter = setLocaleAndCreateFormatter(Locale.forLanguageTag("ar-u-nu-arab"))
+        assertThat(formatter.formatDateAndTime(time)).isEqualTo("٢٠ أكتوبر، ٢:٠٦ م")
     }
 
     @Test
