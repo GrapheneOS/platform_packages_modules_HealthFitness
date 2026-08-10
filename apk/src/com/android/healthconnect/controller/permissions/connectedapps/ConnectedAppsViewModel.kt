@@ -70,6 +70,12 @@ constructor(
     val showSystemApps: LiveData<Boolean>
         get() = _showSystemApps
 
+    /**
+     * Tracks whether a target app row highlight animation has already executed during this session
+     * to prevent re-triggering on rotation or configuration changes.
+     */
+    var hasHighlightedAppRow: Boolean = false
+
     init {
         if (!AconfigFlagHelper.isAppInfoReaderImprovementsEnabled()) {
             loadConnectedApps()

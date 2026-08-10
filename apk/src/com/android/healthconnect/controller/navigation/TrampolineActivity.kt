@@ -79,6 +79,8 @@ class TrampolineActivity : Hilt_TrampolineActivity() {
                 HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS -> {
                     if (showHealthPermissions()) {
                         Intent(this, MainActivity::class.java).apply {
+                            flags =
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
                             val packageName =
                                 intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME) ?: callingPackage
                             if (!packageName.isNullOrEmpty()) {
