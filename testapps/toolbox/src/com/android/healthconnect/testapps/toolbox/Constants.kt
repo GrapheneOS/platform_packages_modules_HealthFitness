@@ -448,90 +448,104 @@ object Constants {
     }
 
     enum class HealthPermissionType(
-        val recordClass: KClass<out Record>?,
+        private val recordClassSupplier: (() -> KClass<out Record>?)? = null,
         @StringRes val title: Int,
     ) {
         // ACTIVITY
         ACTIVE_CALORIES_BURNED(
-            ActiveCaloriesBurnedRecord::class,
+            { ActiveCaloriesBurnedRecord::class },
             R.string.active_calories_burned_label,
         ),
-        ACTIVITY_INTENSITY(ActivityIntensityRecord::class, R.string.activity_intensity_label),
-        DISTANCE(DistanceRecord::class, R.string.distance_label),
-        ELEVATION_GAINED(ElevationGainedRecord::class, R.string.elevation_gained_label),
-        FLOORS_CLIMBED(FloorsClimbedRecord::class, R.string.floors_climbed_label),
-        STEPS(StepsRecord::class, R.string.steps_label),
-        STEPS_CADENCE(StepsCadenceRecord::class, R.string.steps_cadence_label),
+        ACTIVITY_INTENSITY({ ActivityIntensityRecord::class }, R.string.activity_intensity_label),
+        DISTANCE({ DistanceRecord::class }, R.string.distance_label),
+        ELEVATION_GAINED({ ElevationGainedRecord::class }, R.string.elevation_gained_label),
+        FLOORS_CLIMBED({ FloorsClimbedRecord::class }, R.string.floors_climbed_label),
+        STEPS({ StepsRecord::class }, R.string.steps_label),
+        STEPS_CADENCE({ StepsCadenceRecord::class }, R.string.steps_cadence_label),
         TOTAL_CALORIES_BURNED(
-            TotalCaloriesBurnedRecord::class,
+            { TotalCaloriesBurnedRecord::class },
             R.string.total_calories_burned_label,
         ),
-        VO2_MAX(Vo2MaxRecord::class, R.string.vo2_max_label),
-        WHEELCHAIR_PUSHES(WheelchairPushesRecord::class, R.string.wheelchair_pushes_label),
-        POWER(PowerRecord::class, R.string.power_label),
-        SPEED(SpeedRecord::class, R.string.speed_label),
+        VO2_MAX({ Vo2MaxRecord::class }, R.string.vo2_max_label),
+        WHEELCHAIR_PUSHES({ WheelchairPushesRecord::class }, R.string.wheelchair_pushes_label),
+        POWER({ PowerRecord::class }, R.string.power_label),
+        SPEED({ SpeedRecord::class }, R.string.speed_label),
         CYCLING_PEDALING_CADENCE(
-            CyclingPedalingCadenceRecord::class,
+            { CyclingPedalingCadenceRecord::class },
             R.string.cycling_pedaling_cadence,
         ),
-        EXERCISE_SESSION(ExerciseSessionRecord::class, R.string.exercise_session),
-        PLANNED_EXERCISE(PlannedExerciseSessionRecord::class, R.string.training_plans),
+        EXERCISE_SESSION({ ExerciseSessionRecord::class }, R.string.exercise_session),
+        PLANNED_EXERCISE({ PlannedExerciseSessionRecord::class }, R.string.training_plans),
 
         // BODY_MEASUREMENTS
-        BASAL_METABOLIC_RATE(BasalMetabolicRateRecord::class, R.string.basal_metabolic_rate_label),
-        BODY_FAT(BodyFatRecord::class, R.string.body_fat_label),
-        BODY_WATER_MASS(BodyWaterMassRecord::class, R.string.body_water_mass_label),
-        BONE_MASS(BoneMassRecord::class, R.string.bone_mass_label),
-        HEIGHT(HeightRecord::class, R.string.height_label),
-        LEAN_BODY_MASS(LeanBodyMassRecord::class, R.string.lean_body_mass_label),
-        WEIGHT(WeightRecord::class, R.string.weight_label),
+        BASAL_METABOLIC_RATE(
+            { BasalMetabolicRateRecord::class },
+            R.string.basal_metabolic_rate_label,
+        ),
+        BODY_FAT({ BodyFatRecord::class }, R.string.body_fat_label),
+        BODY_WATER_MASS({ BodyWaterMassRecord::class }, R.string.body_water_mass_label),
+        BONE_MASS({ BoneMassRecord::class }, R.string.bone_mass_label),
+        HEIGHT({ HeightRecord::class }, R.string.height_label),
+        LEAN_BODY_MASS({ LeanBodyMassRecord::class }, R.string.lean_body_mass_label),
+        WEIGHT({ WeightRecord::class }, R.string.weight_label),
 
         // CYCLE_TRACKING
-        CERVICAL_MUCUS(CervicalMucusRecord::class, R.string.cervical_mucus_label),
+        CERVICAL_MUCUS({ CervicalMucusRecord::class }, R.string.cervical_mucus_label),
         MENSTRUAL_CYCLE_PHASE(
-            MenstrualCyclePhaseRecord::class,
+            { MenstrualCyclePhaseRecord::class },
             R.string.menstrual_cycle_phase_label,
         ),
-        MENSTRUATION_FLOW(MenstruationFlowRecord::class, R.string.menstruation_flow),
-        MENSTRUATION_PERIOD(MenstruationPeriodRecord::class, R.string.menstruation_period),
-        OVULATION_TEST(OvulationTestRecord::class, R.string.ovulation_test_label),
-        SEXUAL_ACTIVITY(SexualActivityRecord::class, R.string.sexual_activity_label),
+        MENSTRUATION_FLOW({ MenstruationFlowRecord::class }, R.string.menstruation_flow),
+        MENSTRUATION_PERIOD({ MenstruationPeriodRecord::class }, R.string.menstruation_period),
+        OVULATION_TEST({ OvulationTestRecord::class }, R.string.ovulation_test_label),
+        SEXUAL_ACTIVITY({ SexualActivityRecord::class }, R.string.sexual_activity_label),
         INTERMENSTRUAL_BLEEDING(
-            IntermenstrualBleedingRecord::class,
+            { IntermenstrualBleedingRecord::class },
             R.string.inter_menstrual_bleeding,
         ),
 
         // NUTRITION
-        HYDRATION(HydrationRecord::class, R.string.hydration_label),
-        NUTRITION(NutritionRecord::class, R.string.nutrition_label),
+        HYDRATION({ HydrationRecord::class }, R.string.hydration_label),
+        NUTRITION({ NutritionRecord::class }, R.string.nutrition_label),
 
         // SLEEP
-        SLEEP(SleepSessionRecord::class, R.string.sleep_label),
+        SLEEP({ SleepSessionRecord::class }, R.string.sleep_label),
 
         // SYMPTOMS
-        SYMPTOMS(SymptomRecord::class, R.string.symptoms_category),
+        SYMPTOMS({ SymptomRecord::class }, R.string.symptoms_category),
 
         // VITALS
         BASAL_BODY_TEMPERATURE(
-            BasalBodyTemperatureRecord::class,
+            { BasalBodyTemperatureRecord::class },
             R.string.basal_body_temperature_label,
         ),
-        BLOOD_GLUCOSE(BloodGlucoseRecord::class, R.string.blood_glucose_label),
-        BLOOD_PRESSURE(BloodPressureRecord::class, R.string.blood_pressure_label),
-        BODY_TEMPERATURE(BodyTemperatureRecord::class, R.string.body_temperature_label),
-        HEART_RATE(HeartRateRecord::class, R.string.heart_rate_label),
+        BLOOD_GLUCOSE({ BloodGlucoseRecord::class }, R.string.blood_glucose_label),
+        BLOOD_PRESSURE({ BloodPressureRecord::class }, R.string.blood_pressure_label),
+        BODY_TEMPERATURE({ BodyTemperatureRecord::class }, R.string.body_temperature_label),
+        HEART_RATE({ HeartRateRecord::class }, R.string.heart_rate_label),
         HEART_RATE_VARIABILITY(
-            HeartRateVariabilityRmssdRecord::class,
+            { HeartRateVariabilityRmssdRecord::class },
             R.string.heart_rate_variability_label,
         ),
-        OXYGEN_SATURATION(OxygenSaturationRecord::class, R.string.oxygen_saturation_label),
-        RESPIRATORY_RATE(RespiratoryRateRecord::class, R.string.respiratory_rate_label),
-        RESTING_HEART_RATE(RestingHeartRateRecord::class, R.string.resting_heart_rate_label),
-        SKIN_TEMPERATURE(SkinTemperatureRecord::class, R.string.skin_temperature_label),
+        OXYGEN_SATURATION({ OxygenSaturationRecord::class }, R.string.oxygen_saturation_label),
+        RESPIRATORY_RATE({ RespiratoryRateRecord::class }, R.string.respiratory_rate_label),
+        RESTING_HEART_RATE({ RestingHeartRateRecord::class }, R.string.resting_heart_rate_label),
+        SKIN_TEMPERATURE({ SkinTemperatureRecord::class }, R.string.skin_temperature_label),
 
         // WELLNESS
-        ALCOHOL_CONSUMPTION(AlcoholConsumptionRecord::class, R.string.alcohol_consumption_label),
-        MINDFULNESS(MindfulnessSessionRecord::class, R.string.mindfulness_label),
-        NICOTINE_INTAKE(NicotineIntakeRecord::class, R.string.nicotine_intake_label),
+        ALCOHOL_CONSUMPTION(
+            { AlcoholConsumptionRecord::class },
+            R.string.alcohol_consumption_label,
+        ),
+        MINDFULNESS({ MindfulnessSessionRecord::class }, R.string.mindfulness_label),
+        NICOTINE_INTAKE({ NicotineIntakeRecord::class }, R.string.nicotine_intake_label);
+
+        val recordClass: KClass<out Record>?
+            get() =
+                try {
+                    recordClassSupplier?.invoke()
+                } catch (e: Throwable) {
+                    null
+                }
     }
 }

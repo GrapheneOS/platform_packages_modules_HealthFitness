@@ -165,9 +165,15 @@ class InsertRecordFragment : Fragment() {
             arguments?.getSerializable("permissionType", HealthPermissionType::class.java)
                 ?: throw java.lang.IllegalArgumentException("Please pass the permissionType.")
 
+        val recordClass =
+            permissionType.recordClass
+                ?: throw java.lang.IllegalArgumentException(
+                    "Record class not available on this platform."
+                )
+
         mFieldNameToFieldInput = HashMap()
-        mRecordFields = permissionType.recordClass?.java?.declaredFields as Array<Field>
-        mRecordClass = permissionType.recordClass
+        mRecordFields = recordClass.java.declaredFields as Array<Field>
+        mRecordClass = recordClass
         view.requireViewById<TextView>(R.id.title).setText(permissionType.title)
         mLinearLayout = view.requireViewById(R.id.record_input_linear_layout)
 
