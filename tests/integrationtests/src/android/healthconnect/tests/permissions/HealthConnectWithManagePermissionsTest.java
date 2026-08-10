@@ -848,6 +848,14 @@ public class HealthConnectWithManagePermissionsTest {
     }
 
     @Test
+    public void testGetGrantedHealthPermissions_appDeclaresNormalPermission_notReturned()
+            throws Exception {
+        List<String> grantedPerms = getGrantedHealthPermissions(NO_USAGE_INTENT_APP_PACKAGE);
+
+        assertThat(grantedPerms).doesNotContain(HealthPermissions.WRITE_DEVICE_UDI);
+    }
+
+    @Test
     public void testGetGrantedHealthPermissions_appHasPermissionsGranted_success()
             throws Exception {
         grantPermissionViaPackageManager(DEFAULT_APP_PACKAGE, READ_PERM);

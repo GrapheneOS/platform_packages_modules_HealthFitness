@@ -579,4 +579,17 @@ public class PackageInfoUtilsTest {
 
         assertThat(result).isFalse();
     }
+
+    @Test
+    public void getGrantedHealthPermissions_appOnlyHoldingNormalHealthPermissions_notReturned()
+            throws Exception {
+        PackageInfo normalApp = new PackageInfo();
+        normalApp.packageName = "normal.app";
+        normalApp.requestedPermissions = new String[] {HealthPermissions.WRITE_DEVICE_UDI};
+        normalApp.requestedPermissionsFlags = new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED};
+
+        List<String> result = PackageInfoUtils.getGrantedHealthPermissions(mContext, normalApp);
+
+        assertThat(result).isEmpty();
+    }
 }

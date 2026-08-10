@@ -28,6 +28,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.util.Locale
 import javax.inject.Inject
 
@@ -74,6 +75,7 @@ class LocalDateTimeFormatter @Inject constructor(@ApplicationContext private val
         get() {
             val systemFormat = getBestDateTimePattern(Locale.getDefault(), "dMMMM")
             return DateTimeFormatter.ofPattern(systemFormat, Locale.getDefault())
+                .withDecimalStyle(DecimalStyle.of(Locale.getDefault()))
         }
 
     // Example: "Aug 20, 14:06"
@@ -81,6 +83,7 @@ class LocalDateTimeFormatter @Inject constructor(@ApplicationContext private val
         get() {
             val systemFormat = getBestDateTimePattern(Locale.getDefault(), "MMMd Hm")
             return DateTimeFormatter.ofPattern(systemFormat, Locale.getDefault())
+                .withDecimalStyle(DecimalStyle.of(Locale.getDefault()))
         }
 
     // Example: "Aug 20, 2:06PM"
@@ -88,6 +91,7 @@ class LocalDateTimeFormatter @Inject constructor(@ApplicationContext private val
         get() {
             val systemFormat = getBestDateTimePattern(Locale.getDefault(), "MMMd hm")
             return DateTimeFormatter.ofPattern(systemFormat, Locale.getDefault())
+                .withDecimalStyle(DecimalStyle.of(Locale.getDefault()))
         }
 
     /** Returns localized time. */
