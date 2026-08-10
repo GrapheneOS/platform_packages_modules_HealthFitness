@@ -303,6 +303,7 @@ public final class PackageInfoUtils {
         }
 
         Set<String> healthPermissions = HealthConnectManager.getHealthPermissions(context);
+        Set<String> normalHealthPermissions = HealthPermissions.getNormalHealthPermissions();
 
         if (packageInfo.requestedPermissions == null) {
             return List.of();
@@ -312,6 +313,7 @@ public final class PackageInfoUtils {
         for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
             String currPerm = packageInfo.requestedPermissions[i];
             if (packageInfo.requestedPermissionsFlags != null
+                    && !normalHealthPermissions.contains(currPerm)
                     && healthPermissions.contains(currPerm)
                     && ((packageInfo.requestedPermissionsFlags[i]
                                     & PackageInfo.REQUESTED_PERMISSION_GRANTED)

@@ -3524,7 +3524,7 @@ public class HealthConnectPermissionHelperTest {
                 .thenReturn(mockPackageInfo);
 
         assertThat(mPermissionHelper.getGrantedHealthPermissions(TEST_PACKAGE_NAME, CURRENT_USER))
-                .containsAtLeast(normalPermission, dangerousPermission);
+                .containsExactly(dangerousPermission);
         assertThat(
                         mPermissionHelper.revokeAllHealthPermissions(
                                 TEST_PACKAGE_NAME, /* reason= */ null, CURRENT_USER))
