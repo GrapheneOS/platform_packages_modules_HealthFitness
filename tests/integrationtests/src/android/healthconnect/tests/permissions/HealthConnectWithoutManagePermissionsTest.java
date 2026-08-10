@@ -16,6 +16,9 @@
 
 package android.healthconnect.tests.permissions;
 
+import static android.health.connect.HealthPermissions.MANAGE_HEALTH_PERMISSIONS;
+
+import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
 import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS;
 
 import static org.junit.Assert.assertThrows;
@@ -71,7 +74,10 @@ public class HealthConnectWithoutManagePermissionsTest {
     @Before
     public void setUp() throws Exception {
         mContext = InstrumentationRegistry.getTargetContext();
-        mHealthConnectManager = mContext.getSystemService(HealthConnectManager.class);
+        mHealthConnectManager =
+                runWithShellPermissionIdentity(
+                        () -> mContext.getSystemService(HealthConnectManager.class),
+                        MANAGE_HEALTH_PERMISSIONS);
     }
 
     @Test(expected = SecurityException.class)
