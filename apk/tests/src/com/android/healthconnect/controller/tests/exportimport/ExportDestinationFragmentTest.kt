@@ -129,6 +129,8 @@ class ExportDestinationFragmentTest {
             Uri.parse("content://com.android.providers.downloads.documents/document")
 
         private const val DEFAULT_FILE_NAME = "Health Connect.zip"
+        private val DEFAULT_FILE_NAME_NICE_TO_HAVE =
+            "${Build.BRAND} ${Build.MODEL} Health Connect.zip"
     }
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
@@ -430,6 +432,7 @@ class ExportDestinationFragmentTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
     fun nextButtonClicked_startsDocumentsUi() {
         val documentProviders =
             listOf(
@@ -461,6 +464,44 @@ class ExportDestinationFragmentTest {
                 hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI)
             )
             intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME))
+            verify(healthConnectLogger)
+                .logInteraction(ExportDestinationElement.EXPORT_DESTINATION_NEXT_BUTTON)
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
+    fun nextButtonClicked_startsDocumentsUi_niceToHaveEnabled() {
+        val documentProviders =
+            listOf(
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_2_TITLE,
+                    TEST_DOCUMENT_PROVIDER_2_ROOT_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_2_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_2_ROOT_URI,
+                    TEST_DOCUMENT_PROVIDER_2_AUTHORITY,
+                ),
+            )
+        fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
+        launchFragment<ExportDestinationFragment>(Bundle()).use {
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onView(withId(R.id.primary_button_full)).check(matches(isDisplayed()))
+            onView(withId(R.id.primary_button_full)).perform(click())
+
+            intended(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            intended(hasType("application/zip"))
+            intended(
+                hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI)
+            )
+            intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME_NICE_TO_HAVE))
             verify(healthConnectLogger)
                 .logInteraction(ExportDestinationElement.EXPORT_DESTINATION_NEXT_BUTTON)
         }
@@ -685,6 +726,7 @@ class ExportDestinationFragmentTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
     fun multipleAccountsClickedAndAccountChosen_nextButtonClicked_startsDocumentsUi() {
         val documentProviders =
             listOf(
@@ -731,6 +773,57 @@ class ExportDestinationFragmentTest {
                 hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI)
             )
             intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME))
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
+    fun multipleAccountsClickedAndAccountChosen_nextButtonClicked_startsDocumentsUi_niceToHaveEnabled() {
+        val documentProviders =
+            listOf(
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_2_TITLE,
+                    TEST_DOCUMENT_PROVIDER_2_ROOT_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_2_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_2_ROOT_URI,
+                    TEST_DOCUMENT_PROVIDER_2_AUTHORITY,
+                ),
+            )
+        fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
+        launchFragment<ExportDestinationFragment>(Bundle()).use {
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
+                .inRoot(isDialog())
+                .perform(click())
+            onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onView(withText("Next")).check(matches(isDisplayed()))
+            onView(withText("Next")).perform(click())
+
+            intended(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            intended(hasType("application/zip"))
+            intended(
+                hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI)
+            )
+            intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME_NICE_TO_HAVE))
         }
     }
 
@@ -846,6 +939,7 @@ class ExportDestinationFragmentTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
     fun singleProviderSingleAccount_showsAccountSummary_nextButtonClicked_startsDocumentsUi() {
         val documentProviders =
             listOf(
@@ -868,6 +962,33 @@ class ExportDestinationFragmentTest {
                 hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI)
             )
             intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME))
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
+    fun singleProviderSingleAccount_showsAccountSummary_nextButtonClicked_startsDocumentsUi_niceToHaveEnabled() {
+        val documentProviders =
+            listOf(
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                )
+            )
+        fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
+        launchFragment<ExportDestinationFragment>(Bundle()).use {
+            onView(withText("Next")).check(matches(isDisplayed()))
+            onView(withText("Next")).perform(click())
+
+            intended(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            intended(hasType("application/zip"))
+            intended(
+                hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI)
+            )
+            intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME_NICE_TO_HAVE))
         }
     }
 
@@ -975,6 +1096,7 @@ class ExportDestinationFragmentTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
     fun singleProviderMultipleAccountsClickedAndAccountChosen_nextButtonClicked_startsDocumentsUi() {
         val documentProviders =
             listOf(
@@ -1014,6 +1136,50 @@ class ExportDestinationFragmentTest {
                 hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI)
             )
             intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME))
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
+    fun singleProviderMultipleAccountsClickedAndAccountChosen_nextButtonClicked_startsDocumentsUi_niceToHaveEnabled() {
+        val documentProviders =
+            listOf(
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+            )
+        fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
+        launchFragment<ExportDestinationFragment>(Bundle()).use {
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
+                .inRoot(isDialog())
+                .perform(click())
+            onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onView(withText("Next")).check(matches(isDisplayed()))
+            onView(withText("Next")).perform(click())
+
+            intended(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            intended(hasType("application/zip"))
+            intended(
+                hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI)
+            )
+            intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME_NICE_TO_HAVE))
         }
     }
 
@@ -1186,6 +1352,7 @@ class ExportDestinationFragmentTest {
     }
 
     @Test
+    @DisableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
     fun orientationChanged_nextButtonClicked_startsDocumentsUi() {
         val documentProviders =
             listOf(
@@ -1235,6 +1402,60 @@ class ExportDestinationFragmentTest {
                 hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI)
             )
             intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME))
+        }
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_EXPORT_IMPORT_NICE_TO_HAVE)
+    fun orientationChanged_nextButtonClicked_startsDocumentsUi_niceToHaveEnabled() {
+        val documentProviders =
+            listOf(
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_1_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_1_TITLE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_1_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI,
+                    TEST_DOCUMENT_PROVIDER_1_AUTHORITY,
+                ),
+                ExportImportDocumentProvider(
+                    TEST_DOCUMENT_PROVIDER_2_TITLE,
+                    TEST_DOCUMENT_PROVIDER_2_ROOT_SUMMARY,
+                    TEST_DOCUMENT_PROVIDER_2_ICON_RESOURCE,
+                    TEST_DOCUMENT_PROVIDER_2_ROOT_URI,
+                    TEST_DOCUMENT_PROVIDER_2_AUTHORITY,
+                ),
+            )
+        fakeHealthDataExportManager.setExportImportDocumentProviders(documentProviders)
+        launchFragment<ExportDestinationFragment>(Bundle()).use { scenario ->
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_TITLE)).perform(click())
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(TEST_DOCUMENT_PROVIDER_1_ROOT_2_SUMMARY))
+                .inRoot(isDialog())
+                .perform(click())
+            onView(withText("Done")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText("Done")).inRoot(isDialog()).perform(click())
+
+            scenario.recreate()
+            onIdle()
+            onView(withText("Next")).check(matches(isDisplayed()))
+            onView(withText("Next")).perform(click())
+
+            intended(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            intended(hasType("application/zip"))
+            intended(
+                hasExtra(DocumentsContract.EXTRA_INITIAL_URI, TEST_DOCUMENT_PROVIDER_1_ROOT_2_URI)
+            )
+            intended(hasExtra(Intent.EXTRA_TITLE, DEFAULT_FILE_NAME_NICE_TO_HAVE))
         }
     }
 
