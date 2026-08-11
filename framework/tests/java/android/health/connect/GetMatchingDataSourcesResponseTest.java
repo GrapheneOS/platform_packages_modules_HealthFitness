@@ -22,14 +22,9 @@ import static android.health.connect.HealthPermissions.WRITE_STEPS;
 import static com.google.common.truth.Truth.assertThat;
 
 import android.os.Parcel;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.AconfigFlagHelper;
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -61,7 +56,6 @@ public class GetMatchingDataSourcesResponseTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getMatchingDevices_whenFlagOn_returnsCorrectly() {
         Map<String, Set<String>> matchingApps = Map.of(TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         Map<String, Set<String>> matchingDevices =
@@ -72,23 +66,12 @@ public class GetMatchingDataSourcesResponseTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API})
-    public void getMatchingDevices_whenFlagOff_returnsEmptyMap() {
-        Map<String, Set<String>> matchingApps = Map.of(TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
-        Map<String, Set<String>> matchingDevices =
-                Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_STEPS, WRITE_DISTANCE));
-        GetMatchingDataSourcesResponse response =
-                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        assertThat(response.getMatchingDevices()).isEmpty();
-    }
-
-    @Test
     public void getMatchingDevices_whenEmpty_returnsEmptyMap() {
         Map<String, Set<String>> matchingApps = Map.of(TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         Map<String, Set<String>> matchingDevices = Map.of();
         GetMatchingDataSourcesResponse response =
                 new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        assertThat(response.getMatchingDevices()).isEmpty();
+        assertThat(response.getMatchingDevices()).isEqualTo(matchingDevices);
     }
 
     @Test
@@ -105,7 +88,6 @@ public class GetMatchingDataSourcesResponseTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void hasMatchingDevices_returnsCorrectly() {
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_STEPS, WRITE_DISTANCE));
@@ -130,8 +112,8 @@ public class GetMatchingDataSourcesResponseTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void hasMatchingDataSources_whenNoMatchingApps_andSomeMatchingDevices_returnsTrue() {
+
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_STEPS, WRITE_DISTANCE));
         GetMatchingDataSourcesResponse response =
@@ -163,13 +145,8 @@ public class GetMatchingDataSourcesResponseTest {
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_DISTANCE, WRITE_STEPS));
 
-        GetMatchingDataSourcesResponse originalResponse;
-
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            originalResponse = new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        } else {
-            originalResponse = new GetMatchingDataSourcesResponse(matchingApps);
-        }
+        GetMatchingDataSourcesResponse originalResponse =
+                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
 
         Parcel parcel = Parcel.obtain();
         originalResponse.writeToParcel(parcel, 0);
@@ -186,13 +163,8 @@ public class GetMatchingDataSourcesResponseTest {
         Map<String, Set<String>> matchingApps = Map.of(TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_DISTANCE, WRITE_STEPS));
-        GetMatchingDataSourcesResponse response;
-
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response = new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        } else {
-            response = new GetMatchingDataSourcesResponse(matchingApps);
-        }
+        GetMatchingDataSourcesResponse response =
+                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
         assertThat(response.equals(response)).isTrue();
     }
 
@@ -206,15 +178,10 @@ public class GetMatchingDataSourcesResponseTest {
         Map<String, Set<String>> matchingDevices2 =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_DISTANCE, WRITE_STEPS));
 
-        GetMatchingDataSourcesResponse response1;
-        GetMatchingDataSourcesResponse response2;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response1 = new GetMatchingDataSourcesResponse(matchingApps1, matchingDevices1);
-            response2 = new GetMatchingDataSourcesResponse(matchingApps2, matchingDevices2);
-        } else {
-            response1 = new GetMatchingDataSourcesResponse(matchingApps1);
-            response2 = new GetMatchingDataSourcesResponse(matchingApps2);
-        }
+        GetMatchingDataSourcesResponse response1 =
+                new GetMatchingDataSourcesResponse(matchingApps1, matchingDevices1);
+        GetMatchingDataSourcesResponse response2 =
+                new GetMatchingDataSourcesResponse(matchingApps2, matchingDevices2);
         assertThat(response1.equals(response2)).isTrue();
     }
 
@@ -227,15 +194,10 @@ public class GetMatchingDataSourcesResponseTest {
         Map<String, Set<String>> matchingDevices2 =
                 Map.of("another.package.name", Set.of(WRITE_DISTANCE, WRITE_STEPS));
 
-        GetMatchingDataSourcesResponse response1;
-        GetMatchingDataSourcesResponse response2;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response1 = new GetMatchingDataSourcesResponse(matchingApps1, matchingDevices1);
-            response2 = new GetMatchingDataSourcesResponse(matchingApps2, matchingDevices2);
-        } else {
-            response1 = new GetMatchingDataSourcesResponse(matchingApps1);
-            response2 = new GetMatchingDataSourcesResponse(matchingApps2);
-        }
+        GetMatchingDataSourcesResponse response1 =
+                new GetMatchingDataSourcesResponse(matchingApps1, matchingDevices1);
+        GetMatchingDataSourcesResponse response2 =
+                new GetMatchingDataSourcesResponse(matchingApps2, matchingDevices2);
         assertThat(response1.equals(response2)).isFalse();
     }
 
@@ -249,15 +211,10 @@ public class GetMatchingDataSourcesResponseTest {
         Map<String, Set<String>> matchingDevices2 =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_DISTANCE, WRITE_STEPS));
 
-        GetMatchingDataSourcesResponse response1;
-        GetMatchingDataSourcesResponse response2;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response1 = new GetMatchingDataSourcesResponse(matchingApps1, matchingDevices1);
-            response2 = new GetMatchingDataSourcesResponse(matchingApps2, matchingDevices2);
-        } else {
-            response1 = new GetMatchingDataSourcesResponse(matchingApps1);
-            response2 = new GetMatchingDataSourcesResponse(matchingApps2);
-        }
+        GetMatchingDataSourcesResponse response1 =
+                new GetMatchingDataSourcesResponse(matchingApps1, matchingDevices1);
+        GetMatchingDataSourcesResponse response2 =
+                new GetMatchingDataSourcesResponse(matchingApps2, matchingDevices2);
         assertThat(response1.hashCode()).isEqualTo(response2.hashCode());
     }
 
@@ -266,22 +223,16 @@ public class GetMatchingDataSourcesResponseTest {
         Map<String, Set<String>> matchingApps = Map.of(TEST_PACKAGE_NAME, Set.of(WRITE_STEPS));
         Map<String, Set<String>> matchingDevices =
                 Map.of(DEVICE_PACKAGE_NAME, Set.of(WRITE_DISTANCE));
-        GetMatchingDataSourcesResponse response;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response = new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        } else {
-            response = new GetMatchingDataSourcesResponse(matchingApps);
-        }
+        GetMatchingDataSourcesResponse response =
+                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
         String responseString = response.toString();
         assertThat(responseString)
                 .contains("GetMatchingDataSourcesResponse{hasMatchingApps=true,matchingApps=");
         assertThat(responseString).contains(TEST_PACKAGE_NAME);
         assertThat(responseString).contains(WRITE_STEPS);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            assertThat(responseString).contains("hasMatchingDevices=true,matchingDevices=");
-            assertThat(responseString).contains(DEVICE_PACKAGE_NAME);
-            assertThat(responseString).contains(WRITE_DISTANCE);
-        }
+        assertThat(responseString).contains("hasMatchingDevices=true,matchingDevices=");
+        assertThat(responseString).contains(DEVICE_PACKAGE_NAME);
+        assertThat(responseString).contains(WRITE_DISTANCE);
     }
 
     @Test
@@ -295,12 +246,8 @@ public class GetMatchingDataSourcesResponseTest {
                 Map.of(
                         "com.device.package1", Set.of(WRITE_STEPS),
                         "com.device.package2", Set.of(WRITE_DISTANCE));
-        GetMatchingDataSourcesResponse response;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response = new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        } else {
-            response = new GetMatchingDataSourcesResponse(matchingApps);
-        }
+        GetMatchingDataSourcesResponse response =
+                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
 
         // Define a simple masker that appends a suffix.
         Function<String, String> masker = (packageName) -> packageName + ".masked";
@@ -318,20 +265,14 @@ public class GetMatchingDataSourcesResponseTest {
 
         // Assert that the new response contains the masked package names and original permissions.
         assertThat(maskedResponse.getMatchingApps()).isEqualTo(expectedAppsMap);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            assertThat(maskedResponse.getMatchingDevices()).isEqualTo(expectedDevicesMap);
-        }
+        assertThat(maskedResponse.getMatchingDevices()).isEqualTo(expectedDevicesMap);
     }
 
     @Test
     public void toMasked_emptyMap_returnsEmptyResponse() {
         // Verifies that masking an empty response results in another empty response.
-        GetMatchingDataSourcesResponse response;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response = new GetMatchingDataSourcesResponse(Map.of(), Map.of());
-        } else {
-            response = new GetMatchingDataSourcesResponse(Map.of());
-        }
+        GetMatchingDataSourcesResponse response =
+                new GetMatchingDataSourcesResponse(Map.of(), Map.of());
 
         // Define a masker (it won't be called).
         Function<String, String> masker = (packageName) -> packageName + ".masked";
@@ -340,10 +281,8 @@ public class GetMatchingDataSourcesResponseTest {
         // Assert that the masked response is also empty.
         assertThat(maskedResponse.getMatchingApps()).isEmpty();
         assertThat(maskedResponse.hasMatchingApps()).isFalse();
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            assertThat(maskedResponse.getMatchingDevices()).isEmpty();
-            assertThat(maskedResponse.hasMatchingDevices()).isFalse();
-        }
+        assertThat(maskedResponse.getMatchingDevices()).isEmpty();
+        assertThat(maskedResponse.hasMatchingDevices()).isFalse();
     }
 
     @Test
@@ -357,12 +296,8 @@ public class GetMatchingDataSourcesResponseTest {
                 Map.of(
                         "com.device.package1", Set.of(WRITE_DISTANCE),
                         "com.device.package2", Set.of(WRITE_SLEEP));
-        GetMatchingDataSourcesResponse response;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            response = new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
-        } else {
-            response = new GetMatchingDataSourcesResponse(matchingApps);
-        }
+        GetMatchingDataSourcesResponse response =
+                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices);
 
         // Define a masker that always returns the same string.
         Function<String, String> masker = (packageName) -> "com.masked.package";
@@ -376,13 +311,11 @@ public class GetMatchingDataSourcesResponseTest {
         Set<String> permissions = maskedResponse.getMatchingApps().get("com.masked.package");
         assertThat(permissions).isAnyOf(Set.of(WRITE_STEPS), Set.of(WRITE_SLEEP));
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            assertThat(maskedResponse.getMatchingDevices()).hasSize(1);
-            assertThat(maskedResponse.getMatchingDevices().keySet())
-                    .containsExactly("com.masked.package");
-            Set<String> devicePermissions =
-                    maskedResponse.getMatchingDevices().get("com.masked.package");
-            assertThat(devicePermissions).isAnyOf(Set.of(WRITE_DISTANCE), Set.of(WRITE_SLEEP));
-        }
+        assertThat(maskedResponse.getMatchingDevices()).hasSize(1);
+        assertThat(maskedResponse.getMatchingDevices().keySet())
+                .containsExactly("com.masked.package");
+        Set<String> devicePermissions =
+                maskedResponse.getMatchingDevices().get("com.masked.package");
+        assertThat(devicePermissions).isAnyOf(Set.of(WRITE_DISTANCE), Set.of(WRITE_SLEEP));
     }
 }

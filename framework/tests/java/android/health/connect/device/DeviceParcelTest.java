@@ -18,13 +18,10 @@ package android.health.connect.device;
 import static com.google.common.truth.Truth.assertThat;
 
 import android.health.connect.datatypes.Device;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -36,7 +33,6 @@ public class DeviceParcelTest {
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void testParceling_allFieldsSet() {
         Device originalDevice =
                 new Device.Builder()
@@ -57,7 +53,6 @@ public class DeviceParcelTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void testParceling_nullFields() {
         Device originalDevice =
                 new Device.Builder()
@@ -75,33 +70,5 @@ public class DeviceParcelTest {
         parcel.recycle();
 
         assertThat(restoredDevice).isEqualTo(originalDevice);
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void testParceling_displayNameDisabled() {
-        Device originalDevice =
-                new Device.Builder()
-                        .setManufacturer("BrandA")
-                        .setModel("ModelX")
-                        .setType(Device.DEVICE_TYPE_PHONE)
-                        .setDisplayName("My Test Phone")
-                        .build();
-
-        android.os.Parcel parcel = android.os.Parcel.obtain();
-        new DeviceParcel(originalDevice).writeToParcel(parcel, 0);
-        parcel.setDataPosition(0);
-        DeviceParcel restoredDeviceParcel = DeviceParcel.CREATOR.createFromParcel(parcel);
-        Device restoredDevice = restoredDeviceParcel.getDevice();
-        parcel.recycle();
-
-        Device expectedDevice =
-                new Device.Builder()
-                        .setManufacturer("BrandA")
-                        .setModel("ModelX")
-                        .setType(Device.DEVICE_TYPE_PHONE)
-                        .setDisplayName(null)
-                        .build();
-        assertThat(restoredDevice).isEqualTo(expectedDevice);
     }
 }

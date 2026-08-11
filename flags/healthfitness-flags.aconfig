@@ -126,6 +126,14 @@ flag {
     description: "A new flag for cycle phases, enables menstrual cycle phases data type."
     bug: "296855479"
     is_fixed_read_only: false
+}
+
+flag {
+    name: "device_data_providers_api"
+    namespace: "health_fitness_aconfig"
+    description: "Enables device data providers API changes."
+    bug: "437843638"
+    is_fixed_read_only: false
     is_exported: true
 }
 
@@ -182,14 +190,6 @@ flag {
 }
 
 flag {
-    name: "deprecate_exercise_session_type_guided_breathing"
-    namespace: "health_fitness_aconfig"
-    description: "Deprecates ExerciseSessionType#EXERCISE_SESSION_TYPE_GUIDED_BREATHING"
-    bug: "373629817"
-    is_exported: true
-}
-
-flag {
     name: "refactor_aggregations"
     namespace: "health_fitness_aconfig"
     description: "Make changes to the aggregation code to make it safer and more intuitive."
@@ -231,24 +231,6 @@ flag {
     bug: "399727839"
     is_fixed_read_only: true
     is_exported: false
-}
-
-flag {
-    name: "device_data_providers_db"
-    namespace: "health_fitness_aconfig"
-    description: "Enables device data providers database changes."
-    bug: "416236349"
-    is_fixed_read_only: false
-    is_exported: false
-}
-
-flag {
-    name: "device_data_providers_api"
-    namespace: "health_fitness_aconfig"
-    description: "Enables device data providers API changes."
-    bug: "437843638"
-    is_fixed_read_only: false
-    is_exported: true
 }
 
 flag {

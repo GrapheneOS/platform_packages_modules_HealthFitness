@@ -155,60 +155,8 @@ class LoadAccessUseCaseTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
-    )
-    fun devices_ddpFlagOff_devicesAreSeenAsNormalApps() = runTest {
-        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_PHONE_APP))
-
-        val result = useCase.invoke(FitnessPermissionType.STEPS)
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actualData = (result as UseCaseResults.Success).data
-
-        assertThat(actualData[AppAccessState.Write]).isNotNull()
-        assertThat(actualData[AppAccessState.Write]!!).isEmpty()
-
-        assertThat(actualData[AppAccessState.Read]).isNotNull()
-        assertThat(actualData[AppAccessState.Read]!!).isEmpty()
-
-        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
-        assertThat(actualData[AppAccessState.Inactive]!!).hasSize(1)
-        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
-            .isEqualTo(TEST_PHONE_SPN)
-        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
-            .isEqualTo(TEST_PHONE_APP_NAME)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun devices_ddpFlagOff_devicesAreSeenAsNormalApps_withReaderImprovements() = runTest {
-        setupHealthApps()
-        fakeLoadFitnessTypeContributorAppsUseCase.updateList(listOf(TEST_PHONE_APP))
-
-        val result = useCase.invoke(FitnessPermissionType.STEPS)
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val actualData = (result as UseCaseResults.Success).data
-
-        assertThat(actualData[AppAccessState.Write]).isNotNull()
-        assertThat(actualData[AppAccessState.Write]!!).isEmpty()
-
-        assertThat(actualData[AppAccessState.Read]).isNotNull()
-        assertThat(actualData[AppAccessState.Read]!!).isEmpty()
-
-        assertThat(actualData[AppAccessState.Inactive]).isNotNull()
-        assertThat(actualData[AppAccessState.Inactive]!!).hasSize(1)
-        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.packageName)
-            .isEqualTo(TEST_PHONE_SPN)
-        assertThat(actualData[AppAccessState.Inactive]!![0].appMetadata.appName)
-            .isEqualTo(TEST_PHONE_APP_NAME)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun devices_ddpFlagOn_devicesHaveSpecialHandling() = runTest {
+    fun devices_devicesHaveSpecialHandling() = runTest {
         fakeLoadDeviceDataSourcesInfosUseCase.updateSet(getDeviceDataSourcesInfo())
 
         val result = useCase.invoke(FitnessPermissionType.STEPS)
@@ -234,11 +182,8 @@ class LoadAccessUseCaseTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
-    )
-    fun devices_ddpFlagOn_devicesHaveSpecialHandling_withReaderImprovements() = runTest {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun devices_devicesHaveSpecialHandling_withReaderImprovements() = runTest {
         setupHealthApps()
         fakeLoadDeviceDataSourcesInfosUseCase.updateSet(getDeviceDataSourcesInfo())
 
@@ -265,7 +210,6 @@ class LoadAccessUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun devices_writeMenstruation_deviceWithOnlyFlowConsideredWriting() = runTest {
         val deviceWithMenstruation =
@@ -345,7 +289,6 @@ class LoadAccessUseCaseTest {
         }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun devices_writeMenstruation_deviceWithOnlyPeriodConsideredWriting() = runTest {
         val deviceWithMenstruation =

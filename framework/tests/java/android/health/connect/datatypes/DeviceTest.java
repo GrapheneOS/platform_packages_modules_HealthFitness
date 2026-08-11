@@ -37,8 +37,7 @@ public class DeviceTest {
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void testEqualsHashcode_displayNameEnabled() {
+    public void testEqualsHashcode_withDisplayName() {
         new EqualsTester()
                 .addEqualityGroup(
                         new Device.Builder()
@@ -71,30 +70,6 @@ public class DeviceTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void testEqualsHashcode_displayNameDisabled() {
-        new EqualsTester()
-                .addEqualityGroup(
-                        new Device.Builder()
-                                .setManufacturer("BrandA")
-                                .setModel("ModelX")
-                                .setType(Device.DEVICE_TYPE_PHONE)
-                                .build(),
-                        new Device.Builder()
-                                .setManufacturer("BrandA")
-                                .setModel("ModelX")
-                                .setType(Device.DEVICE_TYPE_PHONE)
-                                .build())
-                .addEqualityGroup(
-                        new Device.Builder()
-                                .setManufacturer("BrandB")
-                                .setModel("ModelY")
-                                .setType(Device.DEVICE_TYPE_WATCH)
-                                .build())
-                .testEquals();
-    }
-
-    @Test
     public void testBuilder() {
         Device device =
                 new Device.Builder()
@@ -108,8 +83,7 @@ public class DeviceTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void testBuilderWithDisplayName_displayNameEnabled() {
+    public void testBuilderWithDisplayName() {
         Device device =
                 new Device.Builder()
                         .setManufacturer("BrandA")
@@ -118,19 +92,6 @@ public class DeviceTest {
                         .setDisplayName("My Test Phone")
                         .build();
         assertThat(device.getDisplayName()).isEqualTo("My Test Phone");
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void testBuilderWithDisplayName_displayNameDisabled() {
-        Device device =
-                new Device.Builder()
-                        .setManufacturer("BrandA")
-                        .setModel("ModelX")
-                        .setType(Device.DEVICE_TYPE_PHONE)
-                        .setDisplayName("My Test Phone")
-                        .build();
-        assertThat(device.getDisplayName()).isNull();
     }
 
     @Test

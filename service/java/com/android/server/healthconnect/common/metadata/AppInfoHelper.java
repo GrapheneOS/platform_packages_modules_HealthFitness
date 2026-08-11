@@ -57,7 +57,6 @@ import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.util.Pair;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.device.DeviceDataSourceHelper;
 import com.android.server.healthconnect.device.DeviceRecordHelper;
@@ -207,8 +206,7 @@ public final class AppInfoHelper extends DatabaseHelper {
         AppInfoInternal appInfo = getAppInfoMap().get(packageName);
 
         if (appInfo == null) {
-            if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                    && SyntheticPackageNameMatcher.matchesCanonical(packageName)) {
+            if (SyntheticPackageNameMatcher.matchesCanonical(packageName)) {
                 Slog.e(
                         TAG,
                         "Synthetic package name "
@@ -263,10 +261,7 @@ public final class AppInfoHelper extends DatabaseHelper {
         var appInfo = getAppInfoMap().get(packageName);
         // using pre-existing value of recordTypesUsed.
         var recordTypesUsed = appInfo == null ? null : appInfo.getRecordTypesUsed();
-        var deviceInfoId =
-                !AconfigFlagHelper.isDeviceDataProvidersEnabled() || appInfo == null
-                        ? null
-                        : appInfo.getDeviceInfoId();
+        var deviceInfoId = appInfo == null ? null : appInfo.getDeviceInfoId();
 
         AppInfoInternal appInfoInternal =
                 new AppInfoInternal(
@@ -297,9 +292,7 @@ public final class AppInfoHelper extends DatabaseHelper {
                             currentAppInfo.getPackageName(),
                             name,
                             currentAppInfo.getRecordTypesUsed(),
-                            AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                                    ? currentAppInfo.getDeviceInfoId()
-                                    : null);
+                            currentAppInfo.getDeviceInfoId());
             updateIfPresent(packageName, updatedAppInfo);
         }
     }
@@ -560,13 +553,10 @@ public final class AppInfoHelper extends DatabaseHelper {
                             mDeviceDataSourceHelper.getCurrentDevice(mUserContext).getDisplayName();
                 }
                 String recordTypesUsed = getCursorString(cursor, RECORD_TYPES_USED_COLUMN_NAME);
-                Long deviceInfoId = null;
-                if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                    deviceInfoId =
-                            isNullValue(cursor, DEVICE_INFO_ID_COLUMN_NAME)
-                                    ? null
-                                    : getCursorLong(cursor, DEVICE_INFO_ID_COLUMN_NAME);
-                }
+                Long deviceInfoId =
+                        isNullValue(cursor, DEVICE_INFO_ID_COLUMN_NAME)
+                                ? null
+                                : getCursorLong(cursor, DEVICE_INFO_ID_COLUMN_NAME);
 
                 Set<Integer> recordTypesListAsSet = getRecordTypesAsSet(recordTypesUsed);
 
@@ -584,9 +574,7 @@ public final class AppInfoHelper extends DatabaseHelper {
     private Cursor readAppInfo(Optional<SQLiteDatabase> db) {
         List<String> columnNames = new ArrayList<>(5);
         columnNames.addAll(BASE_APP_INFO_COLUMNS);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            columnNames.add(DEVICE_INFO_ID_COLUMN_NAME);
-        }
+        columnNames.add(DEVICE_INFO_ID_COLUMN_NAME);
 
         ReadTableRequest request = new ReadTableRequest(TABLE_NAME).setColumnNames(columnNames);
         return db.map(sqLiteDatabase -> mTransactionManager.read(sqLiteDatabase, request))
@@ -1079,9 +1067,7 @@ public final class AppInfoHelper extends DatabaseHelper {
                             .collect(Collectors.joining(","));
         }
         contentValues.put(RECORD_TYPES_USED_COLUMN_NAME, recordTypesUsedAsString);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            contentValues.put(DEVICE_INFO_ID_COLUMN_NAME, appInfo.getDeviceInfoId());
-        }
+        contentValues.put(DEVICE_INFO_ID_COLUMN_NAME, appInfo.getDeviceInfoId());
         return contentValues;
     }
 

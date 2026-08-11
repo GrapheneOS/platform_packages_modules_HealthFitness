@@ -113,8 +113,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun execute_withDeviceFlagsEnabled_sendsIncludedDataSourcesInRequest() = runTest {
+    fun execute_sendsIncludedDataSourcesInRequest() = runTest {
         val appPackageName = "com.example.app"
         val devicePackageName = "com.example.device"
         val includedDataOrigin = DataOrigin.Builder().setPackageName("com.example.included").build()
@@ -164,8 +163,7 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun execute_withDeviceFlagsEnabled_sendsExcludedDataSourcesInRequest() = runTest {
+    fun execute_sendsExcludedDataSourcesInRequest() = runTest {
         val appPackageName = "com.example.app"
         val devicePackageName = "com.example.device"
         val excludedDataOrigin = DataOrigin.Builder().setPackageName("com.example.excluded").build()
@@ -215,109 +213,6 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun execute_withDeviceFlagsDisabled_ignoresIncludedDataSources() = runTest {
-        val appPackageName = "com.example.app"
-        val response =
-            GetMatchingDataSourcesResponse(
-                mapOf(appPackageName to setOf(HealthPermissions.READ_STEPS)),
-                // When flags are off, the service would return an empty map for devices
-                mapOf(),
-            )
-        val matchmakingRequestCaptor = argumentCaptor<MatchmakingRequest>()
-        whenever(
-                healthConnectManager.getMatchingDataSources(
-                    matchmakingRequestCaptor.capture(),
-                    any(),
-                    any(),
-                )
-            )
-            .thenAnswer {
-                val receiver =
-                    it.arguments[2]
-                        as
-                        android.os.OutcomeReceiver<
-                            GetMatchingDataSourcesResponse,
-                            HealthConnectException,
-                        >
-                receiver.onResult(response)
-                null
-            }
-        whenever(appInfoReader.getAppMetadata(appPackageName))
-            .thenReturn(AppMetadata(appPackageName, "App", null))
-        whenever(getMatchingDeviceDataSourcesUseCase.invoke(any()))
-            .thenReturn(UseCaseResults.Success(emptyList()))
-
-        val input =
-            GetMatchingDataSourcesUseCase.GetMatchingDataSourcesInput(
-                "calling.app",
-                setOf(StepsRecord::class.java),
-                includedDataOrigins =
-                    setOf(DataOrigin.Builder().setPackageName("com.example.included").build()),
-            )
-        val result = useCase.invoke(input) as UseCaseResults.Success
-
-        assertThat(result.data.matchingApps).hasSize(1)
-        assertThat(result.data.matchingApps[0].metadata.packageName).isEqualTo(appPackageName)
-        assertThat(result.data.matchingDevices).isEmpty()
-        assertThat(matchmakingRequestCaptor.firstValue.getIncludedDataSources()).isEmpty()
-        assertThat(matchmakingRequestCaptor.firstValue.getExcludedDataSources()).isEmpty()
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun execute_withDeviceFlagsDisabled_ignoresExcludedDataSources() = runTest {
-        val appPackageName = "com.example.app"
-        val response =
-            GetMatchingDataSourcesResponse(
-                mapOf(appPackageName to setOf(HealthPermissions.READ_STEPS)),
-                // When flags are off, the service would return an empty map for devices
-                mapOf(),
-            )
-        val matchmakingRequestCaptor = argumentCaptor<MatchmakingRequest>()
-        whenever(
-                healthConnectManager.getMatchingDataSources(
-                    matchmakingRequestCaptor.capture(),
-                    any(),
-                    any(),
-                )
-            )
-            .thenAnswer {
-                val receiver =
-                    it.arguments[2]
-                        as
-                        android.os.OutcomeReceiver<
-                            GetMatchingDataSourcesResponse,
-                            HealthConnectException,
-                        >
-                receiver.onResult(response)
-                null
-            }
-        whenever(appInfoReader.getAppMetadata(appPackageName))
-            .thenReturn(AppMetadata(appPackageName, "App", null))
-        whenever(getMatchingDeviceDataSourcesUseCase.invoke(any()))
-            .thenReturn(UseCaseResults.Success(emptyList()))
-
-        val input =
-            GetMatchingDataSourcesUseCase.GetMatchingDataSourcesInput(
-                "calling.app",
-                setOf(StepsRecord::class.java),
-                excludedDataOrigins =
-                    setOf(DataOrigin.Builder().setPackageName("com.example.excluded").build()),
-            )
-        val result = useCase.invoke(input) as UseCaseResults.Success
-
-        // Verify the main data is correct
-        assertThat(result.data.matchingApps).hasSize(1)
-        assertThat(result.data.matchingApps[0].metadata.packageName).isEqualTo(appPackageName)
-        assertThat(result.data.matchingDevices).isEmpty()
-
-        // Crucially, verify that the sources were NOT added to the request
-        assertThat(matchmakingRequestCaptor.firstValue.getIncludedDataSources()).isEmpty()
-        assertThat(matchmakingRequestCaptor.firstValue.getExcludedDataSources()).isEmpty()
-    }
-
-    @Test
     fun execute_healthConnectException_returnsFailed() = runTest {
         val exception = HealthConnectException(HealthConnectException.ERROR_UNKNOWN)
         whenever(healthConnectManager.getMatchingDataSources(any(), any(), any())).thenAnswer {
@@ -345,7 +240,6 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_getMatchingDeviceDataSourcesUseCaseReturnsFailed_returnsFailed() = runTest {
         val exception = RuntimeException("Test exception")
         whenever(healthConnectManager.getMatchingDataSources(any(), any(), any())).thenAnswer {
@@ -373,7 +267,6 @@ class GetMatchingDataSourcesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun execute_filtersOutSystemAdvertisedDevices() = runTest {
         val appPackageName = "com.example.app"
         val response =

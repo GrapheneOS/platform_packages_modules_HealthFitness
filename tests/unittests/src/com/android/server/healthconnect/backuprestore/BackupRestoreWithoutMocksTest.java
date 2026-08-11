@@ -19,7 +19,6 @@ package com.android.server.healthconnect.backuprestore;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 import static android.healthconnect.testing.unittest.StorageUtils.queryNumEntries;
 
-import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.GRANT_TIME_FILE_NAME;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.STAGED_DATABASE_DIR;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.STAGED_DATABASE_NAME;
@@ -140,11 +139,7 @@ public class BackupRestoreWithoutMocksTest {
                         .setDeviceDataProviderManager(fakeDeviceDataProviderManager)
                         .build();
 
-        if (isDeviceDataProvidersEnabled()) {
-            healthConnectInjector
-                    .getDeviceDataProviderManager()
-                    .initializeOrRefreshCurrentDeviceIds();
-        }
+        healthConnectInjector.getDeviceDataProviderManager().initializeOrRefreshCurrentDeviceIds();
 
         mStorageUtils = new StorageUtils(healthConnectInjector);
         mFitnessTestUtils = new FitnessTestUtils(healthConnectInjector);

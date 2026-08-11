@@ -187,37 +187,34 @@ class GetAppFitnessPermissionTypesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadFitnessAppData_ddpFlagsOn_currentDevicePackageName_includesLegacySourceInCategories() =
-        runTest {
-            val deviceId = "test_device_id"
-            val recordTypeInfoMap =
-                mapOf(
-                    StepsRecord::class.java to
-                        RecordTypeInfoResponse(
-                            setOf(HealthPermissionCategory.STEPS),
-                            HealthDataCategory.ACTIVITY,
-                            listOf(getDataOrigin(DEVICE_DATA_PROVIDER_PACKAGE_NAME)),
-                        )
-                )
+    fun loadFitnessAppData_currentDevicePackageName_includesLegacySourceInCategories() = runTest {
+        val deviceId = "test_device_id"
+        val recordTypeInfoMap =
+            mapOf(
+                StepsRecord::class.java to
+                    RecordTypeInfoResponse(
+                        setOf(HealthPermissionCategory.STEPS),
+                        HealthDataCategory.ACTIVITY,
+                        listOf(getDataOrigin(DEVICE_DATA_PROVIDER_PACKAGE_NAME)),
+                    )
+            )
 
-            healthConnectManager.stub {
-                on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
-                    Result.success(recordTypeInfoMap)
-            }
-            fakeGetCurrentDeviceIdUseCase.updateDeviceId(deviceId)
-
-            val result = getAppFitnessPermissionTypesUseCase.invoke(deviceId)
-            assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-            val data = (result as UseCaseResults.Success).data
-            assertThat(data).hasSize(1)
-            assertThat(data[0].category).isEqualTo(HealthDataCategory.ACTIVITY)
-            assertThat(data[0].data).containsExactly(FitnessPermissionType.STEPS)
+        healthConnectManager.stub {
+            on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
+                Result.success(recordTypeInfoMap)
         }
+        fakeGetCurrentDeviceIdUseCase.updateDeviceId(deviceId)
+
+        val result = getAppFitnessPermissionTypesUseCase.invoke(deviceId)
+        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
+        val data = (result as UseCaseResults.Success).data
+        assertThat(data).hasSize(1)
+        assertThat(data[0].category).isEqualTo(HealthDataCategory.ACTIVITY)
+        assertThat(data[0].data).containsExactly(FitnessPermissionType.STEPS)
+    }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadFitnessAppData_ddpFlagsOn_randomDevice_ignoresLegacySourceInCategories() = runTest {
+    fun loadFitnessAppData_randomDevice_ignoresLegacySourceInCategories() = runTest {
         val testDeviceId = TEST_WATCH_SPN
         val recordTypeInfoMap =
             mapOf(
@@ -241,34 +238,7 @@ class GetAppFitnessPermissionTypesUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadFitnessAppData_ddpFlagsOff_currentDevicePackageName_ignoresLegacySourceInCategories() =
-        runTest {
-            val deviceId = "test_device_id"
-            val recordTypeInfoMap =
-                mapOf(
-                    StepsRecord::class.java to
-                        RecordTypeInfoResponse(
-                            setOf(HealthPermissionCategory.STEPS),
-                            HealthDataCategory.ACTIVITY,
-                            listOf(getDataOrigin(DEVICE_DATA_PROVIDER_PACKAGE_NAME)),
-                        )
-                )
-
-            healthConnectManager.stub {
-                on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
-                    Result.success(recordTypeInfoMap)
-            }
-            fakeGetCurrentDeviceIdUseCase.updateDeviceId(deviceId)
-
-            val result = getAppFitnessPermissionTypesUseCase.invoke(deviceId)
-            assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-            assertThat((result as UseCaseResults.Success).data).isEmpty()
-        }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadFitnessAppData_ddpFlagsOn_android_includesCurrentDeviceInCategories() = runTest {
+    fun loadFitnessAppData_android_includesCurrentDeviceInCategories() = runTest {
         val testDeviceId = "test_device_id"
         val recordTypeInfoMap =
             mapOf(
@@ -295,8 +265,7 @@ class GetAppFitnessPermissionTypesUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadFitnessAppData_ddpFlagsOn_android_ignoresRandomDeviceHasDataInCategories() = runTest {
+    fun loadFitnessAppData_android_ignoresRandomDeviceHasDataInCategories() = runTest {
         val recordTypeInfoMap =
             mapOf(
                 StepsRecord::class.java to
@@ -312,31 +281,6 @@ class GetAppFitnessPermissionTypesUseCaseTest {
                 Result.success(recordTypeInfoMap)
         }
         fakeGetCurrentDeviceIdUseCase.updateDeviceId("NotDeviceId")
-
-        val result = getAppFitnessPermissionTypesUseCase.invoke(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        assertThat((result as UseCaseResults.Success).data).isEmpty()
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun loadFitnessAppData_ddpFlagsOff_android_ignoresCurrentDeviceInCategories() = runTest {
-        val testDeviceId = "test_device_id"
-        val recordTypeInfoMap =
-            mapOf(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        setOf(HealthPermissionCategory.STEPS),
-                        HealthDataCategory.ACTIVITY,
-                        listOf(getDataOrigin(testDeviceId)),
-                    )
-            )
-
-        healthConnectManager.stub {
-            on { queryAllRecordTypesInfo(any(), any()) } doReturnResult
-                Result.success(recordTypeInfoMap)
-        }
-        fakeGetCurrentDeviceIdUseCase.updateDeviceId(testDeviceId)
 
         val result = getAppFitnessPermissionTypesUseCase.invoke(DEVICE_DATA_PROVIDER_PACKAGE_NAME)
         assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)

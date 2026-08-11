@@ -505,9 +505,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
             @NonNull ParcelFileDescriptor out,
             @NonNull ParcelFileDescriptor err,
             @NonNull String[] args) {
-        if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            return super.handleShellCommand(in, out, err, args);
-        }
 
         return new HealthConnectShellCommand()
                 .exec(
@@ -1920,11 +1917,9 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
             for (String packageName : packageNames) {
                 mFirstGrantTimeManager.setFirstGrantTime(packageName, Instant.now(), userHandle);
             }
-            if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                requireNonNull(mDeviceDataProviderManager);
-                mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
-                mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
-            }
+            requireNonNull(mDeviceDataProviderManager);
+            mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
+            mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
         } finally {
             Binder.restoreCallingIdentity(token);
         }
@@ -2128,10 +2123,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "getDeviceDataSources is not supported");
-                    }
 
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
@@ -2208,10 +2199,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "getCurrentDeviceDataSource is not supported");
-                    }
 
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
@@ -2415,10 +2402,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                     enforceIsForegroundUser(userHandle);
                     mContext.enforcePermission(MANAGE_HEALTH_DATA_PERMISSION, pid, uid, null);
 
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        callback.onResult(Collections.emptyList());
-                        return;
-                    }
 
                     List<DeviceDataSourceInfo> infos =
                             mDeviceDataProviderManager.getDeviceDataSourceInfos();
@@ -3644,43 +3627,33 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
                     Map<String, Set<String>> matchingApps;
                     GetMatchingDataSourcesResponse maskedResponse;
-                    if (Flags.deviceDataProvidersApi()) {
-                        // If DDP feature is on, apply the include/exclude filters
-                        Set<DataOrigin> includeDataSources =
-                                unmaskedRequest.getIncludedDataSources();
-                        Set<DataOrigin> excludeDataSources =
-                                unmaskedRequest.getExcludedDataSources();
+                    // Apply the include/exclude filters
+                    Set<DataOrigin> includeDataSources = unmaskedRequest.getIncludedDataSources();
+                    Set<DataOrigin> excludeDataSources = unmaskedRequest.getExcludedDataSources();
 
-                        matchingApps =
-                                mMatchmakingManager.fetchMatchingApps(
+                    matchingApps =
+                            mMatchmakingManager.fetchMatchingApps(
+                                    recordTypes,
+                                    packageName,
+                                    includeDataSources,
+                                    excludeDataSources,
+                                    unmaskedRequest.getMatchmakingMode());
+
+                    // Also look for devices
+                    Map<String, Set<String>> matchingDevices = Map.of();
+                    if (unmaskedRequest.getMatchmakingMode()
+                            == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS) {
+                        matchingDevices =
+                                mMatchmakingManager.fetchMatchingDevices(
                                         recordTypes,
                                         packageName,
                                         includeDataSources,
-                                        excludeDataSources,
-                                        unmaskedRequest.getMatchmakingMode());
-
-                        // Also look for devices
-                        Map<String, Set<String>> matchingDevices = Map.of();
-                        if (unmaskedRequest.getMatchmakingMode()
-                                == MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS) {
-                            matchingDevices =
-                                    mMatchmakingManager.fetchMatchingDevices(
-                                            recordTypes,
-                                            packageName,
-                                            includeDataSources,
-                                            excludeDataSources);
-                        }
-                        maskedResponse =
-                                new GetMatchingDataSourcesResponse(matchingApps, matchingDevices)
-                                        // the masking package name is always the caller of this API
-                                        .toMasked(getMaskingFunction(attributionPackageName));
-                    } else {
-                        matchingApps =
-                                mMatchmakingManager.fetchMatchingApps(recordTypes, packageName);
-                        maskedResponse =
-                                new GetMatchingDataSourcesResponse(matchingApps)
-                                        .toMasked(getMaskingFunction(packageName));
+                                        excludeDataSources);
                     }
+                    maskedResponse =
+                            new GetMatchingDataSourcesResponse(matchingApps, matchingDevices)
+                                    // the masking package name is always the caller of this API
+                                    .toMasked(getMaskingFunction(attributionPackageName));
 
                     logger.setHealthDataServiceApiStatusSuccess();
                     callback.onResult(maskedResponse);
@@ -3755,10 +3728,8 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                             dataTypePrefKey, String.valueOf(enabled));
                     mTrackerManager.initializeOrRefresh();
 
-                    if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        Objects.requireNonNull(mDeviceDataProviderManager);
-                        mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
-                    }
+                    Objects.requireNonNull(mDeviceDataProviderManager);
+                    mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
 
                     callback.onResult();
                 },
@@ -3815,10 +3786,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "advertiseDeviceDataSources is not supported");
-                    }
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
                     if (!mDeviceDataProviderManager.isPermittedToProvideDeviceData(
@@ -3875,10 +3842,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "insertDeviceRecords is not supported");
-                    }
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
                     throwExceptionIfDataSyncInProgress();
@@ -3948,10 +3911,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "updateDeviceRecords is not supported");
-                    }
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
                     throwExceptionIfDataSyncInProgress();
@@ -4153,11 +4112,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                         .setPackageName(callingPackageName);
 
         try {
-            if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                throw new UnsupportedOperationException(
-                        "hasUserEnabledTracking is not supported."
-                                + "Make sure to turn on the respective DDP flags.");
-            }
             enforceIsForegroundUser(userHandle);
             verifyPackageNameFromUid(uid, attributionSource);
             DeviceDataProviderManager deviceDataProviderManager =
@@ -4196,11 +4150,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
         final String callingPackageName = requireNonNull(attributionSource.getPackageName());
 
         try {
-            if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                throw new UnsupportedOperationException(
-                        "getCurrentDeviceId is not supported."
-                                + "Make sure to turn on the respective DDP flags.");
-            }
             enforceIsForegroundUser(userHandle);
             verifyPackageNameFromUid(uid, attributionSource);
             DeviceDataProviderManager deviceDataProviderManager =
@@ -4251,11 +4200,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "readDeviceRecords is not supported."
-                                        + "Make sure to turn on the respective DDP flags.");
-                    }
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
                     throwExceptionIfDataSyncInProgress();
@@ -4322,11 +4266,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "deleteDeviceRecords is not supported."
-                                        + "Make sure to turn on the respective DDP flags.");
-                    }
                     enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
                     throwExceptionIfDataSyncInProgress();
@@ -4868,12 +4807,6 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
         scheduleLoggingHealthDataApiErrors(
                 () -> {
-                    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                        throw new UnsupportedOperationException(
-                                "getDeviceDataSourceCapabilities is not supported");
-                    }
-
-                    enforceIsForegroundUser(userHandle);
                     verifyPackageNameFromUid(uid, attributionSource);
                     throwExceptionIfDataSyncInProgress();
                     boolean isInForeground = mAppOpsManagerLocal.isUidInForeground(uid);
@@ -4991,22 +4924,11 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     }
 
     private Function<String, String> getMaskingFunction(String callingPackageName) {
-        return (packageName) -> {
-            if (!Flags.deviceDataProvidersApi()) {
-                return packageName;
-            }
-
-            return mSyntheticPackageNameResolver.mask(packageName, callingPackageName);
-        };
+        return (packageName) -> mSyntheticPackageNameResolver.mask(packageName, callingPackageName);
     }
 
     private Function<String, String> getUnmaskingFunction(String callingPackageName) {
-        return (packageName) -> {
-            if (!Flags.deviceDataProvidersApi()) {
-                return packageName;
-            }
-
-            return mSyntheticPackageNameResolver.unmask(packageName, callingPackageName);
-        };
+        return (packageName) ->
+                mSyntheticPackageNameResolver.unmask(packageName, callingPackageName);
     }
 }

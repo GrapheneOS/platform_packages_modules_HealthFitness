@@ -194,8 +194,7 @@ class UtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun getPermissionTypesPerCategory_ddpOn_currentDevice_includesLegacyDdp() {
+    fun getPermissionTypesPerCategory_currentDevice_includesLegacyDdp() {
         val currentDeviceId = "current_device_id"
         val recordTypeInfoMap =
             mapOf<Class<out Record>, RecordTypeInfoResponse>(
@@ -220,8 +219,7 @@ class UtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun getPermissionTypesPerCategory_ddpOn_legacyDdpPackage_includesCurrentDevice() {
+    fun getPermissionTypesPerCategory_legacyDdpPackage_includesCurrentDevice() {
         val currentDeviceId = "current_device_id"
         val recordTypeInfoMap =
             mapOf<Class<out Record>, RecordTypeInfoResponse>(
@@ -243,31 +241,5 @@ class UtilsTest {
 
         assertThat(result.category).isEqualTo(HealthDataCategory.ACTIVITY)
         assertThat(result.data).containsExactly(FitnessPermissionType.STEPS)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun getPermissionTypesPerCategory_ddpOff_currentDevice_ignoresLegacyDdp() {
-        val currentDeviceId = "current_device_id"
-        val recordTypeInfoMap =
-            mapOf<Class<out Record>, RecordTypeInfoResponse>(
-                StepsRecord::class.java to
-                    RecordTypeInfoResponse(
-                        setOf(HealthPermissionCategory.STEPS),
-                        HealthDataCategory.ACTIVITY,
-                        listOf(getDataOrigin(DEVICE_DATA_PROVIDER_PACKAGE_NAME)),
-                    )
-            )
-
-        val result =
-            getPermissionTypesPerCategory(
-                HealthDataCategory.ACTIVITY,
-                recordTypeInfoMap,
-                packageName = currentDeviceId,
-                currentDeviceId = currentDeviceId,
-            )
-
-        assertThat(result.category).isEqualTo(HealthDataCategory.ACTIVITY)
-        assertThat(result.data).isEmpty()
     }
 }

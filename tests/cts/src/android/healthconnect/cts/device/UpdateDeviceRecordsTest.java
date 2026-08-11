@@ -25,8 +25,6 @@ import static android.healthconnect.testing.cts.TestUtils.readDeviceRecords;
 import static android.healthconnect.testing.cts.TestUtils.updateDeviceRecords;
 import static android.healthconnect.testing.shared.DataFactory.getStepsRecord;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 
@@ -62,7 +60,6 @@ import java.util.Set;
 import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
 public class UpdateDeviceRecordsTest {
 
     @Rule
@@ -320,12 +317,7 @@ public class UpdateDeviceRecordsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVICE_UDI,
-        FLAG_DEVICE_UDI_DB
-    })
+    @RequiresFlagsEnabled({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
     public void updateDeviceRecords_withUdi_retrievesUdiCorrectly() throws InterruptedException {
         String testUdi = "test-udi-123";
         Device device =

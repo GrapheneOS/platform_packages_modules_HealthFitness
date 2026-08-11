@@ -70,9 +70,6 @@ public class TrackerManagerImpl implements TrackerManager {
     @Hide
     private static final String STEP_TRACKING_PREFERENCE_KEY = "TRACKING_PREF_1";
 
-    static final String HAS_DEVICE_PACKAGE_BEEN_APPENDED_TO_PRIORITY_LIST_KEY =
-            "has_device_package_been_appended_to_priority_list_key";
-
     static final String HAS_CURRENT_DEVICE_SPN_BEEN_APPENDED_TO_PRIORITY_LIST_KEY =
             "has_current_device_spn_been_appended_to_priority_list_key";
 
@@ -231,10 +228,9 @@ public class TrackerManagerImpl implements TrackerManager {
         // This also has the effect of adding the respective package to the app info table.
         // Note: this is idempotent and can be called for every initialization.
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                && !Boolean.parseBoolean(
-                        mPreferenceHelper.getPreference(
-                                HAS_CURRENT_DEVICE_SPN_BEEN_APPENDED_TO_PRIORITY_LIST_KEY))) {
+        if (!Boolean.parseBoolean(
+                mPreferenceHelper.getPreference(
+                        HAS_CURRENT_DEVICE_SPN_BEEN_APPENDED_TO_PRIORITY_LIST_KEY))) {
             Objects.requireNonNull(mDeviceDataProviderManager);
 
             Slog.d(TAG, "Adding current device spn to app priority list.");
@@ -248,20 +244,6 @@ public class TrackerManagerImpl implements TrackerManager {
                     Boolean.toString(true));
         }
 
-        if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                && !Boolean.parseBoolean(
-                        mPreferenceHelper.getPreference(
-                                HAS_DEVICE_PACKAGE_BEEN_APPENDED_TO_PRIORITY_LIST_KEY))) {
-
-            Slog.d(TAG, "Adding legacy device data provider package to app priority list.");
-            mHealthDataCategoryPriorityHelper.appendToPriorityList(
-                    DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
-                    HealthDataCategory.ACTIVITY,
-                    mContext.getUser());
-
-            mPreferenceHelper.insertOrReplacePreference(
-                    HAS_DEVICE_PACKAGE_BEEN_APPENDED_TO_PRIORITY_LIST_KEY, Boolean.toString(true));
-        }
 
         NotificationType type =
                 AconfigFlagHelper.isDistanceAndCaloriesTrackingEnabled()

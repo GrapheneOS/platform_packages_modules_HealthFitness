@@ -167,7 +167,6 @@ fun Fragment.tryLaunchDeviceOnboardingActivity(
     recordTypes: ArrayList<Class<out Record>> = arrayListOf(),
     @SymptomRecord.SymptomType symptomTypes: ArrayList<Int> = arrayListOf(),
 ): Boolean {
-    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) return false
 
     val maybeOnboardingIntent =
         healthPermissionReader.getDeviceOnboardingActivityIntent(
@@ -198,7 +197,6 @@ fun Fragment.tryLaunchDeviceManagementActivity(
     recordTypes: ArrayList<Class<out Record>> = arrayListOf(),
     @SymptomRecord.SymptomType symptomTypes: ArrayList<Int> = arrayListOf(),
 ): Boolean {
-    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) return false
 
     val maybeManagementIntent =
         healthPermissionReader.getDeviceManagementActivityIntent(

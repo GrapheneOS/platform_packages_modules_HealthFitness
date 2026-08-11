@@ -146,8 +146,7 @@ class GetContributorAppInfoUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOn_syntheticPackageName_returnsDeviceInfo() = runTest {
+    fun invoke_syntheticPackageName_returnsDeviceInfo() = runTest {
         context = spy(object : ContextWrapper(context) {})
 
         val appInfo = listOf(AppInfo.Builder(TEST_PHONE_SPN).build())
@@ -172,32 +171,6 @@ class GetContributorAppInfoUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOff_syntheticPackageName_returnsOnlyAppInfo() = runTest {
-        val appInfo = listOf(AppInfo.Builder(TEST_PHONE_SPN).build())
-        val deviceInfo =
-            getDeviceDataSourcesInfo().find { it.deviceDataOrigin.packageName == TEST_PHONE_SPN }
-
-        assert(deviceInfo != null)
-
-        Mockito.doAnswer(prepareAppInfoAnswer(appInfo))
-            .`when`(manager)
-            .getContributorApplicationsInfo(any(), any())
-
-        Mockito.doAnswer(prepareDeviceSourcesAnswer(listOf(deviceInfo!!)))
-            .`when`(manager)
-            .getDeviceDataSourceInfos(any(), any())
-
-        val result = usecase.invoke()
-        assertThat(result.size).isEqualTo(1)
-        assertThat(result).containsKey(TEST_PHONE_SPN)
-        assertThat(result[TEST_PHONE_SPN]!!.packageName).isEqualTo(TEST_PHONE_SPN)
-        assertThat(result[TEST_PHONE_SPN]!!.appName).isEqualTo(TEST_PHONE_SPN)
-        assertThat(result[TEST_PHONE_SPN]!!.icon).isEqualTo(null)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun invoke_syntheticPackageNameAndApp_replacesSpnWithDeviceInfo() = runTest {
         context = spy(object : ContextWrapper(context) {})
 

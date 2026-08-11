@@ -41,7 +41,6 @@ import org.mockito.kotlin.stub
 import org.mockito.kotlin.verify
 
 @RunWith(AndroidJUnit4::class)
-@EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
 class SetTrackingEnabledUseCaseTest {
 
     @get:Rule val setFlagsRule = SetFlagsRule()

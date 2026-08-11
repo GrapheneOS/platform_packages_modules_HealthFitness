@@ -104,7 +104,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void builder_setIncludeDataOrigins_success() {
         Set<DataOrigin> dataOrigins = new HashSet<>();
         dataOrigins.add(new DataOrigin.Builder().setPackageName("package1").build());
@@ -119,7 +118,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void builder_setExcludeDataOrigins_success() {
         Set<DataOrigin> dataOrigins = new HashSet<>();
         dataOrigins.add(new DataOrigin.Builder().setPackageName("package1").build());
@@ -134,7 +132,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void builder_setIncludeDataOrigins_whenExcludesSet_throws() {
         Set<DataOrigin> includeDataOrigins = new HashSet<>();
         includeDataOrigins.add(new DataOrigin.Builder().setPackageName("package1").build());
@@ -152,7 +149,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void builder_setExcludeDataOrigins_whenIncludesSet_throws() {
         Set<DataOrigin> excludeDataOrigins = new HashSet<>();
         excludeDataOrigins.add(new DataOrigin.Builder().setPackageName("package1").build());
@@ -170,26 +166,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void parcelable_writeToParcelAndCreateFromParcel_ddpFlagOff_success() {
-        Set<Class<? extends Record>> recordTypes =
-                Set.of(ActiveCaloriesBurnedRecord.class, BasalMetabolicRateRecord.class);
-
-        MatchmakingRequest originalRequest =
-                new MatchmakingRequest.Builder().addRecordTypes(recordTypes).build();
-        Parcel parcel = Parcel.obtain();
-        originalRequest.writeToParcel(parcel, 0);
-
-        parcel.setDataPosition(0);
-
-        MatchmakingRequest parceledRequest = MatchmakingRequest.CREATOR.createFromParcel(parcel);
-
-        assertThat(parceledRequest.getRecordTypes()).isEqualTo(originalRequest.getRecordTypes());
-        parcel.recycle();
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void parcelable_writeToParcelAndCreateFromParcel_ddpFlagOn_success() {
         Set<Class<? extends Record>> recordTypes =
                 Set.of(ActiveCaloriesBurnedRecord.class, BasalMetabolicRateRecord.class);
@@ -207,26 +183,8 @@ public class MatchmakingRequestTest {
         parcel.recycle();
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    public void parcelable_ddpFlagOff_withCallingPackageName() {
-        MatchmakingRequest originalRequest =
-                new MatchmakingRequest.Builder()
-                        .addRecordType(StepsRecord.class)
-                        .setCallingPackageName(TEST_PACKAGE_NAME)
-                        .build();
-
-        Parcel parcel = Parcel.obtain();
-        originalRequest.writeToParcel(parcel, 0);
-        parcel.setDataPosition(0);
-        MatchmakingRequest newRequest = MatchmakingRequest.CREATOR.createFromParcel(parcel);
-        parcel.recycle();
-
-        assertThat(newRequest).isEqualTo(originalRequest);
-    }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void parcelable_ddpFlagOn_withCallingPackageName() {
         MatchmakingRequest originalRequest =
                 new MatchmakingRequest.Builder()
@@ -244,7 +202,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void parcelable_withIncludeDataOrigins() {
         DataOrigin include = new DataOrigin.Builder().setPackageName("include.pkg").build();
 
@@ -266,7 +223,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void parcelable_withExcludeDataOrigins() {
         DataOrigin exclude = new DataOrigin.Builder().setPackageName("exclude.pkg").build();
 
@@ -345,7 +301,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void equals_withIncludeDataOrigins() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("pkg1").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("pkg2").build();
@@ -364,7 +319,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void equals_withExcludeDataOrigins() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("pkg1").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("pkg2").build();
@@ -425,7 +379,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void hashCode_withIncludeDataSources() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("pkg1").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("pkg2").build();
@@ -442,7 +395,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void hashCode_withExcludeDataSources() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("pkg1").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("pkg2").build();
@@ -485,7 +437,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void toString_containsIncludeDataOrigins() {
         DataOrigin include = new DataOrigin.Builder().setPackageName("included.pkg").build();
         MatchmakingRequest request =
@@ -496,7 +447,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void toString_containsExcludeDataOrigins() {
         DataOrigin exclude = new DataOrigin.Builder().setPackageName("excluded.pkg").build();
         MatchmakingRequest request =
@@ -507,7 +457,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void toUnmasked_withIncludeDataOrigins_returnsNewUnmaskedInstance() {
         final String maskedPackageName = "masked.package.name";
         final String unmaskedPackageName = "unmasked.package.name";
@@ -540,7 +489,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void toUnmasked_withExcludeDataOrigins_returnsNewUnmaskedInstance() {
         final String maskedPackageName = "masked.package.name";
         final String unmaskedPackageName = "unmasked.package.name";
@@ -573,7 +521,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void toUnmasked_withoutIncludeOrExclude_returnsEquivalentRequest() {
         final String maskedPackageName = "masked.package.name";
         final String unmaskedPackageName = "unmasked.package.name";
@@ -596,7 +543,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void toUnmasked_withoutCallingPackageName_returnsNewUnmaskedInstance() {
         final String maskedPackageName = "masked.package.name";
         final String unmaskedPackageName = "unmasked.package.name";

@@ -68,8 +68,6 @@ import androidx.annotation.NonNull;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 
@@ -588,11 +586,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testGetMatchingDataSources_matchingDataSources_withDevices_usesResultFromService()
             throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
@@ -943,7 +936,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     public void testDeviceDataProvidersIntentActionsAndExtrasExist() {
         assertThat(HealthConnectManager.ACTION_SHOW_DEVICE_ONBOARDING)
                 .isEqualTo("android.health.connect.action.SHOW_DEVICE_ONBOARDING");

@@ -118,8 +118,7 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOn_withCurrentDevicePackage_addsAndroidPackageToFilter() = runTest {
+    fun invoke_withCurrentDevicePackage_addsAndroidPackageToFilter() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
         manager.stub {
@@ -144,31 +143,7 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOff_withCurrentDevicePackage_doesNotAddAndroidPackage() = runTest {
-        val currentDeviceId = "test_device_id"
-        fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-        manager.stub {
-            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
-                Result.success(null)
-        }
-
-        val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
-
-        useCase.invoke(
-            DeleteFitnessPermissionTypesFromAppUseCase.Input(currentDeviceId, deletePermissionTypes)
-        )
-
-        Mockito.verify(manager, Mockito.times(1))
-            .deleteRecords(filtersCaptor.capture(), any(), any())
-
-        assertThat(filtersCaptor.value.dataOrigins)
-            .containsExactly(DataOrigin.Builder().setPackageName(currentDeviceId).build())
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOn_withRandomDevice_doesNotAddAndroidPackageToFilter() = runTest {
+    fun invoke_withRandomDevice_doesNotAddAndroidPackageToFilter() = runTest {
         val deviceId = TEST_WATCH_SPN
         fakeGetCurrentDeviceIdUseCase.updateDeviceId("other_device_id")
         manager.stub {
@@ -190,8 +165,7 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOn_withAndroid_addsCurrentDeviceToFilter() = runTest {
+    fun invoke_withAndroid_addsCurrentDeviceToFilter() = runTest {
         val currentDeviceId = "test_device_id"
         fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
         manager.stub {
@@ -215,34 +189,6 @@ class DeleteFitnessPermissionTypesFromAppUseCaseTest {
             .containsExactly(
                 DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build(),
                 DataOrigin.Builder().setPackageName(currentDeviceId).build(),
-            )
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun invoke_ddpFlagsOff_withAndroid_doesNotAddCurrentDevice() = runTest {
-        val currentDeviceId = "test_device_id"
-        fakeGetCurrentDeviceIdUseCase.updateDeviceId(currentDeviceId)
-        manager.stub {
-            on { deleteRecords(any<DeleteUsingFiltersRequest>(), any(), any()) } doReturnResult
-                Result.success(null)
-        }
-
-        val deletePermissionTypes = setOf(FitnessPermissionType.STEPS)
-
-        useCase.invoke(
-            DeleteFitnessPermissionTypesFromAppUseCase.Input(
-                DEVICE_DATA_PROVIDER_PACKAGE,
-                deletePermissionTypes,
-            )
-        )
-
-        Mockito.verify(manager, Mockito.times(1))
-            .deleteRecords(filtersCaptor.capture(), any(), any())
-
-        assertThat(filtersCaptor.value.dataOrigins)
-            .containsExactly(
-                DataOrigin.Builder().setPackageName(DEVICE_DATA_PROVIDER_PACKAGE).build()
             )
     }
 }

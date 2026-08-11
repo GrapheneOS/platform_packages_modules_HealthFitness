@@ -59,7 +59,6 @@ import org.mockito.kotlin.mock
 @ExperimentalCoroutinesApi
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
-@EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
 class DeviceSourcesViewModelTest {
 
     @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this)

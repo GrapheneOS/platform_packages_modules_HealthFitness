@@ -15,7 +15,6 @@
  */
 package com.android.server.healthconnect.device.tracker;
 
-import static android.health.connect.Constants.DEFAULT_LONG;
 import static android.health.connect.datatypes.Device.DEVICE_TYPE_PHONE;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_ACTIVE_CALORIES_BURNED;
 import static android.health.connect.datatypes.RecordTypeIdentifier.RECORD_TYPE_DISTANCE;
@@ -49,7 +48,6 @@ import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
-import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
@@ -142,29 +140,27 @@ public class StepSensorEventListenerTest {
 
         mFitnessTestUtils.insertApp(TEST_PACKAGE_NAME);
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            mDeviceDataProviderManager =
-                    spy(
-                            new FakeSerialDeviceDataProviderManager(
-                                    hcContext,
-                                    healthConnectInjector.getDeviceInfoHelper(),
-                                    healthConnectInjector.getAppInfoHelper(),
-                                    healthConnectInjector.getDeviceDataSourceHelper(),
-                                    healthConnectInjector.getDeviceDataSourcesHelper(),
-                                    healthConnectInjector.getDeviceDataProviderMetadataHelper(),
-                                    healthConnectInjector.getFitnessRecordUpsertHelper(),
-                                    healthConnectInjector.getFitnessRecordReadHelper(),
-                                    healthConnectInjector.getFitnessRecordDeleteHelper(),
-                                    healthConnectInjector.getSyntheticPackageNameCreator(),
-                                    healthConnectInjector.getPreferenceHelper(),
-                                    healthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                                    healthConnectInjector.getInternalHealthConnectMappings(),
-                                    healthConnectInjector.getHealthConnectMappings(),
-                                    true));
+        mDeviceDataProviderManager =
+                spy(
+                        new FakeSerialDeviceDataProviderManager(
+                                hcContext,
+                                healthConnectInjector.getDeviceInfoHelper(),
+                                healthConnectInjector.getAppInfoHelper(),
+                                healthConnectInjector.getDeviceDataSourceHelper(),
+                                healthConnectInjector.getDeviceDataSourcesHelper(),
+                                healthConnectInjector.getDeviceDataProviderMetadataHelper(),
+                                healthConnectInjector.getFitnessRecordUpsertHelper(),
+                                healthConnectInjector.getFitnessRecordReadHelper(),
+                                healthConnectInjector.getFitnessRecordDeleteHelper(),
+                                healthConnectInjector.getSyntheticPackageNameCreator(),
+                                healthConnectInjector.getPreferenceHelper(),
+                                healthConnectInjector.getHealthDataCategoryPriorityHelper(),
+                                healthConnectInjector.getInternalHealthConnectMappings(),
+                                healthConnectInjector.getHealthConnectMappings(),
+                                true));
 
-            mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
-            mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
-        }
+        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
+        mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
 
         mStepSensorEventListener =
                 spy(
@@ -201,7 +197,6 @@ public class StepSensorEventListenerTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void writeSteps_withDdpFlags_hasDdpSource() throws Throwable {
         int stepCount = 100;
         long endTimestampNanos = MINUTES.toNanos(2);
@@ -224,28 +219,8 @@ public class StepSensorEventListenerTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void writeSteps_withStepFlags_hasLegacySource() throws Throwable {
-        int stepCount = 100;
-        long endTimestampNanos = MINUTES.toNanos(2);
-
-        awaitPassiveSensorTasksComplete(
-                2,
-                () -> {
-                    setBaselineStepCount(0);
-                    triggerStepEvent(stepCount, endTimestampNanos);
-                });
-        List<RecordInternal<?>> records =
-                mFitnessTestUtils.readAllRecordsOfType(TEST_PACKAGE_NAME, StepsRecord.class);
-
-        assertThat(records).hasSize(1);
-        assertThat(records.get(0).getPackageName())
-                .isEqualTo(DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE);
-        assertThat(records.get(0).getDeviceDataProviderId()).isEqualTo(DEFAULT_LONG);
-    }
-
-    @Test
     public void onSensorChangedAfterBoot_highCadence_writesStepsSinceBoot() throws Throwable {
+
         int stepCount = 100;
         long endTimestampNanos = MINUTES.toNanos(2);
         long expectedStartTimestampNanos = 0;
@@ -737,8 +712,6 @@ public class StepSensorEventListenerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void writeDistance_hasDdpSource() throws Throwable {
@@ -771,8 +744,6 @@ public class StepSensorEventListenerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void writeActiveCalories_hasDdpSource() throws Throwable {
@@ -806,8 +777,6 @@ public class StepSensorEventListenerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void distCalFlagEnabled_noActiveRecordTypes_noRecordsWritten() throws Throwable {

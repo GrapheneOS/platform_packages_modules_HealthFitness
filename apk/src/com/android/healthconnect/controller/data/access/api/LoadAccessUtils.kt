@@ -71,9 +71,6 @@ fun appendDevices(
     inactiveAppMetadataSet: MutableSet<AppAccessMetadata>,
     context: Context,
 ) {
-    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-        return
-    }
 
     deviceSourcesInfo.categorizeAndInsertToAppAccessState(
         targetRecordTypes = targetRecordTypes,
@@ -108,9 +105,6 @@ fun alphabeticallySortedMetadataList(
 suspend fun loadDeviceDataSourcesInfo(
     loadDeviceDataSourcesInfosUseCase: IGetDeviceDataSourcesInfoUseCase
 ): Set<DeviceDataSourceInfo> {
-    if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-        return emptySet()
-    }
 
     val deviceSources = loadDeviceDataSourcesInfosUseCase.invoke(Unit)
     return when (deviceSources) {

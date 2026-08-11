@@ -58,7 +58,6 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
@@ -86,8 +85,6 @@ import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 @EnableFlags({
-    Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
     com.android.healthfitness.beta.Flags.FLAG_NATIVE_STEPS_RECORDS_MIGRATION,
 })
 public class NativeStepsMigrationTest {

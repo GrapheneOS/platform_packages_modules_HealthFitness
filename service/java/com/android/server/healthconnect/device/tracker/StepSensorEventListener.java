@@ -36,7 +36,6 @@ import android.health.connect.internal.datatypes.StepsRecordInternal;
 import android.os.SystemClock;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
@@ -429,16 +428,11 @@ class StepSensorEventListener implements SensorEventListener {
 
         // Records are written into the DB on the internal background executor in
         // FitnessRecordUpsertHelper#insertRecords.
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            Objects.requireNonNull(mDeviceDataProviderManager);
-            mDeviceDataProviderManager.insertDeviceRecords(
-                    DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
-                    mDeviceDataProviderManager.getStableCurrentDeviceId(),
-                    records);
-        } else {
-            mDeviceRecordHelper.insertRecords(
-                    mDeviceDataSourceHelper.getCurrentDevice(mContext), records);
-        }
+        Objects.requireNonNull(mDeviceDataProviderManager);
+        mDeviceDataProviderManager.insertDeviceRecords(
+                DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE,
+                mDeviceDataProviderManager.getStableCurrentDeviceId(),
+                records);
     }
 
     @VisibleForTesting

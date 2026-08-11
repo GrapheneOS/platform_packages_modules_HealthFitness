@@ -147,12 +147,9 @@ public class NativeTrackingStatsCollector {
         // Native steps were first saved under the "android" package until migrated to use
         // the current device's synthetic package name which was introduced afterward
         long ddpAppInfoId = mAppInfoHelper.getAppInfoId(DEVICE_DATA_PROVIDER_PACKAGE);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            Objects.requireNonNull(mDeviceDataProviderManager);
-            ddpAppInfoId =
-                    mAppInfoHelper.getAppInfoId(
-                            mDeviceDataProviderManager.getStableCurrentDeviceId());
-        }
+        Objects.requireNonNull(mDeviceDataProviderManager);
+        ddpAppInfoId =
+                mAppInfoHelper.getAppInfoId(mDeviceDataProviderManager.getStableCurrentDeviceId());
 
         long bootTimeEpochMillis = System.currentTimeMillis() - SystemClock.uptimeMillis();
 

@@ -17,8 +17,6 @@ package android.healthconnect.cts;
 
 import static com.android.healthfitness.beta.Flags.FLAG_MATCHMAKING_READS;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVELOPMENT_DATABASE_RW;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -97,11 +95,7 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @RequiresFlagsEnabled({FLAG_DEVELOPMENT_DATABASE_RW})
     public void testBuilder_noIncludedDataSources_buildsWithEmptyIncludedDataSources() {
         MatchmakingRequest request = new MatchmakingRequest.Builder().build();
 
@@ -109,11 +103,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_emptyIncludedDataSources_resetsIncludedDataSources() {
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder()
@@ -129,11 +118,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_addIncludedDataSources_buildsWithIncludedDataSources() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("package.name").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("package.name2").build();
@@ -146,11 +130,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_noExcludedDataSources_buildsWithEmptyExcludedDataSources() {
         MatchmakingRequest request = new MatchmakingRequest.Builder().build();
 
@@ -158,11 +137,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_emptyExcludedDataSources_resetsExcludedDataSources() {
         MatchmakingRequest request =
                 new MatchmakingRequest.Builder()
@@ -178,11 +152,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_addExcludedDataSources_buildsWithExcludedDataSources() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("package.name").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("package.name2").build();
@@ -195,11 +164,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_addIncludedDataSources_whenExcludedAlreadyExists_throws() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("package.name").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("package.name2").build();
@@ -212,11 +176,6 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
     public void testBuilder_addExcludedDataSources_whenIncludedAlreadyExists_throws() {
         DataOrigin origin1 = new DataOrigin.Builder().setPackageName("package.name").build();
         DataOrigin origin2 = new DataOrigin.Builder().setPackageName("package.name2").build();
@@ -229,26 +188,7 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void testParcelable() {
-        MatchmakingRequest originalRequest =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-        Parcel parcel = Parcel.obtain();
-        originalRequest.writeToParcel(parcel, 0);
-        parcel.setDataPosition(0);
-        MatchmakingRequest newRequest = MatchmakingRequest.CREATOR.createFromParcel(parcel);
-        parcel.recycle();
-
-        assertThat(newRequest).isEqualTo(originalRequest);
-    }
-
-    @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void testParcelable_withDataSources() {
         MatchmakingRequest originalRequest =
                 new MatchmakingRequest.Builder()
                         .addRecordType(StepsRecord.class)
@@ -269,26 +209,7 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void testEquals() {
-        MatchmakingRequest request1 =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-        MatchmakingRequest request2 =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-        MatchmakingRequest request3 =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-
-        assertThat(request1).isEqualTo(request2);
-        assertThat(request1).isEqualTo(request3);
-    }
-
-    @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void testEquals_withDataSources() {
         String packageName1 = "package.name";
         String packageName2 = "package.name.2";
         MatchmakingRequest request1 =
@@ -323,26 +244,7 @@ public class MatchmakingRequestTest {
     }
 
     @Test
-    @RequiresFlagsDisabled(FLAG_DEVICE_DATA_PROVIDERS_API)
     public void testHashCode() {
-        MatchmakingRequest request1 =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-        MatchmakingRequest request2 =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-        MatchmakingRequest request3 =
-                new MatchmakingRequest.Builder().addRecordType(StepsRecord.class).build();
-
-        assertThat(request1.hashCode()).isEqualTo(request2.hashCode());
-        assertThat(request1.hashCode()).isEqualTo(request3.hashCode());
-    }
-
-    @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVELOPMENT_DATABASE_RW
-    })
-    public void testHashCode_withDataSources() {
         String packageName1 = "package.name";
         String packageName2 = "package.name.2";
         MatchmakingRequest request1 =

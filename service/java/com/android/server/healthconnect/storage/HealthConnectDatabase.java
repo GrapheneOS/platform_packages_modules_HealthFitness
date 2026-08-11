@@ -100,8 +100,7 @@ public final class HealthConnectDatabase extends SQLiteOpenHelper {
         // If the table already exists, we skip all logic (including index and child
         // table creation). This prevents crashes during rollbacks where the existing
         // table schema is older than the current CreateTableRequest definition.
-        if (Flags.deviceDataProvidersApi()
-                && checkTableExists(db, createTableRequest.getTableName())) {
+        if (checkTableExists(db, createTableRequest.getTableName())) {
             Slog.i(
                     TAG,
                     "Table "

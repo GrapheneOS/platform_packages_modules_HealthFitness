@@ -22,8 +22,6 @@ import static android.healthconnect.testing.cts.TestUtils.getCurrentDeviceDataSo
 import static android.healthconnect.testing.cts.TestUtils.getDeviceDataSourceInfos;
 import static android.healthconnect.testing.shared.DataFactory.getHeartRateRecord;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_USE_DATA_TYPE_STRING_REPRESENTATION;
@@ -67,7 +65,6 @@ import java.util.Objects;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
 public class AdvertiseDeviceDataSourcesTest {
 
     @Rule

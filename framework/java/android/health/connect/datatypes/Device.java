@@ -109,11 +109,7 @@ public final class Device {
         @NonNull
         public Device build() {
             return new Device(
-                    mManufacturer,
-                    mModel,
-                    mType,
-                    Flags.deviceDataProvidersApi() ? mDisplayName : null,
-                    Flags.deviceUdi() ? mUdi : null);
+                    mManufacturer, mModel, mType, mDisplayName, Flags.deviceUdi() ? mUdi : null);
         }
     }
 
@@ -306,8 +302,7 @@ public final class Device {
         if (this == object) return true;
         if (!(object instanceof Device other)) return false;
 
-        if (Flags.deviceDataProvidersApi()
-                && !Objects.equals(this.getDisplayName(), other.getDisplayName())) {
+        if (!Objects.equals(this.getDisplayName(), other.getDisplayName())) {
             return false;
         }
 
@@ -330,7 +325,7 @@ public final class Device {
                 this.getManufacturer(),
                 this.getModel(),
                 this.getType(),
-                Flags.deviceDataProvidersApi() ? this.getDisplayName() : null,
+                this.getDisplayName(),
                 Flags.deviceUdi() ? this.getUdi() : null);
     }
 

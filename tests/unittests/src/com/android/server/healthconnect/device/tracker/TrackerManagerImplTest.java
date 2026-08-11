@@ -52,14 +52,12 @@ import android.healthconnect.testing.unittest.FakeDeviceUtils;
 import android.healthconnect.testing.unittest.mocks.AndroidPackageMocker;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
 import android.os.UserManager;
-import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
@@ -164,44 +162,42 @@ public class TrackerManagerImplTest {
                 mHealthConnectInjector.getHealthDataCategoryPriorityHelper();
         mNativeStepsNotificationStateManager =
                 mHealthConnectInjector.getNativeStepsNotificationStateManager();
-        mTrackerManager = mHealthConnectInjector.getTrackerManager();
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            mDeviceDataProviderManager =
-                    new FakeSerialDeviceDataProviderManager(
-                            hcContext,
-                            mHealthConnectInjector.getDeviceInfoHelper(),
-                            mHealthConnectInjector.getAppInfoHelper(),
-                            mHealthConnectInjector.getDeviceDataSourceHelper(),
-                            mHealthConnectInjector.getDeviceDataSourcesHelper(),
-                            mHealthConnectInjector.getDeviceDataProviderMetadataHelper(),
-                            mHealthConnectInjector.getFitnessRecordUpsertHelper(),
-                            mHealthConnectInjector.getFitnessRecordReadHelper(),
-                            mHealthConnectInjector.getFitnessRecordDeleteHelper(),
-                            mHealthConnectInjector.getSyntheticPackageNameCreator(),
-                            mHealthConnectInjector.getPreferenceHelper(),
-                            mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                            mHealthConnectInjector.getInternalHealthConnectMappings(),
-                            mHealthConnectInjector.getHealthConnectMappings(),
-                            true);
-            mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
-            mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
-            mTrackerManager =
-                    new TrackerManagerImpl(
-                            mContext,
-                            mHealthConnectInjector.getThreadScheduler(),
-                            mHealthConnectInjector.getDeviceRecordHelper(),
-                            mHealthConnectInjector.getDeviceDataSourceHelper(),
-                            mDeviceDataProviderManager,
-                            mHealthDataCategoryPriorityHelper,
-                            mUserManager,
-                            mDeviceUtils,
-                            mHealthConnectInjector.getPreferenceHelper(),
-                            mContext.getUser(),
-                            mHealthConnectInjector.getNativeStepsNotificationStateManager(),
-                            mHealthConnectInjector.getNativeStepsNotificationSender());
-            clearInvocations(mSensorManager);
-        }
+        mDeviceDataProviderManager =
+                new FakeSerialDeviceDataProviderManager(
+                        hcContext,
+                        mHealthConnectInjector.getDeviceInfoHelper(),
+                        mHealthConnectInjector.getAppInfoHelper(),
+                        mHealthConnectInjector.getDeviceDataSourceHelper(),
+                        mHealthConnectInjector.getDeviceDataSourcesHelper(),
+                        mHealthConnectInjector.getDeviceDataProviderMetadataHelper(),
+                        mHealthConnectInjector.getFitnessRecordUpsertHelper(),
+                        mHealthConnectInjector.getFitnessRecordReadHelper(),
+                        mHealthConnectInjector.getFitnessRecordDeleteHelper(),
+                        mHealthConnectInjector.getSyntheticPackageNameCreator(),
+                        mHealthConnectInjector.getPreferenceHelper(),
+                        mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
+                        mHealthConnectInjector.getInternalHealthConnectMappings(),
+                        mHealthConnectInjector.getHealthConnectMappings(),
+                        true);
+        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
+        mDeviceDataProviderManager.advertiseCurrentDeviceNativeCapabilities();
+        mTrackerManager =
+                new TrackerManagerImpl(
+                        mContext,
+                        mHealthConnectInjector.getThreadScheduler(),
+                        mHealthConnectInjector.getDeviceRecordHelper(),
+                        mHealthConnectInjector.getDeviceDataSourceHelper(),
+                        mDeviceDataProviderManager,
+                        mHealthDataCategoryPriorityHelper,
+                        mUserManager,
+                        mDeviceUtils,
+                        mHealthConnectInjector.getPreferenceHelper(),
+                        mContext.getUser(),
+                        mHealthConnectInjector.getNativeStepsNotificationStateManager(),
+                        mHealthConnectInjector.getNativeStepsNotificationSender());
+        clearInvocations(mSensorManager);
     }
+
 
     @After
     public void tearDown() throws Exception {
@@ -214,13 +210,8 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void stepTrackingEnabled_withDdpFlags_initialize_doesNotThrow() {
-        mTrackerManager.initializeOrRefresh();
-    }
-
-    @Test
     public void stepTrackingEnabled_initialize_initializeNotificationPreferenceOnDisable() {
+
         mTrackerManager.initializeOrRefresh();
         String stepsKey =
                 mNativeStepsNotificationStateManager.getPreferenceKey(NotificationType.STEPS);
@@ -406,17 +397,6 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void duringInitialization_legacyDeviceDataPackageAddedToAppPriorityList() {
-        grantAppStepsPermission(TEST_PACKAGE_NAME);
-        assertThat(mAppInfoHelper.getAppInfoMap()).isEmpty();
-        mTrackerManager.initializeOrRefresh();
-        assertThat(mAppInfoHelper.getAppInfoMap()).hasSize(1);
-        assertThat(mAppInfoHelper.getAppInfoMap().get(DEVICE_DATA_PROVIDER_PACKAGE)).isNotNull();
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void duringInitialization_withDdpFlags_deviceDataPackageAddedToAppPriorityList() {
         grantAppStepsPermission(TEST_PACKAGE_NAME);
         assertThat(
@@ -438,12 +418,11 @@ public class TrackerManagerImplTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void userIsNotUnlocked_stepsTrackingNotStarted() {
-        assertThat(mAppInfoHelper.getAppInfoMap()).isEmpty();
+        int initialSize = mAppInfoHelper.getAppInfoMap().size();
         doReturn(false).when(mUserManager).isUserUnlocked();
         mTrackerManager.initializeOrRefresh();
-        assertThat(mAppInfoHelper.getAppInfoMap()).isEmpty();
+        assertThat(mAppInfoHelper.getAppInfoMap()).hasSize(initialSize);
     }
 
     @Test
