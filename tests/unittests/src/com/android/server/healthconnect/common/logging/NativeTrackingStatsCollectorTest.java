@@ -118,7 +118,6 @@ public class NativeTrackingStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     @DisableFlags({Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED})
     public void processStats_withDdpFlags_stepTrackingActive_logsCorrectly() {
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(true);
@@ -150,8 +149,8 @@ public class NativeTrackingStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void processStats_withDdpFlags_stepTrackingDisabled_logsCorrectly() {
+
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(false);
         when(mTrackerManager.isTrackingExplicitlyDisabled(RECORD_TYPE_STEPS)).thenReturn(true);
         when(mPackageInfoUtils.getPackagesHoldingHealthPermissions(any(), any()))
@@ -171,7 +170,6 @@ public class NativeTrackingStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void processStats_withDdpFlags_noPermissions_logsZeroCounts() {
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(false);
         when(mTrackerManager.isTrackingExplicitlyDisabled(RECORD_TYPE_STEPS)).thenReturn(false);
@@ -190,8 +188,8 @@ public class NativeTrackingStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void processStats_withDdpFlags_logsErrorUnspecifiedAsPlaceholder() {
+
         // TODO(b438130821): track and log the last error code.
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(false);
         when(mTrackerManager.isTrackingExplicitlyDisabled(RECORD_TYPE_STEPS)).thenReturn(false);
@@ -207,8 +205,6 @@ public class NativeTrackingStatsCollectorTest {
 
     @Test
     @DisableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void processStats_withLegacyPackage_stepTrackingActive_logsCorrectly() {
@@ -242,70 +238,11 @@ public class NativeTrackingStatsCollectorTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void processStats_withLegacyPackage_stepTrackingDisabled_logsCorrectly() {
-        when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(false);
-        when(mTrackerManager.isTrackingExplicitlyDisabled(RECORD_TYPE_STEPS)).thenReturn(true);
-        when(mPackageInfoUtils.getPackagesHoldingHealthPermissions(any(), any()))
-                .thenReturn(List.of());
-        when(mAppInfoHelper.getAppInfoId(eq(DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE)))
-                .thenReturn(1L);
-        when(mTransactionManager.count(any())).thenReturn(0);
-
-        mNativeTrackingStatsCollector.processStats();
-
-        assertThat(mNativeTrackingStatsCollector.getNativeDataTypesActive()).isEmpty();
-        assertThat(mNativeTrackingStatsCollector.getNativeDataTypesDisabled())
-                .asList()
-                .containsExactly(STEPS_DISABLED);
-        assertThat(mNativeTrackingStatsCollector.getStepsReadersCount()).isEqualTo(0);
-        assertThat(mNativeTrackingStatsCollector.getStepsWritersCount()).isEqualTo(0);
-        assertThat(mNativeTrackingStatsCollector.getNumberOfWrites()).isEqualTo(0);
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void processStats_withLegacyPackage_noPermissions_logsZeroCounts() {
-        when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(false);
-        when(mTrackerManager.isTrackingExplicitlyDisabled(RECORD_TYPE_STEPS)).thenReturn(false);
-        when(mPackageInfoUtils.getPackagesHoldingHealthPermissions(any(), any()))
-                .thenReturn(List.of());
-        when(mAppInfoHelper.getAppInfoId(eq(DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE)))
-                .thenReturn(1L);
-        when(mTransactionManager.count(any())).thenReturn(0);
-
-        mNativeTrackingStatsCollector.processStats();
-
-        assertThat(mNativeTrackingStatsCollector.getNativeDataTypesActive()).isEmpty();
-        assertThat(mNativeTrackingStatsCollector.getNativeDataTypesDisabled()).isEmpty();
-        assertThat(mNativeTrackingStatsCollector.getStepsReadersCount()).isEqualTo(0);
-        assertThat(mNativeTrackingStatsCollector.getStepsWritersCount()).isEqualTo(0);
-        assertThat(mNativeTrackingStatsCollector.getNumberOfWrites()).isEqualTo(0);
-    }
-
-    @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void processStats_withLegacyPackage_logsErrorUnspecifiedAsPlaceholder() {
-        // TODO(b438130821): track and log the last error code.
-        when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(false);
-        when(mTrackerManager.isTrackingExplicitlyDisabled(RECORD_TYPE_STEPS)).thenReturn(false);
-        when(mPackageInfoUtils.getPackagesHoldingHealthPermissions(any(), any()))
-                .thenReturn(List.of());
-        when(mAppInfoHelper.getAppInfoId(eq(DeviceRecordHelper.DEVICE_DATA_PROVIDER_PACKAGE)))
-                .thenReturn(1L);
-        when(mTransactionManager.count(any())).thenReturn(0);
-
-        mNativeTrackingStatsCollector.processStats();
-        assertThat(mNativeTrackingStatsCollector.getLastError()).isEqualTo(ERROR_UNSPECIFIED);
-    }
-
-    @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void processStats_distanceAndCaloriesActive_logsCorrectly() {
+
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(true);
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_DISTANCE)).thenReturn(true);
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_ACTIVE_CALORIES_BURNED)).thenReturn(true);
@@ -362,8 +299,6 @@ public class NativeTrackingStatsCollectorTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void processStats_distanceAndCaloriesDisabled_logsCorrectly() {
@@ -401,9 +336,9 @@ public class NativeTrackingStatsCollectorTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     @DisableFlags({Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED})
     public void processStats_flagDisabled_doesNotLogDistanceAndCalories() {
+
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_STEPS)).thenReturn(true);
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_DISTANCE)).thenReturn(false);
         when(mTrackerManager.isTrackingActive(RECORD_TYPE_ACTIVE_CALORIES_BURNED))
@@ -453,8 +388,6 @@ public class NativeTrackingStatsCollectorTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
         Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
     })
     public void processStats_packageWithBothReadAndWritePermissions_incrementsBothCounters() {

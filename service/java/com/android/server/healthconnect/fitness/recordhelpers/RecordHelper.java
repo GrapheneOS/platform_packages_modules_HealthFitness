@@ -57,7 +57,6 @@ import android.util.Slog;
 
 import androidx.annotation.Nullable;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.common.metadata.DeviceInfoHelper;
@@ -362,12 +361,10 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                                 Collections.singletonList(APP_INFO_ID_COLUMN_NAME),
                                 Collections.singletonList(PRIMARY_COLUMN_NAME));
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            request.addForeignKey(
-                    DeviceDataProviderMetadataHelper.TABLE_NAME,
-                    Collections.singletonList(DDP_ID_COLUMN_NAME),
-                    Collections.singletonList(PRIMARY_COLUMN_NAME));
-        }
+        request.addForeignKey(
+                DeviceDataProviderMetadataHelper.TABLE_NAME,
+                Collections.singletonList(DDP_ID_COLUMN_NAME),
+                Collections.singletonList(PRIMARY_COLUMN_NAME));
 
         request.setChildTableRequests(getChildTableCreateRequests())
                 .setGeneratedColumnInfo(getGeneratedColumnInfo());
@@ -769,12 +766,10 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
             throw new IllegalArgumentException(exception);
         }
         record.setAppInfoId(appInfoId);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            // TODO(b/459827738): Remove manual fixing when ddp caches have been properly set
-            long ddpId = getCursorLong(cursor, DDP_ID_COLUMN_NAME);
-            ddpId = (ddpId < 1L) ? DEFAULT_LONG : ddpId;
-            record.setDeviceDataProviderId(ddpId);
-        }
+        // TODO(b/459827738): Remove manual fixing when ddp caches have been properly set
+        long ddpId = getCursorLong(cursor, DDP_ID_COLUMN_NAME);
+        ddpId = (ddpId < 1L) ? DEFAULT_LONG : ddpId;
+        record.setDeviceDataProviderId(ddpId);
 
         return record;
     }
@@ -808,9 +803,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         }
         addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
-        }
+        deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
 
         return new RecordDeleteTableRequest(
                 deleteTableRequest, getRecordIdentifier(), getExtraColumnsForDeletionRequest());
@@ -825,9 +818,8 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
                         .setPackageColumnName(APP_INFO_ID_COLUMN_NAME)
                         .setIds(UUID_COLUMN_NAME, StorageUtils.getListOfHexStrings(ids));
         addAdditionalDeletionFilters(deleteTableRequest, grantedPerRecordWritePermissions);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
-        }
+        deleteTableRequest.setDeviceDataProviderId(DDP_ID_COLUMN_NAME, deviceDataProviderId);
+
         return new RecordDeleteTableRequest(
                 deleteTableRequest, getRecordIdentifier(), getExtraColumnsForDeletionRequest());
     }
@@ -1085,8 +1077,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         recordContentValues.put(DEVICE_INFO_ID_COLUMN_NAME, recordInternal.getDeviceInfoId());
         recordContentValues.put(APP_INFO_ID_COLUMN_NAME, recordInternal.getAppInfoId());
         recordContentValues.put(DEDUPE_HASH_COLUMN_NAME, getDedupeByteBuffer(recordInternal));
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                && recordInternal.getDeviceDataProviderId() > 0) {
+        if (recordInternal.getDeviceDataProviderId() > 0) {
             // TODO(b/459827738): Remove manual extra check when ddp caches have been properly set
             recordContentValues.put(DDP_ID_COLUMN_NAME, recordInternal.getDeviceDataProviderId());
         }
@@ -1116,9 +1107,7 @@ public abstract class RecordHelper<T extends RecordInternal<?>> {
         columnInfo.add(new Pair<>(RECORDING_METHOD_COLUMN_NAME, INTEGER));
         columnInfo.add(new Pair<>(DEDUPE_HASH_COLUMN_NAME, BLOB_UNIQUE_NULL));
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            columnInfo.add(new Pair<>(DDP_ID_COLUMN_NAME, INTEGER));
-        }
+        columnInfo.add(new Pair<>(DDP_ID_COLUMN_NAME, INTEGER));
 
         columnInfo.addAll(getSpecificColumnInfo());
 

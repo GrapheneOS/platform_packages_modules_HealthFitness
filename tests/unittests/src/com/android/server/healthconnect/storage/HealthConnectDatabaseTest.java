@@ -16,7 +16,6 @@
 
 package com.android.server.healthconnect.storage;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.checkColumnExists;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.checkTableExists;
 
@@ -31,7 +30,6 @@ import android.health.connect.datatypes.MedicalDataSource;
 import android.healthconnect.testing.shared.phr.PhrDataFactory;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 import android.util.Pair;
 
@@ -111,8 +109,8 @@ public class HealthConnectDatabaseTest {
     }
 
     @Test
-    @EnableFlags({FLAG_DEVICE_DATA_PROVIDERS_API})
     public void createTable_tableAlreadyExistsWithOldSchema_doesNotCrashOrExecuteCommand() {
+
         // NOTE: Regression test for b/502801086
         SQLiteDatabase db = initializeEmptyHealthConnectDatabase().getWritableDatabase();
         String tableName = "rolled_back_table";

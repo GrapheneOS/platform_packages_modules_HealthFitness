@@ -136,8 +136,6 @@ import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
 @EnableFlags({
-    Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-    Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
     Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
 })
 public class DeviceDataProviderManagerTest {
@@ -3195,8 +3193,6 @@ public class DeviceDataProviderManagerTest {
 
     @Test
     @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
         Flags.FLAG_DEVICE_UDI,
         Flags.FLAG_DEVICE_UDI_DB
     })

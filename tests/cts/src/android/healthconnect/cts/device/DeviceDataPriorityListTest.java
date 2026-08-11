@@ -27,9 +27,6 @@ import static android.healthconnect.testing.cts.TestUtils.deleteAllDataFromHealt
 import static android.healthconnect.testing.cts.TestUtils.deleteDeviceRecords;
 import static android.healthconnect.testing.cts.TestUtils.insertDeviceRecords;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static java.util.Objects.requireNonNull;
@@ -48,7 +45,6 @@ import android.healthconnect.testing.cts.HealthConnectReceiver;
 import android.healthconnect.testing.shared.AssumptionCheckerRule;
 import android.healthconnect.testing.shared.DataFactory;
 import android.healthconnect.testing.shared.DeviceSupportUtils;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
@@ -68,7 +64,6 @@ import java.util.Collections;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
 public class DeviceDataPriorityListTest {
 
     @Rule

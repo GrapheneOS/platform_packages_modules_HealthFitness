@@ -20,8 +20,6 @@ import static android.health.connect.datatypes.Device.DEVICE_TYPE_PHONE;
 import static android.healthconnect.testing.unittest.RecordInternalFactory.buildStepsRecord;
 
 import static com.android.healthfitness.flags.Flags.FLAG_DDP_DEBUG_UTIL;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -86,8 +84,8 @@ import java.util.Set;
 
 /** Unit test class for {@link DeviceDataProviderDebugUtil} */
 @RunWith(AndroidJUnit4.class)
-@EnableFlags({FLAG_DEVICE_DATA_PROVIDERS_DB, FLAG_DEVICE_DATA_PROVIDERS_API})
 public class DeviceDataProviderDebugUtilTest {
+
 
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();

@@ -25,6 +25,7 @@ import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 import android.health.connect.HealthConnectManager
 import android.health.connect.MatchmakingRequest
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -191,20 +192,38 @@ class HomeFragment : Fragment() {
         //
         //        }
         matchmakingButton.isVisible = true
-        val matchingAppsIntent = homeFragmentViewModel.createMatchmakingIntent(manager)
         matchmakingButton.setOnClickListener {
-            matchmakingActivityResultLauncher.launch(matchingAppsIntent)
+            try {
+                val matchingAppsIntent = homeFragmentViewModel.createMatchmakingIntent(manager)
+                matchmakingActivityResultLauncher.launch(matchingAppsIntent)
+            } catch (e: Throwable) {
+                Toast.makeText(
+                        context,
+                        "Matchmaking is not supported on this platform version",
+                        Toast.LENGTH_SHORT,
+                    )
+                    .show()
+            }
         }
 
         val matchmakingReadsButton = view.requireViewById<Button>(R.id.matchmaking_reads_button)
         matchmakingReadsButton.isVisible = true
         matchmakingReadsButton.setOnClickListener {
-            val intent =
-                homeFragmentViewModel.createMatchmakingIntent(
-                    manager,
-                    MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS,
-                )
-            matchmakingActivityResultLauncher.launch(intent)
+            try {
+                val intent =
+                    homeFragmentViewModel.createMatchmakingIntent(
+                        manager,
+                        MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS,
+                    )
+                matchmakingActivityResultLauncher.launch(intent)
+            } catch (e: Throwable) {
+                Toast.makeText(
+                        context,
+                        "Matchmaking is not supported on this platform version",
+                        Toast.LENGTH_SHORT,
+                    )
+                    .show()
+            }
         }
     }
 
@@ -219,11 +238,16 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        val isDdp = requireContext().packageName == "com.android.healthconnect.testapps.toolboxddp"
-        val mode =
-            if (isDdp) MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS
-            else MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS
-        homeFragmentViewModel.loadMatchmakingStatus(manager, mode)
+        try {
+            val isDdp =
+                requireContext().packageName == "com.android.healthconnect.testapps.toolboxddp"
+            val mode =
+                if (isDdp) MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_READERS
+                else MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS
+            homeFragmentViewModel.loadMatchmakingStatus(manager, mode)
+        } catch (e: Throwable) {
+            Log.w("HomeFragment", "Matchmaking is not supported on this platform version", e)
+        }
     }
 
     private fun launchHealthConnect() {

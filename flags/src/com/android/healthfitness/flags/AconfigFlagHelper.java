@@ -18,7 +18,6 @@ package com.android.healthfitness.flags;
 
 import static com.android.healthfitness.beta.Flags.sharedUidSupport;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_CHANGELOGS_ROW_OFFSET;
-import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_DATA_PROVIDERS;
 import static com.android.healthfitness.flags.DatabaseVersions.DB_VERSION_DEVICE_UDI;
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
 import static com.android.internal.annotations.VisibleForTesting.Visibility.PRIVATE;
@@ -107,7 +106,6 @@ public final class AconfigFlagHelper {
     public static SortedMap<Integer, BooleanSupplier> getDbVersionToDbFlagMap() {
         TreeMap<Integer, BooleanSupplier> map = new TreeMap<>();
 
-        map.put(DB_VERSION_DEVICE_DATA_PROVIDERS, Flags::deviceDataProvidersDb);
         map.put(DB_VERSION_DEVICE_UDI, Flags::deviceUdiDb);
         map.put(
                 DB_VERSION_CHANGELOGS_ROW_OFFSET,
@@ -124,11 +122,6 @@ public final class AconfigFlagHelper {
     /** Returns a boolean indicating whether Nicotine Intake data type is enabled. */
     public static boolean isNicotineIntakeEnabled() {
         return Flags.smoking();
-    }
-
-    /** Returns a boolean indicating whether device data providers feature is enabled. */
-    public static boolean isDeviceDataProvidersEnabled() {
-        return Flags.deviceDataProvidersApi() && isDbFlagEnabled(DB_VERSION_DEVICE_DATA_PROVIDERS);
     }
 
     /** Returns a boolean indicating whether Device UDI feature is enabled. */
@@ -182,8 +175,7 @@ public final class AconfigFlagHelper {
      * Returns a boolean indicating whether native steps records migration to SPN system is enabled.
      */
     public static boolean isNativeStepsRecordsMigrationEnabled() {
-        return isDeviceDataProvidersEnabled()
-                && com.android.healthfitness.beta.Flags.nativeStepsRecordsMigration();
+        return com.android.healthfitness.beta.Flags.nativeStepsRecordsMigration();
     }
 
     /** Returns a boolean indicating whether pagination for entries is enabled. */

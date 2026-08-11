@@ -19,11 +19,8 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.annotation.IntDef;
 import android.health.connect.aidl.IHealthConnectService;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.android.healthfitness.flags.Flags;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -35,7 +32,6 @@ import java.util.Map;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
 public class MaskingTest {
     /**
      * TLDR: go/hc-masking

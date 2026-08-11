@@ -18,7 +18,6 @@ package com.android.healthfitness.flags;
 
 import static com.android.healthfitness.flags.AconfigFlagHelper.getDbVersionToDbFlagMap;
 import static com.android.healthfitness.flags.AconfigFlagHelper.isCloudBackupRestoreEnabled;
-import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceDataProvidersEnabled;
 import static com.android.healthfitness.flags.AconfigFlagHelper.isDeviceUdiEnabled;
 import static com.android.healthfitness.flags.DatabaseVersions.LAST_ROLLED_OUT_DB_VERSION;
 
@@ -99,31 +98,18 @@ public class AconfigFlagHelperTest {
     public void cloudBackupAndRestore_featureFlagFalse_expectFalse() {
         assertThat(isCloudBackupRestoreEnabled()).isFalse();
     }
-
-    @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_DB, Flags.FLAG_DEVICE_DATA_PROVIDERS_API})
-    public void isDeviceDataProvidersEnabled_flagOff_expectFalse() {
-        assertThat(isDeviceDataProvidersEnabled()).isFalse();
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_DB, Flags.FLAG_DEVICE_DATA_PROVIDERS_API})
-    public void isDeviceDataProvidersEnabled_flagOn_expectTrue() {
-        assertThat(isDeviceDataProvidersEnabled()).isTrue();
-    }
-
     @Test
     @EnableFlags({
         Flags.FLAG_DEVICE_UDI,
         Flags.FLAG_DEVICE_UDI_DB,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
+
     })
     public void isDeviceUdiEnabled_featureFlagTrue_dbFlagTrue_expectTrue() {
         assertThat(isDeviceUdiEnabled()).isTrue();
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    @EnableFlags({Flags.FLAG_DEVICE_UDI})
     @DisableFlags(Flags.FLAG_DEVICE_UDI_DB)
     public void isDeviceUdiEnabled_featureFlagTrue_dbFlagFalse_expectFalse() {
         assertThat(isDeviceUdiEnabled()).isFalse();
@@ -131,7 +117,7 @@ public class AconfigFlagHelperTest {
 
     @Test
     @DisableFlags(Flags.FLAG_DEVICE_UDI)
-    @EnableFlags({Flags.FLAG_DEVICE_UDI_DB, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
+    @EnableFlags({Flags.FLAG_DEVICE_UDI_DB})
     public void isDeviceUdiEnabled_featureFlagFalse_dbFlagTrue_expectFalse() {
         assertThat(isDeviceUdiEnabled()).isFalse();
     }

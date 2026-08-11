@@ -101,41 +101,7 @@ class AddAnAppFragmentTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun fragmentIsDisplayed_ddpFlagsOff() {
-        whenever(dataSourcesViewModel.dataSourcesInfo).then {
-            MutableLiveData(
-                DataSourcesInfo(
-                    priorityListState = PriorityListState.WithData(true, listOf()),
-                    potentialAppSourcesState =
-                        PotentialAppSourcesState.WithData(
-                            true,
-                            listOf(TEST_APP, TEST_APP_2, TEST_APP_3),
-                        ),
-                    deviceDataSourcesState =
-                        DeviceDataSourcesState.WithData(getDeviceDataSourcesInfo()),
-                )
-            )
-        }
-
-        launchFragment<AddAnAppFragment>(
-                Bundle().apply { putInt(CATEGORY_KEY, HealthDataCategory.ACTIVITY) }
-            )
-            .use {
-                onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-                onView(withText(TEST_APP_NAME_2)).check(matches(isDisplayed()))
-                onView(withText(TEST_APP_NAME_3)).check(matches(isDisplayed()))
-
-                verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ADD_AN_APP_PAGE)
-                verify(healthConnectLogger).logPageImpression()
-                verify(healthConnectLogger, times(3))
-                    .logImpression(AddAnAppElement.POTENTIAL_PRIORITY_APP_BUTTON)
-            }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun fragmentIsDisplayed_ddpFlagsOn() {
+    fun fragmentIsDisplayed() {
         whenever(dataSourcesViewModel.dataSourcesInfo).then {
             MutableLiveData(
                 DataSourcesInfo(
@@ -233,40 +199,6 @@ class AddAnAppFragmentTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun showsCurrentDevice_whenDisplayingLegacyDdpPackage_displaysSummary() {
-        whenever(dataSourcesViewModel.dataSourcesInfo).then {
-            MutableLiveData(
-                DataSourcesInfo(
-                    priorityListState = PriorityListState.WithData(true, listOf()),
-                    potentialAppSourcesState =
-                        PotentialAppSourcesState.WithData(
-                            true,
-                            listOf(TEST_APP, TEST_APP_2, DEVICE_DATA_PROVIDER_APP, TEST_PHONE_APP),
-                        ),
-                    deviceDataSourcesState =
-                        DeviceDataSourcesState.WithData(getDeviceDataSourcesInfo()),
-                )
-            )
-        }
-
-        launchFragment<AddAnAppFragment>(
-                Bundle().apply { putInt(CATEGORY_KEY, HealthDataCategory.ACTIVITY) }
-            )
-            .use {
-                onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-                onView(withText(TEST_APP_NAME_2)).check(matches(isDisplayed()))
-
-                onView(withText(DEVICE_DATA_PROVIDER_APP_NAME)).check(matches(isDisplayed()))
-                onView(withText(R.string.devices_current_device)).check(matches(isDisplayed()))
-
-                onView(withText(TEST_PHONE_APP_NAME)).check(matches(isDisplayed()))
-                onView(withText(R.string.devices_this_phone)).check(doesNotExist())
-            }
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun showsCurrentDevice_whenDisplayingCurrentDeviceSpn_displaysSummary() {
         whenever(dataSourcesViewModel.dataSourcesInfo).then {
             MutableLiveData(
@@ -296,8 +228,7 @@ class AddAnAppFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun whenDisplayingDeviceSpn_withDdpFlags_notTheCurrentDevice_doesNotAddSummary() {
+    fun whenDisplayingDeviceSpn_notTheCurrentDevice_doesNotAddSummary() {
         val watchApp = AppMetadata(packageName = TEST_WATCH_SPN, appName = "A watch", icon = null)
 
         whenever(dataSourcesViewModel.dataSourcesInfo).then {
@@ -328,8 +259,7 @@ class AddAnAppFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun whenDisplayingLegacyDdp_withDdpFlags_noCurrentDeviceSource_addsSummary() {
+    fun whenDisplayingLegacyDdp_noCurrentDeviceSource_addsSummary() {
         whenever(dataSourcesViewModel.dataSourcesInfo).then {
             MutableLiveData(
                 DataSourcesInfo(
@@ -361,7 +291,6 @@ class AddAnAppFragmentTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun showsCurrentDevice_whenDisplayingLegacyAndSpnDeviceIdentifier_displaysSummaryForBoth() {
         whenever(dataSourcesViewModel.dataSourcesInfo).then {
             MutableLiveData(

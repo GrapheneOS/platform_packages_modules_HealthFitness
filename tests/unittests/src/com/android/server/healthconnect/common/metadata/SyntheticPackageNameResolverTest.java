@@ -20,13 +20,10 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.Mockito.when;
 
 import android.health.connect.internal.datatypes.AppInfoInternal;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.device.DeviceDataProviderManager;
 
 import org.junit.Before;
@@ -85,15 +82,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void withFlagDisabled_mask_returnsInput() {
-        String result = mResolver.mask(TEST_CANONICAL_SPN, TEST_CALLER_ONE);
-
-        assertThat(result).isEqualTo(TEST_CANONICAL_SPN);
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withMaskedSpn_mask_returnsInput() {
         String result = mResolver.mask(TEST_MASKED_ONE_SPN, TEST_CALLER_ONE);
 
@@ -101,7 +89,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withRegularApp_mask_returnsInput() {
         String result = mResolver.mask(TEST_APP_PACKAGE_NAME, TEST_CALLER_ONE);
 
@@ -110,7 +97,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withCanonicalSpn_mask_returnsMasked() {
         String result = mResolver.mask(TEST_CANONICAL_SPN, TEST_CALLER_ONE);
 
@@ -118,15 +104,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @DisableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
-    public void withFlagDisabled_unmask_returnsInput() {
-        String result = mResolver.unmask(TEST_MASKED_ONE_SPN, TEST_CALLER_ONE);
-
-        assertThat(result).isEqualTo(TEST_MASKED_ONE_SPN);
-    }
-
-    @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withRegularApp_unmask_returnsInput() {
         String result = mResolver.unmask(TEST_APP_PACKAGE_NAME, TEST_CALLER_ONE);
 
@@ -134,7 +111,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withCanonicalSpn_unmask_returnsInput() {
         String result = mResolver.unmask(TEST_CANONICAL_SPN, TEST_CALLER_ONE);
 
@@ -145,7 +121,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withMaskedSpn_unmask_returnsUnmasked() {
         String result = mResolver.unmask(TEST_MASKED_ONE_SPN, TEST_CALLER_ONE);
 
@@ -153,7 +128,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withDifferentCallers_unmask_returnsUnmasked() {
         String resultOne = mResolver.unmask(TEST_MASKED_ONE_SPN, TEST_CALLER_ONE);
         String resultTwo = mResolver.unmask(TEST_MASKED_TWO_SPN, TEST_CALLER_TWO);
@@ -162,7 +136,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withMismatchedCaller_unmask_returnsInput() {
         // Trying to unmask a package masked for Caller One in the context of Caller Two should fail
         // resolution.
@@ -172,7 +145,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withUnknownCanonical_unmask_returnsInput() {
         // Create a masked SPN for a canonical name that is NOT in the AppInfoHelper map.
         String unknownCanonical =
@@ -186,7 +158,6 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withCurrentDeviceId_unmask_returnsStableCurrentDeviceId() {
         String result =
                 mResolver.unmask(TEST_CURRENT_DEVICE_ID_RUNTIME_MASKED_SPN, TEST_CALLER_ONE);
@@ -194,14 +165,12 @@ public class SyntheticPackageNameResolverTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withCurrentDeviceId_mask_returnsMaskedRuntimeDeviceId() {
         String result = mResolver.mask(TEST_CURRENT_DEVICE_ID_STABLE_SPN, TEST_CALLER_ONE);
         assertThat(result).isEqualTo(TEST_CURRENT_DEVICE_ID_RUNTIME_MASKED_SPN);
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void withCurrentDeviceId_maskAndUnmask_completeCallingChainSuccess() {
         String maskedStableId = mResolver.mask(TEST_CURRENT_DEVICE_ID_STABLE_SPN, TEST_CALLER_ONE);
         assertThat(maskedStableId).isEqualTo(TEST_CURRENT_DEVICE_ID_RUNTIME_MASKED_SPN);
@@ -210,3 +179,4 @@ public class SyntheticPackageNameResolverTest {
         assertThat(unmaskedStableId).isEqualTo(TEST_CURRENT_DEVICE_ID_STABLE_SPN);
     }
 }
+

@@ -25,8 +25,6 @@ import static android.healthconnect.testing.shared.DataFactory.getHeartRateRecor
 import static android.healthconnect.testing.shared.DataFactory.getStepsRecord;
 import static android.healthconnect.testing.shared.DataFactory.getStepsRecordWithEmptyMetaData;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_USE_DATA_TYPE_STRING_REPRESENTATION;
@@ -73,7 +71,6 @@ import java.util.List;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
 // TODO(b/440343237): Add test to verify package name is not equal to writing app once we have
 // getDeviceDataSources
 public class InsertDeviceRecordsTest {
@@ -702,12 +699,7 @@ public class InsertDeviceRecordsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVICE_UDI,
-        FLAG_DEVICE_UDI_DB
-    })
+    @RequiresFlagsEnabled({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
     public void insertsDeviceRecords_withUdi_flagEnabled_recordIsCorrect()
             throws InterruptedException {
         String deviceId = "TestDeviceId";
@@ -734,7 +726,6 @@ public class InsertDeviceRecordsTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
     @RequiresFlagsDisabled({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
     public void insertsDeviceRecords_withUdi_flagDisabled_recordHasNullUdi()
             throws InterruptedException {

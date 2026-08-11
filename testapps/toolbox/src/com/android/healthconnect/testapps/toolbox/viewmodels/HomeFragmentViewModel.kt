@@ -60,7 +60,7 @@ class HomeFragmentViewModel : ViewModel() {
             try {
                 val matchmakingResponse = isMatchmakingPossible(manager, mode)
                 _isMatchmakingPossible.postValue(matchmakingResponse.isMatchmakingPossible)
-            } catch (ex: Exception) {
+            } catch (ex: Throwable) {
                 _isMatchmakingPossible.postValue(false)
                 Log.e("MATCHMAKING", "isMatchmakingPossible failed with $ex")
             }

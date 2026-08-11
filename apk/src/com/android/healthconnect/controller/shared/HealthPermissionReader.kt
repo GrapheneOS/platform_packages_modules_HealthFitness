@@ -804,7 +804,6 @@ constructor(
 
     fun getOnboardingActivityIntent(context: Context, packageName: String): Intent? {
         return getActivityIntentIfExported(
-            { true },
             context,
             ACTION_SHOW_ONBOARDING,
             HealthPermissions.START_ONBOARDING,
@@ -820,7 +819,6 @@ constructor(
         @SymptomRecord.SymptomType symptomTypes: ArrayList<Int> = arrayListOf(),
     ): Intent? {
         return getActivityIntentIfExported(
-            { AconfigFlagHelper.isDeviceDataProvidersEnabled() },
             context,
             HealthConnectManager.ACTION_SHOW_DEVICE_ONBOARDING,
             HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION,
@@ -840,7 +838,6 @@ constructor(
         @SymptomRecord.SymptomType symptomTypes: ArrayList<Int> = arrayListOf(),
     ): Intent? {
         return getActivityIntentIfExported(
-            { AconfigFlagHelper.isDeviceDataProvidersEnabled() },
             context,
             HealthConnectManager.ACTION_SHOW_DEVICE_MANAGEMENT,
             HealthPermissions.MANAGE_HEALTH_DATA_PERMISSION,
@@ -853,16 +850,12 @@ constructor(
     }
 
     private fun getActivityIntentIfExported(
-        isApiAvailable: () -> Boolean,
         context: Context,
         intentAction: String,
         requiredPermission: String,
         packageName: String,
         vararg extras: Pair<String, Any?>,
     ): Intent? {
-        if (!isApiAvailable()) {
-            return null
-        }
         val intent = Intent(intentAction)
         intent.setPackage(packageName)
 

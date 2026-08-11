@@ -37,7 +37,6 @@ import android.util.Pair;
 
 import androidx.annotation.VisibleForTesting;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.fitness.recordhelpers.RecordHelper;
 import com.android.server.healthconnect.storage.DatabaseHelper;
 import com.android.server.healthconnect.storage.TransactionManager;
@@ -95,8 +94,7 @@ public class DeviceInfoHelper extends DatabaseHelper {
 
     /** Populates record with deviceInfoId */
     public void populateDeviceInfoId(RecordInternal<?> recordInternal) {
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()
-                && recordInternal.getPackageName() != null
+        if (recordInternal.getPackageName() != null
                 && SyntheticPackageNameMatcher.matches(recordInternal.getPackageName())
                 && recordInternal.getDeviceInfoId() != DEFAULT_LONG) {
             // DDP APIs will have already set the deviceInfoId and packageName. Return early as the
@@ -110,10 +108,7 @@ public class DeviceInfoHelper extends DatabaseHelper {
         int deviceType = recordInternal.getDeviceType();
 
         String deviceId = null;
-        String displayName = null;
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            displayName = recordInternal.getDisplayName();
-        }
+        String displayName = recordInternal.getDisplayName();
         String udi = null;
         if (isDeviceUdiEnabled()) {
             udi = recordInternal.getUdi();
@@ -147,9 +142,8 @@ public class DeviceInfoHelper extends DatabaseHelper {
         record.setDeviceType(deviceInfo.mDeviceType);
         record.setManufacturer(deviceInfo.mManufacturer);
         record.setModel(deviceInfo.mModel);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            record.setDisplayName(deviceInfo.mDisplayName);
-        }
+        record.setDisplayName(deviceInfo.mDisplayName);
+
         if (isDeviceUdiEnabled()) {
             record.setUdi(deviceInfo.mUdi);
         }
@@ -225,14 +219,10 @@ public class DeviceInfoHelper extends DatabaseHelper {
                 String model = getCursorString(cursor, MODEL_COLUMN_NAME);
                 int deviceType = getCursorInt(cursor, DEVICE_TYPE_COLUMN_NAME);
 
-                String deviceId = null;
-                String displayName = null;
-                if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-                    deviceId = getCursorString(cursor, DEVICE_ID_COLUMN_NAME);
-                    displayName = getCursorString(cursor, DISPLAY_NAME_COLUMN_NAME);
-                    if (deviceId != null) {
-                        deviceIdToDeviceTypeMap.put(deviceId, deviceType);
-                    }
+                String deviceId = getCursorString(cursor, DEVICE_ID_COLUMN_NAME);
+                String displayName = getCursorString(cursor, DISPLAY_NAME_COLUMN_NAME);
+                if (deviceId != null) {
+                    deviceIdToDeviceTypeMap.put(deviceId, deviceType);
                 }
                 String udi = null;
                 if (isDeviceUdiEnabled()) {
@@ -300,7 +290,7 @@ public class DeviceInfoHelper extends DatabaseHelper {
                                         deviceInfo.mUdi)));
         getDeviceInfoMap().put(deviceInfo, rowId);
         getIdDeviceInfoMap().put(rowId, deviceInfo);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled() && deviceInfo.mDeviceId != null) {
+        if (deviceInfo.mDeviceId != null) {
             getDeviceIdToDeviceTypeMap().put(deviceInfo.mDeviceId, deviceInfo.mDeviceType);
         }
         return rowId;
@@ -319,10 +309,8 @@ public class DeviceInfoHelper extends DatabaseHelper {
         contentValues.put(MODEL_COLUMN_NAME, model);
         contentValues.put(DEVICE_TYPE_COLUMN_NAME, deviceType);
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            contentValues.put(DEVICE_ID_COLUMN_NAME, deviceId);
-            contentValues.put(DISPLAY_NAME_COLUMN_NAME, displayName);
-        }
+        contentValues.put(DEVICE_ID_COLUMN_NAME, deviceId);
+        contentValues.put(DISPLAY_NAME_COLUMN_NAME, displayName);
 
         if (isDeviceUdiEnabled()) {
             contentValues.put(UDI_COLUMN_NAME, udi);

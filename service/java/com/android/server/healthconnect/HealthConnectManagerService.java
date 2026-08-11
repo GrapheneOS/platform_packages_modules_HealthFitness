@@ -28,7 +28,6 @@ import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.server.SystemService;
@@ -261,9 +260,7 @@ public class HealthConnectManagerService extends SystemService {
         if (mHealthConnectInjector.getMatchmakingDenialStateManager() != null) {
             mHealthConnectInjector.getMatchmakingDenialStateManager().setupForUser(hcContext);
         }
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            mHealthConnectInjector.getDeviceDataProviderManager().setupForUser(hcContext);
-        }
+        mHealthConnectInjector.getDeviceDataProviderManager().setupForUser(hcContext);
         // Clear preferences cache again after the user switching is done as there's a race
         // condition with tasks re-populating the preferences cache between clearing the cache
         // and TransactionManager switching user, see b/355426144.
@@ -332,16 +329,6 @@ public class HealthConnectManagerService extends SystemService {
                     }
                 });
 
-        if (!AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            threadScheduler.scheduleInternalTask(
-                    () -> {
-                        try {
-                            mHealthConnectInjector.getTrackerManager().initializeOrRefresh();
-                        } catch (Exception e) {
-                            Slog.e(TAG, "Failed to initialize steps tracker.", e);
-                        }
-                    });
-        }
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
@@ -354,34 +341,32 @@ public class HealthConnectManagerService extends SystemService {
                     }
                 });
 
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            threadScheduler.scheduleInternalTask(
-                    () -> {
-                        try {
-                            mHealthConnectInjector
-                                    .getSyntheticPackageNameCreator()
-                                    .initializeOrGetSalt();
-                        } catch (Exception e) {
-                            Slog.e(TAG, "Failed to initialize salt for synthetic package names", e);
-                        }
+        threadScheduler.scheduleInternalTask(
+                () -> {
+                    try {
+                        mHealthConnectInjector
+                                .getSyntheticPackageNameCreator()
+                                .initializeOrGetSalt();
+                    } catch (Exception e) {
+                        Slog.e(TAG, "Failed to initialize salt for synthetic package names", e);
+                    }
 
-                        try {
-                            mHealthConnectInjector
-                                    .getDeviceDataProviderManager()
-                                    .advertiseCurrentDeviceNativeCapabilities();
-                        } catch (Exception e) {
-                            Slog.e(TAG, "Failed to advertise current device capabilities.", e);
-                        }
+                    try {
+                        mHealthConnectInjector
+                                .getDeviceDataProviderManager()
+                                .advertiseCurrentDeviceNativeCapabilities();
+                    } catch (Exception e) {
+                        Slog.e(TAG, "Failed to advertise current device capabilities.", e);
+                    }
 
-                        // The steps tracker may want to write steps at startup for which it
-                        // requires the current device to have been advertised beforehand.
-                        try {
-                            mHealthConnectInjector.getTrackerManager().initializeOrRefresh();
-                        } catch (Exception e) {
-                            Slog.e(TAG, "Failed to initialize steps tracker.", e);
-                        }
-                    });
-        }
+                    // The steps tracker may want to write steps at startup for which it
+                    // requires the current device to have been advertised beforehand.
+                    try {
+                        mHealthConnectInjector.getTrackerManager().initializeOrRefresh();
+                    } catch (Exception e) {
+                        Slog.e(TAG, "Failed to initialize steps tracker.", e);
+                    }
+                });
     }
 
     private static boolean shouldSkipServiceInitialization(

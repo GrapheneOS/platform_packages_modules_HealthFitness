@@ -550,55 +550,8 @@ class LoadSymptomAccessUseCaseTest {
     }
 
     @Test
-    @DisableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
-    )
-    fun devices_ddpFlagOff_devicesAreSeenAsNormalApps() = runTest {
-        whenever(healthPermissionReader.getAppsWithFitnessPermissions()).thenReturn(emptyList())
-        whenever(appInfoReader.getAppMetadata(eq(TEST_PHONE_SPN))).thenReturn(TEST_PHONE_APP)
-        fakeGetGrantedHealthPermissionsUseCase.updateData(TEST_PHONE_SPN, emptyList())
-        fakeLoadSymptomContributorAppsUseCase.updateList(listOf(TEST_PHONE_APP))
-
-        val result = useCase.invoke(Unit)
-
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val data = (result as UseCaseResults.Success).data
-
-        assertThat(data[AppAccessState.Write]).isEmpty()
-        assertThat(data[AppAccessState.Read]).isEmpty()
-        assertThat(data[AppAccessState.Inactive]).isNotNull()
-        assertThat(data[AppAccessState.Inactive]!!).hasSize(1)
-        assertThat(data[AppAccessState.Inactive]!![0].appMetadata.packageName)
-            .isEqualTo(TEST_PHONE_SPN)
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun devices_ddpFlagOff_devicesAreSeenAsNormalApps_withReaderImprovements() = runTest {
-        setupHealthApps()
-        whenever(appInfoReader.getAppMetadata(eq(TEST_PHONE_SPN))).thenReturn(TEST_PHONE_APP)
-        fakeGetGrantedHealthPermissionsUseCase.updateData(TEST_PHONE_SPN, emptyList())
-        fakeLoadSymptomContributorAppsUseCase.updateList(listOf(TEST_PHONE_APP))
-
-        val result = useCase.invoke(Unit)
-
-        assertThat(result).isInstanceOf(UseCaseResults.Success::class.java)
-        val data = (result as UseCaseResults.Success).data
-
-        assertThat(data[AppAccessState.Write]).isEmpty()
-        assertThat(data[AppAccessState.Read]).isEmpty()
-        assertThat(data[AppAccessState.Inactive]).isNotNull()
-        assertThat(data[AppAccessState.Inactive]!!).hasSize(1)
-        assertThat(data[AppAccessState.Inactive]!![0].appMetadata.packageName)
-            .isEqualTo(TEST_PHONE_SPN)
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
-    fun devices_ddpFlagOn_devicesHaveSpecialHandling() = runTest {
+    fun devices_devicesHaveSpecialHandling() = runTest {
         val devices =
             setOf(
                 DeviceDataSourceInfo(
@@ -673,11 +626,8 @@ class LoadSymptomAccessUseCaseTest {
     }
 
     @Test
-    @EnableFlags(
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS,
-    )
-    fun devices_ddpFlagOn_devicesHaveSpecialHandling_withReaderImprovements() = runTest {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun devices_devicesHaveSpecialHandling_withReaderImprovements() = runTest {
         val devices =
             setOf(
                 DeviceDataSourceInfo(

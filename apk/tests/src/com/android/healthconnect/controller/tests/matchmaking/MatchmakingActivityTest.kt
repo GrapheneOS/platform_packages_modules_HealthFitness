@@ -243,7 +243,6 @@ class MatchmakingActivityTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun matchmakingActivity_bothIncludedAndExcludedSources_finishesWithCanceledResult() {
         val intent =
             Intent(context, MatchmakingActivity::class.java).apply {

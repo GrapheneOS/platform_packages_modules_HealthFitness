@@ -23,8 +23,6 @@ import static android.health.connect.datatypes.SymptomRecord.SYMPTOM_TYPE_UNKNOW
 import static android.healthconnect.testing.cts.HealthConnectReceiver.callAndGetResponseWithShellPermissionIdentity;
 import static android.healthconnect.testing.cts.TestOutcomeReceiver.outcomeExecutor;
 
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI;
 import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_UDI_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
@@ -61,10 +59,6 @@ import java.util.Optional;
 import java.util.Set;
 
 @RunWith(AndroidJUnit4.class)
-@RequiresFlagsEnabled({
-    FLAG_DEVICE_DATA_PROVIDERS_API,
-    FLAG_DEVICE_DATA_PROVIDERS_DB,
-})
 public class CurrentDeviceDataSourceTest {
 
     @Rule
@@ -594,12 +588,7 @@ public class CurrentDeviceDataSourceTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        FLAG_DEVICE_DATA_PROVIDERS_API,
-        FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DEVICE_UDI,
-        FLAG_DEVICE_UDI_DB
-    })
+    @RequiresFlagsEnabled({FLAG_DEVICE_UDI, FLAG_DEVICE_UDI_DB})
     public void getCurrentDeviceDataSource_withUdi_returnsUdiCorrectly()
             throws InterruptedException {
         String currentDeviceId = TestUtils.getCurrentDeviceId();

@@ -42,15 +42,12 @@ import static android.healthconnect.testing.cts.TestUtils.startMigrationWithShel
 
 import static com.android.compatibility.common.util.SystemUtil.eventually;
 import static com.android.compatibility.common.util.SystemUtil.runWithShellPermissionIdentity;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_API;
-import static com.android.healthfitness.flags.Flags.FLAG_DEVICE_DATA_PROVIDERS_DB;
 import static com.android.healthfitness.flags.Flags.FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED;
 
 import static com.google.common.truth.Correspondence.transforming;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -1097,10 +1094,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
     public void testDataApis_migrationInProgress_apisBlocked() throws InterruptedException {
         UiAutomation uiAutomation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
         startMigrationWithShellPermissionIdentity();
@@ -1486,7 +1479,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetCurrentDeviceId_calledOnce_returnsMaskedSpn() throws InterruptedException {
         String deviceId = TestUtils.getCurrentDeviceId();
         assertNotNull(deviceId);
@@ -1494,7 +1486,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetCurrentDeviceId_calledMultipleTimes_returnsSameId()
             throws InterruptedException {
         String deviceIdOne = TestUtils.getCurrentDeviceId();
@@ -1503,7 +1494,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({FLAG_DEVICE_DATA_PROVIDERS_API, FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void testGetCurrentDeviceId_resetBetweenCalls_returnsDifferentIds()
             throws InterruptedException {
         String deviceIdOne = TestUtils.getCurrentDeviceId();
@@ -1511,15 +1501,10 @@ public class HealthConnectManagerTest {
         TestUtils.deleteAllDataFromHealthConnect();
 
         String deviceIdTwo = TestUtils.getCurrentDeviceId();
-
-        assertNotEquals(deviceIdOne, deviceIdTwo);
+        assertThat(deviceIdOne).isNotEqualTo(deviceIdTwo);
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
     @RequiresFlagsDisabled(FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED)
     public void testGetDeviceDataSourceCapabilities_returnsOnlySteps() throws InterruptedException {
         TestOutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> receiver =
@@ -1534,11 +1519,7 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED
-    })
+    @RequiresFlagsEnabled({FLAG_DISTANCE_AND_CALORIES_TRACKING_ENABLED})
     public void testGetDeviceDataSourceCapabilities_returnsStepsDistanceAndCalories()
             throws InterruptedException {
         TestOutcomeReceiver<DeviceDataSourceCapabilities, HealthConnectException> receiver =
@@ -1554,10 +1535,6 @@ public class HealthConnectManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB
-    })
     public void testReadRecords_withDeviceId_throws() {
         TestOutcomeReceiver<ReadRecordsResponse<SleepSessionRecord>, HealthConnectException>
                 receiver = new TestOutcomeReceiver<>();

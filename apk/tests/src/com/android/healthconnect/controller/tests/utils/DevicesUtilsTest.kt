@@ -53,7 +53,6 @@ class DevicesUtilsTest {
     private val context = InstrumentationRegistry.getInstrumentation().context
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun shouldNavigateToCurrentDeviceManagement_systemAdvertisedOnly_returnsTrue() {
         val currentDevice =
             DeviceDataSourceInfo(
@@ -68,7 +67,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun shouldNavigateToCurrentDeviceManagement_notCurrentDevice_returnsFalse() {
         val someDevice =
             DeviceDataSourceInfo(
@@ -83,7 +81,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun shouldNavigateToCurrentDeviceManagement_multipleProviders_returnsFalse() {
         val multipleProvidersInfo =
             DeviceDataSourceInfo(
@@ -105,7 +102,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun shouldNavigateToCurrentDeviceManagement_noSystemProvider_returnsFalse() {
         val noSystemProviderInfo =
             DeviceDataSourceInfo(
@@ -118,7 +114,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun categorizeAndInsertToAppAccessState_categorizesCorrectly() {
         val writeSet = mutableSetOf<AppAccessMetadata>()
         val inactiveSet = mutableSetOf<AppAccessMetadata>()
@@ -144,7 +139,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun categorizeAndInsertToAppAccessState_contributingApp_categorizesAsInactive() {
         val writeSet = mutableSetOf<AppAccessMetadata>()
         val inactiveSet = mutableSetOf<AppAccessMetadata>()
@@ -169,7 +163,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun categorizeAndInsertToAppAccessState_neitherWritingNorContributing_ignored() {
         val writeSet = mutableSetOf<AppAccessMetadata>()
         val inactiveSet = mutableSetOf<AppAccessMetadata>()
@@ -191,38 +184,27 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun isDevicePackage_matchesConstant() {
         assertThat(isDevicePackage(DEVICE_DATA_PROVIDER_PACKAGE)).isTrue()
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun isDevicePackage_flagEnabled_matchesSynthetic() {
+    fun isDevicePackage_matchesSynthetic() {
         assertThat(isDevicePackage(TEST_PHONE_SPN)).isTrue()
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun isDevicePackage_flagDisabled_doesNotMatchSynthetic() {
-        assertThat(isDevicePackage(TEST_PHONE_SPN)).isFalse()
-    }
-
-    @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun isDevicePackage_doesNotMatchRandom() {
         assertThat(isDevicePackage("com.example.app")).isFalse()
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun findCurrentDeviceId_returnsCurrentDeviceId() {
         val currentDeviceId = getDeviceDataSourcesInfo().findCurrentDeviceId()
         assertThat(currentDeviceId).isEqualTo(TEST_PHONE_SPN)
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun findCurrentDeviceId_noCurrentDevice_returnsNull() {
         val info =
             DeviceDataSourceInfo(
@@ -235,7 +217,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun findSystemInfo_returnsSystemProviderInfo() {
         val phoneInfo =
             getDeviceDataSourcesInfo().find { it.deviceDataOrigin.packageName == TEST_PHONE_SPN }!!
@@ -246,7 +227,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun findSystemInfo_noSystemProvider_returnsNull() {
         val watchInfo =
             getDeviceDataSourcesInfo().find { it.deviceDataOrigin.packageName == TEST_WATCH_SPN }!!
@@ -258,7 +238,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun providesNativeSteps_trueIfAvailable() {
         val phoneInfo =
             getDeviceDataSourcesInfo().find { it.deviceDataOrigin.packageName == TEST_PHONE_SPN }!!
@@ -267,7 +246,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun providesNativeSteps_falseIfNotAvailable() {
         val watchInfo =
             getDeviceDataSourcesInfo().find { it.deviceDataOrigin.packageName == TEST_WATCH_SPN }!!
@@ -276,7 +254,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun isDisabledByAllProviders_falseWhenEnabled() {
         val phoneInfo =
             getDeviceDataSourcesInfo().find { it.deviceDataOrigin.packageName == TEST_PHONE_SPN }!!
@@ -285,7 +262,6 @@ class DevicesUtilsTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
     fun isDisabledByAllProviders_trueWhenAllDisabled() {
         // Create a custom info with disabled provider
         val disabledProvider =

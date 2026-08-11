@@ -539,19 +539,7 @@ class HomeFragmentTest {
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_DEVICE_DATA_PROVIDERS_API)
-    fun devices_ddpFlagOff_navigatesToConnectedDevices() {
-        setupFragmentForNavigation().use {
-            scrollToTextAndClick("Devices")
-            assertThat(navHostController.currentDestination?.id)
-                .isEqualTo(R.id.connectedDevicesFragment)
-            verify(healthConnectLogger).logImpression(NewHomePageElement.DEVICES_BUTTON)
-            verify(healthConnectLogger).logInteraction(NewHomePageElement.DEVICES_BUTTON)
-        }
-    }
-
-    @Test
-    fun devices_ddpFlagOn_navigatesToDeviceSources() {
+    fun devices_navigatesToDeviceSources() {
         setupFragmentForNavigation().use {
             scrollToTextAndClick("Devices")
             assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.newDevicesFragment)

@@ -47,12 +47,10 @@ import android.health.connect.internal.datatypes.RecordInternal;
 import android.healthconnect.testing.unittest.FitnessTestUtils;
 import android.healthconnect.testing.unittest.RecordInternalFactory;
 import android.healthconnect.testing.unittest.rules.PersistentTemporaryFolder;
-import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.device.DeviceDataSource;
 import com.android.server.healthconnect.device.DeviceDataSourceHelper;
@@ -457,7 +455,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void populateAppInfoId_spnNotAdvertised_throwsIllegalStateException() {
         String canonicalSpn = mSyntheticPackageNameCreator.createCanonical(1, "testDeviceId");
         RecordInternal<?> recordInternal =
@@ -473,7 +470,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void insertsDeviceDataSource() {
         String canonicalSpn = mSyntheticPackageNameCreator.createCanonical(1, "testDeviceId");
         long deviceInfoId = 1L;
@@ -503,7 +499,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getSingleAppInfoFromId() throws Exception {
         setAppAsInstalled();
         long appInfoId = mAppInfoHelper.getOrInsertAppInfoId(TEST_PACKAGE_NAME);
@@ -516,7 +511,6 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void getAppInfoFromId_invalidId_returnsNull() {
         AppInfoInternal appInfo = mAppInfoHelper.getAppInfoFromId(12345L);
 
@@ -524,8 +518,8 @@ public class AppInfoHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void spnAlreadyPresent_populateAppInfoId_skipsPopulatingAppInfo() {
+
         String canonicalSpn = mSyntheticPackageNameCreator.createCanonical(1, "testDeviceId");
         long deviceInfoId = 1L;
 

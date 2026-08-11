@@ -54,7 +54,6 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
 import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
@@ -120,26 +119,24 @@ public class FitnessRecordDeleteHelperTest {
         mInternalHealthConnectMappings = injector.getInternalHealthConnectMappings();
         mFitnessTestUtils = new FitnessTestUtils(injector);
         mFitnessTestUtils.insertApp(TEST_PACKAGE_NAME);
-        if (AconfigFlagHelper.isDeviceDataProvidersEnabled()) {
-            mDeviceDataProviderManager =
-                    new FakeSerialDeviceDataProviderManager(
-                            hcContext,
-                            injector.getDeviceInfoHelper(),
-                            injector.getAppInfoHelper(),
-                            new FakeSerialDeviceDataSourceHelper(),
-                            injector.getDeviceDataSourcesHelper(),
-                            injector.getDeviceDataProviderMetadataHelper(),
-                            injector.getFitnessRecordUpsertHelper(),
-                            injector.getFitnessRecordReadHelper(),
-                            injector.getFitnessRecordDeleteHelper(),
-                            injector.getSyntheticPackageNameCreator(),
-                            injector.getPreferenceHelper(),
-                            injector.getHealthDataCategoryPriorityHelper(),
-                            injector.getInternalHealthConnectMappings(),
-                            injector.getHealthConnectMappings(),
-                            true);
-            mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
-        }
+        mDeviceDataProviderManager =
+                new FakeSerialDeviceDataProviderManager(
+                        hcContext,
+                        injector.getDeviceInfoHelper(),
+                        injector.getAppInfoHelper(),
+                        new FakeSerialDeviceDataSourceHelper(),
+                        injector.getDeviceDataSourcesHelper(),
+                        injector.getDeviceDataProviderMetadataHelper(),
+                        injector.getFitnessRecordUpsertHelper(),
+                        injector.getFitnessRecordReadHelper(),
+                        injector.getFitnessRecordDeleteHelper(),
+                        injector.getSyntheticPackageNameCreator(),
+                        injector.getPreferenceHelper(),
+                        injector.getHealthDataCategoryPriorityHelper(),
+                        injector.getInternalHealthConnectMappings(),
+                        injector.getHealthConnectMappings(),
+                        true);
+        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
     }
 
     @Test
@@ -260,7 +257,6 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteRecordsNonIdFilters_callingInternalDelete_doesNotAddDdpToDeleteRequests() {
         DeleteUsingFiltersRequest deleteRequest =
                 new DeleteUsingFiltersRequest.Builder()
@@ -290,8 +286,8 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteRecordsIdFilters_callingInternalDelete_doesNotAddDdpToDeleteRequests() {
+
         DeleteUsingFiltersRequestParcel deleteRequestParcel =
                 new DeleteUsingFiltersRequestParcel(
                         new RecordIdFiltersParcel(
@@ -320,11 +316,7 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void deleteDeviceRecordsNonIdFilter_callingInternalDelete_addsDdpIdsToDeleteRequests() {
         DeleteUsingFiltersRequest deleteRequest =
                 new DeleteUsingFiltersRequest.Builder()
@@ -356,11 +348,7 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void deleteDeviceRecordsIdFilter_callingInternalDelete_addsDdpIdsToDeleteRequests() {
         DeleteUsingFiltersRequestParcel deleteRequestParcel =
                 new DeleteUsingFiltersRequestParcel(
@@ -435,7 +423,6 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecords_shouldEnforceSelfRead_setsPackageFiltersToDdpPackageName() {
         DeleteUsingFiltersRequest deleteRequest =
                 new DeleteUsingFiltersRequest.Builder()
@@ -460,8 +447,8 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({Flags.FLAG_DEVICE_DATA_PROVIDERS_API, Flags.FLAG_DEVICE_DATA_PROVIDERS_DB})
     public void deleteDeviceRecordsNonIdFilter_withDeviceRecord_deletesRecord() {
+
         String deviceId = "device";
         Device device = buildDevice();
         Set<DeviceDataTypeAdvertisement> deviceDataTypeAdvertisement =
@@ -492,11 +479,7 @@ public class FitnessRecordDeleteHelperTest {
     }
 
     @Test
-    @EnableFlags({
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_API,
-        Flags.FLAG_DEVICE_DATA_PROVIDERS_DB,
-        Flags.FLAG_DEVELOPMENT_DATABASE_RW
-    })
+    @EnableFlags({Flags.FLAG_DEVELOPMENT_DATABASE_RW})
     public void deleteDeviceRecordsIdFilter_withDeviceRecord_deletesRecord() {
         String deviceId = "device";
         Device device = buildDevice();

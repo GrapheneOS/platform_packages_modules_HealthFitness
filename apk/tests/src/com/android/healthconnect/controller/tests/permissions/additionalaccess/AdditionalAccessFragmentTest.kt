@@ -59,6 +59,7 @@ import com.android.healthconnect.controller.tests.utils.NOW
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchFragment
+import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
@@ -290,7 +291,10 @@ class AdditionalAccessFragmentTest {
                 onView(withText("Access past data")).check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Allow this app to access Health Connect data added before October 20, 2022"
+                            context.getString(
+                                R.string.history_read_access_description,
+                                getFormattedDate(),
+                            )
                         )
                     )
                     .check(matches(isDisplayed()))
@@ -350,7 +354,10 @@ class AdditionalAccessFragmentTest {
                 onView(withText("Access past data")).check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Allow this app to access Health Connect data added before October 20, 2022"
+                            context.getString(
+                                R.string.history_read_access_description,
+                                getFormattedDate(),
+                            )
                         )
                     )
                     .check(matches(isDisplayed()))
@@ -533,7 +540,10 @@ class AdditionalAccessFragmentTest {
                 onView(withText("Access past data")).check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Allow this app to access Health Connect data added before October 20, 2022"
+                            context.getString(
+                                R.string.history_read_access_description,
+                                getFormattedDate(),
+                            )
                         )
                     )
                     .check(matches(isDisplayed()))
@@ -614,7 +624,10 @@ class AdditionalAccessFragmentTest {
                 onView(withText("Access past data")).check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Allow this app to access Health Connect data added before October 20, 2022"
+                            context.getString(
+                                R.string.history_read_access_description,
+                                getFormattedDate(),
+                            )
                         )
                     )
                     .check(matches(isDisplayed()))
@@ -678,7 +691,14 @@ class AdditionalAccessFragmentTest {
                 onView(withText("Always allow")).check(matches(isDisplayed()))
                 onView(withText("Access past fitness and wellness data"))
                     .check(matches(isDisplayed()))
-                onView(withText("Allow this app to access data added before October 20, 2022"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.history_read_medical_access_description,
+                                getFormattedDate(),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
@@ -735,7 +755,14 @@ class AdditionalAccessFragmentTest {
                 onView(withText("Always allow")).check(matches(isDisplayed()))
                 onView(withText("Access past fitness and wellness data"))
                     .check(matches(isDisplayed()))
-                onView(withText("Allow this app to access data added before October 20, 2022"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.history_read_medical_access_description,
+                                getFormattedDate(),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
@@ -919,7 +946,14 @@ class AdditionalAccessFragmentTest {
                     .check(matches(isDisplayed()))
                 onView(withText("Access past fitness and wellness data"))
                     .check(matches(isDisplayed()))
-                onView(withText("Allow this app to access data added before October 20, 2022"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.history_read_medical_access_description,
+                                getFormattedDate(),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
 
                 onView(
@@ -999,7 +1033,14 @@ class AdditionalAccessFragmentTest {
                     .check(matches(isDisplayed()))
                 onView(withText("Access past fitness and wellness data"))
                     .check(matches(isDisplayed()))
-                onView(withText("Allow this app to access data added before October 20, 2022"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.history_read_medical_access_description,
+                                getFormattedDate(),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
 
                 onView(withId(androidx.preference.R.id.recycler_view))
@@ -1076,7 +1117,14 @@ class AdditionalAccessFragmentTest {
                     .check(matches(isDisplayed()))
                 onView(withText("Access past fitness and wellness data"))
                     .check(matches(isDisplayed()))
-                onView(withText("Allow this app to access data added before October 20, 2022"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.history_read_medical_access_description,
+                                getFormattedDate(),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
 
                 onView(
@@ -1140,7 +1188,14 @@ class AdditionalAccessFragmentTest {
                     .check(matches(isDisplayed()))
                 onView(withText("Access past fitness and wellness data"))
                     .check(matches(isDisplayed()))
-                onView(withText("Allow this app to access data added before October 20, 2022"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.history_read_medical_access_description,
+                                getFormattedDate(),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
@@ -1334,5 +1389,9 @@ class AdditionalAccessFragmentTest {
                     assertThat(warningPreference?.isVisible).isTrue()
                 }
             }
+    }
+
+    private fun getFormattedDate(): String {
+        return LocalDateTimeFormatter(context).formatLongDate(NOW)
     }
 }
