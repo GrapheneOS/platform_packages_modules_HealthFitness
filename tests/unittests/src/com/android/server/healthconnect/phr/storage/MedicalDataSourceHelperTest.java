@@ -228,6 +228,76 @@ public class MedicalDataSourceHelperTest {
     }
 
     @Test
+    public void getReadQueryForDataSourcesUsingUniqueIds_returnsCorrectQuery() {
+        ReadTableRequest request =
+                MedicalDataSourceHelper.getReadQueryForDataSourcesUsingUniqueIds(
+                        "Hospital 'St. Jude'", 42);
+        assertThat(request.getReadCommand())
+                .isEqualTo(
+                        "SELECT medical_data_source_row_id FROM medical_data_source_table WHERE"
+                                + " app_info_id IN (42) AND display_name = 'Hospital ''St."
+                                + " Jude'''");
+    }
+
+    @Test
+    public void getReadQueryForDataSourcesUsingUniqueIds_withSqlInjection_escapesProperly() {
+        ReadTableRequest request =
+                MedicalDataSourceHelper.getReadQueryForDataSourcesUsingUniqueIds(
+                        "x') UNION SELECT 1--", 42);
+        assertThat(request.getReadCommand())
+                .isEqualTo(
+                        "SELECT medical_data_source_row_id FROM medical_data_source_table WHERE"
+                                + " app_info_id IN (42) AND display_name = 'x'') UNION SELECT"
+                                + " 1--'");
+    }
+
+    @Test
+    public void readDataSourceUsingUniqueIds_withQuotesAndSpecialCharacters_success() {
+        mFitnessTestUtils.insertApp(DATA_SOURCE_PACKAGE_NAME);
+        String complexDisplayName = "Hospital 'St. Jude' & Clinic's Data";
+        MedicalDataSource dataSource =
+                createDataSource(
+                        DATA_SOURCE_FHIR_BASE_URI,
+                        complexDisplayName,
+                        DATA_SOURCE_FHIR_VERSION,
+                        DATA_SOURCE_PACKAGE_NAME);
+
+        long appInfoId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        ReadTableRequest request =
+                MedicalDataSourceHelper.getReadQueryForDataSourcesUsingUniqueIds(
+                        complexDisplayName, appInfoId);
+
+        try (Cursor cursor = mTransactionManager.read(request)) {
+            assertThat(cursor.getCount()).isEqualTo(1);
+            long rowId = MedicalDataSourceHelper.readDisplayNameAndAppIdFromCursor(cursor);
+            assertThat(rowId).isGreaterThan(0L);
+        }
+    }
+
+    @Test
+    public void readDataSourceUsingUniqueIds_withSqlInjectionPayload_doesNotInject() {
+        mFitnessTestUtils.insertApp(DATA_SOURCE_PACKAGE_NAME);
+        String sqlInjectionDisplayName = "x') UNION SELECT 1--";
+        MedicalDataSource dataSource =
+                createDataSource(
+                        DATA_SOURCE_FHIR_BASE_URI,
+                        sqlInjectionDisplayName,
+                        DATA_SOURCE_FHIR_VERSION,
+                        DATA_SOURCE_PACKAGE_NAME);
+
+        long appInfoId = mAppInfoHelper.getAppInfoId(DATA_SOURCE_PACKAGE_NAME);
+        ReadTableRequest request =
+                MedicalDataSourceHelper.getReadQueryForDataSourcesUsingUniqueIds(
+                        sqlInjectionDisplayName, appInfoId);
+
+        try (Cursor cursor = mTransactionManager.read(request)) {
+            assertThat(cursor.getCount()).isEqualTo(1);
+            long rowId = MedicalDataSourceHelper.readDisplayNameAndAppIdFromCursor(cursor);
+            assertThat(rowId).isGreaterThan(0L);
+        }
+    }
+
+    @Test
     public void getUpsertTableRequest_correctResult() {
         CreateMedicalDataSourceRequest createMedicalDataSourceRequest =
                 new CreateMedicalDataSourceRequest.Builder(

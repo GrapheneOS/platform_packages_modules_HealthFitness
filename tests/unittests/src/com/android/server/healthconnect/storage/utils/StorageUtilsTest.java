@@ -151,6 +151,41 @@ public class StorageUtilsTest {
     }
 
     @Test
+    public void getNormalisedString_singleQuote_returnsEscapedQuotedString() {
+        String id = "'";
+        String result = getNormalisedString(id);
+        assertThat(result).isEqualTo("''''");
+    }
+
+    @Test
+    public void getNormalisedString_emptyString_returnsEmptyQuotedString() {
+        String id = "";
+        String result = getNormalisedString(id);
+        assertThat(result).isEqualTo("''");
+    }
+
+    @Test
+    public void getNormalisedString_xQuote_returnsEscapedQuotedString() {
+        String id = "x'";
+        String result = getNormalisedString(id);
+        assertThat(result).isEqualTo("'x'''");
+    }
+
+    @Test
+    public void getNormalisedString_upperXQuote_returnsEscapedQuotedString() {
+        String id = "X'";
+        String result = getNormalisedString(id);
+        assertThat(result).isEqualTo("'X'''");
+    }
+
+    @Test
+    public void getNormalisedString_sqlInjectionPayload_escapesQuotesProperly() {
+        String id = "x') UNION SELECT 1--";
+        String result = getNormalisedString(id);
+        assertThat(result).isEqualTo("'x'') UNION SELECT 1--'");
+    }
+
+    @Test
     public void getDedupeByteBuffer_menstrualCyclePhase_usesLocalDate() {
         LocalDate date = LocalDate.of(2025, 11, 5);
         MenstrualCyclePhaseRecordInternal record1 = new MenstrualCyclePhaseRecordInternal();
