@@ -102,10 +102,10 @@ class SettingsCombinedPermissionsFragmentTest {
     @BindValue val healthConnectManager: android.health.connect.HealthConnectManager = mock()
 
     private lateinit var navHostController: TestNavHostController
+    private val context by lazy { InstrumentationRegistry.getInstrumentation().context }
 
     @Before
     fun setup() = runTest {
-        val context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         hiltRule.inject()
@@ -794,6 +794,68 @@ class SettingsCombinedPermissionsFragmentTest {
                     )
                     .inRoot(isDialog())
                     .check(matches(not(isDisplayed())))
+            }
+    }
+
+    @Test
+    fun setupHeader_nullAppInfo_doesNotCrash() = runTest {
+        whenever(viewModel.appInfo).then { MutableLiveData<AppMetadata?>(null) }
+        launchFragment<SettingsCombinedPermissionsFragment>(
+                Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
+            )
+            .use { onView(withText(TEST_APP_NAME)).check(doesNotExist()) }
+    }
+
+    @Test
+    fun whenMigrationStateEmitsBeforeAppInfo_showsMigrationDialogOnceAppInfoLoads() = runTest {
+        val appInfoLiveData = MutableLiveData<AppMetadata?>(null)
+        whenever(viewModel.appInfo).then { appInfoLiveData }
+
+        val migrationStateLiveData =
+            MutableLiveData<MigrationViewModel.MigrationFragmentState>(
+                MigrationViewModel.MigrationFragmentState.WithData(
+                    MigrationRestoreState(
+                        migrationUiState = MigrationUiState.APP_UPGRADE_REQUIRED,
+                        dataRestoreState = DataRestoreUiState.IDLE,
+                        dataRestoreError = DataRestoreUiError.ERROR_NONE,
+                    )
+                )
+            )
+        whenever(migrationViewModel.migrationState).then { migrationStateLiveData }
+
+        val writePermission =
+            FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.WRITE)
+        val readPermission =
+            FitnessPermission(FitnessPermissionType.DISTANCE, PermissionsAccessType.READ)
+        whenever(viewModel.fitnessPermissions).then {
+            MutableLiveData(listOf(writePermission, readPermission))
+        }
+        whenever(viewModel.grantedFitnessPermissions).then {
+            MutableLiveData(setOf(writePermission))
+        }
+        whenever(viewModel.isPackageSupported(TEST_APP_PACKAGE_NAME)).then { true }
+
+        launchFragment<SettingsCombinedPermissionsFragment>(
+                Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
+            )
+            .use {
+                onView(withText("Start integration")).check(doesNotExist())
+
+                appInfoLiveData.postValue(
+                    AppMetadata(
+                        TEST_APP_PACKAGE_NAME,
+                        TEST_APP_NAME,
+                        context.getDrawable(R.drawable.health_connect_logo),
+                    )
+                )
+
+                onView(
+                        withText(
+                            "Health Connect is ready to be integrated with your Android system. If you give $TEST_APP_NAME access now, some features may not work until integration is complete."
+                        )
+                    )
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
             }
     }
 }
