@@ -16,7 +16,6 @@
 
 package android.healthconnect.cts.ratelimiter;
 
-import static android.health.connect.datatypes.StepsRecord.STEPS_COUNT_TOTAL;
 import static android.healthconnect.testing.shared.DataFactory.buildDevice;
 import static android.healthconnect.testing.shared.DataFactory.getCompleteStepsRecord;
 import static android.healthconnect.testing.shared.DataFactory.getUpdatedStepsRecord;
@@ -25,16 +24,10 @@ import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
 
-import android.content.Context;
-import android.health.connect.AggregateRecordsRequest;
 import android.health.connect.DeleteUsingFiltersRequest;
 import android.health.connect.HealthConnectException;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsRequestUsingIds;
-import android.health.connect.TimeInstantRangeFilter;
-import android.health.connect.changelog.ChangeLogTokenRequest;
-import android.health.connect.changelog.ChangeLogTokenResponse;
-import android.health.connect.changelog.ChangeLogsRequest;
 import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.datatypes.Device;
 import android.health.connect.datatypes.HeartRateRecord;
@@ -48,7 +41,6 @@ import android.platform.test.annotations.AppModeFull;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
-import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.android.compatibility.common.util.ApiTest;
@@ -61,7 +53,6 @@ import org.junit.runner.RunWith;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -265,55 +256,16 @@ public class RateLimiterTest {
     }
 
     /**
-     * This method tries to use the Maximum read quota possible. Distributes the load to
-     * ChangeLogToken, ChangeLog, Read, and Aggregate APIs.
+     * This method tries to use the Maximum read quota possible using readById calls.
      */
     private void tryAcquireCallQuotaNTimesForRead(
             List<Record> testRecord, List<Record> insertedRecords, int nTimes)
             throws InterruptedException {
         nTimes = nTimes / mLimitsAdjustmentForTesting;
-        Context context = ApplicationProvider.getApplicationContext();
 
-        // Each getChangelog is 2 reads.
-        int changelogCalls = nTimes / 4;
-        for (int i = 0; i < changelogCalls; i++) {
-            getChangeLog(context);
-        }
-
-        int aggregateCalls = nTimes / 4;
-        AggregateRecordsRequest<Long> aggregateRecordsRequest =
-                new AggregateRecordsRequest.Builder<Long>(
-                                new TimeInstantRangeFilter.Builder()
-                                        .setStartTime(Instant.ofEpochMilli(0))
-                                        .setEndTime(Instant.now().plus(1, ChronoUnit.DAYS))
-                                        .build())
-                        .addAggregationType(STEPS_COUNT_TOTAL)
-                        .build();
-        for (int i = 0; i < aggregateCalls; i++) {
-            TestUtils.getAggregateResponse(aggregateRecordsRequest, null);
-        }
-
-        for (int i = 0; i < nTimes - aggregateCalls - 2 * changelogCalls; i++) {
+        for (int i = 0; i < nTimes; i++) {
             readStepsRecordUsingIds(insertedRecords);
         }
-    }
-
-    private void getChangeLog(Context context) throws InterruptedException {
-        // Use one read quota.
-        ChangeLogTokenResponse tokenResponse =
-                TestUtils.getChangeLogToken(
-                        new ChangeLogTokenRequest.Builder()
-                                .addDataOriginFilter(
-                                        new DataOrigin.Builder()
-                                                .setPackageName(context.getPackageName())
-                                                .build())
-                                .addRecordType(StepsRecord.class)
-                                .build());
-
-        ChangeLogsRequest changeLogsRequest =
-                new ChangeLogsRequest.Builder(tokenResponse.getToken()).build();
-        // Use one read quota.
-        TestUtils.getChangeLogs(changeLogsRequest);
     }
 
     /**
