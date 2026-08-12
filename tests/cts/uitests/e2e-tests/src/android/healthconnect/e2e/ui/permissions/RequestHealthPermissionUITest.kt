@@ -28,6 +28,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.grantPermissionViaPackag
 import android.healthconnect.testing.cts.ui.UiTestUtils.revokePermissionViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
+import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForObjectNotFound
 import android.os.Build
 import android.platform.test.flag.junit.CheckFlagsRule
@@ -121,6 +122,26 @@ class RequestHealthPermissionUITest : HealthConnectBaseTest() {
             scrollDownToAndFindText("Body measurements")
             waitForObjectNotFound(By.text("Height"), timeout = ofSeconds(1))
             scrollDownToAndFindText("Body fat")
+        }
+    }
+
+    @Test
+    fun requestNormalPermission_doesNotShowNormalPermission() {
+        revokePermissionViaPackageManager(
+            context,
+            TEST_APP_PACKAGE_NAME,
+            HealthPermissions.READ_HEIGHT,
+        )
+
+        context.launchRequestPermissionActivity(
+            packageName = TEST_APP_PACKAGE_NAME,
+            permissions = listOf(HealthPermissions.WRITE_DEVICE_UDI, HealthPermissions.READ_HEIGHT),
+        ) {
+            scrollDownToAndFindText("Body measurements")
+            scrollDownToAndFindText("Height")
+            verifyTextNotFound("Medical device information")
+            verifyTextNotFound("Device UDI")
+            verifyTextNotFound("WRITE_DEVICE_UDI")
         }
     }
 
