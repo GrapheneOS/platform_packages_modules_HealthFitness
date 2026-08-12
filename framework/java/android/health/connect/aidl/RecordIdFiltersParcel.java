@@ -20,6 +20,7 @@ import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.health.connect.RecordIdFilter;
 import android.health.connect.datatypes.Record;
+import android.health.connect.internal.ParcelUtils;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -52,6 +53,7 @@ public final class RecordIdFiltersParcel implements Parcelable {
     }
 
     private RecordIdFiltersParcel(Parcel in) {
+        in = ParcelUtils.getParcelForSharedMemoryIfRequired(in);
         int size = in.readInt();
         mRecordIdFilters = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
@@ -89,6 +91,10 @@ public final class RecordIdFiltersParcel implements Parcelable {
 
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
+        ParcelUtils.putToRequiredMemory(dest, flags, this::writeToParcelInternal);
+    }
+
+    private void writeToParcelInternal(@NonNull Parcel dest) {
         dest.writeInt(mRecordIdFilters.size());
         mRecordIdFilters.forEach(
                 (recordId -> {
