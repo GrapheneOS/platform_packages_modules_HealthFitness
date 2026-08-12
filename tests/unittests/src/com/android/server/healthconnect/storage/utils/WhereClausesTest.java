@@ -108,6 +108,21 @@ public class WhereClausesTest {
     }
 
     @Test
+    public void testAddWhereInClause_singleQuoteValue_escapesQuotes() {
+        WhereClauses clause = new WhereClauses(AND);
+        clause.addWhereInClause("col", List.of("'"));
+        assertThat(clause.get(/* withWhereKeyword= */ true)).isEqualTo(" WHERE col IN ('''')");
+    }
+
+    @Test
+    public void testAddWhereEqualsClause_escapesQuotes() {
+        WhereClauses clause = new WhereClauses(AND);
+        clause.addWhereEqualsClause("col", "val' or '1'='1");
+        assertThat(clause.get(/* withWhereKeyword= */ true))
+                .isEqualTo(" WHERE col = 'val'' or ''1''=''1'");
+    }
+
+    @Test
     public void testAddWhereGreaterThanClause_escapesQuotes() {
         WhereClauses clause = new WhereClauses(AND);
         clause.addWhereGreaterThanClause("col", "val' or '1'='1");
