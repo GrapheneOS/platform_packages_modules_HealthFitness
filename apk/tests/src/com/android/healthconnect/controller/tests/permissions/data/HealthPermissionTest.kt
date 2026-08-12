@@ -20,7 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.ACTIVE_CALORIES_BURNED
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.BLOOD_GLUCOSE
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isAdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isFitnessPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.isFitnessReadPermission
@@ -35,7 +35,6 @@ import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
-import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -56,114 +55,210 @@ class HealthPermissionTest {
 
     @Test
     fun fromPermission_returnsCorrectReadFitnessPermission() {
-        assertThat(fromPermissionString("android.permission.health.READ_ACTIVE_CALORIES_BURNED"))
+        assertThat(
+                fromPermissionStringOrNull("android.permission.health.READ_ACTIVE_CALORIES_BURNED")
+            )
             .isEqualTo(FitnessPermission(ACTIVE_CALORIES_BURNED, PermissionsAccessType.READ))
     }
 
     @Test
     fun fromPermission_returnsCorrectWriteFitnessPermission() {
-        assertThat(fromPermissionString("android.permission.health.WRITE_BLOOD_GLUCOSE"))
+        assertThat(fromPermissionStringOrNull("android.permission.health.WRITE_BLOOD_GLUCOSE"))
             .isEqualTo(FitnessPermission(BLOOD_GLUCOSE, PermissionsAccessType.WRITE))
     }
 
     @Test
-    fun fromPermissionString_canParseAllFitnessPermissions() {
+    fun fromPermissionStringOrNull_canParseAllFitnessPermissions() {
         val allPermissions =
             healthPermissionReader.getHealthPermissions().filterNot { perm ->
                 isAdditionalPermission(perm) || isMedicalPermission(perm)
             }
         for (permissionString in allPermissions) {
-            assertThat(fromPermissionString(permissionString).toString())
+            assertThat(fromPermissionStringOrNull(permissionString)?.toString())
                 .isEqualTo(permissionString)
         }
     }
 
     @Test
-    fun fromPermissionString_canParseAllMedicalPermissions() {
+    fun fromPermissionStringOrNull_canParseAllMedicalPermissions() {
         val medicalPermissions =
             healthPermissionReader.getHealthPermissions().filter { perm ->
                 isMedicalPermission(perm)
             }
         for (permissionString in medicalPermissions) {
-            assertThat(fromPermissionString(permissionString).toString())
+            assertThat(fromPermissionStringOrNull(permissionString)?.toString())
                 .isEqualTo(permissionString)
         }
     }
 
     @Test
-    fun fromPermissionString_returnsCorrectAdditionalPermission() {
-        assertThat(fromPermissionString("android.permission.health.READ_HEALTH_DATA_HISTORY"))
+    fun fromPermissionStringOrNull_returnsCorrectAdditionalPermission() {
+        assertThat(fromPermissionStringOrNull("android.permission.health.READ_HEALTH_DATA_HISTORY"))
             .isEqualTo(AdditionalPermission(HealthPermissions.READ_HEALTH_DATA_HISTORY))
 
-        assertThat(fromPermissionString("android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"))
+        assertThat(
+                fromPermissionStringOrNull(
+                    "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+                )
+            )
             .isEqualTo(AdditionalPermission(HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND))
     }
 
     @Test
-    fun fromPermissionString_returnsCorrectMedicalPermission() {
-        assertThat(fromPermissionString("android.permission.health.WRITE_MEDICAL_DATA"))
+    fun fromPermissionStringOrNull_returnsCorrectMedicalPermission() {
+        assertThat(fromPermissionStringOrNull("android.permission.health.WRITE_MEDICAL_DATA"))
             .isEqualTo(MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA))
 
         assertThat(
-                fromPermissionString(
+                fromPermissionStringOrNull(
                     "android.permission.health.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES"
                 )
             )
             .isEqualTo(MedicalPermission(MedicalPermissionType.ALLERGIES_INTOLERANCES))
 
-        assertThat(fromPermissionString("android.permission.health.READ_MEDICAL_DATA_CONDITIONS"))
+        assertThat(
+                fromPermissionStringOrNull("android.permission.health.READ_MEDICAL_DATA_CONDITIONS")
+            )
             .isEqualTo(MedicalPermission(MedicalPermissionType.CONDITIONS))
 
         assertThat(
-                fromPermissionString("android.permission.health.READ_MEDICAL_DATA_VACCINES")
+                fromPermissionStringOrNull("android.permission.health.READ_MEDICAL_DATA_VACCINES")
             )
             .isEqualTo(MedicalPermission(MedicalPermissionType.VACCINES))
 
         assertThat(
-                fromPermissionString(
+                fromPermissionStringOrNull(
                     "android.permission.health.READ_MEDICAL_DATA_LABORATORY_RESULTS"
                 )
             )
             .isEqualTo(MedicalPermission(MedicalPermissionType.LABORATORY_RESULTS))
 
-        assertThat(fromPermissionString("android.permission.health.READ_MEDICAL_DATA_MEDICATIONS"))
+        assertThat(
+                fromPermissionStringOrNull(
+                    "android.permission.health.READ_MEDICAL_DATA_MEDICATIONS"
+                )
+            )
             .isEqualTo(MedicalPermission(MedicalPermissionType.MEDICATIONS))
 
         assertThat(
-                fromPermissionString("android.permission.health.READ_MEDICAL_DATA_PERSONAL_DETAILS")
+                fromPermissionStringOrNull(
+                    "android.permission.health.READ_MEDICAL_DATA_PERSONAL_DETAILS"
+                )
             )
             .isEqualTo(MedicalPermission(MedicalPermissionType.PERSONAL_DETAILS))
 
         assertThat(
-                fromPermissionString(
+                fromPermissionStringOrNull(
                     "android.permission.health.READ_MEDICAL_DATA_PRACTITIONER_DETAILS"
                 )
             )
             .isEqualTo(MedicalPermission(MedicalPermissionType.PRACTITIONER_DETAILS))
 
-        assertThat(fromPermissionString("android.permission.health.READ_MEDICAL_DATA_PREGNANCY"))
+        assertThat(
+                fromPermissionStringOrNull("android.permission.health.READ_MEDICAL_DATA_PREGNANCY")
+            )
             .isEqualTo(MedicalPermission(MedicalPermissionType.PREGNANCY))
 
-        assertThat(fromPermissionString("android.permission.health.READ_MEDICAL_DATA_PROCEDURES"))
+        assertThat(
+                fromPermissionStringOrNull("android.permission.health.READ_MEDICAL_DATA_PROCEDURES")
+            )
             .isEqualTo(MedicalPermission(MedicalPermissionType.PROCEDURES))
 
         assertThat(
-                fromPermissionString("android.permission.health.READ_MEDICAL_DATA_SOCIAL_HISTORY")
+                fromPermissionStringOrNull(
+                    "android.permission.health.READ_MEDICAL_DATA_SOCIAL_HISTORY"
+                )
             )
             .isEqualTo(MedicalPermission(MedicalPermissionType.SOCIAL_HISTORY))
 
-        assertThat(fromPermissionString("android.permission.health.READ_MEDICAL_DATA_VISITS"))
+        assertThat(fromPermissionStringOrNull("android.permission.health.READ_MEDICAL_DATA_VISITS"))
             .isEqualTo(MedicalPermission(MedicalPermissionType.VISITS))
 
-        assertThat(fromPermissionString("android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS"))
+        assertThat(
+                fromPermissionStringOrNull(
+                    "android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS"
+                )
+            )
             .isEqualTo(MedicalPermission(MedicalPermissionType.VITAL_SIGNS))
     }
 
     @Test
-    fun fromPermissionString_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException::class.java) {
-            fromPermissionString("Unsupported_permission")
-        }
+    fun fromPermissionStringOrNull_returnsCorrectPermission() {
+        assertThat(
+                fromPermissionStringOrNull("android.permission.health.READ_ACTIVE_CALORIES_BURNED")
+            )
+            .isEqualTo(FitnessPermission(ACTIVE_CALORIES_BURNED, PermissionsAccessType.READ))
+
+        assertThat(fromPermissionStringOrNull("android.permission.health.READ_HEALTH_DATA_HISTORY"))
+            .isEqualTo(AdditionalPermission(HealthPermissions.READ_HEALTH_DATA_HISTORY))
+
+        assertThat(fromPermissionStringOrNull("android.permission.health.WRITE_MEDICAL_DATA"))
+            .isEqualTo(MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA))
+    }
+
+    @Test
+    fun fromPermissionStringOrNull_returnsNullForInvalidOrNormalPermissions() {
+        assertThat(fromPermissionStringOrNull("Unsupported_permission")).isNull()
+        assertThat(fromPermissionStringOrNull(HealthPermissions.WRITE_DEVICE_UDI)).isNull()
+    }
+
+    @Test
+    fun fitnessPermission_fromPermissionStringOrNull() {
+        assertThat(
+                FitnessPermission.fromPermissionStringOrNull(
+                    "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+                )
+            )
+            .isEqualTo(FitnessPermission(ACTIVE_CALORIES_BURNED, PermissionsAccessType.READ))
+        assertThat(
+                FitnessPermission.fromPermissionStringOrNull(
+                    "android.permission.health.READ_HEALTH_DATA_HISTORY"
+                )
+            )
+            .isNull()
+        assertThat(FitnessPermission.fromPermissionStringOrNull(HealthPermissions.WRITE_DEVICE_UDI))
+            .isNull()
+        assertThat(FitnessPermission.fromPermissionStringOrNull("invalid_perm")).isNull()
+    }
+
+    @Test
+    fun medicalPermission_fromPermissionStringOrNull() {
+        assertThat(
+                MedicalPermission.fromPermissionStringOrNull(
+                    "android.permission.health.WRITE_MEDICAL_DATA"
+                )
+            )
+            .isEqualTo(MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA))
+        assertThat(
+                MedicalPermission.fromPermissionStringOrNull(
+                    "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+                )
+            )
+            .isNull()
+        assertThat(MedicalPermission.fromPermissionStringOrNull(HealthPermissions.WRITE_DEVICE_UDI))
+            .isNull()
+        assertThat(MedicalPermission.fromPermissionStringOrNull("invalid_perm")).isNull()
+    }
+
+    @Test
+    fun additionalPermission_fromPermissionStringOrNull() {
+        assertThat(
+                AdditionalPermission.fromPermissionStringOrNull(
+                    HealthPermissions.READ_HEALTH_DATA_HISTORY
+                )
+            )
+            .isEqualTo(AdditionalPermission(HealthPermissions.READ_HEALTH_DATA_HISTORY))
+        assertThat(
+                AdditionalPermission.fromPermissionStringOrNull(
+                    "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+                )
+            )
+            .isNull()
+        assertThat(
+                AdditionalPermission.fromPermissionStringOrNull(HealthPermissions.WRITE_DEVICE_UDI)
+            )
+            .isNull()
+        assertThat(AdditionalPermission.fromPermissionStringOrNull("invalid_perm")).isNull()
     }
 
     @Test
@@ -193,7 +288,9 @@ class HealthPermissionTest {
     @Test
     fun isFitnessPermission_whenFitnessPermission_returnsTrue() {
         val perm =
-            FitnessPermission.fromPermissionString(HealthPermissions.READ_ACTIVE_CALORIES_BURNED)
+            FitnessPermission.fromPermissionStringOrNull(
+                HealthPermissions.READ_ACTIVE_CALORIES_BURNED
+            )!!
         assertThat(isFitnessPermission(perm.toString())).isTrue()
     }
 
@@ -207,14 +304,14 @@ class HealthPermissionTest {
 
     @Test
     fun isFitnessReadPermission_whenFitnessReadPermission_returnsTrue() {
-        val perm = FitnessPermission.fromPermissionString(HealthPermissions.READ_EXERCISE)
+        val perm = FitnessPermission.fromPermissionStringOrNull(HealthPermissions.READ_EXERCISE)!!
         assertThat(isFitnessReadPermission(perm)).isTrue()
         assertThat(isFitnessReadPermission(perm.toString())).isTrue()
     }
 
     @Test
     fun isFitnessReadPermission_whenNotFitnessReadPermission_returnsFalse() {
-        val perm = FitnessPermission.fromPermissionString(HealthPermissions.WRITE_SLEEP)
+        val perm = FitnessPermission.fromPermissionStringOrNull(HealthPermissions.WRITE_SLEEP)!!
         assertThat(isFitnessReadPermission(perm)).isFalse()
         assertThat(isFitnessReadPermission(perm.toString())).isFalse()
         assertThat(isFitnessReadPermission(HealthPermissions.WRITE_DEVICE_UDI)).isFalse()

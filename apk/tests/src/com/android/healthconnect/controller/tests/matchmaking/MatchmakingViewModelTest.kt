@@ -151,7 +151,7 @@ class MatchmakingViewModelTest {
             MatchmakingAppData(
                 AppMetadata("com.example.fitapp", "FitApp", null),
                 listOf(
-                    HealthPermission.fromPermissionString(WRITE_STEPS)
+                    HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
                         as HealthPermission.FitnessPermission
                 ),
             )
@@ -433,7 +433,8 @@ class MatchmakingViewModelTest {
     @Test
     fun addPermissionToGrantedList_addsPermissionToGrantedPermissions() {
         val permission =
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission
 
         viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME, permission)
 
@@ -445,7 +446,8 @@ class MatchmakingViewModelTest {
     @Test
     fun removePermissionFromGrantedList_removesPermissionFromGrantedPermissions() {
         val permission =
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission
         viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME, permission)
 
         viewModel.removePermissionFromGrantedList(TEST_APP_PACKAGE_NAME, permission)
@@ -516,7 +518,8 @@ class MatchmakingViewModelTest {
     fun grantPermissions_grantsPartialPermissions() = runTest {
         setupWithData()
         val writeStepsPermission =
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission
         viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME, writeStepsPermission)
 
         viewModel.grantPermissions()
@@ -542,9 +545,10 @@ class MatchmakingViewModelTest {
     fun grantPermissions_filtersOutUndeclaredAndUnrecognizedPermissions() = runTest {
         setupWithData()
         val writeStepsPermission =
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission
         val writeExercisePermission =
-            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+            HealthPermission.fromPermissionStringOrNull(WRITE_EXERCISE)!!
                 as HealthPermission.FitnessPermission
 
         // Attempt to grant WRITE_EXERCISE to TEST_APP_PACKAGE_NAME (only declared WRITE_STEPS)
@@ -847,7 +851,8 @@ class MatchmakingViewModelTest {
         // Even if we grant a permission (which shouldn't happen in this state), it should remain
         // false because calculateAllPermissionsGranted returns early if state is not WithData.
         val permission =
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission
         viewModel.addAppPermissionToGrantedList(TEST_APP_PACKAGE_NAME, permission)
         assertThat(viewModel.allPermissionsGranted.value).isFalse()
 
@@ -890,7 +895,8 @@ class MatchmakingViewModelTest {
         whenever(healthPermissionReader.getOnboardingActivityIntent(any(), any())).thenReturn(null)
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME,
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission,
         )
 
         viewModel.processMatchmakingAppsAndDevices()
@@ -915,7 +921,8 @@ class MatchmakingViewModelTest {
             .thenReturn(fakeIntent)
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME_3,
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission,
         )
 
         viewModel.processMatchmakingAppsAndDevices()
@@ -941,7 +948,8 @@ class MatchmakingViewModelTest {
             .thenReturn(fakeIntent)
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME_3,
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission,
         )
 
         viewModel.processMatchmakingAppsAndDevices()
@@ -970,7 +978,7 @@ class MatchmakingViewModelTest {
 
             viewModel.addAppPermissionToGrantedList(
                 TEST_APP_PACKAGE_NAME,
-                HealthPermission.fromPermissionString(WRITE_STEPS)
+                HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
                     as HealthPermission.FitnessPermission,
             )
 
@@ -1015,11 +1023,12 @@ class MatchmakingViewModelTest {
             .thenReturn(fakeIntent2)
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME,
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission,
         )
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME_2,
-            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+            HealthPermission.fromPermissionStringOrNull(WRITE_EXERCISE)!!
                 as HealthPermission.FitnessPermission,
         )
 
@@ -1069,11 +1078,12 @@ class MatchmakingViewModelTest {
             .thenReturn(fakeIntent2)
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME,
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission,
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission,
         )
         viewModel.addAppPermissionToGrantedList(
             TEST_APP_PACKAGE_NAME_2,
-            HealthPermission.fromPermissionString(WRITE_EXERCISE)
+            HealthPermission.fromPermissionStringOrNull(WRITE_EXERCISE)!!
                 as HealthPermission.FitnessPermission,
         )
 
@@ -1113,7 +1123,8 @@ class MatchmakingViewModelTest {
     fun selectionState_isCorrectlyUpdated_reactive() = runTest {
         setupWithData()
         val permission =
-            HealthPermission.fromPermissionString(WRITE_STEPS) as HealthPermission.FitnessPermission
+            HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
+                as HealthPermission.FitnessPermission
 
         // Initial state
         assertThat(viewModel.atLeastOneDataSourceSelected.value).isFalse()
@@ -1192,12 +1203,12 @@ class MatchmakingViewModelTest {
         val appMetadata2 = AppMetadata(TEST_APP_PACKAGE_NAME_2, TEST_APP_NAME_2, null)
         val permissions =
             listOf(
-                HealthPermission.fromPermissionString(WRITE_STEPS)
+                HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
                     as HealthPermission.FitnessPermission
             )
         val permissions2 =
             listOf(
-                HealthPermission.fromPermissionString(WRITE_EXERCISE)
+                HealthPermission.fromPermissionStringOrNull(WRITE_EXERCISE)!!
                     as HealthPermission.FitnessPermission
             )
         val expectedApps =
@@ -1221,14 +1232,14 @@ class MatchmakingViewModelTest {
         val appMetadata2 = AppMetadata(TEST_APP_PACKAGE_NAME_2, TEST_APP_NAME_2, null)
         val permissions =
             listOf(
-                HealthPermission.fromPermissionString(WRITE_STEPS)
+                HealthPermission.fromPermissionStringOrNull(WRITE_STEPS)!!
                     as HealthPermission.FitnessPermission
             )
         val permissions2 =
             listOf(
-                HealthPermission.fromPermissionString(WRITE_EXERCISE)
+                HealthPermission.fromPermissionStringOrNull(WRITE_EXERCISE)!!
                     as HealthPermission.FitnessPermission,
-                HealthPermission.fromPermissionString(WRITE_SLEEP)
+                HealthPermission.fromPermissionStringOrNull(WRITE_SLEEP)!!
                     as HealthPermission.FitnessPermission,
             )
         val expectedApps =

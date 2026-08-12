@@ -49,8 +49,9 @@ import com.android.healthconnect.controller.permissions.api.HealthPermissionMana
 import com.android.healthconnect.controller.permissions.api.IIsBodySensorSplitPermissionAppUseCase
 import com.android.healthconnect.controller.permissions.api.LoadAccessDateUseCase
 import com.android.healthconnect.controller.permissions.api.RevokeHealthPermissionUseCase
+import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission
 import com.android.healthconnect.controller.permissions.data.PermissionState
@@ -2257,4 +2258,7 @@ class RequestPermissionViewModelTest {
 
         assertThat(testObserver.getLastValue()).isEmpty()
     }
+
+    private fun fromPermissionString(permission: String): HealthPermission =
+        fromPermissionStringOrNull(permission)!!
 }

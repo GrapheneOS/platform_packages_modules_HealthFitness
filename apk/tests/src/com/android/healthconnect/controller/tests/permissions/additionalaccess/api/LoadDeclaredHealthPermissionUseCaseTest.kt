@@ -61,8 +61,8 @@ class LoadDeclaredHealthPermissionUseCaseTest {
     fun invoke_returnsValidHealthPermissions() = runTest {
         val permissions =
             listOf(
-                HealthPermission.fromPermissionString(HealthPermissions.READ_EXERCISE),
-                HealthPermission.fromPermissionString(HealthPermissions.WRITE_HEIGHT),
+                HealthPermission.fromPermissionStringOrNull(HealthPermissions.READ_EXERCISE)!!,
+                HealthPermission.fromPermissionStringOrNull(HealthPermissions.WRITE_HEIGHT)!!,
             )
 
         healthPermissionReader.stub {

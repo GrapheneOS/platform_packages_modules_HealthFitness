@@ -85,8 +85,8 @@ constructor(
 
     private fun groupAndSortSystemPermissionsByCategory(): Map<Int, List<HealthPermission>> {
         val permissions =
-            healthPermissionReader.getSystemHealthPermissions().map { perm ->
-                FitnessPermission.fromPermissionString(perm)
+            healthPermissionReader.getSystemHealthPermissions().mapNotNull { perm ->
+                FitnessPermission.fromPermissionStringOrNull(perm)
             }
 
         // 1. Group fitness permissions by category
@@ -158,8 +158,7 @@ constructor(
             systemHealthPermissionStrings + READ_HEALTH_DATA_IN_BACKGROUND.toString()
         val validFitnessPermissionTypes =
             systemHealthPermissionStrings
-                .map { FitnessPermission.fromPermissionString(it) }
-                .filterIsInstance<HealthPermission.FitnessPermission>()
+                .mapNotNull { FitnessPermission.fromPermissionStringOrNull(it) }
                 .map { it.fitnessPermissionType }
         val connectedApps =
             when (val res = loadHealthPermissionApps.invoke(Unit)) {

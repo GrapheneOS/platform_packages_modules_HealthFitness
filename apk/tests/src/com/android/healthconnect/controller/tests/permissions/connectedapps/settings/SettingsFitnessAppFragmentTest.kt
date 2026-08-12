@@ -60,7 +60,7 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.HYDRATION
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.STEPS
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.READ
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.WRITE
@@ -751,7 +751,7 @@ class SettingsFitnessAppFragmentTest {
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun togglePermissionInCategory_updatesViewModel() = runTest {
-        val stepsPermission = fromPermissionString(READ_STEPS)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -775,7 +775,7 @@ class SettingsFitnessAppFragmentTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun togglePermissionInCategory_updatesViewModel_withPermissionImprovements() = runTest {
-        val stepsPermission = fromPermissionString(READ_STEPS)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -804,7 +804,7 @@ class SettingsFitnessAppFragmentTest {
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleCategorySwitch_updatesViewModel() = runTest {
-        val stepsPermission = fromPermissionString(READ_STEPS)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -828,7 +828,7 @@ class SettingsFitnessAppFragmentTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleCategorySwitch_updatesViewModel_withPermissionImprovements() = runTest {
-        val stepsPermission = fromPermissionString(READ_STEPS)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         val writePermission = FitnessPermission(HYDRATION, WRITE)
         val readPermission = FitnessPermission(STEPS, READ)
         whenever(viewModel.fitnessPermissions).then {
@@ -856,8 +856,8 @@ class SettingsFitnessAppFragmentTest {
     @Test
     fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_partialPermissionsGranted() =
         runTest {
-            val stepsPermission = fromPermissionString(READ_STEPS)
-            val distancePermission = fromPermissionString(READ_DISTANCE)
+            val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+            val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
             whenever(viewModel.fitnessPermissions).then {
                 MutableLiveData(listOf(stepsPermission, distancePermission))
             }
@@ -887,8 +887,8 @@ class SettingsFitnessAppFragmentTest {
     @Test
     fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_allPermissionsGranted() =
         runTest {
-            val stepsPermission = fromPermissionString(READ_STEPS)
-            val distancePermission = fromPermissionString(READ_DISTANCE)
+            val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+            val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
             whenever(viewModel.fitnessPermissions).then {
                 MutableLiveData(listOf(stepsPermission, distancePermission))
             }
@@ -918,8 +918,8 @@ class SettingsFitnessAppFragmentTest {
     @Test
     fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_zeroPermissionsGranted() =
         runTest {
-            val stepsPermission = fromPermissionString(READ_STEPS)
-            val distancePermission = fromPermissionString(READ_DISTANCE)
+            val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+            val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
             whenever(viewModel.fitnessPermissions).then {
                 MutableLiveData(listOf(stepsPermission, distancePermission))
             }
@@ -947,8 +947,8 @@ class SettingsFitnessAppFragmentTest {
     @Test
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleIndividualPermission_updatesParentSwitchState() = runTest {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+        val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
         val activityPermissions = listOf(stepsPermission, distancePermission)
         whenever(viewModel.fitnessPermissions).then { MutableLiveData(activityPermissions) }
 
@@ -988,8 +988,8 @@ class SettingsFitnessAppFragmentTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun toggleIndividualPermission_updatesParentSwitchState_withReaderImprovements() = runTest {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+        val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
         val activityPermissions = listOf(stepsPermission, distancePermission)
         whenever(viewModel.fitnessPermissions).then { MutableLiveData(activityPermissions) }
         whenever(viewModel.updateFitnessPermissions(any(), any(), any())).thenReturn(true)
