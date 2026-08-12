@@ -51,6 +51,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Utilities for granting and revoking health permissions in CTS and integration tests.
@@ -65,6 +66,13 @@ public final class PermissionUtils {
     /** Copy of hidden {@link android.health.connect.HealthPermissions#READ_EXERCISE_ROUTE}. */
     public static final String READ_EXERCISE_ROUTE_PERMISSION =
             "android.permission.health.READ_EXERCISE_ROUTE";
+
+    /**
+     * Set of normal-level health permissions which cannot be granted, revoked, or have runtime
+     * permission flags modified.
+     */
+    public static final Set<String> NORMAL_HEALTH_PERMISSIONS =
+            Set.of("android.permission.health.WRITE_DEVICE_UDI");
 
     /** Returns valid Health permissions declared in the Manifest of the given package. */
     public static List<String> getDeclaredHealthPermissions(String packageName) {
@@ -105,7 +113,8 @@ public final class PermissionUtils {
 
         HashMap<String, Integer> flags = new HashMap<>();
         for (int i = 0; i < requestedPermissions.length; i++) {
-            if (HealthConnectManager.isHealthPermission(context, requestedPermissions[i])) {
+            if (HealthConnectManager.isHealthPermission(context, requestedPermissions[i])
+                    && !NORMAL_HEALTH_PERMISSIONS.contains(requestedPermissions[i])) {
                 flags.put(requestedPermissions[i], requestedPermissionsFlags[i]);
             }
         }
@@ -129,6 +138,9 @@ public final class PermissionUtils {
      */
     @SuppressLint("MissingPermission")
     public static void grantHealthPermission(String packageName, String permission) {
+        if (NORMAL_HEALTH_PERMISSIONS.contains(permission)) {
+            return;
+        }
         Context context = ApplicationProvider.getApplicationContext();
         PackageManager packageManager = context.getPackageManager();
         PermissionManager permissionManager =
@@ -186,6 +198,9 @@ public final class PermissionUtils {
      */
     @SuppressLint("MissingPermission")
     public static void revokeHealthPermission(String packageName, String permission) {
+        if (NORMAL_HEALTH_PERMISSIONS.contains(permission)) {
+            return;
+        }
         revokeHealthPermission(packageName, permission, /* reason= */ "revokeHealthPermission");
     }
 
