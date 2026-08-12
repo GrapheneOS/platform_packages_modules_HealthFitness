@@ -518,9 +518,15 @@ public final class StorageUtils {
         StringBuilder result = new StringBuilder();
 
         String innerId;
-        if (id.startsWith("'") && id.endsWith("'")) {
+        if (id.length() >= 2 && id.startsWith("'") && id.endsWith("'")) {
+            // Already enclosed in single quotes ('...').
             innerId = id.substring(1, id.length() - 1);
-        } else if ((id.startsWith("x'") || id.startsWith("X'")) && id.endsWith("'")) {
+        } else if (id.length() >= 3
+                && (id.startsWith("x'") || id.startsWith("X'"))
+                && id.endsWith("'")) {
+            // SQLite hexadecimal BLOB literal (e.g. x'...' or X'...', used for UUID byte arrays).
+            // Requires length >= 3 (e.g. x'') to avoid StringIndexOutOfBoundsException on
+            // short strings like "x'".
             innerId = id.substring(2, id.length() - 1);
             result.append(id.charAt(0));
         } else {
