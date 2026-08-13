@@ -4120,6 +4120,74 @@ public class HealthConnectPermissionHelperTest {
 
     @Test
     @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_nonCompliantHybridApp_returnsLegacyPermissionStatus()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "hybrid_app";
+        when(mPackageManager.getPackageInfo(eq("hybrid_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        // App does NOT support the intent (non-compliant)
+        when(mTracker.supportsPermissionUsageIntent(eq("hybrid_app"), any())).thenReturn(false);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        setupLegacyIntent("hybrid_app");
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).packageName()).isEqualTo("hybrid_app");
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().medicalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().additionalStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void getHealthApps_compliantHybridApp_noPermissionsGranted_returnsFitnessStatusDeclared()
+            throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {HealthPermissions.READ_STEPS},
+                        new int[] {
+                            0, // Not granted
+                        });
+        app.packageName = "hybrid_app";
+        when(mPackageManager.getPackageInfo(eq("hybrid_app"), any())).thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        // App supports the intent (compliant)
+        when(mTracker.supportsPermissionUsageIntent(eq("hybrid_app"), any())).thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        setupLegacyIntent("hybrid_app");
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).packageName()).isEqualTo("hybrid_app");
+        assertThat(result.get(0).healthPermissionStatus().legacyStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_NONE);
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_DECLARED);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void getHealthApps_withOnlyLegacyDefinition_returnsLegacyPermissionStatus()
             throws PackageManager.NameNotFoundException {
         when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
@@ -5682,5 +5750,23 @@ public class HealthConnectPermissionHelperTest {
         verify(mPackageManager)
                 .grantRuntimePermission(
                         eq(app1), eq(HealthPermissions.READ_SKIN_TEMPERATURE), eq(CURRENT_USER));
+    }
+
+    private void setupLegacyIntent(String packageName) {
+        ResolveInfo resolveInfo = new ResolveInfo();
+        resolveInfo.activityInfo = new ActivityInfo();
+        resolveInfo.activityInfo.packageName = packageName;
+        resolveInfo.activityInfo.metaData = new Bundle();
+        resolveInfo.activityInfo.metaData.putInt(
+                HealthConnectPermissionHelper.OLD_PERMISSIONS_METADATA_KEY, 1);
+        when(mPackageManager.queryIntentActivities(
+                        argThat(
+                                intent ->
+                                        intent.getAction()
+                                                .equals(
+                                                        HealthConnectPermissionHelper
+                                                                .OLD_PERMISSIONS_RATIONALE)),
+                        anyInt()))
+                .thenReturn(List.of(resolveInfo));
     }
 }
