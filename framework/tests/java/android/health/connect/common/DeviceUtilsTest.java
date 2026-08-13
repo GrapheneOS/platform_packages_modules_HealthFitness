@@ -16,6 +16,7 @@
 
 package android.health.connect.common;
 
+import static com.android.healthfitness.beta.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.anyString;
@@ -24,19 +25,27 @@ import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
+import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.filters.SdkSuppress;
 
 import com.android.modules.utils.build.SdkLevel;
 
 import org.junit.Assume;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 @RunWith(AndroidJUnit4.class)
 public class DeviceUtilsTest {
+    @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
+
     private Context mContext;
     private PackageManager mPackageManager;
     private UserManager mUserManager;
@@ -80,8 +89,8 @@ public class DeviceUtilsTest {
     }
 
     @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void areHealthPermissionsAvailable_phone_isProfile_baklava_returnsTrue() {
-        Assume.assumeTrue(SdkLevel.isAtLeastB());
         when(mPackageManager.hasSystemFeature(anyString())).thenReturn(false);
         when(mUserManager.isProfile()).thenReturn(true);
         assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isTrue();
@@ -96,8 +105,8 @@ public class DeviceUtilsTest {
     }
 
     @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void areHealthPermissionsAvailable_watch_baklava_returnsTrue() {
-        Assume.assumeTrue(SdkLevel.isAtLeastB());
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isTrue();
     }
@@ -110,8 +119,38 @@ public class DeviceUtilsTest {
     }
 
     @Test
+    @EnableFlags(FLAG_DEVICE_UTILS_PROFILE_FIX)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void areHealthPermissionsAvailable_pc_baklava_returnsTrue() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_PC)).thenReturn(true);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isTrue();
+    }
+
+    @Test
+    @DisableFlags(FLAG_DEVICE_UTILS_PROFILE_FIX)
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+    public void areHealthPermissionsAvailable_pc_baklava_flagDisabled_returnsFalse() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_PC)).thenReturn(true);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isFalse();
+    }
+
+    @Test
+    @EnableFlags(FLAG_DEVICE_UTILS_PROFILE_FIX)
+    public void areHealthPermissionsAvailable_pc_preBaklava_returnsFalse() {
+        Assume.assumeFalse(SdkLevel.isAtLeastB());
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_PC)).thenReturn(true);
+        assertThat(mDeviceUtils.areHealthPermissionsAvailable(mContext)).isFalse();
+    }
+
+    @Test
+    public void isHealthConnectFullyAvailable_pc_returnsFalse() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_PC)).thenReturn(true);
+        assertThat(mDeviceUtils.isHealthConnectFullyAvailable(mContext)).isFalse();
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
     public void isWearPermissionsMode_watch_baklava_returnsTrue() {
-        Assume.assumeTrue(SdkLevel.isAtLeastB());
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
         assertThat(mDeviceUtils.isWearPermissionsMode(mContext)).isTrue();
     }

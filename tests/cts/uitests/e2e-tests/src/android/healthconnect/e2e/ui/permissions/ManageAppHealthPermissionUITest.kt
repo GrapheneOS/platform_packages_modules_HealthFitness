@@ -36,6 +36,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Before
@@ -69,8 +70,9 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
-            scrollDownToAndFindText("5 of 7 selected")
-            findTextAndClick("5 of 7 selected")
+            scrollDownToAndFindText("Body measurements")
+            findObject(By.scrollable(true)).scroll(Direction.DOWN, 0.5f)
+            findTextAndClick("Body measurements")
             scrollDownToAndFindText("Body fat")
             findTextAndClick("Body fat")
             clickOnDescAndWaitForNewWindow("Navigate up")
@@ -91,8 +93,9 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
-            scrollDownToAndFindText("7 of 7 selected")
-            findTextAndClick("7 of 7 selected")
+            scrollDownToAndFindText("Body measurements")
+            findObject(By.scrollable(true)).scroll(Direction.DOWN, 0.5f)
+            findTextAndClick("Body measurements")
             scrollDownToAndFindText("Body fat")
             findTextAndClick("Body fat")
             clickOnDescAndWaitForNewWindow("Navigate up")
@@ -113,8 +116,9 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
-            scrollDownToAndFindText("5 of 7 selected")
-            val preferenceRow = findObject(By.hasDescendant(By.text("5 of 7 selected")))
+            scrollDownToAndFindText("Body measurements")
+            findObject(By.scrollable(true)).scroll(Direction.DOWN, 0.5f)
+            val preferenceRow = findObject(By.hasDescendant(By.text("Body measurements")))
             val switchWidget = preferenceRow.parent.findObject(By.checkable(true))
             switchWidget.click()
             clickOnDescAndWaitForNewWindow("Navigate up")
@@ -135,8 +139,9 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
-            scrollDownToAndFindText("7 of 7 selected")
-            val preferenceRow = findObject(By.hasDescendant(By.text("7 of 7 selected")))
+            scrollDownToAndFindText("Body measurements")
+            findObject(By.scrollable(true)).scroll(Direction.DOWN, 0.5f)
+            val preferenceRow = findObject(By.hasDescendant(By.text("Body measurements")))
             val switchWidget = preferenceRow.parent.findObject(By.checkable(true))
             switchWidget.click()
             clickOnDescAndWaitForNewWindow("Navigate up")

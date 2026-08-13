@@ -16,7 +16,7 @@
 
 package com.android.server.healthconnect;
 
-import static com.android.healthfitness.flags.Flags.FLAG_ENABLE_HARDWARE_SUPPORT_CHECK;
+import static com.android.healthfitness.beta.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX;
 import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationJob.ONBOARDING_NOTIFICATION_JOB_NAMESPACE;
@@ -205,8 +205,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOn_autoDeviceNotSupported_doesNotStartListeners() {
+    public void onStart_autoDeviceNotSupported_doesNotStartListeners() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(true);
         HealthConnectInjector injector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
@@ -226,8 +225,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOn_tvDeviceNotSupported_doesNotStartListeners() {
+    public void onStart_tvDeviceNotSupported_doesNotStartListeners() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(true);
         HealthConnectInjector injector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
@@ -247,8 +245,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOn_embeddedDeviceNotSupported_doesNotStartListeners() {
+    public void onStart_embeddedDeviceNotSupported_doesNotStartListeners() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)).thenReturn(true);
         HealthConnectInjector injector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
@@ -268,8 +265,8 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOn_pcDeviceNotSupported_doesNotStartListeners() {
+    @DisableFlags({FLAG_DEVICE_UTILS_PROFILE_FIX})
+    public void onStart_pcDeviceProfileFixOff_doesNotStartListeners() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_PC)).thenReturn(true);
         HealthConnectInjector injector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
@@ -289,8 +286,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOn_deviceSupported_startsListeners() {
+    public void onStart_deviceSupported_startsListeners() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(false);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(false);
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)).thenReturn(false);
@@ -313,56 +309,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @DisableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOff_deviceNotSupported_stillStartsListeners() {
-        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE))
-                .thenReturn(true); // Device NOT supported
-
-        HealthConnectInjector injector =
-                HealthConnectInjectorImpl.newBuilderForTest(mContext)
-                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
-                        .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
-
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
-        service.onStart();
-
-        // Verification: Listeners SHOULD start because the flag is OFF
-        verify(orchestrator).registerBroadcastReceiver(mContext);
-    }
-
-    @Test
-    @DisableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onStart_flagOff_deviceSupported_startsListeners() {
-        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE))
-                .thenReturn(false); // Device supported
-
-        HealthConnectInjector injector =
-                HealthConnectInjectorImpl.newBuilderForTest(mContext)
-                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
-                        .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
-
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
-        service.onStart();
-
-        // Verification: Listeners SHOULD start because the flag is OFF
-        verify(orchestrator).registerBroadcastReceiver(mContext);
-    }
-
-    @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onUserUnlocked_flagOn_deviceNotSupported_noOps() {
+    public void onUserUnlocked_deviceNotSupported_noOps() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(true);
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
 
@@ -372,8 +319,7 @@ public class HealthConnectManagerServiceTest {
     }
 
     @Test
-    @EnableFlags({FLAG_ENABLE_HARDWARE_SUPPORT_CHECK})
-    public void onUserSwitching_flagOn_deviceNotSupported_noOps() {
+    public void onUserSwitching_deviceNotSupported_noOps() {
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)).thenReturn(true);
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
 

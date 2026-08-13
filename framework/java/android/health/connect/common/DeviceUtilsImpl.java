@@ -21,6 +21,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.UserManager;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.modules.utils.build.SdkLevel;
 
 /** Implementation of {@link DeviceUtils}. */
@@ -29,7 +30,10 @@ public class DeviceUtilsImpl implements DeviceUtils {
 
     @Override
     public boolean isHealthConnectFullyAvailable(Context context) {
-        return isHardwareSupported(context) && !isWatch(context) && !isProfile(context);
+        return isHardwareSupported(context)
+                && !isWatch(context)
+                && !isPc(context)
+                && !isProfile(context);
     }
 
     @Override
@@ -62,13 +66,28 @@ public class DeviceUtilsImpl implements DeviceUtils {
 
     private boolean isHardwareSupported(Context context) {
         PackageManager pm = context.getPackageManager();
-        return !pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_PC);
+
+        // These platforms are never supported.
+        if (pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
+                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                || pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)) {
+            return false;
+        }
+
+        // For PCs, support depends on the profile fix flag.
+        if (pm.hasSystemFeature(PackageManager.FEATURE_PC)) {
+            return Flags.deviceUtilsProfileFix();
+        }
+
+        // All other platforms are supported.
+        return true;
     }
 
     private boolean isWatch(Context context) {
         return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
+    }
+
+    private boolean isPc(Context context) {
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_PC);
     }
 }

@@ -22,6 +22,7 @@ import android.os.UserManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.modules.utils.build.SdkLevel;
 
 /**
@@ -53,7 +54,10 @@ public class DeviceSupportUtils {
 
     /** Returns true if HealthConnect is fully supported using information from this context. */
     public static boolean isHealthConnectFullySupported(Context context) {
-        return isHardwareSupported(context) && !isWatch(context) && !isProfile(context);
+        return isHardwareSupported(context)
+                && !isWatch(context)
+                && !isPc(context)
+                && !isProfile(context);
     }
 
     /** Returns true if the current user is a profile. */
@@ -75,10 +79,21 @@ public class DeviceSupportUtils {
 
     private static boolean isHardwareSupported(Context context) {
         PackageManager pm = context.getPackageManager();
-        return !pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-                && !pm.hasSystemFeature(PackageManager.FEATURE_PC);
+
+        // These platforms are never supported.
+        if (pm.hasSystemFeature(PackageManager.FEATURE_EMBEDDED)
+                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                || pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)) {
+            return false;
+        }
+
+        // For PCs, support depends on the profile fix flag.
+        if (pm.hasSystemFeature(PackageManager.FEATURE_PC)) {
+            return Flags.deviceUtilsProfileFix();
+        }
+
+        // All other platforms are supported.
+        return true;
     }
 
     /** Returns true if this device is a watch. */
@@ -89,5 +104,15 @@ public class DeviceSupportUtils {
     /** Returns true if this device is a watch. */
     public static boolean isWatch(Context context) {
         return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WATCH);
+    }
+
+    /** Returns true if this device is a PC. */
+    public static boolean isPc() {
+        return isPc(ApplicationProvider.getApplicationContext());
+    }
+
+    /** Returns true if this device is a PC. */
+    public static boolean isPc(Context context) {
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_PC);
     }
 }
