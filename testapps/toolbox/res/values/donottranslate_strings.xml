@@ -25,6 +25,7 @@
     <!-- Home Screen -->
     <string name="request_data_type_permissions">Request Data Type Permissions</string>
     <string name="launch_health_connect">Launch Health Connect</string>
+    <string name="launch_and_highlight_app">Highlight App in Health Connect</string>
     <string name="request_route">Request Route</string>
     <string name="insert_update_data">Insert / Update Data</string>
     <string name="insert_session">Insert Session</string>

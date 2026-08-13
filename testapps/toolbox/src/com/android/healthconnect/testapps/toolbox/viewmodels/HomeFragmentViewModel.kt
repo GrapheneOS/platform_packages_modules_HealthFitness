@@ -72,8 +72,12 @@ class HomeFragmentViewModel : ViewModel() {
         mode: Int = MatchmakingRequest.MATCHMAKING_MODE_DISCOVER_WRITERS,
     ): Intent {
         val request = MatchmakingRequest.Builder().addRecordTypes(emptySet())
-        if (matchmakingReads()) {
-            request.setMatchmakingMode(mode)
+        try {
+            if (matchmakingReads()) {
+                request.setMatchmakingMode(mode)
+            }
+        } catch (e: Throwable) {
+            // Flag not present on current runtime framework-healthfitness jar
         }
         return manager.createMatchmakingIntent(request.build())
     }
