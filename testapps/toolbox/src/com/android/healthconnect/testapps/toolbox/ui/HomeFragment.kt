@@ -119,6 +119,9 @@ class HomeFragment : Fragment() {
         view.requireViewById<Button>(R.id.launch_health_connect_button).setOnClickListener {
             launchHealthConnect()
         }
+        view.requireViewById<Button>(R.id.launch_and_highlight_app_button).setOnClickListener {
+            launchHealthConnectAndHighlightApp()
+        }
         view.requireViewById<Button>(R.id.permissions_request_button).setOnClickListener {
             goToPermissionsRequestScreen()
         }
@@ -253,6 +256,15 @@ class HomeFragment : Fragment() {
     private fun launchHealthConnect() {
         val intent = Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        startActivity(intent)
+    }
+
+    private fun launchHealthConnectAndHighlightApp() {
+        val intent =
+            Intent(HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS).apply {
+                putExtra(Intent.EXTRA_PACKAGE_NAME, requireContext().packageName)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
         startActivity(intent)
     }
 

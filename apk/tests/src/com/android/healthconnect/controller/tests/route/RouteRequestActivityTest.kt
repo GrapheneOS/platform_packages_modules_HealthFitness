@@ -412,23 +412,19 @@ class RouteRequestActivityTest {
             verify(healthConnectLogger)
                 .logInteraction(RouteRequestElement.EXERCISE_ROUTE_DIALOG_INFORMATION_BUTTON)
 
-            onView(withText("Exercise routes include location information"))
+            onView(withText(R.string.request_route_info_header_title))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Who can see this data?"))
+            onView(withText(R.string.request_route_info_who_can_see_data_title))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Only apps you allow to access your exercise routes"))
+            onView(withText(R.string.request_route_info_who_can_see_data_summary))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("How can I manage access?"))
+            onView(withText(R.string.request_route_info_access_management_title))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "You can manage app access to exercise routes in Health Connect settings"
-                    )
-                )
+            onView(withText(R.string.request_route_info_access_management_summary))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             verify(healthConnectLogger)

@@ -255,8 +255,12 @@ class GeneralUtils {
         ): MatchmakingResponse {
             return suspendCancellableCoroutine { continuation ->
                 val request = MatchmakingRequest.Builder()
-                if (matchmakingReads()) {
-                    request.setMatchmakingMode(mode)
+                try {
+                    if (matchmakingReads()) {
+                        request.setMatchmakingMode(mode)
+                    }
+                } catch (e: Throwable) {
+                    // Flag not present on current runtime framework-healthfitness jar
                 }
                 manager.isMatchmakingPossible(
                     request.build(),
