@@ -292,21 +292,27 @@ object UiTestUtils {
         scrollable.flingToEnd(Integer.MAX_VALUE)
     }
 
-    fun scrollDownTo(selector: BySelector) {
-        val scrollable =
-            UiAutomatorUtils2.waitFindObjectOrNull(
-                By.scrollable(true),
-                FIND_OBJECT_TIMEOUT.toMillis(),
-            )
+    private fun scrollToDirection(selector: BySelector, direction: Direction) {
+        waitFor("scroll ${direction.name.lowercase()} to $selector", WAIT_TIMEOUT) {
+            if (findObjectOrNull(selector, Duration.ZERO) != null) {
+                return@waitFor true
+            }
 
-        scrollable?.scrollUntil(Direction.DOWN, Until.findObject(selector))
-        findObject(selector)
+            val scrollable =
+                UiAutomatorUtils2.waitFindObjectOrNull(
+                    By.scrollable(true),
+                    FIND_OBJECT_TIMEOUT.toMillis(),
+                )
+
+            scrollable?.scrollUntil(direction, Until.findObject(selector))
+
+            findObjectOrNull(selector, Duration.ZERO) != null
+        }
     }
 
-    fun scrollUpTo(selector: BySelector) {
-        UiAutomatorUtils2.waitFindObject(By.scrollable(true))
-            .scrollUntil(Direction.UP, Until.findObject(selector))
-    }
+    fun scrollDownTo(selector: BySelector) = scrollToDirection(selector, Direction.DOWN)
+
+    fun scrollUpTo(selector: BySelector) = scrollToDirection(selector, Direction.UP)
 
     fun scrollUpToAndFindText(text: String) {
         scrollUpTo(By.text(text))
@@ -314,24 +320,8 @@ object UiTestUtils {
     }
 
     fun scrollDownToAndClick(selector: BySelector) {
-        try {
-            waitDisplayed(selector) { it.click() }
-        } catch (e: Exception) {
-            val scrollable = UiAutomatorUtils2.getUiDevice().findObject(By.scrollable(true))
-
-            if (scrollable == null) {
-                throw objectNotFoundExceptionWithDump(
-                    "Scrollable not found while trying to find $selector"
-                )
-            }
-
-            val obj = scrollable.scrollUntil(Direction.DOWN, Until.findObject(selector))
-
-            findObject(selector)
-
-            obj.click()
-        }
-        UiAutomatorUtils2.getUiDevice().waitForIdle()
+        scrollDownTo(selector)
+        findObjectAndClick(selector)
     }
 
     fun scrollDownToAndFindText(text: String) {
