@@ -44,6 +44,15 @@
             android:text="@string/launch_health_connect" />
 
         <Button
+            android:id="@+id/launch_and_highlight_app_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:minWidth="250dp"
+            android:text="@string/launch_and_highlight_app" />
+
+        <Button
             android:id="@+id/permissions_request_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

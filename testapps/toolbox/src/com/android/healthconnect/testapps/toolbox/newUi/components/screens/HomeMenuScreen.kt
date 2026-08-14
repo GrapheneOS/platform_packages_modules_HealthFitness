@@ -15,6 +15,8 @@
  */
 package com.android.healthconnect.testapps.toolbox.newUi.components.screens
 
+import android.content.Intent
+import android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.healthconnect.testapps.toolbox.R
@@ -36,6 +39,7 @@ import com.android.healthconnect.testapps.toolbox.newUi.components.shared.Header
 /** Entry point for screens that use Jetpack Compose. */
 @Composable
 fun HomeMenuScreen(modifier: Modifier = Modifier, onNavigateToDataTypeListScreen: () -> Unit) {
+    val context = LocalContext.current
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -51,6 +55,17 @@ fun HomeMenuScreen(modifier: Modifier = Modifier, onNavigateToDataTypeListScreen
             HomeMenuButton(
                 onClick = { onNavigateToDataTypeListScreen() },
                 text = stringResource(id = R.string.read_data),
+            )
+            HomeMenuButton(
+                onClick = {
+                    val intent =
+                        Intent(ACTION_SHOW_HEALTH_PERMISSIONS).apply {
+                            putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                    context.startActivity(intent)
+                },
+                text = stringResource(id = R.string.launch_and_highlight_app),
             )
         }
     }
