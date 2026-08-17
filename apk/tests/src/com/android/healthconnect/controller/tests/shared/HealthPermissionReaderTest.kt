@@ -991,7 +991,7 @@ class HealthPermissionReaderTest {
     }
 
     private fun String.toHealthPermission(): HealthPermission {
-        return HealthPermission.fromPermissionString(this)
+        return HealthPermission.fromPermissionStringOrNull(this)!!
     }
 
     private fun clearFlag(app: String, permission: String, flag: Int) {

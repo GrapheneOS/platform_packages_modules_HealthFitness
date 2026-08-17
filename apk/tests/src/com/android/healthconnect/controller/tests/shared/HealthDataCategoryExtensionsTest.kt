@@ -118,7 +118,7 @@ class HealthDataCategoryExtensionsTest {
                 isAdditionalPermission(perm) || isMedicalPermission(perm)
             }
         for (permissionString in allFitnessPermissions) {
-            val fitnessPermission = FitnessPermission.fromPermissionString(permissionString)
+            val fitnessPermission = FitnessPermission.fromPermissionStringOrNull(permissionString)!!
 
             assertWithMessage(permissionString)
                 .that(
@@ -137,7 +137,7 @@ class HealthDataCategoryExtensionsTest {
                 isAdditionalPermission(perm) || isFitnessPermission(perm)
             }
         for (permissionString in allMedicalsPermissions) {
-            val medicalPermission = MedicalPermission.fromPermissionString(permissionString)
+            val medicalPermission = MedicalPermission.fromPermissionStringOrNull(permissionString)!!
             assertThat(
                     MEDICAL.healthPermissionTypes()
                         .contains(medicalPermission.medicalPermissionType)

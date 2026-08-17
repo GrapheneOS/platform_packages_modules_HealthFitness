@@ -46,7 +46,7 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.permissions.request.FitnessPermissionsFragment
 import com.android.healthconnect.controller.permissions.request.FitnessScreenState
@@ -125,9 +125,15 @@ class FitnessPermissionsFragmentTest {
                 context.getDrawable(R.drawable.health_connect_logo),
             )
         fitnessReadPermissions =
-            listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_SLEEP))
+            listOf(
+                fromPermissionStringOrNull(READ_STEPS)!!,
+                fromPermissionStringOrNull(READ_SLEEP)!!,
+            )
         fitnessWritePermissions =
-            listOf(fromPermissionString(WRITE_HEART_RATE), fromPermissionString(WRITE_HYDRATION))
+            listOf(
+                fromPermissionStringOrNull(WRITE_HEART_RATE)!!,
+                fromPermissionStringOrNull(WRITE_HYDRATION)!!,
+            )
         fitnessReadWritePermissions = fitnessReadPermissions + fitnessWritePermissions
         mockExpandedDataCategoryPreferenceKeys =
             MutableLiveData(
@@ -714,7 +720,7 @@ class FitnessPermissionsFragmentTest {
             )
         }
         whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(HealthPermission.fromPermissionString(READ_STEPS)))
+            MutableLiveData(setOf(HealthPermission.fromPermissionStringOrNull(READ_STEPS)!!))
         }
 
         launchFragment<FitnessPermissionsFragment>(Bundle()).use {
@@ -732,10 +738,10 @@ class FitnessPermissionsFragmentTest {
                     appMetadata = appMetadata,
                     fitnessPermissions =
                         listOf(
-                            fromPermissionString(READ_STEPS),
-                            fromPermissionString(READ_MINDFULNESS),
-                            fromPermissionString(WRITE_HEART_RATE),
-                            fromPermissionString(WRITE_HYDRATION),
+                            fromPermissionStringOrNull(READ_STEPS)!!,
+                            fromPermissionStringOrNull(READ_MINDFULNESS)!!,
+                            fromPermissionStringOrNull(WRITE_HEART_RATE)!!,
+                            fromPermissionStringOrNull(WRITE_HYDRATION)!!,
                         ),
                 )
             )
@@ -784,7 +790,7 @@ class FitnessPermissionsFragmentTest {
 
     @Test
     fun togglePermissionInCategory_updatesViewModel() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         whenever(viewModel.fitnessScreenState).then {
             MutableLiveData(
                 FitnessScreenState.ShowFitnessReadWrite(
@@ -815,8 +821,8 @@ class FitnessPermissionsFragmentTest {
 
     @Test
     fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_partialPermissionsGranted() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+        val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
         whenever(viewModel.fitnessScreenState).then {
             MutableLiveData(
                 FitnessScreenState.ShowFitnessReadWrite(
@@ -849,8 +855,8 @@ class FitnessPermissionsFragmentTest {
 
     @Test
     fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_allPermissionsGranted() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+        val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
         whenever(viewModel.fitnessScreenState).then {
             MutableLiveData(
                 FitnessScreenState.ShowFitnessReadWrite(
@@ -883,8 +889,8 @@ class FitnessPermissionsFragmentTest {
 
     @Test
     fun permissionGrouping_correctlyDisplaysGrantedPermissionCount_zeroPermissionsGranted() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+        val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
         whenever(viewModel.fitnessScreenState).then {
             MutableLiveData(
                 FitnessScreenState.ShowFitnessReadWrite(
@@ -915,7 +921,7 @@ class FitnessPermissionsFragmentTest {
 
     @Test
     fun toggleCategorySwitch_updatesViewModel() {
-        val activityPermissions = listOf(fromPermissionString(READ_STEPS))
+        val activityPermissions = listOf(fromPermissionStringOrNull(READ_STEPS)!!)
         whenever(viewModel.fitnessScreenState).then {
             MutableLiveData(
                 FitnessScreenState.ShowFitnessReadWrite(
@@ -938,8 +944,8 @@ class FitnessPermissionsFragmentTest {
 
     @Test
     fun toggleIndividualPermission_updatesParentSwitchState() {
-        val stepsPermission = fromPermissionString(READ_STEPS)
-        val distancePermission = fromPermissionString(READ_DISTANCE)
+        val stepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
+        val distancePermission = fromPermissionStringOrNull(READ_DISTANCE)!!
         val activityPermissions = listOf(stepsPermission, distancePermission)
         whenever(viewModel.fitnessScreenState).then {
             MutableLiveData(

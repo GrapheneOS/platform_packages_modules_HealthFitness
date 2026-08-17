@@ -178,7 +178,7 @@ class WearGrantPermissionsActivityTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             // Use a REAL permission object instead of a mock so Compose has actual data to draw
             val realPermission =
-                HealthPermission.fromPermissionString(READ_HEART_RATE)
+                HealthPermission.fromPermissionStringOrNull(READ_HEART_RATE)!!
                     as HealthPermission.FitnessPermission
 
             // Mirror the expected state transition
@@ -203,10 +203,10 @@ class WearGrantPermissionsActivityTest {
     @Test
     fun grantMultipleFitnessPermissions_allowAll_callsUpdateFitnessPermissions() {
         val perm1 =
-            HealthPermission.fromPermissionString(READ_HEART_RATE)
+            HealthPermission.fromPermissionStringOrNull(READ_HEART_RATE)!!
                 as HealthPermission.FitnessPermission
         val perm2 =
-            HealthPermission.fromPermissionString(READ_OXYGEN_SATURATION)
+            HealthPermission.fromPermissionStringOrNull(READ_OXYGEN_SATURATION)!!
                 as HealthPermission.FitnessPermission
         val scenario =
             ActivityScenario.launch<WearGrantPermissionsActivity>(
@@ -246,10 +246,10 @@ class WearGrantPermissionsActivityTest {
     @Test
     fun grantMultipleFitnessPermissions_denyAll_callsUpdateFitnessPermissions() {
         val perm1 =
-            HealthPermission.fromPermissionString(READ_HEART_RATE)
+            HealthPermission.fromPermissionStringOrNull(READ_HEART_RATE)!!
                 as HealthPermission.FitnessPermission
         val perm2 =
-            HealthPermission.fromPermissionString(READ_OXYGEN_SATURATION)
+            HealthPermission.fromPermissionStringOrNull(READ_OXYGEN_SATURATION)!!
                 as HealthPermission.FitnessPermission
         val scenario =
             ActivityScenario.launch<WearGrantPermissionsActivity>(
@@ -289,10 +289,10 @@ class WearGrantPermissionsActivityTest {
     @Test
     fun grantMultipleFitnessPermissions_allowSelected_callsUpdateHealthPermission() {
         val perm1 =
-            HealthPermission.fromPermissionString(READ_HEART_RATE)
+            HealthPermission.fromPermissionStringOrNull(READ_HEART_RATE)!!
                 as HealthPermission.FitnessPermission
         val perm2 =
-            HealthPermission.fromPermissionString(READ_OXYGEN_SATURATION)
+            HealthPermission.fromPermissionStringOrNull(READ_OXYGEN_SATURATION)!!
                 as HealthPermission.FitnessPermission
         val scenario =
             ActivityScenario.launch<WearGrantPermissionsActivity>(

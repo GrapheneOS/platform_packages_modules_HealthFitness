@@ -336,14 +336,13 @@ constructor(
     ) {
         val grantedPermissions = getGrantedHealthPermissionsUseCase.invoke(packageName)
         permissions.forEach { permissionString ->
-            try {
-                val healthPermission = HealthPermission.fromPermissionString(permissionString)
+            val healthPermission = HealthPermission.fromPermissionStringOrNull(permissionString)
+            if (healthPermission != null) {
                 addToRequestedPermissions(grantedPermissions, healthPermission)
-            } catch (exception: IllegalArgumentException) {
+            } else {
                 Log.e(
                     TAG,
                     "Unrecognized health permission string during initial population: $permissionString",
-                    exception,
                 )
             }
         }
@@ -617,12 +616,11 @@ constructor(
                 // Do not show undeclared or invalid permissions
                 .filter { permission -> validPermissions.contains(permission) }
                 .mapNotNull { permissionString ->
-                    try {
-                        HealthPermission.fromPermissionString(permissionString)
-                    } catch (exception: IllegalArgumentException) {
-                        Log.e(TAG, "Unrecognized health exception!", exception)
-                        null
+                    val parsed = HealthPermission.fromPermissionStringOrNull(permissionString)
+                    if (parsed == null) {
+                        Log.e(TAG, "Unrecognized health permission: $permissionString")
                     }
+                    parsed
                 }
                 // Add the requested permissions and their states to requestedPermissions
                 .onEach { permission -> addToRequestedPermissions(grantedPermissions, permission) }

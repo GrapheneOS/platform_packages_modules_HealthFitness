@@ -553,7 +553,7 @@ fun <T> any(type: Class<T>): T = Mockito.any<T>(type)
 
 /** Utility function to turn an array of permission strings to a list of [HealthPermission]s */
 fun Array<String>.toPermissionsList(): List<HealthPermission> {
-    return this.map { HealthPermission.fromPermissionString(it) }.toList()
+    return this.map { HealthPermission.fromPermissionStringOrNull(it)!! }.toList()
 }
 
 // region apps

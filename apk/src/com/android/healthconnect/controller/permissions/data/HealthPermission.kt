@@ -16,7 +16,10 @@
 package com.android.healthconnect.controller.permissions.data
 
 import android.health.connect.HealthPermissions
+import android.util.Log
 import java.io.Serializable
+
+private const val TAG = "HealthPermission"
 
 sealed class HealthPermission : Serializable {
 
@@ -24,32 +27,33 @@ sealed class HealthPermission : Serializable {
         private val additionalPermissions = HealthPermissions.getAllAdditionalPermissions()
         private val medicalPermissions = HealthPermissions.getAllMedicalPermissions()
 
+        @Deprecated(
+            "Use fromPermissionStringOrNull instead",
+            ReplaceWith("fromPermissionStringOrNull(permission)!!"),
+        )
         fun fromPermissionString(permission: String): HealthPermission {
-            return if (permission in additionalPermissions) {
-                AdditionalPermission.fromPermissionString(permission)
-            } else if (permission in medicalPermissions) {
-                MedicalPermission.fromPermissionString(permission)
-            } else {
-                FitnessPermission.fromPermissionString(permission)
+            return fromPermissionStringOrNull(permission)
+                ?: throw IllegalArgumentException("Health permission not supported! $permission")
+        }
+
+        fun fromPermissionStringOrNull(permission: String): HealthPermission? {
+            return when {
+                permission in additionalPermissions ->
+                    AdditionalPermission.fromPermissionStringOrNull(permission)
+                permission in medicalPermissions ->
+                    MedicalPermission.fromPermissionStringOrNull(permission)
+                else -> FitnessPermission.fromPermissionStringOrNull(permission)
             }
         }
 
         fun isFitnessReadPermission(permission: String): Boolean {
-            return try {
-                val healthPermission = fromPermissionString(permission)
-                isFitnessReadPermission(healthPermission)
-            } catch (exception: IllegalArgumentException) {
-                false
-            }
+            val healthPermission = fromPermissionStringOrNull(permission) ?: return false
+            return isFitnessReadPermission(healthPermission)
         }
 
         fun isMedicalReadPermission(permission: String): Boolean {
-            return try {
-                val healthPermission = fromPermissionString(permission)
-                isMedicalReadPermission(healthPermission)
-            } catch (exception: IllegalArgumentException) {
-                false
-            }
+            val healthPermission = fromPermissionStringOrNull(permission) ?: return false
+            return isMedicalReadPermission(healthPermission)
         }
 
         fun isFitnessReadPermission(permission: HealthPermission): Boolean {
@@ -81,11 +85,7 @@ sealed class HealthPermission : Serializable {
         }
 
         fun isFitnessPermission(permission: String): Boolean {
-            return try {
-                fromPermissionString(permission) is FitnessPermission
-            } catch (exception: IllegalArgumentException) {
-                false
-            }
+            return fromPermissionStringOrNull(permission) is FitnessPermission
         }
     }
 
@@ -98,19 +98,38 @@ sealed class HealthPermission : Serializable {
             private const val READ_PERMISSION_PREFIX = "android.permission.health.READ_"
             private const val WRITE_PERMISSION_PREFIX = "android.permission.health.WRITE_"
 
+            @Deprecated(
+                "Use fromPermissionStringOrNull instead",
+                ReplaceWith("fromPermissionStringOrNull(permission)!!"),
+            )
             fun fromPermissionString(permission: String): FitnessPermission {
-                return if (permission.startsWith(READ_PERMISSION_PREFIX)) {
-                    val type =
-                        getHealthPermissionType(permission.substring(READ_PERMISSION_PREFIX.length))
-                    FitnessPermission(type, PermissionsAccessType.READ)
-                } else if (permission.startsWith(WRITE_PERMISSION_PREFIX)) {
-                    val type =
-                        getHealthPermissionType(
-                            permission.substring(WRITE_PERMISSION_PREFIX.length)
-                        )
-                    FitnessPermission(type, PermissionsAccessType.WRITE)
-                } else {
-                    throw IllegalArgumentException("Fitness permission not supported! $permission")
+                return fromPermissionStringOrNull(permission)
+                    ?: throw IllegalArgumentException(
+                        "Fitness permission not supported! $permission"
+                    )
+            }
+
+            fun fromPermissionStringOrNull(permission: String): FitnessPermission? {
+                return try {
+                    if (permission.startsWith(READ_PERMISSION_PREFIX)) {
+                        val type =
+                            getHealthPermissionType(
+                                permission.substring(READ_PERMISSION_PREFIX.length)
+                            )
+                        FitnessPermission(type, PermissionsAccessType.READ)
+                    } else if (permission.startsWith(WRITE_PERMISSION_PREFIX)) {
+                        val type =
+                            getHealthPermissionType(
+                                permission.substring(WRITE_PERMISSION_PREFIX.length)
+                            )
+                        FitnessPermission(type, PermissionsAccessType.WRITE)
+                    } else {
+                        Log.e(TAG, "Fitness permission not supported: $permission")
+                        null
+                    }
+                } catch (exception: IllegalArgumentException) {
+                    Log.e(TAG, "Failed to parse fitness permission: $permission", exception)
+                    null
                 }
             }
 
@@ -131,8 +150,24 @@ sealed class HealthPermission : Serializable {
     data class AdditionalPermission(val additionalPermission: String) : HealthPermission() {
 
         companion object {
-            fun fromPermissionString(permission: String): AdditionalPermission =
-                AdditionalPermission(permission)
+            @Deprecated(
+                "Use fromPermissionStringOrNull instead",
+                ReplaceWith("fromPermissionStringOrNull(permission)!!"),
+            )
+            fun fromPermissionString(permission: String): AdditionalPermission {
+                return fromPermissionStringOrNull(permission)
+                    ?: throw IllegalArgumentException(
+                        "Additional permission not supported! $permission"
+                    )
+            }
+
+            fun fromPermissionStringOrNull(permission: String): AdditionalPermission? =
+                if (permission in additionalPermissions) {
+                    AdditionalPermission(permission)
+                } else {
+                    Log.e(TAG, "Additional permission not supported: $permission")
+                    null
+                }
 
             // Predefined instances for convenience
             val READ_HEALTH_DATA_HISTORY =
@@ -163,17 +198,34 @@ sealed class HealthPermission : Serializable {
             private const val READ_MEDICAL_DATA_PREFIX =
                 "android.permission.health.READ_MEDICAL_DATA_"
 
+            @Deprecated(
+                "Use fromPermissionStringOrNull instead",
+                ReplaceWith("fromPermissionStringOrNull(permission)!!"),
+            )
             fun fromPermissionString(permission: String): MedicalPermission {
-                return if (permission == WRITE_MEDICAL_DATA) {
-                    MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
-                } else if (permission.startsWith(READ_MEDICAL_DATA_PREFIX)) {
-                    val medicalType =
-                        getHealthPermissionType(
-                            permission.substring(READ_MEDICAL_DATA_PREFIX.length)
-                        )
-                    MedicalPermission(medicalType)
-                } else {
-                    throw IllegalArgumentException(" Medical permission not supported! $permission")
+                return fromPermissionStringOrNull(permission)
+                    ?: throw IllegalArgumentException(
+                        "Medical permission not supported! $permission"
+                    )
+            }
+
+            fun fromPermissionStringOrNull(permission: String): MedicalPermission? {
+                return try {
+                    if (permission == WRITE_MEDICAL_DATA) {
+                        MedicalPermission(MedicalPermissionType.ALL_MEDICAL_DATA)
+                    } else if (permission.startsWith(READ_MEDICAL_DATA_PREFIX)) {
+                        val medicalType =
+                            getHealthPermissionType(
+                                permission.substring(READ_MEDICAL_DATA_PREFIX.length)
+                            )
+                        MedicalPermission(medicalType)
+                    } else {
+                        Log.e(TAG, "Medical permission not supported: $permission")
+                        null
+                    }
+                } catch (exception: IllegalArgumentException) {
+                    Log.e(TAG, "Failed to parse medical permission: $permission", exception)
+                    null
                 }
             }
 

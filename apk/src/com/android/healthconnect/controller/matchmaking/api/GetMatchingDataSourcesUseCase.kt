@@ -89,9 +89,9 @@ constructor(
                         MatchmakingAppData(
                             appMetadata,
                             permissions
-                                .map {
-                                    HealthPermission.fromPermissionString(it)
-                                        as HealthPermission.FitnessPermission
+                                .mapNotNull {
+                                    HealthPermission.fromPermissionStringOrNull(it)
+                                        as? HealthPermission.FitnessPermission
                                 }
                                 .toList(),
                         )

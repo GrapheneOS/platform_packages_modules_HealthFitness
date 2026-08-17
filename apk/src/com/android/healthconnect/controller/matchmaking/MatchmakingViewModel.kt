@@ -511,11 +511,7 @@ constructor(
                     healthPermissionManager
                         .getGrantedHealthPermissions(appPackageName)
                         .mapNotNull { permissionString ->
-                            try {
-                                HealthPermission.fromPermissionString(permissionString)
-                            } catch (e: IllegalArgumentException) {
-                                null
-                            }
+                            HealthPermission.fromPermissionStringOrNull(permissionString)
                         }
                         .toSet()
                 val ungrantedPermissions =

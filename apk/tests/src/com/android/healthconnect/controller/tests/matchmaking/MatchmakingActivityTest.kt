@@ -131,8 +131,8 @@ class MatchmakingActivityTest {
                 MatchmakingAppData(
                     AppMetadata(TEST_APP_PACKAGE_NAME, TEST_APP_NAME, null),
                     listOf(
-                        FitnessPermission.fromPermissionString(WRITE_EXERCISE),
-                        FitnessPermission.fromPermissionString(WRITE_STEPS),
+                        FitnessPermission.fromPermissionStringOrNull(WRITE_EXERCISE)!!,
+                        FitnessPermission.fromPermissionStringOrNull(WRITE_STEPS)!!,
                     ),
                 )
             )

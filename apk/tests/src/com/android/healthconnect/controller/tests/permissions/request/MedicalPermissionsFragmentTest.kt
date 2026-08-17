@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.request
 
+import android.content.Context
 import android.health.connect.HealthPermissions.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES
 import android.health.connect.HealthPermissions.READ_MEDICAL_DATA_CONDITIONS
 import android.health.connect.HealthPermissions.READ_MEDICAL_DATA_LABORATORY_RESULTS
@@ -48,7 +49,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.request.MedicalPermissionsFragment
 import com.android.healthconnect.controller.permissions.request.MedicalScreenState
@@ -95,6 +96,7 @@ class MedicalPermissionsFragmentTest {
     val viewModel: RequestPermissionViewModel = mock(RequestPermissionViewModel::class.java)
     @BindValue val healthConnectLogger: HealthConnectLogger = mock(HealthConnectLogger::class.java)
 
+    private lateinit var context: Context
     private lateinit var appMetadata: AppMetadata
     private lateinit var allMedicalReadPermissions: List<MedicalPermission>
     private lateinit var allMedicalWritePermissions: List<MedicalPermission>
@@ -103,30 +105,30 @@ class MedicalPermissionsFragmentTest {
     @Before
     fun setup() {
         hiltRule.inject()
-        val context = getInstrumentation().context
+        context = getInstrumentation().context
         context.setLocale(Locale.US)
         appMetadata =
             AppMetadata(
                 TEST_APP_PACKAGE_NAME,
                 TEST_APP_NAME,
-                context.getDrawable(R.drawable.health_connect_logo),
+                context.getDrawable(R.drawable.health_connect_logo)!!,
             )
         allMedicalReadPermissions =
             listOf(
-                fromPermissionString(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES),
-                fromPermissionString(READ_MEDICAL_DATA_CONDITIONS),
-                fromPermissionString(READ_MEDICAL_DATA_LABORATORY_RESULTS),
-                fromPermissionString(READ_MEDICAL_DATA_MEDICATIONS),
-                fromPermissionString(READ_MEDICAL_DATA_PERSONAL_DETAILS),
-                fromPermissionString(READ_MEDICAL_DATA_PRACTITIONER_DETAILS),
-                fromPermissionString(READ_MEDICAL_DATA_PREGNANCY),
-                fromPermissionString(READ_MEDICAL_DATA_PROCEDURES),
-                fromPermissionString(READ_MEDICAL_DATA_SOCIAL_HISTORY),
-                fromPermissionString(READ_MEDICAL_DATA_VACCINES),
-                fromPermissionString(READ_MEDICAL_DATA_VISITS),
-                fromPermissionString(READ_MEDICAL_DATA_VITAL_SIGNS),
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_CONDITIONS)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_LABORATORY_RESULTS)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_MEDICATIONS)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_PERSONAL_DETAILS)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_PRACTITIONER_DETAILS)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_PREGNANCY)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_PROCEDURES)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_SOCIAL_HISTORY)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VISITS)!!,
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VITAL_SIGNS)!!,
             )
-        allMedicalWritePermissions = listOf(fromPermissionString(WRITE_MEDICAL_DATA))
+        allMedicalWritePermissions = listOf(fromPermissionStringOrNull(WRITE_MEDICAL_DATA)!!)
         allMedicalPermissions = allMedicalReadPermissions + allMedicalWritePermissions
         whenever(viewModel.medicalScreenState).then {
             MutableLiveData(MedicalScreenState.NoMedicalData)
@@ -337,8 +339,8 @@ class MedicalPermissionsFragmentTest {
     fun togglesPermissions_callsUpdatePermissions() {
         val permissions =
             listOf(
-                fromPermissionString(READ_MEDICAL_DATA_VACCINES),
-                fromPermissionString(WRITE_MEDICAL_DATA),
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!,
+                fromPermissionStringOrNull(WRITE_MEDICAL_DATA)!!,
             )
         whenever(viewModel.medicalScreenState).then {
             MutableLiveData(
@@ -368,8 +370,8 @@ class MedicalPermissionsFragmentTest {
     fun allowAllToggleOn_updatesAllPermissions() {
         val permissions =
             listOf(
-                fromPermissionString(READ_MEDICAL_DATA_VACCINES),
-                fromPermissionString(WRITE_MEDICAL_DATA),
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!,
+                fromPermissionStringOrNull(WRITE_MEDICAL_DATA)!!,
             )
         whenever(viewModel.medicalScreenState).then {
             MutableLiveData(
@@ -405,8 +407,8 @@ class MedicalPermissionsFragmentTest {
     fun allowAllToggleOff_updatesAllPermissions() {
         val permissions =
             listOf(
-                fromPermissionString(READ_MEDICAL_DATA_VACCINES),
-                fromPermissionString(WRITE_MEDICAL_DATA),
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!,
+                fromPermissionStringOrNull(WRITE_MEDICAL_DATA)!!,
             )
         whenever(viewModel.medicalScreenState).then {
             MutableLiveData(
@@ -442,8 +444,8 @@ class MedicalPermissionsFragmentTest {
     fun allowButton_noMedicalPermissionsSelected_isDisabled() {
         val permissions =
             listOf(
-                fromPermissionString(READ_MEDICAL_DATA_VACCINES),
-                fromPermissionString(WRITE_MEDICAL_DATA),
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!,
+                fromPermissionStringOrNull(WRITE_MEDICAL_DATA)!!,
             )
         whenever(viewModel.medicalScreenState).then {
             MutableLiveData(
@@ -466,8 +468,8 @@ class MedicalPermissionsFragmentTest {
     fun allowButton_medicalPermissionsSelected_isEnabled() {
         val permissions =
             listOf(
-                fromPermissionString(READ_MEDICAL_DATA_VACCINES),
-                fromPermissionString(WRITE_MEDICAL_DATA),
+                fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!,
+                fromPermissionStringOrNull(WRITE_MEDICAL_DATA)!!,
             )
         whenever(viewModel.medicalScreenState).then {
             MutableLiveData(
@@ -478,7 +480,7 @@ class MedicalPermissionsFragmentTest {
             )
         }
         whenever(viewModel.grantedMedicalPermissions).then {
-            MutableLiveData(setOf(fromPermissionString(READ_MEDICAL_DATA_VACCINES)))
+            MutableLiveData(setOf(fromPermissionStringOrNull(READ_MEDICAL_DATA_VACCINES)!!))
         }
 
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {

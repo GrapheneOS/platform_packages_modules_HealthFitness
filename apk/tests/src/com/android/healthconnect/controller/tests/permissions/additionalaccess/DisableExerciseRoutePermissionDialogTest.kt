@@ -32,7 +32,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.additionalaccess.DisableExerciseRoutePermissionDialog
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel
-import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.shared.Constants
 import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
@@ -93,7 +93,7 @@ class DisableExerciseRoutePermissionDialogTest {
             verify(viewModel)
                 .updatePermission(
                     eq(TEST_APP_PACKAGE_NAME),
-                    eq(fromPermissionString(READ_EXERCISE)),
+                    eq(fromPermissionStringOrNull(READ_EXERCISE)!!),
                     eq(true),
                 )
             verify(viewModel).hideExerciseRoutePermissionDialog()
@@ -111,7 +111,7 @@ class DisableExerciseRoutePermissionDialogTest {
             verify(viewModel)
                 .updateFitnessPermissionsAsync(
                     eq(TEST_APP_PACKAGE_NAME),
-                    eq(listOf(fromPermissionString(READ_EXERCISE))),
+                    eq(listOf(fromPermissionStringOrNull(READ_EXERCISE)!!)),
                     eq(true),
                 )
             verify(viewModel).hideExerciseRoutePermissionDialog()

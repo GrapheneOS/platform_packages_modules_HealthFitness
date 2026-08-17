@@ -56,7 +56,8 @@ class FitnessPermissionStringsTest {
                 isAdditionalPermission(perm) || isMedicalPermission(perm)
             }
         for (permission in allPermissions) {
-            val type = FitnessPermission.fromPermissionString(permission).fitnessPermissionType
+            val type =
+                FitnessPermission.fromPermissionStringOrNull(permission)!!.fitnessPermissionType
             assertThat(FitnessPermissionStrings.fromPermissionType(type)).isNotNull()
         }
     }
