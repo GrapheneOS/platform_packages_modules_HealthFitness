@@ -306,7 +306,7 @@ import java.util.stream.Collectors;
 
 /** IHealthConnectService's implementation */
 @Hide
-final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
+public final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
     private static final String TAG = "HealthConnectService";
     // TODO(b/452607006): Replace this with a formal definition of sensitive data types.
     // TODO(b/455620629): Add data type sensitivity to DataTypeDescriptor.
@@ -380,7 +380,7 @@ final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
 
     private volatile UserHandle mCurrentForegroundUser;
 
-    HealthConnectServiceImpl(
+    public HealthConnectServiceImpl(
             Context context,
             TimeSource timeSource,
             InternalHealthConnectMappings internalHealthConnectMappings,
