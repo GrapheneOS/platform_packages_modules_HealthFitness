@@ -1368,7 +1368,7 @@
     <string name="devices_screen_enabled_devices_header" msgid="1285835574800807742">"Omogućeno"</string>
     <string name="devices_screen_not_enabled_devices_header" msgid="409401860221786612">"Nije omogućeno"</string>
     <string name="devices_this_phone" msgid="2739727630674436885">"Ovaj telefon"</string>
-    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Pristup uređajima"</string>
+    <string name="device_data_provider_screen_title" msgid="5410814335680943850">"Pristup uređaja"</string>
     <string name="manage_device_settings" msgid="5021760675216854323">"Postavke aplikacije <xliff:g id="DDP_NAME">%1$s</xliff:g>"</string>
     <string name="device_data_provider_enabled_types" msgid="4146093570756356467">"Omogućeno: <xliff:g id="ENABLED_TYPES">%1$d</xliff:g> od <xliff:g id="ALL_TYPES">%2$d</xliff:g>"</string>
     <string name="device_type_unknown" msgid="3897304904166713087">"Nepoznato"</string>
