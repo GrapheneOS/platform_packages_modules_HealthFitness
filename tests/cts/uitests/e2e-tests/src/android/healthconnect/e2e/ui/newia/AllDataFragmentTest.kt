@@ -98,7 +98,7 @@ class AllDataFragmentTest : HealthConnectBaseTest() {
             findTextAndClick("Delete")
             waitDisplayed(By.text("Done"), Duration.ofSeconds(3))
             findTextAndClick("Done")
-            findText("No data")
+            waitDisplayed(By.text("No data"))
         }
     }
 
