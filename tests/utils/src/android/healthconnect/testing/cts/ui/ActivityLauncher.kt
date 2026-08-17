@@ -101,8 +101,11 @@ object ActivityLauncher {
         waitForIdle()
         launchActivity()
         waitForIdle()
-        block()
-        pressBack()
-        waitForIdle()
+        try {
+            block()
+        } finally {
+            pressBack()
+            waitForIdle()
+        }
     }
 }
