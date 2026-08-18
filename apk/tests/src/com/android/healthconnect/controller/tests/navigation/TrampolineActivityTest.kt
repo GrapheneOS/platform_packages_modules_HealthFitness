@@ -29,6 +29,8 @@ import android.health.connect.HealthConnectManager.ACTION_SYNC_MORE_APPS
 import android.health.connect.HealthDataCategory
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MediatorLiveData
@@ -73,6 +75,7 @@ import com.android.healthconnect.controller.tests.utils.checkTextIsDisplayed
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
+import com.android.healthfitness.beta.Flags.FLAG_SHOW_HEALTH_PERMISSIONS
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -296,7 +299,24 @@ class TrampolineActivityTest {
     }
 
     @Test
-    fun showHealthPermissionsIntent_launchesMainActivity() = runTest {
+    @EnableFlags(FLAG_SHOW_HEALTH_PERMISSIONS)
+    fun showHealthPermissionsIntent_flagEnabled_launchesConnectedApps() = runTest {
+        (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
+
+        launchActivityForResult<TrampolineActivity>(
+                createStartIntent(
+                    android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS
+                )
+            )
+            .use {
+                onIdle()
+                checkTextIsDisplayed(TEST_APP.appName)
+            }
+    }
+
+    @Test
+    @DisableFlags(FLAG_SHOW_HEALTH_PERMISSIONS)
+    fun showHealthPermissionsIntent_flagDisabled_launchesHome() = runTest {
         (deviceUtils as FakeDeviceUtils).setHealthConnectFullyAvailable(true)
 
         launchActivityForResult<TrampolineActivity>(

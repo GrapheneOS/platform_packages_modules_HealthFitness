@@ -15,13 +15,16 @@
  */
 package com.android.healthconnect.controller
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.viewModels
+import androidx.annotation.VisibleForTesting
 import androidx.navigation.findNavController
 import com.android.healthconnect.controller.migration.MigrationActivity.Companion.maybeRedirectToMigrationActivity
 import com.android.healthconnect.controller.migration.MigrationViewModel
 import com.android.healthconnect.controller.navigation.DestinationChangedListener
+import com.android.healthconnect.controller.permissions.connectedapps.ConnectedAppsFragment
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.widget.SettingsThemeHelper
@@ -53,6 +56,41 @@ class MainActivity : Hilt_MainActivity() {
         migrationViewModel.migrationState.observe(this) { migrationState ->
             if (migrationState is MigrationViewModel.MigrationFragmentState.WithData) {
                 maybeRedirectToMigrationActivity(this, migrationState.migrationRestoreState)
+            }
+        }
+
+        window.decorView.post { handleIntent(intent) }
+    }
+
+    @VisibleForTesting
+    public override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        window.decorView.post { handleIntent(intent) }
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        val packageName = intent?.getStringExtra(Intent.EXTRA_PACKAGE_NAME)
+        if (packageName.isNullOrEmpty()) return
+
+        val navController = findNavController(R.id.nav_host_fragment)
+        navController.popBackStack(R.id.connectedAppsFragment, false)
+
+        if (navController.currentDestination?.id == R.id.connectedAppsFragment) {
+            val fragment =
+                supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment)
+                    ?.childFragmentManager
+                    ?.primaryNavigationFragment
+            if (fragment is ConnectedAppsFragment) {
+                fragment.highlightAppRow(packageName)
+            }
+        } else {
+            val args = Bundle().apply { putString(Intent.EXTRA_PACKAGE_NAME, packageName) }
+            try {
+                navController.navigate(R.id.action_newHomeFragment_to_connectedAppsFragment, args)
+            } catch (e: Exception) {
+                navController.navigate(R.id.connected_apps_nav_graph, args)
             }
         }
     }

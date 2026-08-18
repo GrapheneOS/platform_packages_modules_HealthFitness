@@ -10,6 +10,11 @@
         android:id="@+id/connectedAppsFragment"
         android:name="com.android.healthconnect.controller.permissions.connectedapps.ConnectedAppsFragment"
         android:label="@string/connected_apps_title">
+        <argument
+            android:name="android.intent.extra.PACKAGE_NAME"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
         <action
             android:id="@+id/action_connectedApps_to_helpAndFeedback"
             app:destination="@id/helpAndFeedbackFragment" />

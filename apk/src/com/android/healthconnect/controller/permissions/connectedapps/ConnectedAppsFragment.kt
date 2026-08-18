@@ -15,10 +15,14 @@
  */
 package com.android.healthconnect.controller.permissions.connectedapps
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.os.Bundle
+import android.provider.Settings
 import android.view.MenuItem
 import android.view.View
 import android.widget.CheckBox
@@ -26,12 +30,15 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commitNow
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceScreen
 import androidx.recyclerview.widget.RecyclerView
 import com.android.healthconnect.controller.R
@@ -175,6 +182,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
         super.onViewCreated(view, savedInstanceState)
         observeConnectedApps()
         observeRevokeAllAppsPermissions()
+        observeAlertDialogActive()
 
         deletionViewModel.connectedAppsReloadNeeded.observe(viewLifecycleOwner) { isReloadNeeded ->
             if (isReloadNeeded) {
@@ -184,8 +192,22 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
         }
     }
 
+    private fun observeAlertDialogActive() {
+        viewModel.alertDialogActive?.observe(viewLifecycleOwner) { state ->
+            if (::removeAllAppsDialog.isInitialized) {
+                if (state) {
+                    removeAllAppsDialog.show()
+                } else {
+                    if (removeAllAppsDialog.isShowing) {
+                        removeAllAppsDialog.dismiss()
+                    }
+                }
+            }
+        }
+    }
+
     private fun observeRevokeAllAppsPermissions() {
-        viewModel.disconnectAllState.observe(viewLifecycleOwner) { state ->
+        viewModel.disconnectAllState?.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is DisconnectAllState.Loading -> {
                     showLoadingDialog()
@@ -198,11 +220,11 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
     }
 
     private fun observeConnectedApps() {
-        viewModel.connectedApps.observe(viewLifecycleOwner) { connectedApps ->
+        viewModel.connectedApps?.observe(viewLifecycleOwner) { connectedApps ->
             clearAllCategories()
             rebuildMenu(
                 hasApps = connectedApps.isNotEmpty(),
-                isShowingSystem = viewModel.showSystemApps.value ?: true,
+                isShowingSystem = viewModel.showSystemApps?.value ?: true,
             )
             if (connectedApps.isEmpty()) {
                 setUpEmptyState()
@@ -243,20 +265,180 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                 updateDeniedApps(notAllowedApps)
                 updateInactiveApps(connectedAppsGroup[INACTIVE].orEmpty())
                 updateNeedUpdateApps(needUpdateApps)
-
-                viewModel.alertDialogActive.observe(viewLifecycleOwner) { state ->
-                    if (state) {
-                        removeAllAppsDialog.show()
-                    } else {
-                        if (removeAllAppsDialog.isShowing) {
-                            removeAllAppsDialog.dismiss()
-                        }
-                    }
-                }
             }
             // TODO(b/408544815)
             adapter.notifyDataSetChanged()
+
+            maybeHighlightAppRow()
         }
+    }
+
+    /**
+     * Checks whether an intent or fragment argument requested a specific package row highlight and
+     * triggers it once per session if not previously highlighted.
+     */
+    private fun maybeHighlightAppRow() {
+        if (viewModel.hasHighlightedAppRow) return
+        val packageName = arguments?.getString(EXTRA_PACKAGE_NAME)
+        if (packageName.isNullOrEmpty()) return
+
+        if (highlightAppRow(packageName)) {
+            viewModel.hasHighlightedAppRow = true
+        }
+    }
+
+    /**
+     * Locates the preference item corresponding to [packageName], scrolls to its view holder if
+     * off-screen, and runs the background pulse highlight animation.
+     */
+    fun highlightAppRow(packageName: String): Boolean {
+        val preference = findPreference<Preference>(packageName) ?: return false
+        scrollToPreference(preference)
+        if (!isAnimatorEnabled()) return true
+
+        val (colorAccent, colorSurface) = getThemeHighlightColors()
+        val highlightColor = ColorUtils.setAlphaComponent(colorAccent, (255 * 0.26f).toInt())
+
+        listView.post {
+            val adapter = listView.adapter ?: return@post
+            val position =
+                (adapter as? PreferenceGroupAdapter)?.getPreferenceAdapterPosition(preference) ?: -1
+            if (position == -1) return@post
+
+            val viewHolder = listView.findViewHolderForAdapterPosition(position)
+            if (viewHolder != null) {
+                animatePreferenceHighlight(viewHolder, colorSurface, highlightColor)
+            } else {
+                val scrollListener =
+                    object : RecyclerView.OnScrollListener() {
+                        override fun onScrollStateChanged(
+                            recyclerView: RecyclerView,
+                            newState: Int,
+                        ) {
+                            if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                                recyclerView.removeOnScrollListener(this)
+                                val idleVh = recyclerView.findViewHolderForAdapterPosition(position)
+                                if (idleVh != null) {
+                                    animatePreferenceHighlight(idleVh, colorSurface, highlightColor)
+                                }
+                            }
+                        }
+                    }
+                listView.addOnScrollListener(scrollListener)
+                listView.postDelayed(
+                    {
+                        listView.removeOnScrollListener(scrollListener)
+                        val delayedVh = listView.findViewHolderForAdapterPosition(position)
+                        if (delayedVh != null) {
+                            animatePreferenceHighlight(delayedVh, colorSurface, highlightColor)
+                        }
+                    },
+                    500L,
+                )
+            }
+        }
+        return true
+    }
+
+    @VisibleForTesting var animatorEnabledOverride: Boolean? = null
+
+    /** Returns true if global system duration scale allows view animations. */
+    private fun isAnimatorEnabled(): Boolean {
+        animatorEnabledOverride?.let {
+            return it
+        }
+        val durationScale =
+            Settings.Global.getFloat(
+                requireContext().contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1.0f,
+            )
+        return durationScale != 0.0f
+    }
+
+    /** Resolves active theme accent color and background surface color. */
+    @VisibleForTesting
+    fun getThemeHighlightColors(): Pair<Int, Int> {
+        val typedArray =
+            requireContext()
+                .obtainStyledAttributes(
+                    intArrayOf(
+                        android.R.attr.colorAccent,
+                        com.google.android.material.R.attr.colorSurface,
+                    )
+                )
+        val colorAccent = typedArray.getColor(0, android.graphics.Color.BLUE)
+        val colorSurface = typedArray.getColor(1, android.graphics.Color.TRANSPARENT)
+        typedArray.recycle()
+        return Pair(colorAccent, colorSurface)
+    }
+
+    /**
+     * Animates the target preference row background color filter through a quick pulse attention
+     * flash and a delayed fade out back to the default surface color.
+     */
+    @VisibleForTesting
+    fun animatePreferenceHighlight(
+        vh: RecyclerView.ViewHolder,
+        colorSurface: Int,
+        highlightColor: Int,
+    ) {
+        val background = vh.itemView.background
+
+        fun applyColor(color: Int) {
+            if (background != null) {
+                background.colorFilter =
+                    android.graphics.PorterDuffColorFilter(
+                        color,
+                        android.graphics.PorterDuff.Mode.SRC_ATOP,
+                    )
+            } else {
+                vh.itemView.setBackgroundColor(color)
+            }
+        }
+
+        ValueAnimator.ofObject(android.animation.ArgbEvaluator(), colorSurface, highlightColor)
+            .apply {
+                duration = 200L
+                repeatCount = 4
+                repeatMode = ValueAnimator.REVERSE
+                addUpdateListener { animator -> applyColor(animator.animatedValue as Int) }
+                addListener(
+                    object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) {
+                            applyColor(highlightColor)
+
+                            vh.itemView.postDelayed(
+                                {
+                                    ValueAnimator.ofObject(
+                                            android.animation.ArgbEvaluator(),
+                                            highlightColor,
+                                            colorSurface,
+                                        )
+                                        .apply {
+                                            duration = 500L
+                                            addUpdateListener { fadeOutAnimator ->
+                                                applyColor(fadeOutAnimator.animatedValue as Int)
+                                            }
+                                            addListener(
+                                                object : AnimatorListenerAdapter() {
+                                                    override fun onAnimationEnd(
+                                                        animation: Animator
+                                                    ) {
+                                                        background?.clearColorFilter()
+                                                    }
+                                                }
+                                            )
+                                            start()
+                                        }
+                                },
+                                2000L,
+                            )
+                        }
+                    }
+                )
+                start()
+            }
     }
 
     private fun updateInactiveApps(appsList: List<ConnectedAppMetadata>) {
@@ -391,6 +573,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
         onClick: (() -> Unit)? = null,
     ): HealthAppPreference {
         return HealthAppPreference(requireContext(), app.appMetadata).also {
+            it.key = app.appMetadata.packageName
             if (app.status == ALLOWED) {
                 it.logName = AppPermissionsElement.CONNECTED_APP_BUTTON
             } else if (app.status == DENIED) {
@@ -636,7 +819,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                 .apply {
                     setOnShowListener {
                         checkBox.setOnCheckedChangeListener(null)
-                        checkBox.isChecked = viewModel.alertDialogCheckBoxChecked.value ?: false
+                        checkBox.isChecked = viewModel.alertDialogCheckBoxChecked?.value ?: false
                         checkBox.setOnCheckedChangeListener { _, isChecked ->
                             viewModel.setAlertDialogCheckBoxChecked(isChecked)
                             logger.logInteraction(
@@ -649,7 +832,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
     }
 
     private fun updateShowSystem() {
-        val isShowingSystem = viewModel.showSystemApps.value ?: false
+        val isShowingSystem = viewModel.showSystemApps?.value ?: false
         val willBeShowingSystem = !isShowingSystem
         rebuildMenu(viewModel.connectedApps.value?.isNotEmpty() ?: false, willBeShowingSystem)
         viewModel.setShowSystemApps(willBeShowingSystem)
