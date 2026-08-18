@@ -47,10 +47,7 @@ class BottomSheetIdlingResource(private val activity: FragmentActivity, private 
                         bottomSheetBehavior?.addBottomSheetCallback(
                             object : BottomSheetBehavior.BottomSheetCallback() {
                                 override fun onStateChanged(bottomSheet: View, newState: Int) {
-                                    isIdle =
-                                        (newState == BottomSheetBehavior.STATE_EXPANDED ||
-                                            (newState != BottomSheetBehavior.STATE_DRAGGING &&
-                                                newState != BottomSheetBehavior.STATE_SETTLING))
+                                    isIdle = newState == BottomSheetBehavior.STATE_EXPANDED
                                     if (isIdle) {
                                         resourceCallback?.onTransitionToIdle()
                                     }
@@ -66,9 +63,7 @@ class BottomSheetIdlingResource(private val activity: FragmentActivity, private 
 
         isIdle =
             bottomSheetBehavior != null &&
-                (bottomSheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED ||
-                    (bottomSheetBehavior?.state != BottomSheetBehavior.STATE_DRAGGING &&
-                        bottomSheetBehavior?.state != BottomSheetBehavior.STATE_SETTLING))
+                bottomSheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED
 
         if (isIdle) {
             resourceCallback?.onTransitionToIdle()
