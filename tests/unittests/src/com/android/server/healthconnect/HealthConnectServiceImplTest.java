@@ -557,6 +557,61 @@ public class HealthConnectServiceImplTest {
                         mServiceContext, mUserHandle, null, mEnvironmentDataDir.getRoot());
         DeviceDataSourceHelper deviceDataSourceHelper = new FakeSerialDeviceDataSourceHelper();
 
+        HealthConnectInjector tempInjector =
+                HealthConnectInjectorImpl.newBuilderForTest(mServiceContext)
+                        .setPreferenceHelper(mPreferenceHelper)
+                        .setPreferencesManager(mPreferencesManager)
+                        .setHealthDataCategoryPriorityHelper(mHealthDataCategoryPriorityHelper)
+                        .setHealthPermissionIntentAppsTracker(mPermissionIntentAppsTracker)
+                        .setHealthConnectPermissionHelper(mHealthConnectPermissionHelper)
+                        .setFirstGrantTimeManager(mFirstGrantTimeManager)
+                        .setMigrationCleaner(mMigrationCleaner)
+                        .setMedicalDataSourceHelper(mMedicalDataSourceHelper)
+                        .setMedicalResourceHelper(mMedicalResourceHelper)
+                        .setAccessLogsHelper(mAccessLogsHelper)
+                        .setMigrationStateManager(mMigrationStateManager)
+                        .setMigrationUiStateManager(mMigrationUiStateManager)
+                        .setTimeSource(mFakeTimeSource)
+                        .setAppOpsManagerLocal(mAppOpsManagerLocal)
+                        .setHealthFitnessStatsLog(mHealthFitnessStatsLog)
+                        .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
+                        .setChangeLogsHelper(mChangeLogsHelper)
+                        .setChangeLogsRequestHelper(mChangeLogsRequestHelper)
+                        .setOnboardingStateManager(mOnboardingStateManager)
+                        .setMatchingAppsManager(mMatchmakingManager)
+                        .setDeviceDataSourceHelper(deviceDataSourceHelper)
+                        .build();
+
+        mDeviceDataProviderManager =
+                spy(
+                        new FakeSerialDeviceDataProviderManager(
+                                mHcContext,
+                                tempInjector.getDeviceInfoHelper(),
+                                tempInjector.getAppInfoHelper(),
+                                tempInjector.getDeviceDataSourceHelper(),
+                                tempInjector.getDeviceDataSourcesHelper(),
+                                tempInjector.getDeviceDataProviderMetadataHelper(),
+                                tempInjector.getFitnessRecordUpsertHelper(),
+                                tempInjector.getFitnessRecordReadHelper(),
+                                tempInjector.getFitnessRecordDeleteHelper(),
+                                tempInjector.getSyntheticPackageNameCreator(),
+                                mPreferenceHelper,
+                                tempInjector.getHealthDataCategoryPriorityHelper(),
+                                tempInjector.getInternalHealthConnectMappings(),
+                                tempInjector.getHealthConnectMappings(),
+                                true));
+
+        mDeviceDataSourcesHelper = spy(tempInjector.getDeviceDataSourcesHelper());
+        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
+
+        mAppInfoHelper = tempInjector.getAppInfoHelper();
+        mSyntheticPackageNameResolver =
+                new SyntheticPackageNameResolver(mAppInfoHelper, mDeviceDataProviderManager);
+
+        clearInvocations(mMigrationCleaner);
+        clearInvocations(mMigrationUiStateManager);
+        clearInvocations(mMigrationStateManager);
+
         HealthConnectInjector healthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mServiceContext)
                         .setPreferenceHelper(mPreferenceHelper)
@@ -579,93 +634,21 @@ public class HealthConnectServiceImplTest {
                         .setChangeLogsRequestHelper(mChangeLogsRequestHelper)
                         .setOnboardingStateManager(mOnboardingStateManager)
                         .setMatchingAppsManager(mMatchmakingManager)
-                        .setDeviceDataProviderManager(mDeviceDataProviderManager)
-                        .setSyntheticPackageNameResolver(mSyntheticPackageNameResolver)
                         .setDeviceDataSourceHelper(deviceDataSourceHelper)
+                        .setAppInfoHelper(mAppInfoHelper)
+                        .setDeviceDataProviderManager(mDeviceDataProviderManager)
+                        .setDeviceDataSourcesHelper(mDeviceDataSourcesHelper)
+                        .setSyntheticPackageNameResolver(mSyntheticPackageNameResolver)
+                        .setRateLimiter(mRateLimiter)
+                        .setTrackerManager(mTrackerManager)
                         .build();
+
         mThreadScheduler = healthConnectInjector.getThreadScheduler();
         mBackupRestore = healthConnectInjector.getBackupRestore();
-        mAppInfoHelper = healthConnectInjector.getAppInfoHelper();
-
+        mSyntheticPackageNameCreator = healthConnectInjector.getSyntheticPackageNameCreator();
         mInternalTaskScheduler = mThreadScheduler.mInternalBackgroundExecutor;
 
-        mDeviceDataProviderManager =
-                spy(
-                        new FakeSerialDeviceDataProviderManager(
-                                mHcContext,
-                                healthConnectInjector.getDeviceInfoHelper(),
-                                healthConnectInjector.getAppInfoHelper(),
-                                healthConnectInjector.getDeviceDataSourceHelper(),
-                                healthConnectInjector.getDeviceDataSourcesHelper(),
-                                healthConnectInjector.getDeviceDataProviderMetadataHelper(),
-                                healthConnectInjector.getFitnessRecordUpsertHelper(),
-                                healthConnectInjector.getFitnessRecordReadHelper(),
-                                healthConnectInjector.getFitnessRecordDeleteHelper(),
-                                healthConnectInjector.getSyntheticPackageNameCreator(),
-                                mPreferenceHelper,
-                                healthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                                healthConnectInjector.getInternalHealthConnectMappings(),
-                                healthConnectInjector.getHealthConnectMappings(),
-                                true));
-
-        mDeviceDataSourcesHelper = spy(healthConnectInjector.getDeviceDataSourcesHelper());
-        mDeviceDataProviderManager.initializeOrRefreshCurrentDeviceIds();
-
-        mSyntheticPackageNameResolver =
-                new SyntheticPackageNameResolver(mAppInfoHelper, mDeviceDataProviderManager);
-        mSyntheticPackageNameCreator = healthConnectInjector.getSyntheticPackageNameCreator();
-
-        mHealthConnectService =
-                new HealthConnectServiceImpl(
-                        mServiceContext,
-                        healthConnectInjector.getTimeSource(),
-                        healthConnectInjector.getInternalHealthConnectMappings(),
-                        healthConnectInjector.getTransactionManager(),
-                        healthConnectInjector.getHealthConnectPermissionHelper(),
-                        healthConnectInjector.getFirstGrantTimeManager(),
-                        healthConnectInjector.getMigrationEntityHelper(),
-                        healthConnectInjector.getMigrationStateManager(),
-                        healthConnectInjector.getMigrationUiStateManager(),
-                        healthConnectInjector.getMigrationCleaner(),
-                        healthConnectInjector.getOnboardingStateManager(),
-                        healthConnectInjector.getFitnessRecordUpsertHelper(),
-                        healthConnectInjector.getFitnessRecordReadHelper(),
-                        healthConnectInjector.getFitnessRecordDeleteHelper(),
-                        healthConnectInjector.getFitnessRecordAggregateHelper(),
-                        healthConnectInjector.getMedicalResourceHelper(),
-                        healthConnectInjector.getMedicalDataSourceHelper(),
-                        healthConnectInjector.getExportManager(),
-                        healthConnectInjector.getExportImportSettingsStorage(),
-                        healthConnectInjector.getBackupRestore(),
-                        healthConnectInjector.getAccessLogsHelper(),
-                        healthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                        healthConnectInjector.getRecordDateHelper(),
-                        healthConnectInjector.getChangeLogsHelper(),
-                        healthConnectInjector.getChangeLogsRequestHelper(),
-                        healthConnectInjector.getPriorityMigrationHelper(),
-                        healthConnectInjector.getAppInfoHelper(),
-                        healthConnectInjector.getDeviceInfoHelper(),
-                        healthConnectInjector.getPreferenceHelper(),
-                        healthConnectInjector.getDatabaseHelpers(),
-                        healthConnectInjector.getPreferencesManager(),
-                        healthConnectInjector.getAppOpsManagerLocal(),
-                        healthConnectInjector.getThreadScheduler(),
-                        mRateLimiter,
-                        healthConnectInjector.getHealthFitnessStatsLog(),
-                        healthConnectInjector.getBackupRestoreLogger(),
-                        mTrackerManager,
-                        healthConnectInjector.getCloudBackupManager(),
-                        healthConnectInjector.getCloudRestoreManager(),
-                        healthConnectInjector.getMatchingAppsManager(),
-                        mSyntheticPackageNameResolver,
-                        mDeviceDataSourcesHelper,
-                        mDeviceDataProviderManager,
-                        healthConnectInjector.getDeviceDataProviderMetadataHelper(),
-                        healthConnectInjector.getSyntheticPackageNameCreator(),
-                        healthConnectInjector.getImportManager(),
-                        healthConnectInjector.getDataPermissionEnforcer(),
-                        healthConnectInjector.getMedicalDataPermissionEnforcer(),
-                        healthConnectInjector.getDeviceDataProviderDebugUtil());
+        mHealthConnectService = healthConnectInjector.getHealthConnectServiceImpl();
     }
 
     @After

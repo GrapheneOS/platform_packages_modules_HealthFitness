@@ -18,6 +18,7 @@ package com.android.server.healthconnect.migration;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -64,6 +65,7 @@ public class MigrationCleanerTest {
                         mTransactionManager,
                         healthConnectInjector.getPriorityMigrationHelper(),
                         healthConnectInjector.getMigrationEntityHelper());
+        clearInvocations(mMigrationStateManager);
     }
 
     @Test
