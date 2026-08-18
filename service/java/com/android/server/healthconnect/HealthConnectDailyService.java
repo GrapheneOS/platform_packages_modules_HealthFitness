@@ -36,8 +36,10 @@ import android.app.job.JobService;
 import android.content.Context;
 import android.health.connect.Constants;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.util.Slog;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.server.healthconnect.common.jobs.DailyCleanupJob;
 import com.android.server.healthconnect.common.jobs.HealthConnectDailyJobs;
 import com.android.server.healthconnect.common.logging.DatabaseStatsCollector;
@@ -76,17 +78,33 @@ public final class HealthConnectDailyService extends JobService {
         int userId = params.getExtras().getInt(EXTRA_USER_ID, /* defaultValue= */ DEFAULT_INT);
         String jobName = params.getExtras().getString(EXTRA_JOB_NAME_KEY);
         Context context = getApplicationContext();
-        if (userId == DEFAULT_INT || sUserHandle == null || userId != sUserHandle.getIdentifier()) {
-            // This job is no longer valid, the service for this user should have been stopped.
-            // Just ignore this request in case we still got the request.
-            return false;
+        UserHandle user;
+        if (Flags.multiUserSupport()) {
+            if (userId == DEFAULT_INT) {
+                return false;
+            }
+            user = UserHandle.of(userId);
+            UserManager userManager = context.getSystemService(UserManager.class);
+            if (userManager == null || !userManager.isUserUnlocked(user)) {
+                return false;
+            }
+        } else {
+            user = sUserHandle;
+            if (userId == DEFAULT_INT || user == null || userId != user.getIdentifier()) {
+                // This job is no longer valid, the service for this user should have been stopped.
+                // Just ignore this request in case we still got the request.
+                return false;
+            }
         }
+
+        Context userContext = context.createContextAsUser(user, 0);
+        HealthConnectInjector healthConnectInjector =
+                HealthConnectInjector.getOrCreateInstanceForUser(userContext);
 
         if (Objects.isNull(jobName)) {
             return false;
         }
 
-        HealthConnectInjector healthConnectInjector = HealthConnectInjector.getInstance();
         HealthConnectThreadScheduler threadScheduler = healthConnectInjector.getThreadScheduler();
         PreferenceHelper preferenceHelper = healthConnectInjector.getPreferenceHelper();
         MigrationStateManager migrationStateManager =
@@ -101,7 +119,7 @@ public final class HealthConnectDailyService extends JobService {
                         healthConnectInjector.getUsageStatsCollector(
                                 HealthConnectContext.create(
                                         context,
-                                        sUserHandle,
+                                        user,
                                         /* databaseDirName= */ null,
                                         healthConnectInjector.getEnvironmentDataDirectory()));
                 DatabaseStatsCollector databaseStatsCollector =
@@ -114,7 +132,7 @@ public final class HealthConnectDailyService extends JobService {
                         new NativeTrackingStatsCollector(
                                 healthConnectInjector.getPackageInfoUtils(),
                                 context,
-                                getUser(),
+                                user,
                                 healthConnectInjector.getTransactionManager(),
                                 healthConnectInjector.getAppInfoHelper(),
                                 healthConnectInjector.getTrackerManager(),
@@ -158,7 +176,7 @@ public final class HealthConnectDailyService extends JobService {
                             boolean isExportSuccessful =
                                     ExportImportJobs.executePeriodicExportJob(
                                             context,
-                                            requireNonNull(sUserHandle),
+                                            user,
                                             params.getExtras(),
                                             exportManager,
                                             exportImportSettingsStorage);
@@ -179,7 +197,7 @@ public final class HealthConnectDailyService extends JobService {
                                     healthConnectInjector.getOnboardingStateManager(),
                                     healthConnectInjector.getOnboardingNotificationSender(),
                                     healthConnectInjector.getOnboardingNotificationStateManager(),
-                                    requireNonNull(sUserHandle),
+                                    user,
                                     healthConnectInjector.getResourcesContext());
                             jobFinished(params, /* wantsReschedule= */ false);
                         });
@@ -200,7 +218,9 @@ public final class HealthConnectDailyService extends JobService {
     /** Start periodically scheduling this service for {@code userId}. */
     public static void schedule(JobScheduler jobScheduler, UserHandle userHandle, JobInfo jobInfo) {
         requireNonNull(jobScheduler);
-        sUserHandle = userHandle;
+        if (!Flags.multiUserSupport()) {
+            sUserHandle = userHandle;
+        }
 
         int result = jobScheduler.schedule(jobInfo);
         if (result != JobScheduler.RESULT_SUCCESS) {

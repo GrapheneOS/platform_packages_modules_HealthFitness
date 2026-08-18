@@ -4291,11 +4291,6 @@ public final class HealthConnectServiceImpl extends IHealthConnectService.Stub {
                 /* isController= */ holdsDataManagementPermission);
     }
 
-    // Cancel BR timeouts - this might be needed when a user is going into background.
-    void cancelBackupRestoreTimeouts() {
-        mBackupRestore.cancelAllJobs();
-    }
-
     private void scheduleLoggingHealthDataApiErrors(
             Task task,
             HealthConnectServiceLogger.Builder logger,

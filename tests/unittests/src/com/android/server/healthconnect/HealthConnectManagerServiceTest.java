@@ -17,6 +17,7 @@
 package com.android.server.healthconnect;
 
 import static com.android.healthfitness.beta.Flags.FLAG_DEVICE_UTILS_PROFILE_FIX;
+import static com.android.healthfitness.beta.Flags.FLAG_MULTI_USER_SUPPORT;
 import static com.android.healthfitness.flags.Flags.FLAG_ONBOARDING;
 import static com.android.server.healthconnect.backuprestore.BackupRestore.BackupRestoreJobService.BACKUP_RESTORE_JOBS_NAMESPACE;
 import static com.android.server.healthconnect.onboarding.OnboardingNotificationJob.ONBOARDING_NOTIFICATION_JOB_NAMESPACE;
@@ -28,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
@@ -50,11 +52,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.android.server.SystemService;
 import com.android.server.appop.AppOpsManagerLocal;
+import com.android.server.healthconnect.backuprestore.BackupRestore;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigrationStateChangeJob;
 import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
+import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -124,8 +128,30 @@ public class HealthConnectManagerServiceTest {
         when(mContext.getSystemService(AppOpsManagerLocal.class)).thenReturn(mAppOpsManagerLocal);
         when(mContext.getUser()).thenReturn(UserHandle.CURRENT);
         when(mContext.getPackageName()).thenReturn(ANDROID_SERVER_PACKAGE_NAME);
-        when(mContext.getDatabasePath(anyString())).thenReturn(mEnvironmentDataDir.getRoot());
-        when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
+        when(mContext.createContextAsUser(any(), anyInt()))
+                .thenAnswer(
+                        invocation -> {
+                            UserHandle user = invocation.getArgument(0);
+                            Context userContext = mock(Context.class);
+                            when(userContext.getUser()).thenReturn(user);
+                            when(userContext.getSystemService(JobScheduler.class))
+                                    .thenReturn(mMainJobScheduler);
+                            when(userContext.getSystemService(UserManager.class))
+                                    .thenReturn(mUserManager);
+                            when(userContext.getSystemService(PackageManager.class))
+                                    .thenReturn(mPackageManager);
+                            when(userContext.getPackageManager()).thenReturn(mPackageManager);
+                            when(userContext.getSystemService(PermissionManager.class))
+                                    .thenReturn(mPermissionManager);
+                            when(userContext.getSystemService(AppOpsManagerLocal.class))
+                                    .thenReturn(mAppOpsManagerLocal);
+                            when(userContext.getPackageName())
+                                    .thenReturn(ANDROID_SERVER_PACKAGE_NAME);
+                            when(userContext.getDatabasePath(anyString()))
+                                    .thenReturn(mEnvironmentDataDir.getRoot());
+                            when(userContext.getApplicationContext()).thenReturn(userContext);
+                            return userContext;
+                        });
         when(mMockTargetUser.getUserHandle()).thenReturn(UserHandle.CURRENT);
         when(mContext.getApplicationContext()).thenReturn(mContext);
         HealthConnectInjector.resetInstanceForTest();
@@ -326,6 +352,73 @@ public class HealthConnectManagerServiceTest {
         service.onUserSwitching(mMockTargetUser, mMockTargetUser);
 
         verify(mDailyJobScheduler, never()).cancelAll();
+    }
+
+    @Test
+    @EnableFlags(FLAG_MULTI_USER_SUPPORT)
+    public void onUserSwitching_flagEnabled_cleansUpFromUserWithoutDestroyingInjector() {
+        UserHandle fromUser = UserHandle.of(10);
+        UserHandle toUser = UserHandle.of(20);
+
+        HealthConnectInjector fromInjector = Mockito.mock(HealthConnectInjector.class);
+        BackupRestore fromBackupRestore = Mockito.mock(BackupRestore.class);
+        TrackerManager fromTrackerManager = Mockito.mock(TrackerManager.class);
+        DataQualityTelemetryJobScheduler fromTelemetryScheduler =
+                Mockito.mock(DataQualityTelemetryJobScheduler.class);
+        when(fromInjector.getBackupRestore()).thenReturn(fromBackupRestore);
+        when(fromInjector.getTrackerManager()).thenReturn(fromTrackerManager);
+        when(fromInjector.getDataQualityTelemetryJobScheduler()).thenReturn(fromTelemetryScheduler);
+        HealthConnectInjector.setInstanceForUser(fromUser, fromInjector);
+
+        HealthConnectInjector toInjector = Mockito.mock(HealthConnectInjector.class);
+        HealthConnectInjector.setInstanceForUser(toUser, toInjector);
+
+        SystemService.TargetUser fromTargetUser = Mockito.mock(SystemService.TargetUser.class);
+        when(fromTargetUser.getUserHandle()).thenReturn(fromUser);
+
+        SystemService.TargetUser toTargetUser = Mockito.mock(SystemService.TargetUser.class);
+        when(toTargetUser.getUserHandle()).thenReturn(toUser);
+
+        when(mUserManager.isUserUnlocked(fromUser)).thenReturn(true);
+        when(mUserManager.isUserUnlocked(toUser)).thenReturn(false);
+
+        HealthConnectManagerService service = makeServiceWithTemporaryDir();
+        service.onUserSwitching(fromTargetUser, toTargetUser);
+
+        verify(fromBackupRestore).cancelAllJobs();
+        verify(fromTrackerManager).clearTracker();
+        verify(fromTelemetryScheduler).cancelAllJobs();
+        verify(fromInjector, never()).onDestroy();
+    }
+
+    @Test
+    @EnableFlags(FLAG_MULTI_USER_SUPPORT)
+    public void onUserStopped_flagEnabled_removesInjectorInstance() {
+        HealthConnectInjector mockInjector = Mockito.mock(HealthConnectInjector.class);
+        HealthConnectInjector.setInstanceForUser(UserHandle.of(10), mockInjector);
+
+        SystemService.TargetUser targetUser = Mockito.mock(SystemService.TargetUser.class);
+        when(targetUser.getUserHandle()).thenReturn(UserHandle.of(10));
+
+        HealthConnectManagerService service = makeServiceWithTemporaryDir();
+        service.onUserStopped(targetUser);
+
+        verify(mockInjector).onDestroy();
+    }
+
+    @Test
+    @DisableFlags(FLAG_MULTI_USER_SUPPORT)
+    public void onUserStopped_flagDisabled_doesNotRemoveInjectorInstance() {
+        HealthConnectInjector mockInjector = Mockito.mock(HealthConnectInjector.class);
+        HealthConnectInjector.setInstanceForUser(UserHandle.of(10), mockInjector);
+
+        SystemService.TargetUser targetUser = Mockito.mock(SystemService.TargetUser.class);
+        when(targetUser.getUserHandle()).thenReturn(UserHandle.of(10));
+
+        HealthConnectManagerService service = makeServiceWithTemporaryDir();
+        service.onUserStopped(targetUser);
+
+        verify(mockInjector, never()).onDestroy();
     }
 
     private HealthConnectManagerService makeServiceWithTemporaryDir() {

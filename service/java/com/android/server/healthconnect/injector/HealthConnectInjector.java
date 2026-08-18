@@ -17,14 +17,17 @@
 package com.android.server.healthconnect.injector;
 
 import android.annotation.Hide;
+import android.content.Context;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
 import android.health.connect.ratelimiter.RateLimiter;
+import android.os.UserHandle;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.server.appop.AppOpsManagerLocal;
 import com.android.server.healthconnect.HealthConnectServiceImpl;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
@@ -110,12 +113,16 @@ import com.android.server.healthconnect.telemetry.dataquality.UdiStatsLogger;
 import com.android.server.healthconnect.utils.TimeSource;
 
 import java.io.File;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Interface for Health Connect Dependency Injector. */
 @Hide
 public abstract class HealthConnectInjector {
 
     @Nullable private static HealthConnectInjector sHealthConnectInjector;
+    private static final Map<UserHandle, HealthConnectInjector> sInjectors =
+            new ConcurrentHashMap<>();
 
     /** Getter for {@link PackageInfoUtils} instance initialised by the Health Connect Injector. */
     public abstract PackageInfoUtils getPackageInfoUtils();
@@ -561,29 +568,49 @@ public abstract class HealthConnectInjector {
      */
     public abstract DeviceDataProviderDebugUtil getDeviceDataProviderDebugUtil();
 
-    /** Used to initialize the Injector. */
-    public static void setInstance(HealthConnectInjector healthConnectInjector) {
-        if (sHealthConnectInjector != null) {
-            throw new IllegalStateException(
-                    "An instance of injector has already been initialized.");
-        }
-        sHealthConnectInjector = healthConnectInjector;
-    }
-
-    /**
-     * Used to getInstance of the Injector so that it can be used statically by other base services.
-     */
-    public static HealthConnectInjector getInstance() {
-        if (sHealthConnectInjector == null) {
-            throw new IllegalStateException(
-                    "Please initialize an instance of injector and call setInstance.");
-        }
-        return sHealthConnectInjector;
-    }
-
     /** Used to reset instance of the Injector for testing. */
     @VisibleForTesting
     public static void resetInstanceForTest() {
         sHealthConnectInjector = null;
+        sInjectors.clear();
     }
+
+    /** Gets or creates the injector instance for the given user context. */
+    public static HealthConnectInjector getOrCreateInstanceForUser(Context userContext) {
+        if (!Flags.multiUserSupport()) {
+            return getInstance(userContext);
+        }
+        UserHandle user = userContext.getUser();
+        return sInjectors.computeIfAbsent(user, u -> new HealthConnectInjectorImpl(userContext));
+    }
+
+    private static synchronized HealthConnectInjector getInstance(Context context) {
+        if (sHealthConnectInjector == null) {
+            sHealthConnectInjector = new HealthConnectInjectorImpl(context);
+        }
+        return sHealthConnectInjector;
+    }
+
+    /** Sets the injector instance for the given user. */
+    public static void setInstanceForUser(UserHandle user, HealthConnectInjector injector) {
+        if (!Flags.multiUserSupport()) {
+            sHealthConnectInjector = injector;
+            return;
+        }
+        sInjectors.put(user, injector);
+    }
+
+    /** Removes the injector instance for the given user, triggering its cleanup. */
+    public static void removeInstanceForUser(UserHandle user) {
+        if (!Flags.multiUserSupport()) {
+            return;
+        }
+        HealthConnectInjector injector = sInjectors.remove(user);
+        if (injector != null) {
+            injector.onDestroy();
+        }
+    }
+
+    /** Cleans up user-specific resources inside this injector. */
+    public abstract void onDestroy();
 }

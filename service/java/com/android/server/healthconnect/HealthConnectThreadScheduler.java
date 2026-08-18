@@ -141,7 +141,8 @@ public final class HealthConnectThreadScheduler {
                 NUM_EXECUTOR_THREADS_PASSIVE_TRACKER, new NamedThreadFactory("hc-pt-"));
     }
 
-    void shutdownThreadPools() {
+    /** Shuts down all thread pools and pauses the round robin scheduler. */
+    public void shutdownThreadPools() {
         mRoundRobinScheduler.killTasksAndPauseScheduler();
 
         mInternalBackgroundExecutor.shutdownNow();
