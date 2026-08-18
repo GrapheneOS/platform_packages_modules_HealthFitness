@@ -37,7 +37,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.healthconnect.controller.permissions.api.HealthPermissionManager
 import com.android.healthconnect.controller.permissions.app.FitnessAppFragment
-import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.service.HealthManagerModule
 import com.android.healthconnect.controller.service.HealthPermissionManagerModule
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
@@ -96,11 +96,11 @@ class MockedFitnessAppFragmentTest {
         whenever(healthPermissionReader.getValidHealthPermissions(TEST_APP_PACKAGE_NAME))
             .thenReturn(
                 listOf(
-                    fromPermissionString(HealthPermissions.READ_EXERCISE),
-                    fromPermissionString(HealthPermissions.READ_HEART_RATE),
-                    fromPermissionString(HealthPermissions.READ_EXERCISE_ROUTES),
-                    fromPermissionString(HealthPermissions.WRITE_STEPS),
-                    fromPermissionString(HealthPermissions.READ_HEALTH_DATA_HISTORY),
+                    fromPermissionStringOrNull(HealthPermissions.READ_EXERCISE)!!,
+                    fromPermissionStringOrNull(HealthPermissions.READ_HEART_RATE)!!,
+                    fromPermissionStringOrNull(HealthPermissions.READ_EXERCISE_ROUTES)!!,
+                    fromPermissionStringOrNull(HealthPermissions.WRITE_STEPS)!!,
+                    fromPermissionStringOrNull(HealthPermissions.READ_HEALTH_DATA_HISTORY)!!,
                 )
             )
     }

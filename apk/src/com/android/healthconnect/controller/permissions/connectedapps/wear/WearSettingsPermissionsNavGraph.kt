@@ -61,10 +61,12 @@ fun WearSettingsPermissionsNavGraph(showRecentAccess: Boolean = false) {
                 ),
         ) { backStackEntry ->
             val permissionStr = backStackEntry.arguments?.getString("permissionStr") ?: ""
+            val fitnessPermission =
+                FitnessPermission.fromPermissionStringOrNull(permissionStr) ?: return@composable
             viewModel.updateShowSystem(false)
             PerDataTypeScreen(
                 viewModel,
-                fitnessPermission = FitnessPermission.fromPermissionString(permissionStr),
+                fitnessPermission = fitnessPermission,
                 showRecentAccess,
                 onAppChipClick = { permissionStr, packageName ->
                     navController.navigate(
@@ -85,9 +87,11 @@ fun WearSettingsPermissionsNavGraph(showRecentAccess: Boolean = false) {
             arguments = listOf(navArgument("permissionStr") { type = NavType.StringType }),
         ) { backStackEntry ->
             val permissionStr = backStackEntry.arguments?.getString("permissionStr") ?: ""
+            val fitnessPermission =
+                FitnessPermission.fromPermissionStringOrNull(permissionStr) ?: return@composable
             RemoveAllAppsOnePermissionScreen(
                 viewModel,
-                fitnessPermission = FitnessPermission.fromPermissionString(permissionStr),
+                fitnessPermission = fitnessPermission,
                 onBackClick = { navController.popBackStack() },
             )
         }
@@ -103,9 +107,11 @@ fun WearSettingsPermissionsNavGraph(showRecentAccess: Boolean = false) {
         ) { backStackEntry ->
             val permissionStr = backStackEntry.arguments?.getString("permissionStr") ?: ""
             val packageName = backStackEntry.arguments?.getString("packageName") ?: ""
+            val fitnessPermission =
+                FitnessPermission.fromPermissionStringOrNull(permissionStr) ?: return@composable
             ControlSingleDataTypeForSingleAppScreen(
                 viewModel,
-                fitnessPermission = FitnessPermission.fromPermissionString(permissionStr),
+                fitnessPermission = fitnessPermission,
                 packageName,
                 onAdditionalPermissionClick = {
                     navController.navigate(

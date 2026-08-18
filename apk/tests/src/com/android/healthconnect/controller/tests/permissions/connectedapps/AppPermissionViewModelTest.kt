@@ -37,7 +37,7 @@ import com.android.healthconnect.controller.permissions.app.LoadAppPermissionsSt
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
@@ -787,7 +787,7 @@ class AppPermissionViewModelTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateAdditionalPermissions_grant_whenAllSuccessful_returnsTrue() = runTest {
-        val readStepsPermission = fromPermissionString(READ_STEPS)
+        val readStepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
@@ -820,7 +820,7 @@ class AppPermissionViewModelTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateAdditionalPermissions_grant_whenAnyUnsuccessful_returnsFalse() = runTest {
-        val readStepsPermission = fromPermissionString(READ_STEPS)
+        val readStepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
@@ -853,7 +853,7 @@ class AppPermissionViewModelTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateAdditionalPermissions_revoke_whenAllSuccessful_returnsTrue() = runTest {
-        val readStepsPermission = fromPermissionString(READ_STEPS)
+        val readStepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
@@ -891,7 +891,7 @@ class AppPermissionViewModelTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateAdditionalPermissions_deny_whenAnyUnsuccessful_returnsFalse() = runTest {
-        val readStepsPermission = fromPermissionString(READ_STEPS)
+        val readStepsPermission = fromPermissionStringOrNull(READ_STEPS)!!
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
         whenever(healthPermissionReader.getValidHealthPermissions(any()))
             .thenReturn(getAllAdditionalPermissions() + readStepsPermission)
@@ -4362,7 +4362,10 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateHealthPermissions_grant_updatesGrantedFitnessPermissions() = runTest {
         val permissions =
-            listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
+            listOf(
+                fromPermissionStringOrNull(READ_STEPS)!!,
+                fromPermissionStringOrNull(READ_EXERCISE)!!,
+            )
         val testObserver = TestObserver<Set<FitnessPermission>>()
         appPermissionViewModel.grantedFitnessPermissions.observeForever(testObserver)
 
@@ -4377,7 +4380,10 @@ class AppPermissionViewModelTest {
     fun updateHealthPermissions_grant_updatesGrantedFitnessPermissions_withReaderImprovements() =
         runTest {
             val permissions =
-                listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
+                listOf(
+                    fromPermissionStringOrNull(READ_STEPS)!!,
+                    fromPermissionStringOrNull(READ_EXERCISE)!!,
+                )
 
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
             whenever(healthPermissionReader.getValidHealthPermissions(any()))
@@ -4403,7 +4409,10 @@ class AppPermissionViewModelTest {
     @DisableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     fun updateHealthPermissions_revoke_updatesGrantedFitnessPermissions() = runTest {
         val permissions =
-            listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
+            listOf(
+                fromPermissionStringOrNull(READ_STEPS)!!,
+                fromPermissionStringOrNull(READ_EXERCISE)!!,
+            )
         val testObserver = TestObserver<Set<FitnessPermission>>()
         appPermissionViewModel.grantedFitnessPermissions.observeForever(testObserver)
         appPermissionViewModel.updatePermissions(TEST_APP_PACKAGE_NAME, permissions, grant = true)
@@ -4421,7 +4430,10 @@ class AppPermissionViewModelTest {
     fun updateHealthPermissions_revoke_updatesGrantedFitnessPermissions_withReaderImprovements() =
         runTest {
             val permissions =
-                listOf(fromPermissionString(READ_STEPS), fromPermissionString(READ_EXERCISE))
+                listOf(
+                    fromPermissionStringOrNull(READ_STEPS)!!,
+                    fromPermissionStringOrNull(READ_EXERCISE)!!,
+                )
 
             whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
             whenever(healthPermissionReader.getValidHealthPermissions(any()))

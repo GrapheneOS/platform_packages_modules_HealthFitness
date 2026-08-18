@@ -39,7 +39,6 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionTy
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
 import com.android.healthconnect.controller.permissions.data.HealthPermission.MedicalPermission
 import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
@@ -743,7 +742,12 @@ constructor(
                 revokePermissionsAndMaybeAdditional(
                     _grantedFitnessPermissions,
                     packageName,
-                    listOf(fromPermissionString(HealthPermissions.READ_EXERCISE)),
+                    listOf(
+                        FitnessPermission(
+                            FitnessPermissionType.EXERCISE,
+                            PermissionsAccessType.READ,
+                        )
+                    ),
                 )
 
                 if (!isExerciseRoutePermissionAlwaysAllow(packageName)) return@launch
@@ -751,16 +755,14 @@ constructor(
                 revokePermissionsUnchecked(
                     _grantedAdditionalPermissions,
                     packageName,
-                    listOf(
-                        AdditionalPermission.fromPermissionString(
-                            HealthPermissions.READ_EXERCISE_ROUTES
-                        )
-                    ),
+                    listOf(AdditionalPermission.READ_EXERCISE_ROUTES),
                 )
             }
         } else {
             revokeFitnessPermissions(
-                listOf(fromPermissionString(HealthPermissions.READ_EXERCISE)),
+                listOf(
+                    FitnessPermission(FitnessPermissionType.EXERCISE, PermissionsAccessType.READ)
+                ),
                 packageName,
             )
             // the revokePermission call will automatically revoke all additional permissions
@@ -1007,13 +1009,7 @@ constructor(
 
     private fun hasGrantedPermissions(packageName: String): Boolean {
         return loadGrantedHealthPermissionsUseCase(packageName)
-            .mapNotNull { permission ->
-                try {
-                    fromPermissionString(permission)
-                } catch (e: IllegalArgumentException) {
-                    null
-                }
-            }
+            .mapNotNull { permission -> HealthPermission.fromPermissionStringOrNull(permission) }
             .isNotEmpty()
     }
 

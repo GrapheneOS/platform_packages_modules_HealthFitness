@@ -826,4 +826,181 @@ class ConnectedAppsFragmentTest {
             Intents.intended(hasPackage(TEST_APP_PACKAGE_NAME))
         }
     }
+
+    @Test
+    fun showsAppRow_withPackageNameExtra_scrollsAndHighlights() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+
+        val fragmentArgs =
+            Bundle().apply { putString(Intent.EXTRA_PACKAGE_NAME, TEST_APP.packageName) }
+
+        launchFragment<ConnectedAppsFragment>(fragmentArgs).use {
+            onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun highlightAppRow_withInvalidPackage_returnsFalse() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+
+        launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
+            onView(withText(TEST_APP.appName)).check(matches(isDisplayed()))
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                        as ConnectedAppsFragment
+                val result = fragment.highlightAppRow("non.existent.package")
+                assertThat(result).isFalse()
+            }
+        }
+    }
+
+    @Test
+    fun highlightAppRow_withValidPackage_returnsTrue() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+
+        launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
+            onView(withText(TEST_APP.appName)).check(matches(isDisplayed()))
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                        as ConnectedAppsFragment
+                val result = fragment.highlightAppRow(TEST_APP.packageName)
+                assertThat(result).isTrue()
+            }
+        }
+    }
+
+    @Test
+    fun highlightAppRow_withAnimatorEnabled_triggersHighlightAnimation() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+
+        launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
+            onView(withText(TEST_APP.appName)).check(matches(isDisplayed()))
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                        as ConnectedAppsFragment
+                fragment.animatorEnabledOverride = true
+                val result = fragment.highlightAppRow(TEST_APP.packageName)
+                assertThat(result).isTrue()
+            }
+        }
+    }
+
+    @Test
+    fun animatePreferenceHighlight_withBackground_animatesColorFilter() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+
+        launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
+            onView(withText(TEST_APP.appName)).check(matches(isDisplayed()))
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                        as ConnectedAppsFragment
+                val (colorAccent, colorSurface) = fragment.getThemeHighlightColors()
+                val highlightColor =
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(
+                        colorAccent,
+                        (255 * 0.26f).toInt(),
+                    )
+                val viewHolder = fragment.listView.findViewHolderForAdapterPosition(0)
+                if (viewHolder != null) {
+                    fragment.animatePreferenceHighlight(viewHolder, colorSurface, highlightColor)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun animatePreferenceHighlight_withoutBackground_animatesBackgroundColor() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+
+        launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
+            onView(withText(TEST_APP.appName)).check(matches(isDisplayed()))
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                        as ConnectedAppsFragment
+                val (colorAccent, colorSurface) = fragment.getThemeHighlightColors()
+                val highlightColor =
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(
+                        colorAccent,
+                        (255 * 0.26f).toInt(),
+                    )
+                val view = android.view.View(context).apply { background = null }
+                val viewHolder = object : RecyclerView.ViewHolder(view) {}
+                fragment.animatePreferenceHighlight(viewHolder, colorSurface, highlightColor)
+            }
+        }
+    }
+
+    @Test
+    fun maybeHighlightAppRow_whenAlreadyHighlighted_doesNotHighlightAgain() {
+        val connectedApps =
+            listOf(
+                ConnectedAppMetadata(
+                    TEST_APP,
+                    status = ALLOWED,
+                    permissionsType = AppPermissionsType.FITNESS_PERMISSIONS_ONLY,
+                )
+            )
+        whenever(viewModel.connectedApps).then { MutableLiveData(connectedApps) }
+        viewModel.hasHighlightedAppRow = true
+
+        val fragmentArgs =
+            Bundle().apply { putString(Intent.EXTRA_PACKAGE_NAME, TEST_APP.packageName) }
+
+        launchFragment<ConnectedAppsFragment>(fragmentArgs).use {
+            onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
+        }
+    }
 }

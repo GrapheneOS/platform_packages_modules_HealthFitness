@@ -761,11 +761,7 @@ constructor(
     }
 
     private fun parsePermission(permission: String): HealthPermission? {
-        return try {
-            HealthPermission.fromPermissionString(permission)
-        } catch (e: IllegalArgumentException) {
-            null
-        }
+        return HealthPermission.fromPermissionStringOrNull(permission)
     }
 
     /** Returns a list of all health permissions in the HEALTH permission group. */

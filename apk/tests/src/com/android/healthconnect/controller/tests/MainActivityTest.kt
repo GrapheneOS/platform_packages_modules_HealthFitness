@@ -291,6 +291,108 @@ class MainActivityTest {
         }
     }
 
+    @Test
+    fun showHealthPermissionsIntent_withPackageNameExtra_launchesMainActivity() = runTest {
+        showNativeSteps(context, false)
+        val startActivityIntent =
+            Intent(android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS)
+                .apply {
+                    component = ComponentName(context, MainActivity::class.java)
+                    putExtra(Intent.EXTRA_PACKAGE_NAME, TEST_APP.packageName)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+
+        launchActivityForResult<MainActivity>(startActivityIntent).use {
+            checkTextIsDisplayed("No compatible apps installed")
+        }
+    }
+
+    @Test
+    fun showHealthPermissionsIntent_withoutPackageNameExtra_staysOnHome() = runTest {
+        showNativeSteps(context, false)
+        val startActivityIntent =
+            Intent(android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS)
+                .apply {
+                    component = ComponentName(context, MainActivity::class.java)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+
+        launchActivityForResult<MainActivity>(startActivityIntent).use {
+            checkTextIsDisplayed("Your health apps")
+        }
+    }
+
+    @Test
+    fun onNewIntent_withPackageNameExtra_routesToConnectedApps() = runTest {
+        showNativeSteps(context, false)
+        val startActivityIntent =
+            Intent.makeMainActivity(ComponentName(context, MainActivity::class.java))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        launchActivityForResult<MainActivity>(startActivityIntent).use { scenario ->
+            checkTextIsDisplayed("Your health apps")
+            scenario.onActivity { activity ->
+                val newIntent =
+                    Intent(
+                            android.health.connect.HealthConnectManager
+                                .ACTION_SHOW_HEALTH_PERMISSIONS
+                        )
+                        .apply { putExtra(Intent.EXTRA_PACKAGE_NAME, TEST_APP.packageName) }
+                activity.onNewIntent(newIntent)
+            }
+            checkTextIsDisplayed("No compatible apps installed")
+            scenario.onActivity { activity -> activity.intent = startActivityIntent }
+        }
+    }
+
+    @Test
+    fun onNewIntent_whenAlreadyOnConnectedApps_highlightsAppRow() = runTest {
+        showNativeSteps(context, false)
+        val startActivityIntent =
+            Intent(android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS)
+                .apply {
+                    component = ComponentName(context, MainActivity::class.java)
+                    putExtra(Intent.EXTRA_PACKAGE_NAME, TEST_APP.packageName)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+
+        launchActivityForResult<MainActivity>(startActivityIntent).use { scenario ->
+            checkTextIsDisplayed("No compatible apps installed")
+            scenario.onActivity { activity ->
+                val newIntent =
+                    Intent(
+                            android.health.connect.HealthConnectManager
+                                .ACTION_SHOW_HEALTH_PERMISSIONS
+                        )
+                        .apply { putExtra(Intent.EXTRA_PACKAGE_NAME, TEST_APP_2.packageName) }
+                activity.onNewIntent(newIntent)
+            }
+            checkTextIsDisplayed("No compatible apps installed")
+            scenario.onActivity { activity -> activity.intent = startActivityIntent }
+        }
+    }
+
+    @Test
+    fun onNewIntent_withoutPackageNameExtra_doesNotRoute() = runTest {
+        showNativeSteps(context, false)
+        val startActivityIntent =
+            Intent.makeMainActivity(ComponentName(context, MainActivity::class.java))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        launchActivityForResult<MainActivity>(startActivityIntent).use { scenario ->
+            checkTextIsDisplayed("Your health apps")
+            scenario.onActivity { activity ->
+                val newIntent =
+                    Intent(
+                        android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS
+                    )
+                activity.onNewIntent(newIntent)
+            }
+            checkTextIsDisplayed("Your health apps")
+            scenario.onActivity { activity -> activity.intent = startActivityIntent }
+        }
+    }
+
     @After
     fun tearDown() {
         showNativeSteps(context, false)

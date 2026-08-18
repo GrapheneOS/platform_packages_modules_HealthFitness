@@ -365,4 +365,11 @@ class ConnectedAppsViewModelTest {
         val actual = testObserver.getLastValue()
         assertThat(actual).containsExactly(NORMAL_APP)
     }
+
+    @Test
+    fun hasHighlightedAppRow_defaultFalse_canBeUpdated() {
+        assertThat(viewModel.hasHighlightedAppRow).isFalse()
+        viewModel.hasHighlightedAppRow = true
+        assertThat(viewModel.hasHighlightedAppRow).isTrue()
+    }
 }

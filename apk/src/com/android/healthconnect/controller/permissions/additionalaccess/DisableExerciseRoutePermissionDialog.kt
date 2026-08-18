@@ -27,7 +27,9 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel
-import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
+import com.android.healthconnect.controller.permissions.data.PermissionsAccessType
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.dialog.AlertDialogBuilder
 import com.android.healthconnect.controller.utils.logging.AdditionalAccessElement.DISABLE_EXERCISE_PERMISSION_DIALOG_CONTAINER
@@ -83,16 +85,21 @@ class DisableExerciseRoutePermissionDialog : Hilt_DisableExerciseRoutePermission
                     R.string.exercise_permission_dialog_negative_button,
                     DISABLE_EXERCISE_PERMISSION_DIALOG_NEGATIVE_BUTTON,
                 ) { _, _ ->
+                    val exerciseReadPermission =
+                        FitnessPermission(
+                            FitnessPermissionType.EXERCISE,
+                            PermissionsAccessType.READ,
+                        )
                     if (Flags.healthPermissionReaderImprovements()) {
                         viewModel.updateFitnessPermissionsAsync(
                             packageName,
-                            listOf(fromPermissionString(READ_EXERCISE)),
+                            listOf(exerciseReadPermission),
                             grant = true,
                         )
                     } else {
                         viewModel.updatePermission(
                             packageName,
-                            fromPermissionString(READ_EXERCISE),
+                            exerciseReadPermission,
                             grant = true,
                         )
                     }

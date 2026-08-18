@@ -63,7 +63,7 @@ import com.android.healthconnect.controller.migration.api.MigrationRestoreState.
 import com.android.healthconnect.controller.navigation.TrampolineActivity
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
-import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionString
+import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
 import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.permissions.request.AdditionalScreenState
@@ -236,9 +236,9 @@ class MockedPermissionsActivityTest {
                     appMetadata = appMetadata,
                     medicalPermissions =
                         listOf(
-                            HealthPermission.MedicalPermission.fromPermissionString(
+                            HealthPermission.MedicalPermission.fromPermissionStringOrNull(
                                 WRITE_MEDICAL_DATA
-                            )
+                            )!!
                         ),
                 )
             )
@@ -314,9 +314,9 @@ class MockedPermissionsActivityTest {
                     appMetadata = appMetadata,
                     medicalPermissions =
                         listOf(
-                            HealthPermission.MedicalPermission.fromPermissionString(
+                            HealthPermission.MedicalPermission.fromPermissionStringOrNull(
                                 WRITE_MEDICAL_DATA
-                            )
+                            )!!
                         ),
                 )
             )
@@ -495,7 +495,7 @@ class MockedPermissionsActivityTest {
             )
         }
         whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(FitnessPermission.fromPermissionString(READ_STEPS)))
+            MutableLiveData(setOf(FitnessPermission.fromPermissionStringOrNull(READ_STEPS)!!))
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
         val permissions = arrayOf(READ_STEPS, WRITE_DISTANCE)
@@ -562,7 +562,7 @@ class MockedPermissionsActivityTest {
             )
         }
         whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(FitnessPermission.fromPermissionString(READ_STEPS)))
+            MutableLiveData(setOf(FitnessPermission.fromPermissionStringOrNull(READ_STEPS)!!))
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
 
@@ -628,7 +628,7 @@ class MockedPermissionsActivityTest {
             )
         }
         whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(FitnessPermission.fromPermissionString(READ_STEPS)))
+            MutableLiveData(setOf(FitnessPermission.fromPermissionStringOrNull(READ_STEPS)!!))
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
 
@@ -694,7 +694,7 @@ class MockedPermissionsActivityTest {
             )
         }
         whenever(viewModel.grantedFitnessPermissions).then {
-            MutableLiveData(setOf(FitnessPermission.fromPermissionString(READ_STEPS)))
+            MutableLiveData(setOf(FitnessPermission.fromPermissionStringOrNull(READ_STEPS)!!))
         }
         whenever(viewModel.allFitnessPermissionsGranted).then { MutableLiveData(false) }
 
@@ -729,6 +729,9 @@ class MockedPermissionsActivityTest {
                 .logInteraction(MigrationElement.MIGRATION_PENDING_DIALOG_CONTINUE_BUTTON)
         }
     }
+
+    private fun fromPermissionString(permission: String): HealthPermission =
+        fromPermissionStringOrNull(permission)!!
 
     private fun getPermissionScreenIntent(permissions: Array<String>): Intent =
         Intent.makeMainActivity(ComponentName(context, PermissionsActivity::class.java))

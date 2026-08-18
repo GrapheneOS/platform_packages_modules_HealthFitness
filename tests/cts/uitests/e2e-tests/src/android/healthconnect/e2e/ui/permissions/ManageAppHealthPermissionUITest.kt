@@ -33,6 +33,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.navigateBackToHomeScreen
 import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToManagePermissionsForApp
 import android.healthconnect.testing.cts.ui.UiTestUtils.revokePermissionViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
+import android.healthconnect.testing.cts.ui.UiTestUtils.waitDisplayed
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.uiautomator.By
@@ -53,6 +54,7 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
             findTextAndClick("Fitness and wellness")
+            waitDisplayed(By.text("Allowed to read"))
             scrollDownToAndFindText("Activity")
             findTextAndClick("Activity")
             scrollDownToAndFindText("Steps")
@@ -67,6 +69,7 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
             findTextAndClick("Fitness and wellness")
+            waitDisplayed(By.text("Allowed to read"))
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
@@ -90,6 +93,7 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
             findTextAndClick("Fitness and wellness")
+            waitDisplayed(By.text("Allowed to read"))
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
@@ -113,6 +117,7 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
             findTextAndClick("Fitness and wellness")
+            waitDisplayed(By.text("Allowed to read"))
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support
@@ -136,6 +141,7 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             navigateToManagePermissionsForApp(TEST_APP_NAME)
             scrollDownToAndFindText("Fitness and wellness")
             findTextAndClick("Fitness and wellness")
+            waitDisplayed(By.text("Allowed to read"))
             scrollDownToAndFindText("Allowed to write")
 
             // TODO(b/447325422): Use content description once toggles have A11y support

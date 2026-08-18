@@ -46,11 +46,10 @@ constructor(
                     .map { deviceDataSourceInfo ->
                         val permissionsForDevice =
                             input.matchedDevices[deviceDataSourceInfo.deviceDataOrigin.packageName]
-                                ?.map {
-                                    HealthPermission.fromPermissionString(it)
-                                        as HealthPermission.FitnessPermission
-                                }
-                                ?.toList() ?: emptyList()
+                                ?.mapNotNull {
+                                    HealthPermission.fromPermissionStringOrNull(it)
+                                        as? HealthPermission.FitnessPermission
+                                } ?: emptyList()
                         MatchmakingDeviceData(deviceDataSourceInfo, permissionsForDevice)
                     }
                     .toList()

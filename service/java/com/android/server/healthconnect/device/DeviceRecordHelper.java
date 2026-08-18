@@ -64,7 +64,6 @@ public class DeviceRecordHelper {
             DeviceDataSource deviceDataSource, List<? extends RecordInternal<?>> records) {
         // Note: for now (during development) we will just write the device metadata normally.
         // TODO(b/405980323) check if this DDP exists. If not, create it.
-        // TODO(b/405980291) add ID_COLUMN_NAME and DISPLAY_NAME_COLUMN_NAME to DeviceInfoHelper
         for (RecordInternal<?> record : records) {
             record.setManufacturer(deviceDataSource.getManufacturer());
             record.setModel(deviceDataSource.getModel());
