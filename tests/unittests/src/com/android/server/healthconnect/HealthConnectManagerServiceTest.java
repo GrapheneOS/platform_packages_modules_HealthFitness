@@ -57,7 +57,6 @@ import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigrationStateChangeJob;
-import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 
 import org.junit.Before;
@@ -237,17 +236,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -257,17 +250,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -277,17 +264,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -298,17 +279,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -321,17 +296,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator).registerBroadcastReceiver(mContext);
+        verify(service).registerEventListeners();
     }
 
     @Test
@@ -431,11 +400,13 @@ public class HealthConnectManagerServiceTest {
 
     private HealthConnectManagerService makeServiceWithSpy(
             Context context, HealthConnectInjector injector) {
-        return new HealthConnectManagerService(context, injector) {
-            @Override
-            public void publishService(String name, android.os.IBinder service) {
-                // Do nothing
-            }
-        };
+        HealthConnectManagerService service =
+                new HealthConnectManagerService(context, injector) {
+                    @Override
+                    public void publishService(String name, android.os.IBinder service) {
+                        // Do nothing
+                    }
+                };
+        return Mockito.spy(service);
     }
 }

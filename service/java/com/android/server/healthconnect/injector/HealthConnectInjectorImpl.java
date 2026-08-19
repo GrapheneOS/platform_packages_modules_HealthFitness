@@ -102,12 +102,10 @@ import com.android.server.healthconnect.permission.FirstGrantTimeDatastoreXmlPer
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
-import com.android.server.healthconnect.permission.HealthConnectPermissionsChangedListener;
 import com.android.server.healthconnect.permission.HealthPermissionComplianceEvaluator;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
 import com.android.server.healthconnect.permission.MedicalDataPermissionEnforcer;
 import com.android.server.healthconnect.permission.PackageInfoUtils;
-import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
 import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
 import com.android.server.healthconnect.phr.storage.MedicalResourceHelper;
 import com.android.server.healthconnect.storage.DatabaseHelper.DatabaseHelpers;
@@ -168,9 +166,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     private final ChangeLogsRequestHelper mChangeLogsRequestHelper;
     private final FirstGrantTimeManager mFirstGrantTimeManager;
     private final HealthPermissionIntentAppsTracker mPermissionIntentAppsTracker;
-    private final PermissionPackageChangesOrchestrator mPermissionPackageChangesOrchestrator;
     private final HealthConnectPermissionHelper mHealthConnectPermissionHelper;
-    private final HealthConnectPermissionsChangedListener mHealthConnectPermissionsChangedListener;
     private final HealthPermissionComplianceEvaluator mComplianceEvaluator;
     private final MigrationCleaner mMigrationCleaner;
     private final TimeSource mTimeSource;
@@ -460,11 +456,6 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mMedicalDataSourceHelper,
                                 mComplianceEvaluator)
                         : builder.mHealthConnectPermissionHelper;
-        mHealthConnectPermissionsChangedListener =
-                builder.mHealthConnectPermissionsChangedListener == null
-                        ? new HealthConnectPermissionsChangedListener(
-                                mContext, mFirstGrantTimeManager, mThreadScheduler)
-                        : builder.mHealthConnectPermissionsChangedListener;
         mMigrationCleaner =
                 builder.mMigrationCleaner == null
                         ? new MigrationCleaner(
@@ -680,18 +671,6 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
                                 mNativeStepsNotificationStateManager,
                                 mNativeStepsNotificationSender)
                         : builder.mTrackerManager;
-        mPermissionPackageChangesOrchestrator =
-                builder.mPermissionPackageChangesOrchestrator == null
-                        ? new PermissionPackageChangesOrchestrator(
-                                mPermissionIntentAppsTracker,
-                                mFirstGrantTimeManager,
-                                mTrackerManager,
-                                mHealthConnectPermissionHelper,
-                                mComplianceEvaluator,
-                                userHandle,
-                                mHealthDataCategoryPriorityHelper,
-                                mThreadScheduler)
-                        : builder.mPermissionPackageChangesOrchestrator;
         mCloudBackupManager =
                 builder.mCloudBackupManager == null
                         ? new CloudBackupManager(
@@ -972,18 +951,8 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
     }
 
     @Override
-    public PermissionPackageChangesOrchestrator getPermissionPackageChangesOrchestrator() {
-        return mPermissionPackageChangesOrchestrator;
-    }
-
-    @Override
     public HealthConnectPermissionHelper getHealthConnectPermissionHelper() {
         return mHealthConnectPermissionHelper;
-    }
-
-    @Override
-    public HealthConnectPermissionsChangedListener getHealthConnectPermissionsChangedListener() {
-        return mHealthConnectPermissionsChangedListener;
     }
 
     @Override
@@ -1332,14 +1301,7 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         @Nullable private HealthPermissionIntentAppsTracker mPermissionIntentAppsTracker;
         @Nullable private FirstGrantTimeDatastore mFirstGrantTimeDatastore;
 
-        @Nullable
-        private PermissionPackageChangesOrchestrator mPermissionPackageChangesOrchestrator;
-
         @Nullable private HealthConnectPermissionHelper mHealthConnectPermissionHelper;
-
-        @Nullable
-        private HealthConnectPermissionsChangedListener mHealthConnectPermissionsChangedListener;
-
         @Nullable private HealthPermissionComplianceEvaluator mComplianceEvaluator;
         @Nullable private HealthConnectNotificationSender mExportImportNotificationSender;
         @Nullable private MigrationCleaner mMigrationCleaner;
@@ -1567,27 +1529,11 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
             return this;
         }
 
-        /** Set fake or custom {@link PermissionPackageChangesOrchestrator} */
-        public Builder setPermissionPackageChangesOrchestrator(
-                PermissionPackageChangesOrchestrator permissionPackageChangesOrchestrator) {
-            Objects.requireNonNull(permissionPackageChangesOrchestrator);
-            mPermissionPackageChangesOrchestrator = permissionPackageChangesOrchestrator;
-            return this;
-        }
-
         /** Set fake or custom {@link HealthConnectPermissionHelper} */
         public Builder setHealthConnectPermissionHelper(
                 HealthConnectPermissionHelper healthConnectPermissionHelper) {
             Objects.requireNonNull(healthConnectPermissionHelper);
             mHealthConnectPermissionHelper = healthConnectPermissionHelper;
-            return this;
-        }
-
-        /** Set fake or custom {@link HealthConnectPermissionsChangedListener} */
-        public Builder setHealthConnectPermissionsChangedListener(
-                HealthConnectPermissionsChangedListener permissionsChangedListener) {
-            Objects.requireNonNull(permissionsChangedListener);
-            mHealthConnectPermissionsChangedListener = permissionsChangedListener;
             return this;
         }
 

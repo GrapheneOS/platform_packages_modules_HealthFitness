@@ -39,6 +39,8 @@ import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigratorPackageChangesReceiver;
 import com.android.server.healthconnect.onboarding.HealthConnectOnboardingReceiver;
 import com.android.server.healthconnect.onboarding.OnboardingNotificationJob;
+import com.android.server.healthconnect.permission.HealthConnectPermissionsChangedListener;
+import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.telemetry.TelemetryJobService;
 
@@ -98,13 +100,10 @@ public class HealthConnectManagerService extends SystemService {
 
     @VisibleForTesting
     void registerEventListeners() {
-        HealthConnectInjector injector = getInjector(mCurrentForegroundUser);
-        injector.getHealthConnectPermissionsChangedListener().registerPermissionsChangeListener();
-        injector.getPermissionPackageChangesOrchestrator().registerBroadcastReceiver(mContext);
-        new MigratorPackageChangesReceiver(injector.getMigrationStateManager())
-                .registerBroadcastReceiver(mContext);
-        new HealthConnectOnboardingReceiver(injector.getNotificationStatsLogger())
-                .registerBroadcastReceiver(mContext);
+        HealthConnectPermissionsChangedListener.registerPermissionsChangeListener(mContext);
+        PermissionPackageChangesOrchestrator.registerBroadcastReceiver(mContext);
+        MigratorPackageChangesReceiver.registerBroadcastReceiver(mContext);
+        HealthConnectOnboardingReceiver.registerBroadcastReceiver(mContext);
     }
 
     /**
@@ -223,7 +222,6 @@ public class HealthConnectManagerService extends SystemService {
         if (injector.getOnboardingStateManager() != null) {
             injector.getOnboardingStateManager().setupForUser(mCurrentForegroundUser);
         }
-        injector.getPermissionPackageChangesOrchestrator().setupForUser(mCurrentForegroundUser);
         injector.getHealthPermissionIntentAppsTracker().setupForUser(mCurrentForegroundUser);
         injector.getBackupRestore().setupForUser(mCurrentForegroundUser);
         injector.getAppInfoHelper().setupForUser(hcContext);

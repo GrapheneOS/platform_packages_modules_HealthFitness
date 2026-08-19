@@ -77,7 +77,10 @@ public final class TelemetryJobService extends JobService {
 
         Context userContext = getApplicationContext().createContextAsUser(user, 0);
         HealthConnectInjector healthConnectInjector =
-                HealthConnectInjector.getOrCreateInstanceForUser(userContext);
+                HealthConnectInjector.getInstanceForUserOrNull(userContext);
+        if (healthConnectInjector == null) {
+            return false;
+        }
 
         HealthConnectThreadScheduler threadScheduler = healthConnectInjector.getThreadScheduler();
         DataQualityTelemetryJobScheduler dataQualityTelemetryJobScheduler =

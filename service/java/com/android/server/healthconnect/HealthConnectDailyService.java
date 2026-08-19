@@ -99,7 +99,10 @@ public final class HealthConnectDailyService extends JobService {
 
         Context userContext = context.createContextAsUser(user, 0);
         HealthConnectInjector healthConnectInjector =
-                HealthConnectInjector.getOrCreateInstanceForUser(userContext);
+                HealthConnectInjector.getInstanceForUserOrNull(userContext);
+        if (healthConnectInjector == null) {
+            return false;
+        }
 
         if (Objects.isNull(jobName)) {
             return false;

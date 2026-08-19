@@ -20,6 +20,7 @@ import static com.android.healthfitness.flags.Flags.FLAG_HEALTH_PERMISSION_READE
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -40,7 +41,9 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -67,22 +70,34 @@ public class HealthConnectPermissionsChangedListenerTest {
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
+        when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+        when(mUserManager.isUserRunning(any())).thenReturn(true);
         when(mContext.getUser()).thenReturn(Process.myUserHandle());
+        when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
+
+        HealthConnectInjector mockInjector = mock(HealthConnectInjector.class);
+        when(mockInjector.getFirstGrantTimeManager()).thenReturn(mFirstGrantTimeManager);
+        when(mockInjector.getThreadScheduler()).thenReturn(mThreadScheduler);
+        HealthConnectInjector.setInstanceForUser(Process.myUserHandle(), mockInjector);
 
         mHealthConnectPermissionsChangedListener =
-                new HealthConnectPermissionsChangedListener(
-                        mContext, mFirstGrantTimeManager, mThreadScheduler);
+                new HealthConnectPermissionsChangedListener(mContext);
 
         when(mThreadScheduler.schedulePassiveTrackerTask(any(), anyLong()))
                 .thenReturn(Optional.empty());
     }
 
+    @After
+    public void tearDown() {
+        HealthConnectInjector.resetInstanceForTest();
+    }
+
     @Test
     public void registerPermissionsChangeListener_testListenerRegistered() {
-        mHealthConnectPermissionsChangedListener.registerPermissionsChangeListener();
+        HealthConnectPermissionsChangedListener.registerPermissionsChangeListener(mContext);
 
         verify(mPackageManager, times(1))
-                .addOnPermissionsChangeListener(eq(mHealthConnectPermissionsChangedListener));
+                .addOnPermissionsChangeListener(any(HealthConnectPermissionsChangedListener.class));
     }
 
     @Test
@@ -128,8 +143,8 @@ public class HealthConnectPermissionsChangedListenerTest {
     @Test
     @EnableFlags(FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
     public void onPermissionsChanged_multipleUids_independentDebouncing() {
-        int uid1 = 10001;
-        int uid2 = 10002;
+        int uid1 = Process.myUserHandle().getUid(1);
+        int uid2 = Process.myUserHandle().getUid(2);
         when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
 
         ScheduledFuture<?> future1 = mock(ScheduledFuture.class);
