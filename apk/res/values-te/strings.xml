@@ -21,7 +21,7 @@
     <string name="health_connect_summary" msgid="6401520186678972547">"ఆరోగ్యానికి సంబంధించిన డేటాకు యాప్ యాక్సెస్‌ను మేనేజ్ చేయండి"</string>
     <string name="health_connect_notification_channel_name" msgid="5189243942800749782">"అప్‌డేట్‌లు, అలర్ట్‌లు"</string>
     <string name="permissions_and_data_header" msgid="4406105506837487805">"అనుమతులు, డేటా"</string>
-    <string name="home_subtitle" msgid="2154213430054477787">"మీ పరికరంలో ఆరోగ్యం, ఫిట్‌నెస్ డేటాను మేనేజ్ చేయండి, అలాగే ఏ యాప్‌లు దీన్ని యాక్సెస్ చేయవచ్చో కంట్రోల్ చేయండి"</string>
+    <string name="home_subtitle" msgid="2154213430054477787">"మీ డివైజ్‌లో ఆరోగ్యం, ఫిట్‌నెస్ డేటాను మేనేజ్ చేయండి, అలాగే ఏ యాప్‌లు దీన్ని యాక్సెస్ చేయవచ్చో కంట్రోల్ చేయండి"</string>
     <string name="data_title" msgid="4456619761533380816">"డేటా &amp; యాక్సెస్"</string>
     <string name="browse_medical_data" msgid="6492659245149862639">"వైద్యపరమైన రికార్డ్‌లను బ్రౌజ్ చేయండి"</string>
     <string name="browse_medical_data_subtitle" msgid="5019009186352225863">"మీ వైద్యపరమైన రికార్డ్‌లను చూడండి, అలాగే వాటిని ఏ యాప్‌లు యాక్సెస్ చేయగలవో చూడండి"</string>
