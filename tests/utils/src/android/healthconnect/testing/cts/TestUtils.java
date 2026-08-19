@@ -569,7 +569,7 @@ public final class TestUtils {
         try {
             HealthConnectReceiver<Void> receiver = new HealthConnectReceiver<>();
             getHealthConnectManager().deleteRecords(request, outcomeExecutor(), receiver);
-            receiver.verifyNoExceptionOrThrow();
+            receiver.verifyNoExceptionOrThrow(30);
         } finally {
             uiAutomation.dropShellPermissionIdentity();
         }
@@ -610,12 +610,12 @@ public final class TestUtils {
                     new GetMedicalDataSourcesRequest.Builder().build(),
                     outcomeExecutor(),
                     receiver);
-            List<MedicalDataSource> dataSources = receiver.getResponse();
+            List<MedicalDataSource> dataSources = receiver.getResponse(30);
             for (MedicalDataSource dataSource : dataSources) {
                 HealthConnectReceiver<Void> callback = new HealthConnectReceiver<>();
                 manager.deleteMedicalDataSourceWithData(
                         dataSource.getId(), outcomeExecutor(), callback);
-                callback.verifyNoExceptionOrThrow();
+                callback.verifyNoExceptionOrThrow(30);
             }
         } finally {
             uiAutomation.dropShellPermissionIdentity();
