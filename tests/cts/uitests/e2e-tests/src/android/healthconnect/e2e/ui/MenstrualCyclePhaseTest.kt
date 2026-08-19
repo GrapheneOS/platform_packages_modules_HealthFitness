@@ -24,13 +24,13 @@ import android.healthconnect.testing.cts.TestUtils.readAllRecords
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchDataActivity
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDesc
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDescAndClick
-import android.healthconnect.testing.cts.ui.UiTestUtils.findObject
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToNewPage
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollToEnd
 import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
+import android.healthconnect.testing.cts.ui.UiTestUtils.waitDisplayed
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForObjectNotFound
 import android.healthconnect.testing.shared.recordfactory.RecordFactory.newEmptyMetadata
 import androidx.test.uiautomator.By
@@ -125,11 +125,11 @@ class MenstrualCyclePhaseTest : BaseDataTypeTest<MenstrualCyclePhaseRecord>() {
             findTextAndClick(expectedRecordToBeDeletedTitle)
             findDescAndClick("Delete data")
             findTextAndClick("Delete")
-            findObject(By.text("Done"), timeout = ofSeconds(3))
+            waitDisplayed(By.text("Done"))
             findTextAndClick("Done")
             verifyTextNotFound(expectedRecordToBeDeletedTitle)
 
-            findText("No data")
+            waitDisplayed(By.text("No data"))
 
             assertThat(readAllRecords(MenstrualCyclePhaseRecord::class.java))
                 .containsExactly(record)
