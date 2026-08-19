@@ -37,6 +37,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollToEnd
 import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
+import android.healthconnect.testing.cts.ui.UiTestUtils.waitDisplayed
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForObjectNotFound
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
@@ -158,6 +159,7 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
             findDescAndClick("Enter deletion")
             findTextAndClick(expectedRecordToBeDeletedTitle)
             findDescAndClick("Delete data")
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
             findObject(By.text("Done"), timeout = ofSeconds(3))
             findTextAndClick("Done")
@@ -178,6 +180,7 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
             findDescAndClick("Enter deletion")
             scrollDownToAndClick(By.text(dataTypeString))
             findDescAndClick("Delete data")
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
             findObject(By.text("Done"), timeout = ofSeconds(3))
             findTextAndClick("Done")
