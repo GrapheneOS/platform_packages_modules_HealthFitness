@@ -27,6 +27,7 @@ import android.health.connect.datatypes.units.Volume
 import android.healthconnect.cts.ui.HealthConnectBaseTest
 import android.healthconnect.testing.cts.TestUtils
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchDataActivity
+import android.healthconnect.testing.cts.ui.UiTestUtils.DATA_DELETION_TIMEOUT
 import android.healthconnect.testing.cts.ui.UiTestUtils.clickOnDescAndWaitForNewWindow
 import android.healthconnect.testing.cts.ui.UiTestUtils.findObjectAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
@@ -96,9 +97,9 @@ class AllDataFragmentTest : HealthConnectBaseTest() {
             findTextAndClick("Select all")
             findObjectAndClick(By.desc("Delete data"))
             findTextAndClick("Delete")
-            waitDisplayed(By.text("Done"))
+            waitDisplayed(By.text("Done"), waitTimeout = DATA_DELETION_TIMEOUT)
             findTextAndClick("Done")
-            waitDisplayed(By.text("No data"))
+            waitDisplayed(By.text("No data"), waitTimeout = DATA_DELETION_TIMEOUT)
         }
     }
 
