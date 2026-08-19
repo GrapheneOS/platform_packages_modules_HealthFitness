@@ -25,7 +25,6 @@ import android.healthconnect.testing.cts.ui.ActivityLauncher.launchMainActivity
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchRequestPermissionActivity
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDesc
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDescAndClick
-import android.healthconnect.testing.cts.ui.UiTestUtils.findObject
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.grantPermissionViaPackageManager
@@ -37,6 +36,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollToEnd
 import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
+import android.healthconnect.testing.cts.ui.UiTestUtils.waitDisplayed
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitForObjectNotFound
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
@@ -159,10 +159,10 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
             findTextAndClick(expectedRecordToBeDeletedTitle)
             findDescAndClick("Delete data")
             findTextAndClick("Delete")
-            findObject(By.text("Done"), timeout = ofSeconds(3))
+            waitDisplayed(By.text("Done"))
             findTextAndClick("Done")
             verifyTextNotFound(expectedRecordToBeDeletedTitle)
-            findText(expectedRecordTitle)
+            waitDisplayed(By.text(expectedRecordTitle))
 
             assertThat(readAllRecords(record::class.java)).containsExactly(record)
         }
@@ -179,14 +179,14 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
             scrollDownToAndClick(By.text(dataTypeString))
             findDescAndClick("Delete data")
             findTextAndClick("Delete")
-            findObject(By.text("Done"), timeout = ofSeconds(3))
+            waitDisplayed(By.text("Done"))
             findTextAndClick("Done")
 
             assertThat(readAllRecords(record::class.java)).isEmpty()
             assertThat(readAllRecords(anotherCategoryRecord::class.java)).hasSize(1)
 
             verifyTextNotFound(dataTypeString)
-            findObject(By.text(anotherCategoryString), timeout = ofSeconds(3))
+            waitDisplayed(By.text(anotherCategoryString))
 
             sameCategoryRecord?.let {
                 assertThat(readAllRecords(it::class.java)).hasSize(1)

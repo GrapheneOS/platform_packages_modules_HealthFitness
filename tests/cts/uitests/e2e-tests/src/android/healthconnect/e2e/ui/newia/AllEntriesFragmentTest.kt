@@ -32,7 +32,6 @@ import android.healthconnect.testing.shared.recordfactory.RecordFactory.newEmpty
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.uiautomator.By
-import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.After
@@ -116,7 +115,7 @@ class AllEntriesFragmentTest : HealthConnectBaseTest() {
             findTextAndClick("Select all")
             findObjectAndClick(By.desc("Delete data"))
             findTextAndClick("Delete")
-            waitDisplayed(By.text("Done"), Duration.ofSeconds(3))
+            waitDisplayed(By.text("Done"))
             findTextAndClick("Done")
             waitDisplayed(By.text("No data"))
         }

@@ -22,7 +22,6 @@ import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.health.connect.common.DeviceUtils;
-import android.health.connect.ratelimiter.RateLimiter;
 import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
@@ -38,7 +37,6 @@ import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigratorPackageChangesReceiver;
 import com.android.server.healthconnect.onboarding.HealthConnectOnboardingReceiver;
 import com.android.server.healthconnect.onboarding.OnboardingNotificationJob;
-import com.android.server.healthconnect.permission.HealthConnectPermissionsChangedListener;
 import com.android.server.healthconnect.storage.HealthConnectContext;
 import com.android.server.healthconnect.telemetry.TelemetryJobService;
 
@@ -47,15 +45,12 @@ import com.android.server.healthconnect.telemetry.TelemetryJobService;
  */
 @Hide
 public class HealthConnectManagerService extends SystemService {
+
     private static final String TAG = "HealthConnectManagerService";
     private final boolean mSkipServiceInitialization;
     private final Context mContext;
     private final HealthConnectServiceImpl mHealthConnectService;
     private final UserManager mUserManager;
-    private final HealthConnectInjector mHealthConnectInjector;
-    private final DeviceUtils mDeviceUtils;
-    private final RateLimiter mRateLimiter;
-    private final HealthConnectPermissionsChangedListener mHealthConnectPermissionsChangedListener;
 
     private UserHandle mCurrentForegroundUser;
 
@@ -66,70 +61,17 @@ public class HealthConnectManagerService extends SystemService {
     @VisibleForTesting
     HealthConnectManagerService(Context context, HealthConnectInjector healthConnectInjector) {
         super(context);
-        mRateLimiter = new RateLimiter();
         mContext = context;
         HealthConnectInjector.setInstance(healthConnectInjector);
-        mHealthConnectInjector = HealthConnectInjector.getInstance();
-        mDeviceUtils = mHealthConnectInjector.getDeviceUtils();
-        mSkipServiceInitialization = shouldSkipServiceInitialization(context, mDeviceUtils);
+        mSkipServiceInitialization =
+                shouldSkipServiceInitialization(context, getInjector().getDeviceUtils());
         mCurrentForegroundUser = context.getUser();
         mUserManager = context.getSystemService(UserManager.class);
-        mHealthConnectService =
-                new HealthConnectServiceImpl(
-                        mContext,
-                        mHealthConnectInjector.getTimeSource(),
-                        mHealthConnectInjector.getInternalHealthConnectMappings(),
-                        mHealthConnectInjector.getTransactionManager(),
-                        mHealthConnectInjector.getHealthConnectPermissionHelper(),
-                        mHealthConnectInjector.getFirstGrantTimeManager(),
-                        mHealthConnectInjector.getMigrationEntityHelper(),
-                        mHealthConnectInjector.getMigrationStateManager(),
-                        mHealthConnectInjector.getMigrationUiStateManager(),
-                        mHealthConnectInjector.getMigrationCleaner(),
-                        mHealthConnectInjector.getOnboardingStateManager(),
-                        mHealthConnectInjector.getFitnessRecordUpsertHelper(),
-                        mHealthConnectInjector.getFitnessRecordReadHelper(),
-                        mHealthConnectInjector.getFitnessRecordDeleteHelper(),
-                        mHealthConnectInjector.getFitnessRecordAggregateHelper(),
-                        mHealthConnectInjector.getMedicalResourceHelper(),
-                        mHealthConnectInjector.getMedicalDataSourceHelper(),
-                        mHealthConnectInjector.getExportManager(),
-                        mHealthConnectInjector.getExportImportSettingsStorage(),
-                        mHealthConnectInjector.getBackupRestore(),
-                        mHealthConnectInjector.getAccessLogsHelper(),
-                        mHealthConnectInjector.getHealthDataCategoryPriorityHelper(),
-                        mHealthConnectInjector.getRecordDateHelper(),
-                        mHealthConnectInjector.getChangeLogsHelper(),
-                        mHealthConnectInjector.getChangeLogsRequestHelper(),
-                        mHealthConnectInjector.getPriorityMigrationHelper(),
-                        mHealthConnectInjector.getAppInfoHelper(),
-                        mHealthConnectInjector.getDeviceInfoHelper(),
-                        mHealthConnectInjector.getPreferenceHelper(),
-                        mHealthConnectInjector.getDatabaseHelpers(),
-                        mHealthConnectInjector.getPreferencesManager(),
-                        mHealthConnectInjector.getAppOpsManagerLocal(),
-                        mHealthConnectInjector.getThreadScheduler(),
-                        mRateLimiter,
-                        mHealthConnectInjector.getHealthFitnessStatsLog(),
-                        mHealthConnectInjector.getBackupRestoreLogger(),
-                        mHealthConnectInjector.getTrackerManager(),
-                        mHealthConnectInjector.getCloudBackupManager(),
-                        mHealthConnectInjector.getCloudRestoreManager(),
-                        mHealthConnectInjector.getMatchingAppsManager(),
-                        mHealthConnectInjector.getSyntheticPackageNameResolver(),
-                        mHealthConnectInjector.getDeviceDataSourcesHelper(),
-                        mHealthConnectInjector.getDeviceDataProviderManager(),
-                        mHealthConnectInjector.getDeviceDataProviderMetadataHelper(),
-                        mHealthConnectInjector.getSyntheticPackageNameCreator(),
-                        mHealthConnectInjector.getImportManager(),
-                        mHealthConnectInjector.getDataPermissionEnforcer(),
-                        mHealthConnectInjector.getMedicalDataPermissionEnforcer(),
-                        mHealthConnectInjector.getDeviceDataProviderDebugUtil());
-        mHealthConnectPermissionsChangedListener =
-                new HealthConnectPermissionsChangedListener(
-                        mContext,
-                        healthConnectInjector.getFirstGrantTimeManager(),
-                        healthConnectInjector.getThreadScheduler());
+        mHealthConnectService = getInjector().getHealthConnectServiceImpl();
+    }
+
+    private HealthConnectInjector getInjector() {
+        return HealthConnectInjector.getInstance();
     }
 
     @Override
@@ -149,13 +91,12 @@ public class HealthConnectManagerService extends SystemService {
 
     @VisibleForTesting
     void registerEventListeners() {
-        mHealthConnectPermissionsChangedListener.registerPermissionsChangeListener();
-        mHealthConnectInjector
-                .getPermissionPackageChangesOrchestrator()
+        HealthConnectInjector injector = getInjector();
+        injector.getHealthConnectPermissionsChangedListener().registerPermissionsChangeListener();
+        injector.getPermissionPackageChangesOrchestrator().registerBroadcastReceiver(mContext);
+        new MigratorPackageChangesReceiver(injector.getMigrationStateManager())
                 .registerBroadcastReceiver(mContext);
-        new MigratorPackageChangesReceiver(mHealthConnectInjector.getMigrationStateManager())
-                .registerBroadcastReceiver(mContext);
-        new HealthConnectOnboardingReceiver(mHealthConnectInjector.getNotificationStatsLogger())
+        new HealthConnectOnboardingReceiver(injector.getNotificationStatsLogger())
                 .registerBroadcastReceiver(mContext);
     }
 
@@ -169,22 +110,23 @@ public class HealthConnectManagerService extends SystemService {
             return;
         }
 
+        HealthConnectInjector injector = getInjector();
         if (from != null && mUserManager.isUserUnlocked(from.getUserHandle())) {
             // We need to cancel any pending timers for the foreground user before it goes into the
             // background.
             mHealthConnectService.cancelBackupRestoreTimeouts();
         }
-        mHealthConnectInjector.getTrackerManager().clearTracker();
+        injector.getTrackerManager().clearTracker();
 
-        HealthConnectThreadScheduler threadScheduler = mHealthConnectInjector.getThreadScheduler();
+        HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
         threadScheduler.shutdownThreadPools();
-        mRateLimiter.clearCache();
+        injector.getRateLimiter().clearCache();
         HealthConnectDailyJobs.cancelAllJobs(mContext);
         OnboardingNotificationJob.cancelAllJobs(mContext);
-        mHealthConnectInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
-        mHealthConnectInjector.getDatabaseHelpers().clearAllCache();
-        mHealthConnectInjector.getTransactionManager().shutDownCurrentUser();
-        mHealthConnectInjector.getMigrationStateManager().shutDownCurrentUser(mContext);
+        injector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
+        injector.getDatabaseHelpers().clearAllCache();
+        injector.getTransactionManager().shutDownCurrentUser();
+        injector.getMigrationStateManager().shutDownCurrentUser(mContext);
         threadScheduler.resetThreadPools();
 
         mCurrentForegroundUser = to.getUserHandle();
@@ -218,7 +160,7 @@ public class HealthConnectManagerService extends SystemService {
     @Override
     public boolean isUserSupported(TargetUser user) {
         Context userContext = getUserContext(mContext, user.getUserHandle());
-        return !mDeviceUtils.isProfile(userContext);
+        return !getInjector().getDeviceUtils().isProfile(userContext);
     }
 
     private void setupForCurrentForegroundUser() {
@@ -226,46 +168,41 @@ public class HealthConnectManagerService extends SystemService {
             return;
         }
         Slog.d(TAG, "setupForCurrentForegroundUser: " + mCurrentForegroundUser);
+        HealthConnectInjector injector = getInjector();
         HealthConnectContext hcContext =
                 HealthConnectContext.create(
                         mContext,
                         mCurrentForegroundUser,
                         /* databaseDirName= */ null,
-                        mHealthConnectInjector.getEnvironmentDataDirectory());
+                        injector.getEnvironmentDataDirectory());
 
         mHealthConnectService.setupForUser(mCurrentForegroundUser);
-        mHealthConnectInjector.getTransactionManager().setupForUser(hcContext);
-        mHealthConnectInjector.getMigrationStateManager().setupForUser(mCurrentForegroundUser);
-        mHealthConnectInjector
-                .getMigrationBroadcastScheduler()
-                .setupForUser(mCurrentForegroundUser);
-        mHealthConnectInjector.getMigrationUiStateManager().setupForUser(mCurrentForegroundUser);
-        if (mHealthConnectInjector.getOnboardingStateManager() != null) {
-            mHealthConnectInjector.getOnboardingStateManager().setupForUser(mCurrentForegroundUser);
+        injector.getTransactionManager().setupForUser(hcContext);
+        injector.getMigrationStateManager().setupForUser(mCurrentForegroundUser);
+        injector.getMigrationBroadcastScheduler().setupForUser(mCurrentForegroundUser);
+        injector.getMigrationUiStateManager().setupForUser(mCurrentForegroundUser);
+        if (injector.getOnboardingStateManager() != null) {
+            injector.getOnboardingStateManager().setupForUser(mCurrentForegroundUser);
         }
-        mHealthConnectInjector
-                .getPermissionPackageChangesOrchestrator()
-                .setupForUser(mCurrentForegroundUser);
-        mHealthConnectInjector
-                .getHealthPermissionIntentAppsTracker()
-                .setupForUser(mCurrentForegroundUser);
-        mHealthConnectInjector.getBackupRestore().setupForUser(mCurrentForegroundUser);
-        mHealthConnectInjector.getAppInfoHelper().setupForUser(hcContext);
-        mHealthConnectInjector.getHealthDataCategoryPriorityHelper().setupForUser(hcContext);
+        injector.getPermissionPackageChangesOrchestrator().setupForUser(mCurrentForegroundUser);
+        injector.getHealthPermissionIntentAppsTracker().setupForUser(mCurrentForegroundUser);
+        injector.getBackupRestore().setupForUser(mCurrentForegroundUser);
+        injector.getAppInfoHelper().setupForUser(hcContext);
+        injector.getHealthDataCategoryPriorityHelper().setupForUser(hcContext);
         TelemetryJobService.setupForUser(mCurrentForegroundUser);
 
-        if (mHealthConnectInjector.getMatchingAppsManager() != null) {
-            mHealthConnectInjector.getMatchingAppsManager().setupForUser(hcContext);
+        if (injector.getMatchingAppsManager() != null) {
+            injector.getMatchingAppsManager().setupForUser(hcContext);
         }
-        if (mHealthConnectInjector.getMatchmakingDenialStateManager() != null) {
-            mHealthConnectInjector.getMatchmakingDenialStateManager().setupForUser(hcContext);
+        if (injector.getMatchmakingDenialStateManager() != null) {
+            injector.getMatchmakingDenialStateManager().setupForUser(hcContext);
         }
-        mHealthConnectInjector.getDeviceDataProviderManager().setupForUser(hcContext);
+        injector.getDeviceDataProviderManager().setupForUser(hcContext);
         // Clear preferences cache again after the user switching is done as there's a race
         // condition with tasks re-populating the preferences cache between clearing the cache
         // and TransactionManager switching user, see b/355426144.
-        mHealthConnectInjector.getPreferenceHelper().clearCache();
-        HealthConnectThreadScheduler threadScheduler = mHealthConnectInjector.getThreadScheduler();
+        injector.getPreferenceHelper().clearCache();
+        HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
@@ -278,7 +215,7 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        mHealthConnectInjector.getDataQualityTelemetryJobScheduler().schedule();
+                        injector.getDataQualityTelemetryJobScheduler().schedule();
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to schedule Health Connect weekly service.", e);
                     }
@@ -287,11 +224,8 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        mHealthConnectInjector
-                                .getMigrationBroadcastScheduler()
-                                .scheduleNewJobs(
-                                        mContext,
-                                        mHealthConnectInjector.getMigrationStateManager());
+                        injector.getMigrationBroadcastScheduler()
+                                .scheduleNewJobs(mContext, injector.getMigrationStateManager());
                     } catch (Exception e) {
                         Slog.e(TAG, "Migration broadcast schedule failed", e);
                     }
@@ -300,9 +234,7 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        mHealthConnectInjector
-                                .getMigrationStateManager()
-                                .switchToSetupForUser(mContext);
+                        injector.getMigrationStateManager().switchToSetupForUser(mContext);
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to start user unlocked state changes actions", e);
                     }
@@ -310,7 +242,7 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        mHealthConnectInjector.getPreferenceHelper().initializePreferences();
+                        injector.getPreferenceHelper().initializePreferences();
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to initialize preferences cache", e);
                     }
@@ -322,8 +254,8 @@ public class HealthConnectManagerService extends SystemService {
                         ExportImportJobs.schedulePeriodicJobIfNotScheduled(
                                 mCurrentForegroundUser,
                                 mContext,
-                                mHealthConnectInjector.getExportImportSettingsStorage(),
-                                mHealthConnectInjector.getExportManager());
+                                injector.getExportImportSettingsStorage(),
+                                injector.getExportManager());
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to schedule periodic export job.", e);
                     }
@@ -333,9 +265,7 @@ public class HealthConnectManagerService extends SystemService {
                 () -> {
                     try {
                         OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                                mContext,
-                                mCurrentForegroundUser,
-                                mHealthConnectInjector.getResourcesContext());
+                                mContext, mCurrentForegroundUser, injector.getResourcesContext());
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to schedule onboarding notification job.", e);
                     }
@@ -344,16 +274,13 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        mHealthConnectInjector
-                                .getSyntheticPackageNameCreator()
-                                .initializeOrGetSalt();
+                        injector.getSyntheticPackageNameCreator().initializeOrGetSalt();
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to initialize salt for synthetic package names", e);
                     }
 
                     try {
-                        mHealthConnectInjector
-                                .getDeviceDataProviderManager()
+                        injector.getDeviceDataProviderManager()
                                 .advertiseCurrentDeviceNativeCapabilities();
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to advertise current device capabilities.", e);
@@ -362,7 +289,7 @@ public class HealthConnectManagerService extends SystemService {
                     // The steps tracker may want to write steps at startup for which it
                     // requires the current device to have been advertised beforehand.
                     try {
-                        mHealthConnectInjector.getTrackerManager().initializeOrRefresh();
+                        injector.getTrackerManager().initializeOrRefresh();
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to initialize steps tracker.", e);
                     }

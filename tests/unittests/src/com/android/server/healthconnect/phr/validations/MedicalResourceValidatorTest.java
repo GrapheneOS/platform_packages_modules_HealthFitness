@@ -70,6 +70,7 @@ import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
 import com.android.healthfitness.flags.Flags;
 import com.android.server.healthconnect.phr.UpsertMedicalResourceInternalRequest;
 
@@ -922,6 +923,25 @@ public class MedicalResourceValidatorTest {
         int type = validator.validateAndCreateInternalRequest().getMedicalResourceType();
 
         assertThat(type).isEqualTo(MedicalResource.MEDICAL_RESOURCE_TYPE_VITAL_SIGNS);
+    }
+
+    @Test
+    public void testValidateAndCreateInternalRequest_deeplyNestedJson_throwsTooDeeplyNested() {
+        StringBuilder nestedJsonBuilder = new StringBuilder();
+        for (int i = 0; i < 10000; i++) {
+            nestedJsonBuilder.append("{\"a\":");
+        }
+        nestedJsonBuilder.append("1");
+        for (int i = 0; i < 10000; i++) {
+            nestedJsonBuilder.append("}");
+        }
+        MedicalResourceValidator validator = makeValidator(nestedJsonBuilder.toString());
+
+        var thrown =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        validator::validateAndCreateInternalRequest);
+        assertThat(thrown).hasMessageThat().contains("too deeply nested");
     }
 
     private MedicalResourceValidator makeValidator(String fhirData) {

@@ -168,6 +168,9 @@ public class MedicalResourceValidator {
             return new JSONObject(fhirData);
         } catch (JSONException e) {
             throw new IllegalArgumentException("FHIR data is invalid json");
+        } catch (StackOverflowError e) {
+            // b/511939078 - Catch StackOverflowError in case untrusted FHIR JSON is deeply nested.
+            throw new IllegalArgumentException("FHIR data is too deeply nested");
         }
     }
 

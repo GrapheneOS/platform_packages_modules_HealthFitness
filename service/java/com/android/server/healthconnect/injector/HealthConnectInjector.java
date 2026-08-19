@@ -20,11 +20,13 @@ import android.annotation.Hide;
 import android.health.HealthFitnessStatsLog;
 import android.health.connect.common.DeviceUtils;
 import android.health.connect.internal.datatypes.utils.HealthConnectMappings;
+import android.health.connect.ratelimiter.RateLimiter;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.server.appop.AppOpsManagerLocal;
+import com.android.server.healthconnect.HealthConnectServiceImpl;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.backuprestore.BackupRestore;
 import com.android.server.healthconnect.backuprestore.BackupRestoreLogger;
@@ -85,6 +87,7 @@ import com.android.server.healthconnect.permission.FirstGrantTimeDatastore;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
+import com.android.server.healthconnect.permission.HealthConnectPermissionsChangedListener;
 import com.android.server.healthconnect.permission.HealthPermissionComplianceEvaluator;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
 import com.android.server.healthconnect.permission.MedicalDataPermissionEnforcer;
@@ -265,6 +268,13 @@ public abstract class HealthConnectInjector {
     public abstract HealthConnectPermissionHelper getHealthConnectPermissionHelper();
 
     /**
+     * Getter for {@link HealthConnectPermissionsChangedListener} instance initialised by the Health
+     * Connect Injector.
+     */
+    public abstract HealthConnectPermissionsChangedListener
+            getHealthConnectPermissionsChangedListener();
+
+    /**
      * Getter for {@link HealthPermissionComplianceEvaluator} instance initialised by the Health
      * Connect Injector.
      */
@@ -348,12 +358,6 @@ public abstract class HealthConnectInjector {
     public abstract DailyCleanupJob getDailyCleanupJob();
 
     /**
-     * Getter for {@link DatabaseStatsCollector} instance initialised by the Health Connect
-     * Injector.
-     */
-    public abstract DatabaseStatsCollector getDatabaseStatsCollector();
-
-    /**
      * Getter for {@link DataGranularityStatsCollector} instance initialised by the Health Connect
      * Injector.
      */
@@ -376,6 +380,12 @@ public abstract class HealthConnectInjector {
     public abstract UsageStatsCollector getUsageStatsCollector(HealthConnectContext hcContext);
 
     /**
+     * Getter for {@link DatabaseStatsCollector} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract DatabaseStatsCollector getDatabaseStatsCollector();
+
+    /**
      * Getter for {@link ReadAccessLogsHelper} instance initialised by the Health Connect Injector.
      */
     public abstract ReadAccessLogsHelper getReadAccessLogsHelper();
@@ -396,6 +406,15 @@ public abstract class HealthConnectInjector {
      * Injector.
      */
     public abstract HealthConnectThreadScheduler getThreadScheduler();
+
+    /** Getter for {@link RateLimiter} instance initialised by the Health Connect Injector. */
+    public abstract RateLimiter getRateLimiter();
+
+    /**
+     * Getter for {@link HealthConnectServiceImpl} instance initialised by the Health Connect
+     * Injector.
+     */
+    public abstract HealthConnectServiceImpl getHealthConnectServiceImpl();
 
     /**
      * Getter for {@link DeviceDataSourceHelper} instance initialised by the Health Connect
