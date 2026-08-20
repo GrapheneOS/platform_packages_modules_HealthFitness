@@ -1249,13 +1249,6 @@ public class HealthConnectInjectorImpl extends HealthConnectInjector {
         return mDeviceDataProviderDebugUtil;
     }
 
-    @Override
-    public void onDestroy() {
-        mThreadScheduler.shutdownThreadPools();
-        mTransactionManager.shutDownCurrentUser();
-        mMigrationStateManager.shutDownCurrentUser(mContext);
-    }
-
     /**
      * Returns a new Builder of Health Connect Injector
      *

@@ -106,8 +106,7 @@ public class OnboardingNotificationJobTest {
     public void scheduleJobIfNotScheduled_noExistingJob_scheduled() {
         when(mOnboardingNotificationJobScheduler.getAllPendingJobs()).thenReturn(List.of());
 
-        OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                mContext, mUserHandle, mResourcesContext);
+        OnboardingNotificationJob.scheduleJobIfNotScheduled(mContext, mResourcesContext);
         verify(mOnboardingNotificationJobScheduler).schedule(mJobInfoArgumentCaptor.capture());
 
         JobInfo jobInfo = mJobInfoArgumentCaptor.getValue();
@@ -124,8 +123,7 @@ public class OnboardingNotificationJobTest {
                         .build();
         when(mOnboardingNotificationJobScheduler.getAllPendingJobs()).thenReturn(List.of(dummyJob));
 
-        OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                mContext, mUserHandle, mResourcesContext);
+        OnboardingNotificationJob.scheduleJobIfNotScheduled(mContext, mResourcesContext);
         verify(mOnboardingNotificationJobScheduler, never()).schedule(any());
     }
 
@@ -135,8 +133,7 @@ public class OnboardingNotificationJobTest {
         when(mResourcesContext.getBoolByName(OnboardingNotificationJob.CONFIG_ENABLE_DISCOVERY))
                 .thenReturn(Optional.of(false));
 
-        OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                mContext, mUserHandle, mResourcesContext);
+        OnboardingNotificationJob.scheduleJobIfNotScheduled(mContext, mResourcesContext);
 
         verify(mOnboardingNotificationJobScheduler, never()).schedule(any());
     }
@@ -147,8 +144,7 @@ public class OnboardingNotificationJobTest {
         when(mResourcesContext.getBoolByName(OnboardingNotificationJob.CONFIG_ENABLE_DISCOVERY))
                 .thenReturn(Optional.of(true));
         when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)).thenReturn(true);
-        OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                mContext, mUserHandle, mResourcesContext);
+        OnboardingNotificationJob.scheduleJobIfNotScheduled(mContext, mResourcesContext);
 
         verify(mOnboardingNotificationJobScheduler, never()).schedule(any());
     }

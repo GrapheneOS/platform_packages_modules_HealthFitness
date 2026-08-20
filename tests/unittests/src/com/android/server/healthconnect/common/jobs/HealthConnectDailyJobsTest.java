@@ -52,11 +52,12 @@ public class HealthConnectDailyJobsTest {
 
     @Test
     public void testJobSchedule() {
-        com.android.server.healthconnect.common.jobs.HealthConnectDailyJobs.schedule(
-                mContext, UserHandle.getUserHandleForUid(0));
+        when(mContext.getUser()).thenReturn(UserHandle.getUserHandleForUid(0));
+        com.android.server.healthconnect.common.jobs.HealthConnectDailyJobs.schedule(mContext);
         verify(mJobScheduler, times(1)).schedule(any());
-        com.android.server.healthconnect.common.jobs.HealthConnectDailyJobs.schedule(
-                mContext, UserHandle.getUserHandleForUid(1));
+
+        when(mContext.getUser()).thenReturn(UserHandle.getUserHandleForUid(1));
+        com.android.server.healthconnect.common.jobs.HealthConnectDailyJobs.schedule(mContext);
         verify(mJobScheduler, times(2)).schedule(any());
         HealthConnectDailyJobs.cancelAllJobs(mContext);
         verify(mJobScheduler, times(1)).cancelAll();

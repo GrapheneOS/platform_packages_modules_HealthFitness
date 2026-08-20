@@ -119,20 +119,23 @@ public class HealthConnectManagerService extends SystemService {
         if (multiUserSupport()) {
             if (from != null) {
                 UserHandle fromUser = from.getUserHandle();
-                HealthConnectInjector fromInjector = getInjector(fromUser);
-                if (mUserManager.isUserUnlocked(fromUser)) {
-                    // We need to cancel any pending timers for the foreground user before it
-                    // goes into the background.
-                    fromInjector.getBackupRestore().cancelAllJobs();
-                }
-                fromInjector.getTrackerManager().clearTracker();
+                HealthConnectInjector fromInjector =
+                        HealthConnectInjector.getInstanceForUserOrNull(fromUser);
+                if (fromInjector != null) {
+                    if (mUserManager.isUserUnlocked(fromUser)) {
+                        // We need to cancel any pending timers for the foreground user before it
+                        // goes into the background.
+                        fromInjector.getBackupRestore().cancelAllJobs();
+                    }
+                    fromInjector.getTrackerManager().clearTracker();
 
-                // TODO(b/548424801): Evaluate leaving background maintenance and onboarding jobs
-                // scheduled across user switches rather than cancelling on every switch.
-                Context fromContext = getUserContext(mContext, fromUser);
-                HealthConnectDailyJobs.cancelAllJobs(fromContext);
-                OnboardingNotificationJob.cancelAllJobs(fromContext);
-                fromInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
+                    // TODO(b/548424801): Evaluate leaving background maintenance and onboarding
+                    // jobs scheduled across user switches rather than cancelling on every switch.
+                    Context fromContext = getUserContext(mContext, fromUser);
+                    HealthConnectDailyJobs.cancelAllJobs(fromContext);
+                    OnboardingNotificationJob.cancelAllJobs(fromContext);
+                    fromInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
+                }
             }
         } else {
             HealthConnectInjector injector = getInjector(mCurrentForegroundUser);
@@ -190,7 +193,14 @@ public class HealthConnectManagerService extends SystemService {
             return;
         }
         if (com.android.healthfitness.beta.Flags.multiUserSupport()) {
-            HealthConnectInjector.removeInstanceForUser(user.getUserHandle());
+            HealthConnectInjector injector =
+                    HealthConnectInjector.removeInstanceForUser(user.getUserHandle());
+            if (injector != null) {
+                injector.getThreadScheduler().shutdownThreadPools();
+                injector.getTransactionManager().shutDownCurrentUser();
+                Context userContext = getUserContext(mContext, user.getUserHandle());
+                injector.getMigrationStateManager().shutDownCurrentUser(userContext);
+            }
         }
     }
 
@@ -207,43 +217,44 @@ public class HealthConnectManagerService extends SystemService {
         }
         Slog.d(TAG, "setupForCurrentForegroundUser: " + mCurrentForegroundUser);
         HealthConnectInjector injector = getInjector(mCurrentForegroundUser);
+        Context userContext = getUserContext(mContext, mCurrentForegroundUser);
         HealthConnectContext hcContext =
                 HealthConnectContext.create(
-                        mContext,
+                        userContext,
                         mCurrentForegroundUser,
                         /* databaseDirName= */ null,
                         injector.getEnvironmentDataDirectory());
 
-        mHealthConnectService.setupForUser(mCurrentForegroundUser);
-        injector.getTransactionManager().setupForUser(hcContext);
-        injector.getMigrationStateManager().setupForUser(mCurrentForegroundUser);
-        injector.getMigrationBroadcastScheduler().setupForUser(mCurrentForegroundUser);
-        injector.getMigrationUiStateManager().setupForUser(mCurrentForegroundUser);
-        if (injector.getOnboardingStateManager() != null) {
+        if (!multiUserSupport()) {
+            mHealthConnectService.setupForUser(mCurrentForegroundUser);
+            injector.getTransactionManager().setupForUser(hcContext);
+            injector.getMigrationStateManager().setupForUser(mCurrentForegroundUser);
+            injector.getMigrationBroadcastScheduler().setupForUser(mCurrentForegroundUser);
+            injector.getMigrationUiStateManager().setupForUser(mCurrentForegroundUser);
             injector.getOnboardingStateManager().setupForUser(mCurrentForegroundUser);
+            injector.getAppInfoHelper().setupForUser(hcContext);
+            TelemetryJobService.setupForUser(mCurrentForegroundUser);
+
+            injector.getMatchingAppsManager().setupForUser(hcContext);
+            injector.getMatchmakingDenialStateManager().setupForUser(hcContext);
+            injector.getDeviceDataProviderManager().setupForUser(hcContext);
+            // Clear preferences cache again after the user switching is done as there's a race
+            // condition with tasks re-populating the preferences cache between clearing the cache
+            // and TransactionManager switching user, see b/355426144.
+            injector.getPreferenceHelper().clearCache();
         }
+
+        // TODO(b/342214649): Separate the user-switching logic from initialization logic
+        // in these helpers so only initialization runs when multi-user support is enabled.
         injector.getHealthPermissionIntentAppsTracker().setupForUser(mCurrentForegroundUser);
         injector.getBackupRestore().setupForUser(mCurrentForegroundUser);
-        injector.getAppInfoHelper().setupForUser(hcContext);
         injector.getHealthDataCategoryPriorityHelper().setupForUser(hcContext);
-        TelemetryJobService.setupForUser(mCurrentForegroundUser);
 
-        if (injector.getMatchingAppsManager() != null) {
-            injector.getMatchingAppsManager().setupForUser(hcContext);
-        }
-        if (injector.getMatchmakingDenialStateManager() != null) {
-            injector.getMatchmakingDenialStateManager().setupForUser(hcContext);
-        }
-        injector.getDeviceDataProviderManager().setupForUser(hcContext);
-        // Clear preferences cache again after the user switching is done as there's a race
-        // condition with tasks re-populating the preferences cache between clearing the cache
-        // and TransactionManager switching user, see b/355426144.
-        injector.getPreferenceHelper().clearCache();
         HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        HealthConnectDailyJobs.schedule(mContext, mCurrentForegroundUser);
+                        HealthConnectDailyJobs.schedule(userContext);
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to schedule Health Connect daily service.", e);
                     }
@@ -262,7 +273,7 @@ public class HealthConnectManagerService extends SystemService {
                 () -> {
                     try {
                         injector.getMigrationBroadcastScheduler()
-                                .scheduleNewJobs(mContext, injector.getMigrationStateManager());
+                                .scheduleNewJobs(userContext, injector.getMigrationStateManager());
                     } catch (Exception e) {
                         Slog.e(TAG, "Migration broadcast schedule failed", e);
                     }
@@ -271,7 +282,7 @@ public class HealthConnectManagerService extends SystemService {
         threadScheduler.scheduleInternalTask(
                 () -> {
                     try {
-                        injector.getMigrationStateManager().switchToSetupForUser(mContext);
+                        injector.getMigrationStateManager().switchToSetupForUser(userContext);
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to start user unlocked state changes actions", e);
                     }
@@ -289,8 +300,7 @@ public class HealthConnectManagerService extends SystemService {
                 () -> {
                     try {
                         ExportImportJobs.schedulePeriodicJobIfNotScheduled(
-                                mCurrentForegroundUser,
-                                mContext,
+                                userContext,
                                 injector.getExportImportSettingsStorage(),
                                 injector.getExportManager());
                     } catch (Exception e) {
@@ -302,7 +312,7 @@ public class HealthConnectManagerService extends SystemService {
                 () -> {
                     try {
                         OnboardingNotificationJob.scheduleJobIfNotScheduled(
-                                mContext, mCurrentForegroundUser, injector.getResourcesContext());
+                                userContext, injector.getResourcesContext());
                     } catch (Exception e) {
                         Slog.e(TAG, "Failed to schedule onboarding notification job.", e);
                     }

@@ -606,17 +606,9 @@ public abstract class HealthConnectInjector {
         sInjectors.put(user, injector);
     }
 
-    /** Removes the injector instance for the given user, triggering its cleanup. */
-    public static void removeInstanceForUser(UserHandle user) {
-        if (!Flags.multiUserSupport()) {
-            return;
-        }
-        HealthConnectInjector injector = sInjectors.remove(user);
-        if (injector != null) {
-            injector.onDestroy();
-        }
+    /** Removes the injector instance for the given user. */
+    @Nullable
+    public static HealthConnectInjector removeInstanceForUser(UserHandle user) {
+        return sInjectors.remove(user);
     }
-
-    /** Cleans up user-specific resources inside this injector. */
-    public abstract void onDestroy();
 }
