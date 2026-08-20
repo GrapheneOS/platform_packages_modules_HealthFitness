@@ -596,6 +596,12 @@ class HealthPermissionReaderTest {
     }
 
     @Test
+    fun getHealthPermissions_doesNotContainNormalPermissions() {
+        assertThat(permissionReader.getHealthPermissions())
+            .doesNotContain(HealthPermissions.WRITE_DEVICE_UDI)
+    }
+
+    @Test
     fun maybeFilterOutAdditionalIfNotValid_fitnessReadDeclared_doesNotChangeList() {
         val declaredPermissions =
             listOf(

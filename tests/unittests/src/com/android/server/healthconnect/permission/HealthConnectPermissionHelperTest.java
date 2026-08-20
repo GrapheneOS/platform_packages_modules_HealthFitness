@@ -3555,6 +3555,40 @@ public class HealthConnectPermissionHelperTest {
                         eq(CURRENT_USER));
     }
 
+    @Test
+    @EnableFlags({Flags.FLAG_DEVICE_UDI, Flags.FLAG_DEVICE_UDI_DB})
+    public void revokeAllHealthPermissions_onlyNormalPermissions_returnsFalseAndDoesNotRevoke()
+            throws PackageManager.NameNotFoundException {
+        String normalPermission = HealthPermissions.WRITE_DEVICE_UDI;
+
+        PackageInfo mockPackageInfo =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {normalPermission},
+                        new int[] {PackageInfo.REQUESTED_PERMISSION_GRANTED});
+        when(mPackageManager.getPackageInfo(eq(TEST_PACKAGE_NAME), any()))
+                .thenReturn(mockPackageInfo);
+
+        assertThat(mPermissionHelper.getGrantedHealthPermissions(TEST_PACKAGE_NAME, CURRENT_USER))
+                .isEmpty();
+        assertThat(
+                        mPermissionHelper.revokeAllHealthPermissions(
+                                TEST_PACKAGE_NAME, /* reason= */ null, CURRENT_USER))
+                .isFalse();
+
+        // Verify normal permission was NOT revoked
+        verify(mPackageManager, never())
+                .revokeRuntimePermission(
+                        eq(TEST_PACKAGE_NAME), eq(normalPermission), eq(CURRENT_USER), any());
+        verify(mPackageManager, never())
+                .updatePermissionFlags(
+                        eq(normalPermission),
+                        eq(TEST_PACKAGE_NAME),
+                        anyInt(),
+                        eq(PackageManager.FLAG_PERMISSION_USER_SET),
+                        eq(CURRENT_USER));
+    }
+
     private void setUpHealthPermissions() throws PackageManager.NameNotFoundException {
         PackageInfo mockPackageInfo = new PackageInfo();
         // For now add a few of the HealthPermissions just for the test.
@@ -3825,6 +3859,41 @@ public class HealthConnectPermissionHelperTest {
 
         List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    public void
+            getHealthApps_withNormalAndDangerousPermissions_returnsOnlyDangerousPermissionStatus()
+                    throws PackageManager.NameNotFoundException {
+        when(mDeviceUtils.isWearPermissionsMode(any())).thenReturn(false);
+        when(mDeviceUtils.areOnlyHealthPermissionsAvailable(any())).thenReturn(false);
+        // WRITE_DEVICE_UDI is normal, READ_STEPS is dangerous
+        PackageInfo app =
+                getMockPackageInfo(
+                        Build.VERSION_CODES.BAKLAVA,
+                        new String[] {
+                            HealthPermissions.WRITE_DEVICE_UDI, HealthPermissions.READ_STEPS
+                        },
+                        new int[] {
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED,
+                        });
+        app.packageName = "app_with_normal_and_dangerous";
+        when(mPackageManager.getPackageInfo(eq("app_with_normal_and_dangerous"), any()))
+                .thenReturn(app);
+
+        when(mPackageInfoUtils.getPackagesCompatibleWithHealthConnect(any(), any(), eq(true)))
+                .thenReturn(List.of(app));
+        when(mTracker.supportsPermissionUsageIntent(eq("app_with_normal_and_dangerous"), any()))
+                .thenReturn(true);
+        when(mAppInfoHelper.getAppInfoMap()).thenReturn(new ArrayMap<>());
+
+        List<HealthApp> result = mPermissionHelper.getHealthApps(CURRENT_USER);
+        assertThat(result.stream().map(HealthApp::packageName).toList())
+                .containsExactly("app_with_normal_and_dangerous");
+        assertThat(result.get(0).healthPermissionStatus().fitnessStatus())
+                .isEqualTo(HealthPermissions.PERMISSION_STATUS_GRANTED_AND_DECLARED);
     }
 
     @Test

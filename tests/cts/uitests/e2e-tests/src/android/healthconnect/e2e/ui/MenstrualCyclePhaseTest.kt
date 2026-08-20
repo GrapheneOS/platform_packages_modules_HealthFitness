@@ -22,6 +22,7 @@ import android.health.connect.datatypes.MenstruationPeriodRecord
 import android.health.connect.datatypes.RespiratoryRateRecord
 import android.healthconnect.testing.cts.TestUtils.readAllRecords
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchDataActivity
+import android.healthconnect.testing.cts.ui.UiTestUtils.DATA_DELETION_TIMEOUT
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDesc
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDescAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
@@ -124,8 +125,9 @@ class MenstrualCyclePhaseTest : BaseDataTypeTest<MenstrualCyclePhaseRecord>() {
             findDescAndClick("Enter deletion")
             findTextAndClick(expectedRecordToBeDeletedTitle)
             findDescAndClick("Delete data")
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
-            waitDisplayed(By.text("Done"))
+            waitDisplayed(By.text("Done"), waitTimeout = DATA_DELETION_TIMEOUT)
             findTextAndClick("Done")
             verifyTextNotFound(expectedRecordToBeDeletedTitle)
 

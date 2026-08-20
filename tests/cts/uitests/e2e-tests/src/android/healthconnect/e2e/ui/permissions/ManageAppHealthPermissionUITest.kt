@@ -33,6 +33,7 @@ import android.healthconnect.testing.cts.ui.UiTestUtils.navigateBackToHomeScreen
 import android.healthconnect.testing.cts.ui.UiTestUtils.navigateToManagePermissionsForApp
 import android.healthconnect.testing.cts.ui.UiTestUtils.revokePermissionViaPackageManager
 import android.healthconnect.testing.cts.ui.UiTestUtils.scrollDownToAndFindText
+import android.healthconnect.testing.cts.ui.UiTestUtils.verifyTextNotFound
 import android.healthconnect.testing.cts.ui.UiTestUtils.waitDisplayed
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
@@ -58,6 +59,19 @@ class ManageAppHealthPermissionUITest : HealthConnectBaseTest() {
             scrollDownToAndFindText("Activity")
             findTextAndClick("Activity")
             scrollDownToAndFindText("Steps")
+        }
+    }
+
+    @Test
+    fun showsDeclaredPermissions_doesNotShowNormalPermissions() {
+        context.launchMainActivity {
+            navigateToManagePermissionsForApp(TEST_APP_NAME)
+            scrollDownToAndFindText("Fitness and wellness")
+            findTextAndClick("Fitness and wellness")
+            scrollDownToAndFindText("Activity")
+            verifyTextNotFound("Medical device information")
+            verifyTextNotFound("Device UDI")
+            verifyTextNotFound("WRITE_DEVICE_UDI")
         }
     }
 

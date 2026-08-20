@@ -23,6 +23,7 @@ import android.healthconnect.testing.cts.TestUtils.readAllRecords
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchDataActivity
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchMainActivity
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchRequestPermissionActivity
+import android.healthconnect.testing.cts.ui.UiTestUtils.DATA_DELETION_TIMEOUT
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDesc
 import android.healthconnect.testing.cts.ui.UiTestUtils.findDescAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
@@ -158,8 +159,9 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
             findDescAndClick("Enter deletion")
             findTextAndClick(expectedRecordToBeDeletedTitle)
             findDescAndClick("Delete data")
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
-            waitDisplayed(By.text("Done"))
+            waitDisplayed(By.text("Done"), waitTimeout = DATA_DELETION_TIMEOUT)
             findTextAndClick("Done")
             verifyTextNotFound(expectedRecordToBeDeletedTitle)
             waitDisplayed(By.text(expectedRecordTitle))
@@ -178,8 +180,9 @@ abstract class BaseDataTypeTest<T : Record> : HealthConnectBaseTest() {
             findDescAndClick("Enter deletion")
             scrollDownToAndClick(By.text(dataTypeString))
             findDescAndClick("Delete data")
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
-            waitDisplayed(By.text("Done"))
+            waitDisplayed(By.text("Done"), waitTimeout = DATA_DELETION_TIMEOUT)
             findTextAndClick("Done")
 
             assertThat(readAllRecords(record::class.java)).isEmpty()

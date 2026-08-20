@@ -37,8 +37,10 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission.Me
 import com.android.healthconnect.controller.permissions.shared.DisconnectHealthPermissionsDialogFragment
 import com.android.healthconnect.controller.permissions.shared.DisconnectHealthPermissionsDialogFragment.Companion.DISCONNECT_ALL_EVENT
 import com.android.healthconnect.controller.shared.Constants
+import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
 import com.android.healthconnect.controller.shared.Constants.SHOW_MANAGE_APP_SECTION
 import com.android.healthconnect.controller.shared.HealthPermissionReader
+import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.children
 import com.android.healthconnect.controller.shared.preference.HealthPreference
 import com.android.healthconnect.controller.shared.preference.HealthPreferenceFragment
@@ -73,6 +75,7 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
 
     private lateinit var packageName: String
     private var appName: String = ""
+    private var migrationDialogShown = false
 
     private val viewModel: AppPermissionViewModel by activityViewModels()
     private val additionalAccessViewModel: AdditionalAccessViewModel by viewModels()
@@ -93,6 +96,12 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
                 requireArguments().getString(EXTRA_PACKAGE_NAME) != null
         ) {
             packageName = requireArguments().getString(EXTRA_PACKAGE_NAME)!!
+        }
+        if (
+            requireArguments().containsKey(EXTRA_APP_NAME) &&
+                requireArguments().getString(EXTRA_APP_NAME) != null
+        ) {
+            appName = requireArguments().getString(EXTRA_APP_NAME)!!
         }
         viewModel.loadPermissionsForPackage(packageName)
 
@@ -122,31 +131,39 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
             Toast.makeText(requireContext(), toastString, Toast.LENGTH_SHORT).show()
         }
 
-        migrationViewModel.migrationState.observe(viewLifecycleOwner) { migrationState ->
-            when (migrationState) {
-                is WithData -> {
-                    maybeShowMigrationDialog(
-                        migrationState.migrationRestoreState,
-                        requireActivity(),
-                        viewModel.appInfo.value?.appName!!,
-                    )
-                }
-                else -> {
-                    // do nothing
-                }
-            }
-        }
+        migrationViewModel.migrationState.observe(viewLifecycleOwner) { tryShowMigrationDialog() }
         setupHeader()
         setupManagePermissionsPreferenceCategory()
     }
 
     private fun setupHeader() {
-        viewModel.appInfo.observe(viewLifecycleOwner) { appMetadata ->
+        viewModel.appInfo.observe(viewLifecycleOwner) { appMetadata: AppMetadata? ->
+            if (appMetadata == null) {
+                return@observe
+            }
+            appName = appMetadata.appName
+            tryShowMigrationDialog()
             addIntroOrAppHeaderPreference(preferenceScreen, requireContext(), appMetadata)
             setupFooter(appMetadata.appName)
             // To prevent flickering, only show the other preferences once the header is added.
             // TODO(b/394567790): Add loading screen instead.
             showHiddenPreferences()
+        }
+    }
+
+    private fun tryShowMigrationDialog() {
+        if (migrationDialogShown) return
+
+        val migrationState = migrationViewModel.migrationState.value as? WithData ?: return
+        val currentAppName = appName.ifEmpty { viewModel.appInfo.value?.appName.orEmpty() }
+
+        if (currentAppName.isNotEmpty()) {
+            migrationDialogShown = true
+            maybeShowMigrationDialog(
+                migrationState.migrationRestoreState,
+                requireActivity(),
+                currentAppName,
+            )
         }
     }
 
@@ -255,8 +272,9 @@ class SettingsCombinedPermissionsFragment : Hilt_SettingsCombinedPermissionsFrag
     }
 
     private fun showRevokeAllPermissions() {
+        val currentAppName = appName.ifEmpty { viewModel.appInfo.value?.appName.orEmpty() }
         DisconnectHealthPermissionsDialogFragment(
-                viewModel.appInfo.value?.appName!!,
+                currentAppName,
                 enableDeleteData = false,
                 disconnectType = DisconnectHealthPermissionsDialogFragment.DisconnectType.ALL,
             )

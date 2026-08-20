@@ -27,6 +27,7 @@ import android.health.connect.datatypes.DistanceRecord
 import android.health.connect.datatypes.Metadata
 import android.health.connect.datatypes.StepsRecord
 import android.health.connect.datatypes.units.Length
+import android.healthconnect.testing.cts.PermissionUtils.NORMAL_HEALTH_PERMISSIONS
 import android.os.SystemClock
 import android.util.Log
 import androidx.test.uiautomator.By
@@ -52,6 +53,8 @@ object UiTestUtils {
 
     /** The label of the rescan button. */
     const val RESCAN_BUTTON_LABEL = "Scan device"
+
+    val DATA_DELETION_TIMEOUT = Duration.ofSeconds(15)
 
     private val WAIT_TIMEOUT = Duration.ofSeconds(5)
     private val NOT_DISPLAYED_TIMEOUT = Duration.ofMillis(500)
@@ -527,6 +530,9 @@ object UiTestUtils {
     }
 
     fun grantPermissionViaPackageManager(context: Context, packageName: String, permName: String) {
+        if (NORMAL_HEALTH_PERMISSIONS.contains(permName)) {
+            return
+        }
         val pm = context.packageManager
         if (pm.checkPermission(permName, packageName) == PackageManager.PERMISSION_GRANTED) {
             return
@@ -563,7 +569,10 @@ object UiTestUtils {
                     }
 
                 for (permission in
-                    permissions.filterNot { additionalAccessPermissions.contains(it) }) {
+                    permissions.filterNot {
+                        additionalAccessPermissions.contains(it) ||
+                            NORMAL_HEALTH_PERMISSIONS.contains(it)
+                    }) {
                     mPackageManager.updatePermissionFlags(
                         permission,
                         packageName,
@@ -589,7 +598,8 @@ object UiTestUtils {
                             .requestedPermissions
                             ?.toList()
                             ?.filter { permName ->
-                                HealthConnectManager.isHealthPermission(context, permName)
+                                HealthConnectManager.isHealthPermission(context, permName) &&
+                                    !NORMAL_HEALTH_PERMISSIONS.contains(permName)
                             } ?: emptyList()
                     } catch (e: PackageManager.NameNotFoundException) {
                         emptyList()
@@ -615,7 +625,10 @@ object UiTestUtils {
         try {
             val packageInfo = pm.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
             packageInfo.requestedPermissions
-                ?.filter { permName -> HealthConnectManager.isHealthPermission(context, permName) }
+                ?.filter { permName ->
+                    HealthConnectManager.isHealthPermission(context, permName) &&
+                        !NORMAL_HEALTH_PERMISSIONS.contains(permName)
+                }
                 ?.forEach { permName ->
                     revokePermissionViaPackageManager(context, packageName, permName)
                 }
@@ -625,6 +638,9 @@ object UiTestUtils {
     }
 
     fun revokePermissionViaPackageManager(context: Context, packageName: String, permName: String) {
+        if (NORMAL_HEALTH_PERMISSIONS.contains(permName)) {
+            return
+        }
         val pm = context.packageManager
 
         if (pm.checkPermission(permName, packageName) == PackageManager.PERMISSION_DENIED) {
