@@ -40,7 +40,8 @@ import android.healthconnect.testing.shared.recordfactory.RecordFactory.newEmpty
 import android.platform.test.flag.junit.CheckFlagsRule
 import android.platform.test.flag.junit.DeviceFlagsValueProvider
 import androidx.test.uiautomator.By
-import java.time.Duration
+import java.time.Duration.ofDays
+import java.time.Duration.ofSeconds
 import java.time.Instant
 import org.junit.After
 import org.junit.Before
@@ -95,6 +96,7 @@ class AllDataFragmentTest : HealthConnectBaseTest() {
             scrollUpTo(By.text("Select all"))
             findTextAndClick("Select all")
             findObjectAndClick(By.desc("Delete data"))
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
             waitDisplayed(By.text("Done"))
             findTextAndClick("Done")
@@ -114,7 +116,7 @@ class AllDataFragmentTest : HealthConnectBaseTest() {
     }
 
     private fun insertData() {
-        val pastInstant = Instant.now().minus(Duration.ofDays(100))
+        val pastInstant = Instant.now().minus(ofDays(100))
         TestUtils.insertRecords(
             mutableListOf(
                 StepsRecord.Builder(newEmptyMetadata(), pastInstant, pastInstant.plusSeconds(2), 10)

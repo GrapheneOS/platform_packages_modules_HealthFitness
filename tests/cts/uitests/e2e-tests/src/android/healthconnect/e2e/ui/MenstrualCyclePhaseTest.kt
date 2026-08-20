@@ -124,6 +124,7 @@ class MenstrualCyclePhaseTest : BaseDataTypeTest<MenstrualCyclePhaseRecord>() {
             findDescAndClick("Enter deletion")
             findTextAndClick(expectedRecordToBeDeletedTitle)
             findDescAndClick("Delete data")
+            waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
             waitDisplayed(By.text("Done"))
             findTextAndClick("Done")
