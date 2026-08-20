@@ -18,6 +18,7 @@ package com.android.healthconnect.controller.tests.permissions.connectedapps
 import android.health.connect.HealthDataCategory
 import android.health.connect.HealthPermissions.READ_EXERCISE
 import android.health.connect.HealthPermissions.READ_STEPS
+import android.health.connect.HealthPermissions.WRITE_DEVICE_UDI
 import android.health.connect.common.DeviceUtils
 import android.os.Build
 import android.platform.test.annotations.DisableFlags
@@ -253,6 +254,34 @@ class AppPermissionViewModelTest {
         assertThat(atLeastOneFitnessPermissionGrantedResult).isTrue()
         assertThat(atLeastOneMedicalPermissionGrantedResult).isFalse()
         assertThat(atLeastOneHealthPermissionGrantedResult).isTrue()
+    }
+
+    @Test
+    fun whenPackageHasNormalPermissions_loadsOnlyValidDangerousPermissions() = runTest {
+        whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
+        whenever(healthPermissionReader.getValidHealthPermissions(any()))
+            .thenReturn(listOf(readExercisePermission, writeDistancePermission))
+        getGrantedHealthPermissionsUseCase.updateData(
+            TEST_APP_PACKAGE_NAME,
+            listOf(readExercisePermission.toString(), WRITE_DEVICE_UDI),
+        )
+
+        val fitnessPermissionsObserver = TestObserver<List<FitnessPermission>>()
+        val grantedFitnessPermissionsObserver = TestObserver<Set<FitnessPermission>>()
+        appPermissionViewModel.fitnessPermissions.observeForever(fitnessPermissionsObserver)
+        appPermissionViewModel.grantedFitnessPermissions.observeForever(
+            grantedFitnessPermissionsObserver
+        )
+
+        appPermissionViewModel.loadPermissionsForPackage(TEST_APP_PACKAGE_NAME)
+        advanceUntilIdle()
+
+        val fitnessPermissionsResult = fitnessPermissionsObserver.getLastValue()
+        val grantedFitnessPermissionsResult = grantedFitnessPermissionsObserver.getLastValue()
+
+        assertThat(fitnessPermissionsResult)
+            .containsExactly(readExercisePermission, writeDistancePermission)
+        assertThat(grantedFitnessPermissionsResult).containsExactly(readExercisePermission)
     }
 
     @Test
