@@ -28,6 +28,7 @@ import android.platform.test.flag.junit.SetFlagsRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.android.server.healthconnect.common.accesslog.AccessLogsHelper;
+import com.android.server.healthconnect.common.accesslog.AppOpLogsHelper;
 import com.android.server.healthconnect.common.accesslog.ReadAccessLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsHelper;
 import com.android.server.healthconnect.common.changelog.ChangeLogsRequestHelper;
@@ -72,6 +73,7 @@ public class DailyCleanupJobTest {
     @Mock private ExportManager mExportManager;
 
     @Mock private AppInfoHelper mAppInfoHelper;
+    @Mock private AppOpLogsHelper mAppOpLogsHelper;
     @Mock private HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
     @Mock private RecordDateHelper mActivityDateHelper;
     @Mock private MigrationUiStateManager mMigrationUiStateManager;
@@ -83,6 +85,7 @@ public class DailyCleanupJobTest {
     @Before
     public void setup() {
         when(mContext.getUser()).thenReturn(Process.myUserHandle());
+        when(mContext.getApplicationContext()).thenReturn(mContext);
         mHealthConnectInjector =
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setHealthDataCategoryPriorityHelper(mHealthDataCategoryPriorityHelper)
@@ -92,6 +95,7 @@ public class DailyCleanupJobTest {
                         .setFitnessRecordDeleteHelper(mFitnessRecordDeleteHelper)
                         .setMigrationUiStateManager(mMigrationUiStateManager)
                         .setAppInfoHelper(mAppInfoHelper)
+                        .setAppOpLogsHelper(mAppOpLogsHelper)
                         .setActivityDateHelper(mActivityDateHelper)
                         .build();
         mDailyCleanupJob = mHealthConnectInjector.getDailyCleanupJob();
