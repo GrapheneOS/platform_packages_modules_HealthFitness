@@ -19,6 +19,7 @@ import android.health.connect.datatypes.StepsRecord
 import android.healthconnect.cts.ui.HealthConnectBaseTest
 import android.healthconnect.testing.cts.TestUtils
 import android.healthconnect.testing.cts.ui.ActivityLauncher.launchDataActivity
+import android.healthconnect.testing.cts.ui.UiTestUtils.DATA_DELETION_TIMEOUT
 import android.healthconnect.testing.cts.ui.UiTestUtils.findObjectAndClick
 import android.healthconnect.testing.cts.ui.UiTestUtils.findText
 import android.healthconnect.testing.cts.ui.UiTestUtils.findTextAndClick
@@ -117,9 +118,9 @@ class AllEntriesFragmentTest : HealthConnectBaseTest() {
             findObjectAndClick(By.desc("Delete data"))
             waitDisplayed(By.text("Delete"), ofSeconds(3))
             findTextAndClick("Delete")
-            waitDisplayed(By.text("Done"))
+            waitDisplayed(By.text("Done"), waitTimeout = DATA_DELETION_TIMEOUT)
             findTextAndClick("Done")
-            waitDisplayed(By.text("No data"))
+            waitDisplayed(By.text("No data"), waitTimeout = DATA_DELETION_TIMEOUT)
         }
     }
 
