@@ -43,6 +43,7 @@ import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.android.server.healthconnect.common.metadata.AppInfoHelper;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
@@ -80,6 +81,7 @@ public class SymptomRecordHelperTest {
     private static final String PACKAGE_NAME = "com.my.package";
     private FitnessTestUtils mFitnessTestUtils;
     private TransactionManager mTransactionManager;
+    private AppInfoHelper mAppInfoHelper;
 
     @Before
     public void setUp() throws Exception {
@@ -92,6 +94,7 @@ public class SymptomRecordHelperTest {
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
         mTransactionManager = healthConnectInjector.getTransactionManager();
+        mAppInfoHelper = healthConnectInjector.getAppInfoHelper();
         mFitnessTestUtils = new FitnessTestUtils(healthConnectInjector);
         mFitnessTestUtils.insertApp(PACKAGE_NAME);
         mSymptomRecordHelper = new SymptomRecordHelper();
@@ -795,6 +798,29 @@ public class SymptomRecordHelperTest {
                                         List.of(record), mTransactionManager));
 
         assertThat(thrown).hasMessageThat().isEqualTo("Updating Symptom type is not allowed.");
+    }
+
+    @Test
+    public void enforcePreUpsertChecks_differentAppInfoId_noException() {
+        mFitnessTestUtils.insertApp("com.other.package");
+        SymptomRecordInternal existingRecord =
+                getSymptomRecord(SymptomRecord.SYMPTOM_TYPE_ABDOMINAL_PAIN);
+        mFitnessTestUtils.insertRecords("com.other.package", existingRecord);
+
+        SymptomRecordInternal updateRecord = getSymptomRecord(SymptomRecord.SYMPTOM_TYPE_ACNE);
+        updateRecord.setUuid(existingRecord.getUuid());
+        updateRecord.setPackageName(PACKAGE_NAME);
+        mAppInfoHelper.populateAppInfoId(updateRecord, true);
+
+        mSymptomRecordHelper.enforcePreUpsertChecks(List.of(updateRecord), mTransactionManager);
+        // No exception thrown because existingRecord belongs to com.other.package, not
+        // com.my.package
+    }
+
+    @Test
+    public void enforcePreUpsertChecks_emptyList_noException() {
+        mSymptomRecordHelper.enforcePreUpsertChecks(Collections.emptyList(), mTransactionManager);
+        // No exception thrown
     }
 
     @Test

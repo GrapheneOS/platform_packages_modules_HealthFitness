@@ -15,6 +15,8 @@
  */
 package com.android.server.healthconnect.fitness.recordhelpers;
 
+import static android.health.connect.Constants.DEFAULT_LONG;
+
 import static com.android.server.healthconnect.storage.utils.StorageUtils.INTEGER;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.TEXT_NULL;
 import static com.android.server.healthconnect.storage.utils.StorageUtils.getCursorInt;
@@ -198,6 +200,9 @@ public final class SymptomRecordHelper extends IntervalRecordHelper<SymptomRecor
     @Override
     public void enforcePreUpsertChecks(
             List<RecordInternal<?>> recordInternals, TransactionManager transactionManager) {
+        if (recordInternals.isEmpty()) {
+            return;
+        }
 
         Map<UUID, Integer> uuidToSymptomTypeMap = new HashMap<>();
         List<String> uuids = new ArrayList<>();
@@ -208,12 +213,18 @@ public final class SymptomRecordHelper extends IntervalRecordHelper<SymptomRecor
                     symptomRecordInternal.getUuid(), symptomRecordInternal.getSymptomType());
         }
 
+        WhereClauses whereClauses =
+                new WhereClauses(AND).addWhereInClauseWithoutQuotes(UUID_COLUMN_NAME, uuids);
+        long appInfoId = recordInternals.get(0).getAppInfoId();
+        if (appInfoId != DEFAULT_LONG) {
+            whereClauses.addWhereInLongsClause(
+                    APP_INFO_ID_COLUMN_NAME, Collections.singletonList(appInfoId));
+        }
+
         ReadTableRequest readTableRequest =
                 new ReadTableRequest(TABLE_NAME)
                         .setColumnNames(List.of(UUID_COLUMN_NAME, SYMPTOM_TYPE_COLUMN_NAME))
-                        .setWhereClause(
-                                new WhereClauses(AND)
-                                        .addWhereInClauseWithoutQuotes(UUID_COLUMN_NAME, uuids));
+                        .setWhereClause(whereClauses);
 
         try (Cursor cursor = transactionManager.read(readTableRequest)) {
             while (cursor.moveToNext()) {

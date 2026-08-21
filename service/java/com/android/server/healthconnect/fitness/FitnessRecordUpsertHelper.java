@@ -115,6 +115,7 @@ public class FitnessRecordUpsertHelper {
         for (RecordInternal<?> recordInternal : recordInternals) {
             // Override each record package to the given package i.e. the API caller package.
             StorageUtils.addPackageNameTo(recordInternal, callingPackageName);
+            mAppInfoHelper.populateAppInfoId(recordInternal, /* requireAllFields= */ true);
             // For insert, we should generate a fresh UUID. Don't let the client choose it.
             addNameBasedUUIDTo(recordInternal);
             recordTypesToRecordInternals
@@ -173,6 +174,7 @@ public class FitnessRecordUpsertHelper {
         for (RecordInternal<?> recordInternal : recordInternals) {
             // Override each record package to the given package i.e. the API caller package.
             StorageUtils.addPackageNameTo(recordInternal, callingPackageName);
+            mAppInfoHelper.populateAppInfoId(recordInternal, /* requireAllFields= */ true);
             // For update requests, generate uuid if the clientRecordID is present, else use the
             // uuid passed as input.
             StorageUtils.updateNameBasedUUIDIfRequired(recordInternal);
