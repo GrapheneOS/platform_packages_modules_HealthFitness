@@ -18,6 +18,10 @@ package com.android.healthconnect.controller.permissions.data
 import android.content.Context
 import android.graphics.drawable.Drawable
 
+import android.util.Log
+
+private const val TAG = "HealthPermissionType"
+
 /** Umbrella interface for permission types that are displayed in data browse screens. */
 interface HealthPermissionType {
     fun lowerCaseLabel(): Int
@@ -29,14 +33,26 @@ interface HealthPermissionType {
     val name: String
 }
 
+fun fromPermissionTypeNameOrNull(name: String?): HealthPermissionType? {
+    if (name == null) return null
+    return try {
+        if (isValidFitnessPermissionType(name)) {
+            FitnessPermissionType.valueOf(name)
+        } else if (isValidMedicalPermissionType(name)) {
+            MedicalPermissionType.valueOf(name)
+        } else {
+            Log.e(TAG, "Unrecognized health permission type name: $name")
+            null
+        }
+    } catch (e: IllegalArgumentException) {
+        Log.e(TAG, "Failed to parse health permission type: $name", e)
+        null
+    }
+}
+
 fun fromPermissionTypeName(name: String): HealthPermissionType {
-    return if (isValidFitnessPermissionType(name)) {
-        FitnessPermissionType.valueOf(name)
-    } else if (isValidMedicalPermissionType(name)) {
-        MedicalPermissionType.valueOf(name)
-    } else {
-        throw IllegalArgumentException(
+    return fromPermissionTypeNameOrNull(name)
+        ?: throw IllegalArgumentException(
             "PERMISSION_TYPE_KEY is not a valid HealthPermissionType name: $name"
         )
-    }
 }
