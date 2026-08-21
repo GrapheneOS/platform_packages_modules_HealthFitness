@@ -23,9 +23,12 @@ import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.app.job.JobParameters;
 import android.app.job.JobService;
+import android.content.Context;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.util.Slog;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
@@ -41,22 +44,41 @@ public final class TelemetryJobService extends JobService {
 
     /** Re-initialize this class instance with the new user */
     public static void setupForUser(UserHandle userHandle) {
-        sUserHandle = userHandle;
+        if (!Flags.multiUserSupport()) {
+            sUserHandle = userHandle;
+        }
     }
 
     @Override
     public boolean onStartJob(JobParameters params) {
         int userId = params.getExtras().getInt(EXTRA_USER_ID, /* defaultValue= */ DEFAULT_INT);
-        if (userId == DEFAULT_INT || sUserHandle == null) {
-            Slog.w(TAG, "onStartJob called for unknown user");
-            return false;
-        }
-        if (userId != requireNonNull(sUserHandle).getIdentifier()) {
-            Slog.w(TAG, "onStartJob called for a non-active user " + userId);
-            return false;
+        UserHandle user;
+        if (Flags.multiUserSupport()) {
+            if (userId == DEFAULT_INT) {
+                Slog.w(TAG, "onStartJob called for unknown user");
+                return false;
+            }
+            user = UserHandle.of(userId);
+            UserManager userManager = getApplicationContext().getSystemService(UserManager.class);
+            if (userManager == null || !userManager.isUserUnlocked(user)) {
+                return false;
+            }
+        } else {
+            if (userId == DEFAULT_INT || sUserHandle == null) {
+                Slog.w(TAG, "onStartJob called for unknown user");
+                return false;
+            }
+            if (userId != requireNonNull(sUserHandle).getIdentifier()) {
+                Slog.w(TAG, "onStartJob called for a non-active user " + userId);
+                return false;
+            }
+            user = sUserHandle;
         }
 
-        HealthConnectInjector healthConnectInjector = HealthConnectInjector.getInstance();
+        Context userContext = getApplicationContext().createContextAsUser(user, 0);
+        HealthConnectInjector healthConnectInjector =
+                HealthConnectInjector.getOrCreateInstanceForUser(userContext);
+
         HealthConnectThreadScheduler threadScheduler = healthConnectInjector.getThreadScheduler();
         DataQualityTelemetryJobScheduler dataQualityTelemetryJobScheduler =
                 healthConnectInjector.getDataQualityTelemetryJobScheduler();

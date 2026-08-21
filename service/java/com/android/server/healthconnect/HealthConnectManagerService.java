@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect;
 
+import static com.android.healthfitness.beta.Flags.multiUserSupport;
+
 import static java.util.Objects.requireNonNull;
 
 import android.annotation.Hide;
@@ -62,16 +64,21 @@ public class HealthConnectManagerService extends SystemService {
     HealthConnectManagerService(Context context, HealthConnectInjector healthConnectInjector) {
         super(context);
         mContext = context;
-        HealthConnectInjector.setInstance(healthConnectInjector);
-        mSkipServiceInitialization =
-                shouldSkipServiceInitialization(context, getInjector().getDeviceUtils());
+        HealthConnectInjector.setInstanceForUser(context.getUser(), healthConnectInjector);
         mCurrentForegroundUser = context.getUser();
+        mSkipServiceInitialization =
+                shouldSkipServiceInitialization(
+                        context, getInjector(mCurrentForegroundUser).getDeviceUtils());
         mUserManager = context.getSystemService(UserManager.class);
-        mHealthConnectService = getInjector().getHealthConnectServiceImpl();
+        mHealthConnectService = getInjector(mCurrentForegroundUser).getHealthConnectServiceImpl();
     }
 
-    private HealthConnectInjector getInjector() {
-        return HealthConnectInjector.getInstance();
+    private HealthConnectInjector getInjector(UserHandle user) {
+        if (multiUserSupport()) {
+            Context userContext = getUserContext(mContext, user);
+            return HealthConnectInjector.getOrCreateInstanceForUser(userContext);
+        }
+        return HealthConnectInjector.getOrCreateInstanceForUser(mContext);
     }
 
     @Override
@@ -91,7 +98,7 @@ public class HealthConnectManagerService extends SystemService {
 
     @VisibleForTesting
     void registerEventListeners() {
-        HealthConnectInjector injector = getInjector();
+        HealthConnectInjector injector = getInjector(mCurrentForegroundUser);
         injector.getHealthConnectPermissionsChangedListener().registerPermissionsChangeListener();
         injector.getPermissionPackageChangesOrchestrator().registerBroadcastReceiver(mContext);
         new MigratorPackageChangesReceiver(injector.getMigrationStateManager())
@@ -110,24 +117,44 @@ public class HealthConnectManagerService extends SystemService {
             return;
         }
 
-        HealthConnectInjector injector = getInjector();
-        if (from != null && mUserManager.isUserUnlocked(from.getUserHandle())) {
-            // We need to cancel any pending timers for the foreground user before it goes into the
-            // background.
-            mHealthConnectService.cancelBackupRestoreTimeouts();
-        }
-        injector.getTrackerManager().clearTracker();
+        if (multiUserSupport()) {
+            if (from != null) {
+                UserHandle fromUser = from.getUserHandle();
+                HealthConnectInjector fromInjector = getInjector(fromUser);
+                if (mUserManager.isUserUnlocked(fromUser)) {
+                    // We need to cancel any pending timers for the foreground user before it
+                    // goes into the background.
+                    fromInjector.getBackupRestore().cancelAllJobs();
+                }
+                fromInjector.getTrackerManager().clearTracker();
 
-        HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
-        threadScheduler.shutdownThreadPools();
-        injector.getRateLimiter().clearCache();
-        HealthConnectDailyJobs.cancelAllJobs(mContext);
-        OnboardingNotificationJob.cancelAllJobs(mContext);
-        injector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
-        injector.getDatabaseHelpers().clearAllCache();
-        injector.getTransactionManager().shutDownCurrentUser();
-        injector.getMigrationStateManager().shutDownCurrentUser(mContext);
-        threadScheduler.resetThreadPools();
+                // TODO(b/548424801): Evaluate leaving background maintenance and onboarding jobs
+                // scheduled across user switches rather than cancelling on every switch.
+                Context fromContext = getUserContext(mContext, fromUser);
+                HealthConnectDailyJobs.cancelAllJobs(fromContext);
+                OnboardingNotificationJob.cancelAllJobs(fromContext);
+                fromInjector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
+            }
+        } else {
+            HealthConnectInjector injector = getInjector(mCurrentForegroundUser);
+            if (from != null && mUserManager.isUserUnlocked(from.getUserHandle())) {
+                // We need to cancel any pending timers for the foreground user before it goes
+                // into the background.
+                injector.getBackupRestore().cancelAllJobs();
+            }
+            injector.getTrackerManager().clearTracker();
+
+            HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
+            threadScheduler.shutdownThreadPools();
+            injector.getRateLimiter().clearCache();
+            HealthConnectDailyJobs.cancelAllJobs(mContext);
+            OnboardingNotificationJob.cancelAllJobs(mContext);
+            injector.getDataQualityTelemetryJobScheduler().cancelAllJobs();
+            injector.getDatabaseHelpers().clearAllCache();
+            injector.getTransactionManager().shutDownCurrentUser();
+            injector.getMigrationStateManager().shutDownCurrentUser(mContext);
+            threadScheduler.resetThreadPools();
+        }
 
         mCurrentForegroundUser = to.getUserHandle();
 
@@ -158,9 +185,21 @@ public class HealthConnectManagerService extends SystemService {
     }
 
     @Override
+    public void onUserStopped(TargetUser user) {
+        requireNonNull(user);
+        if (mSkipServiceInitialization) {
+            return;
+        }
+        if (com.android.healthfitness.beta.Flags.multiUserSupport()) {
+            HealthConnectInjector.removeInstanceForUser(user.getUserHandle());
+        }
+    }
+
+    @Override
     public boolean isUserSupported(TargetUser user) {
         Context userContext = getUserContext(mContext, user.getUserHandle());
-        return !getInjector().getDeviceUtils().isProfile(userContext);
+        UserManager userManager = userContext.getSystemService(UserManager.class);
+        return userManager != null && !userManager.isProfile();
     }
 
     private void setupForCurrentForegroundUser() {
@@ -168,7 +207,7 @@ public class HealthConnectManagerService extends SystemService {
             return;
         }
         Slog.d(TAG, "setupForCurrentForegroundUser: " + mCurrentForegroundUser);
-        HealthConnectInjector injector = getInjector();
+        HealthConnectInjector injector = getInjector(mCurrentForegroundUser);
         HealthConnectContext hcContext =
                 HealthConnectContext.create(
                         mContext,

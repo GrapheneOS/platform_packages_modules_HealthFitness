@@ -82,3 +82,10 @@ flag {
     bug: "542146418"
     is_exported: true
 }
+
+flag {
+    name: "multi_user_support"
+    namespace: "com_android_healthfitness"
+    description: "Feature flag for enabling multi-user support in Health Connect"
+    bug: "382669321"
+}

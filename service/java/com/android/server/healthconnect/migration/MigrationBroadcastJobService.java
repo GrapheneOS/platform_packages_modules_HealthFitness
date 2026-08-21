@@ -16,6 +16,8 @@
 
 package com.android.server.healthconnect.migration;
 
+import static android.health.connect.Constants.DEFAULT_INT;
+
 import static com.android.server.healthconnect.migration.MigrationConstants.EXTRA_USER_ID;
 
 import android.annotation.Hide;
@@ -24,8 +26,10 @@ import android.app.job.JobService;
 import android.content.Context;
 import android.os.PersistableBundle;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.util.Slog;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 
@@ -44,15 +48,29 @@ public class MigrationBroadcastJobService extends JobService {
             Context context = getApplicationContext();
 
             PersistableBundle extras = params.getExtras();
-            int userId = extras.getInt(EXTRA_USER_ID);
+            int userId = extras.getInt(EXTRA_USER_ID, /* defaultValue= */ DEFAULT_INT);
+            if (userId == DEFAULT_INT) {
+                return false;
+            }
+            UserHandle user = UserHandle.of(userId);
+
+            if (Flags.multiUserSupport()) {
+                UserManager userManager = context.getSystemService(UserManager.class);
+                if (userManager == null || !userManager.isUserUnlocked(user)) {
+                    return false;
+                }
+            }
+            Context userContext = context.createContextAsUser(user, 0);
+            HealthConnectInjector healthConnectInjector =
+                    HealthConnectInjector.getOrCreateInstanceForUser(userContext);
 
             HealthConnectThreadScheduler threadScheduler =
-                    HealthConnectInjector.getInstance().getThreadScheduler();
+                    healthConnectInjector.getThreadScheduler();
             threadScheduler.scheduleInternalTask(
                     () -> {
                         try {
                             MigrationBroadcast migrationBroadcast =
-                                    new MigrationBroadcast(context, UserHandle.of(userId));
+                                    new MigrationBroadcast(context, user);
                             migrationBroadcast.sendInvocationBroadcast();
                         } catch (Exception e) {
                             Slog.e(TAG, "Exception while executing job : ", e);

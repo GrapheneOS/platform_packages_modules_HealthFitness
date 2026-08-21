@@ -16,16 +16,19 @@
 
 package com.android.server.healthconnect.telemetry;
 
+import static com.android.healthfitness.beta.Flags.FLAG_MULTI_USER_SUPPORT;
 import static com.android.server.healthconnect.telemetry.TelemetryJobService.EXTRA_USER_ID;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,6 +37,9 @@ import android.app.job.JobParameters;
 import android.content.Context;
 import android.os.PersistableBundle;
 import android.os.UserHandle;
+import android.os.UserManager;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -60,6 +66,7 @@ public class TelemetryJobServiceTest {
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Mock private Context mContext;
+    @Mock private UserManager mUserManager;
     @Mock private JobParameters mJobParameters;
     @Mock private HealthConnectThreadScheduler mHealthConnectThreadScheduler;
     @Mock private LatencyMetricsLogger mLatencyMetricsLogger;
@@ -77,10 +84,15 @@ public class TelemetryJobServiceTest {
         doCallRealMethod().when(mTelemetryJobService).onStopJob(any());
         doNothing().when(mTelemetryJobService).jobFinished(any(), anyBoolean());
 
+        doReturn(mContext).when(mTelemetryJobService).getApplicationContext();
+        when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+        when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(true);
+        when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
         when(mContext.getUser()).thenReturn(USER_HANDLE);
 
         HealthConnectInjector.resetInstanceForTest();
-        HealthConnectInjector.setInstance(
+        HealthConnectInjector.setInstanceForUser(
+                USER_HANDLE,
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setFirstGrantTimeManager(mock(FirstGrantTimeManager.class))
                         .setAppOpLogsHelper(mock(AppOpLogsHelper.class))
@@ -106,6 +118,7 @@ public class TelemetryJobServiceTest {
     }
 
     @Test
+    @DisableFlags(FLAG_MULTI_USER_SUPPORT)
     public void onStartJob_nonActiveUser_returnsFalse() {
         PersistableBundle bundle = new PersistableBundle();
         bundle.putInt(EXTRA_USER_ID, USER_ID + 1);
@@ -115,6 +128,7 @@ public class TelemetryJobServiceTest {
     }
 
     @Test
+    @DisableFlags(FLAG_MULTI_USER_SUPPORT)
     public void onStartJob_validUser_schedulesJobAndReturnsTrue() {
         PersistableBundle bundle = new PersistableBundle();
         bundle.putInt(EXTRA_USER_ID, USER_ID);
@@ -125,6 +139,31 @@ public class TelemetryJobServiceTest {
         verify(mHealthConnectThreadScheduler).scheduleInternalTask(any(Runnable.class));
         verify(mLatencyMetricsLogger).log();
         verify(mTelemetryJobService).jobFinished(eq(mJobParameters), eq(false));
+    }
+
+    @Test
+    @EnableFlags(FLAG_MULTI_USER_SUPPORT)
+    public void onStartJob_multiUserFlagEnabled_userUnlocked_schedulesJobAndReturnsTrue() {
+        PersistableBundle bundle = new PersistableBundle();
+        bundle.putInt(EXTRA_USER_ID, USER_ID);
+        when(mJobParameters.getExtras()).thenReturn(bundle);
+        doNothing().when(mTelemetryJobService).jobFinished(any(), anyBoolean());
+
+        assertTrue(mTelemetryJobService.onStartJob(mJobParameters));
+        verify(mHealthConnectThreadScheduler).scheduleInternalTask(any(Runnable.class));
+        verify(mLatencyMetricsLogger).log();
+        verify(mTelemetryJobService).jobFinished(eq(mJobParameters), eq(false));
+    }
+
+    @Test
+    @EnableFlags(FLAG_MULTI_USER_SUPPORT)
+    public void onStartJob_multiUserFlagEnabled_userLocked_returnsFalse() {
+        when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(false);
+        PersistableBundle bundle = new PersistableBundle();
+        bundle.putInt(EXTRA_USER_ID, USER_ID);
+        when(mJobParameters.getExtras()).thenReturn(bundle);
+
+        assertFalse(mTelemetryJobService.onStartJob(mJobParameters));
     }
 
     @Test
