@@ -1366,7 +1366,17 @@ public class HealthConnectWithManagePermissionsTest {
         assertPermissionDenied(DEFAULT_APP_PACKAGE, WRITE_PERM);
     }
 
+    @Test
+    public void testRevokeAllHealthPermissions_normalPermissionDeclared_success() throws Exception {
+        grantPermissionViaPackageManager(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
+        grantPermissionViaPackageManager(NO_USAGE_INTENT_APP_PACKAGE, WRITE_PERM);
 
+        revokeAllHealthPermissions(NO_USAGE_INTENT_APP_PACKAGE, /* reason= */ null);
+
+        assertThat(getGrantedHealthPermissions(NO_USAGE_INTENT_APP_PACKAGE).size()).isEqualTo(0);
+        assertPermissionDenied(NO_USAGE_INTENT_APP_PACKAGE, READ_PERM);
+        assertPermissionDenied(NO_USAGE_INTENT_APP_PACKAGE, WRITE_PERM);
+    }
 
     @Test(expected = IllegalArgumentException.class)
     public void testRevokeAllHealthPermissions_invalidPackageName_throwsIllegalArgumentException()

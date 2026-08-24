@@ -29,6 +29,7 @@ import android.health.connect.HealthPermissions.READ_MEDICAL_DATA_VACCINES
 import android.health.connect.HealthPermissions.READ_SKIN_TEMPERATURE
 import android.health.connect.HealthPermissions.READ_SLEEP
 import android.health.connect.HealthPermissions.READ_STEPS
+import android.health.connect.HealthPermissions.WRITE_DEVICE_UDI
 import android.health.connect.HealthPermissions.WRITE_DISTANCE
 import android.health.connect.HealthPermissions.WRITE_EXERCISE
 import android.health.connect.HealthPermissions.WRITE_MEDICAL_DATA
@@ -254,6 +255,19 @@ class RequestPermissionViewModelTest {
 
         val result = permissionActivityStateObserver.getLastValue()
         assertThat(result is PermissionsActivityState.ShowFitness).isTrue()
+    }
+
+    @Test
+    fun init_withOnlyNormalPermissions_loadsPermissionActivityScreenStateNoPermissions() = runTest {
+        val permissions = arrayOf(WRITE_DEVICE_UDI)
+        val permissionActivityStateObserver = TestObserver<PermissionsActivityState>()
+        viewModel.permissionsActivityState.observeForever(permissionActivityStateObserver)
+
+        viewModel.init(TEST_APP_PACKAGE_NAME, permissions)
+        advanceUntilIdle()
+
+        val result = permissionActivityStateObserver.getLastValue()
+        assertThat(result is PermissionsActivityState.NoPermissions).isTrue()
     }
 
     @Test
