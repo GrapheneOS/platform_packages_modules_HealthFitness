@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.connectedapps.settings
 
+import android.content.Context
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.ActivityInfo
 import android.health.connect.HealthConnectManager
@@ -115,12 +116,13 @@ class SettingsMedicalAppFragmentTest {
         mock()
 
     private lateinit var navHostController: TestNavHostController
+    private lateinit var context: Context
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() = runTest {
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -197,9 +199,12 @@ class SettingsMedicalAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Allowed to read")).check(matches(isDisplayed()))
-                onView(withText("Allowed to write")).check(matches(isDisplayed()))
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_read_header))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_write_header))
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -247,9 +252,11 @@ class SettingsMedicalAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Allowed to read")).check(matches(isDisplayed()))
-                onView(withText("Allowed to write")).check(doesNotExist())
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_read_header))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_write_header)).check(doesNotExist())
             }
     }
 
@@ -269,9 +276,11 @@ class SettingsMedicalAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Allowed to read")).check(doesNotExist())
-                onView(withText("Allowed to write")).check(matches(isDisplayed()))
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_read_header)).check(doesNotExist())
+                onView(withText(R.string.manage_permissions_write_header))
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -290,9 +299,33 @@ class SettingsMedicalAppFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withContentDescription("All medical records. Write Access. On"))
+                val allMedicalRecords =
+                    context.getString(MedicalPermissionType.ALL_MEDICAL_DATA.upperCaseLabel())
+                val vaccines = context.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                val writeAccess = context.getString(R.string.write_access)
+                val readAccess = context.getString(R.string.read_access)
+                val on = context.getString(R.string.on)
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                allMedicalRecords,
+                                writeAccess,
+                                on,
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
-                onView(withContentDescription("Vaccines. Read Access. On"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                vaccines,
+                                readAccess,
+                                on,
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
             }
     }
@@ -309,9 +342,33 @@ class SettingsMedicalAppFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withContentDescription("All medical records. Write Access. Off"))
+                val allMedicalRecords =
+                    context.getString(MedicalPermissionType.ALL_MEDICAL_DATA.upperCaseLabel())
+                val vaccines = context.getString(MedicalPermissionType.VACCINES.upperCaseLabel())
+                val writeAccess = context.getString(R.string.write_access)
+                val readAccess = context.getString(R.string.read_access)
+                val off = context.getString(R.string.off)
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                allMedicalRecords,
+                                writeAccess,
+                                off,
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
-                onView(withContentDescription("Vaccines. Read Access. Off"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                vaccines,
+                                readAccess,
+                                off,
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
             }
     }
@@ -337,11 +394,15 @@ class SettingsMedicalAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Vaccines")).check(matches(isDisplayed()))
-                onView(withText("All medical records")).check(matches(isDisplayed()))
-                onView(withText("Vaccines")).perform(click())
-                onView(withText("Vaccines")).check(matches(not(isChecked())))
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(MedicalPermissionType.VACCINES.upperCaseLabel()))
+                    .check(matches(isDisplayed()))
+                onView(withText(MedicalPermissionType.ALL_MEDICAL_DATA.upperCaseLabel()))
+                    .check(matches(isDisplayed()))
+                onView(withText(MedicalPermissionType.VACCINES.upperCaseLabel())).perform(click())
+                onView(withText(MedicalPermissionType.VACCINES.upperCaseLabel()))
+                    .check(matches(not(isChecked())))
 
                 scenario.onActivity { activity ->
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -350,7 +411,9 @@ class SettingsMedicalAppFragmentTest {
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
                 onIdle()
-                onView(withText("Vaccines")).perform(scrollTo()).check(matches(not(isChecked())))
+                onView(withText(MedicalPermissionType.VACCINES.upperCaseLabel()))
+                    .perform(scrollTo())
+                    .check(matches(not(isChecked())))
             }
     }
 
@@ -379,11 +442,11 @@ class SettingsMedicalAppFragmentTest {
                     .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
                 onView(
                         withText(
-                            "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                            context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)
                         )
                     )
                     .check(doesNotExist())
-                onView(withText("Read privacy policy")).check(doesNotExist())
+                onView(withText(R.string.manage_permissions_learn_more)).check(doesNotExist())
             }
     }
 
@@ -410,12 +473,12 @@ class SettingsMedicalAppFragmentTest {
                 scrollToBottomOfPreferenceScreen()
                 onView(
                         withText(
-                            "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                            context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)
                         )
                     )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy"))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }
@@ -444,12 +507,12 @@ class SettingsMedicalAppFragmentTest {
                 scrollToBottomOfPreferenceScreen()
                 onView(
                         withText(
-                            "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
+                            context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)
                         )
                     )
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy"))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }
@@ -471,7 +534,7 @@ class SettingsMedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(PermissionsElement.ALLOW_ALL_SWITCH, UIAction.ACTION_TOGGLE_ON)
@@ -497,7 +560,7 @@ class SettingsMedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(PermissionsElement.ALLOW_ALL_SWITCH, UIAction.ACTION_TOGGLE_OFF)
@@ -613,15 +676,24 @@ class SettingsMedicalAppFragmentTest {
             .use {
                 onView(
                         withText(
-                            "Health Connect is ready to be integrated with your Android system. If you give $TEST_APP_NAME access now, some features may not work until integration is complete."
+                            context.getString(
+                                R.string.migration_pending_permissions_dialog_content,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Start integration"))
+                onView(
+                        withText(
+                            R.string.migration_pending_permissions_dialog_button_start_integration
+                        )
+                    )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Continue")).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_PENDING_DIALOG_CONTAINER)
                 verify(healthConnectLogger)
@@ -629,8 +701,11 @@ class SettingsMedicalAppFragmentTest {
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_PENDING_DIALOG_CANCEL_BUTTON)
 
-                onView(withText("Continue")).inRoot(isDialog()).perform(click())
-                onView(withText("Continue")).check(doesNotExist())
+                onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                    .inRoot(isDialog())
+                    .perform(click())
+                onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                    .check(doesNotExist())
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_PENDING_DIALOG_CONTINUE_BUTTON)
             }
@@ -665,18 +740,25 @@ class SettingsMedicalAppFragmentTest {
             .use { scenario ->
                 onView(
                         withText(
-                            "Health Connect is being integrated with the Android system.\n\nYou'll get a notification when the process is complete and you can use $TEST_APP_NAME with Health Connect."
+                            context.getString(
+                                R.string.migration_in_progress_permissions_dialog_content,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Got it")).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_CONTAINER)
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-                onView(withText("Got it")).inRoot(isDialog()).perform(click())
+                onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                    .inRoot(isDialog())
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
@@ -711,23 +793,23 @@ class SettingsMedicalAppFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use { scenario ->
-                onView(withText("Health Connect restore in progress"))
+                onView(withText(R.string.data_restore_in_progress_dialog_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(
-                        withText(
-                            "Health Connect is restoring data and permissions. This may take some time to complete."
-                        )
-                    )
+                onView(withText(R.string.data_restore_in_progress_content))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Got it")).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.data_restore_in_progress_dialog_button))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
                     .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_CONTAINER)
                 verify(healthConnectLogger)
                     .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-                onView(withText("Got it")).inRoot(isDialog()).perform(click())
+                onView(withText(R.string.data_restore_in_progress_dialog_button))
+                    .inRoot(isDialog())
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 

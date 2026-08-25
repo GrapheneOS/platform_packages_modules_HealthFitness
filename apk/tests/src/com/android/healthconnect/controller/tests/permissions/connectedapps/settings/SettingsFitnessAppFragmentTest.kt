@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.connectedapps.settings
 
+import android.content.Context
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.content.pm.ActivityInfo
 import android.health.connect.HealthConnectManager
@@ -57,6 +58,7 @@ import com.android.healthconnect.controller.permissions.app.AppPermissionViewMod
 import com.android.healthconnect.controller.permissions.app.AppPermissionViewModel.RevokeAllState
 import com.android.healthconnect.controller.permissions.app.SettingsFitnessAppFragment
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType
+import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.DISTANCE
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.HYDRATION
 import com.android.healthconnect.controller.permissions.data.FitnessPermissionType.STEPS
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
@@ -66,6 +68,7 @@ import com.android.healthconnect.controller.permissions.data.PermissionsAccessTy
 import com.android.healthconnect.controller.permissions.data.PermissionsAccessType.WRITE
 import com.android.healthconnect.controller.permissions.request.PermissionGroupKey
 import com.android.healthconnect.controller.shared.Constants.EXTRA_APP_NAME
+import com.android.healthconnect.controller.shared.HealthDataCategoryExtensions.uppercaseTitle
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthconnect.controller.shared.preference.HealthToggleExpandablePreference
 import com.android.healthconnect.controller.tests.utils.ActivityScenarioUtils
@@ -132,10 +135,11 @@ class SettingsFitnessAppFragmentTest {
         mock()
 
     private lateinit var navHostController: TestNavHostController
+    private lateinit var context: Context
 
     @Before
     fun setup() = runTest {
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         whenever(healthPermissionReader.isRationaleIntentDeclared(any())).thenReturn(true)
@@ -213,9 +217,12 @@ class SettingsFitnessAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Allowed to read")).check(matches(isDisplayed()))
-                onView(withText("Allowed to write")).check(matches(isDisplayed()))
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_read_header))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_write_header))
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -262,9 +269,11 @@ class SettingsFitnessAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Allowed to read")).check(matches(isDisplayed()))
-                onView(withText("Allowed to write")).check(doesNotExist())
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_read_header))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_write_header)).check(doesNotExist())
             }
     }
 
@@ -284,9 +293,11 @@ class SettingsFitnessAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
-                onView(withText("Allow all")).check(matches(isDisplayed()))
-                onView(withText("Allowed to read")).check(doesNotExist())
-                onView(withText("Allowed to write")).check(matches(isDisplayed()))
+                onView(withText(R.string.request_permissions_allow_all))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_read_header)).check(doesNotExist())
+                onView(withText(R.string.manage_permissions_write_header))
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -304,7 +315,7 @@ class SettingsFitnessAppFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(PermissionsElement.ALLOW_ALL_SWITCH, UIAction.ACTION_TOGGLE_ON)
@@ -325,7 +336,7 @@ class SettingsFitnessAppFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(PermissionsElement.ALLOW_ALL_SWITCH, UIAction.ACTION_TOGGLE_ON)
@@ -356,7 +367,7 @@ class SettingsFitnessAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(PermissionsElement.ALLOW_ALL_SWITCH, UIAction.ACTION_TOGGLE_OFF)
@@ -384,17 +395,19 @@ class SettingsFitnessAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
+                val footerText =
+                    context.getString(
+                        R.string.manage_permissions_time_frame,
+                        TEST_APP_NAME,
+                        "October 20, 2022",
+                    ) +
+                        "\n\n" +
+                        context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)
+
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
-                onView(
-                        withText(
-                            "$TEST_APP_NAME can read data added after October 20, 2022" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
-                    .check(doesNotExist())
-                onView(withText("Read privacy policy")).check(doesNotExist())
+                onView(withText(footerText)).check(doesNotExist())
+                onView(withText(R.string.manage_permissions_learn_more)).check(doesNotExist())
             }
     }
 
@@ -418,17 +431,18 @@ class SettingsFitnessAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
+                val footerText =
+                    context.getString(
+                        R.string.manage_permissions_time_frame,
+                        TEST_APP_NAME,
+                        "October 20, 2022",
+                    ) +
+                        "\n\n" +
+                        context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)
+
                 scrollToBottomOfPreferenceScreen()
-                onView(
-                        withText(
-                            "$TEST_APP_NAME can read data added after October 20, 2022" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
-                    .perform(scrollTo())
-                    .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy"))
+                onView(withText(footerText)).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }
@@ -454,17 +468,18 @@ class SettingsFitnessAppFragmentTest {
                     activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
 
+                val footerText =
+                    context.getString(
+                        R.string.manage_permissions_time_frame,
+                        TEST_APP_NAME,
+                        "October 20, 2022",
+                    ) +
+                        "\n\n" +
+                        context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)
+
                 scrollToBottomOfPreferenceScreen()
-                onView(
-                        withText(
-                            "$TEST_APP_NAME can read data added after October 20, 2022" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
-                    .perform(scrollTo())
-                    .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy"))
+                onView(withText(footerText)).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
             }
@@ -579,15 +594,24 @@ class SettingsFitnessAppFragmentTest {
             .use {
                 onView(
                         withText(
-                            "Health Connect is ready to be integrated with your Android system. If you give $TEST_APP_NAME access now, some features may not work until integration is complete."
+                            context.getString(
+                                R.string.migration_pending_permissions_dialog_content,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Start integration"))
+                onView(
+                        withText(
+                            R.string.migration_pending_permissions_dialog_button_start_integration
+                        )
+                    )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Continue")).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_PENDING_DIALOG_CONTAINER)
                 verify(healthConnectLogger)
@@ -595,8 +619,11 @@ class SettingsFitnessAppFragmentTest {
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_PENDING_DIALOG_CANCEL_BUTTON)
 
-                onView(withText("Continue")).inRoot(isDialog()).perform(click())
-                onView(withText("Continue")).check(doesNotExist())
+                onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                    .inRoot(isDialog())
+                    .perform(click())
+                onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                    .check(doesNotExist())
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_PENDING_DIALOG_CONTINUE_BUTTON)
             }
@@ -631,18 +658,25 @@ class SettingsFitnessAppFragmentTest {
             .use { scenario ->
                 onView(
                         withText(
-                            "Health Connect is being integrated with the Android system.\n\nYou'll get a notification when the process is complete and you can use $TEST_APP_NAME with Health Connect."
+                            context.getString(
+                                R.string.migration_in_progress_permissions_dialog_content,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Got it")).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_CONTAINER)
                 verify(healthConnectLogger)
                     .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-                onView(withText("Got it")).inRoot(isDialog()).perform(click())
+                onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                    .inRoot(isDialog())
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
@@ -677,23 +711,23 @@ class SettingsFitnessAppFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use { scenario ->
-                onView(withText("Health Connect restore in progress"))
+                onView(withText(R.string.data_restore_in_progress_dialog_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(
-                        withText(
-                            "Health Connect is restoring data and permissions. This may take some time to complete."
-                        )
-                    )
+                onView(withText(R.string.data_restore_in_progress_content))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Got it")).inRoot(isDialog()).check(matches(isDisplayed()))
+                onView(withText(R.string.data_restore_in_progress_dialog_button))
+                    .inRoot(isDialog())
+                    .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
                     .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_CONTAINER)
                 verify(healthConnectLogger)
                     .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-                onView(withText("Got it")).inRoot(isDialog()).perform(click())
+                onView(withText(R.string.data_restore_in_progress_dialog_button))
+                    .inRoot(isDialog())
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
@@ -719,10 +753,10 @@ class SettingsFitnessAppFragmentTest {
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(
                         RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                            hasDescendant(withText("Steps"))
+                            hasDescendant(withText(STEPS.upperCaseLabel()))
                         )
                     )
-                onView(withText("Steps")).check(matches(isDisplayed()))
+                onView(withText(STEPS.upperCaseLabel())).check(matches(isDisplayed()))
 
                 lateinit var expandablePreference: HealthToggleExpandablePreference
                 scenario.onActivity { activity ->
@@ -737,14 +771,14 @@ class SettingsFitnessAppFragmentTest {
                 assertThat(expandablePreference.mIsExpanded).isTrue()
 
                 // Now expand Nutrition category (write permissions)
-                clickOnRecyclerViewItemWithText("Nutrition")
+                clickOnRecyclerViewItemWithText(HealthDataCategory.NUTRITION.uppercaseTitle())
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(
                         RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                            hasDescendant(withText("Hydration"))
+                            hasDescendant(withText(HYDRATION.upperCaseLabel()))
                         )
                     )
-                onView(withText("Hydration")).check(matches(isDisplayed()))
+                onView(withText(HYDRATION.upperCaseLabel())).check(matches(isDisplayed()))
             }
     }
 
@@ -765,7 +799,7 @@ class SettingsFitnessAppFragmentTest {
                 }
             )
             .use {
-                clickOnRecyclerViewItemWithText("Steps")
+                clickOnRecyclerViewItemWithText(STEPS.upperCaseLabel())
 
                 verify(viewModel)
                     .updatePermission(TEST_APP_PACKAGE_NAME, stepsPermission, grant = true)
@@ -790,7 +824,7 @@ class SettingsFitnessAppFragmentTest {
                 }
             )
             .use {
-                clickOnRecyclerViewItemWithText("Steps")
+                clickOnRecyclerViewItemWithText(STEPS.upperCaseLabel())
 
                 verify(viewModel)
                     .updateFitnessPermissions(
@@ -818,7 +852,7 @@ class SettingsFitnessAppFragmentTest {
                 }
             )
             .use {
-                clickSwitchOnRecyclerViewItemWithText("Activity")
+                clickSwitchOnRecyclerViewItemWithText(HealthDataCategory.ACTIVITY.uppercaseTitle())
 
                 verify(viewModel)
                     .updatePermissions(TEST_APP_PACKAGE_NAME, listOf(stepsPermission), grant = true)
@@ -842,7 +876,7 @@ class SettingsFitnessAppFragmentTest {
                 }
             )
             .use {
-                clickSwitchOnRecyclerViewItemWithText("Activity")
+                clickSwitchOnRecyclerViewItemWithText(HealthDataCategory.ACTIVITY.uppercaseTitle())
 
                 verify(viewModel)
                     .updateFitnessPermissions(
@@ -879,8 +913,9 @@ class SettingsFitnessAppFragmentTest {
                     }
                 )
                 .use {
-                    scrollToText("1 of 2 selected")
-                    onView(withText("1 of 2 selected")).check(matches(isDisplayed()))
+                    val text = context.getString(R.string.app_permissions_granted_summary, 1, 2)
+                    scrollToText(text)
+                    onView(withText(text)).check(matches(isDisplayed()))
                 }
         }
 
@@ -910,8 +945,9 @@ class SettingsFitnessAppFragmentTest {
                     }
                 )
                 .use {
-                    scrollToText("2 of 2 selected")
-                    onView(withText("2 of 2 selected")).check(matches(isDisplayed()))
+                    val text = context.getString(R.string.app_permissions_granted_summary, 2, 2)
+                    scrollToText(text)
+                    onView(withText(text)).check(matches(isDisplayed()))
                 }
         }
 
@@ -939,8 +975,9 @@ class SettingsFitnessAppFragmentTest {
                     }
                 )
                 .use {
-                    scrollToText("0 of 2 selected")
-                    onView(withText("0 of 2 selected")).check(matches(isDisplayed()))
+                    val text = context.getString(R.string.app_permissions_granted_summary, 0, 2)
+                    scrollToText(text)
+                    onView(withText(text)).check(matches(isDisplayed()))
                 }
         }
 
@@ -972,15 +1009,15 @@ class SettingsFitnessAppFragmentTest {
                 assertThat(expandablePreference.isChecked).isFalse()
 
                 // 1. Click "Steps" to turn it on
-                clickOnRecyclerViewItemWithText("Steps")
+                clickOnRecyclerViewItemWithText(STEPS.upperCaseLabel())
                 assertThat(expandablePreference.isChecked).isFalse()
 
                 // 2. Click "Distance" to turn it on
-                clickOnRecyclerViewItemWithText("Distance")
+                clickOnRecyclerViewItemWithText(DISTANCE.upperCaseLabel())
                 assertThat(expandablePreference.mIsExpanded).isTrue()
 
                 // 3. Click "Steps" to turn it off again
-                clickOnRecyclerViewItemWithText("Steps")
+                clickOnRecyclerViewItemWithText(STEPS.upperCaseLabel())
                 assertThat(expandablePreference.isChecked).isFalse()
             }
     }
@@ -1014,15 +1051,15 @@ class SettingsFitnessAppFragmentTest {
                 assertThat(expandablePreference.isChecked).isFalse()
 
                 // 1. Click "Steps" to turn it on
-                clickOnRecyclerViewItemWithText("Steps")
+                clickOnRecyclerViewItemWithText(STEPS.upperCaseLabel())
                 assertThat(expandablePreference.isChecked).isFalse()
 
                 // 2. Click "Distance" to turn it on
-                clickOnRecyclerViewItemWithText("Distance")
+                clickOnRecyclerViewItemWithText(DISTANCE.upperCaseLabel())
                 assertThat(expandablePreference.mIsExpanded).isTrue()
 
                 // 3. Click "Steps" to turn it off again
-                clickOnRecyclerViewItemWithText("Steps")
+                clickOnRecyclerViewItemWithText(STEPS.upperCaseLabel())
                 assertThat(expandablePreference.isChecked).isFalse()
 
                 verify(viewModel, times(3)).updateFitnessPermissions(any(), any(), any())

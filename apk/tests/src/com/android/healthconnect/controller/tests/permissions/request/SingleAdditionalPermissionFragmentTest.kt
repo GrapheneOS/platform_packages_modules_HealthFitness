@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.request
 
+import android.content.Context
 import android.os.Bundle
 import androidx.lifecycle.MutableLiveData
 import androidx.test.espresso.Espresso.onView
@@ -34,6 +35,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_NAME
 import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.tests.utils.setLocale
+import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import dagger.hilt.android.testing.BindValue
@@ -64,13 +66,16 @@ class SingleAdditionalPermissionFragmentTest {
     @BindValue
     val healthConnectLogger: HealthConnectLogger = Mockito.mock(HealthConnectLogger::class.java)
 
+    private lateinit var context: Context
+    private lateinit var dateFormatter: LocalDateTimeFormatter
     private lateinit var appMetadata: AppMetadata
 
     @Before
     fun setup() {
         hiltRule.inject()
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
+        dateFormatter = LocalDateTimeFormatter(context)
         appMetadata =
             AppMetadata(
                 TEST_APP_PACKAGE_NAME,
@@ -102,15 +107,30 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access past data?"))
-                .check(matches(isDisplayed()))
+            val formattedDate = dateFormatter.formatLongDate(NOW)
             onView(
                     withText(
-                        "If you allow, this app can access Health Connect data added before October 20, 2022."
+                        context.getString(R.string.history_read_single_request_title, TEST_APP_NAME)
                     )
                 )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME can already access past data for your medical records"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_single_request_description,
+                            formattedDate,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_combined_request_footer,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(doesNotExist())
 
             verify(healthConnectLogger, atLeast(1))
@@ -135,15 +155,30 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access past data?"))
-                .check(matches(isDisplayed()))
+            val formattedDate = dateFormatter.formatLongDate(NOW)
             onView(
                     withText(
-                        "If you allow, this app can access fitness and wellness data added before October 20, 2022."
+                        context.getString(R.string.history_read_single_request_title, TEST_APP_NAME)
                     )
                 )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME can already access past data for your medical records"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_single_request_description,
+                            formattedDate,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_combined_request_footer,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(doesNotExist())
         }
     }
@@ -162,15 +197,30 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access past data?"))
-                .check(matches(isDisplayed()))
+            val formattedDate = dateFormatter.formatLongDate(NOW)
             onView(
                     withText(
-                        "If you allow, this app can access fitness and wellness data added before October 20, 2022."
+                        context.getString(R.string.history_read_single_request_title, TEST_APP_NAME)
                     )
                 )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME can already access past data for your medical records"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_single_request_description,
+                            formattedDate,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_combined_request_footer,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
         }
     }
@@ -189,13 +239,16 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
-                .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you allow, this app can access Health Connect data when you're not using the app."
+                        context.getString(
+                            R.string.background_read_single_request_title,
+                            TEST_APP_NAME,
+                        )
                     )
                 )
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.background_read_single_request_description))
                 .check(matches(isDisplayed()))
 
             verify(healthConnectLogger, atLeast(1))
@@ -220,11 +273,18 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.background_read_single_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you allow, this app can access fitness and wellness data when you're not using the app."
+                        R.string.background_read_medical_single_request_description_fitness_granted
                     )
                 )
                 .check(matches(isDisplayed()))
@@ -245,11 +305,18 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.background_read_single_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you allow, this app can access medical records when you're not using the app."
+                        R.string.background_read_medical_single_request_description_medical_granted
                     )
                 )
                 .check(matches(isDisplayed()))
@@ -270,11 +337,19 @@ class SingleAdditionalPermissionFragmentTest {
         }
 
         launchFragment<SingleAdditionalPermissionFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.background_read_single_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you allow, this app can access fitness and wellness data and medical records when you're not using the app."
+                        R.string
+                            .background_read_medical_single_request_description_both_types_granted
                     )
                 )
                 .check(matches(isDisplayed()))

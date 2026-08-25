@@ -156,19 +156,30 @@ class MedicalPermissionsFragmentTest {
         }
 
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access your medical records?"))
+            val aboutMedicalRecords =
+                context.getString(R.string.medical_request_about_health_records)
+            val privacyPolicy = context.getString(R.string.request_permissions_privacy_policy)
+
+            onView(withText(context.getString(R.string.medical_request_header, TEST_APP_NAME)))
                 .check(matches(isDisplayed()))
-            onView(withText("Choose data you want this app to read or write to Health Connect"))
+            onView(withText(R.string.request_medical_permissions_data_access_type_read_write))
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you give access, the app can read and write data such as allergies, lab results, vaccines and more\nAbout medical records"
+                        context.getString(
+                            R.string.medical_request_header_access_info_read_write,
+                            aboutMedicalRecords,
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "You can learn how $TEST_APP_NAME handles your data in their privacy policy"
+                        context.getString(
+                            R.string.request_permissions_rationale,
+                            TEST_APP_NAME,
+                            privacyPolicy,
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
@@ -176,21 +187,29 @@ class MedicalPermissionsFragmentTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("Allow \u201C$TEST_APP_NAME\u201D to read"))
+                        hasDescendant(
+                            withText(
+                                context.getString(R.string.read_permission_category, TEST_APP_NAME)
+                            )
+                        )
                     )
                 )
             Espresso.onIdle()
-            onView(withText("Allow \u201C$TEST_APP_NAME\u201D to read"))
+            onView(withText(context.getString(R.string.read_permission_category, TEST_APP_NAME)))
                 .check(matches(isDisplayed()))
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("Allow \u201C$TEST_APP_NAME\u201D to write"))
+                        hasDescendant(
+                            withText(
+                                context.getString(R.string.write_permission_category, TEST_APP_NAME)
+                            )
+                        )
                     )
                 )
             Espresso.onIdle()
-            onView(withText("Allow \u201C$TEST_APP_NAME\u201D to write"))
+            onView(withText(context.getString(R.string.write_permission_category, TEST_APP_NAME)))
                 .check(matches(isDisplayed()))
         }
     }
@@ -227,19 +246,30 @@ class MedicalPermissionsFragmentTest {
         }
 
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow $TEST_APP_NAME to access your medical records?"))
+            val aboutMedicalRecords =
+                context.getString(R.string.medical_request_about_health_records)
+            val privacyPolicy = context.getString(R.string.request_permissions_privacy_policy)
+
+            onView(withText(context.getString(R.string.medical_request_header, TEST_APP_NAME)))
                 .check(matches(isDisplayed()))
-            onView(withText("Choose data you want this app to read from Health Connect"))
+            onView(withText(R.string.request_medical_permissions_data_access_type_read))
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you give access, the app can read data such as allergies, lab results, vaccines and more\nAbout medical records"
+                        context.getString(
+                            R.string.medical_request_header_access_info_read,
+                            aboutMedicalRecords,
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "You can learn how $TEST_APP_NAME handles your data in their privacy policy"
+                        context.getString(
+                            R.string.request_permissions_rationale,
+                            TEST_APP_NAME,
+                            privacyPolicy,
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
@@ -247,17 +277,22 @@ class MedicalPermissionsFragmentTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("Allow \u201C$TEST_APP_NAME\u201D to read"))
+                        hasDescendant(
+                            withText(
+                                context.getString(R.string.read_permission_category, TEST_APP_NAME)
+                            )
+                        )
                     )
                 )
             Espresso.onIdle()
-            onView(withText("Allow \u201C$TEST_APP_NAME\u201D to read"))
+            onView(withText(context.getString(R.string.read_permission_category, TEST_APP_NAME)))
                 .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
             Espresso.onIdle()
-            onView(withText("Allow \u201C$TEST_APP_NAME\u201D to write")).check(doesNotExist())
-            onView(withText("All medical records")).check(doesNotExist())
+            onView(withText(context.getString(R.string.write_permission_category, TEST_APP_NAME)))
+                .check(doesNotExist())
+            onView(withText(R.string.all_medical_data_uppercase_label)).check(doesNotExist())
         }
     }
 
@@ -274,28 +309,52 @@ class MedicalPermissionsFragmentTest {
             )
         }
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {
+            val allMedicalRecords = context.getString(R.string.all_medical_data_uppercase_label)
+            val vaccines = context.getString(R.string.vaccines_uppercase_label)
+            val writeAccess = context.getString(R.string.write_access)
+            val readAccess = context.getString(R.string.read_access)
+            val on = context.getString(R.string.on)
+
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("All medical records"))
+                        hasDescendant(withText(R.string.all_medical_data_uppercase_label))
                     )
                 )
             Espresso.onIdle()
-            onView(withText("All medical records")).perform(click())
+            onView(withText(R.string.all_medical_data_uppercase_label)).perform(click())
             Espresso.onIdle()
-            onView(withContentDescription("All medical records. Write Access. On"))
+            onView(
+                    withContentDescription(
+                        context.getString(
+                            R.string.health_switch_content_description,
+                            allMedicalRecords,
+                            writeAccess,
+                            on,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("Vaccines"))
+                        hasDescendant(withText(R.string.vaccines_uppercase_label))
                     )
                 )
             Espresso.onIdle()
-            onView(withText("Vaccines")).perform(click())
+            onView(withText(R.string.vaccines_uppercase_label)).perform(click())
             Espresso.onIdle()
-            onView(withContentDescription("Vaccines. Read Access. On"))
+            onView(
+                    withContentDescription(
+                        context.getString(
+                            R.string.health_switch_content_description,
+                            vaccines,
+                            readAccess,
+                            on,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
         }
     }
@@ -313,24 +372,48 @@ class MedicalPermissionsFragmentTest {
             )
         }
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {
+            val allMedicalRecords = context.getString(R.string.all_medical_data_uppercase_label)
+            val vaccines = context.getString(R.string.vaccines_uppercase_label)
+            val writeAccess = context.getString(R.string.write_access)
+            val readAccess = context.getString(R.string.read_access)
+            val off = context.getString(R.string.off)
+
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("All medical records"))
+                        hasDescendant(withText(R.string.all_medical_data_uppercase_label))
                     )
                 )
             Espresso.onIdle()
-            onView(withContentDescription("All medical records. Write Access. Off"))
+            onView(
+                    withContentDescription(
+                        context.getString(
+                            R.string.health_switch_content_description,
+                            allMedicalRecords,
+                            writeAccess,
+                            off,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("Vaccines"))
+                        hasDescendant(withText(R.string.vaccines_uppercase_label))
                     )
                 )
             Espresso.onIdle()
-            onView(withContentDescription("Vaccines. Read Access. Off"))
+            onView(
+                    withContentDescription(
+                        context.getString(
+                            R.string.health_switch_content_description,
+                            vaccines,
+                            readAccess,
+                            off,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
         }
     }
@@ -354,11 +437,11 @@ class MedicalPermissionsFragmentTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        hasDescendant(withText("Vaccines"))
+                        hasDescendant(withText(R.string.vaccines_uppercase_label))
                     )
                 )
             Espresso.onIdle()
-            onView(withText("Vaccines")).perform(click())
+            onView(withText(R.string.vaccines_uppercase_label)).perform(click())
 
             verify(viewModel).updateHealthPermission(any(MedicalPermission::class.java), eq(true))
             verify(healthConnectLogger)
@@ -460,7 +543,8 @@ class MedicalPermissionsFragmentTest {
         }
 
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow")).check(matches(ViewMatchers.isNotEnabled()))
+            onView(withText(R.string.request_permissions_allow))
+                .check(matches(ViewMatchers.isNotEnabled()))
         }
     }
 
@@ -484,7 +568,8 @@ class MedicalPermissionsFragmentTest {
         }
 
         launchFragment<MedicalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow")).check(matches(ViewMatchers.isEnabled()))
+            onView(withText(R.string.request_permissions_allow))
+                .check(matches(ViewMatchers.isEnabled()))
         }
     }
 }

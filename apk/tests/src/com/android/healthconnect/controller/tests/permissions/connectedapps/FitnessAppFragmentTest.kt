@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.connectedapps
 
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.*
 import android.health.connect.HealthConnectManager
@@ -133,10 +134,11 @@ class FitnessAppFragmentTest {
 
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
     private lateinit var navHostController: TestNavHostController
+    private lateinit var context: Context
 
     @Before
     fun setup() {
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         navHostController = TestNavHostController(context)
@@ -322,22 +324,26 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all fitness and wellness permissions?"))
+                onView(withText(R.string.disconnect_all_fitness_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect, including background and past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_and_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_fitness_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -443,22 +449,26 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all fitness and wellness permissions?"))
+                onView(withText(R.string.disconnect_all_fitness_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect, including background data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_and_background_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_fitness_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -499,22 +509,26 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all fitness and wellness permissions?"))
+                onView(withText(R.string.disconnect_all_fitness_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect, including past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_fitness_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -553,20 +567,27 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.permissions_disconnect_dialog_title))
                     .inRoot(RootMatchers.isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " any data from Health Connect, including background and past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like location, " +
-                                "camera, or microphone."
+                            context.getString(
+                                R.string.permissions_disconnect_dialog_message_combined,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.permissions_disconnect_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
+                        )
+                    )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
@@ -605,22 +626,26 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all fitness and wellness permissions?"))
+                onView(withText(R.string.disconnect_all_fitness_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data from " + "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_fitness_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -659,20 +684,27 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.permissions_disconnect_dialog_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " any data from Health Connect, including background data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like location, " +
-                                "camera, or microphone."
+                            context.getString(
+                                R.string.permissions_disconnect_dialog_message_background,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.permissions_disconnect_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
+                        )
+                    )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 verify(healthConnectLogger)
@@ -709,20 +741,27 @@ class FitnessAppFragmentTest {
             .use {
                 onView(withText("Allow all")).perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.permissions_disconnect_dialog_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " any data from Health Connect." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone, or location."
+                            context.getString(
+                                R.string.permissions_disconnect_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
-                onView(withText("Also delete " + "$TEST_APP_NAME data from Health Connect"))
+                onView(
+                        withText(
+                            context.getString(
+                                R.string.permissions_disconnect_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
+                        )
+                    )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 verify(healthConnectLogger)

@@ -111,10 +111,11 @@ class SettingsManagePermissionFragmentTest {
         whenever(viewModel.connectedApps).then { MutableLiveData(listOf<AppMetadata>()) }
 
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use {
-            onView(withText("Allowed access")).check(matches(isDisplayed()))
-            onView(withText("No apps allowed")).check(matches(isDisplayed()))
-            onView(withText("Not allowed access")).check(matches(isDisplayed()))
-            onView(withText("No apps denied")).check(matches(isDisplayed()))
+            onView(withText(R.string.connected_apps_section_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.no_apps_allowed)).check(matches(isDisplayed()))
+            onView(withText(R.string.not_connected_apps_section_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.no_apps_denied)).check(matches(isDisplayed()))
         }
     }
 
@@ -125,7 +126,7 @@ class SettingsManagePermissionFragmentTest {
 
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use {
             onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-            onView(withText("No apps allowed")).check(doesNotExist())
+            onView(withText(R.string.no_apps_allowed)).check(doesNotExist())
         }
     }
 
@@ -136,7 +137,7 @@ class SettingsManagePermissionFragmentTest {
 
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use {
             onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-            onView(withText("No apps denied")).check(doesNotExist())
+            onView(withText(R.string.no_apps_denied)).check(doesNotExist())
         }
     }
 
@@ -147,7 +148,7 @@ class SettingsManagePermissionFragmentTest {
         whenever(viewModel.connectedApps).then { MutableLiveData(connectApp) }
 
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use {
-            onView(withText("Accessed in past 24 hours")).check(matches(isDisplayed()))
+            onView(withText(R.string.app_perms_content_provider_24h)).check(matches(isDisplayed()))
         }
     }
 
@@ -174,8 +175,8 @@ class SettingsManagePermissionFragmentTest {
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use {
             onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
             onView(withText(TEST_APP_NAME_2)).check(matches(isDisplayed()))
-            onView(withText("No apps allowed")).check(doesNotExist())
-            onView(withText("No apps denied")).check(doesNotExist())
+            onView(withText(R.string.no_apps_allowed)).check(doesNotExist())
+            onView(withText(R.string.no_apps_denied)).check(doesNotExist())
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.SETTINGS_MANAGE_PERMISSIONS_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -206,20 +207,20 @@ class SettingsManagePermissionFragmentTest {
         whenever(viewModel.connectedApps).then { MutableLiveData(connectApp) }
 
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use { scenario ->
-            onView(
-                    withText(
-                        "Health Connect is being integrated with the Android system.\n\nYou'll get a notification when the process is complete and you can use Health Connect."
-                    )
-                )
+            onView(withText(R.string.migration_in_progress_permissions_dialog_content_apps))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                .inRoot(RootMatchers.isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_CONTAINER)
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).perform(ViewActions.click())
+            onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                .inRoot(RootMatchers.isDialog())
+                .perform(ViewActions.click())
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
@@ -248,23 +249,23 @@ class SettingsManagePermissionFragmentTest {
         whenever(viewModel.connectedApps).then { MutableLiveData(connectApp) }
 
         launchFragment<SettingsManagePermissionFragment>(Bundle()).use { scenario ->
-            onView(withText("Health Connect restore in progress"))
+            onView(withText(R.string.data_restore_in_progress_dialog_title))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "Health Connect is restoring data and permissions. This may take some time to complete."
-                    )
-                )
+            onView(withText(R.string.data_restore_in_progress_content))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.data_restore_in_progress_dialog_button))
+                .inRoot(RootMatchers.isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_CONTAINER)
             verify(healthConnectLogger)
                 .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).perform(ViewActions.click())
+            onView(withText(R.string.data_restore_in_progress_dialog_button))
+                .inRoot(RootMatchers.isDialog())
+                .perform(ViewActions.click())
             verify(healthConnectLogger)
                 .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 

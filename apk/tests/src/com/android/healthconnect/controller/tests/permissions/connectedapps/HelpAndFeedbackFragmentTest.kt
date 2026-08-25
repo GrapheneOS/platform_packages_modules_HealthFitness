@@ -22,6 +22,7 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.permissions.shared.HelpAndFeedbackFragment
 import com.android.healthconnect.controller.tests.utils.checkTextIsDisplayed
 import com.android.healthconnect.controller.tests.utils.di.FakeDeviceInfoUtils
@@ -65,14 +66,10 @@ class HelpAndFeedbackFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setSendFeedbackAvailability(true)
 
         launchFragment<HelpAndFeedbackFragment>(Bundle()).use {
-            checkTextIsDisplayed(
-                "If you can't see an installed app, it may not be compatible with Health Connect yet"
-            )
-            checkTextIsDisplayed("Things to try")
-            checkTextIsDisplayed("Send feedback")
-            checkTextIsDisplayed(
-                "Tell us which health & fitness apps you'd like to work with Health\u00A0Connect"
-            )
+            checkTextIsDisplayed(R.string.cant_see_all_your_apps_description)
+            checkTextIsDisplayed(R.string.things_to_try)
+            checkTextIsDisplayed(R.string.send_feedback)
+            checkTextIsDisplayed(R.string.send_feedback_description)
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.HELP_AND_FEEDBACK_PAGE)
             verify(healthConnectLogger).logPageImpression()
             verify(healthConnectLogger).logImpression(AppPermissionsElement.SEND_FEEDBACK_BUTTON)
@@ -84,14 +81,12 @@ class HelpAndFeedbackFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setPlayStoreAvailability(true)
 
         launchFragment<HelpAndFeedbackFragment>(Bundle()).use {
-            checkTextIsDisplayed(
-                "If you can't see an installed app, it may not be compatible with Health\u00A0Connect yet"
-            )
-            checkTextIsDisplayed("Things to try")
-            checkTextIsDisplayed("Check for updates")
-            checkTextIsDisplayed("Make sure installed apps are up-to-date")
-            checkTextIsDisplayed("See all compatible apps")
-            checkTextIsDisplayed("Find apps on Google\u00A0Play")
+            checkTextIsDisplayed(R.string.cant_see_all_your_apps_description)
+            checkTextIsDisplayed(R.string.things_to_try)
+            checkTextIsDisplayed(R.string.check_for_updates)
+            checkTextIsDisplayed(R.string.check_for_updates_description)
+            checkTextIsDisplayed(R.string.see_all_compatible_apps)
+            checkTextIsDisplayed(R.string.see_all_compatible_apps_description)
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.HELP_AND_FEEDBACK_PAGE)
             verify(healthConnectLogger).logPageImpression()
             verify(healthConnectLogger)
@@ -106,14 +101,12 @@ class HelpAndFeedbackFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setPlayStoreAvailability(false)
 
         launchFragment<HelpAndFeedbackFragment>(Bundle()).use {
-            checkTextIsDisplayed(
-                "If you can't see an installed app, it may not be compatible with Health\u00A0Connect yet"
-            )
-            checkTextIsDisplayed("Things to try")
-            onView(withText("Check for updates")).check(doesNotExist())
-            onView(withText("Make sure installed apps are up-to-date")).check(doesNotExist())
-            onView(withText("See all compatible apps")).check(doesNotExist())
-            onView(withText("Find apps on Google\u00A0Play")).check(doesNotExist())
+            checkTextIsDisplayed(R.string.cant_see_all_your_apps_description)
+            checkTextIsDisplayed(R.string.things_to_try)
+            onView(withText(R.string.check_for_updates)).check(doesNotExist())
+            onView(withText(R.string.check_for_updates_description)).check(doesNotExist())
+            onView(withText(R.string.see_all_compatible_apps)).check(doesNotExist())
+            onView(withText(R.string.see_all_compatible_apps_description)).check(doesNotExist())
         }
     }
 
@@ -122,20 +115,11 @@ class HelpAndFeedbackFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setSendFeedbackAvailability(false)
 
         launchFragment<HelpAndFeedbackFragment>(Bundle()).use {
-            onView(
-                    withText(
-                        "If you can't see an installed app, it may not be compatible with Health\u00A0Connect yet"
-                    )
-                )
+            onView(withText(R.string.cant_see_all_your_apps_description))
                 .check(matches(isDisplayed()))
-            checkTextIsDisplayed("Things to try")
-            onView(withText("Send feedback")).check(doesNotExist())
-            onView(
-                    withText(
-                        "Tell us which health & fitness apps you'd like to work with Health\u00A0Connect"
-                    )
-                )
-                .check(doesNotExist())
+            checkTextIsDisplayed(R.string.things_to_try)
+            onView(withText(R.string.send_feedback)).check(doesNotExist())
+            onView(withText(R.string.send_feedback_description)).check(doesNotExist())
         }
     }
 }
