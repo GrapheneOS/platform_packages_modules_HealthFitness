@@ -997,7 +997,43 @@ class PermissionsActivityTest {
     }
 
     @Test
-    fun requestAdditional_clickOnAllow_includesAllInResponse() {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAdditional_clickOnAllow_includesAllInResponse_flagsEnabled() {
+        val permissions = arrayOf(READ_HEALTH_DATA_HISTORY, READ_HEALTH_DATA_IN_BACKGROUND)
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_SLEEP),
+        )
+        val startActivityIntent = getPermissionScreenIntent(permissions)
+        launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
+            registerBottomSheetIdlingResource(scenario)
+            onView(withText("Access past fitness and wellness data"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
+            val returnedIntent = scenario.result.resultData
+
+            assertThat(returnedIntent.getStringArrayExtra(EXTRA_REQUEST_PERMISSIONS_NAMES))
+                .isEqualTo(permissions)
+            val expectedResults = intArrayOf(PERMISSION_GRANTED, PERMISSION_DENIED)
+            assertThat(returnedIntent.getIntArrayExtra(EXTRA_REQUEST_PERMISSIONS_RESULTS))
+                .isEqualTo(expectedResults)
+
+            assertThat(permissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+                .containsExactlyElementsIn(arrayOf(READ_SLEEP, READ_HEALTH_DATA_HISTORY))
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAdditional_clickOnAllow_includesAllInResponse_flagsDisabled() {
         val permissions = arrayOf(READ_HEALTH_DATA_HISTORY, READ_HEALTH_DATA_IN_BACKGROUND)
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
@@ -1029,7 +1065,44 @@ class PermissionsActivityTest {
     }
 
     @Test
-    fun requestAdditional_clickOnDontAllow_includesAllInResponse() {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAdditional_clickOnDontAllow_includesAllInResponse_flagsEnabled() {
+        val permissions = arrayOf(READ_HEALTH_DATA_HISTORY, READ_HEALTH_DATA_IN_BACKGROUND)
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_SLEEP),
+        )
+        val startActivityIntent = getPermissionScreenIntent(permissions)
+        launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
+            registerBottomSheetIdlingResource(scenario)
+            // This should not be granted even if it's toggled on
+            onView(withText("Access past fitness and wellness data"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
+            val returnedIntent = scenario.result.resultData
+
+            assertThat(returnedIntent.getStringArrayExtra(EXTRA_REQUEST_PERMISSIONS_NAMES))
+                .isEqualTo(permissions)
+            val expectedResults = intArrayOf(PERMISSION_DENIED, PERMISSION_DENIED)
+            assertThat(returnedIntent.getIntArrayExtra(EXTRA_REQUEST_PERMISSIONS_RESULTS))
+                .isEqualTo(expectedResults)
+
+            assertThat(permissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+                .containsExactlyElementsIn(arrayOf(READ_SLEEP))
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestAdditional_clickOnDontAllow_includesAllInResponse_flagsDisabled() {
         val permissions = arrayOf(READ_HEALTH_DATA_HISTORY, READ_HEALTH_DATA_IN_BACKGROUND)
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
@@ -1062,7 +1135,41 @@ class PermissionsActivityTest {
     }
 
     @Test
-    fun requestOneAdditional_clickOnAllow_includesAllInResponse() {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestOneAdditional_clickOnAllow_includesAllInResponse_flagsEnabled() {
+        val permissions = arrayOf(READ_HEALTH_DATA_HISTORY)
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_SLEEP),
+        )
+        val startActivityIntent = getPermissionScreenIntent(permissions)
+        launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
+            registerBottomSheetIdlingResource(scenario)
+            onView(withText("Allow $TEST_APP_NAME to access past data?"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText("Allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
+            val returnedIntent = scenario.result.resultData
+
+            assertThat(returnedIntent.getStringArrayExtra(EXTRA_REQUEST_PERMISSIONS_NAMES))
+                .isEqualTo(permissions)
+            val expectedResults = intArrayOf(PERMISSION_GRANTED)
+            assertThat(returnedIntent.getIntArrayExtra(EXTRA_REQUEST_PERMISSIONS_RESULTS))
+                .isEqualTo(expectedResults)
+
+            assertThat(permissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+                .containsExactlyElementsIn(arrayOf(READ_HEALTH_DATA_HISTORY, READ_SLEEP))
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestOneAdditional_clickOnAllow_includesAllInResponse_flagsDisabled() {
         val permissions = arrayOf(READ_HEALTH_DATA_HISTORY)
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
@@ -1093,7 +1200,41 @@ class PermissionsActivityTest {
     }
 
     @Test
-    fun requestOneAdditional_clickOnDontAllow_includesAllInResponse() {
+    @EnableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestOneAdditional_clickOnDontAllow_includesAllInResponse_flagsEnabled() {
+        val permissions = arrayOf(READ_HEALTH_DATA_IN_BACKGROUND)
+        (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
+            TEST_APP_PACKAGE_NAME,
+            listOf(READ_SLEEP),
+        )
+        val startActivityIntent = getPermissionScreenIntent(permissions)
+        launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
+            registerBottomSheetIdlingResource(scenario)
+            onView(withText("Allow $TEST_APP_NAME to access data in the background?"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText("Don't allow"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayingAtLeast(90)))
+                .perform(click())
+            onIdle()
+            assertThat(scenario.result.resultCode).isEqualTo(Activity.RESULT_OK)
+            val returnedIntent = scenario.result.resultData
+
+            assertThat(returnedIntent.getStringArrayExtra(EXTRA_REQUEST_PERMISSIONS_NAMES))
+                .isEqualTo(permissions)
+            val expectedResults = intArrayOf(PERMISSION_DENIED)
+            assertThat(returnedIntent.getIntArrayExtra(EXTRA_REQUEST_PERMISSIONS_RESULTS))
+                .isEqualTo(expectedResults)
+
+            assertThat(permissionManager.getGrantedHealthPermissions(TEST_APP_PACKAGE_NAME))
+                .containsExactlyElementsIn(arrayOf(READ_SLEEP))
+        }
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_HEALTH_PERMISSION_READER_IMPROVEMENTS)
+    fun requestOneAdditional_clickOnDontAllow_includesAllInResponse_flagsDisabled() {
         val permissions = arrayOf(READ_HEALTH_DATA_IN_BACKGROUND)
         (permissionManager as FakeHealthPermissionManager).setGrantedPermissionsForTest(
             TEST_APP_PACKAGE_NAME,
