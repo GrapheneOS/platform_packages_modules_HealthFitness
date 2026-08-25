@@ -32,7 +32,6 @@ java_test_host {
         "mts-healthfitness",
     ],
     libs: [
-        "compatibility-host-util",
         "cts-tradefed",
         "tradefed",
         "truth",
