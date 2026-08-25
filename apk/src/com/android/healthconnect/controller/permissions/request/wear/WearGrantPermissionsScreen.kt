@@ -48,7 +48,6 @@ import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.permissioncontroller.wear.permission.components.ScrollableScreen
 import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionButton
 import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionIconBuilder
-import com.android.permissioncontroller.wear.permission.components.theme.ResourceHelper
 
 /**
  * Wear Grant Permissions Screen. This screen includes: grant single health permission, grant
@@ -104,7 +103,6 @@ fun GrantMultipleFitnessPermissions(
     updateFitnessPermissions: (Boolean) -> Unit,
 ) {
     val res = LocalContext.current.resources
-    val materialUIVersion = ResourceHelper.materialUIVersionInApp
     val iconTintColor = LocalContentColor.current
     // Represents whether user has toggled-on a granular data type permission, by default toggled.
     val checkedStates =
@@ -113,14 +111,12 @@ fun GrantMultipleFitnessPermissions(
         }
     LaunchedEffect(fitnessPermissions) { updateFitnessPermissions(true) }
 
-    val lowercaseLabels =
-        fitnessPermissions.map {
-            stringResource(
-                FitnessPermissionStrings.fromPermissionType(it.fitnessPermissionType).lowercaseLabel
-            )
-        }
+    val lowercaseLabels = fitnessPermissions.map {
+        stringResource(
+            FitnessPermissionStrings.fromPermissionType(it.fitnessPermissionType).lowercaseLabel
+        )
+    }
     ScrollableScreen(
-        materialUIVersion = materialUIVersion,
         asScalingList = true,
         showTimeText = false,
         imageBuilder =
@@ -182,7 +178,6 @@ fun GrantMultipleFitnessPermissions(
                     Modifier.fillMaxWidth()
                         .padding(WearPermissionsPaddingValues.defaultButtonPaddingValues),
                 labelMaxLines = Integer.MAX_VALUE,
-                materialUIVersion = materialUIVersion,
             )
         }
         // Deny all button.
@@ -196,7 +191,6 @@ fun GrantMultipleFitnessPermissions(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 labelMaxLines = Integer.MAX_VALUE,
-                materialUIVersion = materialUIVersion,
             )
         }
     }
@@ -210,7 +204,6 @@ fun GrantSingleFitnessPermission(
     updateFitnessPermissions: (Boolean) -> Unit,
 ) {
     val res = LocalContext.current.resources
-    val materialUIVersion = ResourceHelper.materialUIVersionInApp
     val iconTintColor = LocalContentColor.current
     val permissionLabel =
         stringResource(
@@ -218,7 +211,6 @@ fun GrantSingleFitnessPermission(
                 .lowercaseLabel
         )
     ScrollableScreen(
-        materialUIVersion = materialUIVersion,
         showTimeText = false,
         asScalingList = true,
         imageBuilder =
@@ -240,7 +232,6 @@ fun GrantSingleFitnessPermission(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 labelMaxLines = Integer.MAX_VALUE,
-                materialUIVersion = materialUIVersion,
             )
         }
         // Deny button.
@@ -253,7 +244,6 @@ fun GrantSingleFitnessPermission(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 labelMaxLines = Integer.MAX_VALUE,
-                materialUIVersion = materialUIVersion,
             )
         }
     }
@@ -266,7 +256,6 @@ fun GrantReadBackgroundHealthPermission(
     grantedAdditionalPermissions: State<Set<HealthPermission.AdditionalPermission>>,
     updateHealthPermission: (HealthPermission, Boolean) -> Unit,
 ) {
-    val materialUIVersion = ResourceHelper.materialUIVersionInApp
     val res = LocalContext.current.resources
     val iconTintColor = LocalContentColor.current
     // Wait until the grantedAdditionalPermission value has been posted then return to Activity and
@@ -281,7 +270,6 @@ fun GrantReadBackgroundHealthPermission(
     }
 
     ScrollableScreen(
-        materialUIVersion = materialUIVersion,
         showTimeText = false,
         asScalingList = true,
         imageBuilder =
@@ -300,7 +288,6 @@ fun GrantReadBackgroundHealthPermission(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 labelMaxLines = Integer.MAX_VALUE,
-                materialUIVersion = materialUIVersion,
             )
         }
         // Allow while in use button. (Deny background read permission.)
@@ -316,7 +303,6 @@ fun GrantReadBackgroundHealthPermission(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 labelMaxLines = Integer.MAX_VALUE,
-                materialUIVersion = materialUIVersion,
             )
         }
     }

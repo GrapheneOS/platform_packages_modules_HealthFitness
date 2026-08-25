@@ -36,8 +36,8 @@ import com.android.healthconnect.controller.permissions.data.FitnessPermissionSt
 import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.shared.WearPermissionsPaddingValues
 import com.android.permissioncontroller.wear.permission.components.ScrollableScreen
-import com.android.permissioncontroller.wear.permission.components.material2.ToggleChip
 import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionButton
+import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionToggleControl
 import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionToggleControlType
 
 /** Wear Settings Permissions Screen to allow/disallow a single data type permission for an app. */
@@ -80,7 +80,7 @@ fun ControlSingleDataTypeForSingleAppScreen(
 
         // "Allow" radio button.
         item {
-            ToggleChip(
+            WearPermissionToggleControl(
                 checked = allowed,
                 onCheckedChanged = { checked ->
                     if (checked) {
@@ -97,7 +97,7 @@ fun ControlSingleDataTypeForSingleAppScreen(
 
         // "Don't allow" radio button.
         item {
-            ToggleChip(
+            WearPermissionToggleControl(
                 checked = !allowed,
                 onCheckedChanged = { checked ->
                     if (checked) {
