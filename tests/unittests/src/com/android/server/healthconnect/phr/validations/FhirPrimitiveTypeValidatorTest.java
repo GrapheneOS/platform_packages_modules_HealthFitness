@@ -16,6 +16,7 @@
 package com.android.server.healthconnect.phr.validations;
 
 import static com.android.server.healthconnect.phr.validations.FhirPrimitiveTypeValidator.validate;
+import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_BASE64_BINARY;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_BOOLEAN;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_CANONICAL;
 import static com.android.server.healthconnect.proto.R4FhirType.R4_FHIR_TYPE_CODE;
@@ -79,6 +80,162 @@ public class FhirPrimitiveTypeValidatorTest {
     public void testValidate_objectIsNull_throws() {
         assertThrows(
                 IllegalStateException.class, () -> validate(null, "field", R4_FHIR_TYPE_BOOLEAN));
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryValid_singleBlock_succeeds() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(new ImmunizationBuilder().set(base64FieldName, "AAAA").toJson());
+
+        validate(jsonObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryValid_multipleBlocks_succeeds() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(
+                        new ImmunizationBuilder().set(base64FieldName, "AAAA BBBB CCCC").toJson());
+
+        validate(jsonObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryValid_withPadding_succeeds() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(
+                        new ImmunizationBuilder()
+                                .set(base64FieldName, "SGVsbG8sIFdvcmxkIQ==")
+                                .toJson());
+
+        validate(jsonObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryValid_withWhitespace_succeeds() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(
+                        new ImmunizationBuilder().set(base64FieldName, "  AAAA   BBBB  ").toJson());
+
+        validate(jsonObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryValid_withSlash_succeeds() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(new ImmunizationBuilder().set(base64FieldName, "/w==").toJson());
+
+        validate(jsonObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+
+        JSONObject multiSlashObject =
+                new JSONObject(
+                        new ImmunizationBuilder()
+                                .set(base64FieldName, "abcd/123+efg//==")
+                                .toJson());
+
+        validate(
+                multiSlashObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryValid_withXmlWhitespaceTabsAndNewlines_succeeds()
+            throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(
+                        new ImmunizationBuilder()
+                                .set(base64FieldName, "\tAAAA\r\nBBBB\nCCCC\t")
+                                .toJson());
+
+        validate(jsonObject.get(base64FieldName), base64FieldName, R4_FHIR_TYPE_BASE64_BINARY);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryInvalid_invalidLength_throws() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(new ImmunizationBuilder().set(base64FieldName, "AAA").toJson());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        validate(
+                                jsonObject.get(base64FieldName),
+                                base64FieldName,
+                                R4_FHIR_TYPE_BASE64_BINARY));
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryInvalid_invalidChars_throws() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(new ImmunizationBuilder().set(base64FieldName, "AAAA!").toJson());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        validate(
+                                jsonObject.get(base64FieldName),
+                                base64FieldName,
+                                R4_FHIR_TYPE_BASE64_BINARY));
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryInvalid_emptyString_throws() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(new ImmunizationBuilder().set(base64FieldName, "").toJson());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        validate(
+                                jsonObject.get(base64FieldName),
+                                base64FieldName,
+                                R4_FHIR_TYPE_BASE64_BINARY));
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryInvalid_objectIsJsonNull_throws() throws JSONException {
+        String base64FieldName = "data";
+        JSONObject jsonObject =
+                new JSONObject(
+                        new ImmunizationBuilder().set(base64FieldName, JSONObject.NULL).toJson());
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                validate(
+                                        jsonObject.get(base64FieldName),
+                                        base64FieldName,
+                                        R4_FHIR_TYPE_BASE64_BINARY));
+
+        assertThat(exception)
+                .hasMessageThat()
+                .contains(STRING_TYPE_EXCEPTION_MESSAGE + base64FieldName);
+    }
+
+    @Test
+    public void testValidate_r4Base64BinaryInvalid_nonMatchingLongInput_doesNotHang()
+            throws JSONException {
+        String base64FieldName = "data";
+        String craftedInput = "AAAA ".repeat(50) + "!";
+        JSONObject jsonObject =
+                new JSONObject(
+                        new ImmunizationBuilder().set(base64FieldName, craftedInput).toJson());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        validate(
+                                jsonObject.get(base64FieldName),
+                                base64FieldName,
+                                R4_FHIR_TYPE_BASE64_BINARY));
     }
 
     @Test
