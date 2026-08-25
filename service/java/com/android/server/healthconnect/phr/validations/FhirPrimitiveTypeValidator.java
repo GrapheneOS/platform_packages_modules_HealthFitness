@@ -68,9 +68,10 @@ public class FhirPrimitiveTypeValidator {
             new HashMap<>();
 
     // All regex below are copied from https://hl7.org/fhir/R4/datatypes.html. Please keep the regex
-    // patterns below SORTED.
+    // patterns below SORTED. Possessive quantifiers are added to BASE64_BINARY_R4_PATTERN to
+    // prevent exponential backtracking (ReDoS) on non-matching input.
     private static final Pattern BASE64_BINARY_R4_PATTERN =
-            Pattern.compile("(\\s*([0-9a-zA-Z\\+\\=]){4}\\s*)+");
+            Pattern.compile("(?:[ \\t\\r\\n]*+[0-9a-zA-Z+/=]{4}[ \\t\\r\\n]*+)++");
     private static final Pattern CANONICAL_R4_PATTERN = Pattern.compile("\\S*");
     private static final Pattern CODE_R4_PATTERN = Pattern.compile("[^\\s]+(\\s[^\\s]+)*");
     private static final Pattern DATE_R4_PATTERN =

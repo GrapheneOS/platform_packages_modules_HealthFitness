@@ -356,8 +356,8 @@
     <string name="practitioner_details_uppercase_label" msgid="2940667649808082510">"医师详细信息"</string>
     <string name="practitioner_details_lowercase_label" msgid="8195591077717971542">"医师详细信息"</string>
     <string name="practitioner_details_content_description" msgid="8775396516928504185">"读取医师详细信息"</string>
-    <string name="pregnancy_uppercase_label" msgid="5979925175194337864">"怀孕情况"</string>
-    <string name="pregnancy_lowercase_label" msgid="810439290131044517">"怀孕情况"</string>
+    <string name="pregnancy_uppercase_label" msgid="5979925175194337864">"妊娠情况"</string>
+    <string name="pregnancy_lowercase_label" msgid="810439290131044517">"妊娠情况"</string>
     <string name="pregnancy_content_description" msgid="3436773729243586287">"读取怀孕情况"</string>
     <string name="procedures_uppercase_label" msgid="9176087520132593261">"手术与诊疗处置"</string>
     <string name="procedures_lowercase_label" msgid="5320804313946273234">"手术与诊疗处置"</string>
