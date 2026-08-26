@@ -7,10 +7,12 @@ import android.content.Intent
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.navigation.findNavController
 import androidx.test.core.app.ActivityScenario.launchActivityForResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.healthconnect.controller.MainActivity
+import com.android.healthconnect.controller.R
 import com.android.healthconnect.controller.exportimport.api.ExportStatusViewModel
 import com.android.healthconnect.controller.exportimport.api.ScheduledExportUiState
 import com.android.healthconnect.controller.exportimport.api.ScheduledExportUiStatus
@@ -33,6 +35,7 @@ import com.android.healthconnect.controller.tests.utils.checkTextIsDisplayed
 import com.android.healthconnect.controller.tests.utils.setPreferenceSeen
 import com.android.healthconnect.controller.tests.utils.showNativeSteps
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
+import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -390,6 +393,31 @@ class MainActivityTest {
             }
             checkTextIsDisplayed("Your health apps")
             scenario.onActivity { activity -> activity.intent = startActivityIntent }
+        }
+    }
+
+    @Test
+    fun activityRecreation_withPackageNameExtra_doesNotReHandleIntent() = runTest {
+        showNativeSteps(context, false)
+        val startActivityIntent =
+            Intent(android.health.connect.HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS)
+                .apply {
+                    component = ComponentName(context, MainActivity::class.java)
+                    putExtra(Intent.EXTRA_PACKAGE_NAME, TEST_APP.packageName)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+
+        launchActivityForResult<MainActivity>(startActivityIntent).use { scenario ->
+            checkTextIsDisplayed("No compatible apps installed")
+            scenario.onActivity { activity ->
+                val navController = activity.findNavController(R.id.nav_host_fragment)
+                navController.navigate(R.id.action_connectedApps_to_searchApps)
+            }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                val navController = activity.findNavController(R.id.nav_host_fragment)
+                assertThat(navController.currentDestination?.id).isEqualTo(R.id.searchConnectedApps)
+            }
         }
     }
 

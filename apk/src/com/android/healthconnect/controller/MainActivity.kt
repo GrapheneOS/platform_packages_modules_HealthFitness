@@ -59,7 +59,9 @@ class MainActivity : Hilt_MainActivity() {
             }
         }
 
-        window.decorView.post { handleIntent(intent) }
+        if (savedInstanceState == null) {
+            window.decorView.post { handleIntent(intent) }
+        }
     }
 
     @VisibleForTesting
