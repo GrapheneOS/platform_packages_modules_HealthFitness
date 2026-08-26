@@ -125,7 +125,7 @@ class ConnectedAppsFragmentTest {
         whenever(viewModel.alertDialogActive).then { MutableLiveData(false) }
         whenever(viewModel.alertDialogCheckBoxChecked).then { MutableLiveData(false) }
         whenever(viewModel.showSystemApps).then { MutableLiveData(false) }
-        context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().targetContext
         navHostController = TestNavHostController(context)
         Intents.init()
     }
@@ -236,8 +236,8 @@ class ConnectedAppsFragmentTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                onView(withText("Help & feedback")).check(matches(isDisplayed()))
-                onView(withText("Help & feedback")).perform(click())
+                onView(withText(R.string.help_and_feedback)).check(matches(isDisplayed()))
+                onView(withText(R.string.help_and_feedback)).perform(click())
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.helpAndFeedbackFragment)
             }
@@ -250,8 +250,8 @@ class ConnectedAppsFragmentTest {
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
             onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-            onView(withText("No apps allowed")).check(doesNotExist())
-            onView(withText("No apps denied")).check(matches(isDisplayed()))
+            onView(withText(R.string.no_apps_allowed)).check(doesNotExist())
+            onView(withText(R.string.no_apps_denied)).check(matches(isDisplayed()))
         }
     }
 
@@ -261,8 +261,8 @@ class ConnectedAppsFragmentTest {
         whenever(viewModel.connectedApps).then { MutableLiveData(connectApp) }
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
             onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
-            onView(withText("No apps denied")).check(doesNotExist())
-            onView(withText("No apps allowed")).check(matches(isDisplayed()))
+            onView(withText(R.string.no_apps_denied)).check(doesNotExist())
+            onView(withText(R.string.no_apps_allowed)).check(matches(isDisplayed()))
         }
     }
 
@@ -283,13 +283,13 @@ class ConnectedAppsFragmentTest {
         whenever(viewModel.alertDialogActive).then { MutableLiveData(true) }
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
-            onView(withText("Remove access for all apps?"))
+            onView(withText(R.string.permissions_disconnect_all_dialog_title))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
 
             scenario.recreate()
 
-            onView(withText("Remove access for all apps?"))
+            onView(withText(R.string.permissions_disconnect_all_dialog_title))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
         }
@@ -302,7 +302,7 @@ class ConnectedAppsFragmentTest {
         whenever(viewModel.alertDialogActive).then { MutableLiveData(true) }
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("Also delete all Health Connect data"))
+            onView(withText(R.string.disconnect_all_app_permissions_dialog_checkbox))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
         }
@@ -477,7 +477,14 @@ class ConnectedAppsFragmentTest {
             onView(withText(R.string.inactive_apps_section_title)).check(matches(isDisplayed()))
             onView(withTagValue(`is`("Delete button inactive app"))).perform(click())
 
-            onView(withText("Permanently delete all $TEST_APP_NAME data?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.all_app_data_selected_deletion_confirmation_dialog,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             verify(healthConnectLogger)
@@ -583,19 +590,26 @@ class ConnectedAppsFragmentTest {
         deviceInfoUtils.setSendFeedbackAvailability(true)
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("No compatible apps installed")).check(matches(isDisplayed()))
-            onView(withText("Things to try")).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText("Check for updates")).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText("Make sure installed apps are up-to-date"))
+            onView(withText(R.string.connected_apps_empty_list_section_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.things_to_try))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText("See all compatible apps"))
+            onView(withText(R.string.check_for_updates))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText("Find apps on Google\u00A0Play"))
+            onView(withText(R.string.check_for_updates_description))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText("Send feedback")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withText(R.string.see_all_compatible_apps))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.see_all_compatible_apps_description))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.send_feedback))
+                .perform(scrollTo())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger).logImpression(AppPermissionsElement.SEND_FEEDBACK_BUTTON)
             verify(healthConnectLogger)
                 .logImpression(AppPermissionsElement.CHECK_FOR_UPDATES_BUTTON)
@@ -613,13 +627,14 @@ class ConnectedAppsFragmentTest {
         deviceInfoUtils.setSendFeedbackAvailability(false)
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("No compatible apps installed")).check(matches(isDisplayed()))
-            onView(withText("Things to try")).check(doesNotExist())
-            onView(withText("Check for updates")).check(doesNotExist())
-            onView(withText("Make sure installed apps are up-to-date")).check(doesNotExist())
-            onView(withText("See all compatible apps")).check(doesNotExist())
-            onView(withText("Find apps on Google\u00A0Play")).check(doesNotExist())
-            onView(withText("Send feedback")).check(doesNotExist())
+            onView(withText(R.string.connected_apps_empty_list_section_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.things_to_try)).check(doesNotExist())
+            onView(withText(R.string.check_for_updates)).check(doesNotExist())
+            onView(withText(R.string.check_for_updates_description)).check(doesNotExist())
+            onView(withText(R.string.see_all_compatible_apps)).check(doesNotExist())
+            onView(withText(R.string.see_all_compatible_apps_description)).check(doesNotExist())
+            onView(withText(R.string.send_feedback)).check(doesNotExist())
         }
     }
 
@@ -635,12 +650,12 @@ class ConnectedAppsFragmentTest {
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
             onView(withText(TEST_APP_NAME)).check(matches(isDisplayed()))
             onView(withText(TEST_APP_NAME_2)).check(matches(isDisplayed()))
-            onView(withText("No apps allowed")).check(doesNotExist())
-            onView(withText("No apps denied")).check(doesNotExist())
+            onView(withText(R.string.no_apps_allowed)).check(doesNotExist())
+            onView(withText(R.string.no_apps_denied)).check(doesNotExist())
 
             onView(withId(androidx.preference.R.id.recycler_view))
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Inactive apps")).check(doesNotExist())
+            onView(withText(R.string.inactive_apps_section_title)).check(doesNotExist())
 
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.APP_PERMISSIONS_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -663,7 +678,7 @@ class ConnectedAppsFragmentTest {
         deviceInfoUtils.setPlayStoreAvailability(true)
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("Help & feedback")).check(matches(isDisplayed()))
+            onView(withText(R.string.help_and_feedback)).check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(AppPermissionsElement.HELP_AND_FEEDBACK_BUTTON)
         }
@@ -682,7 +697,7 @@ class ConnectedAppsFragmentTest {
         deviceInfoUtils.setPlayStoreAvailability(false)
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("Help & feedback")).check(doesNotExist())
+            onView(withText(R.string.help_and_feedback)).check(doesNotExist())
         }
     }
 
@@ -699,20 +714,23 @@ class ConnectedAppsFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setPlayStoreAvailability(true)
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("App update needed")).check(matches(isDisplayed()))
+            onView(withText(R.string.app_update_needed_banner_title)).check(matches(isDisplayed()))
             onView(
                     withText(
-                        "Old permissions test app needs to be updated to " +
-                            "continue syncing with Health Connect. Updates may not be available for all apps."
+                        context.getString(
+                            R.string.app_update_needed_banner_description_single,
+                            OLD_TEST_APP.appName,
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
-            onView(withText("Learn more")).check(matches(isDisplayed()))
-            onView(withText("Check for updates")).check(matches(isDisplayed()))
-            onView(withText("Needs updating")).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText("Old permissions test app"))
+            onView(withText(R.string.app_update_needed_banner_learn_more_button))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.app_update_needed_banner_button)).check(matches(isDisplayed()))
+            onView(withText(R.string.needs_updating_apps_section_title))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
+            onView(withText(OLD_TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
             verify(healthConnectLogger).logImpression(MigrationElement.MIGRATION_APP_UPDATE_BANNER)
             verify(healthConnectLogger)
@@ -734,14 +752,11 @@ class ConnectedAppsFragmentTest {
         (deviceInfoUtils as FakeDeviceInfoUtils).setPlayStoreAvailability(false)
 
         launchFragment<ConnectedAppsFragment>(Bundle()).use {
-            onView(withText("App update needed")).check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "Some apps need to be updated to continue syncing with Health Connect. Updates may not be available for all apps."
-                    )
-                )
+            onView(withText(R.string.app_update_needed_banner_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.app_update_needed_banner_description_multiple))
                 .check(matches(isDisplayed()))
-            onView(withText("Learn more")).check(matches(isDisplayed()))
+            onView(withText(R.string.app_update_needed_banner_learn_more_button))
+                .check(matches(isDisplayed()))
             // Cannot check for the text here because it will throw a NoMatchingViewException
             onView(
                     withText(
@@ -750,7 +765,7 @@ class ConnectedAppsFragmentTest {
                 )
                 .check(doesNotExist())
 
-            onView(withText("Learn more")).perform(click())
+            onView(withText(R.string.app_update_needed_banner_learn_more_button)).perform(click())
             assertThat(deviceInfoUtils.hcIntegrationInvoked).isTrue()
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_APP_UPDATE_LEARN_MORE_BUTTON)
@@ -775,17 +790,16 @@ class ConnectedAppsFragmentTest {
                 Navigation.setViewNavController(this.requireView(), navHostController)
             }
             .use {
-                onView(withText("App update needed")).check(matches(isDisplayed()))
-                onView(
-                        withText(
-                            "Some apps need to be updated to continue syncing with Health Connect. Updates may not be available for all apps."
-                        )
-                    )
+                onView(withText(R.string.app_update_needed_banner_title))
                     .check(matches(isDisplayed()))
-                onView(withText("Learn more")).check(matches(isDisplayed()))
-                onView(withText("Check for updates")).check(matches(isDisplayed()))
+                onView(withText(R.string.app_update_needed_banner_description_multiple))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.app_update_needed_banner_learn_more_button))
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.app_update_needed_banner_button))
+                    .check(matches(isDisplayed()))
 
-                onView(withText("Check for updates")).perform(click())
+                onView(withText(R.string.app_update_needed_banner_button)).perform(click())
                 assertThat(navHostController.currentDestination?.id)
                     .isEqualTo(R.id.update_apps_activity)
                 verify(healthConnectLogger)

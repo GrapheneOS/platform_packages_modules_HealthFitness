@@ -15,6 +15,7 @@ package com.android.healthconnect.controller.tests.utils
 
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import androidx.appcompat.widget.SwitchCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
@@ -31,8 +32,16 @@ fun clickOnRecyclerViewItemWithText(text: String) {
     performActionOnRecyclerViewItem(text, click())
 }
 
+fun clickOnRecyclerViewItemWithText(@StringRes textRes: Int) {
+    performActionOnRecyclerViewItem(textRes, click())
+}
+
 fun clickSwitchOnRecyclerViewItemWithText(text: String) {
     performActionOnRecyclerViewItem(text, clickSwitchInView())
+}
+
+fun clickSwitchOnRecyclerViewItemWithText(@StringRes textRes: Int) {
+    performActionOnRecyclerViewItem(textRes, clickSwitchInView())
 }
 
 private fun performActionOnRecyclerViewItem(text: String, action: ViewAction) {
@@ -40,6 +49,16 @@ private fun performActionOnRecyclerViewItem(text: String, action: ViewAction) {
         .perform(
             RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
                 hasDescendant(withText(text)),
+                action,
+            )
+        )
+}
+
+private fun performActionOnRecyclerViewItem(@StringRes textRes: Int, action: ViewAction) {
+    onView(withId(androidx.preference.R.id.recycler_view))
+        .perform(
+            RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
+                hasDescendant(withText(textRes)),
                 action,
             )
         )

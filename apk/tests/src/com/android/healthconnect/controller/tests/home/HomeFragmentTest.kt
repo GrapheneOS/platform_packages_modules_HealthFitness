@@ -23,7 +23,6 @@ import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
 import android.os.Bundle
-import android.platform.test.annotations.DisableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.Navigation
@@ -71,6 +70,7 @@ import com.android.healthconnect.controller.tests.utils.scrollToTextAndClick
 import com.android.healthconnect.controller.tests.utils.setLocale
 import com.android.healthconnect.controller.utils.DeviceInfoUtils
 import com.android.healthconnect.controller.utils.DeviceInfoUtilsModule
+import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.SettingsTransitionHelper.createMainlineServiceUpdateSettingsIntent
 import com.android.healthconnect.controller.utils.logging.DataRestoreElement
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
@@ -78,7 +78,6 @@ import com.android.healthconnect.controller.utils.logging.HomePageElement
 import com.android.healthconnect.controller.utils.logging.MigrationElement
 import com.android.healthconnect.controller.utils.logging.NewHomePageElement
 import com.android.healthconnect.controller.utils.logging.PageName
-import com.android.healthfitness.flags.Flags
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -118,6 +117,7 @@ class HomeFragmentTest {
 
     private var previousDefaultTimeZone: TimeZone? = null
     private lateinit var context: Context
+    private lateinit var dateFormatter: LocalDateTimeFormatter
     private lateinit var navHostController: TestNavHostController
 
     @Before
@@ -127,6 +127,8 @@ class HomeFragmentTest {
         hiltRule.inject()
         context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
+        dateFormatter =
+            LocalDateTimeFormatter(InstrumentationRegistry.getInstrumentation().targetContext)
         navHostController = TestNavHostController(context)
         Intents.init()
         (deviceInfoUtils as FakeDeviceInfoUtils).setIntentHandlerAvailability(true)
@@ -192,22 +194,18 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Set a screen lock")
-            checkTextIsDisplayed("More items")
-            checkTextIsDisplayed("Your health apps")
-            checkTextIsDisplayed("Health Connect test app")
-            checkTextIsDisplayed("See more health apps")
-            checkTextIsDisplayed("Your health data")
-            checkTextIsDisplayed("Data and access")
-            checkTextIsDisplayed("Recent access")
-            checkTextIsDisplayed("Preferences")
-            checkTextIsDisplayed("Manage data")
-            checkTextIsDisplayed(
-                "Health Connect lets you share your health and fitness data between " +
-                    "multiple data sources. This helps you unlock insights and experiences while " +
-                    "keeping your data secure."
-            )
-            checkTextIsDisplayed("More about Health Connect")
+            checkTextIsDisplayed(R.string.lock_screen_banner_title)
+            checkTextIsDisplayed(R.string.banner_group_more_items)
+            checkTextIsDisplayed(R.string.your_health_apps_category_title)
+            checkTextIsDisplayed(TEST_APP_NAME)
+            checkTextIsDisplayed(R.string.see_all_connected_apps_button)
+            checkTextIsDisplayed(R.string.your_health_data_category_title)
+            checkTextIsDisplayed(R.string.data_title)
+            checkTextIsDisplayed(R.string.recent_access_header)
+            checkTextIsDisplayed(R.string.preferences_category_title)
+            checkTextIsDisplayed(R.string.manage_data_section)
+            checkTextIsDisplayed(R.string.home_screen_footer)
+            checkTextIsDisplayed(R.string.home_screen_footer_link)
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.NEW_HOME_PAGE)
             verify(healthConnectLogger).logPageImpression()
             verify(healthConnectLogger)
@@ -232,8 +230,8 @@ class HomeFragmentTest {
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
 
         launchFragment<HomeFragment>(Bundle()).use {
-            checkTextIsDisplayed("Install apps that work with Health Connect to " + "see them here")
-            checkTextIsDisplayed("See compatible apps")
+            checkTextIsDisplayed(R.string.empty_apps_section_title)
+            checkTextIsDisplayed(R.string.empty_apps_section_link)
             verify(healthConnectLogger).logImpression(NewHomePageElement.NO_APPS_AVAILABLE_HEADER)
             verify(healthConnectLogger).logImpression(NewHomePageElement.NO_APPS_AVAILABLE_LINK)
         }
@@ -249,8 +247,8 @@ class HomeFragmentTest {
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
 
         launchFragment<HomeFragment>(Bundle()).use {
-            checkTextIsDisplayed("Install apps that work with Health Connect to " + "see them here")
-            onView(withText("See compatible apps")).check(doesNotExist())
+            checkTextIsDisplayed(R.string.empty_apps_section_title)
+            onView(withText(R.string.empty_apps_section_link)).check(doesNotExist())
             verify(healthConnectLogger).logImpression(NewHomePageElement.NO_APPS_AVAILABLE_HEADER)
             verify(healthConnectLogger, never())
                 .logImpression(NewHomePageElement.NO_APPS_AVAILABLE_LINK)
@@ -264,7 +262,9 @@ class HomeFragmentTest {
                 HomeViewModel.HomeFragmentState.WithData(connectedApps = listOf())
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
-        launchFragment<HomeFragment>(Bundle()).use { checkTextIsDisplayed("See more health apps") }
+        launchFragment<HomeFragment>(Bundle()).use {
+            checkTextIsDisplayed(R.string.see_all_connected_apps_button)
+        }
     }
 
     @Test
@@ -285,7 +285,7 @@ class HomeFragmentTest {
             checkTextIsDisplayed(TEST_APP.appName)
             checkTextIsDisplayed(TEST_APP_2.appName)
             checkTextIsDisplayed(TEST_APP_3.appName)
-            checkTextIsDisplayed("See more health apps")
+            checkTextIsDisplayed(R.string.see_all_connected_apps_button)
             verify(healthConnectLogger, times(3))
                 .logImpression(NewHomePageElement.CONNECTED_APP_HOME_SCREEN_BUTTON)
         }
@@ -315,7 +315,7 @@ class HomeFragmentTest {
             checkTextIsDisplayed(TEST_APP_4.appName)
             checkTextIsDisplayed(TEST_APP_5.appName)
             onView(withText(TEST_APP_6.appName)).check(doesNotExist())
-            checkTextIsDisplayed("See more health apps")
+            checkTextIsDisplayed(R.string.see_all_connected_apps_button)
             verify(healthConnectLogger, times(4))
                 .logImpression(NewHomePageElement.CONNECTED_APP_HOME_SCREEN_BUTTON)
             verify(healthConnectLogger)
@@ -522,7 +522,7 @@ class HomeFragmentTest {
     @Test
     fun dataAndAccess_navigatesToDataAndAccess() {
         setupFragmentForNavigation().use {
-            scrollToTextAndClick("Data and access")
+            scrollToTextAndClick(R.string.data_title)
             assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.data_activity)
             verify(healthConnectLogger).logInteraction(NewHomePageElement.DATA_AND_ACCESS_BUTTON)
         }
@@ -531,7 +531,7 @@ class HomeFragmentTest {
     @Test
     fun recentAccess_navigatesToRecentAccess() {
         setupFragmentForNavigation().use {
-            scrollToTextAndClick("Recent access")
+            scrollToTextAndClick(R.string.recent_access_header)
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.recentAccessFragment)
             verify(healthConnectLogger).logInteraction(NewHomePageElement.RECENT_ACCESS_BUTTON)
@@ -541,7 +541,7 @@ class HomeFragmentTest {
     @Test
     fun devices_navigatesToDeviceSources() {
         setupFragmentForNavigation().use {
-            scrollToTextAndClick("Devices")
+            scrollToTextAndClick(R.string.devices_title)
             assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.newDevicesFragment)
             verify(healthConnectLogger).logImpression(NewHomePageElement.DEVICES_BUTTON)
             verify(healthConnectLogger).logInteraction(NewHomePageElement.DEVICES_BUTTON)
@@ -551,7 +551,7 @@ class HomeFragmentTest {
     @Test
     fun manageData_navigatesToManageData() {
         setupFragmentForNavigation().use {
-            scrollToTextAndClick("Manage data")
+            scrollToTextAndClick(R.string.manage_data_section)
             assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.manageDataFragment)
             verify(healthConnectLogger).logInteraction(NewHomePageElement.MANAGE_DATA_BUTTON)
         }
@@ -560,7 +560,7 @@ class HomeFragmentTest {
     @Test
     fun seeCompatibleApps_navigatesToPlayStore() {
         setupFragmentForNavigation().use {
-            onView(withText("See compatible apps")).perform(click())
+            onView(withText(R.string.empty_apps_section_link)).perform(click())
             onIdle()
             assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.playstore_activity)
             verify(healthConnectLogger).logInteraction(NewHomePageElement.NO_APPS_AVAILABLE_LINK)
@@ -585,7 +585,7 @@ class HomeFragmentTest {
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
 
         launchFragmentWithNavigation().use {
-            onView(withText("See more health apps")).perform(click())
+            onView(withText(R.string.see_all_connected_apps_button)).perform(click())
             onIdle()
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.connectedAppsFragment)
@@ -600,7 +600,7 @@ class HomeFragmentTest {
 
         setupFragmentForNavigation().use {
             scrollToBottomOfPreferenceScreen()
-            onView(withText("More about Health\u00A0Connect")).perform(click())
+            onView(withText(R.string.home_screen_footer_link)).perform(click())
             verify(healthConnectLogger).logInteraction(NewHomePageElement.HOME_PAGE_FOOTER_LINK)
         }
     }
@@ -622,12 +622,12 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Couldn\'t export data")
+            checkTextIsDisplayed(R.string.export_file_access_error_banner_title)
             checkTextIsDisplayed(
-                "There was a problem with the export for October 20, 2022. " +
-                    "Please set up a new scheduled export and try again."
+                R.string.export_file_access_error_banner_summary,
+                dateFormatter.formatLongDate(NOW),
             )
-            checkTextIsDisplayed("Set up")
+            checkTextIsDisplayed(R.string.export_file_access_error_banner_button)
             verify(healthConnectLogger).logImpression(HomePageElement.EXPORT_ERROR_BANNER)
             verify(healthConnectLogger).logImpression(HomePageElement.EXPORT_ERROR_BANNER_BUTTON)
         }
@@ -647,12 +647,12 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Couldn\'t export data")
+            checkTextIsDisplayed(R.string.export_file_access_error_banner_title)
             checkTextIsDisplayed(
-                "There was a problem with the export for October 20, 2022. " +
-                    "Please set up a new scheduled export and try again."
+                R.string.export_file_access_error_banner_summary,
+                dateFormatter.formatLongDate(NOW),
             )
-            onView(withText("Set up")).perform(click())
+            onView(withText(R.string.export_file_access_error_banner_button)).perform(click())
             onIdle()
             verify(healthConnectLogger).logInteraction(HomePageElement.EXPORT_ERROR_BANNER_BUTTON)
             assertThat(navHostController.currentDestination?.id).isEqualTo(R.id.exportSetupActivity)
@@ -673,11 +673,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Resume integration")
-            checkTextIsDisplayed(
-                "Tap to continue integrating Health Connect with the Android system."
-            )
-            checkTextIsDisplayed("Continue")
+            checkTextIsDisplayed(R.string.resume_migration_banner_title)
+            checkTextIsDisplayed(R.string.resume_migration_banner_description_fallback)
+            checkTextIsDisplayed(R.string.resume_migration_banner_button)
             verify(healthConnectLogger).logImpression(MigrationElement.MIGRATION_RESUME_BANNER)
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_RESUME_BANNER_BUTTON)
@@ -698,11 +696,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Resume integration")
-            checkTextIsDisplayed(
-                "Tap to continue integrating Health Connect with the Android system."
-            )
-            onView(withText("Continue")).perform(click())
+            checkTextIsDisplayed(R.string.resume_migration_banner_title)
+            checkTextIsDisplayed(R.string.resume_migration_banner_description_fallback)
+            onView(withText(R.string.resume_migration_banner_button)).perform(click())
             onIdle()
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_RESUME_BANNER_BUTTON)
@@ -724,9 +720,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Update needed")
-            checkTextIsDisplayed("To continue restoring your data, update your device system.")
-            checkTextIsDisplayed("Check for updates")
+            checkTextIsDisplayed(R.string.data_restore_pending_banner_title)
+            checkTextIsDisplayed(R.string.data_restore_pending_banner_content)
+            checkTextIsDisplayed(R.string.data_restore_pending_banner_button)
             verify(healthConnectLogger).logImpression(DataRestoreElement.RESTORE_PENDING_BANNER)
             verify(healthConnectLogger)
                 .logImpression(DataRestoreElement.RESTORE_PENDING_BANNER_UPDATE_BUTTON)
@@ -747,9 +743,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Update needed")
-            checkTextIsDisplayed("To continue restoring your data, update your device system.")
-            onView(withText("Check for updates")).perform(click())
+            checkTextIsDisplayed(R.string.data_restore_pending_banner_title)
+            checkTextIsDisplayed(R.string.data_restore_pending_banner_content)
+            onView(withText(R.string.data_restore_pending_banner_button)).perform(click())
             onIdle()
             verify(healthConnectLogger)
                 .logInteraction(DataRestoreElement.RESTORE_PENDING_BANNER_UPDATE_BUTTON)
@@ -771,15 +767,10 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Set a screen lock")
-            onView(
-                    withText(
-                        "For added security for your health data, set a PIN, pattern, or password for this device"
-                    )
-                )
-                .check(matches(isDisplayed()))
-            checkTextIsDisplayed("Set screen lock")
-            checkTextIsDisplayed("Not now")
+            checkTextIsDisplayed(R.string.lock_screen_banner_title)
+            onView(withText(R.string.lock_screen_banner_content)).check(matches(isDisplayed()))
+            checkTextIsDisplayed(R.string.lock_screen_banner_button)
+            checkTextIsDisplayed(R.string.banner_default_dismiss_button)
             verify(healthConnectLogger).logImpression(HomePageElement.LOCK_SCREEN_BANNER)
             verify(healthConnectLogger).logImpression(HomePageElement.LOCK_SCREEN_BANNER_BUTTON)
             verify(healthConnectLogger)
@@ -801,10 +792,8 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use { scenario ->
-            checkTextIsDisplayed(
-                "For added security for your health data, set a PIN, pattern, or password for this device"
-            )
-            onView(withText("Set screen lock")).perform(click())
+            checkTextIsDisplayed(R.string.lock_screen_banner_content)
+            onView(withText(R.string.lock_screen_banner_button)).perform(click())
             onIdle()
             intended(hasAction("android.settings.SECURITY_SETTINGS"))
             verify(healthConnectLogger).logInteraction(HomePageElement.LOCK_SCREEN_BANNER_BUTTON)
@@ -830,10 +819,8 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed(
-                "For added security for your health data, set a PIN, pattern, or password for this device"
-            )
-            onView(withText("Not now")).perform(click())
+            checkTextIsDisplayed(R.string.lock_screen_banner_content)
+            onView(withText(R.string.banner_default_dismiss_button)).perform(click())
             onIdle()
             verify(homeViewModel).onDismissBanner(eq(BannerData.LockScreenBanner(true, true)))
             verify(healthConnectLogger)
@@ -855,12 +842,10 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Steps tracked on your phone will appear in Health Connect")
-            checkTextIsDisplayed(
-                "Steps tracked by this device are now stored in Health Connect for connected apps to access"
-            )
-            checkTextIsDisplayed("Review")
-            checkTextIsDisplayed("Dismiss")
+            checkTextIsDisplayed(R.string.native_steps_banner_title)
+            checkTextIsDisplayed(R.string.native_steps_banner_summary)
+            checkTextIsDisplayed(R.string.native_steps_banner_review_button)
+            checkTextIsDisplayed(R.string.native_steps_banner_dismiss_button)
             verify(healthConnectLogger).logImpression(HomePageElement.NATIVE_STEPS_BANNER)
             verify(healthConnectLogger)
                 .logImpression(HomePageElement.NATIVE_STEPS_BANNER_REVIEW_BUTTON)
@@ -883,10 +868,8 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed(
-                "Steps tracked by this device are now stored in Health Connect for connected apps to access"
-            )
-            onView(withText("Review")).perform(click())
+            checkTextIsDisplayed(R.string.native_steps_banner_summary)
+            onView(withText(R.string.native_steps_banner_review_button)).perform(click())
             onIdle()
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.connectedDevicesFragment)
@@ -910,10 +893,8 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed(
-                "Steps tracked by this device are now stored in Health Connect for connected apps to access"
-            )
-            onView(withText("Dismiss")).perform(click())
+            checkTextIsDisplayed(R.string.native_steps_banner_summary)
+            onView(withText(R.string.native_steps_banner_dismiss_button)).perform(click())
             onIdle()
             verify(homeViewModel).onDismissBanner(eq(BannerData.NativeStepsBanner))
             verify(healthConnectLogger)
@@ -935,12 +916,10 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("New activity metrics tracked")
-            checkTextIsDisplayed(
-                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health\u00A0Connect and choose which apps can view it."
-            )
-            checkTextIsDisplayed("Review")
-            checkTextIsDisplayed("Dismiss")
+            checkTextIsDisplayed(R.string.native_activity_metrics_title)
+            checkTextIsDisplayed(R.string.native_activity_metrics_body)
+            checkTextIsDisplayed(R.string.native_steps_banner_review_button)
+            checkTextIsDisplayed(R.string.native_steps_banner_dismiss_button)
             verify(healthConnectLogger)
                 .logImpression(HomePageElement.NATIVE_DISTANCE_AND_CALORIES_BANNER)
             verify(healthConnectLogger)
@@ -964,10 +943,8 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed(
-                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health\u00A0Connect and choose which apps can view it."
-            )
-            onView(withText("Review")).perform(click())
+            checkTextIsDisplayed(R.string.native_activity_metrics_body)
+            onView(withText(R.string.native_steps_banner_review_button)).perform(click())
             onIdle()
             assertThat(navHostController.currentDestination?.id)
                 .isEqualTo(R.id.currentDeviceManagementFragment)
@@ -993,10 +970,8 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed(
-                "This device now tracks and stores activity data such as steps, distance, and calories. Manage this data in Health\u00A0Connect and choose which apps can view it."
-            )
-            onView(withText("Dismiss")).perform(click())
+            checkTextIsDisplayed(R.string.native_activity_metrics_body)
+            onView(withText(R.string.native_steps_banner_dismiss_button)).perform(click())
             onIdle()
             verify(homeViewModel).onDismissBanner(eq(BannerData.NativeDistanceCaloriesBanner))
             verify(healthConnectLogger)
@@ -1018,10 +993,10 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("See your health data across apps")
-            checkTextIsDisplayed("Start sharing fitness and wellness data between your apps")
-            checkTextIsDisplayed("Not now")
-            checkTextIsDisplayed("Set up")
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_title)
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_summary)
+            checkTextIsDisplayed(R.string.banner_default_dismiss_button)
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_button)
             verify(healthConnectLogger).logImpression(HomePageElement.ZERO_APPS_CONNECTED_BANNER)
             verify(healthConnectLogger)
                 .logImpression(HomePageElement.ZERO_APPS_CONNECTED_BANNER_SET_UP_BUTTON)
@@ -1044,9 +1019,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("See your health data across apps")
-            checkTextIsDisplayed("Start sharing fitness and wellness data between your apps")
-            onView(withText("Set up")).perform(click())
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_title)
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_summary)
+            onView(withText(R.string.zero_apps_onboarding_banner_button)).perform(click())
             onIdle()
             intended(hasAction("android.health.connect.action.SYNC_MORE_APPS"))
             verify(healthConnectLogger)
@@ -1068,9 +1043,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("See your health data across apps")
-            checkTextIsDisplayed("Start sharing fitness and wellness data between your apps")
-            onView(withText("Not now")).perform(click())
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_title)
+            checkTextIsDisplayed(R.string.zero_apps_onboarding_banner_summary)
+            onView(withText(R.string.banner_default_dismiss_button)).perform(click())
             onIdle()
             verify(homeViewModel).onDismissBanner(BannerData.ZeroAppsOnboardingBanner)
             verify(healthConnectLogger)
@@ -1092,12 +1067,10 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Connect a second app")
-            checkTextIsDisplayed(
-                "Set up another app so it can start sharing fitness and wellness data"
-            )
-            checkTextIsDisplayed("Not now")
-            checkTextIsDisplayed("Continue")
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_title)
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_summary)
+            checkTextIsDisplayed(R.string.banner_default_dismiss_button)
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_button)
             verify(healthConnectLogger).logImpression(HomePageElement.ONE_APP_CONNECTED_BANNER)
             verify(healthConnectLogger)
                 .logImpression(HomePageElement.ONE_APP_CONNECTED_BANNER_SET_UP_BUTTON)
@@ -1120,11 +1093,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Connect a second app")
-            checkTextIsDisplayed(
-                "Set up another app so it can start sharing fitness and wellness data"
-            )
-            onView(withText("Continue")).perform(click())
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_title)
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_summary)
+            onView(withText(R.string.one_app_onboarding_banner_button)).perform(click())
             onIdle()
             intended(hasAction("android.health.connect.action.SYNC_MORE_APPS"))
             verify(healthConnectLogger)
@@ -1146,11 +1117,9 @@ class HomeFragmentTest {
             )
         whenever(homeViewModel.homeFragmentState).thenReturn(stateFlow)
         launchFragmentWithNavigation().use {
-            checkTextIsDisplayed("Connect a second app")
-            checkTextIsDisplayed(
-                "Set up another app so it can start sharing fitness and wellness data"
-            )
-            onView(withText("Not now")).perform(click())
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_title)
+            checkTextIsDisplayed(R.string.one_app_onboarding_banner_summary)
+            onView(withText(R.string.banner_default_dismiss_button)).perform(click())
             onIdle()
             verify(homeViewModel).onDismissBanner(BannerData.OneAppOnboardingBanner)
             verify(healthConnectLogger)
@@ -1177,22 +1146,22 @@ class HomeFragmentTest {
         whenever(homeViewModel.showMigrationDialog)
             .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationCompleteDialog))
         launchFragmentWithNavigation().use {
-            onView(withText("What's new"))
+            onView(withText(R.string.migration_whats_new_dialog_title))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "You can now access Health Connect directly from your settings. Uninstall the Health Connect app any time to free up storage space."
-                    )
-                )
+            onView(withText(R.string.migration_whats_new_dialog_content))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.migration_whats_new_dialog_button))
+                .inRoot(RootMatchers.isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_DONE_DIALOG_CONTAINER)
             verify(healthConnectLogger).logImpression(MigrationElement.MIGRATION_DONE_DIALOG_BUTTON)
 
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).perform(click())
+            onView(withText(R.string.migration_whats_new_dialog_button))
+                .inRoot(RootMatchers.isDialog())
+                .perform(click())
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_DONE_DIALOG_BUTTON)
 
@@ -1217,19 +1186,23 @@ class HomeFragmentTest {
         whenever(homeViewModel.showMigrationDialog)
             .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog))
         launchFragmentWithNavigation().use {
-            onView(withText("Health Connect integration didn't complete"))
+            onView(withText(R.string.migration_not_complete_dialog_title))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("You'll get a notification when it becomes available again."))
+            onView(withText(R.string.migration_not_complete_dialog_content))
                 .inRoot(RootMatchers.isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.migration_not_complete_dialog_button))
+                .inRoot(RootMatchers.isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_NOT_COMPLETE_DIALOG_CONTAINER)
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_NOT_COMPLETE_DIALOG_BUTTON)
 
-            onView(withText("Got it")).inRoot(RootMatchers.isDialog()).perform(click())
+            onView(withText(R.string.migration_not_complete_dialog_button))
+                .inRoot(RootMatchers.isDialog())
+                .perform(click())
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_NOT_COMPLETE_DIALOG_BUTTON)
 
@@ -1256,7 +1229,7 @@ class HomeFragmentTest {
             .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationCompleteDialog))
 
         launchFragmentWithNavigation().use {
-            onView(withText("What's new")).check(doesNotExist())
+            onView(withText(R.string.migration_whats_new_dialog_title)).check(doesNotExist())
             verify(homeViewModel)
                 .onDismissDialog(HomeViewModel.MigrationDialog.MigrationCompleteDialog)
         }
@@ -1280,7 +1253,7 @@ class HomeFragmentTest {
             .thenReturn(MutableStateFlow(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog))
 
         launchFragmentWithNavigation().use {
-            onView(withText("Health Connect integration didn't complete")).check(doesNotExist())
+            onView(withText(R.string.migration_not_complete_dialog_title)).check(doesNotExist())
             verify(homeViewModel)
                 .onDismissDialog(HomeViewModel.MigrationDialog.MigrationNotCompleteDialog)
         }

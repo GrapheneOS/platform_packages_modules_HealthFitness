@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.connectedapps.settings
 
+import android.content.Context
 import android.content.Intent.EXTRA_PACKAGE_NAME
 import android.health.connect.HealthConnectManager
 import android.os.Bundle
@@ -102,10 +103,11 @@ class SettingsCombinedPermissionsFragmentTest {
     @BindValue val healthConnectManager: android.health.connect.HealthConnectManager = mock()
 
     private lateinit var navHostController: TestNavHostController
-    private val context by lazy { InstrumentationRegistry.getInstrumentation().context }
+    private lateinit var context: Context
 
     @Before
     fun setup() = runTest {
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         hiltRule.inject()
@@ -504,7 +506,7 @@ class SettingsCombinedPermissionsFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Remove access for this app"))
+                onView(withText(R.string.remove_access_for_this_app))
                     .perform(scrollTo())
                     .check(matches(isNotEnabled()))
             }
@@ -541,28 +543,33 @@ class SettingsCombinedPermissionsFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Remove access for this app"))
+                onView(withText(R.string.remove_access_for_this_app))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Remove access for this app")).perform(scrollTo()).perform(click())
+                onView(withText(R.string.remove_access_for_this_app))
+                    .perform(scrollTo())
+                    .perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.disconnect_all_health_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " data from Health Connect, including background and past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_health_and_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data and medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_health_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -601,28 +608,33 @@ class SettingsCombinedPermissionsFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Remove access for this app"))
+                onView(withText(R.string.remove_access_for_this_app))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Remove access for this app")).perform(scrollTo()).perform(click())
+                onView(withText(R.string.remove_access_for_this_app))
+                    .perform(scrollTo())
+                    .perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.disconnect_all_health_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " data from Health Connect, including background data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_health_and_background_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data and medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_health_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -661,28 +673,33 @@ class SettingsCombinedPermissionsFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Remove access for this app"))
+                onView(withText(R.string.remove_access_for_this_app))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Remove access for this app")).perform(scrollTo()).perform(click())
+                onView(withText(R.string.remove_access_for_this_app))
+                    .perform(scrollTo())
+                    .perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.disconnect_all_health_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " data from Health Connect, including past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_health_and_historical_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data and medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_health_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -703,28 +720,33 @@ class SettingsCombinedPermissionsFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use {
-                onView(withText("Remove access for this app"))
+                onView(withText(R.string.remove_access_for_this_app))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Remove access for this app")).perform(scrollTo()).perform(click())
+                onView(withText(R.string.remove_access_for_this_app))
+                    .perform(scrollTo())
+                    .perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.disconnect_all_health_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " data from Health Connect." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_health_no_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data and medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_health_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -745,51 +767,59 @@ class SettingsCombinedPermissionsFragmentTest {
                 Bundle().apply { putString(EXTRA_PACKAGE_NAME, TEST_APP_PACKAGE_NAME) }
             )
             .use { scenario ->
-                onView(withText("Remove access for this app"))
+                onView(withText(R.string.remove_access_for_this_app))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
-                onView(withText("Remove access for this app")).perform(scrollTo()).perform(click())
+                onView(withText(R.string.remove_access_for_this_app))
+                    .perform(scrollTo())
+                    .perform(click())
 
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.disconnect_all_health_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " data from Health Connect." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_health_no_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data and medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_health_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(not(isDisplayed())))
 
                 scenario.recreate()
-                onView(withText("Remove all permissions?"))
+                onView(withText(R.string.disconnect_all_health_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " data from Health Connect." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_health_no_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete fitness data and medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_health_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
