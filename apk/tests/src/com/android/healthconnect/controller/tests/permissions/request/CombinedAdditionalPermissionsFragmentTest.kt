@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.request
 
+import android.content.Context
 import android.os.Bundle
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView
@@ -40,6 +41,7 @@ import com.android.healthconnect.controller.tests.utils.TEST_APP_PACKAGE_NAME
 import com.android.healthconnect.controller.tests.utils.any
 import com.android.healthconnect.controller.tests.utils.launchFragment
 import com.android.healthconnect.controller.tests.utils.setLocale
+import com.android.healthconnect.controller.utils.LocalDateTimeFormatter
 import com.android.healthconnect.controller.utils.logging.HealthConnectLogger
 import com.android.healthconnect.controller.utils.logging.PageName
 import com.android.healthconnect.controller.utils.logging.RequestCombinedAdditionalPermissionsElement
@@ -71,13 +73,16 @@ class CombinedAdditionalPermissionsFragmentTest {
     val viewModel: RequestPermissionViewModel = Mockito.mock(RequestPermissionViewModel::class.java)
     @BindValue
     val healthConnectLogger: HealthConnectLogger = Mockito.mock(HealthConnectLogger::class.java)
+    private lateinit var context: Context
+    private lateinit var dateFormatter: LocalDateTimeFormatter
     private lateinit var appMetadata: AppMetadata
 
     @Before
     fun setup() {
         hiltRule.inject()
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
+        dateFormatter = LocalDateTimeFormatter(context)
         appMetadata =
             AppMetadata(
                 TEST_APP_PACKAGE_NAME,
@@ -109,39 +114,53 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
-                .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
-                .check(matches(isDisplayed()))
-
-            onView(withText("Access past data")).check(matches(isDisplayed()))
+            val formattedDate = dateFormatter.formatLongDate(NOW)
             onView(
                     withText(
-                        "Allow this app to access Health Connect data added before October 20, 2022"
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
                     )
                 )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access data in the background")).check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_combined_request_description,
+                            formattedDate,
+                        )
+                    )
+                )
+                .check(matches(isDisplayed()))
+
+            onView(withText(R.string.background_read_combined_request_title))
+                .check(matches(isDisplayed()))
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
                         ViewMatchers.hasDescendant(
-                            withText(
-                                "Allow this app to access Health Connect data when you're not using the app"
-                            )
+                            withText(R.string.background_read_combined_request_description)
                         )
                     )
                 )
-            onView(
-                    withText(
-                        "Allow this app to access Health Connect data when you're not using the app"
-                    )
-                )
+            onView(withText(R.string.background_read_combined_request_description))
                 .check(matches(isDisplayed()))
 
-            onView(withText("Don't allow")).check(matches(isDisplayed()))
-            onView(withText("Allow")).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_dont_allow)).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow)).check(matches(isDisplayed()))
 
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.REQUEST_COMBINED_ADDITIONAL_PERMISSIONS_PAGE)
@@ -178,35 +197,45 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access past data")).check(matches(isDisplayed()))
-            onView(withText("Allow this app to access all past Health Connect data"))
+            onView(withText(R.string.history_read_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_combined_request_description_fallback))
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access data in the background")).check(matches(isDisplayed()))
+            onView(withText(R.string.background_read_combined_request_title))
+                .check(matches(isDisplayed()))
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
                         ViewMatchers.hasDescendant(
-                            withText(
-                                "Allow this app to access Health Connect data when you're not using the app"
-                            )
+                            withText(R.string.background_read_combined_request_description)
                         )
                     )
                 )
-            onView(
-                    withText(
-                        "Allow this app to access Health Connect data when you're not using the app"
-                    )
-                )
+            onView(withText(R.string.background_read_combined_request_description))
                 .check(matches(isDisplayed()))
 
-            onView(withText("Don't allow")).check(matches(isDisplayed()))
-            onView(withText("Allow")).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_dont_allow)).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow)).check(matches(isDisplayed()))
         }
     }
 
@@ -225,32 +254,65 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
+            val formattedDate = dateFormatter.formatLongDate(NOW)
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access past fitness and wellness data")).check(matches(isDisplayed()))
-            onView(withText("Allow this app to access data added before October 20, 2022"))
+            onView(withText(R.string.history_read_medical_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_combined_request_description,
+                            formattedDate,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access fitness and wellness data in the background"))
+            onView(
+                    withText(
+                        R.string.background_read_medical_combined_request_title_fitness_granted
+                    )
+                )
                 .check(matches(isDisplayed()))
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
                         ViewMatchers.hasDescendant(
                             withText(
-                                "Allow this app to access this data when you're not using the app"
+                                R.string
+                                    .background_read_medical_combined_request_description_fitness_granted
                             )
                         )
                     )
                 )
-            onView(withText("Allow this app to access this data when you're not using the app"))
+            onView(
+                    withText(
+                        R.string
+                            .background_read_medical_combined_request_description_fitness_granted
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Don't allow")).check(matches(isDisplayed()))
-            onView(withText("Allow")).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_dont_allow)).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow)).check(matches(isDisplayed()))
         }
     }
 
@@ -269,31 +331,57 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access past fitness and wellness data")).check(matches(isDisplayed()))
-            onView(withText("Allow this app to access all past data")).check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_medical_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_medical_combined_request_description_fallback))
+                .check(matches(isDisplayed()))
 
-            onView(withText("Access fitness and wellness data in the background"))
+            onView(
+                    withText(
+                        R.string.background_read_medical_combined_request_title_fitness_granted
+                    )
+                )
                 .check(matches(isDisplayed()))
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
                         ViewMatchers.hasDescendant(
                             withText(
-                                "Allow this app to access this data when you're not using the app"
+                                R.string
+                                    .background_read_medical_combined_request_description_fitness_granted
                             )
                         )
                     )
                 )
-            onView(withText("Allow this app to access this data when you're not using the app"))
+            onView(
+                    withText(
+                        R.string
+                            .background_read_medical_combined_request_description_fitness_granted
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Don't allow")).check(matches(isDisplayed()))
-            onView(withText("Allow")).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_dont_allow)).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow)).check(matches(isDisplayed()))
         }
     }
 
@@ -312,42 +400,77 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
+            val formattedDate = dateFormatter.formatLongDate(NOW)
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access past fitness and wellness data")).check(matches(isDisplayed()))
-            onView(withText("Allow this app to access data added before October 20, 2022"))
+            onView(withText(R.string.history_read_medical_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_combined_request_description,
+                            formattedDate,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access all data in the background")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        R.string.background_read_medical_combined_request_title_both_types_granted
+                    )
+                )
+                .check(matches(isDisplayed()))
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
                         ViewMatchers.hasDescendant(
                             withText(
-                                "Allow this app to access fitness and wellness data and medical records " +
-                                    "when you're not using the app"
+                                R.string
+                                    .background_read_medical_combined_request_description_both_types_granted
                             )
                         )
                     )
                 )
             onView(
                     withText(
-                        "Allow this app to access fitness and wellness data and medical records " +
-                            "when you're not using the app"
+                        R.string
+                            .background_read_medical_combined_request_description_both_types_granted
                     )
                 )
                 .check(matches(isDisplayed()))
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(RecyclerViewActions.scrollToLastPosition<RecyclerView.ViewHolder>())
             Espresso.onIdle()
-            onView(withText("$TEST_APP_NAME can already access past data for your medical records"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.history_read_medical_combined_request_footer,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Don't allow")).check(matches(isDisplayed()))
-            onView(withText("Allow")).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_dont_allow)).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow)).check(matches(isDisplayed()))
         }
     }
 
@@ -366,37 +489,58 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Access past fitness and wellness data")).check(matches(isDisplayed()))
-            onView(withText("Allow this app to access all past data")).check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_medical_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_medical_combined_request_description_fallback))
+                .check(matches(isDisplayed()))
 
-            onView(withText("Access all data in the background")).check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        R.string.background_read_medical_combined_request_title_both_types_granted
+                    )
+                )
+                .check(matches(isDisplayed()))
 
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
                         ViewMatchers.hasDescendant(
                             withText(
-                                "Allow this app to access fitness and wellness data and medical records " +
-                                    "when you're not using the app"
+                                R.string
+                                    .background_read_medical_combined_request_description_both_types_granted
                             )
                         )
                     )
                 )
             onView(
                     withText(
-                        "Allow this app to access fitness and wellness data and medical records " +
-                            "when you're not using the app"
+                        R.string
+                            .background_read_medical_combined_request_description_both_types_granted
                     )
                 )
                 .check(matches(isDisplayed()))
 
-            onView(withText("Don't allow")).check(matches(isDisplayed()))
-            onView(withText("Allow")).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_dont_allow)).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow)).check(matches(isDisplayed()))
         }
     }
 
@@ -417,11 +561,26 @@ class CombinedAdditionalPermissionsFragmentTest {
             onView(ViewMatchers.withId(androidx.preference.R.id.recycler_view))
                 .perform(
                     RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                        ViewMatchers.hasDescendant(withText("Access all data in the background"))
+                        ViewMatchers.hasDescendant(
+                            withText(
+                                R.string
+                                    .background_read_medical_combined_request_title_both_types_granted
+                            )
+                        )
                     )
                 )
-            onView(withText("Access all data in the background")).check(matches(isDisplayed()))
-            onView(withText("Access all data in the background")).perform(click())
+            onView(
+                    withText(
+                        R.string.background_read_medical_combined_request_title_both_types_granted
+                    )
+                )
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        R.string.background_read_medical_combined_request_title_both_types_granted
+                    )
+                )
+                .perform(click())
 
             Mockito.verify(viewModel)
                 .updateHealthPermission(any(AdditionalPermission::class.java), eq(true))
@@ -459,8 +618,9 @@ class CombinedAdditionalPermissionsFragmentTest {
             .thenReturn(true)
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Access past fitness and wellness data")).check(matches(isDisplayed()))
-            onView(withText("Access past fitness and wellness data")).perform(click())
+            onView(withText(R.string.history_read_medical_combined_request_title))
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.history_read_medical_combined_request_title)).perform(click())
 
             Mockito.verify(viewModel)
                 .updateHealthPermission(any(AdditionalPermission::class.java), eq(false))
@@ -492,7 +652,8 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow")).check(matches(ViewMatchers.isNotEnabled()))
+            onView(withText(R.string.request_permissions_allow))
+                .check(matches(ViewMatchers.isNotEnabled()))
         }
     }
 
@@ -514,7 +675,8 @@ class CombinedAdditionalPermissionsFragmentTest {
         }
 
         launchFragment<CombinedAdditionalPermissionsFragment>(Bundle()).use {
-            onView(withText("Allow")).check(matches(ViewMatchers.isEnabled()))
+            onView(withText(R.string.request_permissions_allow))
+                .check(matches(ViewMatchers.isEnabled()))
         }
     }
 }

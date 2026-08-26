@@ -65,6 +65,7 @@ import com.android.healthconnect.controller.permissions.data.HealthPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.AdditionalPermission
 import com.android.healthconnect.controller.permissions.data.HealthPermission.Companion.fromPermissionStringOrNull
 import com.android.healthconnect.controller.permissions.data.HealthPermission.FitnessPermission
+import com.android.healthconnect.controller.permissions.data.MedicalPermissionType
 import com.android.healthconnect.controller.permissions.data.PermissionState
 import com.android.healthconnect.controller.permissions.request.AdditionalScreenState
 import com.android.healthconnect.controller.permissions.request.FitnessScreenState
@@ -247,33 +248,34 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use {
-            onView(withText("Allow $TEST_APP_NAME to access your medical records?"))
+            onView(withText(context.getString(R.string.medical_request_header, TEST_APP_NAME)))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(
-                    withText(
-                        "If you allow, $TEST_APP_NAME can share your medical records with Health Connect."
-                    )
-                )
+            onView(withText(context.getString(R.string.medical_request_summary, TEST_APP_NAME)))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToPosition<RecyclerView.ViewHolder>(2))
-            onView(withText("Data to share includes"))
+            onView(withText(R.string.medical_request_data_to_share))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToPosition<RecyclerView.ViewHolder>(3))
             val availableMedicalPermissionsString =
-                "Allergies\n" +
-                    "Conditions\n" +
-                    "Lab results\n" +
-                    "Medications\n" +
-                    "Procedures\n" +
-                    "Vaccines\n" +
-                    "Vital signs"
+                listOf(
+                        MedicalPermissionType.ALLERGIES_INTOLERANCES,
+                        MedicalPermissionType.CONDITIONS,
+                        MedicalPermissionType.LABORATORY_RESULTS,
+                        MedicalPermissionType.MEDICATIONS,
+                        MedicalPermissionType.PROCEDURES,
+                        MedicalPermissionType.VACCINES,
+                        MedicalPermissionType.VITAL_SIGNS,
+                    )
+                    .map { context.getString(it.upperCaseLabel()) }
+                    .sorted()
+                    .joinToString("\n")
             onView(withText(availableMedicalPermissionsString))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
@@ -281,23 +283,11 @@ class MockedPermissionsActivityTest {
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
             Espresso.onIdle()
-            onView(
-                    withText(
-                        "Sync your medical records from your different apps and sources to keep " +
-                            "them in one place"
-                    )
-                )
-                .inRoot(isDialog())
-                .perform(scrollTo())
-            onView(
-                    withText(
-                        "Sync your medical records from your different apps and sources to keep " +
-                            "them in one place"
-                    )
-                )
+            onView(withText(R.string.medical_request_footer)).inRoot(isDialog()).perform(scrollTo())
+            onView(withText(R.string.medical_request_footer))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("About medical records"))
+            onView(withText(R.string.medical_request_about_health_records))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
         }
@@ -360,22 +350,29 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use {
-            onView(withText("Allow $TEST_APP_NAME to access your medical records?"))
+            onView(withText(context.getString(R.string.medical_request_header, TEST_APP_NAME)))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Choose data you want this app to read or write to Health Connect"))
+            onView(withText(R.string.request_medical_permissions_data_access_type_read_write))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "If you give access, the app can read and write data such as allergies, lab results, vaccines and more\nAbout medical records"
+                        context.getString(
+                            R.string.medical_request_header_access_info_read_write,
+                            context.getString(R.string.medical_request_about_health_records),
+                        )
                     )
                 )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "You can learn how $TEST_APP_NAME handles your data in their privacy policy"
+                        context.getString(
+                            R.string.request_permissions_rationale,
+                            TEST_APP_NAME,
+                            context.getString(R.string.request_permissions_privacy_policy),
+                        )
                     )
                 )
                 .inRoot(isDialog())
@@ -384,12 +381,18 @@ class MockedPermissionsActivityTest {
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToPosition<RecyclerView.ViewHolder>(2))
-            onView(withText("Allow all")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.request_permissions_allow_all))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Vaccines")).inRoot(isDialog()).check(matches(isDisplayed()))
-            onView(withText("All medical records")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText(MedicalPermissionType.VACCINES.upperCaseLabel()))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(MedicalPermissionType.ALL_MEDICAL_DATA.upperCaseLabel()))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
         }
     }
 
@@ -416,17 +419,33 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use {
-            onView(withText("Allow additional access for $TEST_APP_NAME?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("$TEST_APP_NAME also wants to access these Health Connect settings"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.additional_permissions_combined_request_description,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
                 .inRoot(isDialog())
                 .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
-            onView(withText("Access past data")).inRoot(isDialog()).check(matches(isDisplayed()))
-            onView(withText("Access data in the background"))
+            onView(withText(R.string.history_read_combined_request_title))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.background_read_combined_request_title))
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
         }
@@ -503,7 +522,14 @@ class MockedPermissionsActivityTest {
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use {
             Espresso.onIdle()
-            onView(withText("Allow $TEST_APP_NAME to access fitness and wellness data?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.request_permissions_with_medical_header_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
         }
@@ -570,28 +596,42 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
-            onView(withText("Allow $TEST_APP_NAME to access fitness and wellness data?"))
-                .inRoot(isDialog())
-                .check(matches(isDisplayed()))
-            scenario.onActivity { migrationStateLiveData.value = migrationInProgressState }
-
-            onView(withText("Health Connect integration in progress"))
-                .inRoot(isDialog())
-                .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "Health Connect is being integrated with the Android system.\n\nYou'll get a notification when the process is complete and you can use $TEST_APP_NAME with Health Connect."
+                        context.getString(
+                            R.string.request_permissions_with_medical_header_title,
+                            TEST_APP_NAME,
+                        )
                     )
                 )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Got it")).inRoot(isDialog()).check(matches(isDisplayed()))
+            scenario.onActivity { migrationStateLiveData.value = migrationInProgressState }
+
+            onView(withText(R.string.migration_in_progress_permissions_dialog_title))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.migration_in_progress_permissions_dialog_content,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_CONTAINER)
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
-            onView(withText("Got it")).inRoot(isDialog()).perform(click())
+            onView(withText(R.string.migration_in_progress_permissions_dialog_button_got_it))
+                .inRoot(isDialog())
+                .perform(click())
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_IN_PROGRESS_DIALOG_BUTTON)
 
@@ -636,28 +676,35 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
-            onView(withText("Allow $TEST_APP_NAME to access fitness and wellness data?"))
-                .inRoot(isDialog())
-                .check(matches(isDisplayed()))
-            scenario.onActivity { migrationStateLiveData.value = restoreInProgressState }
-
-            onView(withText("Health Connect restore in progress"))
-                .inRoot(isDialog())
-                .check(matches(isDisplayed()))
             onView(
                     withText(
-                        "Health Connect is restoring data and permissions. This may take some time to complete."
+                        context.getString(
+                            R.string.request_permissions_with_medical_header_title,
+                            TEST_APP_NAME,
+                        )
                     )
                 )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Got it")).inRoot(isDialog()).check(matches(isDisplayed()))
+            scenario.onActivity { migrationStateLiveData.value = restoreInProgressState }
+
+            onView(withText(R.string.data_restore_in_progress_dialog_title))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.data_restore_in_progress_content))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.data_restore_in_progress_dialog_button))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_CONTAINER)
             verify(healthConnectLogger)
                 .logImpression(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
-            onView(withText("Got it")).inRoot(isDialog()).perform(click())
+            onView(withText(R.string.data_restore_in_progress_dialog_button))
+                .inRoot(isDialog())
+                .perform(click())
             verify(healthConnectLogger)
                 .logInteraction(DataRestoreElement.RESTORE_IN_PROGRESS_DIALOG_BUTTON)
 
@@ -702,20 +749,34 @@ class MockedPermissionsActivityTest {
         val startActivityIntent = getPermissionScreenIntent(permissions)
 
         launchActivityForResult<PermissionsActivity>(startActivityIntent).use { scenario ->
-            onView(withText("Allow $TEST_APP_NAME to access fitness and wellness data?"))
+            onView(
+                    withText(
+                        context.getString(
+                            R.string.request_permissions_with_medical_header_title,
+                            TEST_APP_NAME,
+                        )
+                    )
+                )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
             scenario.onActivity { migrationStateLiveData.value = migrationPendingState }
 
             onView(
                     withText(
-                        "Health Connect is ready to be integrated with your Android system. If you give $TEST_APP_NAME access now, some features may not work until integration is complete."
+                        context.getString(
+                            R.string.migration_pending_permissions_dialog_content,
+                            TEST_APP_NAME,
+                        )
                     )
                 )
                 .inRoot(isDialog())
                 .check(matches(isDisplayed()))
-            onView(withText("Start integration")).inRoot(isDialog()).check(matches(isDisplayed()))
-            onView(withText("Continue")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.migration_pending_permissions_dialog_button_start_integration))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()))
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_PENDING_DIALOG_CONTAINER)
             verify(healthConnectLogger)
@@ -723,8 +784,11 @@ class MockedPermissionsActivityTest {
             verify(healthConnectLogger)
                 .logImpression(MigrationElement.MIGRATION_PENDING_DIALOG_CANCEL_BUTTON)
 
-            onView(withText("Continue")).inRoot(isDialog()).perform(click())
-            onView(withText("Continue")).check(doesNotExist())
+            onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                .inRoot(isDialog())
+                .perform(click())
+            onView(withText(R.string.migration_pending_permissions_dialog_button_continue))
+                .check(doesNotExist())
             verify(healthConnectLogger)
                 .logInteraction(MigrationElement.MIGRATION_PENDING_DIALOG_CONTINUE_BUTTON)
         }

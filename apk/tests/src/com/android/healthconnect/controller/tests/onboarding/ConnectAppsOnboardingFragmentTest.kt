@@ -24,7 +24,6 @@ import android.health.connect.HealthConnectManager
 import android.health.connect.HealthConnectManager.ACTION_SHOW_ONBOARDING
 import android.health.connect.common.DeviceUtils
 import android.healthconnect.testing.unittest.FakeDeviceUtils
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.Navigation
@@ -137,16 +136,15 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment>().use {
-            onView(withText(context.getString(R.string.connect_first_two_apps_title)))
-                .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.apps_onboarding_footer)))
+            onView(withText(R.string.connect_first_two_apps_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.apps_onboarding_footer))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.apps_onboarding_footer_link)))
+            onView(withText(R.string.apps_onboarding_footer_link))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.available_apps_to_connect)))
+            onView(withText(R.string.available_apps_to_connect))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
@@ -154,7 +152,7 @@ class ConnectAppsOnboardingFragmentTest {
             onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.set_up_later))).check(matches(isDisplayed()))
+            onView(withText(R.string.set_up_later)).check(matches(isDisplayed()))
 
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.CONNECT_TWO_APPS_ONBOARDING_PAGE)
@@ -198,22 +196,21 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment>().use {
-            onView(withText(context.getString(R.string.connect_second_app_title)))
-                .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.apps_onboarding_footer)))
+            onView(withText(R.string.connect_second_app_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.apps_onboarding_footer))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.apps_onboarding_footer_link)))
+            onView(withText(R.string.apps_onboarding_footer_link))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.available_apps_to_connect)))
+            onView(withText(R.string.available_apps_to_connect))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
             onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.set_up_later))).check(matches(isDisplayed()))
+            onView(withText(R.string.set_up_later)).check(matches(isDisplayed()))
 
             verify(healthConnectLogger, atLeast(1))
                 .setPageId(PageName.CONNECT_ONE_APP_ONBOARDING_PAGE)
@@ -246,26 +243,22 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment>().use {
-            onView(withText(context.getString(R.string.almost_done_title)))
+            onView(withText(R.string.almost_done_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.almost_done_description_all_connected))
                 .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_description_all_connected)))
-                .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_connected_apps)))
-                .check(matches(isDisplayed()))
+            onView(withText(R.string.almost_done_connected_apps)).check(matches(isDisplayed()))
             onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_available_to_connect)))
-                .check(doesNotExist())
+            onView(withText(R.string.almost_done_available_to_connect)).check(doesNotExist())
 
-            onView(withText(context.getString(R.string.apps_onboarding_footer)))
+            onView(withText(R.string.apps_onboarding_footer))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.apps_onboarding_footer_link)))
+            onView(withText(R.string.apps_onboarding_footer_link))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.delete_dialog_done_button)))
-                .check(matches(isDisplayed()))
+            onView(withText(R.string.delete_dialog_done_button)).check(matches(isDisplayed()))
 
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ALMOST_DONE_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -293,29 +286,26 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment>().use {
-            onView(withText(context.getString(R.string.almost_done_title)))
+            onView(withText(R.string.almost_done_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.almost_done_description_more_to_connect))
                 .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_description_more_to_connect)))
-                .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_connected_apps)))
-                .check(matches(isDisplayed()))
+            onView(withText(R.string.almost_done_connected_apps)).check(matches(isDisplayed()))
             onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_available_to_connect)))
+            onView(withText(R.string.almost_done_available_to_connect))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
             scrollToBottomOfPreferenceScreen()
             onView(withText(TEST_APP_3.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.apps_onboarding_footer)))
+            onView(withText(R.string.apps_onboarding_footer))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.apps_onboarding_footer_link)))
+            onView(withText(R.string.apps_onboarding_footer_link))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.delete_dialog_done_button)))
-                .check(matches(isDisplayed()))
+            onView(withText(R.string.delete_dialog_done_button)).check(matches(isDisplayed()))
 
             verify(healthConnectLogger, atLeast(1)).setPageId(PageName.ALMOST_DONE_PAGE)
             verify(healthConnectLogger).logPageImpression()
@@ -430,9 +420,8 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment>().use { scenario ->
-            onView(withText(context.getString(R.string.connect_first_two_apps_title)))
-                .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.available_apps_to_connect)))
+            onView(withText(R.string.connect_first_two_apps_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.available_apps_to_connect))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()))
             onView(withId(androidx.preference.R.id.recycler_view))
@@ -440,9 +429,9 @@ class ConnectAppsOnboardingFragmentTest {
             onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.set_up_later))).check(matches(isDisplayed()))
+            onView(withText(R.string.set_up_later)).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.set_up_later))).perform(click())
+            onView(withText(R.string.set_up_later)).perform(click())
 
             Intents.intended(hasAction(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS))
 
@@ -470,17 +459,14 @@ class ConnectAppsOnboardingFragmentTest {
         }
 
         launchFragment<ConnectAppsOnboardingFragment>().use { scenario ->
-            onView(withText(context.getString(R.string.almost_done_title)))
-                .check(matches(isDisplayed()))
-            onView(withText(context.getString(R.string.almost_done_connected_apps)))
-                .check(matches(isDisplayed()))
+            onView(withText(R.string.almost_done_title)).check(matches(isDisplayed()))
+            onView(withText(R.string.almost_done_connected_apps)).check(matches(isDisplayed()))
             onView(withText(TEST_APP.appName)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withText(TEST_APP_2.appName)).perform(scrollTo()).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.delete_dialog_done_button)))
-                .check(matches(isDisplayed()))
+            onView(withText(R.string.delete_dialog_done_button)).check(matches(isDisplayed()))
 
-            onView(withText(context.getString(R.string.delete_dialog_done_button))).perform(click())
+            onView(withText(R.string.delete_dialog_done_button)).perform(click())
 
             Intents.intended(hasAction(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS))
 

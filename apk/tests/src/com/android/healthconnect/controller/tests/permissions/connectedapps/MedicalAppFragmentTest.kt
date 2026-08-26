@@ -15,6 +15,7 @@
  */
 package com.android.healthconnect.controller.tests.permissions.connectedapps
 
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.*
 import android.os.Bundle
@@ -114,12 +115,13 @@ class MedicalAppFragmentTest {
     @BindValue val healthPermissionReader: HealthPermissionReader = mock()
     @BindValue val additionalAccessViewModel: AdditionalAccessViewModel = mock()
     private lateinit var navHostController: TestNavHostController
+    private lateinit var context: Context
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() {
-        val context = InstrumentationRegistry.getInstrumentation().context
+        context = InstrumentationRegistry.getInstrumentation().context
         context.setLocale(Locale.US)
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("UTC")))
         navHostController = TestNavHostController(context)
@@ -192,7 +194,9 @@ class MedicalAppFragmentTest {
                     assertThat(readCategory?.preferenceCount).isEqualTo(0)
                     assertThat(writeCategory?.preferenceCount).isEqualTo(0)
                 }
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -222,10 +226,21 @@ class MedicalAppFragmentTest {
                     assertThat(readCategory?.preferenceCount).isEqualTo(1)
                     assertThat(writeCategory?.preferenceCount).isEqualTo(0)
                 }
-                onView(withText("Vaccines")).check(matches(isDisplayed()))
-                onView(withContentDescription("Vaccines. Read Access. On"))
+                onView(withText(VACCINES.upperCaseLabel())).check(matches(isDisplayed()))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(VACCINES.upperCaseLabel()),
+                                context.getString(R.string.read_access),
+                                context.getString(R.string.on),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -276,8 +291,10 @@ class MedicalAppFragmentTest {
                     assertThat(readCategory?.preferenceCount).isEqualTo(0)
                     assertThat(writeCategory?.preferenceCount).isEqualTo(1)
                 }
-                onView(withText("All medical records")).check(matches(isDisplayed()))
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(ALL_MEDICAL_DATA.upperCaseLabel())).check(matches(isDisplayed()))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -299,9 +316,27 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withContentDescription("All medical records. Write Access. On"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(ALL_MEDICAL_DATA.upperCaseLabel()),
+                                context.getString(R.string.write_access),
+                                context.getString(R.string.on),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
-                onView(withContentDescription("Vaccines. Read Access. On"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(VACCINES.upperCaseLabel()),
+                                context.getString(R.string.read_access),
+                                context.getString(R.string.on),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
             }
     }
@@ -321,9 +356,27 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withContentDescription("All medical records. Write Access. Off"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(ALL_MEDICAL_DATA.upperCaseLabel()),
+                                context.getString(R.string.write_access),
+                                context.getString(R.string.off),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
-                onView(withContentDescription("Vaccines. Read Access. Off"))
+                onView(
+                        withContentDescription(
+                            context.getString(
+                                R.string.health_switch_content_description,
+                                context.getString(VACCINES.upperCaseLabel()),
+                                context.getString(R.string.read_access),
+                                context.getString(R.string.off),
+                            )
+                        )
+                    )
                     .check(matches(isDisplayed()))
             }
     }
@@ -359,9 +412,11 @@ class MedicalAppFragmentTest {
                     assertThat(readCategory?.preferenceCount).isEqualTo(1)
                     assertThat(writeCategory?.preferenceCount).isEqualTo(1)
                 }
-                onView(withText("All medical records")).check(matches(isDisplayed()))
-                onView(withText("Vaccines")).check(matches(isDisplayed()))
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(ALL_MEDICAL_DATA.upperCaseLabel())).check(matches(isDisplayed()))
+                onView(withText(VACCINES.upperCaseLabel())).check(matches(isDisplayed()))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -394,7 +449,9 @@ class MedicalAppFragmentTest {
 
                     assertThat(mainSwitchPreference?.isChecked).isTrue()
                 }
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -445,25 +502,28 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
-                onView(withText("Remove all medical record permissions?"))
+                onView(withText(R.string.disconnect_all_medical_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect, including background and past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_and_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_medical_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -496,25 +556,28 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
-                onView(withText("Remove all medical record permissions?"))
+                onView(withText(R.string.disconnect_all_medical_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect, including background data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_and_background_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_medical_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -547,25 +610,28 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
-                onView(withText("Remove all medical record permissions?"))
+                onView(withText(R.string.disconnect_all_medical_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect, including past data." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_and_historical_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_medical_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -598,25 +664,28 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
-                onView(withText("Remove all medical record permissions?"))
+                onView(withText(R.string.disconnect_all_medical_permissions_title))
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "$TEST_APP_NAME will no longer be able to read or write" +
-                                " this data from Health Connect." +
-                                "\n\nThis doesn't affect other permissions this app may have, like camera, " +
-                                "microphone or location."
+                            context.getString(
+                                R.string
+                                    .disconnect_all_fitness_or_medical_no_additional_permissions_dialog_message,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
                     .check(matches(isDisplayed()))
                 onView(
                         withText(
-                            "Also delete medical records from " +
-                                "$TEST_APP_NAME from Health Connect"
+                            context.getString(
+                                R.string.disconnect_all_medical_permissions_dialog_checkbox,
+                                TEST_APP_NAME,
+                            )
                         )
                     )
                     .inRoot(isDialog())
@@ -653,7 +722,7 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(
@@ -680,7 +749,7 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 verify(healthConnectLogger)
                     .logInteraction(
@@ -712,15 +781,19 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
-                onView(withText("Remove all")).inRoot(isDialog()).perform(click())
+                onView(withText(R.string.permissions_disconnect_dialog_disconnect))
+                    .inRoot(isDialog())
+                    .perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
 
-                onView(withText("All medical records")).check(matches(not(isChecked())))
-                onView(withText("Vaccines")).check(matches(not(isChecked())))
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(ALL_MEDICAL_DATA.upperCaseLabel())).check(matches(not(isChecked())))
+                onView(withText(VACCINES.upperCaseLabel())).check(matches(not(isChecked())))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
             }
     }
 
@@ -748,17 +821,20 @@ class MedicalAppFragmentTest {
                     }
                 )
                 .use {
-                    onView(withText("Allow all")).perform(click())
+                    onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
-                    onView(withText("Remove all")).inRoot(isDialog()).perform(click())
+                    onView(withText(R.string.permissions_disconnect_dialog_disconnect))
+                        .inRoot(isDialog())
+                        .perform(click())
                     verify(healthConnectLogger)
                         .logInteraction(
                             DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON
                         )
 
-                    onView(withText("All medical records")).check(matches(not(isChecked())))
-                    onView(withText("Vaccines")).check(matches(not(isChecked())))
-                    onView(withText("See app data"))
+                    onView(withText(ALL_MEDICAL_DATA.upperCaseLabel()))
+                        .check(matches(not(isChecked())))
+                    onView(withText(VACCINES.upperCaseLabel())).check(matches(not(isChecked())))
+                    onView(withText(R.string.see_app_data))
                         .perform(scrollTo())
                         .check(matches(isDisplayed()))
                 }
@@ -784,10 +860,10 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Allow all")).perform(click())
+                onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                 onView(withId(R.id.dialog_checkbox)).perform(click())
-                onView(withText("Remove all")).perform(click())
+                onView(withText(R.string.permissions_disconnect_dialog_disconnect)).perform(click())
                 verify(healthConnectLogger)
                     .logInteraction(DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON)
                 verify(healthConnectLogger)
@@ -821,10 +897,11 @@ class MedicalAppFragmentTest {
                     }
                 )
                 .use {
-                    onView(withText("Allow all")).perform(click())
+                    onView(withText(R.string.request_permissions_allow_all)).perform(click())
 
                     onView(withId(R.id.dialog_checkbox)).perform(click())
-                    onView(withText("Remove all")).perform(click())
+                    onView(withText(R.string.permissions_disconnect_dialog_disconnect))
+                        .perform(click())
                     verify(healthConnectLogger)
                         .logInteraction(
                             DisconnectAppDialogElement.DISCONNECT_APP_DIALOG_CONFIRM_BUTTON
@@ -855,18 +932,11 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
+                val footer =
+                    "${context.getString(R.string.other_android_permissions)}\n\n${context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)}"
                 onIdle()
-                onView(
-                        withText(
-                            "To manage other Android permissions this app can " +
-                                "access, go to Settings > Apps" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
-                    .perform(scrollTo())
-                    .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy"))
+                onView(withText(footer)).perform(scrollTo()).check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .perform(scrollTo())
                     .check(matches(isDisplayed()))
                 verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
@@ -901,20 +971,15 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
+                val footer =
+                    "${context.getString(R.string.other_android_permissions)}\n\n${context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)}"
                 onIdle()
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
                 onIdle()
-                onView(
-                        withText(
-                            "To manage other Android permissions this app can " +
-                                "access, go to Settings > Apps" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
+                onView(withText(footer)).check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy")).check(matches(isDisplayed()))
                 verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
             }
     }
@@ -938,20 +1003,15 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
+                val footer =
+                    "${context.getString(R.string.other_android_permissions)}\n\n${context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)}"
                 onIdle()
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
                 onIdle()
-                onView(
-                        withText(
-                            "To manage other Android permissions this app can " +
-                                "access, go to Settings > Apps" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
+                onView(withText(footer)).check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy")).check(matches(isDisplayed()))
                 verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
             }
     }
@@ -978,23 +1038,18 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
+                val footer =
+                    "${context.getString(R.string.other_android_permissions)}\n\n${context.getString(R.string.manage_permissions_rationale, TEST_APP_NAME)}"
                 onIdle()
                 onView(withId(androidx.preference.R.id.recycler_view))
                     .perform(scrollToLastPosition<RecyclerView.ViewHolder>())
                 onIdle()
-                onView(
-                        withText(
-                            "To manage other Android permissions this app can " +
-                                "access, go to Settings > Apps" +
-                                "\n\n" +
-                                "You can learn how $TEST_APP_NAME handles your data in the developer's privacy policy"
-                        )
-                    )
+                onView(withText(footer)).check(matches(isDisplayed()))
+                onView(withText(R.string.manage_permissions_learn_more))
                     .check(matches(isDisplayed()))
-                onView(withText("Read privacy policy")).check(matches(isDisplayed()))
                 verify(healthConnectLogger).logImpression(AppAccessElement.PRIVACY_POLICY_LINK)
 
-                onView(withText("Read privacy policy")).perform(click())
+                onView(withText(R.string.manage_permissions_learn_more)).perform(click())
                 intended(hasAction(rationaleAction))
             }
     }
@@ -1018,9 +1073,13 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Manage app")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("See app data")).perform(scrollTo()).check(matches(isDisplayed()))
-                onView(withText("Delete app data")).check(doesNotExist())
+                onView(withText(R.string.manage_permissions_manage_app_header))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.see_app_data))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()))
+                onView(withText(R.string.delete_app_data)).check(doesNotExist())
             }
     }
 
@@ -1043,8 +1102,9 @@ class MedicalAppFragmentTest {
                 }
             )
             .use {
-                onView(withText("Manage app")).check(doesNotExist())
-                onView(withText("See app data")).check(doesNotExist())
+                onView(withText(R.string.manage_permissions_manage_app_header))
+                    .check(doesNotExist())
+                onView(withText(R.string.see_app_data)).check(doesNotExist())
             }
     }
 
