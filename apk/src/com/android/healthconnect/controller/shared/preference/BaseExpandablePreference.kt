@@ -104,6 +104,7 @@ constructor(context: Context, attrs: AttributeSet? = null) : PreferenceGroup(con
     }
 
     override fun addPreference(preference: Preference): Boolean {
+        preference.isVisible = mIsExpanded
         val result = super.addPreference(preference)
         notifyChanged()
         return result
@@ -113,6 +114,7 @@ constructor(context: Context, attrs: AttributeSet? = null) : PreferenceGroup(con
     fun setExpanded(isExpanded: Boolean) {
         if (mIsExpanded != isExpanded) {
             mIsExpanded = isExpanded
+            updateChildPreferences()
             notifyChanged()
         }
     }
