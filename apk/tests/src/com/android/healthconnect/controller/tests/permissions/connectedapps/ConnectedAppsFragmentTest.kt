@@ -935,7 +935,20 @@ class ConnectedAppsFragmentTest {
     }
 
     @Test
-    fun animatePreferenceHighlight_withBackground_animatesColorFilter() {
+    fun getThemeHighlightColors_returnsExpectedColors() {
+        launchFragment<ConnectedAppsFragment>(Bundle()).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment =
+                    activity.supportFragmentManager.findFragmentById(android.R.id.content)
+                        as ConnectedAppsFragment
+                val (colorAccent, colorSurface) = fragment.getThemeHighlightColors()
+                assertThat(colorAccent).isNotEqualTo(0)
+            }
+        }
+    }
+
+    @Test
+    fun animatePreferenceHighlight_withViewHolder_animatesHighlight() {
         val connectedApps =
             listOf(
                 ConnectedAppMetadata(
