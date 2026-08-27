@@ -110,7 +110,7 @@ constructor(context: Context, attrs: AttributeSet? = null) :
     }
 
     override fun getDropDownIconId(): Int {
-        return R.drawable.ic_expand_more
+        return R.id.expand_arrow
     }
 
     private fun setHyphenation(view: View) {
