@@ -282,9 +282,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
         val packageName = arguments?.getString(EXTRA_PACKAGE_NAME)
         if (packageName.isNullOrEmpty()) return
 
-        if (highlightAppRow(packageName)) {
-            viewModel.hasHighlightedAppRow = true
-        }
+        highlightAppRow(packageName)
     }
 
     /**
@@ -293,6 +291,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
      */
     fun highlightAppRow(packageName: String): Boolean {
         val preference = findPreference<Preference>(packageName) ?: return false
+        viewModel.hasHighlightedAppRow = true
         scrollToPreference(preference)
         if (!isAnimatorEnabled()) return true
 
