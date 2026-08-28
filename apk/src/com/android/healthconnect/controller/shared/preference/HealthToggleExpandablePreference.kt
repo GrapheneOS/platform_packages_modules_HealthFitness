@@ -71,25 +71,24 @@ constructor(context: Context, attrs: AttributeSet? = null) :
         super.onBindViewHolder(holder)
 
         val switchWidgetContainer = holder.findViewById(android.R.id.widget_frame)
-        val switch =
-            findSwitchInView(switchWidgetContainer)?.apply {
-                isFocusable = true
-                isClickable = true
-            } as SwitchCompat
-
-        switch.setOnCheckedChangeListener(null)
-        switch.isChecked = isChecked
-        switch.setOnCheckedChangeListener { _, isChecked ->
-            if (this.isChecked != isChecked) {
-                this.isChecked = isChecked
-                onCheckedChangeListener?.invoke(isChecked)
+        val switch = findSwitchInView(switchWidgetContainer)
+        switch?.apply {
+            isFocusable = true
+            isClickable = true
+            setOnCheckedChangeListener(null)
+            isChecked = this@HealthToggleExpandablePreference.isChecked
+            setOnCheckedChangeListener { _, isChecked ->
+                if (this@HealthToggleExpandablePreference.isChecked != isChecked) {
+                    this@HealthToggleExpandablePreference.isChecked = isChecked
+                    onCheckedChangeListener?.invoke(isChecked)
+                }
             }
         }
 
         val contentDescription = getContentDescriptionString()
         if (contentDescription != null) {
             holder.itemView.contentDescription = contentDescription
-            switch.contentDescription = contentDescription
+            switch?.contentDescription = contentDescription
         }
     }
 

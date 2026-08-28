@@ -358,6 +358,7 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
     /** Resolves active theme accent color and background surface color. */
     @VisibleForTesting
     fun getThemeHighlightColors(): Pair<Int, Int> {
+        val isExpressive = SettingsThemeHelper.isExpressiveTheme(requireContext())
         val typedArray =
             requireContext()
                 .obtainStyledAttributes(
@@ -367,14 +368,19 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                     )
                 )
         val colorAccent = typedArray.getColor(0, android.graphics.Color.BLUE)
-        val colorSurface = typedArray.getColor(1, android.graphics.Color.TRANSPARENT)
+        val colorSurface =
+            if (isExpressive) {
+                typedArray.getColor(1, android.graphics.Color.TRANSPARENT)
+            } else {
+                android.graphics.Color.TRANSPARENT
+            }
         typedArray.recycle()
         return Pair(colorAccent, colorSurface)
     }
 
     /**
-     * Animates the target preference row background color filter through a quick pulse attention
-     * flash and a delayed fade out back to the default surface color.
+     * Animates the target preference row background through a quick pulse attention flash and a
+     * delayed fade out back to the resting background state.
      */
     @VisibleForTesting
     fun animatePreferenceHighlight(
@@ -382,11 +388,13 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
         colorSurface: Int,
         highlightColor: Int,
     ) {
-        val background = vh.itemView.background
+        val isExpressive = SettingsThemeHelper.isExpressiveTheme(vh.itemView.context)
+        val originalBackground = vh.itemView.background
+        val isCardBackground = isExpressive && originalBackground != null
 
         fun applyColor(color: Int) {
-            if (background != null) {
-                background.colorFilter =
+            if (isCardBackground) {
+                originalBackground?.colorFilter =
                     android.graphics.PorterDuffColorFilter(
                         color,
                         android.graphics.PorterDuff.Mode.SRC_ATOP,
@@ -395,6 +403,16 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                 vh.itemView.setBackgroundColor(color)
             }
         }
+
+        fun clearHighlight() {
+            if (isCardBackground) {
+                originalBackground?.clearColorFilter()
+            } else {
+                vh.itemView.background = originalBackground
+            }
+        }
+
+        vh.setIsRecyclable(false)
 
         ValueAnimator.ofObject(android.animation.ArgbEvaluator(), colorSurface, highlightColor)
             .apply {
@@ -424,7 +442,8 @@ class ConnectedAppsFragment : Hilt_ConnectedAppsFragment() {
                                                     override fun onAnimationEnd(
                                                         animation: Animator
                                                     ) {
-                                                        background?.clearColorFilter()
+                                                        clearHighlight()
+                                                        vh.setIsRecyclable(true)
                                                     }
                                                 }
                                             )

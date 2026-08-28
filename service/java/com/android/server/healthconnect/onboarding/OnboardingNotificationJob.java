@@ -63,9 +63,7 @@ public final class OnboardingNotificationJob {
 
     /** Schedule the onboarding notification job if it's not yet scheduled. */
     public static void scheduleJobIfNotScheduled(
-            Context context,
-            UserHandle userHandle,
-            HealthConnectResourcesContext resourcesContext) {
+            Context context, HealthConnectResourcesContext resourcesContext) {
         if (!isOnboardingNotificationEnabled(resourcesContext, context)) {
             return;
         }
@@ -75,7 +73,7 @@ public final class OnboardingNotificationJob {
                 .isEmpty()) {
             return;
         }
-        scheduleOnboardingNotificationJob(userHandle, context);
+        scheduleOnboardingNotificationJob(context.getUser(), context);
     }
 
     /** Cancel the onboarding notification job */

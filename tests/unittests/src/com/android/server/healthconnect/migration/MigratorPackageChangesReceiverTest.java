@@ -38,12 +38,15 @@ import android.os.UserManager;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.android.server.healthconnect.injector.HealthConnectInjector;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -64,8 +67,13 @@ public class MigratorPackageChangesReceiverTest {
 
     @Before
     public void setUp() {
-        mMigratorPackageChangesReceiver =
-                new MigratorPackageChangesReceiver(mMigrationStateManager);
+        HealthConnectInjector mockInjector = Mockito.mock(HealthConnectInjector.class);
+        when(mockInjector.getMigrationStateManager()).thenReturn(mMigrationStateManager);
+        HealthConnectInjector.setInstanceForUser(DEFAULT_USER_HANDLE, mockInjector);
+
+        mMigratorPackageChangesReceiver = new MigratorPackageChangesReceiver();
+        when(mContext.getUser()).thenReturn(DEFAULT_USER_HANDLE);
+        when(mUserContext.getUser()).thenReturn(DEFAULT_USER_HANDLE);
         when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mUserContext);
         when(mUserContext.getSystemService(eq(UserManager.class))).thenReturn(mUserManager);
         when(mIntent.getData()).thenReturn(mUri);
@@ -74,6 +82,7 @@ public class MigratorPackageChangesReceiverTest {
     @After
     public void tearDown() {
         clearInvocations(mMigrationStateManager);
+        HealthConnectInjector.resetInstanceForTest();
     }
 
     @Test
@@ -82,7 +91,7 @@ public class MigratorPackageChangesReceiverTest {
         mMigratorPackageChangesReceiver.onReceive(
                 mContext, getIntent(ACTION_PACKAGE_ADDED, MOCK_CONFIGURED_PACKAGE));
         verify(mMigrationStateManager)
-                .onPackageInstalledOrChanged(eq(mContext), eq(MOCK_CONFIGURED_PACKAGE));
+                .onPackageInstalledOrChanged(eq(mUserContext), eq(MOCK_CONFIGURED_PACKAGE));
     }
 
     @Test
@@ -91,7 +100,7 @@ public class MigratorPackageChangesReceiverTest {
         mMigratorPackageChangesReceiver.onReceive(
                 mContext, getIntent(ACTION_PACKAGE_CHANGED, MOCK_CONFIGURED_PACKAGE));
         verify(mMigrationStateManager)
-                .onPackageInstalledOrChanged(eq(mContext), eq(MOCK_CONFIGURED_PACKAGE));
+                .onPackageInstalledOrChanged(eq(mUserContext), eq(MOCK_CONFIGURED_PACKAGE));
     }
 
     @Test
@@ -99,7 +108,8 @@ public class MigratorPackageChangesReceiverTest {
         when(mUserManager.isUserForeground()).thenReturn(true);
         mMigratorPackageChangesReceiver.onReceive(
                 mContext, getIntent(ACTION_PACKAGE_REMOVED, MOCK_CONFIGURED_PACKAGE));
-        verify(mMigrationStateManager).onPackageRemoved(eq(mContext), eq(MOCK_CONFIGURED_PACKAGE));
+        verify(mMigrationStateManager)
+                .onPackageRemoved(eq(mUserContext), eq(MOCK_CONFIGURED_PACKAGE));
     }
 
     @Test

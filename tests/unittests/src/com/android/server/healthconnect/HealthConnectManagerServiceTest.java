@@ -57,7 +57,8 @@ import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.injector.HealthConnectInjectorImpl;
 import com.android.server.healthconnect.migration.MigrationStateChangeJob;
-import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
+import com.android.server.healthconnect.migration.MigrationStateManager;
+import com.android.server.healthconnect.storage.TransactionManager;
 import com.android.server.healthconnect.telemetry.dataquality.DataQualityTelemetryJobScheduler;
 
 import org.junit.Before;
@@ -127,7 +128,7 @@ public class HealthConnectManagerServiceTest {
         when(mContext.getSystemService(PermissionManager.class)).thenReturn(mPermissionManager);
         when(mContext.getSystemService(AppOpsManagerLocal.class)).thenReturn(mAppOpsManagerLocal);
         when(mContext.getUser()).thenReturn(UserHandle.CURRENT);
-        when(mContext.getPackageName()).thenReturn(ANDROID_SERVER_PACKAGE_NAME);
+        when(mContext.getDatabasePath(anyString())).thenReturn(mEnvironmentDataDir.getRoot());
         when(mContext.createContextAsUser(any(), anyInt()))
                 .thenAnswer(
                         invocation -> {
@@ -237,17 +238,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -257,17 +252,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -277,17 +266,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -298,17 +281,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator, never()).registerBroadcastReceiver(any());
+        verify(service, never()).registerEventListeners();
     }
 
     @Test
@@ -321,17 +298,11 @@ public class HealthConnectManagerServiceTest {
                 HealthConnectInjectorImpl.newBuilderForTest(mContext)
                         .setEnvironmentDataDirectory(mEnvironmentDataDir.getRoot())
                         .build();
-        HealthConnectInjector spiedInjector = Mockito.spy(injector);
-        PermissionPackageChangesOrchestrator orchestrator =
-                Mockito.mock(PermissionPackageChangesOrchestrator.class);
-        Mockito.doReturn(orchestrator)
-                .when(spiedInjector)
-                .getPermissionPackageChangesOrchestrator();
 
-        HealthConnectManagerService service = makeServiceWithSpy(mContext, spiedInjector);
+        HealthConnectManagerService service = makeServiceWithSpy(mContext, injector);
         service.onStart();
 
-        verify(orchestrator).registerBroadcastReceiver(mContext);
+        verify(service).registerEventListeners();
     }
 
     @Test
@@ -388,13 +359,22 @@ public class HealthConnectManagerServiceTest {
         verify(fromBackupRestore).cancelAllJobs();
         verify(fromTrackerManager).clearTracker();
         verify(fromTelemetryScheduler).cancelAllJobs();
-        verify(fromInjector, never()).onDestroy();
+        assertThat(HealthConnectInjector.getInstanceForUserOrNull(fromUser)).isNotNull();
     }
 
     @Test
     @EnableFlags(FLAG_MULTI_USER_SUPPORT)
     public void onUserStopped_flagEnabled_removesInjectorInstance() {
         HealthConnectInjector mockInjector = Mockito.mock(HealthConnectInjector.class);
+        HealthConnectThreadScheduler mockScheduler =
+                Mockito.mock(HealthConnectThreadScheduler.class);
+        TransactionManager mockTransactionManager = Mockito.mock(TransactionManager.class);
+        MigrationStateManager mockMigrationStateManager = Mockito.mock(MigrationStateManager.class);
+
+        when(mockInjector.getThreadScheduler()).thenReturn(mockScheduler);
+        when(mockInjector.getTransactionManager()).thenReturn(mockTransactionManager);
+        when(mockInjector.getMigrationStateManager()).thenReturn(mockMigrationStateManager);
+
         HealthConnectInjector.setInstanceForUser(UserHandle.of(10), mockInjector);
 
         SystemService.TargetUser targetUser = Mockito.mock(SystemService.TargetUser.class);
@@ -403,7 +383,10 @@ public class HealthConnectManagerServiceTest {
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
         service.onUserStopped(targetUser);
 
-        verify(mockInjector).onDestroy();
+        verify(mockScheduler).shutdownThreadPools();
+        verify(mockTransactionManager).shutDownCurrentUser();
+        verify(mockMigrationStateManager).shutDownCurrentUser(any(Context.class));
+        assertThat(HealthConnectInjector.getInstanceForUserOrNull(UserHandle.of(10))).isNull();
     }
 
     @Test
@@ -418,7 +401,7 @@ public class HealthConnectManagerServiceTest {
         HealthConnectManagerService service = makeServiceWithTemporaryDir();
         service.onUserStopped(targetUser);
 
-        verify(mockInjector, never()).onDestroy();
+        assertThat(HealthConnectInjector.getInstanceForUserOrNull(UserHandle.of(10))).isNotNull();
     }
 
     private HealthConnectManagerService makeServiceWithTemporaryDir() {
@@ -431,11 +414,13 @@ public class HealthConnectManagerServiceTest {
 
     private HealthConnectManagerService makeServiceWithSpy(
             Context context, HealthConnectInjector injector) {
-        return new HealthConnectManagerService(context, injector) {
-            @Override
-            public void publishService(String name, android.os.IBinder service) {
-                // Do nothing
-            }
-        };
+        HealthConnectManagerService service =
+                new HealthConnectManagerService(context, injector) {
+                    @Override
+                    public void publishService(String name, android.os.IBinder service) {
+                        // Do nothing
+                    }
+                };
+        return Mockito.spy(service);
     }
 }

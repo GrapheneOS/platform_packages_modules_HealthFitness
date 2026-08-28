@@ -28,6 +28,7 @@ import android.os.UserManager;
 
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -41,19 +42,12 @@ public class HealthConnectPermissionsChangedListener
         implements PackageManager.OnPermissionsChangedListener {
 
     private final Context mContext;
-    private final FirstGrantTimeManager mFirstGrantTimeManager;
-    private final HealthConnectThreadScheduler mThreadScheduler;
 
     private final ConcurrentHashMap<Integer, ScheduledFuture<?>> mPermissionChangeTaskFutures =
             new ConcurrentHashMap<>();
 
-    public HealthConnectPermissionsChangedListener(
-            Context context,
-            FirstGrantTimeManager firstGrantTimeManager,
-            HealthConnectThreadScheduler threadScheduler) {
+    public HealthConnectPermissionsChangedListener(Context context) {
         mContext = context;
-        mFirstGrantTimeManager = firstGrantTimeManager;
-        mThreadScheduler = threadScheduler;
     }
 
     /**
@@ -61,9 +55,10 @@ public class HealthConnectPermissionsChangedListener
      * times based on permission changes.
      */
     @SuppressLint("MissingPermission")
-    public void registerPermissionsChangeListener() {
-        PackageManager packageManager = mContext.getPackageManager();
-        packageManager.addOnPermissionsChangeListener(this);
+    public static void registerPermissionsChangeListener(Context context) {
+        PackageManager packageManager = context.getPackageManager();
+        packageManager.addOnPermissionsChangeListener(
+                new HealthConnectPermissionsChangedListener(context));
     }
 
     @Override
@@ -74,20 +69,44 @@ public class HealthConnectPermissionsChangedListener
             return;
         }
 
+        Context userContext = mContext.createContextAsUser(userHandle, /* flags= */ 0);
+        UserManager userManager = userContext.getSystemService(UserManager.class);
+        if (userManager == null || !userManager.isUserRunning(userHandle)) {
+            // Avoid doing work or caching injectors for stopped users.
+            return;
+        }
+
+        HealthConnectInjector injector =
+                HealthConnectInjector.getInstanceForUserOrNull(userContext);
+        if (injector == null) {
+            return;
+        }
+        FirstGrantTimeManager firstGrantTimeManager = injector.getFirstGrantTimeManager();
+        HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
+
         if (AconfigFlagHelper.isHealthPermissionReaderImprovementsEnabled()) {
             mPermissionChangeTaskFutures.compute(
                     uid,
                     (key, existingFuture) ->
-                            updatePermissionTaskFuture(uid, userHandle, existingFuture));
+                            updatePermissionTaskFuture(
+                                    uid,
+                                    userHandle,
+                                    existingFuture,
+                                    firstGrantTimeManager,
+                                    threadScheduler));
         } else {
-            mFirstGrantTimeManager.updateFirstGrantTimesFromPermissionState(
+            firstGrantTimeManager.updateFirstGrantTimesFromPermissionState(
                     userHandle, uid, /* sync= */ false);
         }
     }
 
     @Nullable
     private ScheduledFuture<?> updatePermissionTaskFuture(
-            int uid, UserHandle userHandle, @Nullable ScheduledFuture<?> existingFuture) {
+            int uid,
+            UserHandle userHandle,
+            @Nullable ScheduledFuture<?> existingFuture,
+            FirstGrantTimeManager firstGrantTimeManager,
+            HealthConnectThreadScheduler threadScheduler) {
         if (existingFuture != null && !existingFuture.isDone()) {
             existingFuture.cancel(false);
         }
@@ -98,11 +117,11 @@ public class HealthConnectPermissionsChangedListener
         ScheduledFuture<?> future =
                 // TODO(b/512842727): Have a dedicated executor for delayed tasks and don't
                 // re-use the passive tracker here
-                mThreadScheduler
+                threadScheduler
                         .schedulePassiveTrackerTask(
                                 () -> {
                                     try {
-                                        mFirstGrantTimeManager
+                                        firstGrantTimeManager
                                                 .updateFirstGrantTimesFromPermissionState(
                                                         userHandle, uid, /* sync= */ false);
                                     } finally {
@@ -120,10 +139,7 @@ public class HealthConnectPermissionsChangedListener
     }
 
     private boolean isProfile(UserHandle userHandle) {
-        Context userContext =
-                mContext.getUser().equals(userHandle)
-                        ? mContext
-                        : mContext.createContextAsUser(userHandle, /* flags= */ 0);
+        Context userContext = mContext.createContextAsUser(userHandle, /* flags= */ 0);
         UserManager userManager = requireNonNull(userContext.getSystemService(UserManager.class));
         return userManager.isProfile();
     }

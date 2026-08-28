@@ -33,6 +33,7 @@ import android.health.connect.HealthConnectManager;
 import android.util.Slog;
 
 import com.android.modules.utils.BackgroundThread;
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.notifications.NotificationStatsLogger;
 
 /**
@@ -61,12 +62,6 @@ public final class HealthConnectOnboardingReceiver extends BroadcastReceiver {
     private static final String TAG = "HealthConnectOnboardingReceiver";
     private static final IntentFilter sPackageFilter = buildPackageChangeFilter();
 
-    private final NotificationStatsLogger mNotificationStatsLogger;
-
-    public HealthConnectOnboardingReceiver(NotificationStatsLogger notificationStatsLogger) {
-        mNotificationStatsLogger = notificationStatsLogger;
-    }
-
     @Override
     public void onReceive(Context context, Intent intent) {
         // Avoid crashing the system server.
@@ -87,23 +82,27 @@ public final class HealthConnectOnboardingReceiver extends BroadcastReceiver {
         }
         int onboardingState =
                 intent.getIntExtra(EXTRA_ONBOARDING_STATE, ONBOARDING_BANNER_STATE_HIDE);
+        // TODO(b/549763489): Pass user context via PendingIntent and use userContext here.
+        HealthConnectInjector injector = HealthConnectInjector.getInstanceForUserOrNull(context);
+        if (injector == null) {
+            return;
+        }
+        NotificationStatsLogger logger = injector.getNotificationStatsLogger();
         if (action.equals(ACTION_ONBOARDING_NOTIFICATION_DISMISSED)) {
             Slog.d(TAG, "Onboarding notification dismissed, onboarding state: " + onboardingState);
-            mNotificationStatsLogger.logAction(onboardingState, ACTION_NOTIFICATION_DISMISSED);
+            logger.logAction(onboardingState, ACTION_NOTIFICATION_DISMISSED);
         } else if (action.equals(ACTION_ONBOARDING_NOTIFICATION_CLICKED)) {
             Slog.d(TAG, "Onboarding notification clicked, onboarding state: " + onboardingState);
             context.startActivity(getIntentForOnboardingFlow(context));
-            mNotificationStatsLogger.logAction(onboardingState, ACTION_NOTIFICATION_CLICKED);
+            logger.logAction(onboardingState, ACTION_NOTIFICATION_CLICKED);
         }
     }
 
-    /**
-     * Register broadcast receiver to track onboarding notification interactions.
-     */
+    /** Register broadcast receiver to track onboarding notification interactions. */
     @Hide
-    public void registerBroadcastReceiver(Context context) {
+    public static void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
-                this,
+                new HealthConnectOnboardingReceiver(),
                 sPackageFilter,
                 null,
                 BackgroundThread.getHandler(),

@@ -90,12 +90,10 @@ import com.android.server.healthconnect.permission.FirstGrantTimeDatastore;
 import com.android.server.healthconnect.permission.FirstGrantTimeManager;
 import com.android.server.healthconnect.permission.GrantTimeXmlHelper;
 import com.android.server.healthconnect.permission.HealthConnectPermissionHelper;
-import com.android.server.healthconnect.permission.HealthConnectPermissionsChangedListener;
 import com.android.server.healthconnect.permission.HealthPermissionComplianceEvaluator;
 import com.android.server.healthconnect.permission.HealthPermissionIntentAppsTracker;
 import com.android.server.healthconnect.permission.MedicalDataPermissionEnforcer;
 import com.android.server.healthconnect.permission.PackageInfoUtils;
-import com.android.server.healthconnect.permission.PermissionPackageChangesOrchestrator;
 import com.android.server.healthconnect.phr.storage.MedicalDataSourceHelper;
 import com.android.server.healthconnect.phr.storage.MedicalResourceHelper;
 import com.android.server.healthconnect.storage.DatabaseHelper.DatabaseHelpers;
@@ -263,23 +261,10 @@ public abstract class HealthConnectInjector {
     public abstract HealthPermissionIntentAppsTracker getHealthPermissionIntentAppsTracker();
 
     /**
-     * Getter for {@link PermissionPackageChangesOrchestrator} instance initialised by the Health
-     * Connect Injector.
-     */
-    public abstract PermissionPackageChangesOrchestrator getPermissionPackageChangesOrchestrator();
-
-    /**
      * Getter for {@link HealthConnectPermissionHelper} instance initialised by the Health Connect
      * Injector.
      */
     public abstract HealthConnectPermissionHelper getHealthConnectPermissionHelper();
-
-    /**
-     * Getter for {@link HealthConnectPermissionsChangedListener} instance initialised by the Health
-     * Connect Injector.
-     */
-    public abstract HealthConnectPermissionsChangedListener
-            getHealthConnectPermissionsChangedListener();
 
     /**
      * Getter for {@link HealthPermissionComplianceEvaluator} instance initialised by the Health
@@ -584,6 +569,27 @@ public abstract class HealthConnectInjector {
         return sInjectors.computeIfAbsent(user, u -> new HealthConnectInjectorImpl(userContext));
     }
 
+    /**
+     * Returns the injector instance for the given user handle if it exists, or {@code null}
+     * otherwise.
+     */
+    @Nullable
+    public static HealthConnectInjector getInstanceForUserOrNull(UserHandle user) {
+        if (!Flags.multiUserSupport()) {
+            return sHealthConnectInjector;
+        }
+        return sInjectors.get(user);
+    }
+
+    /**
+     * Returns the injector instance for the given user context if it exists, or {@code null}
+     * otherwise.
+     */
+    @Nullable
+    public static HealthConnectInjector getInstanceForUserOrNull(Context userContext) {
+        return getInstanceForUserOrNull(userContext.getUser());
+    }
+
     private static synchronized HealthConnectInjector getInstance(Context context) {
         if (sHealthConnectInjector == null) {
             sHealthConnectInjector = new HealthConnectInjectorImpl(context);
@@ -600,17 +606,9 @@ public abstract class HealthConnectInjector {
         sInjectors.put(user, injector);
     }
 
-    /** Removes the injector instance for the given user, triggering its cleanup. */
-    public static void removeInstanceForUser(UserHandle user) {
-        if (!Flags.multiUserSupport()) {
-            return;
-        }
-        HealthConnectInjector injector = sInjectors.remove(user);
-        if (injector != null) {
-            injector.onDestroy();
-        }
+    /** Removes the injector instance for the given user. */
+    @Nullable
+    public static HealthConnectInjector removeInstanceForUser(UserHandle user) {
+        return sInjectors.remove(user);
     }
-
-    /** Cleans up user-specific resources inside this injector. */
-    public abstract void onDestroy();
 }

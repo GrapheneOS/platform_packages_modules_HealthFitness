@@ -56,7 +56,8 @@ public class HealthConnectDailyJobs {
     private static final String HEALTH_CONNECT_NAMESPACE = "HEALTH_CONNECT_DAILY_JOB";
 
     /** Schedule the daily job */
-    public static void schedule(Context context, UserHandle userHandle) {
+    public static void schedule(Context context) {
+        UserHandle userHandle = context.getUser();
         ComponentName componentName = new ComponentName(context, HealthConnectDailyService.class);
         final PersistableBundle extras = new PersistableBundle();
         extras.putInt(EXTRA_USER_ID, userHandle.getIdentifier());
