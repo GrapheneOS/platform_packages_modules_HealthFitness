@@ -45,7 +45,7 @@ import com.android.healthconnect.controller.shared.WearPermissionsPaddingValues
 import com.android.healthconnect.controller.shared.app.AppMetadata
 import com.android.healthfitness.flags.Flags
 import com.android.permissioncontroller.wear.permission.components.ScrollableScreen
-import com.android.permissioncontroller.wear.permission.components.material2.ToggleChip
+import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionToggleControl
 import com.android.permissioncontroller.wear.permission.components.material3.WearPermissionToggleControlType
 import kotlinx.coroutines.launch
 
@@ -117,7 +117,7 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
             LaunchedEffect(allFitnessPermissionsGranted) {
                 isAllowAllChecked = allFitnessPermissionsGranted
             }
-            ToggleChip(
+            WearPermissionToggleControl(
                 checked = isAllowAllChecked,
                 onCheckedChanged = { isChecked ->
                     isAllowAllChecked = isChecked
@@ -161,7 +161,7 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
         items(allDataTypes.size) { index ->
             val dataType = allDataTypes[index]
             val isChecked = checkedStates[index]
-            ToggleChip(
+            WearPermissionToggleControl(
                 checked = isChecked,
                 onCheckedChanged = { newCheckedValue ->
                     checkedStates[index] = newCheckedValue
@@ -217,7 +217,7 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
                 }
             }
             item {
-                ToggleChip(
+                WearPermissionToggleControl(
                     checked = allowAllTheTimeGranted,
                     onCheckedChanged = { checked ->
                         if (checked) {
@@ -246,7 +246,7 @@ fun WearViewAppPermissionsScreen(viewModel: AppPermissionViewModel) {
             }
             // Allow while in use. (Deny background read permission.)
             item {
-                ToggleChip(
+                WearPermissionToggleControl(
                     checked = !allowAllTheTimeGranted,
                     onCheckedChanged = { checked ->
                         if (checked) {
