@@ -77,6 +77,7 @@ public class ExportImportJobsTest {
 
         when(mJobScheduler.forNamespace(ExportImportJobs.NAMESPACE)).thenReturn(mJobScheduler);
         when(mContext.getSystemService(JobScheduler.class)).thenReturn(mJobScheduler);
+        when(mContext.getUser()).thenReturn(UserHandle.CURRENT);
         when(mContext.getPackageName()).thenReturn(ANDROID_SERVER_PACKAGE_NAME);
         when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
     }
@@ -308,7 +309,7 @@ public class ExportImportJobsTest {
                 new ScheduledExportSettings.Builder().setPeriodInDays(1).build());
 
         ExportImportJobs.schedulePeriodicJobIfNotScheduled(
-                UserHandle.CURRENT, mContext, mExportImportSettingsStorage, mExportManager);
+                mContext, mExportImportSettingsStorage, mExportManager);
 
         verify(mJobScheduler, times(1)).schedule(any());
     }
@@ -324,7 +325,7 @@ public class ExportImportJobsTest {
         when(mJobScheduler.getAllPendingJobs()).thenReturn(List.of(jobInfo));
 
         ExportImportJobs.schedulePeriodicJobIfNotScheduled(
-                UserHandle.CURRENT, mContext, mExportImportSettingsStorage, mExportManager);
+                mContext, mExportImportSettingsStorage, mExportManager);
 
         verify(mJobScheduler, times(0)).schedule(any());
     }
@@ -335,7 +336,7 @@ public class ExportImportJobsTest {
                 new ScheduledExportSettings.Builder().setPeriodInDays(0).build());
 
         ExportImportJobs.schedulePeriodicJobIfNotScheduled(
-                UserHandle.CURRENT, mContext, mExportImportSettingsStorage, mExportManager);
+                mContext, mExportImportSettingsStorage, mExportManager);
 
         verify(mJobScheduler, times(0)).schedule(any());
     }
@@ -350,7 +351,7 @@ public class ExportImportJobsTest {
 
         // This scheduling option is called during user switching
         ExportImportJobs.schedulePeriodicJobIfNotScheduled(
-                UserHandle.CURRENT, mContext, mExportImportSettingsStorage, mExportManager);
+                mContext, mExportImportSettingsStorage, mExportManager);
         assertThat(mExportImportSettingsStorage.getExportRepeatErrorOnRetryCount()).isEqualTo(0);
 
         mExportImportSettingsStorage.increaseExportRepeatErrorOnRetryCount();

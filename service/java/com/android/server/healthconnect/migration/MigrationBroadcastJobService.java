@@ -62,7 +62,10 @@ public class MigrationBroadcastJobService extends JobService {
             }
             Context userContext = context.createContextAsUser(user, 0);
             HealthConnectInjector healthConnectInjector =
-                    HealthConnectInjector.getOrCreateInstanceForUser(userContext);
+                    HealthConnectInjector.getInstanceForUserOrNull(userContext);
+            if (healthConnectInjector == null) {
+                return false;
+            }
 
             HealthConnectThreadScheduler threadScheduler =
                     healthConnectInjector.getThreadScheduler();

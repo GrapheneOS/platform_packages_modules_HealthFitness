@@ -21,6 +21,7 @@ import static com.android.healthfitness.beta.Flags.FLAG_SHARED_UID_SUPPORT;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -45,13 +46,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -85,20 +89,32 @@ public class PermissionPackageChangesOrchestratorTest {
 
         when(mContext.getPackageManager()).thenReturn(context.getPackageManager());
         when(mContext.getSystemService(UserManager.class)).thenReturn(mUserManager);
+        when(mContext.getUser()).thenReturn(CURRENT_USER);
+        when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
         when(mUserManager.isUserUnlocked(any())).thenReturn(true);
+        when(mUserManager.isUserRunning(any())).thenReturn(true);
+        when(mUserManager.isUserForeground()).thenReturn(true);
 
-        mOrchestrator =
-                new PermissionPackageChangesOrchestrator(
-                        mTracker,
-                        mFirstGrantTimeManager,
-                        mTrackerManager,
-                        mHelper,
-                        mComplianceEvaluator,
-                        mUserHandle,
-                        mHealthDataCategoryPriorityHelper,
-                        mThreadScheduler);
+        HealthConnectInjector mockInjector = Mockito.mock(HealthConnectInjector.class);
+        when(mockInjector.getHealthPermissionIntentAppsTracker()).thenReturn(mTracker);
+        when(mockInjector.getFirstGrantTimeManager()).thenReturn(mFirstGrantTimeManager);
+        when(mockInjector.getTrackerManager()).thenReturn(mTrackerManager);
+        when(mockInjector.getHealthConnectPermissionHelper()).thenReturn(mHelper);
+        when(mockInjector.getHealthPermissionComplianceEvaluator())
+                .thenReturn(mComplianceEvaluator);
+        when(mockInjector.getHealthDataCategoryPriorityHelper())
+                .thenReturn(mHealthDataCategoryPriorityHelper);
+        when(mockInjector.getThreadScheduler()).thenReturn(mThreadScheduler);
+        HealthConnectInjector.setInstanceForUser(CURRENT_USER, mockInjector);
+
+        mOrchestrator = new PermissionPackageChangesOrchestrator();
         setIntentIsPresent(/* isIntentPresent= */ true);
         setShouldEnforcePermissionUsageIntent(/* shouldEnforce= */ true);
+    }
+
+    @After
+    public void tearDown() {
+        HealthConnectInjector.resetInstanceForTest();
     }
 
     @Test

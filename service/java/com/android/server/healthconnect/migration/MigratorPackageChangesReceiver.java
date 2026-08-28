@@ -29,6 +29,7 @@ import android.os.UserManager;
 import android.util.Slog;
 
 import com.android.modules.utils.BackgroundThread;
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 
 import java.util.Objects;
 
@@ -40,11 +41,6 @@ import java.util.Objects;
 public class MigratorPackageChangesReceiver extends BroadcastReceiver {
     private static final String TAG = "MigratorPackageChangesReceiver";
     private static final IntentFilter sPackageFilter = buildPackageChangeFilter();
-    private final MigrationStateManager mMigrationStateManager;
-
-    public MigratorPackageChangesReceiver(MigrationStateManager migrationStateManager) {
-        mMigrationStateManager = migrationStateManager;
-    }
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -74,26 +70,34 @@ public class MigratorPackageChangesReceiver extends BroadcastReceiver {
             return;
         }
 
+        HealthConnectInjector injector =
+                HealthConnectInjector.getInstanceForUserOrNull(userContext);
+        if (injector == null) {
+            return;
+        }
+        MigrationStateManager migrationStateManager = injector.getMigrationStateManager();
+
         if (intent.getAction().equals(Intent.ACTION_PACKAGE_REMOVED)
                 && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
             // package deleted
-            mMigrationStateManager.onPackageRemoved(context, packageName);
+            migrationStateManager.onPackageRemoved(userContext, packageName);
         }
 
         if (intent.getAction().equals(Intent.ACTION_PACKAGE_CHANGED)
                 || intent.getAction().equals(Intent.ACTION_PACKAGE_ADDED)) {
             // package install
-            mMigrationStateManager.onPackageInstalledOrChanged(context, packageName);
+            migrationStateManager.onPackageInstalledOrChanged(userContext, packageName);
         }
     }
 
-    /**
-     * Register broadcast receiver to track package changes.
-     */
+    /** Register broadcast receiver to track package changes. */
     @Hide
-    public void registerBroadcastReceiver(Context context) {
+    public static void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
-                this, sPackageFilter, null, BackgroundThread.getHandler());
+                new MigratorPackageChangesReceiver(),
+                sPackageFilter,
+                null,
+                BackgroundThread.getHandler());
     }
 
     private static IntentFilter buildPackageChangeFilter() {

@@ -28,11 +28,13 @@ import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Slog;
 
+import com.android.healthfitness.beta.Flags;
 import com.android.healthfitness.flags.AconfigFlagHelper;
 import com.android.modules.utils.BackgroundThread;
 import com.android.server.healthconnect.HealthConnectThreadScheduler;
 import com.android.server.healthconnect.device.tracker.TrackerManager;
 import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriorityHelper;
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 
 /**
  * Tracks packages changes (install, update, uninstall, changed) and calls permission classes to
@@ -42,39 +44,17 @@ import com.android.server.healthconnect.fitness.helpers.HealthDataCategoryPriori
 public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
     private static final String TAG = "HealthPackageChangesMonitor";
     static final IntentFilter sPackageFilter = buildPackageChangeFilter();
-    private final HealthPermissionIntentAppsTracker mPermissionIntentTracker;
-    private final FirstGrantTimeManager mFirstGrantTimeManager;
-    private final TrackerManager mTrackerManager;
-    private final HealthConnectPermissionHelper mPermissionHelper;
-    private final HealthPermissionComplianceEvaluator mComplianceEvaluator;
-    private UserHandle mCurrentForegroundUser;
-    private final HealthDataCategoryPriorityHelper mHealthDataCategoryPriorityHelper;
-    private final HealthConnectThreadScheduler mThreadScheduler;
 
-    public PermissionPackageChangesOrchestrator(
-            HealthPermissionIntentAppsTracker permissionIntentTracker,
-            FirstGrantTimeManager grantTimeManager,
-            TrackerManager trackerManager,
-            HealthConnectPermissionHelper permissionHelper,
-            HealthPermissionComplianceEvaluator complianceEvaluator,
-            UserHandle userHandle,
-            HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper,
-            HealthConnectThreadScheduler threadScheduler) {
-        mPermissionIntentTracker = permissionIntentTracker;
-        mFirstGrantTimeManager = grantTimeManager;
-        mTrackerManager = trackerManager;
-        mPermissionHelper = permissionHelper;
-        mComplianceEvaluator = complianceEvaluator;
-        mCurrentForegroundUser = userHandle;
-        mHealthDataCategoryPriorityHelper = healthDataCategoryPriorityHelper;
-        mThreadScheduler = threadScheduler;
-    }
+    public PermissionPackageChangesOrchestrator() {}
 
     /** Register broadcast receiver to track package changes. */
     @Hide
-    public void registerBroadcastReceiver(Context context) {
+    public static void registerBroadcastReceiver(Context context) {
         context.registerReceiverForAllUsers(
-                this, sPackageFilter, null, BackgroundThread.getHandler());
+                new PermissionPackageChangesOrchestrator(),
+                sPackageFilter,
+                null,
+                BackgroundThread.getHandler());
     }
 
     @Override
@@ -105,6 +85,33 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
                             + intent.getAction());
         }
 
+        Context userContext = context.createContextAsUser(userHandle, /* flags= */ 0);
+        UserManager userManager = userContext.getSystemService(UserManager.class);
+        if (userManager == null || !userManager.isUserRunning(userHandle)) {
+            // Avoid doing work or caching injectors for stopped users.
+            return;
+        }
+
+        HealthConnectInjector injector =
+                HealthConnectInjector.getInstanceForUserOrNull(userContext);
+        if (injector == null) {
+            // TODO(b/342214649): Evaluate whether package removals should be buffered or processed
+            // if the user has not initialized Health Connect yet.
+            return;
+        }
+
+        HealthPermissionIntentAppsTracker permissionIntentTracker =
+                injector.getHealthPermissionIntentAppsTracker();
+        FirstGrantTimeManager firstGrantTimeManager = injector.getFirstGrantTimeManager();
+        TrackerManager trackerManager = injector.getTrackerManager();
+        HealthConnectPermissionHelper permissionHelper =
+                injector.getHealthConnectPermissionHelper();
+        HealthPermissionComplianceEvaluator complianceEvaluator =
+                injector.getHealthPermissionComplianceEvaluator();
+        HealthDataCategoryPriorityHelper healthDataCategoryPriorityHelper =
+                injector.getHealthDataCategoryPriorityHelper();
+        HealthConnectThreadScheduler threadScheduler = injector.getThreadScheduler();
+
         boolean isPackageRemoved =
                 intent.getAction().equals(Intent.ACTION_PACKAGE_REMOVED)
                         && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false);
@@ -112,7 +119,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
         // the intent tracker, if the package was removed. Keep calling this even if
         // isPackageRemoved is true.
         boolean supportsIntent =
-                mPermissionIntentTracker.updateAndGetSupportsPermissionUsageIntent(
+                permissionIntentTracker.updateAndGetSupportsPermissionUsageIntent(
                         packageName, userHandle);
 
         // If the package was removed, we reset grant time. If the package is present but the health
@@ -120,31 +127,32 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
         // (is done via onPermissionChanged callback)
         if (isPackageRemoved) {
             final int uid = intent.getIntExtra(Intent.EXTRA_UID, /* default value= */ -1);
-            mFirstGrantTimeManager.onPackageRemoved(packageName, uid, userHandle);
+            firstGrantTimeManager.onPackageRemoved(packageName, uid, userHandle);
 
             // Refresh passive tracking in case an app previously eligible for tracking is
             // uninstalled
-            mThreadScheduler.scheduleInternalTask(mTrackerManager::initializeOrRefresh);
+            threadScheduler.scheduleInternalTask(trackerManager::initializeOrRefresh);
 
-            // Call remove app from Priority list only if userHandle equals the
-            // current foreground user and current foreground user is in unlocked state
-            UserManager userManager = context.getSystemService(UserManager.class);
-            if (userHandle.equals(mCurrentForegroundUser)
-                    && userManager.isUserUnlocked(userHandle)) {
-                mThreadScheduler.scheduleInternalTask(
+            // Call remove app from Priority list only if user is in unlocked state (and
+            // is foreground when multi-user support is disabled)
+            boolean isEligibleForPriorityRemoval =
+                    userManager.isUserUnlocked(userHandle)
+                            && (Flags.multiUserSupport() || userManager.isUserForeground());
+            if (isEligibleForPriorityRemoval) {
+                threadScheduler.scheduleInternalTask(
                         () ->
-                                mHealthDataCategoryPriorityHelper.maybeRemoveAppFromPriorityList(
+                                healthDataCategoryPriorityHelper.maybeRemoveAppFromPriorityList(
                                         packageName));
             }
             return;
         }
 
-        if (!mComplianceEvaluator.shouldEnforcePermissionUsageIntent(packageName, userHandle)) {
+        if (!complianceEvaluator.shouldEnforcePermissionUsageIntent(packageName, userHandle)) {
             return;
         }
 
         if (AconfigFlagHelper.isSharedUidSupportEnabled()) {
-            if (mComplianceEvaluator.isUidGroupCompliant(packageName, userHandle)) {
+            if (complianceEvaluator.isUidGroupCompliant(packageName, userHandle)) {
                 return;
             }
         } else {
@@ -156,7 +164,7 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
         // Revoke all health permissions as we don't grant health permissions if permissions
         // usage intent is not supported.
         try {
-            if (mPermissionHelper.revokeAllHealthPermissions(
+            if (permissionHelper.revokeAllHealthPermissions(
                     packageName,
                     "Health permissions usage activity has been removed.",
                     userHandle)) {
@@ -173,11 +181,6 @@ public class PermissionPackageChangesOrchestrator extends BroadcastReceiver {
             // client app is uninstalled.
             Slog.e(TAG, "Revoking all health permissions failed", ex);
         }
-    }
-
-    /** Sets the current foreground user handle. */
-    public void setupForUser(UserHandle userHandle) {
-        mCurrentForegroundUser = userHandle;
     }
 
     private static IntentFilter buildPackageChangeFilter() {

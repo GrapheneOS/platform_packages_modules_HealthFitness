@@ -39,12 +39,15 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectOnboardingState;
+import android.os.UserHandle;
 import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.android.server.healthconnect.injector.HealthConnectInjector;
 import com.android.server.healthconnect.notifications.NotificationStatsLogger;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -57,21 +60,34 @@ import org.mockito.junit.MockitoRule;
 
 @RunWith(AndroidJUnit4.class)
 public class HealthConnectOnboardingReceiverTest {
+    private static final UserHandle CURRENT_USER = UserHandle.of(0);
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Rule public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Mock private Context mContext;
     @Mock private PackageManager mPackageManager;
     @Mock private NotificationStatsLogger mNotificationStatsLogger;
+    @Mock private HealthConnectInjector mHealthConnectInjector;
     @Captor ArgumentCaptor<Intent> mIntentArgumentCaptor;
 
     private HealthConnectOnboardingReceiver mOnboardingReceiver;
 
     @Before
     public void setUp() {
-        mOnboardingReceiver = new HealthConnectOnboardingReceiver(mNotificationStatsLogger);
+        when(mHealthConnectInjector.getNotificationStatsLogger())
+                .thenReturn(mNotificationStatsLogger);
+        HealthConnectInjector.setInstanceForUser(CURRENT_USER, mHealthConnectInjector);
+        when(mContext.getUser()).thenReturn(CURRENT_USER);
+        when(mContext.createContextAsUser(any(), anyInt())).thenReturn(mContext);
         when(mPackageManager.resolveActivity(any(), anyInt())).thenReturn(new ResolveInfo());
         when(mContext.getPackageManager()).thenReturn(mPackageManager);
+        mOnboardingReceiver = new HealthConnectOnboardingReceiver();
+    }
+
+    @After
+    public void tearDown() {
+        HealthConnectInjector.resetInstanceForTest();
     }
 
     @Test

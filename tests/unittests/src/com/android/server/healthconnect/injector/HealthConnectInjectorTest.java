@@ -19,8 +19,6 @@ package com.android.server.healthconnect.injector;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
@@ -162,23 +160,14 @@ public class HealthConnectInjectorTest {
 
     @Test
     @EnableFlags(Flags.FLAG_MULTI_USER_SUPPORT)
-    public void removeInstanceForUser_flagEnabled_callsOnDestroy() {
+    public void removeInstanceForUser_removesFromMap() {
         HealthConnectInjector mockInjector = mock(HealthConnectInjector.class);
         HealthConnectInjector.setInstanceForUser(UserHandle.of(10), mockInjector);
 
-        HealthConnectInjector.removeInstanceForUser(UserHandle.of(10));
+        HealthConnectInjector removed =
+                HealthConnectInjector.removeInstanceForUser(UserHandle.of(10));
 
-        verify(mockInjector).onDestroy();
-    }
-
-    @Test
-    @DisableFlags(Flags.FLAG_MULTI_USER_SUPPORT)
-    public void removeInstanceForUser_flagDisabled_doesNotCallOnDestroy() {
-        HealthConnectInjector mockInjector = mock(HealthConnectInjector.class);
-        HealthConnectInjector.setInstanceForUser(UserHandle.of(10), mockInjector);
-
-        HealthConnectInjector.removeInstanceForUser(UserHandle.of(10));
-
-        verify(mockInjector, never()).onDestroy();
+        assertThat(removed).isSameInstanceAs(mockInjector);
+        assertThat(HealthConnectInjector.getInstanceForUserOrNull(UserHandle.of(10))).isNull();
     }
 }

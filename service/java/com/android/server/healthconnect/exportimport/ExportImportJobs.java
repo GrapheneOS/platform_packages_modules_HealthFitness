@@ -54,7 +54,6 @@ public class ExportImportJobs {
      * often, the job may never complete.
      */
     public static void schedulePeriodicJobIfNotScheduled(
-            UserHandle userHandle,
             Context context,
             ExportImportSettingsStorage exportImportSettingsStorage,
             ExportManager exportManager) {
@@ -63,7 +62,7 @@ public class ExportImportJobs {
                 .getAllPendingJobs()
                 .isEmpty()) {
             schedulePeriodicExportJob(
-                    userHandle, context, exportImportSettingsStorage, exportManager);
+                    context.getUser(), context, exportImportSettingsStorage, exportManager);
         }
     }
 
