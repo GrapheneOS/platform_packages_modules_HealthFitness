@@ -1068,7 +1068,7 @@
     <string name="energy_unit_kilojoule_label" msgid="6481196724083455110">"Kilojouly"</string>
     <string name="temperature_unit_celsius_label" msgid="4698347100553808449">"Stupně Celsia"</string>
     <string name="temperature_unit_fahrenheit_label" msgid="6590261955872562854">"Stupně Fahrenheita"</string>
-    <string name="temperature_unit_kelvin_label" msgid="3786210768294615821">"Stupně Kelvina"</string>
+    <string name="temperature_unit_kelvin_label" msgid="3786210768294615821">"Kelviny"</string>
     <string name="help_and_feedback" msgid="4772169905005369871">"Nápověda a zpětná vazba"</string>
     <string name="cant_see_all_your_apps_description" msgid="7344859063463536472">"Pokud nějakou nainstalovanou aplikaci nevidíte, zřejmě ještě není kompatibilní se službou Health Connect."</string>
     <string name="things_to_try" msgid="8200374691546152703">"Co byste mohli vyzkoušet"</string>
