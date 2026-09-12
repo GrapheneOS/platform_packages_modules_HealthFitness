@@ -1356,7 +1356,7 @@
     <string name="preferences_category_title" msgid="8799354266901230310">"偏好設定"</string>
     <string name="home_screen_footer" msgid="3704528068051346905">"你可以透過「健康資料同步」，共用不同來源的健康與健身資料，從中取得深入分析、享受優質體驗，同時確保資料安全。"</string>
     <string name="home_screen_footer_link" msgid="3276430842054286014">"進一步瞭解「健康資料同步」"</string>
-    <string name="data_and_access_summary" msgid="2698213356971774646">"你的資料以及可存取這類資料的資料來源"</string>
+    <string name="data_and_access_summary" msgid="2698213356971774646">"你的資料以及可存取這類內容的資料來源"</string>
     <string name="recent_access_summary" msgid="3933708982145999939">"最近用過你資料的應用程式"</string>
     <string name="home_devices_summary" msgid="6056984338393523399">"查看可存取健康資料的裝置"</string>
     <string name="empty_apps_section_title" msgid="1808646811838427261">"安裝可與「健康資料同步」搭配使用的應用程式，即可查看相關資料"</string>
