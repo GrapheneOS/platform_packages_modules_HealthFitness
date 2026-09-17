@@ -1352,7 +1352,7 @@
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"गतिविधि की नई मेट्रिक ट्रैक की गईं"</string>
     <string name="native_activity_metrics_body" msgid="2948364282881286187">"यह डिवाइस, अब गतिविधि से जुड़ा डेटा ट्रैक और सेव करता है. जैसे, कदमों की संख्या, तय की गई दूरी, और खर्च की गई कैलोरी. इस डेटा को Health Connect में मैनेज करें और चुनें कि कौनसे ऐप्लिकेशन इसे देख सकते हैं."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"सेहत से जुड़े ऐप्लिकेशन"</string>
-    <string name="your_health_data_category_title" msgid="7049426060456828669">"आपकी सेहत से जुड़ा डेटा"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"आपकी सेहत का डेटा"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"प्राथमिकताएं"</string>
     <string name="home_screen_footer" msgid="3704528068051346905">"Health Connect की मदद से, अपनी सेहत और फ़िटनेस का डेटा कई डेटा सोर्स के बीच शेयर किया जा सकता है. इससे आपको अहम जानकारी और ज़्यादा बेहतर अनुभव मिलता है. साथ ही, इससे आपका डेटा सुरक्षित रहता है."</string>
     <string name="home_screen_footer_link" msgid="3276430842054286014">"Health Connect के बारे में ज़्यादा जानकारी"</string>
