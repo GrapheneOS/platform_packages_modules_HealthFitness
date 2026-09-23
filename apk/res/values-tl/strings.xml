@@ -395,7 +395,7 @@
     <string name="read_permission_category" msgid="6002099618259628632">"Payagang mag-read ang “<xliff:g id="APP_NAME">%1$s</xliff:g>”"</string>
     <string name="write_permission_category" msgid="1529702804865008111">"Payagang mag-write ang “<xliff:g id="APP_NAME">%1$s</xliff:g>”"</string>
     <string name="request_permissions_allow" msgid="4201324235711040631">"Payagan"</string>
-    <string name="request_permissions_allow_all" msgid="3419414351406638770">"Payagan ang lahat"</string>
+    <string name="request_permissions_allow_all" msgid="3419414351406638770">"Payagan lahat"</string>
     <string name="request_permissions_dont_allow" msgid="6375307410951549030">"Huwag payagan"</string>
     <string name="allow_and_continue" msgid="4523565115589395706">"Payagan at magpatuloy"</string>
     <string name="request_fitness_permissions_data_access_type_read_write" msgid="4803850894991591079">"Piliin ang data na gusto mong i-read o i-write ng app na ito sa Health Connect"</string>
@@ -1292,7 +1292,7 @@
     <string name="health_permission_grouping_switch_content_description" msgid="2328008720245815655">"<xliff:g id="SWITCH_TITLE">%1$s</xliff:g>. <xliff:g id="SWITCH_SUMMARY">%2$s</xliff:g>. <xliff:g id="SWITCH_FUNCTION">%3$s</xliff:g>"</string>
     <!-- no translation found for health_data_category_expandable_preference_title (2436468245802747438) -->
     <skip />
-    <string name="allowed_apps_count" msgid="2289260267605628310">"Pinapayagan ang <xliff:g id="NUMBER_0">%1$d</xliff:g> sa <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> (na) app"</string>
+    <string name="allowed_apps_count" msgid="2289260267605628310">"<xliff:g id="NUMBER_0">%1$d</xliff:g> sa <xliff:g id="OTHER_NUMBER">%2$d</xliff:g> (na) app ang pinapayagan"</string>
     <string name="no_apps_requesting" msgid="8088684445910698363">"Walang nagre-request na app"</string>
     <string name="allowed" msgid="4158456017482263737">"Pinapayagan"</string>
     <string name="not_allowed" msgid="6092523505093372147">"Hindi pinapahintulutan"</string>
@@ -1351,8 +1351,8 @@
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Naka-store na sa Health Connect ang mga hakbang na tina-track ng device na ito para ma-access ng mga nakakonektang app"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Mga bagong sukatan ng aktibidad na sinusubaybayan"</string>
     <string name="native_activity_metrics_body" msgid="2948364282881286187">"Tina-track at sino-store na ngayon ng device na ito ang data ng aktibidad gaya ng mga hakbang, distansya, at calories. Pamahalaan ang data na ito sa Health Connect at piliin kung aling mga app ang makakatingin dito"</string>
-    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Ang iyong mga pangkalusugang app"</string>
-    <string name="your_health_data_category_title" msgid="7049426060456828669">"Ang iyong data sa kalusugan"</string>
+    <string name="your_health_apps_category_title" msgid="2140744650535785802">"Iyong mga pangkalusugang app"</string>
+    <string name="your_health_data_category_title" msgid="7049426060456828669">"Iyong data sa kalusugan"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Mga Preference"</string>
     <string name="home_screen_footer" msgid="3704528068051346905">"Nagbibigay-daan sa iyo ang Health Connect na i-share ang iyong data ng kalusugan at fitness sa pagitan ng maraming data source. Nakakatulong ito sa iyong mag-unlock ng mga insight at experience habang pinapanatiling secure ang data mo."</string>
     <string name="home_screen_footer_link" msgid="3276430842054286014">"Higit pa tungkol sa Health Connect"</string>
@@ -1361,7 +1361,7 @@
     <string name="home_devices_summary" msgid="6056984338393523399">"Suriin ang mga device na makaka-access sa data ng kalusugan"</string>
     <string name="empty_apps_section_title" msgid="1808646811838427261">"Mag-install ng mga app na gumagana sa Health Connect para makita ang mga iyon dito"</string>
     <string name="empty_apps_section_link" msgid="5227373618435407625">"Tingnan ang mga compatible na app"</string>
-    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Tingnan ang higit pang pangkalusugang apps"</string>
+    <string name="see_all_connected_apps_button" msgid="4936994269737336811">"Tingnan ang higit pang pangkalusugang app"</string>
     <string name="app_not_connected_summary" msgid="3898921378270235598">"Hindi nakakonekta"</string>
     <string name="connect_app_button_content_description" msgid="8652692724367722351">"I-click para ikonekta ang app na ito sa Health Connect"</string>
     <string name="devices_screen_description" msgid="5009317766902606842">"Kontrolin kung aling mga device ang makakapag-sync ng data sa Health Connect"</string>

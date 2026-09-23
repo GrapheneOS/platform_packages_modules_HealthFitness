@@ -1350,7 +1350,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Kini langkah tersedia dalam Health Connect"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Kini langkah yang dijejaki oleh peranti ini disimpan dalam Health Connect untuk diakses oleh apl disambungkan"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Metrik aktiviti baharu dijejaki"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Kini peranti ini menjejaki dan menyimpan data aktiviti seperti langkah, jarak dan kalori. Urus data ini dalam Health Connect dan pilih apl yang boleh memaparkan data tersebut."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Kini peranti ini menjejaki dan menyimpan data aktiviti seperti langkah, jarak dan kalori. Urus data ini dalam Health Connect dan pilih apl yang boleh mengakses data tersebut."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Apl kesihatan anda"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Data kesihatan anda"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Pilihan"</string>
