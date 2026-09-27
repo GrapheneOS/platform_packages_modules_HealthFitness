@@ -315,10 +315,10 @@
     <string name="heart_rate_variability_lowercase_label" msgid="2332638559415663836">"心拍変動"</string>
     <string name="heart_rate_variability_read_content_description" msgid="5812707457872629556">"心拍変動の読み取り"</string>
     <string name="heart_rate_variability_write_content_description" msgid="3628171603035566114">"心拍変動の書き込み"</string>
-    <string name="oxygen_saturation_uppercase_label" msgid="1396254185616418355">"酸素飽和度"</string>
-    <string name="oxygen_saturation_lowercase_label" msgid="7264179897533866327">"酸素飽和度"</string>
-    <string name="oxygen_saturation_read_content_description" msgid="4756434113425028212">"酸素飽和度の読み取り"</string>
-    <string name="oxygen_saturation_write_content_description" msgid="7189901097196830875">"酸素飽和度の書き込み"</string>
+    <string name="oxygen_saturation_uppercase_label" msgid="1396254185616418355">"血中酸素"</string>
+    <string name="oxygen_saturation_lowercase_label" msgid="7264179897533866327">"血中酸素"</string>
+    <string name="oxygen_saturation_read_content_description" msgid="4756434113425028212">"血中酸素の読み取り"</string>
+    <string name="oxygen_saturation_write_content_description" msgid="7189901097196830875">"血中酸素の書き込み"</string>
     <string name="respiratory_rate_uppercase_label" msgid="4609498171205294389">"呼吸数"</string>
     <string name="respiratory_rate_lowercase_label" msgid="8138249029197360098">"呼吸数"</string>
     <string name="respiratory_rate_read_content_description" msgid="8545898979648419722">"呼吸数の読み取り"</string>

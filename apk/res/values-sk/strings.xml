@@ -1350,7 +1350,7 @@
     <string name="native_steps_notification_title" msgid="9173169256837064455">"Kroky sú teraz v Dátach o zdraví"</string>
     <string name="native_steps_notification_content" msgid="7752396476899221256">"Kroky sledované týmto zariadením sa teraz ukladajú v Dátach o zdraví, aby k nim mali prístup pripojené aplikácie"</string>
     <string name="native_activity_metrics_title" msgid="8510648857459780075">"Sledujú sa nové metriky aktivity"</string>
-    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Toto zariadenie teraz sleduje a ukladá údaje o aktivite, ako sú kroky, vzdialenosť a kalórie. Spravuj tieto údaje v Dátach o zdraví a vyber, ktoré aplikácie ich môžu zobrazovať."</string>
+    <string name="native_activity_metrics_body" msgid="2948364282881286187">"Toto zariadenie teraz sleduje a ukladá údaje o aktivite, ako sú kroky, vzdialenosť či kalórie. Spravujte tieto údaje v Dátach o zdraví a vyberte, ktoré aplikácie ich môžu čítať."</string>
     <string name="your_health_apps_category_title" msgid="2140744650535785802">"Vaše zdravotné aplikácie"</string>
     <string name="your_health_data_category_title" msgid="7049426060456828669">"Vaše zdravotné údaje"</string>
     <string name="preferences_category_title" msgid="8799354266901230310">"Predvoľby"</string>
