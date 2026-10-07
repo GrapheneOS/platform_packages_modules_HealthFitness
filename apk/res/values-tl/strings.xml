@@ -52,7 +52,7 @@
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"Mga Preference"</string>
     <string name="manage_data_category_title" msgid="6328886061582616519">"Pamahalaan ang data"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Mag-export at mag-import ng data"</string>
-    <string name="recent_access_header" msgid="7623497371790225888">"Kamakailang na-access"</string>
+    <string name="recent_access_header" msgid="7623497371790225888">"Kamakailang pag-access"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"Walang app na kamakailangang nag-access ng Health Connect"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Tingnan lahat ng kamakailang access"</string>
     <string name="recent_access_screen_description" msgid="331101209889185402">"Tingnan kung aling mga app ang nag-access ng iyong data sa loob ng nakalipas na 24 na oras"</string>

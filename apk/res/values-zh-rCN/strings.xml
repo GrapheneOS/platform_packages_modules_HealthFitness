@@ -53,7 +53,7 @@
     <string name="manage_data_category_title" msgid="6328886061582616519">"管理数据"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"导出和导入数据"</string>
     <string name="recent_access_header" msgid="7623497371790225888">"近期数据访问情况"</string>
-    <string name="no_recent_access" msgid="4724297929902441784">"最近没有任何应用访问“健康数据共享”"</string>
+    <string name="no_recent_access" msgid="4724297929902441784">"最近没有应用访问过“健康数据共享”"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"查看近期的所有数据访问情况"</string>
     <string name="recent_access_screen_description" msgid="331101209889185402">"查看过去 24 小时内哪些应用访问过您的数据"</string>
     <string name="today_header" msgid="1006837293203834373">"今天"</string>

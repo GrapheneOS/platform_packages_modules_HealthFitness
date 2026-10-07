@@ -52,7 +52,7 @@
     <string name="manage_data_preferences_category_title" msgid="1183110821140344472">"Mapendeleo"</string>
     <string name="manage_data_category_title" msgid="6328886061582616519">"Kudhibiti data"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Kuhamisha na kupakia data"</string>
-    <string name="recent_access_header" msgid="7623497371790225888">"Ufikiaji wa hivi majuzi"</string>
+    <string name="recent_access_header" msgid="7623497371790225888">"Ufikiaji wa hivi karibuni"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"Hakuna programu zilizofikia Health Connect hivi karibuni"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Angalia ruhusa zote za ufikiaji za karibuni"</string>
     <string name="recent_access_screen_description" msgid="331101209889185402">"Angalia ni programu zipi zilifikia data yako ndani ya saa 24 zilizopita"</string>
@@ -1078,7 +1078,7 @@
     <string name="see_all_compatible_apps_description" msgid="2092325337403254491">"Tafuta programu kwenye Google Play"</string>
     <string name="send_feedback" msgid="7756927746070096780">"Tuma maoni"</string>
     <string name="send_feedback_description" msgid="2887207112856240778">"Tuambie ni programu ipi ya afya na mazoezi ambayo ungependa ifanye kazi na programu ya Health Connect"</string>
-    <string name="playstore_app_title" msgid="4138464328693481809">"Duka la Google Play"</string>
+    <string name="playstore_app_title" msgid="4138464328693481809">"Play Store"</string>
     <string name="auto_delete_button" msgid="8536451792268513619">"Futa kiotomatiki"</string>
     <string name="auto_delete_title" msgid="8761742828224207826">"Futa kiotomatiki"</string>
     <string name="auto_delete_header" msgid="4258649705159293715">"Dhibiti muda ambao data yako inahifadhiwa kwenye Health Connect kwa kuratibu ifutwe baada ya muda ulioweka"</string>

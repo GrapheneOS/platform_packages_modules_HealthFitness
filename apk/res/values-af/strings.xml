@@ -55,7 +55,7 @@
     <string name="recent_access_header" msgid="7623497371790225888">"Onlangse toegang"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"Geen apps het onlangs toegang tot Health Connect gekry nie"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Sien alle onlangse toegang"</string>
-    <string name="recent_access_screen_description" msgid="331101209889185402">"Sien watter apps in die afgelope 24 uur toegang tot jou data verkry het"</string>
+    <string name="recent_access_screen_description" msgid="331101209889185402">"Sien watter apps in die afgelope 24 uur toegang tot jou data gekry het"</string>
     <string name="today_header" msgid="1006837293203834373">"Vandag"</string>
     <string name="yesterday_header" msgid="6652176268273681505">"Gister"</string>
     <string name="read_data_access_label" msgid="8968758932021241976">"Gelees: <xliff:g id="DATA_TYPE">%s</xliff:g>"</string>

@@ -209,8 +209,8 @@
     <string name="vo2_max_write_content_description" msgid="4783300275788728546">"Записувати максимальне споживання кисню (VO2 max)"</string>
     <string name="wheelchair_pushes_uppercase_label" msgid="5582991294340226965">"Поштовхи колісного крісла"</string>
     <string name="wheelchair_pushes_lowercase_label" msgid="8919337990806379687">"поштовхи колісного крісла"</string>
-    <string name="wheelchair_pushes_read_content_description" msgid="157304610943976471">"Зчитувати кількість поштовхів інвалідного візка"</string>
-    <string name="wheelchair_pushes_write_content_description" msgid="2745600707106818641">"Записувати кількість поштовхів інвалідного візка"</string>
+    <string name="wheelchair_pushes_read_content_description" msgid="157304610943976471">"Зчитувати кількість поштовхів колісного крісла"</string>
+    <string name="wheelchair_pushes_write_content_description" msgid="2745600707106818641">"Записувати кількість поштовхів колісного крісла"</string>
     <string name="activity_intensity_uppercase_label" msgid="8718366426053335611">"Інтенсивність дій"</string>
     <string name="activity_intensity_lowercase_label" msgid="4260366013498161858">"інтенсивність дій"</string>
     <string name="activity_intensity_read_content_description" msgid="5503681098610026279">"Переглядати дані про інтенсивність дій"</string>
@@ -811,7 +811,7 @@
     <string name="walking" msgid="4782496160454621769">"Ходьба"</string>
     <string name="water_polo" msgid="2527119748097860708">"Водне поло"</string>
     <string name="weightlifting" msgid="7586735291662318085">"Важка атлетика"</string>
-    <string name="wheelchair" msgid="2226734836271500057">"Їзда на інвалідному візку"</string>
+    <string name="wheelchair" msgid="2226734836271500057">"Їзда в колісному кріслі"</string>
     <string name="workout" msgid="8583398837804461839">"Тренування"</string>
     <string name="yoga" msgid="138675430777247097">"Йога"</string>
     <string name="arm_curl" msgid="1737456878333201848">"Згинання рук"</string>

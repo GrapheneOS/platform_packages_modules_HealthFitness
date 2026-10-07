@@ -55,7 +55,7 @@
     <string name="recent_access_header" msgid="7623497371790225888">"ბოლო წვდომა"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"არცერთ აპს არ ჰქონდა წვდომა Health Connect-თან"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"ყველა ბოლო წვდომის ნახვა"</string>
-    <string name="recent_access_screen_description" msgid="331101209889185402">"იხილეთ, რომელ აპებს ჰქონდა თქვენს მონაცემებზე წვდომა ბოლო 24 საათის განმავლობაში"</string>
+    <string name="recent_access_screen_description" msgid="331101209889185402">"იხილეთ, რომელ აპებს ჰქონდა თქვენს მონაცემებზე წვდომა ბოლო 24 საათის განმავლობაში."</string>
     <string name="today_header" msgid="1006837293203834373">"დღეს"</string>
     <string name="yesterday_header" msgid="6652176268273681505">"გუშინ"</string>
     <string name="read_data_access_label" msgid="8968758932021241976">"კითხვა: <xliff:g id="DATA_TYPE">%s</xliff:g>"</string>
