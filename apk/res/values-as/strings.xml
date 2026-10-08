@@ -55,7 +55,7 @@
     <string name="recent_access_header" msgid="7623497371790225888">"শেহতীয়া এক্সেছ"</string>
     <string name="no_recent_access" msgid="4724297929902441784">"শেহতীয়াকৈ কোনো এপে Health Connect এক্সেছ কৰা নাই"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"আটাইবোৰ শেহতীয়া এক্সেছ চাওক"</string>
-    <string name="recent_access_screen_description" msgid="331101209889185402">"যোৱা ২৪ ঘণ্টাত কোনটো এপে আপোনাৰ ডেটা এক্সেছ কৰিছে সেয়া চাওক"</string>
+    <string name="recent_access_screen_description" msgid="331101209889185402">"যোৱা ২৪ ঘণ্টাত কোনবোৰ এপে আপোনাৰ ডেটা এক্সেছ কৰিছে সেয়া চাওক"</string>
     <string name="today_header" msgid="1006837293203834373">"আজি"</string>
     <string name="yesterday_header" msgid="6652176268273681505">"কালি"</string>
     <string name="read_data_access_label" msgid="8968758932021241976">"পঢ়ক: <xliff:g id="DATA_TYPE">%s</xliff:g>"</string>

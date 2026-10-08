@@ -53,9 +53,9 @@
     <string name="manage_data_category_title" msgid="6328886061582616519">"Gegevens beheren"</string>
     <string name="backup_and_restore_settings_summary" msgid="4345972157089493077">"Exporteer en importeer gegevens"</string>
     <string name="recent_access_header" msgid="7623497371790225888">"Recente toegang"</string>
-    <string name="no_recent_access" msgid="4724297929902441784">"Geen apps hebben recent toegang gehad tot Health Connect"</string>
+    <string name="no_recent_access" msgid="4724297929902441784">"Er zijn geen apps die recent toegang hadden tot Health Connect"</string>
     <string name="show_recent_access_entries_button_title" msgid="3483460066767350419">"Alle recente toegangsacties bekijken"</string>
-    <string name="recent_access_screen_description" msgid="331101209889185402">"Bekijk welke apps in de afgelopen 24 uur toegang hebben gehad tot je gegevens"</string>
+    <string name="recent_access_screen_description" msgid="331101209889185402">"Bekijk welke apps toegang hebben gehad tot je gegevens in de afgelopen 24 uur"</string>
     <string name="today_header" msgid="1006837293203834373">"Vandaag"</string>
     <string name="yesterday_header" msgid="6652176268273681505">"Gisteren"</string>
     <string name="read_data_access_label" msgid="8968758932021241976">"Lezen: <xliff:g id="DATA_TYPE">%s</xliff:g>"</string>
