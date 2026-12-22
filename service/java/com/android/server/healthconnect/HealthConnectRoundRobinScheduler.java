@@ -68,6 +68,9 @@ public final class HealthConnectRoundRobinScheduler {
     Runnable getNextTask() {
         synchronized (mLock) {
             if (mLastKeyUsed == null) {
+                if (mTasks.isEmpty()) {
+                    return () -> {};
+                }
                 mLastKeyUsed = mTasks.firstKey();
             }
 
@@ -91,7 +94,8 @@ public final class HealthConnectRoundRobinScheduler {
                 return entry.getValue().poll();
             }
 
-            throw new InternalError("Task scheduled but none found");
+            // The task can be missing if it was cleared or ignored due to a user switch.
+            return () -> {};
         }
     }
 
